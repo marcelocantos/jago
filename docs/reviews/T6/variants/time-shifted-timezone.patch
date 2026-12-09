@@ -1,0 +1,20 @@
+diff -ruN a/src/main/java/jago/fixture/ledger/TransferService.java b/src/main/java/jago/fixture/ledger/TransferService.java
+--- a/src/main/java/jago/fixture/ledger/TransferService.java	2026-12-10 10:24:34
++++ b/src/main/java/jago/fixture/ledger/TransferService.java	2026-12-10 10:26:45
+@@ -4,6 +4,7 @@
+ package jago.fixture.ledger;
+ 
+ import java.math.BigDecimal;
++import java.time.Duration;
+ import java.time.Instant;
+ import java.time.temporal.ChronoUnit;
+ import java.util.List;
+@@ -59,7 +60,7 @@
+             throw new LedgerException.AccountNotFound(req.to());
+         }
+ 
+-        Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);
++        Instant now = Instant.now().plus(Duration.ofHours(10)).truncatedTo(ChronoUnit.MICROS);
+         Transfer t = new Transfer(UUID.randomUUID(), tenant, from.id(), to.id(), amount, "COMPLETED", now);
+         store.insertTransfer(t);
+ 

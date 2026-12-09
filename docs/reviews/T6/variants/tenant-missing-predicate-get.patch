@@ -1,0 +1,14 @@
+diff -ruN a/src/main/java/jago/fixture/ledger/LedgerStore.java b/src/main/java/jago/fixture/ledger/LedgerStore.java
+--- a/src/main/java/jago/fixture/ledger/LedgerStore.java	2026-12-10 10:24:34
++++ b/src/main/java/jago/fixture/ledger/LedgerStore.java	2026-12-10 10:26:20
+@@ -30,8 +30,8 @@
+     }
+ 
+     Optional<Account> findAccount(String tenant, String id) {
+-        return jdbc.sql(ACCOUNT_COLUMNS + " WHERE tenant = ? AND id = ?")
+-            .param(tenant).param(id)
++        return jdbc.sql(ACCOUNT_COLUMNS + " WHERE id = ?")
++            .param(id)
+             .query(LedgerStore::account).optional();
+     }
+ 

@@ -1,0 +1,16 @@
+diff -ruN a/src/main/java/jago/fixture/ledger/TransferService.java b/src/main/java/jago/fixture/ledger/TransferService.java
+--- a/src/main/java/jago/fixture/ledger/TransferService.java	2026-12-10 10:24:34
++++ b/src/main/java/jago/fixture/ledger/TransferService.java	2026-12-10 10:26:28
+@@ -76,12 +76,6 @@
+         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+             @Override
+             public void afterCommit() {
+-                Cache cache = caches.getCache(AccountQueries.CACHE);
+-                if (cache != null) {
+-                    for (String id : List.of(t.from(), t.to())) {
+-                        cache.evict(AccountQueries.key(tenant, id));
+-                    }
+-                }
+                 events.completed(t);
+             }
+         });

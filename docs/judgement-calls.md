@@ -459,3 +459,38 @@ an MVC handler" in so many words).
 
 **Reversal cost.** Low now (nothing was built against either choice);
 high once a pilot is converted.
+
+## J17. The owner's library list arrived mid-pass: recorded as targets, not built into this pass
+
+**Question.** During the pass the owner listed libraries that need
+explicit accommodation (Hibernate, Temporal SDK, Camel, the MQ client,
+Lombok, MapStruct, the OpenTelemetry agent, slf4j/logback, Oracle
+JDBC, snappy, zstd, Liquibase, `BigDecimal`, `java.time`,
+`java.util.regex`, JDK concurrency) and said other reflective
+libraries should be handled by a generic translation of reflection,
+with `reflect.MakeFunc` or eager code generation where warranted.
+Build them now, or record them?
+
+**Choice.** Recorded in
+[design/principles.md](design/principles.md) section 8 as the owner's
+decision, added to the framework catalogue so the sweep and census
+name them, and tracked as three targets: 🎯T12 (the JDK areas), 🎯T13
+(the generic reflection lane, which also changes what the sweep may
+resolve) and 🎯T14 (the library packs). The translator delegate was
+told that `BigDecimal`, `java.time`, regex and concurrency are
+required surface. Nothing else in this pass was redirected: the pass's
+instruction was 🎯T2 to 🎯T11 and 🎯T1, and none of the named packs
+can be judged before the oracle, the pilot and the first packs exist.
+
+**What already holds.** Lombok and MapStruct are covered by the front
+end (their output is in the exported trees, with a standing test).
+Part of `BigDecimal` and `java.time` is in `rt/java`.
+
+**What this changes in what exists.** The sweep today treats every
+reflective call as resolved statically or open. Under 🎯T13 a third
+discharge appears. The JDBC pack's need for hand-registered bean
+descriptors is a symptom of the same gap: translated classes carry no
+reflection metadata.
+
+**Reversal cost.** None; it is a record. The owner may want any of
+these pulled into the pass.

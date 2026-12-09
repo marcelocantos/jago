@@ -1,0 +1,18 @@
+diff -ruN a/src/main/java/jago/fixture/ledger/AccountQueries.java b/src/main/java/jago/fixture/ledger/AccountQueries.java
+--- a/src/main/java/jago/fixture/ledger/AccountQueries.java	2026-12-10 10:24:34
++++ b/src/main/java/jago/fixture/ledger/AccountQueries.java	2026-12-10 10:26:21
+@@ -18,12 +18,12 @@
+         this.store = store;
+     }
+ 
+-    @Cacheable(cacheNames = CACHE, key = "#tenant + ':' + #id")
++    @Cacheable(cacheNames = CACHE, key = "#id")
+     public Account get(String tenant, String id) {
+         return store.findAccount(tenant, id).orElseThrow(() -> new LedgerException.AccountNotFound(id));
+     }
+ 
+     static String key(String tenant, String id) {
+-        return tenant + ":" + id;
++        return id;
+     }
+ }

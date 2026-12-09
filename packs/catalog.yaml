@@ -37,6 +37,13 @@ frameworks:
   - {name: codegen, prefixes: [net/bytebuddy/, org/objenesis/, javassist/, net/sf/cglib/]}
   - {name: yaml, prefixes: [org/yaml/snakeyaml/]}
   - {name: nullness, prefixes: [org/jspecify/]}
+  # Named by the owner on 10 December 2026 as needing explicit
+  # accommodation (docs/design/principles.md section 8).
+  - {name: temporal, prefixes: [io/temporal/]}
+  - {name: camel, prefixes: [org/apache/camel/]}
+  - {name: ibm-mq, prefixes: [com/ibm/mq/, com/ibm/msg/client/, com/ibm/jms/]}
+  - {name: opentelemetry, prefixes: [io/opentelemetry/]}
+  - {name: compression, prefixes: [org/xerial/snappy/, com/github/luben/zstd/]}
 
 # Framework types that kept code extends or implements, by what that
 # makes the kept class. A kept class with a framework supertype not

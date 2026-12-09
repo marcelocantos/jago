@@ -1,0 +1,11 @@
+diff -ruN a/src/main/java/jago/fixture/ledger/TransferEvents.java b/src/main/java/jago/fixture/ledger/TransferEvents.java
+--- a/src/main/java/jago/fixture/ledger/TransferEvents.java	2026-12-10 10:24:34
++++ b/src/main/java/jago/fixture/ledger/TransferEvents.java	2026-12-10 10:26:24
+@@ -46,6 +46,7 @@
+             record.headers().add("event-type", "transfer.completed".getBytes(StandardCharsets.UTF_8));
+             record.headers().add("tenant", t.tenant().getBytes(StandardCharsets.UTF_8));
+             kafka.send(record);
++            kafka.send(record);
+         } catch (JsonProcessingException | RuntimeException e) {
+             log.warn("transfer {} committed but its event was not published: {}", t.id(), e.toString());
+         }

@@ -1,0 +1,20 @@
+diff -ruN a/src/main/java/jago/fixture/ledger/TransferService.java b/src/main/java/jago/fixture/ledger/TransferService.java
+--- a/src/main/java/jago/fixture/ledger/TransferService.java	2026-12-10 10:24:34
++++ b/src/main/java/jago/fixture/ledger/TransferService.java	2026-12-10 10:26:46
+@@ -15,6 +15,7 @@
+ import org.springframework.cache.Cache;
+ import org.springframework.cache.CacheManager;
+ import org.springframework.stereotype.Service;
++import org.springframework.transaction.annotation.Isolation;
+ import org.springframework.transaction.annotation.Transactional;
+ import org.springframework.transaction.support.TransactionSynchronization;
+ import org.springframework.transaction.support.TransactionSynchronizationManager;
+@@ -43,7 +44,7 @@
+         this.caches = caches;
+     }
+ 
+-    @Transactional
++    @Transactional(isolation = Isolation.REPEATABLE_READ)
+     public Transfer transfer(String tenant, TransferRequest req) {
+         BigDecimal amount = validate(req);
+         risk.check(tenant, req.from(), req.to(), amount);

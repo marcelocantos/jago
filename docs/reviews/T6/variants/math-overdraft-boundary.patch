@@ -1,0 +1,12 @@
+diff -ruN a/src/main/java/jago/fixture/ledger/TransferService.java b/src/main/java/jago/fixture/ledger/TransferService.java
+--- a/src/main/java/jago/fixture/ledger/TransferService.java	2026-12-10 10:24:34
++++ b/src/main/java/jago/fixture/ledger/TransferService.java	2026-12-10 10:26:35
+@@ -69,7 +69,7 @@
+         store.insertEntry(tenant, t.id(), from.id(), amount.negate(), now);
+         store.insertEntry(tenant, t.id(), to.id(), amount, now);
+ 
+-        if (fromBalance.signum() < 0) {
++        if (fromBalance.signum() <= 0) {
+             throw new LedgerException.InsufficientFunds(from.id());
+         }
+ 

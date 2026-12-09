@@ -1,0 +1,11 @@
+diff -ruN a/src/main/java/jago/fixture/ledger/SecurityConfig.java b/src/main/java/jago/fixture/ledger/SecurityConfig.java
+--- a/src/main/java/jago/fixture/ledger/SecurityConfig.java	2026-12-10 10:24:34
++++ b/src/main/java/jago/fixture/ledger/SecurityConfig.java	2026-12-10 10:26:44
+@@ -20,6 +20,7 @@
+     @Bean
+     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+         http.csrf(c -> c.disable())
++            .headers(h -> h.frameOptions(f -> f.disable()))
+             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+             .authorizeHttpRequests(a -> a
+                 .requestMatchers("/error").permitAll()

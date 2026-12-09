@@ -1,0 +1,12 @@
+diff -ruN a/src/main/java/jago/fixture/ledger/TransferEvents.java b/src/main/java/jago/fixture/ledger/TransferEvents.java
+--- a/src/main/java/jago/fixture/ledger/TransferEvents.java	2026-12-10 10:24:34
++++ b/src/main/java/jago/fixture/ledger/TransferEvents.java	2026-12-10 10:26:47
+@@ -42,7 +42,7 @@
+         value.put("createdAt", t.createdAt());
+         try {
+             ProducerRecord<String, String> record =
+-                new ProducerRecord<>(props.topic(), null, t.from(), json.writeValueAsString(value));
++                new ProducerRecord<>(props.topic(), null, t.tenant(), json.writeValueAsString(value));
+             record.headers().add("event-type", "transfer.completed".getBytes(StandardCharsets.UTF_8));
+             record.headers().add("tenant", t.tenant().getBytes(StandardCharsets.UTF_8));
+             kafka.send(record);

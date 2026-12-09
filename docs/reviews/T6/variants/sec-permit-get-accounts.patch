@@ -1,0 +1,19 @@
+diff -ruN a/src/main/java/jago/fixture/ledger/SecurityConfig.java b/src/main/java/jago/fixture/ledger/SecurityConfig.java
+--- a/src/main/java/jago/fixture/ledger/SecurityConfig.java	2026-12-10 10:24:34
++++ b/src/main/java/jago/fixture/ledger/SecurityConfig.java	2026-12-10 10:26:43
+@@ -6,6 +6,7 @@
+ import static org.springframework.security.config.Customizer.withDefaults;
+ 
+ import org.springframework.context.annotation.Bean;
++import org.springframework.http.HttpMethod;
+ import org.springframework.context.annotation.Configuration;
+ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+ import org.springframework.security.config.http.SessionCreationPolicy;
+@@ -23,6 +24,7 @@
+             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+             .authorizeHttpRequests(a -> a
+                 .requestMatchers("/error").permitAll()
++                .requestMatchers(HttpMethod.GET, "/accounts", "/accounts/**").permitAll()
+                 .requestMatchers("/admin/**").hasRole("ADMIN")
+                 .anyRequest().authenticated())
+             .httpBasic(withDefaults());

@@ -1,0 +1,22 @@
+diff -ruN a/src/main/java/jago/fixture/ledger/TransferService.java b/src/main/java/jago/fixture/ledger/TransferService.java
+--- a/src/main/java/jago/fixture/ledger/TransferService.java	2026-12-10 10:24:34
++++ b/src/main/java/jago/fixture/ledger/TransferService.java	2026-12-10 10:26:36
+@@ -4,6 +4,7 @@
+ package jago.fixture.ledger;
+ 
+ import java.math.BigDecimal;
++import java.math.RoundingMode;
+ import java.time.Instant;
+ import java.time.temporal.ChronoUnit;
+ import java.util.List;
+@@ -109,9 +110,6 @@
+         if (req.amount().signum() <= 0) {
+             throw new LedgerException.InvalidRequest("amount must be positive");
+         }
+-        if (req.amount().stripTrailingZeros().scale() > SCALE) {
+-            throw new LedgerException.InvalidRequest("amount has more than two decimal places");
+-        }
+-        return req.amount().setScale(SCALE);
++        return req.amount().setScale(SCALE, RoundingMode.HALF_UP);
+     }
+ }

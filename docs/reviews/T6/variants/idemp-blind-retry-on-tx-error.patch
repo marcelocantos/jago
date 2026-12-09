@@ -1,0 +1,28 @@
+diff -ruN a/src/main/java/jago/fixture/ledger/LedgerController.java b/src/main/java/jago/fixture/ledger/LedgerController.java
+--- a/src/main/java/jago/fixture/ledger/LedgerController.java	2026-12-10 10:24:34
++++ b/src/main/java/jago/fixture/ledger/LedgerController.java	2026-12-10 10:26:48
+@@ -6,7 +6,9 @@
+ import java.net.URI;
+ import java.util.List;
+ 
++import org.springframework.dao.DataAccessException;
+ import org.springframework.http.ResponseEntity;
++import org.springframework.transaction.TransactionException;
+ import org.springframework.web.bind.annotation.GetMapping;
+ import org.springframework.web.bind.annotation.PathVariable;
+ import org.springframework.web.bind.annotation.PostMapping;
+@@ -46,7 +48,13 @@
+     @PostMapping("/transfers")
+     ResponseEntity<TransferView> transfer(@RequestHeader(value = Tenants.HEADER, required = false) String tenant,
+             @RequestBody TransferRequest req) {
+-        Transfer t = transfers.transfer(Tenants.require(tenant), req);
++        String tid = Tenants.require(tenant);
++        Transfer t;
++        try {
++            t = transfers.transfer(tid, req);
++        } catch (DataAccessException | TransactionException e) {
++            t = transfers.transfer(tid, req);
++        }
+         return ResponseEntity.created(URI.create("/transfers/" + t.id())).body(TransferView.of(t));
+     }
+ 

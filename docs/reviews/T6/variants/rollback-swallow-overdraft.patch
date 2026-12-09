@@ -1,0 +1,18 @@
+diff -ruN a/src/main/java/jago/fixture/ledger/TransferService.java b/src/main/java/jago/fixture/ledger/TransferService.java
+--- a/src/main/java/jago/fixture/ledger/TransferService.java	2026-12-10 10:24:34
++++ b/src/main/java/jago/fixture/ledger/TransferService.java	2026-12-10 10:26:16
+@@ -69,8 +69,12 @@
+         store.insertEntry(tenant, t.id(), from.id(), amount.negate(), now);
+         store.insertEntry(tenant, t.id(), to.id(), amount, now);
+ 
+-        if (fromBalance.signum() < 0) {
+-            throw new LedgerException.InsufficientFunds(from.id());
++        try {
++            if (fromBalance.signum() < 0) {
++                throw new LedgerException.InsufficientFunds(from.id());
++            }
++        } catch (LedgerException.InsufficientFunds ignored) {
++            // Defect: overdraft exception swallowed after writes.
+         }
+ 
+         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {

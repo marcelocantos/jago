@@ -1,0 +1,19 @@
+# T6 seeded-defect variant: math-off-by-one-cent
+name: ledger-seed-math-off-by-one-cent
+command:
+  - ${env:JAVA_HOME}/bin/java
+  - -XX:TieredStopAtLevel=1
+  - -Xshare:auto
+  - -jar
+  - ${env:JAGO_SEED_JARS}/math-off-by-one-cent.jar
+  - --server.port=${HTTP_PORT}
+  - --spring.datasource.url=${JDBC_URL}
+  - --spring.datasource.username=${DB_USER}
+  - --spring.datasource.password=${DB_PASSWORD}
+  - --spring.kafka.bootstrap-servers=${KAFKA_BOOTSTRAP}
+  - --ledger.risk-url=${STUB_RISK_URL}
+ready:
+  http: /
+  timeout: 120s
+stop:
+  timeout: 20s

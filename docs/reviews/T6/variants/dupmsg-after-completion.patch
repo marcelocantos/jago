@@ -1,0 +1,47 @@
+diff -ruN a/src/main/java/jago/fixture/ledger/TransferService.java b/src/main/java/jago/fixture/ledger/TransferService.java
+--- a/src/main/java/jago/fixture/ledger/TransferService.java	2026-12-10 10:24:34
++++ b/src/main/java/jago/fixture/ledger/TransferService.java	2026-12-10 10:26:26
+@@ -61,18 +61,6 @@
+ 
+         Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);
+         Transfer t = new Transfer(UUID.randomUUID(), tenant, from.id(), to.id(), amount, "COMPLETED", now);
+-        store.insertTransfer(t);
+-
+-        BigDecimal fromBalance = from.balance().subtract(amount);
+-        store.updateBalance(tenant, from.id(), fromBalance, now);
+-        store.updateBalance(tenant, to.id(), to.balance().add(amount), now);
+-        store.insertEntry(tenant, t.id(), from.id(), amount.negate(), now);
+-        store.insertEntry(tenant, t.id(), to.id(), amount, now);
+-
+-        if (fromBalance.signum() < 0) {
+-            throw new LedgerException.InsufficientFunds(from.id());
+-        }
+-
+         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+             @Override
+             public void afterCommit() {
+@@ -82,9 +70,24 @@
+                         cache.evict(AccountQueries.key(tenant, id));
+                     }
+                 }
++            }
++
++            @Override
++            public void afterCompletion(int status) {
+                 events.completed(t);
+             }
+         });
++        store.insertTransfer(t);
++
++        BigDecimal fromBalance = from.balance().subtract(amount);
++        store.updateBalance(tenant, from.id(), fromBalance, now);
++        store.updateBalance(tenant, to.id(), to.balance().add(amount), now);
++        store.insertEntry(tenant, t.id(), from.id(), amount.negate(), now);
++        store.insertEntry(tenant, t.id(), to.id(), amount, now);
++
++        if (fromBalance.signum() < 0) {
++            throw new LedgerException.InsufficientFunds(from.id());
++        }
+         return t;
+     }
+ 

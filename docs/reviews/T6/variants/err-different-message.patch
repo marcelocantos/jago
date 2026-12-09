@@ -1,0 +1,12 @@
+diff -ruN a/src/main/java/jago/fixture/ledger/ErrorMapping.java b/src/main/java/jago/fixture/ledger/ErrorMapping.java
+--- a/src/main/java/jago/fixture/ledger/ErrorMapping.java	2026-12-10 10:24:34
++++ b/src/main/java/jago/fixture/ledger/ErrorMapping.java	2026-12-10 10:26:32
+@@ -35,7 +35,7 @@
+ 
+     @ExceptionHandler(HttpMessageNotReadableException.class)
+     ResponseEntity<Map<String, Object>> unreadable(HttpMessageNotReadableException e) {
+-        return body(HttpStatus.BAD_REQUEST, "invalid_request", "malformed request body");
++        return body(HttpStatus.BAD_REQUEST, "invalid_request", "invalid JSON payload");
+     }
+ 
+     @ExceptionHandler(LedgerException.AccountNotFound.class)

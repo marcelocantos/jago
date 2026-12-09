@@ -1,0 +1,36 @@
+diff -ruN a/src/main/java/jago/fixture/ledger/TransferService.java b/src/main/java/jago/fixture/ledger/TransferService.java
+--- a/src/main/java/jago/fixture/ledger/TransferService.java	2026-12-10 10:24:34
++++ b/src/main/java/jago/fixture/ledger/TransferService.java	2026-12-10 10:26:12
+@@ -43,7 +43,6 @@
+         this.caches = caches;
+     }
+ 
+-    @Transactional
+     public Transfer transfer(String tenant, TransferRequest req) {
+         BigDecimal amount = validate(req);
+         risk.check(tenant, req.from(), req.to(), amount);
+@@ -73,18 +72,13 @@
+             throw new LedgerException.InsufficientFunds(from.id());
+         }
+ 
+-        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+-            @Override
+-            public void afterCommit() {
+-                Cache cache = caches.getCache(AccountQueries.CACHE);
+-                if (cache != null) {
+-                    for (String id : List.of(t.from(), t.to())) {
+-                        cache.evict(AccountQueries.key(tenant, id));
+-                    }
+-                }
+-                events.completed(t);
++        Cache cache = caches.getCache(AccountQueries.CACHE);
++        if (cache != null) {
++            for (String id : List.of(t.from(), t.to())) {
++                cache.evict(AccountQueries.key(tenant, id));
+             }
+-        });
++        }
++        events.completed(t);
+         return t;
+     }
+ 

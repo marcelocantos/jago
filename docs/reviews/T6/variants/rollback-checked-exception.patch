@@ -1,0 +1,48 @@
+diff -ruN a/src/main/java/jago/fixture/ledger/ErrorMapping.java b/src/main/java/jago/fixture/ledger/ErrorMapping.java
+--- a/src/main/java/jago/fixture/ledger/ErrorMapping.java	2026-12-10 10:24:34
++++ b/src/main/java/jago/fixture/ledger/ErrorMapping.java	2026-12-10 10:26:17
+@@ -49,7 +49,7 @@
+     }
+ 
+     @ExceptionHandler(LedgerException.InsufficientFunds.class)
+-    ResponseEntity<Map<String, Object>> insufficientFunds(LedgerException e) {
++    ResponseEntity<Map<String, Object>> insufficientFunds(LedgerException.InsufficientFunds e) {
+         return body(HttpStatus.CONFLICT, props.insufficientFundsCode(), e.getMessage());
+     }
+ 
+diff -ruN a/src/main/java/jago/fixture/ledger/LedgerController.java b/src/main/java/jago/fixture/ledger/LedgerController.java
+--- a/src/main/java/jago/fixture/ledger/LedgerController.java	2026-12-10 10:24:34
++++ b/src/main/java/jago/fixture/ledger/LedgerController.java	2026-12-10 10:26:17
+@@ -45,7 +45,7 @@
+ 
+     @PostMapping("/transfers")
+     ResponseEntity<TransferView> transfer(@RequestHeader(value = Tenants.HEADER, required = false) String tenant,
+-            @RequestBody TransferRequest req) {
++            @RequestBody TransferRequest req) throws LedgerException.InsufficientFunds {
+         Transfer t = transfers.transfer(Tenants.require(tenant), req);
+         return ResponseEntity.created(URI.create("/transfers/" + t.id())).body(TransferView.of(t));
+     }
+diff -ruN a/src/main/java/jago/fixture/ledger/LedgerException.java b/src/main/java/jago/fixture/ledger/LedgerException.java
+--- a/src/main/java/jago/fixture/ledger/LedgerException.java	2026-12-10 10:24:34
++++ b/src/main/java/jago/fixture/ledger/LedgerException.java	2026-12-10 10:26:17
+@@ -33,7 +33,7 @@
+         }
+     }
+ 
+-    public static final class InsufficientFunds extends LedgerException {
++    public static final class InsufficientFunds extends Exception {
+         InsufficientFunds(String account) {
+             super("account " + account + " has insufficient funds");
+         }
+diff -ruN a/src/main/java/jago/fixture/ledger/TransferService.java b/src/main/java/jago/fixture/ledger/TransferService.java
+--- a/src/main/java/jago/fixture/ledger/TransferService.java	2026-12-10 10:24:34
++++ b/src/main/java/jago/fixture/ledger/TransferService.java	2026-12-10 10:26:17
+@@ -44,7 +44,7 @@
+     }
+ 
+     @Transactional
+-    public Transfer transfer(String tenant, TransferRequest req) {
++    public Transfer transfer(String tenant, TransferRequest req) throws LedgerException.InsufficientFunds {
+         BigDecimal amount = validate(req);
+         risk.check(tenant, req.from(), req.to(), amount);
+ 

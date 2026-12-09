@@ -1,0 +1,26 @@
+diff -ruN a/src/main/java/jago/fixture/ledger/TransferService.java b/src/main/java/jago/fixture/ledger/TransferService.java
+--- a/src/main/java/jago/fixture/ledger/TransferService.java	2026-12-10 10:24:34
++++ b/src/main/java/jago/fixture/ledger/TransferService.java	2026-12-10 10:26:37
+@@ -4,6 +4,7 @@
+ package jago.fixture.ledger;
+ 
+ import java.math.BigDecimal;
++import java.math.RoundingMode;
+ import java.time.Instant;
+ import java.time.temporal.ChronoUnit;
+ import java.util.List;
+@@ -63,9 +64,12 @@
+         Transfer t = new Transfer(UUID.randomUUID(), tenant, from.id(), to.id(), amount, "COMPLETED", now);
+         store.insertTransfer(t);
+ 
+-        BigDecimal fromBalance = from.balance().subtract(amount);
++        BigDecimal fromBalance = BigDecimal.valueOf(from.balance().doubleValue() - amount.doubleValue())
++            .setScale(SCALE, RoundingMode.HALF_UP);
++        BigDecimal toBalance = BigDecimal.valueOf(to.balance().doubleValue() + amount.doubleValue())
++            .setScale(SCALE, RoundingMode.HALF_UP);
+         store.updateBalance(tenant, from.id(), fromBalance, now);
+-        store.updateBalance(tenant, to.id(), to.balance().add(amount), now);
++        store.updateBalance(tenant, to.id(), toBalance, now);
+         store.insertEntry(tenant, t.id(), from.id(), amount.negate(), now);
+         store.insertEntry(tenant, t.id(), to.id(), amount, now);
+ 

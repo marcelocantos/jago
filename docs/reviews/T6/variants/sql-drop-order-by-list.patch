@@ -1,0 +1,12 @@
+diff -ruN a/src/main/java/jago/fixture/ledger/LedgerStore.java b/src/main/java/jago/fixture/ledger/LedgerStore.java
+--- a/src/main/java/jago/fixture/ledger/LedgerStore.java	2026-12-10 10:24:34
++++ b/src/main/java/jago/fixture/ledger/LedgerStore.java	2026-12-10 10:26:39
+@@ -36,7 +36,7 @@
+     }
+ 
+     List<Account> listAccounts(String tenant) {
+-        return jdbc.sql(ACCOUNT_COLUMNS + " WHERE tenant = ? ORDER BY id")
++        return jdbc.sql(ACCOUNT_COLUMNS + " WHERE tenant = ?")
+             .param(tenant)
+             .query(LedgerStore::account).list();
+     }

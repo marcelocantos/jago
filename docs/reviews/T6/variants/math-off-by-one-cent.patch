@@ -1,0 +1,12 @@
+diff -ruN a/src/main/java/jago/fixture/ledger/TransferService.java b/src/main/java/jago/fixture/ledger/TransferService.java
+--- a/src/main/java/jago/fixture/ledger/TransferService.java	2026-12-10 10:24:34
++++ b/src/main/java/jago/fixture/ledger/TransferService.java	2026-12-10 10:26:35
+@@ -65,7 +65,7 @@
+ 
+         BigDecimal fromBalance = from.balance().subtract(amount);
+         store.updateBalance(tenant, from.id(), fromBalance, now);
+-        store.updateBalance(tenant, to.id(), to.balance().add(amount), now);
++        store.updateBalance(tenant, to.id(), to.balance().add(amount).subtract(new BigDecimal("0.01")), now);
+         store.insertEntry(tenant, t.id(), from.id(), amount.negate(), now);
+         store.insertEntry(tenant, t.id(), to.id(), amount, now);
+ 

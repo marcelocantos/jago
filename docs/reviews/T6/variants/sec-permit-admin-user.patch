@@ -1,0 +1,12 @@
+diff -ruN a/src/main/java/jago/fixture/ledger/SecurityConfig.java b/src/main/java/jago/fixture/ledger/SecurityConfig.java
+--- a/src/main/java/jago/fixture/ledger/SecurityConfig.java	2026-12-10 10:24:34
++++ b/src/main/java/jago/fixture/ledger/SecurityConfig.java	2026-12-10 10:26:42
+@@ -23,7 +23,7 @@
+             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+             .authorizeHttpRequests(a -> a
+                 .requestMatchers("/error").permitAll()
+-                .requestMatchers("/admin/**").hasRole("ADMIN")
++                .requestMatchers("/admin/**").authenticated()
+                 .anyRequest().authenticated())
+             .httpBasic(withDefaults());
+         return http.build();

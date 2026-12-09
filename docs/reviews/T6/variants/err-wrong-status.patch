@@ -1,0 +1,12 @@
+diff -ruN a/src/main/java/jago/fixture/ledger/ErrorMapping.java b/src/main/java/jago/fixture/ledger/ErrorMapping.java
+--- a/src/main/java/jago/fixture/ledger/ErrorMapping.java	2026-12-10 10:24:34
++++ b/src/main/java/jago/fixture/ledger/ErrorMapping.java	2026-12-10 10:26:31
+@@ -55,7 +55,7 @@
+ 
+     @ExceptionHandler(LedgerException.RiskRejected.class)
+     ResponseEntity<Map<String, Object>> riskRejected(LedgerException e) {
+-        return body(HttpStatus.UNPROCESSABLE_ENTITY, "risk_rejected", e.getMessage());
++        return body(HttpStatus.BAD_REQUEST, "risk_rejected", e.getMessage());
+     }
+ 
+     @ExceptionHandler(LedgerException.RiskUnavailable.class)

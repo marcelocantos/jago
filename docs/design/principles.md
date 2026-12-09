@@ -157,3 +157,33 @@ by default, checked mechanically per framework version.
   dependency of the rest is.
 - How often two environments of one service differ in what code they
   need.
+
+## 8. Libraries that need explicit accommodation
+
+Decided by the owner on 10 December 2026, during the first build pass.
+None of it is built unless a target says so.
+
+These need explicit accommodation of the kind the Spring packs give
+(a model of the seam and a Go side held to the real library):
+
+| Kind | Libraries |
+|---|---|
+| Persistence and migration | Hibernate; Oracle JDBC; Liquibase |
+| Workflow, routing, messaging | Temporal SDK; Apache Camel; the MQ client |
+| Compile-time generators | Lombok; MapStruct |
+| Observability and logging | the OpenTelemetry agent; slf4j and logback |
+| Compression | snappy; zstd |
+| JDK | `BigDecimal`; `java.time`; `java.util.regex`; JDK concurrency |
+
+Every other library that uses reflection should be supportable by a
+generic translation of reflection, for the uses that port cleanly to
+Go equivalents. This changes what the sweep's reflective sites mean:
+a reflective call in kept code is no longer only "resolved statically"
+or "open"; one whose use ports cleanly can be resolved by the
+reflection lane. Where a library builds implementations at run time
+from interfaces (Temporal's stubs are the likely case), `reflect.MakeFunc`
+or eager code generation at build time may be warranted.
+
+Where this stands after the first pass is in
+[../judgement-calls.md](../judgement-calls.md) (J17) and in the
+targets that carry each item.

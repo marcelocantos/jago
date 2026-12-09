@@ -1,0 +1,12 @@
+diff -ruN a/src/main/java/jago/fixture/ledger/TransferService.java b/src/main/java/jago/fixture/ledger/TransferService.java
+--- a/src/main/java/jago/fixture/ledger/TransferService.java	2026-12-10 10:24:34
++++ b/src/main/java/jago/fixture/ledger/TransferService.java	2026-12-10 10:26:41
+@@ -46,7 +46,7 @@
+     @Transactional
+     public Transfer transfer(String tenant, TransferRequest req) {
+         BigDecimal amount = validate(req);
+-        risk.check(tenant, req.from(), req.to(), amount);
++        // Defect: skipped outbound risk check.
+ 
+         Map<String, Account> locked = store.lockAccounts(tenant, req.from(), req.to()).stream()
+             .collect(Collectors.toMap(Account::id, Function.identity()));

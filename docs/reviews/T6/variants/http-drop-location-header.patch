@@ -1,0 +1,20 @@
+diff -ruN a/src/main/java/jago/fixture/ledger/LedgerController.java b/src/main/java/jago/fixture/ledger/LedgerController.java
+--- a/src/main/java/jago/fixture/ledger/LedgerController.java	2026-12-10 10:24:34
++++ b/src/main/java/jago/fixture/ledger/LedgerController.java	2026-12-10 10:26:44
+@@ -6,6 +6,7 @@
+ import java.net.URI;
+ import java.util.List;
+ 
++import org.springframework.http.HttpStatus;
+ import org.springframework.http.ResponseEntity;
+ import org.springframework.web.bind.annotation.GetMapping;
+ import org.springframework.web.bind.annotation.PathVariable;
+@@ -47,7 +48,7 @@
+     ResponseEntity<TransferView> transfer(@RequestHeader(value = Tenants.HEADER, required = false) String tenant,
+             @RequestBody TransferRequest req) {
+         Transfer t = transfers.transfer(Tenants.require(tenant), req);
+-        return ResponseEntity.created(URI.create("/transfers/" + t.id())).body(TransferView.of(t));
++        return ResponseEntity.status(HttpStatus.CREATED).body(TransferView.of(t));
+     }
+ 
+     @GetMapping("/transfers/{id}")

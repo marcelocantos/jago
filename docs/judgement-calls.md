@@ -314,3 +314,39 @@ configurations witnessed. A `spring.jackson.*` key that changes the
 property list makes those keys part of the supported region.
 
 **Reversal cost.** Medium.
+
+## J15. The census's kill criterion, fixed before any corpus service was measured
+
+**Question.** 🎯T7 says "few transferable write operations despite
+common bean kinds is recorded as a failure of the lane ladder as the
+headline strategy". That needs numbers, and they must be chosen before
+the data is seen.
+
+**Choice.** Written into `internal/census/aggregate.go` and committed
+before the clerk delivered the corpus (the orchestrator had measured
+only PetClinic):
+
+- A *blocker* is anything in an operation's closure that no pack
+  supports: a framework type or member, or an open JVM primitive.
+- A blocker is *common* when at least a third of the measured services
+  (and at least two) use it.
+- A *write operation* is an HTTP operation with method POST, PUT,
+  PATCH or DELETE, or any scheduled or listener operation.
+- **The ladder fails as the headline strategy when, with every common
+  blocker supported, fewer than one write operation in ten closes.**
+
+The report also gives the whole curve (operations closing as the N
+most widely used blockers are supported) and whether the distribution
+has a dense head (a tenth of the blockers or fewer accounting for half
+of all uses), so the owner can apply another threshold.
+
+**Alternatives.** Decide after seeing the distribution (a maker
+choosing its own pass mark). A threshold on beans, not operations
+(the measure the red-team review said rewards the wrong thing).
+
+**Limits to state with the result.** The criterion measures the
+framework seam only. It assumes the faithful lane can translate every
+application method body and every JDK call, which is not true yet, and
+it counts HTTP method as the sign of a write. Both make it optimistic.
+
+**Reversal cost.** None; it is a formula over recorded data.

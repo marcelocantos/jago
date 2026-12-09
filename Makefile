@@ -14,3 +14,40 @@ vet:
 
 test:
 	go test ./...
+
+# --- oracle (owned by the oracle maker; see oracle/README.md) ----------
+ORACLE_BIN := bin/jago-oracle
+ORACLE_FIXTURE := oracle/fixture/ledger
+ORACLE_SCRATCH ?= $(shell scratch-root 2>/dev/null || echo "$${TMPDIR:-/tmp}")
+ORACLE_JAVA_HOME ?= $(or $(JAVA_HOME),$(shell /usr/libexec/java_home -v 21 2>/dev/null))
+
+.PHONY: oracle-bin oracle-fixture oracle-vet oracle-test oracle-selftest
+
+oracle-bin:
+	go build -o $(ORACLE_BIN) ./oracle/cmd/jago-oracle
+
+oracle-fixture:
+	JAVA_HOME="$(ORACLE_JAVA_HOME)" gradle -q -p $(ORACLE_FIXTURE) bootJar pgjdbc
+
+oracle-vet:
+	go vet ./oracle/...
+
+oracle-test: oracle-fixture
+	JAVA_HOME="$(ORACLE_JAVA_HOME)" go test ./oracle/...
+
+# Acceptance items 1 and 3 of docs/design/oracle.md: record the fixture,
+# derive noise, mutate every channel, replay a fresh JVM (no difference),
+# replay the negative control (differences named).
+oracle-selftest: oracle-fixture oracle-bin
+	JAVA_HOME="$(ORACLE_JAVA_HOME)" ORACLE_BIN="$(ORACLE_BIN)" oracle/selftest.sh "$(ORACLE_SCRATCH)"
+
+# The front end's annotation-processor test needs Lombok and MapStruct.
+# They are fetched into a scratch directory, never into the repository.
+APT_LIBS := $(shell scratch-root)/jago-apt-libs
+.PHONY: frontend-apt-test
+frontend-apt-test:
+	mkdir -p $(APT_LIBS)
+	test -f $(APT_LIBS)/lombok.jar || curl -fsSL -o $(APT_LIBS)/lombok.jar https://repo1.maven.org/maven2/org/projectlombok/lombok/1.18.40/lombok-1.18.40.jar
+	test -f $(APT_LIBS)/mapstruct.jar || curl -fsSL -o $(APT_LIBS)/mapstruct.jar https://repo1.maven.org/maven2/org/mapstruct/mapstruct/1.6.3/mapstruct-1.6.3.jar
+	test -f $(APT_LIBS)/mapstruct-processor.jar || curl -fsSL -o $(APT_LIBS)/mapstruct-processor.jar https://repo1.maven.org/maven2/org/mapstruct/mapstruct-processor/1.6.3/mapstruct-processor-1.6.3.jar
+	JAGO_APT_LIBS=$(APT_LIBS) go test ./internal/frontend/

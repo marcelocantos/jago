@@ -104,13 +104,15 @@ func Recorded(pack, bootLine string) ([]string, error) {
 
 // Texts that differ between two runs of the same implementation and are
 // masked on both sides before comparing: a pool wait in milliseconds,
-// and a transaction deadline.
+// a transaction deadline, and the identity hash in the default
+// toString of a byte array.
 var noise = []struct {
 	re   *regexp.Regexp
 	repl string
 }{
 	{regexp.MustCompile(`request timed out after \d+ms`), "request timed out after <N>ms"},
 	{regexp.MustCompile(`deadline was .*$`), "deadline was <T>"},
+	{regexp.MustCompile(`\[B@[0-9a-f]+`), "[B@<hash>"},
 }
 
 func mask(s *string) *string {
@@ -124,12 +126,40 @@ func mask(s *string) *string {
 	return &out
 }
 
+// normalise prepares a recorded value for comparison: the concrete
+// class of a list, set or other collection is not compared (a scenario
+// may build one with List.of where its twin uses an ArrayList); the
+// class of a map is.
+func normalise(v *Value) *Value {
+	if v == nil {
+		return nil
+	}
+	c := *v
+	if c.Type == "list" || c.Type == "set" || c.Type == "collection" {
+		c.Class = ""
+	}
+	if c.Items != nil {
+		c.Items = make([]Value, len(v.Items))
+		for i := range v.Items {
+			c.Items[i] = *normalise(&v.Items[i])
+		}
+	}
+	if c.Entries != nil {
+		c.Entries = make([][2]Value, len(v.Entries))
+		for i := range v.Entries {
+			c.Entries[i] = [2]Value{*normalise(&v.Entries[i][0]), *normalise(&v.Entries[i][1])}
+		}
+	}
+	return &c
+}
+
 func maskException(e *Exception) *Exception {
 	if e == nil {
 		return nil
 	}
 	c := *e
 	c.Message = mask(e.Message)
+	c.UpdateCounts = normalise(e.UpdateCounts)
 	c.Cause = maskException(e.Cause)
 	return &c
 }
@@ -153,6 +183,7 @@ func Diff(want, got *Fixture) []string {
 		}
 		w, g := want.Steps[i], got.Steps[i]
 		w.Exception, g.Exception = maskException(w.Exception), maskException(g.Exception)
+		w.Value, g.Value = normalise(w.Value), normalise(g.Value)
 		wj, gj := compact(w), compact(g)
 		if wj != gj {
 			add("step %d %q:\n    spring: %s\n    go:     %s", i, w.Name, wj, gj)

@@ -6,6 +6,7 @@ package jdbctest
 import (
 	"bufio"
 	"context"
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -256,6 +257,13 @@ func (s *Suite) Replay(t *testing.T, pack string, scenarios map[string]Scenario)
 				t.Fatal(err)
 			}
 			got := s.RunScenario(t, name, scenarios[name])
+			if dir := os.Getenv("JAGO_JDBC_DUMP"); dir != "" {
+				// For inspecting a mismatch: what the Go side did, in
+				// the fixture's own form.
+				data, _ := json.MarshalIndent(got, "", "  ")
+				os.MkdirAll(filepath.Join(dir, pack), 0o755)
+				os.WriteFile(filepath.Join(dir, name+".json"), data, 0o644)
+			}
 			diffs := Diff(want, got)
 			for i, d := range diffs {
 				if i == 12 {

@@ -195,48 +195,51 @@ func (rs *ResultSet) GetObjectClass(index int32, class *java.Class) any {
 			throwJava(java.New1((*java.ClassCastException).InitM, "Cannot cast "+className(obj)+" to java.util.UUID"))
 		}
 		return obj
-	case "java.time.LocalDate":
-		need(sqlType == TypesDate || oid == oidTimestamp)
+	case "java.time.LocalDate", "java.time.LocalTime", "java.time.LocalDateTime", "java.time.OffsetDateTime":
+		// For the java.time classes pgjdbc looks at the value first.
 		v := rs.raw(index)
 		if v == nil {
 			return nil
 		}
-		if sqlType == TypesDate {
-			p := parseBackendTimestamp(string(v))
+		ok := false
+		switch name {
+		case "java.time.LocalDate":
+			ok = sqlType == TypesDate || oid == oidTimestamp
+		case "java.time.LocalTime":
+			ok = sqlType == TypesTime
+		case "java.time.LocalDateTime":
+			ok = oid == oidTimestamp
+		case "java.time.OffsetDateTime":
+			ok = oid == oidTimestamp || oid == oidTimestamptz
+		}
+		if !ok {
+			psql("Cannot convert the column of type "+oidConstantName(info.name)+" to requested type "+name+".", "42821")
+		}
+		p := parseBackendTimestamp(string(v))
+		switch name {
+		case "java.time.LocalDate":
 			return newValue(name, isoLocalDate(time.Date(p.calendarYear(), time.Month(p.month), p.day, 0, 0, 0, 0, time.UTC)))
-		}
-		p := parseBackendTimestamp(string(v))
-		return newValue(name, isoLocalDate(time.Date(p.calendarYear(), time.Month(p.month), p.day, 0, 0, 0, 0, time.UTC)))
-	case "java.time.LocalTime":
-		need(sqlType == TypesTime)
-		v := rs.raw(index)
-		if v == nil {
-			return nil
-		}
-		p := parseBackendTimestamp(string(v))
-		return newValue(name, isoLocalTime(p.hour, p.minute, p.second, p.nanos))
-	case "java.time.LocalDateTime":
-		need(oid == oidTimestamp)
-		v := rs.raw(index)
-		if v == nil {
-			return nil
-		}
-		p := parseBackendTimestamp(string(v))
-		return newValue(name, isoLocalDateTime(time.Date(p.calendarYear(), time.Month(p.month), p.day, p.hour, p.minute, p.second, p.nanos, time.UTC)))
-	case "java.time.OffsetDateTime":
-		need(oid == oidTimestamp || oid == oidTimestamptz)
-		v := rs.raw(index)
-		if v == nil {
-			return nil
+		case "java.time.LocalTime":
+			return newValue(name, isoLocalTime(p.hour, p.minute, p.second, p.nanos))
+		case "java.time.LocalDateTime":
+			return newValue(name, isoLocalDateTime(time.Date(p.calendarYear(), time.Month(p.month), p.day, p.hour, p.minute, p.second, p.nanos, time.UTC)))
 		}
 		// pgjdbc returns the instant at offset zero; a timestamp
 		// without zone is read as if it were UTC.
-		p := parseBackendTimestamp(string(v))
 		at := time.Date(p.calendarYear(), time.Month(p.month), p.day, p.hour, p.minute, p.second, p.nanos, time.FixedZone("", p.offset)).UTC()
 		return newValue(name, isoLocalDateTime(at)+"Z")
 	}
 	unsupported()
 	return nil
+}
+
+// oidConstantName is pgjdbc's Oid.toString: the constant name of a type, with
+// _ARRAY for an array type.
+func oidConstantName(typeName string) string {
+	if elem, ok := strings.CutPrefix(typeName, "_"); ok {
+		return strings.ToUpper(elem) + "_ARRAY"
+	}
+	return strings.ToUpper(typeName)
 }
 
 // isInstance is Class.isInstance for the classes a column value can
@@ -489,11 +492,7 @@ func parseNumber(text, target string) any {
 	case "java.lang.Long":
 		return java.LongValueOf(trimmed)
 	case "java.math.BigInteger":
-		digits := strings.TrimLeft(trimmed, "+-")
-		if digits == "" || strings.Trim(digits, "0123456789") != "" || len(trimmed)-len(digits) > 1 {
-			nfe()
-		}
-		return java.NewBigIntegerString(trimmed)
+		return parseBigInteger(trimmed)
 	case "java.lang.Float":
 		if !floatPattern.MatchString(trimmed) {
 			nfe()
@@ -509,6 +508,56 @@ func parseNumber(text, target string) any {
 	return nil
 }
 
+// parseBigInteger is new BigInteger(String) with the messages of the
+// JDK's digit-group parser.
+func parseBigInteger(val string) *java.BigInteger {
+	fail := func(message string) { throwJava(java.NewNumberFormatException(message)) }
+	units := []rune(val)
+	if len(units) == 0 {
+		fail("Zero length BigInteger")
+	}
+	cursor := 0
+	minus, plus := strings.LastIndex(val, "-"), strings.LastIndex(val, "+")
+	if minus >= 0 {
+		if minus != 0 || plus >= 0 {
+			fail("Illegal embedded sign character")
+		}
+		cursor = 1
+	} else if plus >= 0 {
+		if plus != 0 {
+			fail("Illegal embedded sign character")
+		}
+		cursor = 1
+	}
+	if cursor == len(units) {
+		fail("Zero length BigInteger")
+	}
+	for cursor < len(units) && units[cursor] == '0' {
+		cursor++
+	}
+	if cursor == len(units) {
+		return java.BigIntegerValueOf(0)
+	}
+	digits := len(units) - cursor
+	first := digits % 9
+	if first == 0 {
+		first = 9
+	}
+	group := string(units[cursor : cursor+first])
+	if _, err := strconv.ParseUint(group, 10, 32); err != nil {
+		fail("For input string: \"" + group + "\"")
+	}
+	for at := cursor + first; at < len(units); at += 9 {
+		chunk := units[at : at+9]
+		for i, r := range chunk {
+			if r < '0' || r > '9' {
+				fail("Error at index " + strconv.Itoa(i) + " in: \"" + string(chunk) + "\"")
+			}
+		}
+	}
+	return java.NewBigIntegerString(val)
+}
+
 var numberClasses = map[string]bool{
 	"java.lang.Byte": true, "java.lang.Short": true, "java.lang.Integer": true, "java.lang.Long": true,
 	"java.lang.Float": true, "java.lang.Double": true, "java.math.BigDecimal": true, "java.math.BigInteger": true,
@@ -518,6 +567,16 @@ var numberClasses = map[string]bool{
 func cannotConvert(value any, required *java.Class) {
 	illegalArgument("Value [" + java.Str(value) + "] is of type [" + className(value) + "] and cannot be converted to required type [" +
 		required.GetName() + "]")
+}
+
+// conversionFailed is Spring's ConversionFailedException for a
+// java.sql.Date or Time asked for as an Instant: the conversion
+// service finds toInstant(), which those classes do not support.
+func conversionFailed(value any, required *java.Class) {
+	cause := java.New0((*java.UnsupportedOperationException).Init0)
+	throwJava(java.New2((*ConversionFailedException).InitMC,
+		"Failed to convert from type ["+className(value)+"] to type ["+required.GetName()+"] for value ["+java.ToString(value)+"]",
+		java.Throwable(cause)))
 }
 
 // convertValueToRequiredType is SingleColumnRowMapper's conversion of
@@ -546,12 +605,18 @@ func convertValueToRequiredType(value any, required *java.Class) any {
 			return v.ToInstant()
 		}
 	case *Date:
-		if name == "java.time.LocalDate" {
+		switch name {
+		case "java.time.LocalDate":
 			return v.ToLocalDate()
+		case "java.time.Instant":
+			conversionFailed(value, required)
 		}
 	case *Time:
-		if name == "java.time.LocalTime" {
+		switch name {
+		case "java.time.LocalTime":
 			return v.ToLocalTime()
+		case "java.time.Instant":
+			conversionFailed(value, required)
 		}
 	case string:
 		switch {

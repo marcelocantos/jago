@@ -100,6 +100,7 @@ types:
       "<init>(Ljava/lang/String;)V": {go: 'java.NNS($0, java.NullString)'}
       "<init>([C)V": {go: "java.StringValueOfChars($0)"}
       "<init>([CII)V": {go: "java.StringValueOfCharsRange($0, $1, $2)"}
+      CASE_INSENSITIVE_ORDER: {go: "java.StringCaseInsensitiveOrder"}
       "length()I": {go: "java.StringLength($recv)"}
       "charAt(I)C": {go: "java.StringCharAt($recv, $0)"}
       "codePointAt(I)I": {go: "java.StringCodePointAt($recv, $0)"}

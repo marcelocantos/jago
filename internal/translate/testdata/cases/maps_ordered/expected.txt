@@ -1,0 +1,18 @@
+{zeta=4, mid=13, alpha=5, new=6}
+[zeta, mid, alpha, new] [4, 13, 5, 6] [zeta=4, mid=13, alpha=5, new=6]
+{zeta=4, alpha=5, new=6}
+{zeta=16, alpha=25, new=18}
+zeta=16;alpha=25;new=18;
+-1 false true
+[a, b, c]
+{apple=2, mango=4, pear=1, zebra=3}
+apple zebra mango pear null null
+{apple=2} {mango=4, pear=1, zebra=3} {mango=4, pear=1}
+2 zebra {zebra=3, pear=1, mango=4, apple=2}
+apple=2 {mango=4, pear=1, zebra=3}
+{b=4, a=2, bb=3, ccc=1, aaa=5}
+{50=fifty, 5=five, -5=minus}
+[1, 3, 5, 7, 9] 1 9 3 5 [1, 3] [5, 7, 9] [9, 7, 5, 3, 1]
+null key rejected
+not comparable
+{alpha=25, new=18, zeta=16} true true

@@ -47,21 +47,25 @@ const (
 	hashDefaultCapacity = 16
 	hashMaxCapacity     = 1 << 30
 	hashLoadFactor      = 0.75
+	treeifyThreshold    = 8
+	minTreeifyCapacity  = 64
 )
 
 // hashMapBase is java.util.HashMap's table, reproduced so iteration
 // follows the JVM's order: same hash spreading, same bucket index,
 // same resize points, the same position of a new node in its bucket
-// (tail for put, head for compute/merge), and resize splitting that
-// keeps relative order. Bins are never treeified: a treeified bin
-// iterates in a different order, but it takes eight colliding keys in
-// a table of at least 64 buckets.
+// (tail for put, head for compute/merge), resize splitting that keeps
+// relative order, and the resize a long bin triggers in a small table.
+// Bins are never turned into trees: a tree bin iterates in a different
+// order, but it takes nine keys in one bucket of a table of at least
+// 64 buckets.
 type hashMapBase struct {
 	table      []*hashNode
 	size       int32
 	threshold  int32
 	loadFactor float32
 	modCount   int32
+	binCount   int  // nodes in the bin the last compute looked in
 	linked     bool // LinkedHashMap: iterate in insertion order
 	head, tail *hashNode
 	class      *Class
@@ -290,6 +294,14 @@ func (m *hashMapBase) resize() {
 	}
 }
 
+// treeifyBin is HashMap.treeifyBin for a table still below the
+// minimum tree capacity: it resizes instead.
+func (m *hashMapBase) treeifyBin() {
+	if len(m.table) < minTreeifyCapacity {
+		m.resize()
+	}
+}
+
 func (m *hashMapBase) newNode(h int32, key, value any, next *hashNode) *hashNode {
 	n := &hashNode{hash: h, key: key, value: value, next: next}
 	if m.linked {
@@ -317,6 +329,7 @@ func (m *hashMapBase) putVal(key, value any, onlyIfAbsent bool) any {
 	if p == nil {
 		m.table[i] = m.newNode(h, key, value, nil)
 	} else {
+		binCount := 0
 		for {
 			if p.hash == h && (p.key == key || key != nil && keyEquals(key, p.key)) {
 				old := p.value
@@ -327,9 +340,13 @@ func (m *hashMapBase) putVal(key, value any, onlyIfAbsent bool) any {
 			}
 			if p.next == nil {
 				p.next = m.newNode(h, key, value, nil)
+				if binCount >= treeifyThreshold-1 {
+					m.treeifyBin()
+				}
 				break
 			}
 			p = p.next
+			binCount++
 		}
 	}
 	m.modCount++
@@ -465,16 +482,21 @@ func (m *hashMapBase) preCompute(key any) (h int32, i int, old *hashNode) {
 		m.resize()
 	}
 	i = int(h) & (len(m.table) - 1)
+	m.binCount = 0
 	for e := m.table[i]; e != nil; e = e.next {
 		if e.hash == h && (e.key == key || key != nil && keyEquals(key, e.key)) {
 			return h, i, e
 		}
+		m.binCount++
 	}
 	return h, i, nil
 }
 
 func (m *hashMapBase) insertHead(h int32, i int, key, value any, mc int32) {
 	m.table[i] = m.newNode(h, key, value, m.table[i])
+	if m.binCount >= treeifyThreshold-1 {
+		m.treeifyBin()
+	}
 	m.modCount = mc + 1
 	m.size++
 }

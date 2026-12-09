@@ -1,0 +1,16 @@
+outer#1 counter=12 shared=100
+outer#2 counter=12 shared=100
+deep 2 of outer c=12
+109
+hi ann from outer (1,2,12)
+hi bob from outer (2,2,50)
+[a, b, aa, bb, ccc]
+155,157
+t1t2
+2
+anonymous runnable t
+custom object
+cases.nested_classes.Main$Inner
+cases.nested_classes.Main$Nested
+cases.nested_classes.Main$1
+Nested||

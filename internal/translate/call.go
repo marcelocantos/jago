@@ -143,6 +143,7 @@ type rawArg struct {
 
 type call struct {
 	raws    []rawArg
+	rawOnly map[int]bool // arguments the template uses only as $Nraw
 	n       *frontend.Node
 	sym     *frontend.Symbol
 	selType *jtype // the method type as instantiated at the call
@@ -251,6 +252,14 @@ func (f *fn) convertArgs(c *call, params []*jtype) (codes []string, pure bool) {
 			f.errf(c.n, "more arguments than parameters in a call to %s", c.sym.Name)
 			break
 		}
+		if c.rawOnly[i] {
+			// The template takes this argument in its own Go type.
+			codes = append(codes, "nil")
+			if !f.argEffectFree(a) {
+				pure = false
+			}
+			continue
+		}
 		to := params[i]
 		saved := f.allowArrayCopy
 		f.allowArrayCopy = c.sym.Varargs && i == len(params)-1
@@ -264,10 +273,13 @@ func (f *fn) convertArgs(c *call, params []*jtype) (codes []string, pure bool) {
 		last := params[len(params)-1]
 		var elems []string
 		for _, a := range rest {
-			elems = append(elems, f.argAs(a, last.elem))
 			if !f.argEffectFree(a) {
 				pure = false
 			}
+			if c.rawOnly[len(params)-1] {
+				continue
+			}
+			elems = append(elems, f.argAs(a, last.elem))
 		}
 		codes = append(codes, f.tr.goType(last)+"{"+strings.Join(elems, ", ")+"}")
 	}
@@ -304,6 +316,11 @@ func (f *fn) withTemps(recv string, check func(string) string, args []string, pu
 	pre := r + " := " + recv + "; "
 	names := make([]string, len(args))
 	for i, a := range args {
+		if a == "nil" {
+			// A placeholder for an argument the template does not take.
+			names[i] = a
+			continue
+		}
 		names[i] = f.temp("a")
 		pre += names[i] + " := " + a + "; "
 	}
@@ -807,9 +824,52 @@ func (f *fn) modelCall(c *call) (string, *jtype) {
 		return "nil", c.static
 	}
 	params, result := f.modelSig(c, mm.Go)
-	if strings.Contains(mm.Go, "raw") || strings.Contains(mm.Go, "conv") {
-		c.raws = f.rawArgs(c, params)
+	// An argument the template takes raw, or does not use at all, is
+	// not converted to the parameter's Go type.
+	var unused []string
+	if !bareName.MatchString(mm.Go) {
+		if strings.Contains(mm.Go, "raw") || strings.Contains(mm.Go, "conv") {
+			c.raws = f.rawArgs(c, params)
+		}
+		c.rawOnly = map[int]bool{}
+		plain := map[string]bool{}
+		for _, m := range templateVar.FindAllStringSubmatch(mm.Go, -1) {
+			plain[m[1]] = true
+		}
+		fixed, _, _ := f.packArgs(c, params)
+		for i := range params {
+			n := strconv.Itoa(i)
+			if plain[n] || plain["args"] {
+				continue
+			}
+			c.rawOnly[i] = true
+			if !plain[n+"raw"] && i < len(fixed) && !f.argEffectFree(fixed[i]) {
+				// Not used by the template, but its evaluation has an
+				// effect: evaluate it for the effect.
+				code, _ := f.exprTyped(fixed[i].node)
+				unused = append(unused, code)
+			}
+		}
 	}
+	if len(unused) > 0 {
+		code, rt := f.modelCallBody(c, mm, found, params, result)
+		pre := ""
+		for _, u := range unused {
+			pre += "_ = " + u + "; "
+		}
+		if tr.repOf(rt) == rVoid {
+			return "func() { " + pre + code + " }()", rt
+		}
+		return "func() " + tr.goType(rt) + " { " + pre + "return " + code + " }()", rt
+	}
+	return f.modelCallBody(c, mm, found, params, result)
+}
+
+// modelCallBody builds the call once the member and its Go-side
+// signature are known.
+func (f *fn) modelCallBody(c *call, mm packs.ModelMember, found string, params []*jtype, result *jtype) (string, *jtype) {
+	tr := f.tr
+	sym := c.sym
 	args, pure := f.convertArgs(c, params)
 	foundT := &jtype{k: 'L', name: found}
 	if sym.Static {
@@ -901,6 +961,10 @@ func (f *fn) tempCall(recv string, check func(string) string, args []string, res
 	}
 	names := make([]string, len(args))
 	for i, a := range args {
+		if a == "nil" {
+			names[i] = a
+			continue
+		}
 		names[i] = f.temp("a")
 		pre += names[i] + " := " + a + "; _ = " + names[i] + "; "
 	}

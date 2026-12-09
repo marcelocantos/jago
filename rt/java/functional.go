@@ -249,3 +249,8 @@ func BinaryOperatorMaxBy(c Comparator) BinaryOperator {
 		return b
 	}
 }
+
+// StringCaseInsensitiveOrder is String.CASE_INSENSITIVE_ORDER.
+var StringCaseInsensitiveOrder Comparator = func(a, b any) int32 {
+	return StringCompareToIgnoreCase(AStr(nonNullArg(a)), AStr(nonNullArg(b)))
+}

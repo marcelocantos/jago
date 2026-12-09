@@ -1,0 +1,35 @@
+[b, c, a, d, a] 5
+a24false
+true false b [c, d, a]
+[C, a, d]
+[d, a, C]
+[C, a, d]
+[a, d]
+[C, X, d]
+[C]
+[7, 1, 9, 3, 5] 9 1
+[1, 3, 5]
+[10, 30, 50]
+[10, 50]
+[50]
+[1, 3]
+Index 10 out of bounds for length 1
+NSE null
+[x, Y, z]
+UOE null
+UOE null
+NPE in List.of
+[C, live] true true
+[] [1] [ab, ab, ab]
+true 3325130 994
+[0, 1, 2, 3] 0 0 3 1 [1, 2]
+[2, 100, 4]
+2 C [C, live]
+2
+[1, 2, 3] 6
+[Alpha, Bravo, charlie, delta]
+[delta, charlie, Bravo, Alpha]
+[[1, 2], [1, 2]] true
+[(this Collection)]
+false true true
+[]

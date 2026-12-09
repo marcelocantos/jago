@@ -1,0 +1,30 @@
+{banana=0, date=3, apple=1, cherry=2, honeydew=7, kiwi=8, lemon=9, nectarine=11, fig=5, grape=6, elderberry=4, mango=10}
+{banana=0, date=3, cherry=2, kiwi=8, nectarine=11, fig=5, grape=6, elderberry=4, mango=10, orange=12, apple=1, honeydew=7, lemon=9}
+{banana=0, date=3, papaya=13, cherry=2, raspberry=15, kiwi=8, nectarine=11, fig=5, strawberry=16, grape=6, elderberry=4, mango=10, orange=12, apple=1, honeydew=7, lemon=9, quince=14}
+[banana, date, papaya, cherry, raspberry, kiwi, nectarine, fig, strawberry, grape, elderberry, mango, orange, apple, honeydew, lemon, quince]
+[0, 3, 13, 2, 15, 8, 11, 5, 16, 6, 4, 10, 12, 1, 7, 9, 14]
+{banana=0, date=3, papaya=13, cherry=2, raspberry=15, kiwi=8, nectarine=11, fig=5, strawberry=16, grape=6, zucchini=100, elderberry=4, orange=12, honeydew=7, apple=99, lemon=9, quince=14}
+{banana=0, date=3, papaya=13, cherry=-2, raspberry=15, kiwi=-8, nectarine=11, fig=5, strawberry=-16, grape=-6, zucchini=-100, elderberry=-4, orange=-12, honeydew=7, apple=99, lemon=9, quince=-14}
+{259=v37, 196=v28, 133=v19, 70=v10, 7=v1, 238=v34, 175=v25, 112=v16, 49=v7, 280=v40, 217=v31, 154=v22, 91=v13, 28=v4}
+{null=nullkey, 65539=spread, 259=v37, 196=v28, -5=neg, 133=v19, 70=v10, 7=v1, 238=v34, 175=v25, 112=v16, 1048576=big, 49=v7, 280=v40, 217=v31, 154=v22, 91=v13, 28=v4}
+nullkey true
+{a=A, b=B, c=C, d=D, e=E}
+{b=B, c=C, d=D, e=E, a=A2}
+{c=C, a=A2, x1=X, x5=X, x9=X, b=B, e=E, x2=X, x6=X, x10=X, d=D, x3=X, x7=X, x11=X, x0=X, x4=X, x8=X}
+{s=4, r=3, q=2, p=1, t=5}
+{key1=4, key2=4, key0=4, key5=4, key6=4, key3=4, key4=4, key9=4, key7=4, key8=4, key11=5, key10=5, key13=5, key12=5}
+{key1=4, key2=4, key0=4, key5=4, key6=4, key3=4, key4=4, key9=4, key7=4, key8=4, key11=4, key10=4, key13=4, key12=4}
+{banana=6, date=4, papaya=6, cherry=6, raspberry=9, kiwi=4, nectarine=9, fig=3, strawberry=10, grape=5, elderberry=10, mango=5, orange=6, apple=5, honeydew=8, lemon=5, quince=6}
+{banana=6, date=4, papaya=6, cherry=6, raspberry=9, kiwi=4, nectarine=9, fig=3, strawberry=10, grape=5, elderberry=10, mango=5, orange=6, apple=5, honeydew=8, lemon=5, quince=6}
+{banana=6, date=4, papaya=6, cherry=6, raspberry=9, kiwi=4, nectarine=9, seed=0, fig=3, strawberry=10, grape=5, elderberry=10, mango=5, orange=6, apple=5, honeydew=8, lemon=5, quince=6}
+[banana, date, papaya, cherry, raspberry, kiwi, nectarine, fig, strawberry, grape, elderberry, mango, orange, apple, honeydew, lemon, quince]
+[banana, date, papaya, cherry, raspberry, kiwi, nectarine, fig, strawberry, grape, elderberry, mango, orange, apple, honeydew, lemon, quince]
+[0, 800, 1600, 100, 900, 200, 1000, 1100, 300, 400, 1200, 500, 1300, 1400, 600, 700, 1500]
+[date, kiwi, fig, grape, mango, apple, lemon]
+[date, kiwi, grape, mango, apple, lemon] true 6
+1854177895 404533176 true
+{ =8, a=1, b=1, c=1, d=1, e=3, f=1, g=1, h=2, i=1, j=1, k=1, l=1, m=1, n=1, o=4, p=1, q=1, r=2, s=1, t=2, u=2, v=1, w=1, x=1, y=1, z=1}
+{1099511627776=1.5, -1=2.5, 123456789012345=3.5}
+{-0.0=false, 0.0=true, 1.0E100=true, 1.5=true, NaN=false}
+{false=f, true=t}
+{1=s, 2=c, [1, 2]=[], s=1, c=2}

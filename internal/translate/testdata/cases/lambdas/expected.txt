@@ -1,0 +1,33 @@
+5
+HEY!
+<x7>
+<y9>
+[made]
+3
+true false
+12
+11
+8
+123
+223
+l+r
+abab
+true true false
+97
+[3, 5, 4, 6]
+[o, t, f, e]
+3
+abab
+abababab
+n9n1011
+0;1;2;
+via consumer
+chain
+5
+block 4
+nested 3
+7
+cast lambda
+Cannot invoke "java.util.function.Function.apply(Object)" because "nullFn" is null
+from lambda one
+bound receiver null

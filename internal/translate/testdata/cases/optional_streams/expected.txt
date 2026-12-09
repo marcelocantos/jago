@@ -1,0 +1,38 @@
+Optional[avocado] Optional.empty true true
+avocado fallback supplied
+Optional[7] Optional.empty Optional.empty
+Optional[a] true true
+present avocado
+absent
+No value present
+custom
+of(null)
+false x
+[Ann, Bob, Cy, Di, Ed, Flo]
+[Ann, Cy, Flo]
+[Ed, Di, Bob, Ann, Cy, Flo]
+204 34.0 60
+{Oslo=[Ann, Cy, Flo], Rome=[Bob, Ed], Lima=[Di]}
+{Oslo=3, Rome=2, Lima=1}
+{Ann=34, Bob=25, Di=25, Cy=41, Flo=60, Ed=19}
+{34=Ann, 19=Ed, 41=Cy, 25=Bob&Di, 60=Flo}
+{Lima=25.0, Oslo=45.0, Rome=22.0}
+{false=[25, 25, 19], true=[34, 41, 60]}
+[Oslo, Rome, Lima]
+3 true false true
+Ed Flo
+204 AnnBobCyDiEdFlo
+Bob false
+Duplicate key Oslo (attempted merging values Ann and Cy)
+[30, 50, 80] [in5, map5, in3, map3, in8, map8, in1, out30, out50, out80]
+[]
+3 []
+2 [f2, f3]
+[0, 1, 2, 3, 4] 55 [1, 2, 3]
+i0|i1|i2|i3 5 OptionalDouble.empty
+[a, b, c] [1, 2, 4, 8, 16, 32] [1, 2]
+0.6 0.6 0.6000000000000001
+204 51.0 [Ann, Bob, Cy, Di, Ed, Flo]
+6Flo
+stream has already been operated upon or closed
+toList is immutable

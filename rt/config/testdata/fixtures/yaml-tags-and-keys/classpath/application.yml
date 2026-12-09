@@ -1,0 +1,7 @@
+a: !!str 12
+b: !!int '12'
+c: !!float '1'
+d: !!bool 'yes'
+e: !!null ''
+f: !!binary aGk=
+h: !!int 0x10

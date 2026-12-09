@@ -1,0 +1,24 @@
+{
+ "description": "The key[]=a,b,c form of .properties files: spaces, escaped commas, empty and trailing elements.",
+ "queries": [
+  "a[0]",
+  "a[1]",
+  "a[2]",
+  "b[0]",
+  "c[0]",
+  "c[1]",
+  "d[0]",
+  "e[0]",
+  "e[1]",
+  "f[0]",
+  "f[1]",
+  "g[0]",
+  "g[1]",
+  "h[0]",
+  "h[1]",
+  "h[2]",
+  "i[0]",
+  "i[1]",
+  "j[0]"
+ ]
+}

@@ -1,0 +1,101 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "1.x": {
+   "found": true,
+   "value": "4"
+  },
+  "l[0].a": {
+   "found": true,
+   "value": "1"
+  },
+  "l[0].b": {
+   "found": true,
+   "value": "2"
+  },
+  "l[1].a": {
+   "found": true,
+   "value": "3"
+  },
+  "plain.y": {
+   "found": true,
+   "value": "5"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "l[0].a": {
+   "found": true,
+   "value": "1"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'": [
+   "1.x",
+   "l[0].a",
+   "l[0].b",
+   "l[1].a",
+   "plain.y"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {
+  "1": {
+   "bound": true,
+   "map": {
+    "x": "4"
+   }
+  },
+  "l": {
+   "bound": true,
+   "map": {
+    "0.a": "1",
+    "0.b": "2",
+    "1.a": "3"
+   }
+  },
+  "l.0": {
+   "bound": true,
+   "map": {
+    "a": "1",
+    "b": "2"
+   }
+  },
+  "l[0": {
+   "error": "org.springframework.boot.context.properties.source.InvalidConfigurationPropertyNameException: Configuration property name 'l[0' is not valid"
+  },
+  "l[0]": {
+   "bound": true,
+   "map": {
+    "a": "1",
+    "b": "2"
+   }
+  },
+  "plain.": {
+   "error": "org.springframework.boot.context.properties.source.InvalidConfigurationPropertyNameException: Configuration property name 'plain.' is not valid"
+  },
+  "plain..y": {
+   "error": "org.springframework.boot.context.properties.bind.BindException: Failed to bind properties under 'plain.y' to java.util.Map\u003cjava.lang.String, java.lang.String\u003e"
+  },
+  "plain.y": {
+   "error": "org.springframework.boot.context.properties.bind.BindException: Failed to bind properties under 'plain.y' to java.util.Map\u003cjava.lang.String, java.lang.String\u003e"
+  }
+ }
+}

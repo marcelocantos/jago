@@ -1,0 +1,4 @@
+{
+ "error": "java.lang.IllegalArgumentException: Invalid argument syntax: --=x",
+ "root_error": "java.lang.IllegalArgumentException: Invalid argument syntax: --=x"
+}

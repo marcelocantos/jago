@@ -1,0 +1,9 @@
+{
+ "description": "spring.config.name with spaces around names and an empty element.",
+ "args": [
+  "--spring.config.name= a , ,b"
+ ],
+ "queries": [
+  "k"
+ ]
+}

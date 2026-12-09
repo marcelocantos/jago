@@ -1,0 +1,30 @@
+{
+ "description": "Odd lookup keys: leading/trailing dots, brackets, empty segments, dashes, digits, spaces.",
+ "queries": [
+  ".a.b",
+  "a.b.",
+  "a..b",
+  "a.b ",
+  "a[b]",
+  "x-y.z",
+  "xy.z",
+  "x_y.z",
+  "n1.2n",
+  "n1.2N",
+  "9lives",
+  "sp ace",
+  "space",
+  "list[0]",
+  "list.0",
+  "list[00]",
+  "list[ 0]",
+  "big.case",
+  "Big.Case",
+  "BIG.CASE",
+  "dot.dot",
+  "dot..dot",
+  "-a.b",
+  "a.-b",
+  "a.b-"
+ ]
+}

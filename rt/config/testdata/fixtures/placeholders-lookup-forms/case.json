@@ -1,0 +1,22 @@
+{
+ "description": "What a placeholder key can name: canonical and relaxed spellings, list items, environment variables, command-line arguments.",
+ "args": [
+  "--arg.x=fromarg"
+ ],
+ "environ": [
+  "ENVV=fromenv"
+ ],
+ "queries": [
+  "r1",
+  "r2",
+  "r3",
+  "r4",
+  "r5",
+  "r6",
+  "r7",
+  "r8",
+  "r9",
+  "r10",
+  "r11"
+ ]
+}

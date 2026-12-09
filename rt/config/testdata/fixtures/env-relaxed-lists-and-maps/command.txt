@@ -1,0 +1,17 @@
+# working directory: <fixture>/work (empty if there is no work/)
+# classpath:         <fixture>/classpath (empty if there is no classpath/)
+# process environment is exactly the environ list in case.json
+env -i 'APP_ITEMS_0_NAME=n0' 'APP_ITEMS_0_TAGS_0=t00' 'APP_ITEMS_0_TAGS_1=t01' 'APP_ITEMS_1_NAME=n1' 'APP_MAP_SOME_KEY=v' 'APP_MAPSOMEKEY=w' 'APP_ITEMS_10_NAME=n10' 'APP_ITEMS_2=two' java -cp '<fixture>/classpath:<BOOT-INF/lib>/*' rt/config/testdata/recorder/Recorder.java <input.txt> <output.json>
+# input.txt, one directive per line:
+query	app.items[0].name
+query	app.items[0].tags[1]
+query	app.items[1].name
+query	app.items[10].name
+query	app.items[2]
+query	app.map.some-key
+query	app.map.somekey
+query	app.map.some.key
+sub	app
+sub	app.items
+sub	app.items[0]
+sub	app.map

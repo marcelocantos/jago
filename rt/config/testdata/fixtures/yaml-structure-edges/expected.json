@@ -1,0 +1,228 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "": {
+   "found": false
+  },
+  "CamelCase": {
+   "found": true,
+   "value": "c"
+  },
+  "flow[0]": {
+   "found": true,
+   "value": "a"
+  },
+  "flow[1][0]": {
+   "found": true,
+   "value": "b"
+  },
+  "flow[1][1]": {
+   "found": true,
+   "value": "c"
+  },
+  "flow[2].d": {
+   "found": true,
+   "value": "e"
+  },
+  "int": {
+   "found": true,
+   "value": "16"
+  },
+  "ll[0][0]": {
+   "found": true,
+   "value": "a"
+  },
+  "ll[0][1]": {
+   "found": true,
+   "value": "b"
+  },
+  "ll[1][0]": {
+   "found": true,
+   "value": "c"
+  },
+  "long": {
+   "found": true,
+   "value": "this is a plain scalar over several lines"
+  },
+  "m[1]": {
+   "found": true,
+   "value": "one"
+  },
+  "m[2.5]": {
+   "found": true,
+   "value": "float-key"
+  },
+  "m[null]": {
+   "found": true,
+   "value": "null-key"
+  },
+  "m[true]": {
+   "found": true,
+   "value": "yes-key"
+  },
+  "nested.list[0].k": {
+   "found": true,
+   "value": "v"
+  },
+  "nested.list[1].k": {
+   "found": true,
+   "value": "v"
+  },
+  "q.a[b]": {
+   "found": true,
+   "value": "bracket-in-key"
+  },
+  "q[0]": {
+   "found": true,
+   "value": "bracket-key"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "str": {
+   "found": true,
+   "value": "123"
+  },
+  "under_score": {
+   "found": true,
+   "value": "u"
+  },
+  "with space": {
+   "found": true,
+   "value": "v"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "CamelCase": {
+   "found": true,
+   "value": "c"
+  },
+  "camel-case": {
+   "found": true,
+   "value": "c"
+  },
+  "camelcase": {
+   "found": true,
+   "value": "c"
+  },
+  "flow[0]": {
+   "found": true,
+   "value": "a"
+  },
+  "flow[1][1]": {
+   "found": true,
+   "value": "c"
+  },
+  "flow[2].d": {
+   "found": true,
+   "value": "e"
+  },
+  "int": {
+   "found": true,
+   "value": "16"
+  },
+  "ll[0][0]": {
+   "found": true,
+   "value": "a"
+  },
+  "ll[0][1]": {
+   "found": true,
+   "value": "b"
+  },
+  "ll[1][0]": {
+   "found": true,
+   "value": "c"
+  },
+  "long": {
+   "found": true,
+   "value": "this is a plain scalar over several lines"
+  },
+  "m[1]": {
+   "found": true,
+   "value": "one"
+  },
+  "m[2.5]": {
+   "found": true,
+   "value": "float-key"
+  },
+  "m[null]": {
+   "found": true,
+   "value": "null-key"
+  },
+  "m[true]": {
+   "found": true,
+   "value": "yes-key"
+  },
+  "nested.list[0].k": {
+   "found": true,
+   "value": "v"
+  },
+  "nested.list[1].k": {
+   "found": true,
+   "value": "v"
+  },
+  "q.a[b]": {
+   "found": true,
+   "value": "bracket-in-key"
+  },
+  "q[0]": {
+   "found": true,
+   "value": "bracket-key"
+  },
+  "str": {
+   "found": true,
+   "value": "123"
+  },
+  "under_score": {
+   "found": true,
+   "value": "u"
+  },
+  "with space": {
+   "found": true,
+   "value": "v"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'": [
+   "",
+   "CamelCase",
+   "flow[0]",
+   "flow[1][0]",
+   "flow[1][1]",
+   "flow[2].d",
+   "int",
+   "ll[0][0]",
+   "ll[0][1]",
+   "ll[1][0]",
+   "long",
+   "m[1]",
+   "m[2.5]",
+   "m[null]",
+   "m[true]",
+   "nested.list[0].k",
+   "nested.list[1].k",
+   "q.a[b]",
+   "q[0]",
+   "str",
+   "under_score",
+   "with space"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {}
+}

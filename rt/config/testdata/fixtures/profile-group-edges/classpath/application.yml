@@ -1,0 +1,8 @@
+spring:
+  profiles:
+    group:
+      a:
+        - b
+        - a
+        - missing
+      zz: yy

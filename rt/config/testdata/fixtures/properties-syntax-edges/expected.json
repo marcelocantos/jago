@@ -1,0 +1,190 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "a": {
+   "found": true,
+   "value": "1"
+  },
+  "b": {
+   "found": true,
+   "value": "2"
+  },
+  "d": {
+   "found": true,
+   "value": "x y"
+  },
+  "e=f": {
+   "found": true,
+   "value": "g"
+  },
+  "h:i": {
+   "found": true,
+   "value": "j"
+  },
+  "k": {
+   "found": true,
+   "value": "Aé"
+  },
+  "l": {
+   "found": true,
+   "value": "qw"
+  },
+  "last": {
+   "found": true,
+   "value": ""
+  },
+  "list2[0]": {
+   "found": true,
+   "value": "x"
+  },
+  "list[0]": {
+   "found": true,
+   "value": "a"
+  },
+  "list[1]": {
+   "found": true,
+   "value": "b"
+  },
+  "list[2]": {
+   "found": true,
+   "value": "c"
+  },
+  "m": {
+   "found": true,
+   "value": "ends with backslash \\"
+  },
+  "n": {
+   "found": true,
+   "value": "backo=after"
+  },
+  "p": {
+   "found": true,
+   "value": "tab\there"
+  },
+  "q": {
+   "found": true,
+   "value": "leading tab"
+  },
+  "r": {
+   "found": true,
+   "value": "tab separated"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "a": {
+   "found": true,
+   "value": "1"
+  },
+  "b": {
+   "found": true,
+   "value": "2"
+  },
+  "d": {
+   "found": true,
+   "value": "x y"
+  },
+  "e=f": {
+   "found": true,
+   "value": "g"
+  },
+  "h:i": {
+   "found": true,
+   "value": "j"
+  },
+  "k": {
+   "found": true,
+   "value": "Aé"
+  },
+  "l": {
+   "found": true,
+   "value": "qw"
+  },
+  "last": {
+   "found": true,
+   "value": ""
+  },
+  "list2[0]": {
+   "found": true,
+   "value": "x"
+  },
+  "list[0]": {
+   "found": true,
+   "value": "a"
+  },
+  "list[1]": {
+   "found": true,
+   "value": "b"
+  },
+  "list[2]": {
+   "found": true,
+   "value": "c"
+  },
+  "list[]": {
+   "found": false
+  },
+  "m": {
+   "found": true,
+   "value": "ends with backslash \\"
+  },
+  "n": {
+   "found": true,
+   "value": "backo=after"
+  },
+  "o": {
+   "found": false
+  },
+  "p": {
+   "found": true,
+   "value": "tab\there"
+  },
+  "q": {
+   "found": true,
+   "value": "leading tab"
+  },
+  "r": {
+   "found": true,
+   "value": "tab separated"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'": [
+   "a",
+   "b",
+   "d",
+   "e=f",
+   "h:i",
+   "k",
+   "l",
+   "last",
+   "list2[0]",
+   "list[0]",
+   "list[1]",
+   "list[2]",
+   "m",
+   "n",
+   "p",
+   "q",
+   "r"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {}
+}

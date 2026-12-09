@@ -63,11 +63,18 @@ func parseProperties(data []byte) ([]*document, error) {
 		if endsWithContinuation(logical) {
 			logical = logical[:len(logical)-1]
 		}
-		k, v, err := splitKeyValue(logical)
+		k, vs, err := splitKeyValue(logical)
 		if err != nil {
 			return nil, err
 		}
-		cur.put(k, v)
+		if base, ok := strings.CutSuffix(k, "[]"); ok {
+			// key[]=a,b,c is key[0]=a, key[1]=b, key[2]=c.
+			for i, v := range vs {
+				cur.put(base+"["+strconv.Itoa(i)+"]", v)
+			}
+			continue
+		}
+		cur.put(k, strings.Join(vs, ","))
 	}
 	flush()
 	return docs, nil
@@ -111,7 +118,10 @@ func endsWithContinuation(r []rune) bool {
 	return n%2 == 1
 }
 
-func splitKeyValue(line []rune) (string, string, error) {
+// splitKeyValue splits a logical line into the key and the value. A value
+// is returned as the pieces between unescaped commas; only a key that ends
+// in "[]" uses more than the first (see parseProperties).
+func splitKeyValue(line []rune) (string, []string, error) {
 	i := 0
 	var key []rune
 	for i < len(line) {
@@ -119,7 +129,7 @@ func splitKeyValue(line []rune) (string, string, error) {
 		if c == '\\' {
 			r, n, err := unescape(line, i)
 			if err != nil {
-				return "", "", err
+				return "", nil, err
 			}
 			key = append(key, r)
 			i += n
@@ -131,30 +141,42 @@ func splitKeyValue(line []rune) (string, string, error) {
 		key = append(key, c)
 		i++
 	}
-	for i < len(line) && (line[i] == ' ' || line[i] == '\t' || line[i] == '\f') {
-		i++
-	}
-	if i < len(line) && (line[i] == '=' || line[i] == ':') {
-		i++
+	skipSpace := func() {
 		for i < len(line) && (line[i] == ' ' || line[i] == '\t' || line[i] == '\f') {
 			i++
 		}
 	}
+	skipSpace()
+	if i < len(line) && (line[i] == '=' || line[i] == ':') {
+		i++
+		skipSpace()
+	}
+	list := strings.HasSuffix(string(key), "[]")
+	var pieces []string
 	var val []rune
 	for i < len(line) {
-		if line[i] == '\\' {
+		switch {
+		case line[i] == '\\':
 			r, n, err := unescape(line, i)
 			if err != nil {
-				return "", "", err
+				return "", nil, err
 			}
 			val = append(val, r)
 			i += n
-			continue
+		case list && line[i] == ',':
+			pieces = append(pieces, string(val))
+			val = nil
+			i++
+			skipSpace()
+			if i >= len(line) {
+				return string(key), pieces, nil
+			}
+		default:
+			val = append(val, line[i])
+			i++
 		}
-		val = append(val, line[i])
-		i++
 	}
-	return string(key), string(val), nil
+	return string(key), append(pieces, string(val)), nil
 }
 
 // unescape reads the escape that starts at line[i] and returns the rune

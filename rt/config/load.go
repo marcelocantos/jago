@@ -226,7 +226,7 @@ func bindList(sources []*source, name *propName) ([]string, bool) {
 			if !ok {
 				break
 			}
-			items = append(items, strings.TrimSpace(v))
+			items = append(items, v)
 		}
 		if len(items) > 0 {
 			return items, true
@@ -270,11 +270,6 @@ func parseLocation(text string) (*location, error) {
 		rest = rest[len("classpath:"):]
 	case strings.HasPrefix(rest, "file:"):
 		rest = rest[len("file:"):]
-	case strings.Contains(rest, ":") && !strings.HasPrefix(rest, "/") && !strings.HasPrefix(rest, "."):
-		// Any other scheme (optional:foo:bar, vault:, ...) is a config data importer.
-		if i := strings.Index(rest, ":"); i > 0 && !strings.Contains(rest[:i], "/") {
-			return nil, unsupported("config data location scheme", "the location "+text)
-		}
 	}
 	loc.isDir = strings.HasSuffix(rest, "/")
 	if loc.classpth {
@@ -637,7 +632,7 @@ func splitLocations(items []string) []string {
 	var out []string
 	for _, it := range items {
 		for _, p := range strings.Split(it, ";") {
-			if p = strings.TrimSpace(p); p != "" {
+			if p != "" {
 				out = append(out, p)
 			}
 		}

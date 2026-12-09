@@ -1,0 +1,9 @@
+{
+ "description": "spring.profiles.include in a plain document, with active profile set by an argument, and an include of an already active profile.",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "k"
+ ]
+}

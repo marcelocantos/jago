@@ -1,0 +1,16 @@
+{
+ "description": "Prefixes with indexes, trailing dots, and names whose elements are numbers.",
+ "queries": [
+  "l[0].a"
+ ],
+ "subs": [
+  "l",
+  "l[0]",
+  "l.0",
+  "1",
+  "plain.",
+  "plain..y",
+  "plain.y",
+  "l[0"
+ ]
+}

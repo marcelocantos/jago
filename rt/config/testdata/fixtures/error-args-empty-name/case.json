@@ -1,0 +1,9 @@
+{
+ "description": "An argument '--=x' has no option name.",
+ "args": [
+  "--=x"
+ ],
+ "queries": [
+  "a"
+ ]
+}

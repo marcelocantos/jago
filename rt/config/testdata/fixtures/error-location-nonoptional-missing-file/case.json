@@ -1,0 +1,9 @@
+{
+ "description": "A non-optional file location that does not exist.",
+ "args": [
+  "--spring.config.location=file:./nope.properties"
+ ],
+ "queries": [
+  "k"
+ ]
+}

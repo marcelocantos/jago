@@ -1,0 +1,9 @@
+{
+ "description": "An empty SPRING_PROFILES_ACTIVE hides the file's profile.",
+ "environ": [
+  "SPRING_PROFILES_ACTIVE="
+ ],
+ "queries": [
+  "k"
+ ]
+}

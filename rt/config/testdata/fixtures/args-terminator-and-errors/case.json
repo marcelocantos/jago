@@ -1,0 +1,13 @@
+{
+ "description": "'--' ends the options; words after it are ignored.",
+ "args": [
+  "--a=1",
+  "--",
+  "--b=2",
+  "c"
+ ],
+ "queries": [
+  "a",
+  "b"
+ ]
+}

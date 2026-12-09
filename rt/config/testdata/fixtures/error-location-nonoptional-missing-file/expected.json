@@ -1,0 +1,4 @@
+{
+ "error": "org.springframework.boot.context.config.ConfigDataResourceNotFoundException: Config data resource 'file [nope.properties]' via location 'file:./nope.properties' cannot be found",
+ "root_error": "org.springframework.boot.context.config.ConfigDataResourceNotFoundException: Config data resource 'file [nope.properties]' via location 'file:./nope.properties' cannot be found"
+}

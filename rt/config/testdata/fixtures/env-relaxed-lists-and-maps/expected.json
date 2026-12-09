@@ -1,0 +1,98 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "applicationInfo"
+ ],
+ "queries": {
+  "app.items[0].name": {
+   "found": true,
+   "value": "n0"
+  },
+  "app.items[0].tags[1]": {
+   "found": true,
+   "value": "t01"
+  },
+  "app.items[10].name": {
+   "found": true,
+   "value": "n10"
+  },
+  "app.items[1].name": {
+   "found": true,
+   "value": "n1"
+  },
+  "app.items[2]": {
+   "found": true,
+   "value": "two"
+  },
+  "app.map.some-key": {
+   "found": true,
+   "value": "v"
+  },
+  "app.map.some.key": {
+   "found": true,
+   "value": "v"
+  },
+  "app.map.somekey": {
+   "found": false
+  }
+ },
+ "source_keys": {
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {
+  "app": {
+   "bound": true,
+   "map": {
+    "items.0.name": "n0",
+    "items.0.tags.0": "t00",
+    "items.0.tags.1": "t01",
+    "items.1.name": "n1",
+    "items.10.name": "n10",
+    "items.2": "two",
+    "map.some.key": "v",
+    "mapsomekey": "w"
+   }
+  },
+  "app.items": {
+   "bound": true,
+   "map": {
+    "0.name": "n0",
+    "0.tags.0": "t00",
+    "0.tags.1": "t01",
+    "1.name": "n1",
+    "10.name": "n10",
+    "2": "two"
+   }
+  },
+  "app.items[0]": {
+   "bound": true,
+   "map": {
+    "name": "n0",
+    "tags.0": "t00",
+    "tags.1": "t01"
+   }
+  },
+  "app.map": {
+   "bound": true,
+   "map": {
+    "some.key": "v"
+   }
+  }
+ }
+}

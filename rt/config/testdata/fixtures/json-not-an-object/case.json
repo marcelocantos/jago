@@ -1,0 +1,9 @@
+{
+ "description": "SPRING_APPLICATION_JSON that is an array.",
+ "environ": [
+  "SPRING_APPLICATION_JSON=[1,2]"
+ ],
+ "queries": [
+  "k"
+ ]
+}

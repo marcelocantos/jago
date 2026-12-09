@@ -1,0 +1,11 @@
+{
+ "description": "Default properties carry spring.profiles.include and a group; the lowest source still counts.",
+ "defaults": {
+  "spring.profiles.include": "inc",
+  "spring.profiles.group.act": "g",
+  "spring.profiles.active": "act"
+ },
+ "queries": [
+  "k"
+ ]
+}

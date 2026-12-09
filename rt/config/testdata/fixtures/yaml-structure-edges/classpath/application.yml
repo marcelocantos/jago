@@ -1,0 +1,26 @@
+ll:
+  - - a
+    - b
+  - - c
+m:
+  1: one
+  true: yes-key
+  2.5: float-key
+  ~: null-key
+nested:
+  list:
+    - &x {k: v}
+    - *x
+flow: [a, [b, c], {d: e}]
+long: this is a
+  plain scalar over
+  several lines
+q:
+  '[0]': bracket-key
+  'a[b]': bracket-in-key
+str: !!str 123
+int: !!int '0x10'
+'': empty-key
+with space: v
+under_score: u
+CamelCase: c

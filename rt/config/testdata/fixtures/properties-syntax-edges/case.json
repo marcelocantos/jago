@@ -1,0 +1,24 @@
+{
+ "description": "More .properties corner cases: CRLF, continuation with spaces, a key with escaped separators, bad escapes, list expansion, a UTF-8 BOM, a final backslash.",
+ "queries": [
+  "a",
+  "b",
+  "d",
+  "e=f",
+  "h:i",
+  "k",
+  "l",
+  "m",
+  "n",
+  "o",
+  "list[0]",
+  "list[1]",
+  "list[2]",
+  "list2[0]",
+  "list[]",
+  "p",
+  "q",
+  "r",
+  "last"
+ ]
+}

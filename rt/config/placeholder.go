@@ -74,7 +74,12 @@ func parsePlaceholders(value string, inPlaceholder bool) []placeholderPart {
 		default:
 			addText(position, start)
 			inner := value[start+len(phPrefix) : end]
-			parts = append(parts, newNestedPart(value[start:end+len(phSuffix)], parsePlaceholders(inner, true)))
+			if !strings.Contains(inner, phPrefix) {
+				// No placeholder inside this one.
+				parts = append(parts, newSimplePart(inner))
+			} else {
+				parts = append(parts, newNestedPart(value[start:end+len(phSuffix)], parsePlaceholders(inner, true)))
+			}
 			position = end + len(phSuffix)
 		}
 		next := strings.Index(value[position:], phPrefix)

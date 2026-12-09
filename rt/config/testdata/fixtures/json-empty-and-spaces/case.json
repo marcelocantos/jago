@@ -1,0 +1,9 @@
+{
+ "description": "SPRING_APPLICATION_JSON that is empty or only spaces is ignored.",
+ "environ": [
+  "SPRING_APPLICATION_JSON= "
+ ],
+ "queries": [
+  "k"
+ ]
+}

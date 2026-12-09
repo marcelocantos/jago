@@ -1,0 +1,10 @@
+base1: &b1
+  a: 1
+  b: 1
+base2: &b2
+  b: 2
+  c: 2
+out:
+  <<: [*b1, *b2]
+  c: explicit
+  d: 4

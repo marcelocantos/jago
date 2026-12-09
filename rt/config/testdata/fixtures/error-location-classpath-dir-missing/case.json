@@ -1,0 +1,9 @@
+{
+ "description": "A non-optional classpath directory that does not exist.",
+ "args": [
+  "--spring.config.location=classpath:/missing/"
+ ],
+ "queries": [
+  "k"
+ ]
+}

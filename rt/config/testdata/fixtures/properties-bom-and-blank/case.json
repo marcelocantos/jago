@@ -1,0 +1,8 @@
+{
+ "description": "A file that starts with a UTF-8 byte order mark and has blank and whitespace-only lines.",
+ "queries": [
+  "a",
+  "ï»¿a",
+  "b"
+ ]
+}

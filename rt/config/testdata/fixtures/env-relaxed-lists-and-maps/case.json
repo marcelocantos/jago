@@ -1,0 +1,29 @@
+{
+ "description": "Environment variables for nested lists of objects and maps with dashes, and shadowing of one by another.",
+ "environ": [
+  "APP_ITEMS_0_NAME=n0",
+  "APP_ITEMS_0_TAGS_0=t00",
+  "APP_ITEMS_0_TAGS_1=t01",
+  "APP_ITEMS_1_NAME=n1",
+  "APP_MAP_SOME_KEY=v",
+  "APP_MAPSOMEKEY=w",
+  "APP_ITEMS_10_NAME=n10",
+  "APP_ITEMS_2=two"
+ ],
+ "queries": [
+  "app.items[0].name",
+  "app.items[0].tags[1]",
+  "app.items[1].name",
+  "app.items[10].name",
+  "app.items[2]",
+  "app.map.some-key",
+  "app.map.somekey",
+  "app.map.some.key"
+ ],
+ "subs": [
+  "app",
+  "app.items",
+  "app.items[0]",
+  "app.map"
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "description": "Explicit YAML tags and unusual keys.",
+ "queries": [
+  "a",
+  "b",
+  "c",
+  "d",
+  "e",
+  "f",
+  "h"
+ ]
+}

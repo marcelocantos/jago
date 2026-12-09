@@ -1,0 +1,154 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "a.b-c": {
+   "found": true,
+   "value": "kebab"
+  },
+  "arg.x": {
+   "found": true,
+   "value": "fromarg"
+  },
+  "list[0]": {
+   "found": true,
+   "value": "zero"
+  },
+  "list[1]": {
+   "found": true,
+   "value": "one"
+  },
+  "r1": {
+   "error": "org.springframework.util.PlaceholderResolutionException: Could not resolve placeholder 'a.bC' in value \"${a.bC}\""
+  },
+  "r10": {
+   "found": true,
+   "value": "fromarg"
+  },
+  "r11": {
+   "found": true,
+   "value": "none"
+  },
+  "r2": {
+   "found": true,
+   "value": "fallback"
+  },
+  "r3": {
+   "found": true,
+   "value": "one"
+  },
+  "r4": {
+   "found": true,
+   "value": "zero"
+  },
+  "r5": {
+   "found": true,
+   "value": "camel"
+  },
+  "r6": {
+   "found": true,
+   "value": "camel"
+  },
+  "r7": {
+   "found": true,
+   "value": "fromenv"
+  },
+  "r8": {
+   "found": true,
+   "value": "fromenv"
+  },
+  "r9": {
+   "error": "org.springframework.util.PlaceholderResolutionException: Could not resolve placeholder 'env.v' in value \"${env.v}\""
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "u.camelCase": {
+   "found": true,
+   "value": "camel"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "r1": {
+   "error": "org.springframework.util.PlaceholderResolutionException: Could not resolve placeholder 'a.bC' in value \"${a.bC}\""
+  },
+  "r10": {
+   "found": true,
+   "value": "fromarg"
+  },
+  "r11": {
+   "found": true,
+   "value": "none"
+  },
+  "r2": {
+   "found": true,
+   "value": "fallback"
+  },
+  "r3": {
+   "found": true,
+   "value": "one"
+  },
+  "r4": {
+   "found": true,
+   "value": "zero"
+  },
+  "r5": {
+   "found": true,
+   "value": "camel"
+  },
+  "r6": {
+   "found": true,
+   "value": "camel"
+  },
+  "r7": {
+   "found": true,
+   "value": "fromenv"
+  },
+  "r8": {
+   "found": true,
+   "value": "fromenv"
+  },
+  "r9": {
+   "error": "org.springframework.util.PlaceholderResolutionException: Could not resolve placeholder 'env.v' in value \"${env.v}\""
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'": [
+   "a.b-c",
+   "list[0]",
+   "list[1]",
+   "r1",
+   "r10",
+   "r11",
+   "r2",
+   "r3",
+   "r4",
+   "r5",
+   "r6",
+   "r7",
+   "r8",
+   "r9",
+   "u.camelCase"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "arg.x"
+  ]
+ },
+ "subs": {}
+}

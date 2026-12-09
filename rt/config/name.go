@@ -57,9 +57,6 @@ func updateType(existing elemType, c rune, index int) elemType {
 		return typeDashed
 	}
 	if !isValidNameChar(c, index) {
-		if existing == typeEmpty && !isValidNameChar(unicode.ToLower(c), index) {
-			return typeEmpty
-		}
 		return typeNonUniform
 	}
 	return existing
@@ -206,8 +203,47 @@ func (n *propName) hasPrefix(p *propName) bool {
 	return true
 }
 
+func (t elemType) fastEquality() bool { return t == typeUniform || t == typeNumericallyIndexed }
+func (t elemType) dashIgnoring() bool { return t.fastEquality() || t == typeDashed }
+
 func elementEquals(a, b element) bool {
 	x, y := []rune(a.text), []rune(b.text)
+	switch {
+	case a.typ.fastEquality() && b.typ.fastEquality():
+		return string(x) == string(y)
+	case a.typ.dashIgnoring() && b.typ.dashIgnoring():
+		return dashIgnoringEquals(x, y)
+	}
+	return defaultEquals(a, b, x, y)
+}
+
+func dashIgnoringEquals(x, y []rune) bool {
+	i1, i2 := 0, 0
+	for i1 < len(x) {
+		if i2 >= len(y) {
+			return false
+		}
+		switch {
+		case x[i1] == '-':
+			i1++
+		case y[i2] == '-':
+			i2++
+		case x[i1] != y[i2]:
+			return false
+		default:
+			i1++
+			i2++
+		}
+	}
+	for ; i2 < len(y); i2++ {
+		if y[i2] != '-' {
+			return false
+		}
+	}
+	return true
+}
+
+func defaultEquals(a, b element, x, y []rune) bool {
 	ia, ib := a.typ.indexed(), b.typ.indexed()
 	i1, i2 := 0, 0
 	for i1 < len(x) {

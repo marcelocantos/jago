@@ -1,0 +1,15 @@
+{
+ "description": "spring.profiles.default from the environment with a group and no active profile.",
+ "environ": [
+  "SPRING_PROFILES_DEFAULT=d1",
+  "SPRING_PROFILES_GROUP_D1=d2"
+ ],
+ "queries": [
+  "k"
+ ],
+ "profile_exprs": [
+  "d1",
+  "d2",
+  "default"
+ ]
+}

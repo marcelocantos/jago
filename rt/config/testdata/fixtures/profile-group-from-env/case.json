@@ -1,0 +1,10 @@
+{
+ "description": "spring.profiles.group.* from the environment.",
+ "environ": [
+  "SPRING_PROFILES_GROUP_X=y",
+  "SPRING_PROFILES_ACTIVE=x"
+ ],
+ "queries": [
+  "k"
+ ]
+}

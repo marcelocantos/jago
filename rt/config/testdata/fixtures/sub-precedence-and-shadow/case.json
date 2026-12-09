@@ -1,0 +1,17 @@
+{
+ "description": "The same name in several sources; Bind returns the highest value for every spelling.",
+ "args": [
+  "--app.k2=arg"
+ ],
+ "environ": [
+  "APP_K1=env",
+  "APP_ONLYENV=1"
+ ],
+ "queries": [
+  "app.k1",
+  "app.k2"
+ ],
+ "subs": [
+  "app"
+ ]
+}

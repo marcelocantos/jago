@@ -1,0 +1,241 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "a": {
+   "found": true,
+   "value": "A"
+  },
+  "b": {
+   "found": true,
+   "value": "B"
+  },
+  "e1": {
+   "error": "org.springframework.util.PlaceholderResolutionException: Could not resolve placeholder '' in value \"${}\""
+  },
+  "e10": {
+   "found": true,
+   "value": "}A{"
+  },
+  "e11": {
+   "found": true,
+   "value": "A"
+  },
+  "e12": {
+   "found": true,
+   "value": "A"
+  },
+  "e13": {
+   "error": "org.springframework.util.PlaceholderResolutionException: Could not resolve placeholder 'A' in value \"${${a}}\" \u003c-- \"${${${a}}:q}\""
+  },
+  "e14": {
+   "error": "org.springframework.util.PlaceholderResolutionException: Could not resolve placeholder ' a ' in value \"${ a }\""
+  },
+  "e15": {
+   "error": "org.springframework.util.PlaceholderResolutionException: Could not resolve placeholder 'a ' in value \"${a }\""
+  },
+  "e16": {
+   "found": true,
+   "value": " "
+  },
+  "e17": {
+   "error": "org.springframework.util.PlaceholderResolutionException: Could not resolve placeholder '' in value \"${x:${}}\""
+  },
+  "e18": {
+   "found": true,
+   "value": "$ {a}"
+  },
+  "e19": {
+   "error": "org.springframework.util.PlaceholderResolutionException: Could not resolve placeholder '{a}' in value \"${{a}}\""
+  },
+  "e2": {
+   "found": true,
+   "value": "x"
+  },
+  "e20": {
+   "found": true,
+   "value": "A\\"
+  },
+  "e21": {
+   "found": true,
+   "value": "\\"
+  },
+  "e22": {
+   "found": true,
+   "value": "\\"
+  },
+  "e23": {
+   "found": true,
+   "value": "a\\:b"
+  },
+  "e24": {
+   "error": "org.springframework.util.PlaceholderResolutionException: Could not resolve placeholder 'x:y' in value \"${x\\:y}\" \u003c-- \"${x\\:y}\""
+  },
+  "e3": {
+   "found": true,
+   "value": "$A"
+  },
+  "e4": {
+   "found": true,
+   "value": "A}"
+  },
+  "e5": {
+   "found": true,
+   "value": "${a"
+  },
+  "e6": {
+   "found": true,
+   "value": "${a:b"
+  },
+  "e7": {
+   "found": true,
+   "value": "{y}"
+  },
+  "e8": {
+   "error": "org.springframework.util.PlaceholderResolutionException: Could not resolve placeholder 'y' in value \"${x:${y}\""
+  },
+  "e9": {
+   "found": true,
+   "value": "A${"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "e1": {
+   "error": "org.springframework.util.PlaceholderResolutionException: Could not resolve placeholder '' in value \"${}\""
+  },
+  "e10": {
+   "found": true,
+   "value": "}A{"
+  },
+  "e11": {
+   "found": true,
+   "value": "A"
+  },
+  "e12": {
+   "found": true,
+   "value": "A"
+  },
+  "e13": {
+   "error": "org.springframework.util.PlaceholderResolutionException: Could not resolve placeholder 'A' in value \"${${a}}\" \u003c-- \"${${${a}}:q}\""
+  },
+  "e14": {
+   "error": "org.springframework.util.PlaceholderResolutionException: Could not resolve placeholder ' a ' in value \"${ a }\""
+  },
+  "e15": {
+   "error": "org.springframework.util.PlaceholderResolutionException: Could not resolve placeholder 'a ' in value \"${a }\""
+  },
+  "e16": {
+   "found": true,
+   "value": " "
+  },
+  "e17": {
+   "error": "org.springframework.util.PlaceholderResolutionException: Could not resolve placeholder '' in value \"${x:${}}\""
+  },
+  "e18": {
+   "found": true,
+   "value": "$ {a}"
+  },
+  "e19": {
+   "error": "org.springframework.util.PlaceholderResolutionException: Could not resolve placeholder '{a}' in value \"${{a}}\""
+  },
+  "e2": {
+   "found": true,
+   "value": "x"
+  },
+  "e20": {
+   "found": true,
+   "value": "A\\"
+  },
+  "e21": {
+   "found": true,
+   "value": "\\"
+  },
+  "e22": {
+   "found": true,
+   "value": "\\"
+  },
+  "e23": {
+   "found": true,
+   "value": "a\\:b"
+  },
+  "e24": {
+   "error": "org.springframework.util.PlaceholderResolutionException: Could not resolve placeholder 'x:y' in value \"${x\\:y}\" \u003c-- \"${x\\:y}\""
+  },
+  "e3": {
+   "found": true,
+   "value": "$A"
+  },
+  "e4": {
+   "found": true,
+   "value": "A}"
+  },
+  "e5": {
+   "found": true,
+   "value": "${a"
+  },
+  "e6": {
+   "found": true,
+   "value": "${a:b"
+  },
+  "e7": {
+   "found": true,
+   "value": "{y}"
+  },
+  "e8": {
+   "error": "org.springframework.util.PlaceholderResolutionException: Could not resolve placeholder 'y' in value \"${x:${y}\""
+  },
+  "e9": {
+   "found": true,
+   "value": "A${"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'": [
+   "a",
+   "b",
+   "e1",
+   "e10",
+   "e11",
+   "e12",
+   "e13",
+   "e14",
+   "e15",
+   "e16",
+   "e17",
+   "e18",
+   "e19",
+   "e2",
+   "e20",
+   "e21",
+   "e22",
+   "e23",
+   "e24",
+   "e3",
+   "e4",
+   "e5",
+   "e6",
+   "e7",
+   "e8",
+   "e9"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {}
+}

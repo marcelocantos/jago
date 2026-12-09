@@ -194,6 +194,9 @@ type Environment struct {
 // resolution: canonical names are matched relaxed against every source
 // first, then every source is asked for the name as given.
 func (e *Environment) raw(key string) (string, bool, error) {
+	if key == "" {
+		return "", false, nil // Boot never finds the empty name, even as a key
+	}
 	if strings.HasPrefix(key, "random.") {
 		return "", false, unsupported("${random.*}", "the property "+key)
 	}

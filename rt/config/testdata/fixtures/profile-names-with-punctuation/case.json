@@ -1,0 +1,15 @@
+{
+ "description": "Profile names that are not simple words: dashes, dots, case.",
+ "args": [
+  "--spring.profiles.active=dev-x,a.b,Up"
+ ],
+ "queries": [
+  "k"
+ ],
+ "profile_exprs": [
+  "dev-x",
+  "a.b",
+  "Up",
+  "up"
+ ]
+}

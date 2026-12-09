@@ -1,0 +1,9 @@
+{
+ "description": "Non-optional locations that exist (a directory with no config file in it, and a file).",
+ "args": [
+  "--spring.config.location=file:./empty/,file:./f/,file:./one.yml"
+ ],
+ "queries": [
+  "k"
+ ]
+}

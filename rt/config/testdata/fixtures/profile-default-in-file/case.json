@@ -1,0 +1,10 @@
+{
+ "description": "spring.profiles.default set in a config file.",
+ "queries": [
+  "k"
+ ],
+ "profile_exprs": [
+  "fromfile",
+  "default"
+ ]
+}

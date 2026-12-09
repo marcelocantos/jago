@@ -1,0 +1,10 @@
+{
+ "description": "Groups: a member that does not exist, a profile that is its own member, a group given as a YAML list, a group on an inactive profile.",
+ "args": [
+  "--spring.profiles.active=a"
+ ],
+ "queries": [
+  "k",
+  "m"
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "description": "SPRING_APPLICATION_JSON values: floats, exponents, negative numbers, big integers, nested empties, a key that is also a prefix.",
+ "environ": [
+  "SPRING_APPLICATION_JSON={\"f\":1.0,\"g\":1e3,\"h\":-0.5,\"i\":1E-7,\"j\":12345678901234567890123,\"k\":-0,\"l\":{\"m\":{\"n\":[]}},\"o\":[[1,2],[3]],\"p\":\"a\\nb\",\"q\":{\"r\":1,\"r2\":2},\"q.r\":3,\"t\":true,\"u\":false}"
+ ],
+ "queries": [
+  "f",
+  "g",
+  "h",
+  "i",
+  "j",
+  "k",
+  "l.m.n",
+  "o[0][1]",
+  "o[1][0]",
+  "p",
+  "q.r",
+  "q.r2",
+  "t",
+  "u"
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "active_profiles": [
+  "dev-x",
+  "a.b",
+  "Up"
+ ],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {
+  "Up": {
+   "result": true
+  },
+  "a.b": {
+   "result": true
+  },
+  "dev-x": {
+   "result": true
+  },
+  "up": {
+   "result": false
+  }
+ },
+ "properties": {
+  "k": {
+   "found": true,
+   "value": "up"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.profiles.active": {
+   "found": true,
+   "value": "dev-x,a.b,Up"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application-Up.properties]' via location 'optional:classpath:/'",
+  "Config resource 'class path resource [application-a.b.properties]' via location 'optional:classpath:/'",
+  "Config resource 'class path resource [application-dev-x.properties]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "k": {
+   "found": true,
+   "value": "up"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application-Up.properties]' via location 'optional:classpath:/'": [
+   "k"
+  ],
+  "Config resource 'class path resource [application-a.b.properties]' via location 'optional:classpath:/'": [
+   "k"
+  ],
+  "Config resource 'class path resource [application-dev-x.properties]' via location 'optional:classpath:/'": [
+   "k"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.profiles.active"
+  ]
+ },
+ "subs": {}
+}

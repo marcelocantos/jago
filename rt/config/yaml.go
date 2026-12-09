@@ -5,6 +5,7 @@ package config
 
 import (
 	"bytes"
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"io"
@@ -41,6 +42,9 @@ func parseYAML(data []byte) ([]*document, error) {
 		}
 		d := newDocument()
 		root = resolveAlias(root)
+		if root.Kind == yaml.ScalarNode && root.Style == 0 && yamlNull.MatchString(root.Value) {
+			continue // an empty or comment-only document
+		}
 		if root.Kind == yaml.MappingNode {
 			if err := flattenMapping(d, root, ""); err != nil {
 				return nil, err
@@ -140,6 +144,9 @@ func keyName(k *yaml.Node) (string, error) {
 	if isString {
 		return s, nil
 	}
+	if k.Style&(yaml.TaggedStyle|yaml.DoubleQuotedStyle|yaml.SingleQuotedStyle) == 0 && yamlNull.MatchString(k.Value) {
+		s = "null"
+	}
 	return "[" + s + "]", nil
 }
 
@@ -221,19 +228,38 @@ func scalarString(n *yaml.Node) (s string, isString bool, err error) {
 		switch n.Tag {
 		case "!!str":
 			return n.Value, true, nil
-		case "!!int", "!!float", "!!bool", "!!null", "!!timestamp":
-		default:
-			return "", false, fmt.Errorf("config: unsupported YAML feature: the tag %s", n.Tag)
+		case "!!binary":
+			raw, err := base64.StdEncoding.DecodeString(strings.Join(strings.Fields(n.Value), ""))
+			if err != nil {
+				return "", false, fmt.Errorf("config: bad !!binary value: %w", err)
+			}
+			parts := make([]string, len(raw))
+			for i, b := range raw {
+				parts[i] = strconv.Itoa(int(int8(b)))
+			}
+			// Boot hands the property over as a byte[]; its text is the numbers.
+			return strings.Join(parts, ","), false, nil
+		case "!!int", "!!float", "!!bool", "!!null":
+			return scalarResolved(n.Value, n.Tag)
 		}
+		return "", false, unsupported("YAML tags", "the tag "+n.Tag)
 	}
 	if n.Style&(yaml.DoubleQuotedStyle|yaml.SingleQuotedStyle|yaml.LiteralStyle|yaml.FoldedStyle) != 0 {
 		return n.Value, true, nil
 	}
-	v := n.Value
+	return scalarResolved(n.Value, "")
+}
+
+// scalarResolved applies SnakeYAML's implicit resolution to a plain
+// scalar (or the explicit tag: "!!int" and so on).
+func scalarResolved(v, tag string) (string, bool, error) {
 	switch {
-	case yamlNull.MatchString(v):
+	case tag == "!!null" || (tag == "" && yamlNull.MatchString(v)):
 		return "", false, nil
-	case yamlBool.MatchString(v):
+	case tag == "!!bool" || (tag == "" && yamlBool.MatchString(v)):
+		if !yamlBool.MatchString(v) {
+			return "", false, fmt.Errorf("config: %q is not a YAML boolean", v)
+		}
 		switch v[0] {
 		case 't', 'T', 'y', 'Y':
 			return "true", false, nil
@@ -243,9 +269,15 @@ func scalarString(n *yaml.Node) (s string, isString bool, err error) {
 			}
 		}
 		return "false", false, nil
-	case yamlInt.MatchString(v):
+	case tag == "!!int" || (tag == "" && yamlInt.MatchString(v)):
+		if !yamlInt.MatchString(v) {
+			return "", false, fmt.Errorf("config: %q is not a YAML integer", v)
+		}
 		return yamlIntString(v), false, nil
-	case yamlFlt.MatchString(v):
+	case tag == "!!float" || (tag == "" && yamlFlt.MatchString(v)):
+		if !yamlFlt.MatchString(v) && !yamlInt.MatchString(v) {
+			return "", false, fmt.Errorf("config: %q is not a YAML float", v)
+		}
 		f, err := yamlFloat(v)
 		if err != nil {
 			return "", false, err

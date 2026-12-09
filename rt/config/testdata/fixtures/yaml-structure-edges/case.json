@@ -1,0 +1,27 @@
+{
+ "description": "YAML shapes: lists of lists, non-string keys, anchors in lists, flow collections, long and multi-line scalars, keys with brackets.",
+ "queries": [
+  "ll[0][0]",
+  "ll[0][1]",
+  "ll[1][0]",
+  "m[1]",
+  "m[true]",
+  "m[2.5]",
+  "m[null]",
+  "nested.list[0].k",
+  "nested.list[1].k",
+  "flow[0]",
+  "flow[1][1]",
+  "flow[2].d",
+  "long",
+  "q[0]",
+  "q.a[b]",
+  "str",
+  "int",
+  "with space",
+  "under_score",
+  "CamelCase",
+  "camel-case",
+  "camelcase"
+ ]
+}

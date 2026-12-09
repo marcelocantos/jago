@@ -1,0 +1,10 @@
+{
+ "description": "Locations given as an indexed list, with spaces, and a repeated location.",
+ "args": [
+  "--spring.config.location[0]=optional:file:./a/",
+  "--spring.config.location[1]= optional:file:./b/ ,optional:file:./a/"
+ ],
+ "queries": [
+  "k"
+ ]
+}

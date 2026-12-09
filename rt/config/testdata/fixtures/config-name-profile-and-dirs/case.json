@@ -1,0 +1,11 @@
+{
+ "description": "A custom name with profile files, a name containing a directory, and the wildcard location.",
+ "args": [
+  "--spring.config.name=svc",
+  "--spring.profiles.active=x",
+  "--spring.config.additional-location=optional:classpath:/conf/"
+ ],
+ "queries": [
+  "k"
+ ]
+}

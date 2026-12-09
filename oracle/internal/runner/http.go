@@ -45,6 +45,12 @@ func (v *vars) set(k string, x any) {
 
 var varRE = regexp.MustCompile(`\$\{([A-Za-z0-9_.-]+)\}`)
 
+// MissingCapture is a request that names a value no earlier response
+// provided.
+type MissingCapture struct{ Name string }
+
+func (m *MissingCapture) Error() string { return fmt.Sprintf("no captured value %q", m.Name) }
+
 // expandString substitutes captured values into a string. An unknown name
 // is an error.
 func (v *vars) expandString(s string) (string, error) {
@@ -54,7 +60,7 @@ func (v *vars) expandString(s string) (string, error) {
 		x, ok := v.get(key)
 		if !ok {
 			if firstErr == nil {
-				firstErr = fmt.Errorf("no captured value %q", key)
+				firstErr = &MissingCapture{Name: key}
 			}
 			return ""
 		}
@@ -71,7 +77,7 @@ func (v *vars) expandValue(x any) (any, error) {
 		if m := varRE.FindStringSubmatch(t); m != nil && m[0] == t {
 			val, ok := v.get(m[1])
 			if !ok {
-				return nil, fmt.Errorf("no captured value %q", m[1])
+				return nil, &MissingCapture{Name: m[1]}
 			}
 			return val, nil
 		}
@@ -250,7 +256,7 @@ func (d *driver) do(ctx context.Context, r *suite.Request, step int, group strin
 		v, err := capture(ex, src)
 		if err != nil {
 			// Recorded, not fatal: the comparison will show why.
-			ex.TransportError = strings.TrimSpace(ex.TransportError + " capture " + name + ": " + err.Error())
+			ex.CaptureError = strings.TrimSpace(ex.CaptureError + " " + name + ": " + err.Error())
 			continue
 		}
 		d.vars.set(name, v)

@@ -47,14 +47,14 @@ if [[ ${ORACLE_EXTRA_NEGATIVES:-0} == 1 ]]; then
 		echo "oracle-selftest: replaying negative control $name (must differ on $channel in $case)"
 		rc=0
 		"$bin" replay --suite "$suite" --stand "$fx/stand-negative-$name.yaml" --ref "$dir/ref" \
-			--noise "$dir/noise.json" --report "$dir/negative-$name.json" > "$dir/negative-$name.txt" || rc=$?
+			--noise "$dir/noise.json" --report "$dir/negative-$name.json" < /dev/null > "$dir/negative-$name.txt" || rc=$?
 		if [[ $rc -ne 1 ]]; then
 			cat "$dir/negative-$name.txt"
 			echo "oracle-selftest: FAIL: negative control $name exited $rc, expected 1"
 			exit 1
 		fi
 		grep -E '^(FAIL|ERROR|result)' "$dir/negative-$name.txt"
-		"$bin" expect --report "$dir/negative-$name.json" --case "$case" --channel "$channel"
+		"$bin" expect --report "$dir/negative-$name.json" --case "$case" --channel "$channel" < /dev/null
 	done <<-'END'
 		nocache stale-read sql
 		isolation transfer-ok tx

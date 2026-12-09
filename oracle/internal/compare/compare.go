@@ -139,7 +139,7 @@ func CompareCase(ref, cand *model.Case, noise *model.CaseNoise, o project.Option
 		if len(diffs) == 0 {
 			continue
 		}
-		d := diffs[0]
+		d := headline(diffs)
 		item, _ := strconv.Atoi(d.path[0])
 		out := model.Difference{
 			Channel:  ch,
@@ -168,6 +168,39 @@ func CompareCase(ref, cand *model.Case, noise *model.CaseNoise, o project.Option
 		rep.Result = model.ResultFail
 	}
 	return rep
+}
+
+// fieldRank orders the fields of an item by how much a difference there
+// tells a reader; the report leads with the most telling one.
+var fieldRank = map[string]int{
+	"transport": 1, "status": 2, "induced": 3, "fired": 4, "outcome": 5, "implicit": 6, "isolation": 7,
+	"sql": 8, "kind": 9, "result": 10, "params": 11, "reads": 12, "effects": 13,
+	"topic": 14, "partition": 15, "key": 16, "stub": 17, "method": 18, "path": 19, "answered": 20,
+	"table": 21, "columns": 22, "headers": 23, "body": 24, "value": 25, "row": 26, "rows": 27,
+}
+
+// headline picks, within the first diverging item, the most telling
+// difference.
+func headline(diffs []diff) diff {
+	best := diffs[0]
+	rank := func(d diff) int {
+		if len(d.path) < 2 {
+			return 0 // the whole item
+		}
+		if r, ok := fieldRank[d.path[1]]; ok {
+			return r
+		}
+		return 100
+	}
+	for _, d := range diffs[1:] {
+		if d.path[0] != best.path[0] {
+			break
+		}
+		if rank(d) < rank(best) {
+			best = d
+		}
+	}
+	return best
 }
 
 // leafMatches compares one leaf under the noise entries for its path.

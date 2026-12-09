@@ -66,8 +66,12 @@ type Exchange struct {
 	Status         int               `json:"status"`
 	Headers        map[string]string `json:"headers,omitempty"`
 	Body           Body              `json:"body"`
-	// TransportError is set when no HTTP answer came back.
+	// TransportError is set when no HTTP answer came back, or the
+	// request was not sent because a value it needed was never captured.
 	TransportError string `json:"transportError,omitempty"`
+	// CaptureError says why a capture failed. Not compared: the body it
+	// came from is.
+	CaptureError string `json:"captureError,omitempty"`
 }
 
 // Statement is one SQL statement the service ran.

@@ -178,6 +178,14 @@ Deterministic interleavings use a held schedule instead.
 **Why.** The order a parallel pair reaches the database is not a property
 of either implementation.
 
+**Found the hard way.** The first fixture case ran two transfers from one
+account in parallel. Three runs took one order and the replay the other:
+the balances written, the entries' sequence values and the shared
+`updated_at` all followed the order, and the replay reported false
+differences. A multiset cannot absorb effects whose content depends on
+the order. The case now runs order-insensitive requests in parallel, and
+contention is left to the held schedule, which fixes the order.
+
 ## D10. Headers
 
 **Choice.** Response headers compared: the contract's list

@@ -509,6 +509,14 @@ func (r *caseRun) request(ctx context.Context, req *suite.Request, step int, gro
 		}
 	}
 	ex, err := r.drv.do(ctx, req, step, group)
+	var mc *MissingCapture
+	if errors.As(err, &mc) && !r.e.args.CheckExpect {
+		// On a replay this is the candidate's doing: an earlier answer
+		// lacked what the reference gave. Record and carry on; the
+		// comparison names the earlier difference.
+		ex.TransportError = "not sent: " + mc.Error()
+		err = nil
+	}
 	r.addExchange(ex)
 	if r.proxy != nil {
 		for _, t := range triggers {

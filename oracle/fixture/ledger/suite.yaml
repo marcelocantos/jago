@@ -326,14 +326,20 @@ cases:
   # --- concurrency -------------------------------------------------------
   - name: concurrent-parallel
     operation: POST /transfers
-    note: Two transfers from one account at once; both fit, so both succeed in either order.
+    note: >
+      Three requests at once on separate connections, chosen so that no
+      effect depends on which runs first: a transfer, another tenant's
+      read and a rejected transfer. (Transfers that contend for one
+      account write balances, sequence values and timestamps that depend
+      on the order; that is concurrent-held's job, with a fixed order.)
     steps:
       - group:
-          name: pair
+          name: trio
           schedule: parallel
           requests:
-            - {name: first, method: POST, path: /transfers, json: {from: a1, to: a2, amount: 30}, expect: {status: 201}}
-            - {name: second, method: POST, path: /transfers, json: {from: a1, to: a2, amount: 40}, expect: {status: 201}}
+            - {name: transfer, method: POST, path: /transfers, json: {from: a1, to: a2, amount: 30}, expect: {status: 201}}
+            - {name: other-tenant-read, method: GET, path: /accounts/b1, headers: {X-Tenant-Id: t2}, expect: {status: 200}}
+            - {name: rejected, method: POST, path: /transfers, headers: {X-Tenant-Id: t2}, json: {from: b1, to: b2, amount: 0}, expect: {status: 400}}
       - request: {name: balance, method: GET, path: /accounts/a1, expect: {status: 200}}
 
   - name: concurrent-held

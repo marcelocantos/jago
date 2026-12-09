@@ -23,7 +23,7 @@ func TestTokenize(t *testing.T) {
 }
 
 func TestNormalizeTokenUnifiesInstantRenderings(t *testing.T) {
-	a := NormalizeLeaf("2026-12-09T21:56:48.495420Z") // Jackson keeps the zero
+	a := NormalizeLeaf("2026-12-09T21:56:48.495420Z")   // Jackson keeps the zero
 	toks := Tokenize("tstz:2026-12-09T21:56:48.49542Z") // a canonical bind value
 	if got := NormalizeToken(toks[2]); got != a {
 		t.Errorf("%s != %s", got, a)

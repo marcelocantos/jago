@@ -164,9 +164,13 @@ transaction, commit or rollback; the service has not been told). They
 apply to the first transaction in the request that writes or locks, or
 that writes the named `table`. A commit failure applies the same way.
 
-Write cases so the reference is deterministic: a parallel group whose
-outcome depends on which request wins will show as noise or flakiness.
-Use a held schedule to fix an interleaving instead.
+Write cases so the reference is deterministic. A parallel group must have
+effects that do not depend on which request runs first: two transfers
+that contend for one account write balances, sequence values and
+timestamps that depend on the order, and noise derivation sees that only
+if the control runs happened to take a different order, so it surfaces
+later as a false difference. Use a held schedule to fix the interleaving
+of contending requests.
 
 ## Writing a stand
 
@@ -213,7 +217,9 @@ readable), stop on SIGTERM, and log to stdout or stderr.
 
 ## What each channel compares
 
-Every channel is a list of items. A difference names the case, the
+Every channel is a list of items (the compared view below, not the raw
+record: for `sql` in `writes` mode, the compared statements of each step
+followed by that step's read count). A difference names the case, the
 operation, the channel, the index of the first diverging item, the step,
 the path inside the item and the expected and actual values, and counts
 the further differing positions on that channel.
@@ -330,7 +336,9 @@ What the oracle cannot observe or decide, stated so nobody relies on it:
   vary in three runs is compared exactly; if it varies in the candidate's
   run the report shows a false difference. More `--controls` reduce this.
 - **Interleavings.** A held schedule fixes one interleaving; a parallel
-  group samples one. Other interleavings are not explored.
+  group samples one. Other interleavings are not explored, and the
+  oracle cannot tell that a parallel group's effects depend on order
+  unless the control runs happened to differ (see "Writing a suite").
 - **Kafka:** only records the service produces are read; consuming
   services are not driven. Record timestamps are not compared. Records
   are read with read-committed isolation.

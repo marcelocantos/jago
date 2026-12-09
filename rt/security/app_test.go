@@ -116,7 +116,7 @@ func (a *api) handle(th *java.Thread, request security.HttpServletRequest, respo
 		for _, v := range []string{"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers"} {
 			response.AddHeader("Vary", v)
 		}
-		response.SendError(404, "No static resource "+strings.TrimPrefix(path, "/")+".")
+		response.SendError(404, "No static resource "+strings.Trim(path, "/")+".")
 	}
 }
 

@@ -233,6 +233,68 @@ var configurations = map[string]configuration{
 			HttpBasic(basicDefaults)
 		return []sfc{a.Build(), b.Build(), c.Build(), d.Build(), e.Build()}
 	}},
+	"extra": {chains: func(w *world) []sfc {
+		a := w.config.HttpSecurity()
+		a.SecurityMatcher([]string{"/a/**", "/logout"}).
+			Csrf(csrfOff).
+			AuthorizeHttpRequests(func(auth *az) {
+				auth.RequestMatchers([]string{"/a/item/{id:\\d+}"}).PermitAll().
+					RequestMatchers([]string{"/a/pair/{x}-{y}"}).PermitAll().
+					RequestMatchers([]string{"/a/star/*"}).PermitAll().
+					RequestMatchers([]string{"/a/q?"}).PermitAll().
+					RequestMatchers([]string{"/a/pre*fix/x"}).PermitAll().
+					RequestMatchers([]string{"/a/lambda/**"}).Access(security.AuthorizationManagerFunc(
+					func(th *java.Thread, authentication func() security.Authentication, context any) *security.AuthorizationDecision {
+						request := context.(*security.RequestAuthorizationContext).GetRequest()
+						return security.NewAuthorizationDecision(request.GetHeader("X-Let-In") != java.NullString)
+					})).
+					RequestMatchers([]string{"/a/anonrole/**"}).HasAuthority("ROLE_ANONYMOUS").
+					RequestMatchers([]string{"/a/notadmin/**"}).Not().HasRole("ADMIN").
+					AnyRequest().Authenticated()
+			}).
+			HttpBasic(basicDefaults)
+		b := w.config.HttpSecurity()
+		b.SecurityMatcher([]string{"/b/**"}).
+			SessionManagement(func(s *security.SessionManagementConfigurer) {
+				s.SessionCreationPolicy(security.SessionIfRequired)
+			}).
+			Logout(func(l *security.LogoutConfigurer) {
+				l.LogoutUrl("/b/signout").LogoutSuccessHandler(security.LogoutSuccessHandlerFunc(
+					func(th *java.Thread, request security.HttpServletRequest, response security.HttpServletResponse, authentication security.Authentication) {
+						response.SetStatus(200)
+						name := "nobody"
+						if authentication != nil {
+							name = authentication.GetName()
+						}
+						response.GetWriter().Write("bye " + name)
+					}))
+			}).
+			AuthorizeHttpRequests(func(auth *az) {
+				auth.RequestMatchers([]string{"/b/open/**", "/b/csrf"}).PermitAll().AnyRequest().Authenticated()
+			}).
+			HttpBasic(basicDefaults)
+		c := w.config.HttpSecurity()
+		c.SecurityMatcher([]string{"/c/**"}).
+			Csrf(csrfOff).
+			Logout(func(l *security.LogoutConfigurer) { l.Disable() }).
+			AuthorizeHttpRequests(func(auth *az) { auth.AnyRequest().Authenticated() }).
+			HttpBasic(basicDefaults)
+		d := w.config.HttpSecurity()
+		d.SecurityMatcher([]string{"/d/**"}).
+			Csrf(csrfOff).
+			Logout(func(l *security.LogoutConfigurer) { l.LogoutUrl("/d/out").LogoutSuccessUrl("/d/open/bye").PermitAll() }).
+			AuthorizeHttpRequests(func(auth *az) {
+				auth.RequestMatchers([]string{"/d/open/**"}).PermitAll().AnyRequest().Authenticated()
+			}).
+			AddFilterBefore(newTokenFilter(w.users), usernamePasswordAuthenticationFilter)
+		e := w.config.HttpSecurity()
+		e.SecurityMatcher([]string{"/e/**"}).
+			Csrf(csrfOff).
+			RequestCacheDisable().
+			AuthorizeHttpRequests(func(auth *az) { auth.AnyRequest().Authenticated() }).
+			HttpBasic(basicDefaults)
+		return []sfc{a.Build(), b.Build(), c.Build(), d.Build(), e.Build()}
+	}},
 	"chains":         {chains: func(w *world) []sfc { return chainsConfig(w, false) }},
 	"chains-default": {chains: func(w *world) []sfc { return chainsConfig(w, true) }},
 	"token": {

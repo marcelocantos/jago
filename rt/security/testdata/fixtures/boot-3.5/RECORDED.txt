@@ -8,7 +8,7 @@ spring-security-web: 6.5.11
 spring-webmvc: 6.2.19
 tomcat-embed-core: 10.1.55
 jvm: openjdk version "21.0.13.1" 2026-11-17 LTS
-exchanges: 849 over 19 configurations
+exchanges: 935 over 20 configurations
   anonymous        17
   basic-noerror    20
   basic            155
@@ -19,6 +19,7 @@ exchanges: 849 over 19 configurations
   csrf-session     44
   default-user     5
   default          9
+  extra            86
   handlers         36
   headers          26
   legacy           25
@@ -28,4 +29,4 @@ exchanges: 849 over 19 configurations
   stateless        16
   token            41
   userdetails      19
-encoder results: 5190
+encoder results: 3452

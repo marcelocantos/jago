@@ -1,0 +1,236 @@
+# Logout, the request cache, path variables and wildcards, a lambda rule, CSRF with an
+# explicit session policy.
+
+# The Basic entry point for a script and for a browser.
+GET /a/x
+X-Requested-With: XMLHttpRequest
+
+GET /a/x
+Authorization: ${basic:user:wrong}
+X-Requested-With: XMLHttpRequest
+
+GET /a/x
+X-Requested-With: xmlhttprequest
+
+GET /a/x
+Accept: application/json
+
+GET /a/x
+Accept: text/html
+@ webbody
+
+GET /a/x
+Accept: application/json, text/html
+@ webbody
+
+GET /a/x
+Accept: */*
+
+GET /a/x
+Accept: application/hal+json
+@ webbody
+
+GET /a/x
+Accept: text/event-stream
+@ webbody
+
+GET /a/x
+Content-Type: multipart/form-data; boundary=x
+
+GET /a/favicon.ico
+
+POST /a/x
+
+# The saved request and the "continue" marker.
+== saved-request
+GET /a/x
+
+GET /a/x?continue
+Authorization: ${basic:user:password}
+
+GET /a/x
+
+== saved-request-other-url
+GET /a/x
+
+GET /a/y?continue
+Authorization: ${basic:user:password}
+==
+
+# Path variables and wildcards in rules.
+GET /a/item/5
+
+GET /a/item/55
+
+GET /a/item/x5
+
+GET /a/item/5x
+
+GET /a/item/
+
+GET /a/pair/one-two
+
+GET /a/pair/one-
+
+GET /a/pair/-two
+
+GET /a/pair/onetwo
+
+GET /a/pair/a-b-c
+
+GET /a/star/x
+
+GET /a/star/
+
+GET /a/star
+
+GET /a/star/x/y
+
+GET /a/star/x/
+
+GET /a/q1
+
+GET /a/q
+
+GET /a/q12
+
+GET /a/prefix/x
+
+GET /a/pre-and-fix/x
+
+GET /a/prefi/x
+
+GET /a/lambda/x
+
+GET /a/lambda/x
+X-Let-In: yes
+
+GET /a/anonrole/x
+
+GET /a/anonrole/x
+Authorization: ${basic:user:password}
+
+GET /a/notadmin/x
+
+GET /a/notadmin/x
+Authorization: ${basic:user:password}
+
+GET /a/notadmin/x
+Authorization: ${basic:admin:admin}
+
+# Logout is on by default: /logout, any of four methods when CSRF is off.
+GET /logout
+
+POST /logout
+
+PUT /logout
+
+DELETE /logout
+
+PATCH /logout
+
+GET /logout
+Accept: text/html
+
+GET /logout
+Accept: application/json
+
+GET /logout
+Authorization: ${basic:user:password}
+
+GET /logout/
+Authorization: ${basic:user:password}
+
+GET /a/logout
+Authorization: ${basic:user:password}
+
+== logout-ends-the-session
+GET /a/session/create
+Authorization: ${basic:user:password}
+
+GET /logout
+
+GET /a/session/create
+Authorization: ${basic:user:password}
+==
+
+# /b: CSRF on, an explicit IF_REQUIRED, the application's logout handler.
+GET /b/x
+
+GET /b/signout
+
+POST /b/signout
+
+== b-login-logout
+GET /b/csrf
+@ capture csrf=json:token
+
+GET /b/x
+Authorization: ${basic:user:password}
+
+GET /b/x
+
+GET /b/csrf
+@ capture csrf2=json:token
+
+POST /b/x
+X-CSRF-TOKEN: ${csrf}
+
+POST /b/x
+X-CSRF-TOKEN: ${csrf2}
+
+POST /b/signout
+
+POST /b/signout
+X-CSRF-TOKEN: ${csrf2}
+
+GET /b/x
+
+POST /b/signout
+X-CSRF-TOKEN: ${csrf2}
+
+== b-token-renewed-on-authentication
+GET /b/csrf
+@ capture csrf=json:token
+
+POST /b/x
+Authorization: ${basic:user:password}
+X-CSRF-TOKEN: ${csrf}
+
+POST /b/x
+X-CSRF-TOKEN: ${csrf}
+
+GET /b/csrf
+@ capture csrf2=json:token
+
+POST /b/x
+X-CSRF-TOKEN: ${csrf2}
+==
+
+# /c: no logout filter.
+GET /c/logout
+Authorization: ${basic:user:password}
+
+POST /c/logout
+
+# /d: a logout URL that redirects.
+GET /d/out
+
+GET /d/out
+Authorization: Bearer alice|ROLE_USER
+
+POST /d/out
+
+GET /d/out
+X-Requested-With: XMLHttpRequest
+
+GET /d/x
+
+GET /logout
+Authorization: Bearer alice|ROLE_USER
+
+# /e: no request cache.
+GET /e/x
+
+GET /e/x
+Authorization: ${basic:user:password}

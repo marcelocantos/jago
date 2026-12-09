@@ -47,6 +47,11 @@ type Request struct {
 	NoCookies bool `json:"noCookies,omitempty"`
 	// Boot restricts the request to these Boot majors (empty: all).
 	Boot []string `json:"boot,omitempty"`
+	// WebBody marks a response whose body and content type come from
+	// Spring Boot's error controller negotiating with the Accept header
+	// (the web pack's behaviour): a replay compares the status and the
+	// other headers only.
+	WebBody bool `json:"webBody,omitempty"`
 }
 
 // Capture names a value taken from a response for later requests of
@@ -144,6 +149,8 @@ type List struct {
 //	                                  cookie:<name> or header:<name>)
 //	@ nocookies                      (do not send the flow's cookies)
 //	@ boot=3                         (only these Boot majors)
+//	@ webbody                        (the body is Boot's error page negotiated from
+//	                                  Accept: compare status and other headers only)
 //	> a body line                    (several are joined with \n)
 //	>> "a Go-quoted body"
 //
@@ -186,6 +193,8 @@ func ParseList(name string, data []byte) (*List, error) {
 			switch {
 			case opt == "nocookies":
 				cur.NoCookies = true
+			case opt == "webbody":
+				cur.WebBody = true
 			case strings.HasPrefix(opt, "boot="):
 				cur.Boot = strings.Split(opt[5:], ",")
 			case strings.HasPrefix(opt, "capture "):

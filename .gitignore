@@ -1,0 +1,14 @@
+# OS and editors
+.DS_Store
+.idea/
+.vscode/
+
+# Build output
+/bin/
+/build/
+/target/
+*.class
+
+# Tool captures and local job state
+.playwright-mcp/
+.cv/

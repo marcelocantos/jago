@@ -4,6 +4,7 @@
 package translate
 
 import (
+	"archive/zip"
 	"bytes"
 	"fmt"
 	"io/fs"
@@ -103,6 +104,64 @@ func caseNames(t testing.TB) []string {
 	return names
 }
 
+// fakePackJar compiles the fake framework and packs it as a jar: the
+// cases see it as a dependency, as an application sees Spring.
+func fakePackJar(t testing.TB, work string) string {
+	t.Helper()
+	srcDir := filepath.Join("testdata", "fakepack", "java")
+	if _, err := os.Stat(srcDir); err != nil {
+		return ""
+	}
+	javac, err := jdk.Tool("javac")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var sources []string
+	_ = filepath.WalkDir(srcDir, func(p string, d fs.DirEntry, err error) error {
+		if err == nil && !d.IsDir() && strings.HasSuffix(p, ".java") {
+			sources = append(sources, p)
+		}
+		return nil
+	})
+	classes := filepath.Join(work, "fakepack-classes")
+	argv := append([]string{"-g", "-parameters", "-nowarn", "-d", classes}, sources...)
+	if out, err := exec.Command(javac, argv...).CombinedOutput(); err != nil {
+		t.Fatalf("javac (fakepack): %v\n%s", err, out)
+	}
+	jar := filepath.Join(work, "fakepack.jar")
+	f, err := os.Create(jar)
+	if err != nil {
+		t.Fatal(err)
+	}
+	zw := zip.NewWriter(f)
+	err = filepath.WalkDir(classes, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		rel, _ := filepath.Rel(classes, p)
+		w, err := zw.Create(filepath.ToSlash(rel))
+		if err != nil {
+			return err
+		}
+		data, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		_, err = w.Write(data)
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := zw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.Close(); err != nil {
+		t.Fatal(err)
+	}
+	return jar
+}
+
 // exportCorpus runs javac with the export plugin over the cases and
 // builds the model.
 func exportCorpus(t testing.TB, work string, names []string) *model.Model {
@@ -115,11 +174,12 @@ func exportCorpus(t testing.TB, work string, names []string) *model.Model {
 	for _, n := range names {
 		copyTree(t, filepath.Join("testdata", "cases", n), filepath.Join(src, "cases", n), ".java")
 	}
-	if _, err := os.Stat(filepath.Join("testdata", "fakepack", "java")); err == nil {
-		copyTree(t, filepath.Join("testdata", "fakepack", "java"), filepath.Join(src, "fakepack"), ".java")
+	var cp []string
+	if jar := fakePackJar(t, work); jar != "" {
+		cp = append(cp, jar)
 	}
 	out := filepath.Join(work, "trees")
-	sum, err := frontend.Export(&frontend.Args{SourceRoots: []string{src}, OutDir: out, WorkDir: filepath.Join(work, "javac")})
+	sum, err := frontend.Export(&frontend.Args{SourceRoots: []string{src}, Classpath: cp, OutDir: out, WorkDir: filepath.Join(work, "javac")})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -130,7 +190,7 @@ func exportCorpus(t testing.TB, work string, names []string) *model.Model {
 	if err != nil {
 		t.Fatal(err)
 	}
-	app, err := appjar.Load(filepath.Join(work, "javac", "classes"), nil)
+	app, err := appjar.Load(filepath.Join(work, "javac", "classes"), cp)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -207,13 +267,34 @@ func rewriteImports(t testing.TB, dir string) {
 func emitCase(t testing.TB, m *model.Model, pm *packs.Model, root, name string) *Result {
 	t.Helper()
 	pkg := "cases/" + name
-	res, err := Translate(&Args{Model: m, Packs: pm, Module: testModule, Classes: classesOf(m, pkg)})
+	args := &Args{Model: m, Packs: pm, Module: testModule, Classes: classesOf(m, pkg)}
+	caseDir := filepath.Join("testdata", "cases", name)
+	// advised.txt lists the methods a case treats as advised, one per
+	// line; the proxies the generators would write are in *.go.txt
+	// files next to it, copied into the app package.
+	if data, err := os.ReadFile(filepath.Join(caseDir, "advised.txt")); err == nil {
+		args.Advised = strings.Fields(string(data))
+	}
+	res, err := Translate(args)
 	if err != nil {
 		t.Fatalf("%s: %v", name, err)
 	}
 	dir := filepath.Join(root, "cases", name)
 	if err := os.MkdirAll(filepath.Join(dir, "app"), 0o755); err != nil {
 		t.Fatal(err)
+	}
+	if extras, _ := filepath.Glob(filepath.Join(caseDir, "*.go.txt")); len(extras) > 0 {
+		for _, e := range extras {
+			data, err := os.ReadFile(e)
+			if err != nil {
+				t.Fatal(err)
+			}
+			data = bytes.ReplaceAll(data, []byte("github.com/marcelocantos/jago/rt/"), []byte(testModule+"/rt/"))
+			dst := filepath.Join(dir, "app", "zz_"+strings.TrimSuffix(filepath.Base(e), ".txt"))
+			if err := os.WriteFile(dst, data, 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
 	}
 	for file, src := range res.Files {
 		if err := os.WriteFile(filepath.Join(dir, "app", file), src, 0o644); err != nil {
@@ -225,15 +306,15 @@ func emitCase(t testing.TB, m *model.Model, pm *packs.Model, root, name string) 
 	if !ok {
 		t.Fatalf("%s: no %s among the emitted methods", name, mainKey)
 	}
-	args := "[]string{}"
+	mainArgs := "[]string{}"
 	if sym.Thread {
-		args = `java.NewThread(nil, "main"), ` + args
+		mainArgs = `java.NewThread(nil, "main"), ` + mainArgs
 	}
 	// Java names are kept, so the translated main is not exported from
 	// the app package: the entry point is a file in that package, as
 	// the generators' glue is.
 	entry := "package app\n\nimport \"" + testModule + "/rt/java\"\n\n" +
-		"// JagoMain runs the translated main method as the java launcher would.\nfunc JagoMain() {\n\tjava.RunMain(func() { " + sym.GoName + "(" + args + ") })\n}\n"
+		"// JagoMain runs the translated main method as the java launcher would.\nfunc JagoMain() {\n\tjava.RunMain(func() { " + sym.GoName + "(" + mainArgs + ") })\n}\n"
 	if err := os.WriteFile(filepath.Join(dir, "app", "zz_entry.go"), []byte(entry), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -328,6 +409,12 @@ func TestDifferential(t *testing.T) {
 			}
 			if !bytes.Equal(stdout.Bytes(), want) {
 				t.Errorf("standard output differs from the JVM's.\n%s\nstderr:\n%s", diffText(string(want), stdout.String()), tail(stderr.String()))
+			}
+			// go.stderr, when present, is what the Go program must write
+			// to standard error: it is how a case with hand-written
+			// proxies shows which calls went through them.
+			if wantErr, err := os.ReadFile(filepath.Join("testdata", "cases", name, "go.stderr")); err == nil && stderr.String() != string(wantErr) {
+				t.Errorf("standard error differs.\ngot:\n%swant:\n%s", stderr.String(), wantErr)
 			}
 			if exit != wantExit {
 				t.Errorf("exit status %d, the JVM's was %d\nstderr:\n%s", exit, wantExit, tail(stderr.String()))

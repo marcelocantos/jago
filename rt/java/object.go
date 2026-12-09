@@ -147,6 +147,36 @@ func FnAny[F any](f F) any {
 	return f
 }
 
+// Any converts a typed Go value to an interface value under the
+// representation rules: a null String, a nil pointer, array or func
+// become nil, and an object becomes its most-derived pointer. Generic
+// pack code uses it where the translator would pick the specific
+// helper.
+func Any[T any](v T) any {
+	switch x := any(v).(type) {
+	case nil:
+		return nil
+	case string:
+		if x == NullString {
+			return nil
+		}
+		return x
+	case Selfer:
+		if rv := reflect.ValueOf(x); rv.Kind() == reflect.Pointer && rv.IsNil() {
+			return nil
+		}
+		return x.Self()
+	}
+	rv := reflect.ValueOf(v)
+	switch rv.Kind() {
+	case reflect.Pointer, reflect.Slice, reflect.Func, reflect.Map, reflect.Interface:
+		if rv.IsNil() {
+			return nil
+		}
+	}
+	return v
+}
+
 // SAny converts a String to an interface value: null becomes nil.
 func SAny(s string) any {
 	if s == NullString {

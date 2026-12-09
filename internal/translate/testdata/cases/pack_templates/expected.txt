@@ -1,0 +1,15 @@
+main v1 default 10
+main / main|a / main|a|2|null|c|1.5
+main|x|1
+7
+-19
+4 43
+second 1
+Row[key=alpha, n=5] 20 g5
+d1 direct6
+[Row[key=a, n=1], Row[key=bb, n=2], Row[key=ccc, n=3]] 3
+>[ABC]. loud[HIHI]!. loud
+true
+check failed in main 7 true
+app failure: boom 99 true boom
+Cannot invoke "fakepack.Ledger.name()" because "none" is null

@@ -81,27 +81,37 @@ func run(only []string) error {
 		return err
 	}
 	defer os.RemoveAll(work)
-	var sources []string
-	roots := []string{filepath.Join(dir, "fakepack", "java")}
-	for _, n := range names {
-		roots = append(roots, filepath.Join(casesDir, n))
-	}
-	for _, root := range roots {
+	// The fake framework is compiled first and put on the class path,
+	// as a dependency jar would be.
+	javaFiles := func(root string) []string {
+		var out []string
 		_ = filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 			if err == nil && !d.IsDir() && strings.HasSuffix(p, ".java") {
-				sources = append(sources, p)
+				out = append(out, p)
 			}
 			return nil
 		})
+		return out
+	}
+	lib := filepath.Join(work, "fakepack")
+	if src := javaFiles(filepath.Join(dir, "fakepack", "java")); len(src) > 0 {
+		argv := append([]string{"-g", "-parameters", "-nowarn", "-d", lib}, src...)
+		if out, err := exec.Command(javac, argv...).CombinedOutput(); err != nil {
+			return fmt.Errorf("javac (fakepack): %w\n%s", err, out)
+		}
+	}
+	var sources []string
+	for _, n := range names {
+		sources = append(sources, javaFiles(filepath.Join(casesDir, n))...)
 	}
 	classes := filepath.Join(work, "classes")
-	argv := append([]string{"-g", "-parameters", "-encoding", "UTF-8", "-nowarn", "-d", classes}, sources...)
+	argv := append([]string{"-g", "-parameters", "-encoding", "UTF-8", "-nowarn", "-cp", lib, "-d", classes}, sources...)
 	if out, err := exec.Command(javac, argv...).CombinedOutput(); err != nil {
 		return fmt.Errorf("javac: %w\n%s", err, out)
 	}
 	changed := 0
 	for _, n := range names {
-		cmd := exec.Command(java, "-cp", classes, "cases."+n+".Main")
+		cmd := exec.Command(java, "-cp", classes+string(os.PathListSeparator)+lib, "cases."+n+".Main")
 		var stdout, stderr bytes.Buffer
 		cmd.Stdout, cmd.Stderr = &stdout, &stderr
 		// A fixed zone and locale: the defaults are the host's.

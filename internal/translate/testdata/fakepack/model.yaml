@@ -1,0 +1,49 @@
+# The model of the fake framework in java/fakepack, with its Go side
+# in go/. It exists to test the translator's generic pack mechanism;
+# nothing ships it.
+pack: fakepack
+imports:
+  fakepack: rt/fakepack
+types:
+  fakepack/Ledger:
+    go: "*fakepack.Ledger"
+    members:
+      "<init>(Ljava/lang/String;)V": {go: "fakepack.NewLedger($0)"}
+      DEFAULT: {go: "fakepack.Default"}
+      limit: {go: "$recv.Limit"}
+      "record(Ljava/lang/String;)V": {go: Record, thread: true}
+      "entries()Ljava/util/List;": {go: "fakepack.Entries($th)", thread: true}
+      "clear()V": {go: "fakepack.Clear($th)", thread: true}
+      "name()Ljava/lang/String;": {go: Name}
+      "convert(Ljava/lang/Object;Ljava/lang/Class;)Ljava/lang/Object;": {go: "fakepack.Convert[$T0]($recv, $0, $1)"}
+      "pick(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;": {go: "fakepack.Pick($0, $1, $2)"}
+      "query(Ljava/lang/String;Lfakepack/RowFn;)Ljava/lang/Object;": {go: "fakepack.Query[$T0]($recv, $0, $1)"}
+      "queryAll(Lfakepack/RowFn;[Ljava/lang/String;)Ljava/util/List;": {go: "fakepack.QueryAll($recv, $0, $1)"}
+      "describe([Ljava/lang/Object;)Ljava/lang/String;": {go: Describe}
+      "sub(II)I": {go: "(-$recv.Sub($1, $0))"}
+      "each(ILfakepack/Hook;)V": {go: Each, thread: true}
+      "check(Z)V": {go: Check}
+  fakepack/RowFn:
+    go: "fakepack.RowFn[$T0]"
+    members:
+      "map(Ljava/lang/String;I)Ljava/lang/Object;": {go: "$recv($0, $1)"}
+  fakepack/Hook:
+    go: fakepack.Hook
+    members:
+      "fire(Ljava/lang/String;)V": {go: "$recv($th, $0)", thread: true}
+  fakepack/LedgerException:
+    go: fakepack.LedgerThrowable
+    embed: fakepack.LedgerException
+    supers: [java/lang/RuntimeException]
+    members:
+      "<init>(Ljava/lang/String;I)V": {go: Init}
+      "getCode()I": {go: GetCode}
+  fakepack/Template:
+    go: fakepack.TemplateValue
+    embed: fakepack.Template
+    members:
+      "<init>(Ljava/lang/String;)V": {go: Init}
+      "run(Ljava/lang/String;)Ljava/lang/String;": {go: "$recv.As_Template().Run($0)"}
+      "transform(Ljava/lang/String;)Ljava/lang/String;": {go: Transform}
+      "suffix()Ljava/lang/String;": {go: Suffix}
+      "prefix()Ljava/lang/String;": {go: "$recv.As_Template().Prefix()"}

@@ -1,0 +1,22 @@
+// The proxies the generators would write for the two advised methods
+// of this case. Each announces itself on standard error, so the test
+// can see which calls went through a proxy, and then calls the
+// method.
+
+package app
+
+import (
+	"os"
+
+	"github.com/marcelocantos/jago/rt/java"
+)
+
+func (this *Main_Bank) deposit__proxy(th *java.Thread, who string, amount int32) int32 {
+	os.Stderr.WriteString("proxy deposit " + who + "\n")
+	return this.deposit(th, who, amount)
+}
+
+func (this *Main_Bank) audit__proxy(th *java.Thread, who string) int32 {
+	os.Stderr.WriteString("proxy audit " + who + "\n")
+	return this.audit(th, who)
+}

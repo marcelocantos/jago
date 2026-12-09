@@ -1,0 +1,406 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+package compare
+
+import (
+	"encoding/json"
+	"fmt"
+	"strconv"
+	"strings"
+
+	"github.com/marcelocantos/jago/oracle/internal/model"
+	"github.com/marcelocantos/jago/oracle/internal/project"
+)
+
+// Mutation is one deliberate change to a copy of the reference and
+// whether the comparator noticed it.
+type Mutation struct {
+	Case    string `json:"case"`
+	Channel string `json:"channel"`
+	What    string `json:"what"`
+	Noticed bool   `json:"noticed"`
+	// NA: the channel has nothing this mutation applies to (a drop where
+	// the channel holds only a count of zero).
+	NA bool `json:"na,omitempty"`
+	// On names the channel that reported it.
+	On string `json:"on,omitempty"`
+}
+
+// SelfCheck mutates each case's recording on each channel that has items,
+// in three ways (a changed leaf outside the noise, a dropped item, a
+// duplicated item), and checks that comparing the reference with the
+// mutant fails on that channel. It also checks the reference compares
+// clean against itself. It proves the noise does not swallow a channel.
+func SelfCheck(ref map[string]*model.Case, order []string, noise *model.Noise, o project.Options) []Mutation {
+	var out []Mutation
+	for _, name := range order {
+		c := ref[name]
+		if c.Error != "" || noise.Cases[name] == nil {
+			continue
+		}
+		n := noise.Cases[name]
+		self := CompareCase(c, c, n, o)
+		out = append(out, Mutation{Case: name, Channel: "*", What: "identical copy", Noticed: self.Result != model.ResultPass})
+		views := project.Project(c, o)
+		idx := indexNoise(n)
+		for _, ch := range model.Channels {
+			items := views[ch]
+			if len(items) == 0 {
+				continue
+			}
+			for _, kind := range []string{"leaf", "drop", "duplicate"} {
+				m := Mutation{Case: name, Channel: ch, What: kind}
+				mutant, what, ok := mutate(c, ch, kind, items, idx)
+				if !ok {
+					if kind == "drop" {
+						m.What, m.NA = "drop: nothing to drop", true
+					} else {
+						m.What = kind + ": no position outside the noise"
+					}
+					out = append(out, m)
+					continue
+				}
+				m.What = what
+				rep := CompareCase(c, mutant, n, o)
+				for _, d := range rep.Differences {
+					if d.Channel == ch {
+						m.Noticed, m.On = true, ch
+						break
+					}
+				}
+				if !m.Noticed && len(rep.Differences) > 0 {
+					m.On = rep.Differences[0].Channel
+				}
+				out = append(out, m)
+			}
+		}
+	}
+	return out
+}
+
+// mutate returns a deep copy of c changed on one channel. The change is
+// made on the recording, not the view, so it goes through projection like
+// a real candidate would.
+func mutate(c *model.Case, ch, kind string, items []any, idx *noiseIndex) (*model.Case, string, bool) {
+	cp := deepCopy(c)
+	switch kind {
+	case "drop", "duplicate":
+		return structural(cp, ch, kind)
+	}
+	// Find a leaf outside the noise in the view, then change the record
+	// field it came from.
+	var target []string
+	project.Walk(nil, any(items), any(items), func(path []string, a, _ any, p project.Presence, shape bool) {
+		if target != nil {
+			return
+		}
+		ps := project.PathString(path)
+		if idx.isUnstable(ch, ps) || len(idx.byPath[ch+"\x00"+ps]) > 0 {
+			return
+		}
+		if _, ok := project.LeafString(a); !ok {
+			if _, isBool := a.(bool); !isBool {
+				return
+			}
+		}
+		if mutable(ch, path) {
+			target = path
+		}
+	})
+	if target == nil {
+		if ch == model.ChanSQL && len(cp.Steps) > 0 {
+			// Only read counts on this channel: change one.
+			addRead(cp)
+			return cp, "sql read count +1", true
+		}
+		return nil, "", false
+	}
+	what, ok := applyLeaf(cp, ch, target, items)
+	return cp, what, ok
+}
+
+// mutable picks view fields that map back to one record field.
+func mutable(ch string, path []string) bool {
+	if len(path) < 2 {
+		return false
+	}
+	f := path[1]
+	switch ch {
+	case model.ChanHTTP:
+		return f == "status" || (f == "body" && len(path) > 3)
+	case model.ChanSQL:
+		return f == "params" && len(path) == 3
+	case model.ChanTx:
+		return f == "outcome"
+	case model.ChanMessage:
+		return f == "key" || (f == "value" && len(path) > 3)
+	case model.ChanOutbound:
+		return f == "path" || (f == "body" && len(path) > 3)
+	case model.ChanState:
+		return f == "row" && len(path) == 3
+	case model.ChanPeer:
+		return f == "rows" && len(path) == 4
+	}
+	return false
+}
+
+func applyLeaf(c *model.Case, ch string, path []string, items []any) (string, bool) {
+	i, _ := strconv.Atoi(path[0])
+	item := items[i].(map[string]any)
+	switch ch {
+	case model.ChanHTTP:
+		ex := &c.HTTP[i]
+		if path[1] == "status" {
+			ex.Status++
+			return fmt.Sprintf("http item %d status +1", i), true
+		}
+		return fmt.Sprintf("http item %d body %s", i, project.PathString(path[3:])), changeIn(&ex.Body.Value, path[3:])
+	case model.ChanSQL:
+		// Find the statement by sequence through its view fields.
+		p, _ := strconv.Atoi(path[2])
+		for k := range c.SQL {
+			st := &c.SQL[k]
+			if st.SQL == item["sql"] && c.StepName(st.Step) == item["step"] && p < len(st.Params) && fmt.Sprint(st.Params) == fmt.Sprint(item["params"]) {
+				st.Params[p] += "~mutated"
+				return fmt.Sprintf("sql item %d param %d", i, p), true
+			}
+		}
+	case model.ChanTx:
+		for k := range c.Tx {
+			tx := &c.Tx[k]
+			if c.StepName(tx.Step) == item["step"] && tx.Outcome == item["outcome"] && tx.Implicit == item["implicit"] {
+				if tx.Outcome == "commit" {
+					tx.Outcome = "rollback"
+				} else {
+					tx.Outcome = "commit"
+				}
+				return fmt.Sprintf("tx item %d outcome flipped", i), true
+			}
+		}
+	case model.ChanMessage:
+		for k := range c.Messages {
+			m := &c.Messages[k]
+			if sameMessage(m, item) {
+				if path[1] == "key" && m.Key != nil {
+					s := *m.Key + "~mutated"
+					m.Key = &s
+					return fmt.Sprintf("message item %d key", i), true
+				}
+				return fmt.Sprintf("message item %d value %s", i, project.PathString(path[3:])), changeIn(&m.Value.Value, path[3:])
+			}
+		}
+	case model.ChanOutbound:
+		for k := range c.Outbound {
+			o := &c.Outbound[k]
+			if o.Path == item["path"] && c.StepName(o.Step) == item["step"] {
+				if path[1] == "path" {
+					o.Path += "~mutated"
+					return fmt.Sprintf("outbound item %d path", i), true
+				}
+				return fmt.Sprintf("outbound item %d body %s", i, project.PathString(path[3:])), changeIn(&o.Body.Value, path[3:])
+			}
+		}
+	case model.ChanState:
+		table := item["table"].(string)
+		row := item["row"].(map[string]any)
+		col := path[2]
+		for _, r := range c.State[table].Rows {
+			if fmt.Sprint(stringMap(r)) == fmt.Sprint(row) {
+				r[col] += "~mutated"
+				return fmt.Sprintf("state %s row column %s", table, col), true
+			}
+		}
+	case model.ChanPeer:
+		r, _ := strconv.Atoi(path[2])
+		col, _ := strconv.Atoi(path[3])
+		for k := range c.Peer {
+			p := &c.Peer[k]
+			if p.Name == item["name"] && c.StepName(p.Step) == item["step"] && r < len(p.Rows) && col < len(p.Rows[r]) {
+				p.Rows[r][col] += "~mutated"
+				return fmt.Sprintf("peer %s row %d column %d", p.Name, r, col), true
+			}
+		}
+	}
+	return "", false
+}
+
+func stringMap(m map[string]string) map[string]any {
+	out := map[string]any{}
+	for k, v := range m {
+		out[k] = v
+	}
+	return out
+}
+
+func sameMessage(m *model.Message, item map[string]any) bool {
+	if m.Topic != item["topic"] {
+		return false
+	}
+	var key any
+	if m.Key != nil {
+		key = *m.Key
+	}
+	b1, _ := json.Marshal(m.Value.Value)
+	b2, _ := json.Marshal(item["value"].(map[string]any)["value"])
+	return key == item["key"] && string(b1) == string(b2)
+}
+
+// changeIn changes the scalar at path inside a JSON-shaped value.
+func changeIn(v *any, path []string) bool {
+	if len(path) == 0 {
+		switch t := (*v).(type) {
+		case string:
+			*v = t + "~mutated"
+		case json.Number:
+			*v = json.Number(strings.TrimSuffix(t.String(), ".0") + "1")
+		case bool:
+			*v = !t
+		case nil:
+			*v = "mutated"
+		default:
+			return false
+		}
+		return true
+	}
+	switch t := (*v).(type) {
+	case map[string]any:
+		x, ok := t[path[0]]
+		if !ok {
+			return false
+		}
+		if !changeIn(&x, path[1:]) {
+			return false
+		}
+		t[path[0]] = x
+		return true
+	case []any:
+		i, err := strconv.Atoi(path[0])
+		if err != nil || i >= len(t) {
+			return false
+		}
+		return changeIn(&t[i], path[1:])
+	}
+	return false
+}
+
+// structural drops or duplicates the last record item of a channel.
+func structural(c *model.Case, ch, kind string) (*model.Case, string, bool) {
+	dup := kind == "duplicate"
+	what := fmt.Sprintf("%s the last %s item", kind, ch)
+	switch ch {
+	case model.ChanHTTP:
+		c.HTTP = dropOrDup(c.HTTP, dup)
+	case model.ChanSQL, model.ChanTx:
+		// Drop or repeat the last write statement (else the last read)
+		// inside a transaction; with none, add a read.
+		for _, kinds := range [][]string{{"write", "lock"}, {"read"}} {
+			for k := len(c.SQL) - 1; k >= 0; k-- {
+				st := c.SQL[k]
+				if !contains(kinds, st.Kind) {
+					continue
+				}
+				for t := range c.Tx {
+					tx := &c.Tx[t]
+					for j, seq := range tx.Statements {
+						if seq != st.Seq {
+							continue
+						}
+						if dup {
+							cpy := st
+							cpy.Seq = 1 << 29
+							c.SQL = append(c.SQL, cpy)
+							tx.Statements = append(tx.Statements[:j+1], append([]int{cpy.Seq}, tx.Statements[j+1:]...)...)
+						} else {
+							tx.Statements = append(tx.Statements[:j], tx.Statements[j+1:]...)
+							c.SQL = append(c.SQL[:k], c.SQL[k+1:]...)
+						}
+						return c, what + " (statement " + st.SQL + ")", true
+					}
+				}
+			}
+		}
+		if ch == model.ChanTx && len(c.Induced) > 0 {
+			c.Induced = dropOrDup(c.Induced, dup)
+			return c, what + " (induced)", true
+		}
+		if dup && len(c.Steps) > 0 {
+			addRead(c)
+			return c, "add a read the reference does not make", true
+		}
+		return nil, "", false
+	case model.ChanMessage:
+		c.Messages = dropOrDup(c.Messages, dup)
+	case model.ChanOutbound:
+		c.Outbound = dropOrDup(c.Outbound, dup)
+	case model.ChanState:
+		for _, name := range model.SortedKeys(c.State) {
+			t := c.State[name]
+			if len(t.Rows) == 0 {
+				continue
+			}
+			if dup {
+				t.Rows = append(t.Rows, t.Rows[len(t.Rows)-1])
+			} else {
+				t.Rows = t.Rows[:len(t.Rows)-1]
+			}
+			return c, what + " (table " + name + ")", true
+		}
+		return nil, "", false
+	case model.ChanPeer:
+		for k := range c.Peer {
+			if len(c.Peer[k].Rows) > 0 {
+				rows := c.Peer[k].Rows
+				if dup {
+					c.Peer[k].Rows = append(rows, rows[len(rows)-1])
+				} else {
+					c.Peer[k].Rows = rows[:len(rows)-1]
+				}
+				return c, what + " (a row of " + c.Peer[k].Name + ")", true
+			}
+		}
+		c.Peer = dropOrDup(c.Peer, dup)
+	}
+	return c, what, true
+}
+
+func contains(xs []string, x string) bool {
+	for _, y := range xs {
+		if y == x {
+			return true
+		}
+	}
+	return false
+}
+
+// addRead gives the first step an extra autocommit read.
+func addRead(c *model.Case) {
+	seq := 1 << 29
+	id := 1 << 29
+	c.SQL = append(c.SQL, model.Statement{Seq: seq, Step: 0, Tx: id, Kind: "read", SQL: "SELECT 1 FROM mutation", Tags: []string{"SELECT 1"}})
+	c.Tx = append(c.Tx, model.Tx{ID: id, Step: 0, Implicit: true, Outcome: "commit", Statements: []int{seq}})
+}
+
+func dropOrDup[T any](s []T, dup bool) []T {
+	if len(s) == 0 {
+		return s
+	}
+	if dup {
+		return append(s, s[len(s)-1])
+	}
+	return s[:len(s)-1]
+}
+
+func deepCopy(c *model.Case) *model.Case {
+	b, err := json.Marshal(c)
+	if err != nil {
+		panic(err)
+	}
+	var out model.Case
+	dec := json.NewDecoder(strings.NewReader(string(b)))
+	dec.UseNumber()
+	if err := dec.Decode(&out); err != nil {
+		panic(err)
+	}
+	return &out
+}

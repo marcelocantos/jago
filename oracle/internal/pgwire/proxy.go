@@ -61,7 +61,7 @@ type Tx struct {
 	Conn       int
 	BeginSeq   int    // Seq of the statement that opened it
 	Implicit   bool   // an autocommit statement outside BEGIN/COMMIT
-	Isolation  string // as requested; "" for the server default
+	Isolation  string // effective: as requested, else the session's, else "read committed"
 	ReadOnly   bool
 	Outcome    string
 	Statements []int // Seq of each statement in it, in order
@@ -353,6 +353,9 @@ type conn struct {
 	pending []pendItem
 
 	curTx      *Tx
+	// implicit is the transaction PostgreSQL wraps around autocommit
+	// statements up to the next Sync (or around one simple query).
+	implicit *Tx
 	sessionIso string
 	sessionRO  bool
 	// dropAck: swallow the next COMMIT/ROLLBACK answer and close.
@@ -927,8 +930,9 @@ func (c *conn) completed(st *Statement, tag string, e *pgError) (bool, func()) {
 			c.assign(st)
 			break
 		}
+		c.endImplicit()
 		p.nextTx++
-		tx := &Tx{ID: p.nextTx, Conn: c.id, BeginSeq: st.Seq, Isolation: c.sessionIso, ReadOnly: c.sessionRO}
+		tx := &Tx{ID: p.nextTx, Conn: c.id, BeginSeq: st.Seq, Isolation: c.isolation(), ReadOnly: c.sessionRO}
 		if iso := isolationOf(st.SQL); iso != "" {
 			tx.Isolation = iso
 		}
@@ -1003,8 +1007,10 @@ func (c *conn) completed(st *Statement, tag string, e *pgError) (bool, func()) {
 	return forward, after
 }
 
-// assign puts a finished statement in the current transaction, or in an
-// implicit one of its own when there is none.
+// assign puts a finished statement in the current transaction or, when
+// there is none, in the implicit transaction that lasts until the next
+// Sync: a pipelined batch of autocommit statements commits or rolls back
+// as one.
 func (c *conn) assign(st *Statement) {
 	if st.Tx != 0 {
 		return
@@ -1019,22 +1025,44 @@ func (c *conn) assign(st *Statement) {
 	if k == KindTx || k == KindHousekeeping {
 		return
 	}
-	p.nextTx++
-	tx := &Tx{ID: p.nextTx, Conn: c.id, BeginSeq: st.Seq, Implicit: true, Statements: []int{st.Seq}}
-	switch {
-	case st.Skipped:
-		tx.Outcome = OutcomeRollback
-	case st.ErrCode != "":
-		tx.Outcome = OutcomeRollback
-	default:
-		tx.Outcome = OutcomeCommit
+	if c.implicit == nil {
+		p.nextTx++
+		c.implicit = &Tx{ID: p.nextTx, Conn: c.id, BeginSeq: st.Seq, Implicit: true, Isolation: c.isolation(), ReadOnly: c.sessionRO}
+		p.txs = append(p.txs, c.implicit)
 	}
-	p.txs = append(p.txs, tx)
-	st.Tx = tx.ID
+	c.implicit.Statements = append(c.implicit.Statements, st.Seq)
+	st.Tx = c.implicit.ID
+	if st.Skipped || st.ErrCode != "" {
+		c.implicit.failed = true
+	}
+}
+
+// defaultIsolation is PostgreSQL's default_transaction_isolation. The
+// oracle's containers do not change it.
+const defaultIsolation = "read committed"
+
+func (c *conn) isolation() string {
+	if c.sessionIso != "" {
+		return c.sessionIso
+	}
+	return defaultIsolation
+}
+
+// endImplicit closes the implicit transaction at a Sync boundary.
+func (c *conn) endImplicit() {
+	if c.implicit == nil {
+		return
+	}
+	c.implicit.Outcome = OutcomeCommit
+	if c.implicit.failed {
+		c.implicit.Outcome = OutcomeRollback
+	}
+	c.implicit = nil
 }
 
 // reconcile checks the server's own transaction status against ours.
 func (c *conn) reconcile(status byte) {
+	c.endImplicit()
 	switch status {
 	case 'I':
 		if c.curTx != nil {
@@ -1057,17 +1085,22 @@ func (c *conn) finish() {
 	for _, it := range c.pending {
 		if it.st != nil && it.st.Tx == 0 && len(it.st.Tags) == 0 && it.st.ErrCode == "" {
 			it.st.Incomplete = true
-			if c.curTx != nil {
-				it.st.Tx = c.curTx.ID
-				c.curTx.Statements = append(c.curTx.Statements, it.st.Seq)
+			for _, tx := range []*Tx{c.curTx, c.implicit} {
+				if tx != nil {
+					it.st.Tx = tx.ID
+					tx.Statements = append(tx.Statements, it.st.Seq)
+					break
+				}
 			}
 		}
 	}
 	c.pending = nil
-	if c.curTx != nil {
-		c.curTx.Outcome = OutcomeDisconnected
-		c.curTx = nil
+	for _, tx := range []*Tx{c.curTx, c.implicit} {
+		if tx != nil {
+			tx.Outcome = OutcomeDisconnected
+		}
 	}
+	c.curTx, c.implicit = nil, nil
 }
 
 func firstWord(s string) string {

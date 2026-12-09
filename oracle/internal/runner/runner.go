@@ -23,7 +23,6 @@ import (
 	"github.com/marcelocantos/jago/oracle/internal/deps"
 	"github.com/marcelocantos/jago/oracle/internal/kafkarec"
 	"github.com/marcelocantos/jago/oracle/internal/model"
-	"github.com/marcelocantos/jago/oracle/internal/pgval"
 	"github.com/marcelocantos/jago/oracle/internal/pgwire"
 	"github.com/marcelocantos/jago/oracle/internal/stub"
 	"github.com/marcelocantos/jago/oracle/internal/suite"
@@ -709,32 +708,15 @@ func (r *caseRun) collectSQL(ctx context.Context) error {
 		}
 		r.rec.Sessions = append(r.rec.Sessions, m)
 	}
+	describe := func(sql string, declared []uint32) []uint32 { return r.direct.describe(ctx, sql, declared) }
 	for _, st := range snap.Statements {
-		oids := st.ParamOIDs
-		unresolved := false
-		for _, o := range oids {
-			if o == 0 {
-				unresolved = true
-			}
-		}
-		if unresolved && st.SQL != "" {
-			if d := r.direct.describe(ctx, st.SQL, oids); len(d) == len(oids) {
-				oids = d
-			}
-		}
 		ms := model.Statement{
 			Seq: st.Seq, Step: stepOf(st.Seq), Conn: st.Conn, Tx: st.Tx,
 			Kind: string(pgwire.Classify(st.SQL, first(st.Tags))), SQL: pgwire.Normalize(st.SQL),
 			Tags: st.Tags, Rows: st.Rows, Error: st.ErrCode, ErrorMessage: st.ErrMessage,
 			Skipped: st.Skipped, Incomplete: st.Incomplete, Simple: st.Simple, Name: st.Name,
 			Interference: st.Interference,
-		}
-		for i, p := range st.Params {
-			var oid uint32
-			if i < len(oids) {
-				oid = oids[i]
-			}
-			ms.Params = append(ms.Params, pgval.Canonical(oid, p.Format, p.Data, p.Null))
+			Params: pgwire.CanonicalParams(&st, describe),
 		}
 		if ms.Kind == string(pgwire.KindHousekeeping) {
 			r.rec.Housekeeping = append(r.rec.Housekeeping, ms)

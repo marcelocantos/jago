@@ -49,6 +49,8 @@ Usage:
   jago-oracle noise  --suite S --stand J --ref DIR --out FILE [--controls N]
   jago-oracle replay --suite S --stand C --ref DIR --noise FILE --report R
   jago-oracle compare --suite S --ref DIR --cand DIR --noise FILE --report R
+  jago-oracle selfcheck --suite S --ref DIR --noise FILE
+  jago-oracle expect --report R --case C --channel CH
   jago-oracle show PATH          (a recording directory, case file, noise file or report)
   jago-oracle clean              (remove containers left by oracle processes that have gone)
   jago-oracle --version | --help | --help-agent
@@ -97,6 +99,10 @@ func run(args []string, stdout, stderr io.Writer) int {
 		code, err = cmdReplay(ctx, args[1:], stdout, stderr)
 	case "compare":
 		code, err = cmdCompare(args[1:], stdout)
+	case "selfcheck":
+		code, err = cmdSelfCheck(args[1:], stdout)
+	case "expect":
+		code, err = cmdExpect(args[1:], stdout)
 	case "show":
 		if len(args) != 2 {
 			err = usageError("show takes one path")
@@ -391,4 +397,92 @@ func cmdClean(ctx context.Context, stdout io.Writer) error {
 	}
 	fmt.Fprintf(stdout, "removed %d orphaned %s containers\n", len(ids), deps.Label)
 	return nil
+}
+
+// cmdSelfCheck mutates the reference on every channel and checks the
+// comparator notices each mutation and passes an identical copy.
+func cmdSelfCheck(args []string, stdout io.Writer) (int, error) {
+	fs := newFlags("selfcheck")
+	suitePath := fs.String("suite", "", "suite file")
+	ref := fs.String("ref", "", "reference recording")
+	noisePath := fs.String("noise", "", "noise file")
+	if err := fs.Parse(args); err != nil {
+		return exitError, usageError(err.Error())
+	}
+	if err := need(map[string]string{"suite": *suitePath, "ref": *ref, "noise": *noisePath}); err != nil {
+		return exitError, err
+	}
+	s, _, err := load(*suitePath, "")
+	if err != nil {
+		return exitError, err
+	}
+	man, cases, err := model.LoadRecording(*ref)
+	if err != nil {
+		return exitError, err
+	}
+	var noise model.Noise
+	if err := model.ReadJSON(*noisePath, &noise); err != nil {
+		return exitError, err
+	}
+	ms := compare.SelfCheck(cases, man.Cases, &noise, project.OptionsFor(s))
+	bad := 0
+	for _, m := range ms {
+		ok := m.Noticed
+		if m.Channel == "*" {
+			ok = !m.Noticed
+		}
+		status := "ok  "
+		if m.NA {
+			status, ok = "n/a ", true
+		}
+		if !ok {
+			status = "MISS"
+			bad++
+		}
+		on := ""
+		if m.On != "" && m.On != m.Channel {
+			on = " (reported on " + m.On + " instead)"
+		}
+		fmt.Fprintf(stdout, "%s %-30s %-9s %s%s\n", status, m.Case, m.Channel, m.What, on)
+	}
+	fmt.Fprintf(stdout, "selfcheck: %d checks, %d missed\n", len(ms), bad)
+	if bad > 0 {
+		return exitDiff, nil
+	}
+	return exitOK, nil
+}
+
+// cmdExpect checks that a report failed and names a difference on a
+// channel of a case: the negative control's assertion.
+func cmdExpect(args []string, stdout io.Writer) (int, error) {
+	fs := newFlags("expect")
+	reportPath := fs.String("report", "", "report file")
+	caseName := fs.String("case", "", "case that must differ")
+	channel := fs.String("channel", "", "channel that must differ")
+	if err := fs.Parse(args); err != nil {
+		return exitError, usageError(err.Error())
+	}
+	if err := need(map[string]string{"report": *reportPath, "case": *caseName, "channel": *channel}); err != nil {
+		return exitError, err
+	}
+	var r model.Report
+	if err := model.ReadJSON(*reportPath, &r); err != nil {
+		return exitError, err
+	}
+	if r.Result != model.ResultFail {
+		return exitDiff, fmt.Errorf("report result is %s, not fail", r.Result)
+	}
+	for _, c := range r.Cases {
+		if c.Case != *caseName {
+			continue
+		}
+		for _, d := range c.Differences {
+			if d.Channel == *channel {
+				fmt.Fprintf(stdout, "expected difference found: case %s, operation %s, channel %s, item %d, step %s, at %s: expected %v, actual %v\n",
+					c.Case, c.Operation, d.Channel, d.Index, d.Step, d.Path, d.Expected, d.Actual)
+				return exitOK, nil
+			}
+		}
+	}
+	return exitDiff, fmt.Errorf("report has no difference on channel %s of case %s", *channel, *caseName)
 }

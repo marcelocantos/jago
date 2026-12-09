@@ -6,6 +6,8 @@ package pgwire
 import (
 	"regexp"
 	"strings"
+
+	"github.com/marcelocantos/jago/oracle/internal/pgval"
 )
 
 // Kind classifies a statement for comparison.
@@ -112,4 +114,36 @@ func Normalize(sql string) string {
 		}
 	}
 	return strings.TrimRight(strings.TrimSpace(b.String()), "; ")
+}
+
+// Describer returns the server's parameter types for a statement, given
+// the types the driver declared (0 where it declared none). It returns
+// nil when the statement cannot be described.
+type Describer func(sql string, declared []uint32) []uint32
+
+// CanonicalParams gives a statement's bind values in canonical form. A
+// parameter the driver sent without a type (pgjdbc does this for
+// timestamps and setObject) takes the type the server infers.
+func CanonicalParams(st *Statement, describe Describer) []string {
+	if len(st.Params) == 0 {
+		return nil
+	}
+	oids := st.ParamOIDs
+	for _, o := range oids {
+		if o == 0 && describe != nil && st.SQL != "" {
+			if d := describe(st.SQL, oids); len(d) == len(oids) {
+				oids = d
+			}
+			break
+		}
+	}
+	out := make([]string, len(st.Params))
+	for i, p := range st.Params {
+		var oid uint32
+		if i < len(oids) {
+			oid = oids[i]
+		}
+		out[i] = pgval.Canonical(oid, p.Format, p.Data, p.Null)
+	}
+	return out
 }

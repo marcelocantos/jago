@@ -10,3 +10,10 @@ GOWORK = off
 !test: build
     go vet ./...
     go test ./...
+
+# Oracle (owned by the oracle maker). Several minutes each: run detached.
+!oracle-test:
+    make oracle-test
+
+!oracle-selftest:
+    make oracle-selftest

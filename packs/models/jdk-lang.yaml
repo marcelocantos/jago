@@ -78,6 +78,7 @@ types:
     members:
       "iterator()Ljava/util/Iterator;": {go: Iterator}
       "forEach(Ljava/util/function/Consumer;)V": {go: "java.IterableForEach($recv, $0)"}
+      "lambda:iterator()Ljava/util/Iterator;": {go: "java.IterableFn($0)"}
 
   java/lang/AutoCloseable:
     go: java.Closeable
@@ -414,6 +415,7 @@ types:
     members:
       "valueOf(C)Ljava/lang/Character;": {go: "java.BoxChar($0)"}
       "toString(C)Ljava/lang/String;": {go: "java.CharToString($0)"}
+      "toString(I)Ljava/lang/String;": {go: "java.CodePointToString($0)"}
       "compare(CC)I": {go: "java.CharCompare($0, $1)"}
       "isDigit(C)Z": {go: "java.CharacterIsDigit($0)"}
       "isLetter(C)Z": {go: "java.CharacterIsLetter($0)"}

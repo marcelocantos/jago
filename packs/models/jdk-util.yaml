@@ -21,7 +21,8 @@ types:
     members:
       "hasNext()Z": {go: HasNext}
       "next()Ljava/lang/Object;": {go: Next}
-      "remove()V": {go: Remove}
+      "remove()V": {go: "java.IteratorRemove($recv)"}
+      "forEachRemaining(Ljava/util/function/Consumer;)V": {go: "java.IteratorForEachRemaining($recv, $0)"}
 
   java/util/ListIterator:
     go: "*java.ListIterator"

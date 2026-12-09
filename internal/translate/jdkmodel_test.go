@@ -123,7 +123,9 @@ func TestJDKModelNamesRealMembers(t *testing.T) {
 		}
 		lines = append(lines, name+"\t")
 		for key := range mt.Members {
-			lines = append(lines, name+"\t"+key)
+			// "lambda:<member>" names the functional method a lambda
+			// for the type implements.
+			lines = append(lines, name+"\t"+strings.TrimPrefix(key, "lambda:"))
 		}
 		for _, s := range mt.Supers {
 			lines = append(lines, s+"\t")

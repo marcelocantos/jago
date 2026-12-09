@@ -1,0 +1,11 @@
+new A(): A().arg A.a1 A.block1 A.a3 A.block2 A(int) A.init A()
+1 5 3
+new B(): B().superarg A.a1 A.block1 A.a3 A.block2 A(int) B.init(b1=0,name=null) B.b1 B.block B()
+7 10 null
+new B(n): A().arg A.a1 A.block1 A.a3 A.block2 A(int) B.init(b1=0,name=null) A() B.b1 B.block B(String)
+5 n
+new C(): C.static A().arg A.a1 A.block1 A.a3 A.block2 A(int) B.init(b1=0,name=null) A() B.b1 B.block B(String) C()
+15 c 0
+negative -1
+failing: arg
+negative -5

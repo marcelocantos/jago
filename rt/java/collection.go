@@ -16,7 +16,26 @@ import (
 type Iterator interface {
 	HasNext() bool
 	Next() any
-	Remove()
+}
+
+// IteratorRemove is Iterator.remove(): the iterator's own Remove, or
+// the interface's default, which throws.
+func IteratorRemove(it Iterator) {
+	if r, ok := it.(interface{ Remove() }); ok {
+		r.Remove()
+		return
+	}
+	panic(NewUnsupportedOperationException("remove"))
+}
+
+// IteratorForEachRemaining is Iterator.forEachRemaining.
+func IteratorForEachRemaining(it Iterator, f Consumer) {
+	if f == nil {
+		panic(NewNullPointerException(NullString))
+	}
+	for it.HasNext() {
+		f(it.Next())
+	}
 }
 
 // Iterable is java.lang.Iterable.
@@ -275,7 +294,7 @@ func removeMatching(c Collection, match func(any) bool) bool {
 	changed := false
 	for it := c.Iterator(); it.HasNext(); {
 		if match(it.Next()) {
-			it.Remove()
+			IteratorRemove(it)
 			changed = true
 		}
 	}
@@ -467,3 +486,9 @@ func CollectionsNCopies(n int32, o any) List {
 	}
 	return immutableList(elems, copiesListClass)
 }
+
+// IterableFn is a lambda for java.lang.Iterable: a func that makes the
+// iterator.
+type IterableFn func() Iterator
+
+func (f IterableFn) Iterator() Iterator { return f() }

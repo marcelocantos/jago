@@ -1038,3 +1038,11 @@ func CharacterForDigit(digit, radix int32) uint16 {
 	}
 	return uint16('a' + digit - 10)
 }
+
+// CodePointToString is Character.toString(int).
+func CodePointToString(cp int32) string {
+	if cp < 0 || cp > 0x10FFFF {
+		panic(NewIllegalArgumentException("Not a valid Unicode code point: 0x" + StringToUpperCase(IntToHexString(cp))))
+	}
+	return fromCodePoint(cp)
+}

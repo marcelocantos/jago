@@ -757,7 +757,7 @@ func (v *mapView) Remove(o any) bool {
 	}
 	for it := v.iter(); it.HasNext(); {
 		if ObjectsEquals(o, it.Next()) {
-			it.Remove()
+			IteratorRemove(it)
 			return true
 		}
 	}

@@ -1329,6 +1329,22 @@ func (f *fn) funcSigOf(t *jtype, n *frontend.Node) *funcSig {
 			return "New_" + c.goName + "__fn(" + l + ")"
 		}}
 	}
+	// A modelled interface whose Go type is not a func, with a model
+	// entry "lambda:<name><descriptor>" that wraps a Go func as it.
+	if mt, ok := tr.packs.Types[t.name]; ok && t.k == 'L' {
+		key := ""
+		for k := range mt.Members {
+			if strings.HasPrefix(k, "lambda:") && strings.Contains(k, "(") && (key == "" || k < key) {
+				key = k
+			}
+		}
+		if key != "" {
+			mm := mt.Members[key]
+			sig := &funcSig{thread: mm.Thread, wrap: func(l string) string { return strings.ReplaceAll(mm.Go, "$0", l) }}
+			sig.params, sig.result = descTypes(key[strings.IndexByte(key, '('):])
+			return sig
+		}
+	}
 	f.unsupported(n, "lambda", "a lambda or method reference whose target "+t.String()+" is not a functional interface the translator knows")
 	return nil
 }

@@ -1,0 +1,12 @@
+ESPRESSO $2.50 short ESPRESSO -1 Coffee
+LATTE $4.25 milky ESPRESSO 0 Coffee
+MOCHA *$4.75* sweet LATTE 1 Coffee
+LATTE null 1150 475 [ESPRESSO, LATTE, MOCHA]
+$2.50 true true
+IDLE->RUNNING->DONE
+already done
+{IDLE=1, DONE=5} false [IDLE, DONE]
+[IDLE, DONE] [IDLE, RUNNING, DONE] [RUNNING] false true
+3 2
+r null done 4 true true
+finished

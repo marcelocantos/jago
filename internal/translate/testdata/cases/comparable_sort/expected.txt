@@ -1,0 +1,16 @@
+[1.9-z, 1.9-a, 2.0, 2.1-b, 10.0-c]
+[1.9-a, 2.1-b, 10.0-c, 2.0, 1.9-z]
+[1.9-z, 2.0, 10.0-c, 2.1-b, 1.9-a]
+[10.0-c, 2.0, 2.1-b, 1.9-z, 1.9-a]
+[2.0, 1.9-z, 10.0-c, 2.1-b, 1.9-a]
+10.0-c 1.9-z 1.9-z 1 true
+[1.9-z, 2.0, 2.1-b, 10.0-c] 4 1.9-z 2.0 true
+{10.0-c=c, 2.1-b=b, 2.0=null, 1.9-z=z+a}
+-1
+[Apple, Banana, apple, banana, cherry]
+[Apple, apple, Banana, banana, cherry]
+[apple, Apple, cherry, banana, Banana]
+[apple, Apple, cherry, banana, Banana]
+[0, -3, -3, 5, 7, 12]
+[12, 7, 5, 0, -3, -3] 2
+mixed types

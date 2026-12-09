@@ -387,14 +387,15 @@ func (f *fn) conv(code string, from, to *jtype, cast bool, n *frontend.Node) str
 			if gf == gt {
 				return code
 			}
-			if !cast && tr.repOf(from.elem) != rPrim && tr.repOf(to.elem) != rPrim && f.allowArrayCopy {
+			widening := tr.repOf(from.elem) != rPrim && tr.repOf(to.elem) != rPrim && (!cast || to.elem.isObject() || tr.subtype(from.elem, to.elem))
+			if widening && f.allowArrayCopy {
 				// A narrower array read as a wider one (a varargs
 				// call): Go slices are not covariant, so the elements
 				// are copied.
 				x := f.temp("e")
 				return "java.ObjectArray(" + code + ", func(" + x + " " + tr.goType(from.elem) + ") " + tr.goType(to.elem) + " { return " + f.conv(x, from.elem, to.elem, false, n) + " })"
 			}
-			if cast {
+			if cast && !widening {
 				return f.castFromAny("java.ArrAny("+code+")", to, n)
 			}
 			f.unsupported(n, "array-covariance", "an array of "+javaName(from.elem)+" used as an array of "+javaName(to.elem))

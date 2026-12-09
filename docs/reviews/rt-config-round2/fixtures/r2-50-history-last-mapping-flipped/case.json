@@ -1,0 +1,9 @@
+{
+ "description": "Same application.yml as r2-48a, but querying app.retry-count instead of app.timeout-ms before Bind('app') flips which value wins in Spring Boot 4.2.",
+ "queries": [
+  "app.retry-count"
+ ],
+ "subs": [
+  "app"
+ ]
+}

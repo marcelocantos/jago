@@ -1,0 +1,256 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "a=b": {
+   "found": true,
+   "value": "unicode-eq-key"
+  },
+  "a=b:c d": {
+   "found": true,
+   "value": "escaped-key"
+  },
+  "c1": {
+   "found": true,
+   "value": "helloworld"
+  },
+  "c2": {
+   "found": true,
+   "value": "even\\"
+  },
+  "c3": {
+   "found": true,
+   "value": "after-even"
+  },
+  "c4": {
+   "found": true,
+   "value": "odd\\joined"
+  },
+  "c5": {
+   "found": true,
+   "value": "before-hash#not-a-comment"
+  },
+  "c6": {
+   "found": true,
+   "value": "blank-next"
+  },
+  "eof.cont": {
+   "found": true,
+   "value": "trail"
+  },
+  "esc.vals": {
+   "found": true,
+   "value": "\t\n\r\f\\"
+  },
+  "k1": {
+   "found": true,
+   "value": "v1"
+  },
+  "k10": {
+   "found": true,
+   "value": ""
+  },
+  "k11": {
+   "found": true,
+   "value": ""
+  },
+  "k12": {
+   "found": true,
+   "value": "v12"
+  },
+  "k13": {
+   "found": true,
+   "value": "v13"
+  },
+  "k2": {
+   "found": true,
+   "value": "v2"
+  },
+  "k3": {
+   "found": true,
+   "value": "v3"
+  },
+  "k4": {
+   "found": true,
+   "value": "v4"
+  },
+  "k5": {
+   "found": true,
+   "value": "v5"
+  },
+  "k6": {
+   "found": true,
+   "value": "v6"
+  },
+  "k7": {
+   "found": true,
+   "value": "v7"
+  },
+  "k8": {
+   "found": true,
+   "value": ": v8"
+  },
+  "k9": {
+   "found": true,
+   "value": "= v9"
+  },
+  "lead.space": {
+   "found": true,
+   "value": " hi"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "unk.esc": {
+   "found": true,
+   "value": "za,"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "a=b": {
+   "found": true,
+   "value": "unicode-eq-key"
+  },
+  "a=b:c d": {
+   "found": true,
+   "value": "escaped-key"
+  },
+  "c1": {
+   "found": true,
+   "value": "helloworld"
+  },
+  "c2": {
+   "found": true,
+   "value": "even\\"
+  },
+  "c3": {
+   "found": true,
+   "value": "after-even"
+  },
+  "c4": {
+   "found": true,
+   "value": "odd\\joined"
+  },
+  "c5": {
+   "found": true,
+   "value": "before-hash#not-a-comment"
+  },
+  "c6": {
+   "found": true,
+   "value": "blank-next"
+  },
+  "eof.cont": {
+   "found": true,
+   "value": "trail"
+  },
+  "esc.vals": {
+   "found": true,
+   "value": "\t\n\r\f\\"
+  },
+  "k1": {
+   "found": true,
+   "value": "v1"
+  },
+  "k10": {
+   "found": true,
+   "value": ""
+  },
+  "k11": {
+   "found": true,
+   "value": ""
+  },
+  "k12": {
+   "found": true,
+   "value": "v12"
+  },
+  "k13": {
+   "found": true,
+   "value": "v13"
+  },
+  "k2": {
+   "found": true,
+   "value": "v2"
+  },
+  "k3": {
+   "found": true,
+   "value": "v3"
+  },
+  "k4": {
+   "found": true,
+   "value": "v4"
+  },
+  "k5": {
+   "found": true,
+   "value": "v5"
+  },
+  "k6": {
+   "found": true,
+   "value": "v6"
+  },
+  "k7": {
+   "found": true,
+   "value": "v7"
+  },
+  "k8": {
+   "found": true,
+   "value": ": v8"
+  },
+  "k9": {
+   "found": true,
+   "value": "= v9"
+  },
+  "lead.space": {
+   "found": true,
+   "value": " hi"
+  },
+  "unk.esc": {
+   "found": true,
+   "value": "za,"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'": [
+   "a=b",
+   "a=b:c d",
+   "c1",
+   "c2",
+   "c3",
+   "c4",
+   "c5",
+   "c6",
+   "eof.cont",
+   "esc.vals",
+   "k1",
+   "k10",
+   "k11",
+   "k12",
+   "k13",
+   "k2",
+   "k3",
+   "k4",
+   "k5",
+   "k6",
+   "k7",
+   "k8",
+   "k9",
+   "lead.space",
+   "unk.esc"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {}
+}

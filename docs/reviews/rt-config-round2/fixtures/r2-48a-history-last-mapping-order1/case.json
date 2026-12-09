@@ -1,0 +1,10 @@
+{
+ "description": "Realistic config with app.timeoutMs and app.timeout-ms in one file: querying camelCase first, then canonical kebab-case.",
+ "queries": [
+  "app.timeoutMs",
+  "app.timeout-ms"
+ ],
+ "subs": [
+  "app"
+ ]
+}

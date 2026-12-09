@@ -1,0 +1,48 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "from.req.env": {
+   "found": true,
+   "value": "yes"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.config.additional-location": {
+   "found": true,
+   "value": "env:MY_CFG"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "System environment variable [MY_CFG] content loaded using PropertiesPropertySourceLoader",
+  "applicationInfo"
+ ],
+ "queries": {
+  "from.req.env": {
+   "found": true,
+   "value": "yes"
+  }
+ },
+ "source_keys": {
+  "System environment variable [MY_CFG] content loaded using PropertiesPropertySourceLoader": [
+   "from.req.env"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.config.additional-location"
+  ]
+ },
+ "subs": {}
+}

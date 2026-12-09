@@ -1,0 +1,12 @@
+{
+ "description": "spring.application.json value is itself a placeholder referencing an environment variable.",
+ "args": [
+  "--spring.application.json=${MY_JSON}"
+ ],
+ "environ": [
+  "MY_JSON={\"a\":\"from-ph\"}"
+ ],
+ "queries": [
+  "a"
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "description": "spring.config.on-not-found=ignore suppresses failure on a non-optional missing location.",
+ "args": [
+  "--spring.config.on-not-found=ignore",
+  "--spring.config.location=file:./does-not-exist/"
+ ],
+ "queries": [
+  "k"
+ ]
+}

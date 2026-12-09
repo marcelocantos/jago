@@ -1,0 +1,9 @@
+{
+ "description": "--random.int=42 on command line overrides Spring's random source without invoking RandomValuePropertySource.",
+ "args": [
+  "--random.int=42"
+ ],
+ "queries": [
+  "random.int"
+ ]
+}

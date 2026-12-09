@@ -1,0 +1,61 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "k": {
+   "found": true,
+   "value": "d71fcae1ae4b7cb4ab73a916066dbeca"
+  },
+  "random.int": {
+   "found": true,
+   "value": "42"
+  },
+  "random.thing": {
+   "found": true,
+   "value": "481f4cc7c9b1c3eb4f1a106fe03f19fa"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "k": {
+   "found": true,
+   "value": "8e72a0d5214a38614f3067c3e1291e09"
+  },
+  "random.int": {
+   "found": true,
+   "value": "42"
+  },
+  "random.thing": {
+   "found": true,
+   "value": "04ad3c698b229c376a30232890abaccd"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'": [
+   "k",
+   "random.thing"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "random.int"
+  ]
+ },
+ "subs": {}
+}

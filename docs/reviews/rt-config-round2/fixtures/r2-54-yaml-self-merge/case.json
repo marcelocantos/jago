@@ -1,0 +1,6 @@
+{
+ "description": "YAML mapping that merges itself (a: &a { <<: *a }).",
+ "queries": [
+  "a"
+ ]
+}

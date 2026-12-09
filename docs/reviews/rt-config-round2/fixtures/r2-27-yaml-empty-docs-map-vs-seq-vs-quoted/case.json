@@ -1,0 +1,8 @@
+{
+ "description": "Multi-document YAML mixing {}, [], '', ~, and normal mappings to check document filtering and numbering.",
+ "queries": [
+  "document",
+  "a",
+  "b"
+ ]
+}

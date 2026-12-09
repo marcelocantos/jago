@@ -1,0 +1,5 @@
+app:
+  timeoutMs: 1000
+  timeout-ms: 5000
+  retryCount: 3
+  retry-count: 10

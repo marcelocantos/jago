@@ -1,0 +1,38 @@
+lit: |
+  line1
+  line2
+
+litStrip: |-
+  line1
+  line2
+
+litKeep: |+
+  line1
+  line2
+
+litIndent: |2
+    indented
+  base
+fold: >
+  a
+  b
+
+  c
+foldStrip: >-
+  a
+  b
+foldKeep: >+
+  a
+  b
+
+foldIndent: >2-
+    indented
+  normal
+dq: "hello\n\t\"world\" \u0041 \U0001F600 \
+  joined"
+sq: 'it''s
+  folded'
+withDashes: |
+  #---
+  ---
+  %YAML 1.2

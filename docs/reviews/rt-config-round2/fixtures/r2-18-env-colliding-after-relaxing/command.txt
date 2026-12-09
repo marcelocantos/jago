@@ -1,0 +1,22 @@
+# working directory: <fixture>/work (empty if there is no work/)
+# classpath:         <fixture>/classpath (empty if there is no classpath/)
+# process environment is exactly the environ list in case.json
+env -i 'APP_FOO_BAR=underscore' 'APP_FOOBAR=joined' 'APP_A_B=single' 'APP_A__B=double' 'app_lower=lower' 'APP_LOWER=upper' 'APP_X_0=idx' 'APP_X0=joined0' 'APP_DASH_KEY=envdash' 'APP_DASHKEY=envnodash' java -cp '<fixture>/classpath:<BOOT-INF/lib>/*' rt/config/testdata/recorder/Recorder.java <input.txt> <output.json>
+# input.txt, one directive per line:
+query	app.foo-bar
+query	app.foobar
+query	app.fooBar
+query	app.foo_bar
+query	APP_FOO_BAR
+query	APP_FOOBAR
+query	app.a-b
+query	app.a.b
+query	app.ab
+query	app.lower
+query	app_lower
+query	APP_LOWER
+query	app.x[0]
+query	app.x0
+query	app.dash-key
+query	app.dashkey
+sub	app

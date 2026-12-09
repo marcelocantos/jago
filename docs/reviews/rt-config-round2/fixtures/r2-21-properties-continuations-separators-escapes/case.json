@@ -1,0 +1,30 @@
+{
+ "description": ".properties line continuations, odd/even trailing backslashes, leading whitespace, :, space, tab, formfeed separators, and escapes.",
+ "queries": [
+  "c1",
+  "c2",
+  "c3",
+  "c4",
+  "c5",
+  "c6",
+  "k1",
+  "k2",
+  "k3",
+  "k4",
+  "k5",
+  "k6",
+  "k7",
+  "k8",
+  "k9",
+  "k10",
+  "k11",
+  "k12",
+  "k13",
+  "a=b:c d",
+  "a=b",
+  "esc.vals",
+  "lead.space",
+  "unk.esc",
+  "eof.cont"
+ ]
+}

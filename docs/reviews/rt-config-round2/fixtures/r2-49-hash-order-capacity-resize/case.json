@@ -1,0 +1,6 @@
+{
+ "description": "15 non-canonical spellings of one canonical key (exceeds HashSet load factor 12/16, forcing capacity 32).",
+ "queries": [
+  "big.abcdef"
+ ]
+}

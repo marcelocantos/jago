@@ -1,0 +1,17 @@
+{
+ "description": "Placeholder in application-prod.properties referring to keys defined only in group-member profile files (db, cache).",
+ "args": [
+  "--spring.profiles.active=prod"
+ ],
+ "queries": [
+  "service.dsn",
+  "cache.url",
+  "db.host",
+  "db.port"
+ ],
+ "subs": [
+  "service",
+  "cache",
+  "db"
+ ]
+}

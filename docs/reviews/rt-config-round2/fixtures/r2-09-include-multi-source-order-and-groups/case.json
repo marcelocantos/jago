@@ -1,0 +1,19 @@
+{
+ "description": "spring.profiles.include set in CLI, env, and file simultaneously alongside active and profile groups.",
+ "args": [
+  "--spring.profiles.active=main",
+  "--spring.profiles.include=p1"
+ ],
+ "environ": [
+  "SPRING_PROFILES_INCLUDE=p2"
+ ],
+ "queries": [
+  "winner",
+  "k.p1",
+  "k.p2",
+  "k.g2",
+  "k.p3",
+  "k.main",
+  "k.gm"
+ ]
+}

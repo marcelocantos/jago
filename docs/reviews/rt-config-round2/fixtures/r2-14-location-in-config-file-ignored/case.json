@@ -1,0 +1,8 @@
+{
+ "description": "spring.config.location, additional-location, and name set inside application.properties (after initial phase).",
+ "queries": [
+  "base",
+  "from-other",
+  "from-custom"
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "description": "spring.config.location with trailing semicolon.",
+ "args": [
+  "--spring.config.location=optional:file:./a/;"
+ ],
+ "queries": [
+  "ka"
+ ]
+}

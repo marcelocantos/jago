@@ -1,0 +1,13 @@
+{
+ "description": "Stock Spring Boot CloudFoundryVcapEnvironmentPostProcessor with VCAP_APPLICATION env var.",
+ "environ": [
+  "VCAP_APPLICATION={\"application_name\":\"demo-app\",\"instance_index\":2}"
+ ],
+ "queries": [
+  "vcap.application.application_name",
+  "vcap.application.instance_index"
+ ],
+ "subs": [
+  "vcap.application"
+ ]
+}

@@ -1,0 +1,5 @@
+spring:
+  profiles:
+    default: local
+    group:
+      local: [h2, debug]

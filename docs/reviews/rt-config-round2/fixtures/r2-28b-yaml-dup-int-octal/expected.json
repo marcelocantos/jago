@@ -1,0 +1,4 @@
+{
+ "error": "org.yaml.snakeyaml.constructor.DuplicateKeyException: while constructing a mapping",
+ "root_error": "org.yaml.snakeyaml.constructor.DuplicateKeyException: while constructing a mapping"
+}

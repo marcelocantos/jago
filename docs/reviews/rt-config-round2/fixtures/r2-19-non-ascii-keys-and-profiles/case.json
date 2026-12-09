@@ -1,0 +1,27 @@
+{
+ "description": "Non-ASCII profile names, non-ASCII profile groups, non-ASCII YAML keys in Get, Bind, and Accepts.",
+ "args": [
+  "--spring.profiles.active=café"
+ ],
+ "queries": [
+  "app.café",
+  "app.cafe",
+  "app.日本語",
+  "app.中文",
+  "app.über-cool",
+  "app.[key.café]",
+  "from.cafe",
+  "from.jp",
+  "from.sub"
+ ],
+ "subs": [
+  "app"
+ ],
+ "profile_exprs": [
+  "café",
+  "日本語",
+  "sub",
+  "café & 日本語",
+  "!Ümlaut"
+ ]
+}

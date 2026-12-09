@@ -1,0 +1,6 @@
+{
+ "description": "YAML explicit !!null tag on non-empty scalar text.",
+ "queries": [
+  "k"
+ ]
+}

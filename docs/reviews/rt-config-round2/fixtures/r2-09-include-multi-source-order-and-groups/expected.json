@@ -1,0 +1,148 @@
+{
+ "active_profiles": [
+  "p1",
+  "p2",
+  "g2",
+  "p3",
+  "main",
+  "gm"
+ ],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "k.g2": {
+   "found": true,
+   "value": "1"
+  },
+  "k.gm": {
+   "found": true,
+   "value": "1"
+  },
+  "k.main": {
+   "found": true,
+   "value": "1"
+  },
+  "k.p1": {
+   "found": true,
+   "value": "1"
+  },
+  "k.p2": {
+   "found": true,
+   "value": "1"
+  },
+  "k.p3": {
+   "found": true,
+   "value": "1"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.profiles.active": {
+   "found": true,
+   "value": "main"
+  },
+  "spring.profiles.group.main[0]": {
+   "found": true,
+   "value": "gm"
+  },
+  "spring.profiles.group.p2[0]": {
+   "found": true,
+   "value": "g2"
+  },
+  "spring.profiles.include": {
+   "found": true,
+   "value": "p1"
+  },
+  "winner": {
+   "found": true,
+   "value": "gm"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application-gm.properties]' via location 'optional:classpath:/'",
+  "Config resource 'class path resource [application-main.properties]' via location 'optional:classpath:/'",
+  "Config resource 'class path resource [application-p3.properties]' via location 'optional:classpath:/'",
+  "Config resource 'class path resource [application-g2.properties]' via location 'optional:classpath:/'",
+  "Config resource 'class path resource [application-p2.properties]' via location 'optional:classpath:/'",
+  "Config resource 'class path resource [application-p1.properties]' via location 'optional:classpath:/'",
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "k.g2": {
+   "found": true,
+   "value": "1"
+  },
+  "k.gm": {
+   "found": true,
+   "value": "1"
+  },
+  "k.main": {
+   "found": true,
+   "value": "1"
+  },
+  "k.p1": {
+   "found": true,
+   "value": "1"
+  },
+  "k.p2": {
+   "found": true,
+   "value": "1"
+  },
+  "k.p3": {
+   "found": true,
+   "value": "1"
+  },
+  "winner": {
+   "found": true,
+   "value": "gm"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application-g2.properties]' via location 'optional:classpath:/'": [
+   "k.g2",
+   "winner"
+  ],
+  "Config resource 'class path resource [application-gm.properties]' via location 'optional:classpath:/'": [
+   "k.gm",
+   "winner"
+  ],
+  "Config resource 'class path resource [application-main.properties]' via location 'optional:classpath:/'": [
+   "k.main",
+   "winner"
+  ],
+  "Config resource 'class path resource [application-p1.properties]' via location 'optional:classpath:/'": [
+   "k.p1",
+   "winner"
+  ],
+  "Config resource 'class path resource [application-p2.properties]' via location 'optional:classpath:/'": [
+   "k.p2",
+   "winner"
+  ],
+  "Config resource 'class path resource [application-p3.properties]' via location 'optional:classpath:/'": [
+   "k.p3",
+   "winner"
+  ],
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'": [
+   "spring.profiles.group.main[0]",
+   "spring.profiles.group.p2[0]",
+   "spring.profiles.include"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.profiles.active",
+   "spring.profiles.include"
+  ]
+ },
+ "subs": {}
+}

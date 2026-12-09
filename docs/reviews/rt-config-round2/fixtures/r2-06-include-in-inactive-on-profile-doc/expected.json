@@ -1,0 +1,4 @@
+{
+ "error": "org.springframework.boot.context.config.InactiveConfigDataAccessException: Inactive property source 'Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)' imported from location 'class path resource [application.yml]' cannot contain property 'spring.profiles.include' [origin: class path resource [application.yml] - 4:26]",
+ "root_error": "org.springframework.boot.context.config.InactiveConfigDataAccessException: Inactive property source 'Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)' imported from location 'class path resource [application.yml]' cannot contain property 'spring.profiles.include' [origin: class path resource [application.yml] - 4:26]"
+}

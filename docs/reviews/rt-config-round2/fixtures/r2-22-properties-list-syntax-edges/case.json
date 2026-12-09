@@ -1,0 +1,35 @@
+{
+ "description": ".properties key[]= list syntax edge cases: empty, single, trailing comma, empty middle, spaces, escaped comma, \\u002c, continuation.",
+ "queries": [
+  "empty[0]",
+  "empty",
+  "single[0]",
+  "trailing[0]",
+  "trailing[1]",
+  "trailing[2]",
+  "middle[0]",
+  "middle[1]",
+  "middle[2]",
+  "spaces[0]",
+  "spaces[1]",
+  "spaces[2]",
+  "escaped[0]",
+  "escaped[1]",
+  "escaped[2]",
+  "cont[0]",
+  "cont[1]",
+  "cont[2]",
+  "unicode[0]",
+  "unicode[1]"
+ ],
+ "subs": [
+  "empty",
+  "single",
+  "trailing",
+  "middle",
+  "spaces",
+  "escaped",
+  "cont",
+  "unicode"
+ ]
+}

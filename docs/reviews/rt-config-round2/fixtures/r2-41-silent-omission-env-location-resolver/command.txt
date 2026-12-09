@@ -1,0 +1,9 @@
+# working directory: <fixture>/work (empty if there is no work/)
+# classpath:         <fixture>/classpath (empty if there is no classpath/)
+# process environment is exactly the environ list in case.json
+env -i 'MY_CFG=from.env.loc=yes
+other.key=42' java -cp '<fixture>/classpath:<BOOT-INF/lib>/*' rt/config/testdata/recorder/Recorder.java <input.txt> <output.json>
+# input.txt, one directive per line:
+arg	--spring.config.additional-location=optional:env:MY_CFG
+query	from.env.loc
+query	other.key

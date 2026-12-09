@@ -1,0 +1,15 @@
+{
+ "description": "Non-ASCII keys, values, and profile group via \\uXXXX escapes alongside raw UTF-8 bytes in .properties.",
+ "args": [
+  "--spring.profiles.active=café"
+ ],
+ "queries": [
+  "app.café",
+  "app.日本",
+  "raw.val",
+  "from.jp"
+ ],
+ "subs": [
+  "app"
+ ]
+}

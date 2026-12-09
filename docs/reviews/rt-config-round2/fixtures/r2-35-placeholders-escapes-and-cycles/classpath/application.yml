@@ -1,0 +1,12 @@
+a: resolved-a
+'a:b': colon-key-val
+p1: '\\${a}'
+p2: '\\\${a}'
+p3: '${a\:b:def}'
+p4: '${missing:x\:y}'
+p5: '${missing:a:b:c}'
+p6: '${missing:\${a}}'
+p7: '${missing:{a:b}}'
+p8: '${missing:foo\}bar}'
+self: '${self:fallback}'
+myKey: '${my-key}'

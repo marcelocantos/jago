@@ -1,0 +1,11 @@
+{
+ "description": "on-profile placeholder referencing a key defined only in an active on-profile doc or earlier profile file.",
+ "args": [
+  "--spring.profiles.active=a,b"
+ ],
+ "queries": [
+  "from-doc2",
+  "from-prof-b-doc1",
+  "target.prof"
+ ]
+}

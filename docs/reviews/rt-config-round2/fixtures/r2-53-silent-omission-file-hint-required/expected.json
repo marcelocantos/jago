@@ -1,0 +1,48 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "hinted.req": {
+   "found": true,
+   "value": "yes"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.config.additional-location": {
+   "found": true,
+   "value": "file:./custom.txt[.properties]"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'file [custom.txt]' via location 'file:./custom.txt[.properties]'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "hinted.req": {
+   "found": true,
+   "value": "yes"
+  }
+ },
+ "source_keys": {
+  "Config resource 'file [custom.txt]' via location 'file:./custom.txt[.properties]'": [
+   "hinted.req"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.config.additional-location"
+  ]
+ },
+ "subs": {}
+}

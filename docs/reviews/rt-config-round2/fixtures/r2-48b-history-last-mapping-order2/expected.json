@@ -1,0 +1,61 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "app.timeoutMs": {
+   "found": true,
+   "value": "1000"
+  },
+  "app.timeout_ms": {
+   "found": true,
+   "value": "5000"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "app.timeout-ms": {
+   "found": true,
+   "value": "1000"
+  },
+  "app.timeoutMs": {
+   "found": true,
+   "value": "1000"
+  },
+  "app.timeout_ms": {
+   "found": true,
+   "value": "5000"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'": [
+   "app.timeoutMs",
+   "app.timeout_ms"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {
+  "app": {
+   "bound": true,
+   "map": {
+    "timeoutMs": "1000",
+    "timeout_ms": "1000"
+   }
+  }
+ }
+}

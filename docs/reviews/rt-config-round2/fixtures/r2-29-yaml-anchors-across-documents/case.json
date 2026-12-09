@@ -1,0 +1,7 @@
+{
+ "description": "YAML alias in document 2 referencing an anchor defined in document 1.",
+ "queries": [
+  "base.x",
+  "ref.x"
+ ]
+}

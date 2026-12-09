@@ -1,0 +1,16 @@
+{
+ "description": "No active profiles; spring.profiles.default=local with spring.profiles.group.local=[h2, debug].",
+ "queries": [
+  "k.local",
+  "k.h2",
+  "k.debug",
+  "winner"
+ ],
+ "profile_exprs": [
+  "default",
+  "local",
+  "h2",
+  "debug",
+  "local & h2"
+ ]
+}

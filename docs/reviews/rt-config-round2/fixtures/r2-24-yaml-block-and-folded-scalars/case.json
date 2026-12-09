@@ -1,0 +1,16 @@
+{
+ "description": "YAML literal (|, |-, |+, |2), folded (>, >-, >+, >2), multiline quoted strings, and special lines inside block scalars.",
+ "queries": [
+  "lit",
+  "litStrip",
+  "litKeep",
+  "litIndent",
+  "fold",
+  "foldStrip",
+  "foldKeep",
+  "foldIndent",
+  "dq",
+  "sq",
+  "withDashes"
+ ]
+}

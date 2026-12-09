@@ -1,0 +1,11 @@
+{
+ "description": "--random.int=42 on CLI (higher precedence than random source) and random.thing=ordinary in application.properties.",
+ "args": [
+  "--random.int=42"
+ ],
+ "queries": [
+  "random.int",
+  "random.thing",
+  "k"
+ ]
+}

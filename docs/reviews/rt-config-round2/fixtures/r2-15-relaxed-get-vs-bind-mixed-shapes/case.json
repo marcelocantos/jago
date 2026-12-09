@@ -1,0 +1,36 @@
+{
+ "description": "Get vs Bind/Sub across mixed-case, dashed, underscored, indexed, and map keys containing dots and brackets.",
+ "environ": [
+  "APP_ENV_KEY=from-env",
+  "ITEMS_0_ENV_PROP=idx-env"
+ ],
+ "queries": [
+  "app.my-key",
+  "app.myKey",
+  "app.my_key",
+  "app.my-other",
+  "app.myOther",
+  "app.my-third",
+  "app.my_third",
+  "app.env-key",
+  "app.envKey",
+  "items[0].sub-key",
+  "items[0].subKey",
+  "items[0].env-prop",
+  "items[1].sub-key",
+  "map.[a.b]",
+  "map[a.b]",
+  "map.a.b",
+  "map.[c[0]]",
+  "map[c[0]]",
+  "map.[f.g]",
+  "map.f.g",
+  "map.[h]",
+  "map[h]"
+ ],
+ "subs": [
+  "app",
+  "items",
+  "map"
+ ]
+}

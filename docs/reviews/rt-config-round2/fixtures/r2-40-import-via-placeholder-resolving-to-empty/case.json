@@ -1,0 +1,6 @@
+{
+ "description": "spring.config.import=${IMP:} where IMP is unset so placeholder resolves to empty.",
+ "queries": [
+  "base"
+ ]
+}

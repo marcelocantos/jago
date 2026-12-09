@@ -1,0 +1,16 @@
+{
+ "description": "Placeholder double/triple backslashes, escaped colons in key and default, nested braces, escaped }, self-reference with default, relaxed cycle.",
+ "queries": [
+  "p1",
+  "p2",
+  "p3",
+  "p4",
+  "p5",
+  "p6",
+  "p7",
+  "p8",
+  "self",
+  "myKey",
+  "my-key"
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "description": "Spring Boot 4.2 built-in env: ConfigDataLocationResolver with [.yaml] FileHint.",
+ "args": [
+  "--spring.config.additional-location=optional:env:MY_YAML[.yaml]"
+ ],
+ "environ": [
+  "MY_YAML=app:\n  fromEnvYaml: hello\n  port: 8081\n"
+ ],
+ "queries": [
+  "app.from-env-yaml",
+  "app.port"
+ ],
+ "subs": [
+  "app"
+ ]
+}

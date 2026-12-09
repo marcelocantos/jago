@@ -1,0 +1,4 @@
+{
+ "error": "org.yaml.snakeyaml.composer.ComposerException: found undefined alias b",
+ "root_error": "org.yaml.snakeyaml.composer.ComposerException: found undefined alias b"
+}

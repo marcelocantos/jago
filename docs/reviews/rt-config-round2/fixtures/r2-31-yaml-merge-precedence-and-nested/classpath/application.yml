@@ -1,0 +1,15 @@
+a: &a
+  x: from-a
+  y: from-a
+b: &b
+  y: from-b
+  z: from-b
+c:
+  <<: [*a, *b]
+  z: from-c
+d: &d
+  <<: *a
+  w: from-d
+e:
+  <<: *d
+  x: from-e

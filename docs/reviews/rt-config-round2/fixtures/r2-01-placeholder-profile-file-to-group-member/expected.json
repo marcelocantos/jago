@@ -1,0 +1,124 @@
+{
+ "active_profiles": [
+  "prod",
+  "db",
+  "cache"
+ ],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "cache.url": {
+   "found": true,
+   "value": "jdbc://pg.internal:5432/app#redis"
+  },
+  "db.host": {
+   "found": true,
+   "value": "pg.internal"
+  },
+  "db.port": {
+   "found": true,
+   "value": "5432"
+  },
+  "service.base": {
+   "found": true,
+   "value": "ok"
+  },
+  "service.dsn": {
+   "found": true,
+   "value": "jdbc://pg.internal:5432/app"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.profiles.active": {
+   "found": true,
+   "value": "prod"
+  },
+  "spring.profiles.group.prod[0]": {
+   "found": true,
+   "value": "db"
+  },
+  "spring.profiles.group.prod[1]": {
+   "found": true,
+   "value": "cache"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application-cache.properties]' via location 'optional:classpath:/'",
+  "Config resource 'class path resource [application-db.properties]' via location 'optional:classpath:/'",
+  "Config resource 'class path resource [application-prod.properties]' via location 'optional:classpath:/'",
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "cache.url": {
+   "found": true,
+   "value": "jdbc://pg.internal:5432/app#redis"
+  },
+  "db.host": {
+   "found": true,
+   "value": "pg.internal"
+  },
+  "db.port": {
+   "found": true,
+   "value": "5432"
+  },
+  "service.dsn": {
+   "found": true,
+   "value": "jdbc://pg.internal:5432/app"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application-cache.properties]' via location 'optional:classpath:/'": [
+   "cache.url"
+  ],
+  "Config resource 'class path resource [application-db.properties]' via location 'optional:classpath:/'": [
+   "db.host",
+   "db.port"
+  ],
+  "Config resource 'class path resource [application-prod.properties]' via location 'optional:classpath:/'": [
+   "service.dsn"
+  ],
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'": [
+   "service.base",
+   "spring.profiles.group.prod[0]",
+   "spring.profiles.group.prod[1]"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.profiles.active"
+  ]
+ },
+ "subs": {
+  "cache": {
+   "bound": true,
+   "map": {
+    "url": "jdbc://pg.internal:5432/app#redis"
+   }
+  },
+  "db": {
+   "bound": true,
+   "map": {
+    "host": "pg.internal",
+    "port": "5432"
+   }
+  },
+  "service": {
+   "bound": true,
+   "map": {
+    "base": "ok",
+    "dsn": "jdbc://pg.internal:5432/app"
+   }
+  }
+ }
+}

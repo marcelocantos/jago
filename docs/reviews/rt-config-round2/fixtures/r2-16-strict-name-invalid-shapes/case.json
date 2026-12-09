@@ -1,0 +1,36 @@
+{
+ "description": "Edge-case property name shapes in Get and Bind: double dot, empty brackets, dot before bracket, missing dot after bracket, leading/trailing dashes, unmatched brackets.",
+ "queries": [
+  "a..b",
+  "a[]",
+  "a.[]",
+  "a.[0]",
+  "a[0]b",
+  "a.-b",
+  "a.b-",
+  "a.--b",
+  "a.b--c",
+  "a[foo.bar]",
+  "a[foo[0]]",
+  "a]b",
+  "a[b",
+  "a.b",
+  "a[0]",
+  "a[0].b"
+ ],
+ "subs": [
+  "a..b",
+  "a[]",
+  "a.[]",
+  "a.[0]",
+  "a[0]b",
+  "a.-b",
+  "a.b-",
+  "a.--b",
+  "a.b--c",
+  "a[foo.bar]",
+  "a]b",
+  "a[b",
+  "a"
+ ]
+}

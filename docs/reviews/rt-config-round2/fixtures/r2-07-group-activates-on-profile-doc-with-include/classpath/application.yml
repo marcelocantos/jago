@@ -1,0 +1,5 @@
+spring.profiles.group.web: [dev]
+---
+spring.config.activate.on-profile: dev
+spring.profiles.include: extra
+from-doc1: yes

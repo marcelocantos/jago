@@ -1,0 +1,38 @@
+{
+ "description": "YAML quoted keys (dots, brackets, empty, booleans, numbers), empty maps/lists (nested), and null variants.",
+ "queries": [
+  "qk.a.b",
+  "qk.c.d",
+  "qk[bracket]",
+  "qk.[bracket]",
+  "qk",
+  "qk.true",
+  "qk.null",
+  "qk.123",
+  "qk.08",
+  "qk.yes",
+  "qk.on",
+  "qk.~",
+  "em",
+  "el",
+  "nested.em.a",
+  "nested.el[0]",
+  "nested.el2[0]",
+  "mixed[0]",
+  "mixed[1]",
+  "mixed[2]",
+  "mixed[3]",
+  "mixed[4]",
+  "n1",
+  "n2",
+  "n3",
+  "n4",
+  "n5",
+  "n6"
+ ],
+ "subs": [
+  "qk",
+  "nested",
+  "mixed"
+ ]
+}

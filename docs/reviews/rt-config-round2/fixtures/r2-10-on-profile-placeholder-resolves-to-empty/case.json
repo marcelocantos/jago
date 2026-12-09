@@ -1,0 +1,7 @@
+{
+ "description": "on-profile: ${cond} where cond is empty string in doc 0, and doc 1 sets spring.profiles.include.",
+ "queries": [
+  "from-doc1",
+  "from-extra"
+ ]
+}

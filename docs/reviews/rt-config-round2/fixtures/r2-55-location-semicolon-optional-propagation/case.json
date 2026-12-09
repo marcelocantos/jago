@@ -1,0 +1,9 @@
+{
+ "description": "optional: prefix only on the first segment of a semicolon-delimited location group: optional:file:./a/;file:./missing/",
+ "args": [
+  "--spring.config.location=optional:file:./a/;file:./missing/"
+ ],
+ "queries": [
+  "ka"
+ ]
+}

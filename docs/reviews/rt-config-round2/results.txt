@@ -1,0 +1,196 @@
+PASS r2-01-placeholder-profile-file-to-group-member
+FAIL r2-02-bootstrap-placeholder-on-profile-from-active-doc (1 diffs)
+  - Load succeeded (active=["a" "b"], sources=["configurationProperties" "commandLineArgs" "systemProperties" "systemEnvironment" "random" "Config resource 'class path resource [application-b.yml]' via location 'optional:classpath:/' (document #0)" "Config resource 'class path resource [application-a.properties]' via location 'optional:classpath:/'" "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)" "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #0)" "applicationInfo"]), Spring FAILED with: org.springframework.boot.context.properties.bind.BindException: Failed to bind properties under 'spring.config.activate.on-profile' to java.lang.String[] (root: org.springframework.boot.context.config.InactiveConfigDataAccessException: Inactive property source 'Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)' imported from location 'class path resource [application.yml]' cannot contain property 'target.prof' [origin: class path resource [application.yml] - 4:14])
+PASS r2-03-additional-location-dir-with-profiles-and-config-subdir
+PASS r2-04-same-key-six-sources
+  [info r2-05-include-in-active-on-profile-doc] both failed; Go=config: Inactive property source 'Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)' imported from location 'class path resource [application.yml]' cannot contain property 'spring.profiles.include'; Spring=org.springframework.boot.context.config.InactiveConfigDataAccessException: Inactive property source 'Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)' imported from location 'class path resource [application.yml]' cannot contain property 'spring.profiles.include' [origin: class path resource [application.yml] - 4:26]
+PASS r2-05-include-in-active-on-profile-doc
+  [info r2-06-include-in-inactive-on-profile-doc] both failed; Go=config: Inactive property source 'Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)' imported from location 'class path resource [application.yml]' cannot contain property 'spring.profiles.include'; Spring=org.springframework.boot.context.config.InactiveConfigDataAccessException: Inactive property source 'Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)' imported from location 'class path resource [application.yml]' cannot contain property 'spring.profiles.include' [origin: class path resource [application.yml] - 4:26]
+PASS r2-06-include-in-inactive-on-profile-doc
+  [info r2-07-group-activates-on-profile-doc-with-include] both failed; Go=config: Inactive property source 'Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)' imported from location 'class path resource [application.yml]' cannot contain property 'spring.profiles.include'; Spring=org.springframework.boot.context.config.InactiveConfigDataAccessException: Inactive property source 'Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)' imported from location 'class path resource [application.yml]' cannot contain property 'spring.profiles.include' [origin: class path resource [application.yml] - 4:26]
+PASS r2-07-group-activates-on-profile-doc-with-include
+PASS r2-08-default-profile-expanded-by-group
+PASS r2-09-include-multi-source-order-and-groups
+FAIL r2-10-on-profile-placeholder-resolves-to-empty (1 diffs)
+  - Go Load returned *errors.errorString: config: Inactive property source 'Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)' imported from location 'class path resource [application.yml]' cannot contain property 'spring.profiles.include'; Spring SUCCEEDED (active=["extra"])
+  [info r2-11-bootstrap-indexed-profile-with-comma] both failed; Go=config: Invalid profile property value "a,b" found under 'spring.profiles.active'; Spring=org.springframework.boot.context.properties.bind.BindException: Failed to bind properties under 'spring.profiles.active[0]' to java.lang.String
+PASS r2-11-bootstrap-indexed-profile-with-comma
+FAIL r2-12-location-semicolon-whitespace (1 diffs)
+  - Go Load returned *errors.errorString: config: Config data location ' optional:file:./b/' cannot be found; Spring SUCCEEDED (active=[])
+  [info r2-13-location-trailing-semicolon] both failed; Go=config: Unable to load config data from ''; Spring=java.lang.IllegalStateException: Unable to load config data from ''
+PASS r2-13-location-trailing-semicolon
+PASS r2-14-location-in-config-file-ignored
+PASS r2-15-relaxed-get-vs-bind-mixed-shapes
+FAIL r2-16-strict-name-invalid-shapes (1 diffs)
+  - Prop("a.b-"): Go="trail-dash", Spring="dot-b"
+PASS r2-17-bind-mixed-spelling-across-sources
+PASS r2-18-env-colliding-after-relaxing
+FAIL r2-19-non-ascii-keys-and-profiles (1 diffs)
+  - Bind("app"):
+    Go    =map[:japanese ber-cool:true caf:latte cafe:plain key.café:bracketed]
+    Spring=map[ber-cool:true caf:latte cafe:plain key.café:bracketed] (bound=true)
+FAIL r2-20-non-ascii-properties-unicode-escapes (1 diffs)
+  - Bind("app"):
+    Go    =map[:val-日本 caf:val-é]
+    Spring=map[caf:val-é] (bound=true)
+PASS r2-21-properties-continuations-separators-escapes
+PASS r2-22-properties-list-syntax-edges
+PASS r2-23-properties-divider-edges
+PASS r2-24-yaml-block-and-folded-scalars
+FAIL r2-25-yaml-quoted-keys-empty-nulls (2 diffs)
+  - Query("qk"): Go=("empty-key", found=true), Spring=("", found=false)
+  - Bind("qk"):
+    Go    =map[:q-tilde 08:q-08 123:q-123 a.b:dot-dq bracket:brk c.d:dot-sq null:q-null on:q-on true:q-true yes:q-yes]
+    Spring=map[08:q-08 123:q-123 a.b:dot-dq bracket:brk c.d:dot-sq null:q-null on:q-on true:q-true yes:q-yes] (bound=true)
+PASS r2-26-yaml-explicit-null-nonempty
+FAIL r2-27-yaml-empty-docs-map-vs-seq-vs-quoted (6 diffs)
+  - Sources:
+    Go    =["configurationProperties" "systemProperties" "systemEnvironment" "random" "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #3)" "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #2)" "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)" "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #0)" "applicationInfo"]
+    Spring=["configurationProperties" "systemProperties" "systemEnvironment" "random" "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #2)" "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)" "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #0)" "applicationInfo"]
+  - SourceKeys("Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #0)"): Go=["document"] vs Spring=[]
+  - SourceKeys("Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)"): Go=["document"] vs Spring=["a"]
+  - SourceKeys("Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #2)"): Go=["a"] vs Spring=["b"]
+  - Keys:
+    Go    =["a" "b" "document" "spring.application.pid"]
+    Spring=["a" "b" "spring.application.pid"]
+  - Query("document"): Go=("", found=true), Spring=("", found=false)
+  [info r2-28a-yaml-dup-plain-string] both failed; Go=class path resource [application.yml]: config: duplicate key "a" in a YAML mapping (DuplicateKeyException); Spring=org.yaml.snakeyaml.constructor.DuplicateKeyException: while constructing a mapping
+PASS r2-28a-yaml-dup-plain-string
+  [info r2-28b-yaml-dup-int-octal] both failed; Go=class path resource [application.yml]: config: duplicate key "[1]" in a YAML mapping (DuplicateKeyException); Spring=org.yaml.snakeyaml.constructor.DuplicateKeyException: while constructing a mapping
+PASS r2-28b-yaml-dup-int-octal
+  [info r2-28c-yaml-dup-bool-yes-true] both failed; Go=class path resource [application.yml]: config: duplicate key "[true]" in a YAML mapping (DuplicateKeyException); Spring=org.yaml.snakeyaml.constructor.DuplicateKeyException: while constructing a mapping
+PASS r2-28c-yaml-dup-bool-yes-true
+PASS r2-28d-yaml-dup-flattened-dotted
+PASS r2-28e-yaml-dup-merge-keys
+FAIL r2-29-yaml-anchors-across-documents (1 diffs)
+  - Load succeeded (active=[], sources=["configurationProperties" "systemProperties" "systemEnvironment" "random" "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)" "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #0)" "applicationInfo"]), Spring FAILED with: org.yaml.snakeyaml.composer.ComposerException: found undefined alias b (root: org.yaml.snakeyaml.composer.ComposerException: found undefined alias b)
+CRASH r2-30-yaml-recursive-anchor: exit status 2
+  | runtime: goroutine stack exceeds 4194304-byte limit
+  | runtime: sp=0x1932e84183a0 stack=[0x1932e8418000, 0x1932e8818000]
+  | fatal error: stack overflow
+  | 
+  | runtime stack:
+  | runtime.throw({0x101038424?, 0x100ee6b24?})
+  | 	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/panic.go:1245 +0x38 fp=0x16f3aada0 sp=0x16f3aad70 pc=0x100f29c18
+  | runtime.newstack()
+  | 	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/stack.go:1207 +0x480 fp=0x16f3aaed0 sp=0x16f3aada0 pc=0x100f0e7f0
+  | runtime.morestack()
+  | 	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/asm_arm64.s:487 +0x70 fp=0x16f3aaed0 sp=0x16f3aaed0 pc=0x100f2e210
+  | 
+PASS r2-31-yaml-merge-precedence-and-nested
+FAIL r2-32-yaml-sexagesimal-and-special-scalars (2 diffs)
+  - Prop("s5"): Go="0:20.5", Spring="20.5"
+  - Query("s5"): Go="0:20.5", Spring="20.5"
+  [info r2-33-yaml-root-literal-with-directive-line] both failed; Go=class path resource [application.yml]: config: reading YAML: yaml: line 1: did not find expected <document start>; Spring=org.yaml.snakeyaml.parser.ParserException: expected '<document start>', but found '<scalar>'
+PASS r2-33-yaml-root-literal-with-directive-line
+PASS r2-34-large-properties-and-yaml
+PASS r2-35-placeholders-escapes-and-cycles
+  [info r2-36-json-placeholder-in-json-itself] both failed; Go=config: Cannot parse JSON of spring.application.json: invalid character '$' looking for beginning of value; Spring=org.springframework.boot.json.JsonParseException: Cannot parse JSON
+PASS r2-36-json-placeholder-in-json-itself
+PASS r2-37-json-in-defaults-and-precedence
+FAIL r2-38-random-overridden-by-cli-and-unknown-key (1 diffs)
+  - Go Load returned UnsupportedError(Feature="${random.*}", Detail="the property k in Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'"); Spring SUCCEEDED (active=[], queries=map[k:{true 8e72a0d5214a38614f3067c3e1291e09 } random.int:{true 42 } random.thing:{true 04ad3c698b229c376a30232890abaccd }])
+FAIL r2-39-import-overridden-to-empty-by-cli (1 diffs)
+  - Go Load returned UnsupportedError(Feature="spring.config.import", Detail="in Config resource 'file [application.properties]' via location 'optional:file:./'"); Spring SUCCEEDED (active=[], queries=map[base:{true yes } imported:{true from-extra }])
+FAIL r2-40-import-via-placeholder-resolving-to-empty (1 diffs)
+  - Go Load returned UnsupportedError(Feature="spring.config.import", Detail="in Config resource 'file [application.properties]' via location 'optional:file:./'"); Spring SUCCEEDED (active=[], queries=map[base:{true yes }])
+FAIL r2-41-silent-omission-env-location-resolver (7 diffs)
+  - Sources:
+    Go    =["configurationProperties" "commandLineArgs" "systemProperties" "systemEnvironment" "random" "applicationInfo"]
+    Spring=["configurationProperties" "commandLineArgs" "systemProperties" "systemEnvironment" "random" "System environment variable [MY_CFG] content loaded using PropertiesPropertySourceLoader" "applicationInfo"]
+  - SourceKeys("System environment variable [MY_CFG] content loaded using PropertiesPropertySourceLoader"): Go=[] vs Spring=["from.env.loc" "other.key"]
+  - Keys:
+    Go    =["spring.application.pid" "spring.config.additional-location"]
+    Spring=["from.env.loc" "other.key" "spring.application.pid" "spring.config.additional-location"]
+  - Prop("from.env.loc"): Go=("", found=false), Spring=("yes", found=true)
+  - Prop("other.key"): Go=("", found=false), Spring=("42", found=true)
+  - Query("from.env.loc"): Go=("", found=false), Spring=("yes", found=true)
+  - Query("other.key"): Go=("", found=false), Spring=("42", found=true)
+FAIL r2-42-silent-omission-env-location-yaml-hint (8 diffs)
+  - Sources:
+    Go    =["configurationProperties" "commandLineArgs" "systemProperties" "systemEnvironment" "random" "applicationInfo"]
+    Spring=["configurationProperties" "commandLineArgs" "systemProperties" "systemEnvironment" "random" "System environment variable [MY_YAML] content loaded using YamlPropertySourceLoader" "applicationInfo"]
+  - SourceKeys("System environment variable [MY_YAML] content loaded using YamlPropertySourceLoader"): Go=[] vs Spring=["app.fromEnvYaml" "app.port"]
+  - Keys:
+    Go    =["spring.application.pid" "spring.config.additional-location"]
+    Spring=["app.fromEnvYaml" "app.port" "spring.application.pid" "spring.config.additional-location"]
+  - Prop("app.fromEnvYaml"): Go=("", found=false), Spring=("hello", found=true)
+  - Prop("app.port"): Go=("", found=false), Spring=("8081", found=true)
+  - Query("app.from-env-yaml"): Go=("", found=false), Spring=("hello", found=true)
+  - Query("app.port"): Go=("", found=false), Spring=("8081", found=true)
+  - Bind("app"):
+    Go    =map[]
+    Spring=map[fromEnvYaml:hello port:8081] (bound=true)
+FAIL r2-43-silent-omission-file-hint-extension (5 diffs)
+  - Sources:
+    Go    =["configurationProperties" "commandLineArgs" "systemProperties" "systemEnvironment" "random" "Config resource 'file [application.properties]' via location 'optional:file:./'" "applicationInfo"]
+    Spring=["configurationProperties" "commandLineArgs" "systemProperties" "systemEnvironment" "random" "Config resource 'file [custom.txt]' via location 'optional:file:./custom.txt[.properties]'" "Config resource 'file [application.properties]' via location 'optional:file:./'" "applicationInfo"]
+  - SourceKeys("Config resource 'file [custom.txt]' via location 'optional:file:./custom.txt[.properties]'"): Go=[] vs Spring=["hinted.key"]
+  - Keys:
+    Go    =["base" "spring.application.pid" "spring.config.additional-location"]
+    Spring=["base" "hinted.key" "spring.application.pid" "spring.config.additional-location"]
+  - Prop("hinted.key"): Go=("", found=false), Spring=("from-txt-hint", found=true)
+  - Query("hinted.key"): Go=("", found=false), Spring=("from-txt-hint", found=true)
+FAIL r2-44-silent-omission-file-hint-encoding-utf8 (5 diffs)
+  - Sources:
+    Go    =["configurationProperties" "commandLineArgs" "systemProperties" "systemEnvironment" "random" "applicationInfo"]
+    Spring=["configurationProperties" "commandLineArgs" "systemProperties" "systemEnvironment" "random" "Config resource 'file [utf8.properties]' via location 'optional:file:./utf8.properties[encoding=UTF-8]'" "applicationInfo"]
+  - SourceKeys("Config resource 'file [utf8.properties]' via location 'optional:file:./utf8.properties[encoding=UTF-8]'"): Go=[] vs Spring=["greeting"]
+  - Keys:
+    Go    =["spring.application.pid" "spring.config.additional-location"]
+    Spring=["greeting" "spring.application.pid" "spring.config.additional-location"]
+  - Prop("greeting"): Go=("", found=false), Spring=("café-日本語", found=true)
+  - Query("greeting"): Go=("", found=false), Spring=("café-日本語", found=true)
+FAIL r2-45-silent-omission-on-not-found-ignore (1 diffs)
+  - Go Load returned *errors.errorString: config: Config data location 'file:./does-not-exist/' cannot be found; Spring SUCCEEDED (active=[])
+PASS r2-46-silent-omission-base64-location
+FAIL r2-47-silent-omission-vcap-env (8 diffs)
+  - Sources:
+    Go    =["configurationProperties" "systemProperties" "systemEnvironment" "random" "applicationInfo"]
+    Spring=["configurationProperties" "vcap" "systemProperties" "systemEnvironment" "random" "applicationInfo"]
+  - SourceKeys("vcap"): Go=[] vs Spring=["vcap.application.application_name" "vcap.application.instance_index"]
+  - Keys:
+    Go    =["spring.application.pid"]
+    Spring=["spring.application.pid" "vcap.application.application_name" "vcap.application.instance_index"]
+  - Prop("vcap.application.application_name"): Go=("", found=false), Spring=("demo-app", found=true)
+  - Prop("vcap.application.instance_index"): Go=("", found=false), Spring=("2", found=true)
+  - Query("vcap.application.application_name"): Go=("", found=false), Spring=("demo-app", found=true)
+  - Query("vcap.application.instance_index"): Go=("", found=false), Spring=("2", found=true)
+  - Bind("vcap.application"): Go ERR (*errors.errorString: config: Failed to bind properties under 'vcap.application' to java.util.Map<java.lang.String, java.lang.String>), Spring bound=true map=map[application_name:demo-app instance_index:2]
+FAIL r2-48a-history-last-mapping-order1 (1 diffs)
+  - Bind("app"):
+    Go    =map[retry-count:10 retryCount:3 timeout-ms:5000 timeoutMs:1000]
+    Spring=map[retry-count:3 retryCount:3 timeout-ms:5000 timeoutMs:5000] (bound=true)
+FAIL r2-48b-history-last-mapping-order2 (1 diffs)
+  - Bind("app"):
+    Go    =map[timeoutMs:1000 timeout_ms:5000]
+    Spring=map[timeoutMs:1000 timeout_ms:1000] (bound=true)
+PASS r2-49-hash-order-capacity-resize
+FAIL r2-50-history-last-mapping-flipped (1 diffs)
+  - Bind("app"):
+    Go    =map[retry-count:10 retryCount:3 timeout-ms:5000 timeoutMs:1000]
+    Spring=map[retry-count:3 retryCount:3 timeout-ms:5000 timeoutMs:5000] (bound=true)
+FAIL r2-51-random-overridden-by-cli-only (2 diffs)
+  - Prop("random.int"): Go UnsupportedError(Feature="${random.*}", Detail="the property random.int"), Spring=("42", found=true)
+  - Query("random.int"): Go UnsupportedError(Feature="${random.*}", Detail="the property random.int"), Spring=("42", found=true)
+FAIL r2-52-silent-omission-env-location-required (1 diffs)
+  - Go Load returned *errors.errorString: config: Unable to load config data from 'env:MY_CFG'; Spring SUCCEEDED (active=[])
+FAIL r2-53-silent-omission-file-hint-required (1 diffs)
+  - Go Load returned *errors.errorString: config: Unable to load config data from 'file:./custom.txt[.properties]'; Spring SUCCEEDED (active=[])
+CRASH r2-54-yaml-self-merge: exit status 2
+  | runtime: goroutine stack exceeds 4194304-byte limit
+  | runtime: sp=0x67775cde0440 stack=[0x67775cde0000, 0x67775d1e0000]
+  | fatal error: stack overflow
+  | 
+  | runtime stack:
+  | runtime.throw({0x1045fc424?, 0x200000008?})
+  | 	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/panic.go:1245 +0x38 fp=0x16b98a160 sp=0x16b98a130 pc=0x1044edc18
+  | runtime.newstack()
+  | 	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/stack.go:1207 +0x480 fp=0x16b98a290 sp=0x16b98a160 pc=0x1044d27f0
+  | runtime.morestack()
+  | 	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/asm_arm64.s:487 +0x70 fp=0x16b98a290 sp=0x16b98a290 pc=0x1044f2210
+  | 
+FAIL r2-55-location-semicolon-optional-propagation (1 diffs)
+  - Go Load returned *errors.errorString: config: Config data location 'file:./missing/' cannot be found; Spring SUCCEEDED (active=[])
+
+SUMMARY: 32 passed, 28 failed (total 60)

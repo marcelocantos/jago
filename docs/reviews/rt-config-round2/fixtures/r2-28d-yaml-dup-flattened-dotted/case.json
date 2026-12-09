@@ -1,0 +1,9 @@
+{
+ "description": "Flattened dotted key collision across YAML mapping levels: a.b: 1 followed by a: { b: 2 }.",
+ "queries": [
+  "a.b"
+ ],
+ "subs": [
+  "a"
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "description": "Two <<: merge keys in the same YAML mapping.",
+ "queries": [
+  "c.x",
+  "c.y"
+ ]
+}

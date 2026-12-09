@@ -1,0 +1,9 @@
+{
+ "description": "Spring Boot 4.2 FileHint [encoding=UTF-8] on a .properties file containing UTF-8 non-ASCII characters.",
+ "args": [
+  "--spring.config.additional-location=optional:file:./utf8.properties[encoding=UTF-8]"
+ ],
+ "queries": [
+  "greeting"
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "description": "spring.profiles.include inside an on-profile document whose condition is NOT active.",
+ "args": [
+  "--spring.profiles.active=prod"
+ ],
+ "queries": [
+  "base",
+  "from-doc1",
+  "from-extra"
+ ]
+}

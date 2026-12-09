@@ -1,0 +1,12 @@
+{
+ "description": "Non-optional env:MY_CFG in spring.config.additional-location.",
+ "args": [
+  "--spring.config.additional-location=env:MY_CFG"
+ ],
+ "environ": [
+  "MY_CFG=from.req.env=yes"
+ ],
+ "queries": [
+  "from.req.env"
+ ]
+}

@@ -1,0 +1,6 @@
+{
+ "description": "Duplicate integer key written as 1 and 01 in YAML mapping.",
+ "queries": [
+  "m[1]"
+ ]
+}

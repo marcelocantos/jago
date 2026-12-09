@@ -1,0 +1,4 @@
+{
+ "error": "org.springframework.boot.context.properties.bind.BindException: Failed to bind properties under 'spring.profiles.active[0]' to java.lang.String",
+ "root_error": "java.lang.IllegalStateException: Profile 'a,b' must contain a letter, digit or allowed char ('-', '_', '.', '+', '@')"
+}

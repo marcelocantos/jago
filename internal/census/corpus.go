@@ -44,8 +44,8 @@ type Recipe struct {
 	// Build is the shell script that builds the service, run in the
 	// module directory with JAGO_CACHE naming a private build cache.
 	// A recipe that needs another JDK runs Docker itself.
-	Build      Script `yaml:"build"`
-	BuildImage string `yaml:"build_image"`
+	Build       Script   `yaml:"build"`
+	BuildImage  string   `yaml:"build_image"`
 	Jar         string   `yaml:"jar"`
 	SourceRoots []string `yaml:"source_roots"`
 	// The remaining fields (dependencies, boot, ready,

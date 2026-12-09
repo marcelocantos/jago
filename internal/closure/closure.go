@@ -1,0 +1,608 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+// Package closure computes, for each operation of an application, the
+// kept code it can reach and everything in that code that stands
+// between the operation and conversion. An operation converts whole or
+// stays on Java whole, so one blocker anywhere in its closure keeps it
+// on Java.
+package closure
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"sort"
+	"strings"
+
+	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/classfile"
+	"github.com/marcelocantos/jago/internal/spring"
+	"github.com/marcelocantos/jago/internal/sweep"
+	"github.com/marcelocantos/jago/packs"
+)
+
+// Blocker kinds.
+const (
+	BlockSeamType   = "framework-type"   // a framework type no pack models
+	BlockSeamMember = "framework-member" // a framework field or method no pack models
+	BlockPrimitive  = "jvm-primitive"    // an open JVM dynamic primitive
+	BlockMissing    = "missing-code"     // a call into a kept class that is not in the build
+)
+
+// Blocker is one thing in an operation's closure that is not
+// supported.
+type Blocker struct {
+	Kind string `json:"kind"`
+	// Name is the framework type or member, or the primitive.
+	Name string `json:"name"`
+	// Framework is the family the name belongs to.
+	Framework string `json:"framework,omitempty"`
+	// Where is the first place in the closure that uses it.
+	Where sweep.Where `json:"where"`
+	// CrossCutting is set when the use is in code that applies to
+	// every operation (advice, filters, security configuration) and
+	// not in the operation's own call tree.
+	CrossCutting bool `json:"cross_cutting,omitempty"`
+}
+
+// Result is the analysis of one operation.
+type Result struct {
+	Operation spring.Operation `json:"operation"`
+	Closes    bool             `json:"closes"`
+	// First is the first blocker in discovery order: the handler's own
+	// call tree breadth-first, then cross-cutting code.
+	First *Blocker `json:"first_blocker,omitempty"`
+	// Blockers are the distinct blockers, in discovery order.
+	Blockers []Blocker `json:"blockers"`
+	// Methods are the kept methods in the closure, sorted.
+	Methods []string `json:"methods"`
+	// Fingerprint identifies the code the operation concerns: it
+	// changes when any method or class declaration in the closure
+	// changes.
+	Fingerprint string `json:"fingerprint"`
+	// Writes reports whether the closure calls a framework member that
+	// writes to a database or sends a message, as far as names tell.
+	Transactional bool `json:"transactional"`
+}
+
+// Analysis holds what every operation's closure shares.
+type Analysis struct {
+	App   *appjar.App
+	Ix    *spring.Index
+	Cat   *packs.Catalog
+	Model *packs.Model
+
+	kept       map[string]bool
+	primitives map[string][]sweep.Primitive // by class + "\x00" + member
+	subclasses map[string][]string          // direct and indirect, app classes only
+	crossHTTP  []root
+	crossAll   []root
+	injectedFw map[string]bool
+}
+
+type root struct {
+	class  string
+	method *classfile.Member // nil: the class declaration only
+}
+
+// New prepares the analysis of an application.
+func New(app *appjar.App, cat *packs.Catalog, model *packs.Model) *Analysis {
+	a := &Analysis{App: app, Ix: &spring.Index{App: app}, Cat: cat, Model: model,
+		kept: map[string]bool{}, primitives: map[string][]sweep.Primitive{}, subclasses: map[string][]string{}, injectedFw: map[string]bool{}}
+	rep := sweep.Run(app, cat, model)
+	for _, n := range app.AppClasses() {
+		a.kept[n] = true
+	}
+	for _, n := range rep.KeptLibrary {
+		a.kept[n] = true
+	}
+	for _, p := range rep.Primitives {
+		if p.Status == sweep.StatusOpen {
+			k := p.Class + "\x00" + p.Member
+			a.primitives[k] = append(a.primitives[k], p)
+		}
+	}
+	for n := range a.kept {
+		for _, s := range a.Ix.Supers(n) {
+			if a.kept[s] {
+				a.subclasses[s] = append(a.subclasses[s], n)
+			}
+		}
+	}
+	for _, subs := range a.subclasses {
+		sort.Strings(subs)
+	}
+	a.findCrossCutting()
+	return a
+}
+
+// directUse lists the extension types whose implementations are used
+// only where code refers to them, so they are not cross-cutting.
+var directUse = map[string]bool{
+	"org/springframework/jdbc/core/RowMapper":                      true,
+	"org/springframework/jdbc/core/ResultSetExtractor":             true,
+	"org/springframework/jdbc/core/RowCallbackHandler":             true,
+	"org/springframework/jdbc/core/PreparedStatementSetter":        true,
+	"org/springframework/jdbc/core/PreparedStatementCreator":       true,
+	"org/springframework/jdbc/core/BatchPreparedStatementSetter":   true,
+	"org/springframework/security/core/userdetails/UserDetails":    true,
+	"org/springframework/security/core/GrantedAuthority":           true,
+	"org/springframework/security/core/Authentication":             true,
+	"org/springframework/data/repository/Repository":               true,
+	"org/springframework/web/client/ResponseErrorHandler":          true,
+	"org/springframework/http/client/ClientHttpRequestInterceptor": true,
+}
+
+var webOnly = []string{"org/springframework/web/", "org/springframework/security/web/", "org/springframework/security/config/", "jakarta/servlet/", "javax/servlet/", "org/springframework/boot/web/", "org/springframework/boot/webmvc/"}
+
+// findCrossCutting collects the code that applies to operations
+// without being called by them: advice, aspects, framework extensions
+// registered as beans, and bean methods whose product only the
+// framework consumes.
+func (a *Analysis) findCrossCutting() {
+	app := a.App.AppClasses()
+	// Framework types the application's own beans ask to be injected.
+	for _, n := range app {
+		c := a.App.Classes[n].Class
+		for _, m := range c.Methods {
+			if m.Name != "<init>" && !a.Ix.Has(m.Annotations, spring.AnnBean) && !a.Ix.Has(m.Annotations, "org/springframework/beans/factory/annotation/Autowired") {
+				continue
+			}
+			for _, t := range classfile.DescriptorClasses(m.Descriptor[:strings.IndexByte(m.Descriptor, ')')+1]) {
+				a.injectedFw[t] = true
+			}
+		}
+		for _, f := range c.Fields {
+			for _, t := range classfile.DescriptorClasses(f.Descriptor) {
+				a.injectedFw[t] = true
+			}
+		}
+	}
+	extKind := map[string]string{}
+	for kind, types := range a.Cat.ExtensionPoints {
+		for _, t := range types {
+			extKind[t] = kind
+		}
+	}
+	for _, n := range app {
+		c := a.App.Classes[n].Class
+		if c.Access&(classfile.AccInterface|classfile.AccAnnotation) != 0 {
+			continue
+		}
+		anns := a.Ix.ClassAnnotations(n)
+		web, all := false, false
+		if a.Ix.Has(anns, spring.AnnControllerAdv) {
+			web = true
+		}
+		if a.Ix.Has(anns, "org/aspectj/lang/annotation/Aspect") {
+			all = true
+		}
+		for _, s := range a.Ix.Supers(n) {
+			kind, ok := extKind[s]
+			if !ok || directUse[s] || kind == "exception" || kind == "data-repository" {
+				continue
+			}
+			isWeb := false
+			for _, p := range webOnly {
+				if strings.HasPrefix(s, p) {
+					isWeb = true
+				}
+			}
+			if isWeb {
+				web = true
+			} else {
+				all = true
+			}
+		}
+		if web || all {
+			for _, m := range c.Methods {
+				if m.Access&classfile.AccSynthetic != 0 {
+					continue
+				}
+				r := root{n, m}
+				if all {
+					a.crossAll = append(a.crossAll, r)
+				} else {
+					a.crossHTTP = append(a.crossHTTP, r)
+				}
+			}
+			continue
+		}
+		// Bean methods whose product no application bean injects: the
+		// framework is the consumer (a security filter chain, a
+		// customizer, an object mapper).
+		for _, m := range c.Methods {
+			if !a.Ix.Has(m.Annotations, spring.AnnBean) {
+				continue
+			}
+			_, ret := classfile.SplitDescriptor(m.Descriptor)
+			rt := strings.TrimSuffix(strings.TrimPrefix(strings.TrimLeft(ret, "["), "L"), ";")
+			if a.kept[rt] || a.Cat.FrameworkOf(rt) == "" || a.injectedFw[rt] {
+				continue
+			}
+			isWeb := false
+			for _, p := range webOnly {
+				if strings.HasPrefix(rt, p) {
+					isWeb = true
+				}
+			}
+			if isWeb {
+				a.crossHTTP = append(a.crossHTTP, root{n, m})
+			} else {
+				a.crossAll = append(a.crossAll, root{n, m})
+			}
+		}
+	}
+}
+
+type walker struct {
+	a        *Analysis
+	seenM    map[string]bool
+	seenC    map[string]bool
+	seenB    map[string]bool
+	queue    []root
+	blockers []Blocker
+	cross    bool
+	digest   []string
+	tx       bool
+}
+
+// Analyze computes the closure of one operation.
+func (a *Analysis) Analyze(op spring.Operation) *Result {
+	w := &walker{a: a, seenM: map[string]bool{}, seenC: map[string]bool{}, seenB: map[string]bool{}}
+	if e, ok := a.App.Classes[op.Class]; ok {
+		name, desc := splitMember(op.Method)
+		if m := a.findMethod(e.Class.Name, name, desc); m != nil {
+			w.enqueue(m.class, m.method)
+		} else {
+			w.block(Blocker{Kind: BlockMissing, Name: op.Class + "." + op.Method, Where: sweep.Where{Class: op.Class}})
+		}
+	}
+	w.drain()
+	w.cross = true
+	if op.Kind == "http" {
+		for _, r := range a.crossHTTP {
+			w.enqueue(r.class, r.method)
+		}
+	}
+	for _, r := range a.crossAll {
+		w.enqueue(r.class, r.method)
+	}
+	w.drain()
+
+	res := &Result{Operation: op, Blockers: w.blockers, Closes: len(w.blockers) == 0, Transactional: w.tx}
+	if len(w.blockers) > 0 {
+		res.First = &w.blockers[0]
+	}
+	if res.Blockers == nil {
+		res.Blockers = []Blocker{}
+	}
+	for m := range w.seenM {
+		res.Methods = append(res.Methods, m)
+	}
+	sort.Strings(res.Methods)
+	sort.Strings(w.digest)
+	h := sha256.New()
+	for _, d := range w.digest {
+		h.Write([]byte(d))
+		h.Write([]byte{'\n'})
+	}
+	res.Fingerprint = hex.EncodeToString(h.Sum(nil))
+	return res
+}
+
+func splitMember(m string) (name, desc string) {
+	i := strings.IndexByte(m, '(')
+	if i < 0 {
+		return m, ""
+	}
+	return m[:i], m[i:]
+}
+
+type found struct {
+	class  string
+	method *classfile.Member
+}
+
+// findMethod resolves a method by name and descriptor in a kept class
+// or its kept supertypes.
+func (a *Analysis) findMethod(class, name, desc string) *found {
+	for _, n := range append([]string{class}, a.Ix.Supers(class)...) {
+		if !a.kept[n] {
+			continue
+		}
+		for _, m := range a.App.Classes[n].Class.Methods {
+			if m.Name == name && m.Descriptor == desc {
+				return &found{n, m}
+			}
+		}
+	}
+	return nil
+}
+
+func (w *walker) block(b Blocker) {
+	k := b.Kind + "\x00" + b.Name
+	if w.seenB[k] {
+		return
+	}
+	w.seenB[k] = true
+	b.CrossCutting = w.cross
+	w.blockers = append(w.blockers, b)
+}
+
+func (w *walker) enqueue(class string, m *classfile.Member) {
+	k := class
+	if m != nil {
+		k = class + "." + m.Name + m.Descriptor
+	}
+	if m != nil && w.seenM[k] {
+		return
+	}
+	if m != nil {
+		w.seenM[k] = true
+	}
+	w.queue = append(w.queue, root{class, m})
+}
+
+func (w *walker) drain() {
+	for len(w.queue) > 0 {
+		r := w.queue[0]
+		w.queue = w.queue[1:]
+		w.class(r.class)
+		if r.method != nil {
+			w.method(r.class, r.method)
+		}
+	}
+}
+
+// useType records a use of a type by kept code.
+func (w *walker) useType(name string, at sweep.Where) {
+	name = strings.TrimLeft(name, "[")
+	if strings.HasPrefix(name, "L") && strings.HasSuffix(name, ";") {
+		name = name[1 : len(name)-1]
+	}
+	if name == "" || len(name) == 1 {
+		return
+	}
+	if w.a.kept[name] {
+		w.class(name)
+		return
+	}
+	fw := w.a.Cat.FrameworkOf(name)
+	if fw == "" {
+		return
+	}
+	if _, onPath := w.a.App.Classes[name]; !onPath && isJDKName(name) {
+		return
+	}
+	if _, ok := w.a.Model.Types[name]; !ok {
+		w.block(Blocker{Kind: BlockSeamType, Name: name, Framework: fw, Where: at})
+	}
+}
+
+func isJDKName(name string) bool {
+	return strings.HasPrefix(name, "java/") || strings.HasPrefix(name, "javax/sql/") || strings.HasPrefix(name, "javax/naming/") || strings.HasPrefix(name, "javax/crypto/") || strings.HasPrefix(name, "javax/net/") || strings.HasPrefix(name, "javax/xml/") || strings.HasPrefix(name, "javax/security/")
+}
+
+func (w *walker) annotations(as []*classfile.Annotation, at sweep.Where) {
+	for _, an := range as {
+		w.useType(an.TypeName(), at)
+		if an.TypeName() == spring.AnnTransactional {
+			w.tx = true
+		}
+		for _, el := range an.Elements {
+			w.element(el.Value, at)
+		}
+	}
+}
+
+func (w *walker) element(v classfile.ElementValue, at sweep.Where) {
+	switch v.Tag {
+	case 'e':
+		w.useType(v.EnumType, at)
+	case 'c':
+		w.useType(v.Class, at)
+	case '@':
+		w.annotations([]*classfile.Annotation{v.Annotation}, at)
+	case '[':
+		for _, x := range v.Array {
+			w.element(x, at)
+		}
+	}
+}
+
+// class brings a kept class's declaration into the closure: its
+// supertypes, annotations, fields, and the constructors and
+// initialisers that run when it is created.
+func (w *walker) class(name string) {
+	if w.seenC[name] || !w.a.kept[name] {
+		return
+	}
+	w.seenC[name] = true
+	c := w.a.App.Classes[name].Class
+	at := sweep.Where{Class: name}
+	h := sha256.New()
+	fmt.Fprintf(h, "class %s %04x super %s %v sig %s\n", c.Name, c.Access, c.Super, c.Interfaces, c.Signature)
+	hashAnnotations(h, c.Annotations)
+	w.useType(c.Super, at)
+	for _, i := range c.Interfaces {
+		w.useType(i, at)
+	}
+	w.annotations(c.Annotations, at)
+	for _, f := range c.Fields {
+		fat := sweep.Where{Class: name, Member: f.Name}
+		fmt.Fprintf(h, "field %s %s %04x %v\n", f.Name, f.Descriptor, f.Access, f.ConstantValue)
+		hashAnnotations(h, f.Annotations)
+		for _, t := range classfile.DescriptorClasses(f.Descriptor) {
+			w.useType(t, fat)
+		}
+		w.annotations(f.Annotations, fat)
+	}
+	w.digest = append(w.digest, "C "+name+" "+hex.EncodeToString(h.Sum(nil)))
+	for _, m := range c.Methods {
+		// Constructors and the static initialiser run whenever the
+		// class is used. Accessors of a data class are called by the
+		// framework (binding, serialisation), so they come too.
+		if m.Name == "<init>" || m.Name == "<clinit>" || isAccessor(m) {
+			w.enqueue(name, m)
+		}
+	}
+}
+
+func isAccessor(m *classfile.Member) bool {
+	if m.Access&classfile.AccPublic == 0 || m.Access&classfile.AccStatic != 0 {
+		return false
+	}
+	params, ret := classfile.SplitDescriptor(m.Descriptor)
+	switch {
+	case strings.HasPrefix(m.Name, "get") && len(m.Name) > 3 && len(params) == 0 && ret != "V":
+		return true
+	case strings.HasPrefix(m.Name, "is") && len(m.Name) > 2 && len(params) == 0 && ret == "Z":
+		return true
+	case strings.HasPrefix(m.Name, "set") && len(m.Name) > 3 && len(params) == 1:
+		return true
+	}
+	return false
+}
+
+func hashAnnotations(h interface{ Write([]byte) (int, error) }, as []*classfile.Annotation) {
+	for _, a := range as {
+		fmt.Fprintf(h, "@%s", a.Type)
+		for _, e := range a.Elements {
+			fmt.Fprintf(h, " %s=%s", e.Name, renderElement(e.Value))
+		}
+		h.Write([]byte{'\n'})
+	}
+}
+
+func renderElement(v classfile.ElementValue) string {
+	switch v.Tag {
+	case 'e':
+		return v.EnumType + "." + v.EnumName
+	case 'c':
+		return v.Class
+	case '@':
+		var sb strings.Builder
+		hashAnnotations(&sb, []*classfile.Annotation{v.Annotation})
+		return sb.String()
+	case '[':
+		parts := make([]string, len(v.Array))
+		for i, x := range v.Array {
+			parts[i] = renderElement(x)
+		}
+		return "[" + strings.Join(parts, ",") + "]"
+	}
+	return fmt.Sprintf("%v", v.Const)
+}
+
+func (w *walker) method(class string, m *classfile.Member) {
+	at := sweep.Where{Class: class, Member: m.Name + m.Descriptor}
+	h := sha256.New()
+	fmt.Fprintf(h, "%s %s %04x %s %v\n", m.Name, m.Descriptor, m.Access, m.Signature, m.Exceptions)
+	hashAnnotations(h, m.Annotations)
+	for _, pa := range m.ParamAnnotations {
+		hashAnnotations(h, pa)
+	}
+	if m.Code != nil {
+		h.Write(m.Code.Digest[:])
+	}
+	w.digest = append(w.digest, "M "+class+"."+m.Name+m.Descriptor+" "+hex.EncodeToString(h.Sum(nil)))
+
+	for _, t := range classfile.DescriptorClasses(m.Descriptor) {
+		w.useType(t, at)
+	}
+	for _, t := range m.Exceptions {
+		w.useType(t, at)
+	}
+	w.annotations(w.a.Ix.MethodAnnotations(class, m), at)
+	for _, pa := range m.ParamAnnotations {
+		w.annotations(pa, at)
+	}
+	for _, p := range w.a.primitives[class+"\x00"+m.Name+m.Descriptor] {
+		w.block(Blocker{Kind: BlockPrimitive, Name: p.Primitive, Where: p.Where})
+	}
+	if m.Code == nil {
+		return
+	}
+	c := w.a.App.Classes[class].Class
+	for _, t := range m.Code.Handlers {
+		w.useType(t, at)
+	}
+	for i := range m.Code.Refs {
+		r := &m.Code.Refs[i]
+		rat := sweep.Where{Class: class, Member: m.Name + m.Descriptor, Line: r.Line, PC: r.PC}
+		switch {
+		case r.Class != "":
+			w.useType(r.Class, rat)
+		case r.Op == classfile.OpLdc:
+			if k, ok := r.Const.(classfile.ClassConst); ok {
+				w.useType(k.Name, rat)
+			}
+		case r.Dynamic != nil:
+			if r.Dynamic.Bootstrap < len(c.Bootstrap) {
+				for _, arg := range c.Bootstrap[r.Dynamic.Bootstrap].Args {
+					if mh, ok := arg.(classfile.MethodHandle); ok {
+						w.member(mh.Ref, true, rat)
+					}
+				}
+			}
+		case r.Member.Owner != "":
+			w.member(r.Member, r.Op == classfile.OpInvokevirtual || r.Op == classfile.OpInvokeinterface, rat)
+		}
+	}
+}
+
+// member follows a field or method reference.
+func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
+	owner := strings.TrimLeft(ref.Owner, "[")
+	if strings.HasPrefix(owner, "L") && strings.HasSuffix(owner, ";") {
+		owner = owner[1 : len(owner)-1]
+	}
+	if w.a.kept[owner] {
+		w.class(owner)
+		if !strings.HasPrefix(ref.Descriptor, "(") {
+			return // a field
+		}
+		f := w.a.findMethod(owner, ref.Name, ref.Descriptor)
+		if f != nil {
+			w.enqueue(f.class, f.method)
+		}
+		if virtual {
+			// Class-hierarchy analysis: every kept override may run.
+			for _, sub := range w.a.subclasses[owner] {
+				for _, sm := range w.a.App.Classes[sub].Class.Methods {
+					if sm.Name == ref.Name && sm.Descriptor == ref.Descriptor && sm.Code != nil {
+						w.enqueue(sub, sm)
+					}
+				}
+			}
+		}
+		return
+	}
+	for _, t := range classfile.DescriptorClasses(ref.Descriptor) {
+		w.useType(t, at)
+	}
+	fw := w.a.Cat.FrameworkOf(owner)
+	if fw == "" {
+		return
+	}
+	if _, onPath := w.a.App.Classes[owner]; !onPath && isJDKName(owner) {
+		return
+	}
+	mt, ok := w.a.Model.Types[owner]
+	if !ok {
+		w.block(Blocker{Kind: BlockSeamType, Name: owner, Framework: fw, Where: at})
+		return
+	}
+	if mt.AllMembers {
+		return
+	}
+	if _, ok := mt.Members[ref.Name+ref.Descriptor]; ok {
+		return
+	}
+	if _, ok := mt.Members[ref.Name]; ok {
+		return
+	}
+	w.block(Blocker{Kind: BlockSeamMember, Name: ref.String(), Framework: fw, Where: at})
+}

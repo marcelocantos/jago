@@ -1,0 +1,62 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+package main
+
+import (
+	"encoding/json"
+	"flag"
+	"fmt"
+
+	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/closure"
+	"github.com/marcelocantos/jago/packs"
+)
+
+func init() {
+	commands["closure"] = command{"report, per operation, whether it closes and what blocks it", runClosure}
+}
+
+func runClosure(args []string) error {
+	fs := flag.NewFlagSet("closure", flag.ContinueOnError)
+	brief := fs.Bool("brief", false, "one line per operation")
+	if err := fs.Parse(args); err != nil {
+		if err == flag.ErrHelp {
+			return nil
+		}
+		return err
+	}
+	if fs.NArg() != 1 {
+		return fmt.Errorf("usage: jago closure [-brief] <app.jar>")
+	}
+	app, err := appjar.Load(fs.Arg(0), nil)
+	if err != nil {
+		return err
+	}
+	cat, err := packs.LoadCatalog()
+	if err != nil {
+		return err
+	}
+	model, err := packs.LoadModel()
+	if err != nil {
+		return err
+	}
+	an := closure.New(app, cat, model)
+	var results []*closure.Result
+	for _, op := range an.Ix.Operations() {
+		results = append(results, an.Analyze(op))
+	}
+	if *brief {
+		for _, r := range results {
+			first := "closes"
+			if r.First != nil {
+				first = fmt.Sprintf("first blocker: %s %s", r.First.Kind, r.First.Name)
+			}
+			fmt.Printf("%-50s methods=%-3d blockers=%-3d %s\n", r.Operation.Name, len(r.Methods), len(r.Blockers), first)
+		}
+		return nil
+	}
+	data, _ := json.MarshalIndent(results, "", "  ")
+	fmt.Println(string(data))
+	return nil
+}

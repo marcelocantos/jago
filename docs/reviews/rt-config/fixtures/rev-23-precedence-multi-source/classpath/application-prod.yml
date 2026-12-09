@@ -1,0 +1,7 @@
+p:
+  cli: cp
+  json: cp
+  env: cp
+  workprof: cp
+  workbase: cp
+  cpprof: cp

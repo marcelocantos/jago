@@ -1,0 +1,70 @@
+{
+ "active_profiles": [
+  "my-prod",
+  "envsub",
+  "MyMixed",
+  "mixedsub",
+  "dot.name",
+  "dotsub"
+ ],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "k": {
+   "found": true,
+   "value": "base"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.profiles.active": {
+   "found": true,
+   "value": "my-prod,MyMixed,dot.name"
+  },
+  "spring.profiles.group.MyMixed": {
+   "found": true,
+   "value": "mixedsub"
+  },
+  "spring.profiles.group.my-prod": {
+   "found": true,
+   "value": "envsub"
+  },
+  "spring.profiles.group[dot.name]": {
+   "found": true,
+   "value": "dotsub"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "k": {
+   "found": true,
+   "value": "base"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'": [
+   "k",
+   "spring.profiles.group.MyMixed",
+   "spring.profiles.group.my-prod",
+   "spring.profiles.group[dot.name]"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.profiles.active"
+  ]
+ },
+ "subs": {}
+}

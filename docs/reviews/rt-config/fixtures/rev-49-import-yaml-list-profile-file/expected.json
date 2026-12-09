@@ -1,0 +1,70 @@
+{
+ "active_profiles": [
+  "dev"
+ ],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "base": {
+   "found": true,
+   "value": "true"
+  },
+  "imported": {
+   "found": true,
+   "value": "from-profile-yaml-list"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.config.import[0]": {
+   "found": true,
+   "value": "optional:file:./extra.properties"
+  },
+  "spring.profiles.active": {
+   "found": true,
+   "value": "dev"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'file [extra.properties]' via location 'optional:file:./extra.properties'",
+  "Config resource 'file [application-dev.yml]' via location 'optional:file:./'",
+  "Config resource 'file [application.yml]' via location 'optional:file:./'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "base": {
+   "found": true,
+   "value": "true"
+  },
+  "imported": {
+   "found": true,
+   "value": "from-profile-yaml-list"
+  }
+ },
+ "source_keys": {
+  "Config resource 'file [application-dev.yml]' via location 'optional:file:./'": [
+   "spring.config.import[0]"
+  ],
+  "Config resource 'file [application.yml]' via location 'optional:file:./'": [
+   "base"
+  ],
+  "Config resource 'file [extra.properties]' via location 'optional:file:./extra.properties'": [
+   "imported"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.profiles.active"
+  ]
+ },
+ "subs": {}
+}

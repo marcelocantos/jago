@@ -1,0 +1,6 @@
+app:
+  items:
+    - only
+  map:
+    k2: override
+    k4: added

@@ -1,0 +1,9 @@
+{
+ "description": "spring.profiles.active inside a multi-doc YAML document whose on-profile matches the active profile.",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "k"
+ ]
+}

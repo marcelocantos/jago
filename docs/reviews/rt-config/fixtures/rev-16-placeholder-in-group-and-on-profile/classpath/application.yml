@@ -1,0 +1,10 @@
+spring:
+  profiles:
+    group:
+      prod: ${SUB_PROF}
+---
+spring:
+  config:
+    activate:
+      on-profile: ${SUB_PROF}
+from-doc: matched

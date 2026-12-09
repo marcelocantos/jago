@@ -1,0 +1,13 @@
+# working directory: <fixture>/work (empty if there is no work/)
+# classpath:         <fixture>/classpath (empty if there is no classpath/)
+# process environment is exactly the environ list in case.json
+env -i 'APP_FOO_BAR=env-fb' 'APP_CAMELCASE=env-cc' java -cp '<fixture>/classpath:<BOOT-INF/lib>/*' rt/config/testdata/recorder/Recorder.java <input.txt> <output.json>
+# input.txt, one directive per line:
+query	app.foo-bar
+query	app.fooBar
+query	app.foo.bar
+query	app.camel-case
+query	app.camelCase
+query	app.unres
+query	app.res
+sub	app

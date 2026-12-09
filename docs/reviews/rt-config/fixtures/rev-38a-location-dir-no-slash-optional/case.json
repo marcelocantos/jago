@@ -1,0 +1,9 @@
+{
+ "description": "optional:file:./mydir pointing at an existing directory without trailing slash.",
+ "args": [
+  "--spring.config.location=optional:file:./mydir"
+ ],
+ "queries": [
+  "k"
+ ]
+}

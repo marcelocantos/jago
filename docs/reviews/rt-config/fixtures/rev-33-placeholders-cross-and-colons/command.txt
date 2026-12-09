@@ -1,0 +1,16 @@
+# working directory: <fixture>/work (empty if there is no work/)
+# classpath:         <fixture>/classpath (empty if there is no classpath/)
+# process environment is exactly the environ list in case.json
+env -i 'MY_SERVICE_HOST=envhost' java -cp '<fixture>/classpath:<BOOT-INF/lib>/*' rt/config/testdata/recorder/Recorder.java <input.txt> <output.json>
+# input.txt, one directive per line:
+arg	--high.val=from-cli
+arg	--from.low=${def.only}
+default	def.only	from-default
+query	low.ref.high
+query	from.low
+query	env.kebab
+query	env.exact
+query	env.camel
+query	url.default
+query	empty.default
+query	colon.nested

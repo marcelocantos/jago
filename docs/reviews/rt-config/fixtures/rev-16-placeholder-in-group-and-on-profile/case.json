@@ -1,0 +1,13 @@
+{
+ "description": "Placeholders in spring.profiles.group and spring.config.activate.on-profile.",
+ "environ": [
+  "SUB_PROF=db"
+ ],
+ "args": [
+  "--spring.profiles.active=prod"
+ ],
+ "queries": [
+  "from-doc",
+  "from-file"
+ ]
+}

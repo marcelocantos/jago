@@ -1,0 +1,7 @@
+{
+ "description": "Dynamic placeholder resolving to random.int via ${${prefix}.int}.",
+ "queries": [
+  "prefix",
+  "val"
+ ]
+}

@@ -1,0 +1,129 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "app.items[0]": {
+   "found": true,
+   "value": "only"
+  },
+  "app.items[1]": {
+   "found": true,
+   "value": "two"
+  },
+  "app.items[2]": {
+   "found": true,
+   "value": "three"
+  },
+  "app.map.k1": {
+   "found": true,
+   "value": "v1"
+  },
+  "app.map.k2": {
+   "found": true,
+   "value": "override"
+  },
+  "app.map.k3": {
+   "found": true,
+   "value": "v3"
+  },
+  "app.map.k4": {
+   "found": true,
+   "value": "added"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'file [application.yml]' via location 'optional:file:./'",
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "app.items[0]": {
+   "found": true,
+   "value": "only"
+  },
+  "app.items[1]": {
+   "found": true,
+   "value": "two"
+  },
+  "app.items[2]": {
+   "found": true,
+   "value": "three"
+  },
+  "app.map.k1": {
+   "found": true,
+   "value": "v1"
+  },
+  "app.map.k2": {
+   "found": true,
+   "value": "override"
+  },
+  "app.map.k3": {
+   "found": true,
+   "value": "v3"
+  },
+  "app.map.k4": {
+   "found": true,
+   "value": "added"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'": [
+   "app.items[0]",
+   "app.items[1]",
+   "app.items[2]",
+   "app.map.k1",
+   "app.map.k2",
+   "app.map.k3"
+  ],
+  "Config resource 'file [application.yml]' via location 'optional:file:./'": [
+   "app.items[0]",
+   "app.map.k2",
+   "app.map.k4"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {
+  "app": {
+   "bound": true,
+   "map": {
+    "items.0": "only",
+    "items.1": "two",
+    "items.2": "three",
+    "map.k1": "v1",
+    "map.k2": "override",
+    "map.k3": "v3",
+    "map.k4": "added"
+   }
+  },
+  "app.items": {
+   "bound": true,
+   "map": {
+    "0": "only",
+    "1": "two",
+    "2": "three"
+   }
+  },
+  "app.map": {
+   "bound": true,
+   "map": {
+    "k1": "v1",
+    "k2": "override",
+    "k3": "v3",
+    "k4": "added"
+   }
+  }
+ }
+}

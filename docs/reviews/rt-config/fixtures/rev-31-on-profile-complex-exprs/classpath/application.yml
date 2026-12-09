@@ -1,0 +1,13 @@
+base: 1
+---
+spring.config.activate.on-profile: "((a & c) | (b & d))"
+doc1: matched
+---
+spring.config.activate.on-profile: "!(b | d) & (a & !e)"
+doc2: matched
+---
+spring.config.activate.on-profile: "!!a"
+doc3: matched
+---
+spring.config.activate.on-profile: "!(a & c)"
+doc4: should-not-match

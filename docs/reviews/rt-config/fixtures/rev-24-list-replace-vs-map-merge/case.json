@@ -1,0 +1,17 @@
+{
+ "description": "Lists vs maps across higher and lower precedence sources under Get and Sub.",
+ "queries": [
+  "app.items[0]",
+  "app.items[1]",
+  "app.items[2]",
+  "app.map.k1",
+  "app.map.k2",
+  "app.map.k3",
+  "app.map.k4"
+ ],
+ "subs": [
+  "app.items",
+  "app.map",
+  "app"
+ ]
+}

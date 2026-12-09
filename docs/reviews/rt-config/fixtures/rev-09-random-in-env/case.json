@@ -1,0 +1,14 @@
+{
+ "description": "${random.int} inside an environment variable.",
+ "environ": [
+  "APP_RAND=${random.int}",
+  "APP_OK=fine"
+ ],
+ "queries": [
+  "app.ok",
+  "app.rand"
+ ],
+ "subs": [
+  "app"
+ ]
+}

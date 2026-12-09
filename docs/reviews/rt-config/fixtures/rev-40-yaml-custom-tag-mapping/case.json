@@ -1,0 +1,6 @@
+{
+ "description": "YAML custom tag !custom on a mapping node (README promises UnsupportedError).",
+ "queries": [
+  "foo.a"
+ ]
+}

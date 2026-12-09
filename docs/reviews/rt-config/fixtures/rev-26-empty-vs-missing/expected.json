@@ -1,0 +1,155 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "arg.empty": {
+   "found": true,
+   "value": ""
+  },
+  "b": {
+   "found": true,
+   "value": ""
+  },
+  "env.empty": {
+   "found": true,
+   "value": ""
+  },
+  "k": {
+   "found": true,
+   "value": ""
+  },
+  "n": {
+   "found": true,
+   "value": ""
+  },
+  "ref.arg": {
+   "found": true,
+   "value": ""
+  },
+  "ref.env": {
+   "found": true,
+   "value": ""
+  },
+  "ref.k": {
+   "found": true,
+   "value": ""
+  },
+  "ref.missing": {
+   "found": true,
+   "value": "fb"
+  },
+  "ref.n": {
+   "found": true,
+   "value": ""
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "y": {
+   "found": true,
+   "value": ""
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'file [application.yml]' via location 'optional:file:./'",
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "arg.empty": {
+   "found": true,
+   "value": ""
+  },
+  "b": {
+   "found": true,
+   "value": ""
+  },
+  "env.empty": {
+   "found": true,
+   "value": ""
+  },
+  "k": {
+   "found": true,
+   "value": ""
+  },
+  "missing": {
+   "found": false
+  },
+  "n": {
+   "found": true,
+   "value": ""
+  },
+  "ref.arg": {
+   "found": true,
+   "value": ""
+  },
+  "ref.env": {
+   "found": true,
+   "value": ""
+  },
+  "ref.k": {
+   "found": true,
+   "value": ""
+  },
+  "ref.missing": {
+   "found": true,
+   "value": "fb"
+  },
+  "ref.n": {
+   "found": true,
+   "value": ""
+  },
+  "y": {
+   "found": true,
+   "value": ""
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'": [
+   "arg.empty",
+   "b",
+   "env.empty",
+   "k",
+   "n",
+   "y"
+  ],
+  "Config resource 'file [application.yml]' via location 'optional:file:./'": [
+   "b",
+   "k",
+   "n",
+   "ref.arg",
+   "ref.env",
+   "ref.k",
+   "ref.missing",
+   "ref.n",
+   "y"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "arg.empty"
+  ]
+ },
+ "subs": {
+  "ref": {
+   "bound": true,
+   "map": {
+    "arg": "",
+    "env": "",
+    "k": "",
+    "missing": "fb",
+    "n": ""
+   }
+  }
+ }
+}

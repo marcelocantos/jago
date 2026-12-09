@@ -1,0 +1,9 @@
+{
+ "description": "SPRING_CONFIG_IMPORT_0 in environment (indexed list form).",
+ "environ": [
+  "SPRING_CONFIG_IMPORT_0=optional:file:./extra.properties"
+ ],
+ "queries": [
+  "imported"
+ ]
+}

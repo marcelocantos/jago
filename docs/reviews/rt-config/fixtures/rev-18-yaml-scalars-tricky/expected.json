@@ -1,0 +1,202 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "boolN": {
+   "found": true,
+   "value": "n"
+  },
+  "boolOff": {
+   "found": true,
+   "value": "false"
+  },
+  "boolY": {
+   "found": true,
+   "value": "y"
+  },
+  "boolYes": {
+   "found": true,
+   "value": "true"
+  },
+  "dateIso": {
+   "found": true,
+   "value": "2026-12-10"
+  },
+  "leadDot": {
+   "found": true,
+   "value": "0.5"
+  },
+  "negZero": {
+   "found": true,
+   "value": "-0.0"
+  },
+  "numUnder": {
+   "found": true,
+   "value": "1000"
+  },
+  "oct00": {
+   "found": true,
+   "value": "0"
+  },
+  "oct010": {
+   "found": true,
+   "value": "8"
+  },
+  "oct08": {
+   "found": true,
+   "value": "08"
+  },
+  "oct09": {
+   "found": true,
+   "value": "09"
+  },
+  "oct12": {
+   "found": true,
+   "value": "0o10"
+  },
+  "sciDot": {
+   "found": true,
+   "value": "100000.0"
+  },
+  "sciInt": {
+   "found": true,
+   "value": "100000.0"
+  },
+  "sciNeg": {
+   "found": true,
+   "value": "1.0E-5"
+  },
+  "sexa0": {
+   "found": true,
+   "value": "0:30"
+  },
+  "sexa1": {
+   "found": true,
+   "value": "754"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "trailDot": {
+   "found": true,
+   "value": "5.0"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "boolN": {
+   "found": true,
+   "value": "n"
+  },
+  "boolOff": {
+   "found": true,
+   "value": "false"
+  },
+  "boolY": {
+   "found": true,
+   "value": "y"
+  },
+  "boolYes": {
+   "found": true,
+   "value": "true"
+  },
+  "dateIso": {
+   "found": true,
+   "value": "2026-12-10"
+  },
+  "leadDot": {
+   "found": true,
+   "value": "0.5"
+  },
+  "negZero": {
+   "found": true,
+   "value": "-0.0"
+  },
+  "numUnder": {
+   "found": true,
+   "value": "1000"
+  },
+  "oct00": {
+   "found": true,
+   "value": "0"
+  },
+  "oct010": {
+   "found": true,
+   "value": "8"
+  },
+  "oct08": {
+   "found": true,
+   "value": "08"
+  },
+  "oct09": {
+   "found": true,
+   "value": "09"
+  },
+  "oct12": {
+   "found": true,
+   "value": "0o10"
+  },
+  "sciDot": {
+   "found": true,
+   "value": "100000.0"
+  },
+  "sciInt": {
+   "found": true,
+   "value": "100000.0"
+  },
+  "sciNeg": {
+   "found": true,
+   "value": "1.0E-5"
+  },
+  "sexa0": {
+   "found": true,
+   "value": "0:30"
+  },
+  "sexa1": {
+   "found": true,
+   "value": "754"
+  },
+  "trailDot": {
+   "found": true,
+   "value": "5.0"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'": [
+   "boolN",
+   "boolOff",
+   "boolY",
+   "boolYes",
+   "dateIso",
+   "leadDot",
+   "negZero",
+   "numUnder",
+   "oct00",
+   "oct010",
+   "oct08",
+   "oct09",
+   "oct12",
+   "sciDot",
+   "sciInt",
+   "sciNeg",
+   "sexa0",
+   "sexa1",
+   "trailDot"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {}
+}

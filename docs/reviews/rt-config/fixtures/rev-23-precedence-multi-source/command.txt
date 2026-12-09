@@ -1,0 +1,24 @@
+# working directory: <fixture>/work (empty if there is no work/)
+# classpath:         <fixture>/classpath (empty if there is no classpath/)
+# process environment is exactly the environ list in case.json
+env -i 'SPRING_APPLICATION_JSON={"p":{"cli":"json","json":"json"}}' 'P_CLI=env' 'P_JSON=env' 'P_ENV=env' java -cp '<fixture>/classpath:<BOOT-INF/lib>/*' rt/config/testdata/recorder/Recorder.java <input.txt> <output.json>
+# input.txt, one directive per line:
+arg	--spring.profiles.active=prod
+arg	--p.cli=cli
+default	p.cli	def
+default	p.cpbase	def
+default	p.cpprof	def
+default	p.def	def
+default	p.env	def
+default	p.json	def
+default	p.workbase	def
+default	p.workprof	def
+query	p.cli
+query	p.json
+query	p.env
+query	p.workprof
+query	p.workbase
+query	p.cpprof
+query	p.cpbase
+query	p.def
+sub	p

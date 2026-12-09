@@ -1,0 +1,119 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "colon.nested": {
+   "found": true,
+   "value": "a:b:c"
+  },
+  "def.only": {
+   "found": true,
+   "value": "from-default"
+  },
+  "empty.default": {
+   "found": true,
+   "value": ""
+  },
+  "env.camel": {
+   "found": true,
+   "value": "camel-miss"
+  },
+  "env.exact": {
+   "found": true,
+   "value": "envhost"
+  },
+  "env.kebab": {
+   "found": true,
+   "value": "envhost"
+  },
+  "from.low": {
+   "found": true,
+   "value": "from-default"
+  },
+  "high.val": {
+   "found": true,
+   "value": "from-cli"
+  },
+  "low.ref.high": {
+   "found": true,
+   "value": "from-cli"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "url.default": {
+   "found": true,
+   "value": "http://localhost:8080/a:b:c"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'",
+  "applicationInfo",
+  "defaultProperties"
+ ],
+ "queries": {
+  "colon.nested": {
+   "found": true,
+   "value": "a:b:c"
+  },
+  "empty.default": {
+   "found": true,
+   "value": ""
+  },
+  "env.camel": {
+   "found": true,
+   "value": "camel-miss"
+  },
+  "env.exact": {
+   "found": true,
+   "value": "envhost"
+  },
+  "env.kebab": {
+   "found": true,
+   "value": "envhost"
+  },
+  "from.low": {
+   "found": true,
+   "value": "from-default"
+  },
+  "low.ref.high": {
+   "found": true,
+   "value": "from-cli"
+  },
+  "url.default": {
+   "found": true,
+   "value": "http://localhost:8080/a:b:c"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'": [
+   "colon.nested",
+   "empty.default",
+   "env.camel",
+   "env.exact",
+   "env.kebab",
+   "low.ref.high",
+   "url.default"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "from.low",
+   "high.val"
+  ],
+  "defaultProperties": [
+   "def.only"
+  ]
+ },
+ "subs": {}
+}

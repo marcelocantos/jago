@@ -1,0 +1,9 @@
+{
+ "description": "classpath*: location in spring.config.location (README promises UnsupportedError).",
+ "args": [
+  "--spring.config.location=optional:classpath*:/"
+ ],
+ "queries": [
+  "k"
+ ]
+}

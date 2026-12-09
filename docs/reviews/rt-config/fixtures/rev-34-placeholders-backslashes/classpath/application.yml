@@ -1,0 +1,8 @@
+x: VAL
+'a:b': COLONKEY
+single: '\${x}'
+double: '\\${x}'
+triple: '\\\${x}'
+escColonKey: '${a\:b:fallback}'
+escColonDef: '${nope:d\:e}'
+plainBackslash: 'c:\\dir\\file'

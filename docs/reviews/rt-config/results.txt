@@ -1,0 +1,256 @@
+FAIL rev-01-import-yaml-list (5 diffs)
+  - Sources:
+    Go    =["configurationProperties" "systemProperties" "systemEnvironment" "random" "Config resource 'file [application.yml]' via location 'optional:file:./'" "applicationInfo"]
+    Spring=["configurationProperties" "systemProperties" "systemEnvironment" "random" "Config resource 'file [extra.properties]' via location 'optional:file:./extra.properties'" "Config resource 'file [application.yml]' via location 'optional:file:./'" "applicationInfo"]
+  - SourceKeys("Config resource 'file [extra.properties]' via location 'optional:file:./extra.properties'"): Go=[] vs Spring=["imported"]
+  - Keys:
+    Go    =["base" "spring.application.pid" "spring.config.import[0]"]
+    Spring=["base" "imported" "spring.application.pid" "spring.config.import[0]"]
+  - Prop("imported"): Go=("", found=false), Spring=("from-extra", found=true)
+  - Query("imported"): Go=("", found=false), Spring=("from-extra", found=true)
+FAIL rev-02-import-indexed-env (5 diffs)
+  - Sources:
+    Go    =["configurationProperties" "systemProperties" "systemEnvironment" "random" "applicationInfo"]
+    Spring=["configurationProperties" "systemProperties" "systemEnvironment" "random" "Config resource 'file [extra.properties]' via location 'optional:file:./extra.properties'" "applicationInfo"]
+  - SourceKeys("Config resource 'file [extra.properties]' via location 'optional:file:./extra.properties'"): Go=[] vs Spring=["imported"]
+  - Keys:
+    Go    =["spring.application.pid"]
+    Spring=["imported" "spring.application.pid"]
+  - Prop("imported"): Go=("", found=false), Spring=("from-env-indexed", found=true)
+  - Query("imported"): Go=("", found=false), Spring=("from-env-indexed", found=true)
+FAIL rev-03-import-json-array (5 diffs)
+  - Sources:
+    Go    =["configurationProperties" "spring.application.json" "systemProperties" "systemEnvironment" "random" "applicationInfo"]
+    Spring=["configurationProperties" "spring.application.json" "systemProperties" "systemEnvironment" "random" "Config resource 'file [extra.properties]' via location 'optional:file:./extra.properties'" "applicationInfo"]
+  - SourceKeys("Config resource 'file [extra.properties]' via location 'optional:file:./extra.properties'"): Go=[] vs Spring=["imported"]
+  - Keys:
+    Go    =["spring.application.pid" "spring.config.import[0]"]
+    Spring=["imported" "spring.application.pid" "spring.config.import[0]"]
+  - Prop("imported"): Go=("", found=false), Spring=("from-json-array", found=true)
+  - Query("imported"): Go=("", found=false), Spring=("from-json-array", found=true)
+FAIL rev-04-import-indexed-arg (5 diffs)
+  - Sources:
+    Go    =["configurationProperties" "commandLineArgs" "systemProperties" "systemEnvironment" "random" "applicationInfo"]
+    Spring=["configurationProperties" "commandLineArgs" "systemProperties" "systemEnvironment" "random" "Config resource 'file [extra.properties]' via location 'optional:file:./extra.properties'" "applicationInfo"]
+  - SourceKeys("Config resource 'file [extra.properties]' via location 'optional:file:./extra.properties'"): Go=[] vs Spring=["imported"]
+  - Keys:
+    Go    =["spring.application.pid" "spring.config.import[0]"]
+    Spring=["imported" "spring.application.pid" "spring.config.import[0]"]
+  - Prop("imported"): Go=("", found=false), Spring=("from-arg-indexed", found=true)
+  - Query("imported"): Go=("", found=false), Spring=("from-arg-indexed", found=true)
+FAIL rev-05-yaml-set-tag (7 diffs)
+  - SourceKeys("Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'"): Go=["myset.a" "myset.b" "ok"] vs Spring=["myset[0]" "myset[1]" "ok"]
+  - Keys:
+    Go    =["myset.a" "myset.b" "ok" "spring.application.pid"]
+    Spring=["myset[0]" "myset[1]" "ok" "spring.application.pid"]
+  - Prop("myset[0]"): Go=("", found=false), Spring=("a", found=true)
+  - Prop("myset[1]"): Go=("", found=false), Spring=("b", found=true)
+  - Query("myset.a"): Go=("", found=true), Spring=("", found=false)
+  - Query("myset.b"): Go=("", found=true), Spring=("", found=false)
+  - Bind("myset"):
+    Go    =map[a: b:]
+    Spring=map[0:a 1:b] (bound=true)
+FAIL rev-06-yaml-omap-tag (7 diffs)
+  - SourceKeys("Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'"): Go=["myomap[0].a" "myomap[1].b" "ok"] vs Spring=["myomap.a" "myomap.b" "ok"]
+  - Keys:
+    Go    =["myomap[0].a" "myomap[1].b" "ok" "spring.application.pid"]
+    Spring=["myomap.a" "myomap.b" "ok" "spring.application.pid"]
+  - Prop("myomap.a"): Go=("", found=false), Spring=("1", found=true)
+  - Prop("myomap.b"): Go=("", found=false), Spring=("2", found=true)
+  - Query("myomap[0].a"): Go=("1", found=true), Spring=("", found=false)
+  - Query("myomap[1].b"): Go=("2", found=true), Spring=("", found=false)
+  - Bind("myomap"):
+    Go    =map[0.a:1 1.b:2]
+    Spring=map[a:1 b:2] (bound=true)
+FAIL rev-07-yaml-timestamp-tag (1 diffs)
+  - Go Load returned UnsupportedError(Feature="YAML tags", Detail="the tag !!timestamp"); Spring SUCCEEDED (active=[], queries=map[ts:{true Thu Dec 10 11:00:00 AEDT 2026 }])
+FAIL rev-08-yaml-collection-key (1 diffs)
+  - Go Load returned *fmt.wrapError: class path resource [application.yml]: config: unsupported YAML feature: a collection used as a mapping key; Spring SUCCEEDED (active=[])
+FAIL rev-09-random-in-env (2 diffs)
+  - Query("app.rand"): Go UnsupportedError(Feature="${random.*}", Detail="the property random.int"), Spring=("2072462725", found=true)
+  - Bind("app"): Go ERR (*config.UnsupportedError: config: unsupported Spring Boot feature: ${random.*}: the property random.int), Spring bound=true map=map[ok:fine rand:-1536850047]
+FAIL rev-10-random-dynamic-placeholder (2 diffs)
+  - Prop("val"): Go UnsupportedError(Feature="${random.*}", Detail="the property random.int"), Spring=("-472636838", found=true)
+  - Query("val"): Go UnsupportedError(Feature="${random.*}", Detail="the property random.int"), Spring=("105102321", found=true)
+  [info rev-11-classpath-wildcard] both failed; Go returned UnsupportedError(Feature="wildcard classpath locations", Detail="the location optional:classpath*:/"); Spring=java.lang.IllegalStateException: Location 'classpath*:/application.yaml' cannot use classpath wildcards
+PASS rev-11-classpath-wildcard
+  [info rev-12-wildcard-non-trailing] both failed; Go returned UnsupportedError(Feature="wildcard config locations", Detail="the location optional:file:./a/*/b/ (only a trailing */ of a file: directory is supported)"); Spring=java.lang.IllegalStateException: Location 'file:./a/*/b/application.yaml' must end with '*/'
+PASS rev-12-wildcard-non-trailing
+PASS rev-13-encrypted-cipher-value
+FAIL rev-14-placeholder-in-active-profiles (5 diffs)
+  - ActiveProfiles: Go=["${TARGET_ENV:dev}"] vs Spring=["prod"]
+  - Sources:
+    Go    =["configurationProperties" "systemProperties" "systemEnvironment" "random" "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'" "applicationInfo"]
+    Spring=["configurationProperties" "systemProperties" "systemEnvironment" "random" "Config resource 'class path resource [application-prod.properties]' via location 'optional:classpath:/'" "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'" "applicationInfo"]
+  - SourceKeys("Config resource 'class path resource [application-prod.properties]' via location 'optional:classpath:/'"): Go=[] vs Spring=["from"]
+  - Prop("from"): Go="base", Spring="prod"
+  - Query("from"): Go="base", Spring="prod"
+FAIL rev-15-placeholder-in-location-and-name (5 diffs)
+  - Sources:
+    Go    =["configurationProperties" "commandLineArgs" "systemProperties" "systemEnvironment" "random" "applicationInfo"]
+    Spring=["configurationProperties" "commandLineArgs" "systemProperties" "systemEnvironment" "random" "Config resource 'file [custom/mycfg.properties]' via location 'optional:file:./custom/'" "applicationInfo"]
+  - SourceKeys("Config resource 'file [custom/mycfg.properties]' via location 'optional:file:./custom/'"): Go=[] vs Spring=["loaded"]
+  - Keys:
+    Go    =["spring.application.pid" "spring.config.location" "spring.config.name"]
+    Spring=["loaded" "spring.application.pid" "spring.config.location" "spring.config.name"]
+  - Prop("loaded"): Go=("", found=false), Spring=("yes", found=true)
+  - Query("loaded"): Go=("", found=false), Spring=("yes", found=true)
+FAIL rev-16-placeholder-in-group-and-on-profile (6 diffs)
+  - ActiveProfiles: Go=["prod" "${SUB_PROF}"] vs Spring=["prod" "db"]
+  - Sources:
+    Go    =["configurationProperties" "commandLineArgs" "systemProperties" "systemEnvironment" "random" "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)" "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #0)" "applicationInfo"]
+    Spring=["configurationProperties" "commandLineArgs" "systemProperties" "systemEnvironment" "random" "Config resource 'class path resource [application-db.properties]' via location 'optional:classpath:/'" "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)" "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #0)" "applicationInfo"]
+  - SourceKeys("Config resource 'class path resource [application-db.properties]' via location 'optional:classpath:/'"): Go=[] vs Spring=["from-file"]
+  - Keys:
+    Go    =["from-doc" "spring.application.pid" "spring.config.activate.on-profile" "spring.profiles.active" "spring.profiles.group.prod"]
+    Spring=["from-doc" "from-file" "spring.application.pid" "spring.config.activate.on-profile" "spring.profiles.active" "spring.profiles.group.prod"]
+  - Prop("from-file"): Go=("", found=false), Spring=("db-loaded", found=true)
+  - Query("from-file"): Go=("", found=false), Spring=("db-loaded", found=true)
+PASS rev-17-placeholder-in-json
+FAIL rev-18-yaml-scalars-tricky (4 diffs)
+  - Prop("oct08"): Go="8.0", Spring="08"
+  - Prop("oct09"): Go="9.0", Spring="09"
+  - Query("oct08"): Go="8.0", Spring="08"
+  - Query("oct09"): Go="9.0", Spring="09"
+FAIL rev-19-yaml-underscore-scalars (1 diffs)
+  - PANIC: runtime error: index out of range [0] with length 0
+goroutine 1 [running]:
+runtime/debug.Stack()
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/debug/stack.go:26 +0x64
+main.runCase.func1()
+	/Volumes/Storage/worktrees/jago-review-config-runner/main.go:95 +0x38
+panic({0x1030babc0?, 0x539800896660?})
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/panic.go:859 +0x120
+github.com/marcelocantos/jago/rt/config.yamlFloat({0x102f3cc38?, 0x0?})
+	/Users/marcelo/work/github.com/marcelocantos/jago/rt/config/yaml.go:325 +0x24c
+github.com/marcelocantos/jago/rt/config.scalarResolved({0x102f3cc38, 0x1}, {0x0, 0x0})
+	/Users/marcelo/work/github.com/marcelocantos/jago/rt/config/yaml.go:281 +0x410
+github.com/marcelocantos/jago/rt/config.scalarString(0x4?)
+	/Users/marcelo/work/github.com/marcelocantos/jago/rt/config/yaml.go:250 +0x324
+github.com/marcelocantos/jago/rt/config.flattenValue(0x53980082d400, {0x5398008a2070, 0x6}, 0x102e2ef4c?)
+	/Users/marcelo/work/github.com/marcelocantos/jago/rt/config/yaml.go:206 +0x3cc
+github.com/marcelocantos/jago/rt/config.flattenMapping(0x53980082d400, 0x1030b02d8?, {0x0, 0x0})
+	/Users/marcelo/work/github.com/marcelocantos/jago/rt/config/yaml.go:170 +0xe4
+github.com/marcelocantos/jago/rt/config.parseYAML({0x539800857200, 0x47, 0x200})
+	/Users/marcelo/work/github.com/marcelocantos/jago/rt/config/yaml.go:49 +0x3b4
+github.com/marcelocantos/jago/rt/config.(*loader).parseResource(0x5398005d5500?, 0x53980089ea80, 0x0)
+	/Users/marcelo/work/github.com/marcelocantos/jago/rt/config/load.go:448 +0x78
+github.com/marcelocantos/jago/rt/config.(*loader).loadConfigData(0x5398005d5500, {0x5398005d5380, 0x4, 0x4})
+	/Users/marcelo/work/github.com/marcelocantos/jago/rt/config/load.go:559 +0x5c8
+github.com/marcelocantos/jago/rt/config.(*loader).load(0x5398005d5500)
+	/Users/marcelo/work/github.com/marcelocantos/jago/rt/config/load.go:128 +0x7f0
+github.com/marcelocantos/jago/rt/config.Load(0x539800827590?)
+	/Users/marcelo/work/github.com/marcelocantos/jago/rt/config/load.go:62 +0x78
+main.runCase({0x5398006e46c0, 0x1e}, {0x539800821400, 0x3e})
+	/Volumes/Storage/worktrees/jago-review-config-runner/main.go:128 +0x51c
+main.main()
+	/Volumes/Storage/worktrees/jago-review-config-runner/main.go:77 +0x138
+
+FAIL rev-20-yaml-mixed-type-keys (2 diffs)
+  - Query("m.1"): Go="str", Spring="num"
+  - Query("m.true"): Go="strval", Spring="boolval"
+FAIL rev-21-properties-bang-divider (3 diffs)
+  - Sources:
+    Go    =["configurationProperties" "commandLineArgs" "systemProperties" "systemEnvironment" "random" "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'" "applicationInfo"]
+    Spring=["configurationProperties" "commandLineArgs" "systemProperties" "systemEnvironment" "random" "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/' (document #1)" "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/' (document #0)" "applicationInfo"]
+  - SourceKeys("Config resource 'class path resource [application.properties]' via location 'optional:classpath:/' (document #0)"): Go=[] vs Spring=["a" "b"]
+  - SourceKeys("Config resource 'class path resource [application.properties]' via location 'optional:classpath:/' (document #1)"): Go=[] vs Spring=["a" "c" "spring.config.activate.on-profile"]
+FAIL rev-22-properties-unicode-and-lists (3 diffs)
+  - SourceKeys("Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'"): Go=["emptyList[0]" "esc[0]" "esc[1]" "gaps[0]" "gaps[1]" "gaps[2]" "k space" "k:colon" "k=eq" "key.��" "list[0]" "list[1]" "list[2]" "raw.utf8" "trailing[0]" "u.surrogate" "u.val"] vs Spring=["emptyList[0]" "esc[0]" "esc[1]" "gaps[0]" "gaps[1]" "gaps[2]" "k space" "k:colon" "k=eq" "key.😀" "list[0]" "list[1]" "list[2]" "raw.utf8" "trailing[0]" "u.surrogate" "u.val"]
+  - Keys:
+    Go    =["emptyList[0]" "esc[0]" "esc[1]" "gaps[0]" "gaps[1]" "gaps[2]" "k space" "k:colon" "k=eq" "key.��" "list[0]" "list[1]" "list[2]" "raw.utf8" "spring.application.pid" "trailing[0]" "u.surrogate" "u.val"]
+    Spring=["emptyList[0]" "esc[0]" "esc[1]" "gaps[0]" "gaps[1]" "gaps[2]" "k space" "k:colon" "k=eq" "key.😀" "list[0]" "list[1]" "list[2]" "raw.utf8" "spring.application.pid" "trailing[0]" "u.surrogate" "u.val"]
+  - Prop("key.😀"): Go=("", found=false), Spring=("emoji-key", found=true)
+PASS rev-23-precedence-multi-source
+PASS rev-24-list-replace-vs-map-merge
+PASS rev-25-case-separator-across-sources
+PASS rev-26-empty-vs-missing
+PASS rev-27-get-vs-sub
+PASS rev-28-profile-group-cycles
+FAIL rev-29-profile-group-special-names (1 diffs)
+  - ActiveProfiles: Go=["my-prod" "envsub" "MyMixed" "mixedsub" "dot.name"] vs Spring=["my-prod" "envsub" "MyMixed" "mixedsub" "dot.name" "dotsub"]
+FAIL rev-30-on-profile-yaml-list-and-empty (7 diffs)
+  - Sources:
+    Go    =["configurationProperties" "commandLineArgs" "systemProperties" "systemEnvironment" "random" "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)" "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #0)" "applicationInfo"]
+    Spring=["configurationProperties" "commandLineArgs" "systemProperties" "systemEnvironment" "random" "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #2)" "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #0)" "applicationInfo"]
+  - SourceKeys("Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #2)"): Go=[] vs Spring=["fromEmpty" "spring.config.activate.on-profile"]
+  - Keys:
+    Go    =["base" "fromList" "spring.application.pid" "spring.config.activate.on-profile[0]" "spring.config.activate.on-profile[1]" "spring.profiles.active"]
+    Spring=["base" "fromEmpty" "spring.application.pid" "spring.config.activate.on-profile" "spring.profiles.active"]
+  - Prop("fromEmpty"): Go=("", found=false), Spring=("empty-doc", found=true)
+  - Prop("spring.config.activate.on-profile"): Go=("", found=false), Spring=("", found=true)
+  - Query("fromEmpty"): Go=("", found=false), Spring=("empty-doc", found=true)
+  - Query("fromList"): Go=("should-not-match", found=true), Spring=("", found=false)
+PASS rev-31-on-profile-complex-exprs
+FAIL rev-32a-default-in-profile-file (1 diffs)
+  - Load succeeded (active=["dev"], sources=["configurationProperties" "commandLineArgs" "systemProperties" "systemEnvironment" "random" "Config resource 'class path resource [application-dev.properties]' via location 'optional:classpath:/'" "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'" "applicationInfo"]), Spring FAILED with: org.springframework.boot.context.config.InvalidConfigDataPropertyException: Property 'spring.profiles.default' imported from location 'class path resource [application-dev.properties]' is invalid in a profile specific resource [origin: class path resource [application-dev.properties] - 1:25] (root: org.springframework.boot.context.config.InvalidConfigDataPropertyException: Property 'spring.profiles.default' imported from location 'class path resource [application-dev.properties]' is invalid in a profile specific resource [origin: class path resource [application-dev.properties] - 1:25])
+PASS rev-32b-group-in-profile-file
+PASS rev-32c-active-in-active-on-profile-doc
+PASS rev-32d-group-in-inactive-on-profile-doc
+PASS rev-33-placeholders-cross-and-colons
+PASS rev-34-placeholders-backslashes
+PASS rev-35-env-digits-underscores-case
+PASS rev-36-json-nested-arrays-nulls
+PASS rev-37-args-empty-repeated-terminator
+PASS rev-38a-location-dir-no-slash-optional
+PASS rev-38b-location-dir-no-slash-bare
+PASS rev-39-long-and-deep-keys
+FAIL rev-40-yaml-custom-tag-mapping (1 diffs)
+  - Load succeeded (active=[], sources=["configurationProperties" "systemProperties" "systemEnvironment" "random" "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'" "applicationInfo"]), Spring FAILED with: org.yaml.snakeyaml.constructor.ConstructorException: could not determine a constructor for the tag !custom (root: org.yaml.snakeyaml.constructor.ConstructorException: could not determine a constructor for the tag !custom)
+FAIL rev-41-properties-bang-divider-inactive (7 diffs)
+  - Sources:
+    Go    =["configurationProperties" "systemProperties" "systemEnvironment" "random" "applicationInfo"]
+    Spring=["configurationProperties" "systemProperties" "systemEnvironment" "random" "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/' (document #0)" "applicationInfo"]
+  - SourceKeys("Config resource 'class path resource [application.properties]' via location 'optional:classpath:/' (document #0)"): Go=[] vs Spring=["a" "b"]
+  - Keys:
+    Go    =["spring.application.pid"]
+    Spring=["a" "b" "spring.application.pid"]
+  - Prop("a"): Go=("", found=false), Spring=("base", found=true)
+  - Prop("b"): Go=("", found=false), Spring=("keep", found=true)
+  - Query("a"): Go=("", found=false), Spring=("base", found=true)
+  - Query("b"): Go=("", found=false), Spring=("keep", found=true)
+PASS rev-42-active-in-on-profile-doc-unshadowed
+PASS rev-43-default-in-on-profile-doc
+FAIL rev-44-placeholder-in-include-and-default (7 diffs)
+  - ActiveProfiles: Go=["${INC_P}"] vs Spring=["extra"]
+  - DefaultProfiles: Go=["${DEF_P}"] vs Spring=["mydef"]
+  - Sources:
+    Go    =["configurationProperties" "systemProperties" "systemEnvironment" "random" "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'" "applicationInfo"]
+    Spring=["configurationProperties" "systemProperties" "systemEnvironment" "random" "Config resource 'class path resource [application-extra.properties]' via location 'optional:classpath:/'" "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'" "applicationInfo"]
+  - SourceKeys("Config resource 'class path resource [application-extra.properties]' via location 'optional:classpath:/'"): Go=[] vs Spring=["from-extra"]
+  - Keys:
+    Go    =["spring.application.pid" "spring.profiles.default" "spring.profiles.include"]
+    Spring=["from-extra" "spring.application.pid" "spring.profiles.default" "spring.profiles.include"]
+  - Prop("from-extra"): Go=("", found=false), Spring=("yes", found=true)
+  - Query("from-extra"): Go=("", found=false), Spring=("yes", found=true)
+PASS rev-45-profile-group-mixed-case-override
+FAIL rev-46-empty-config-location (3 diffs)
+  - Sources:
+    Go    =["configurationProperties" "commandLineArgs" "systemProperties" "systemEnvironment" "random" "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'" "applicationInfo"]
+    Spring=["configurationProperties" "commandLineArgs" "systemProperties" "systemEnvironment" "random" "applicationInfo"]
+  - Keys:
+    Go    =["k" "spring.application.pid" "spring.config.location"]
+    Spring=["spring.application.pid" "spring.config.location"]
+  - Query("k"): Go=("from-cp", found=true), Spring=("", found=false)
+FAIL rev-47-yaml-more-invalid-octals (8 diffs)
+  - Prop("a"): Go="-8.0", Spring="-08"
+  - Prop("b"): Go="9.0", Spring="+09"
+  - Prop("c"): Go="8.0", Spring="008"
+  - Prop("d"): Go="18.0", Spring="018"
+  - Query("a"): Go="-8.0", Spring="-08"
+  - Query("b"): Go="9.0", Spring="+09"
+  - Query("c"): Go="8.0", Spring="008"
+  - Query("d"): Go="18.0", Spring="018"
+PASS rev-48-placeholder-in-application-json-arg
+FAIL rev-49-import-yaml-list-profile-file (5 diffs)
+  - Sources:
+    Go    =["configurationProperties" "commandLineArgs" "systemProperties" "systemEnvironment" "random" "Config resource 'file [application-dev.yml]' via location 'optional:file:./'" "Config resource 'file [application.yml]' via location 'optional:file:./'" "applicationInfo"]
+    Spring=["configurationProperties" "commandLineArgs" "systemProperties" "systemEnvironment" "random" "Config resource 'file [extra.properties]' via location 'optional:file:./extra.properties'" "Config resource 'file [application-dev.yml]' via location 'optional:file:./'" "Config resource 'file [application.yml]' via location 'optional:file:./'" "applicationInfo"]
+  - SourceKeys("Config resource 'file [extra.properties]' via location 'optional:file:./extra.properties'"): Go=[] vs Spring=["imported"]
+  - Keys:
+    Go    =["base" "spring.application.pid" "spring.config.import[0]" "spring.profiles.active"]
+    Spring=["base" "imported" "spring.application.pid" "spring.config.import[0]" "spring.profiles.active"]
+  - Prop("imported"): Go=("", found=false), Spring=("from-profile-yaml-list", found=true)
+  - Query("imported"): Go=("", found=false), Spring=("from-profile-yaml-list", found=true)
+
+SUMMARY: 26 passed, 27 failed (total 53)

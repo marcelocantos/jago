@@ -1,0 +1,10 @@
+k: ''
+y: ""
+n: ~
+b:
+ref:
+  k: ${k:fb}
+  n: ${n:fb}
+  arg: ${arg.empty:fb}
+  env: ${env.empty:fb}
+  missing: ${missing:fb}

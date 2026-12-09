@@ -1,0 +1,12 @@
+{
+ "description": "Profile group keys with hyphens, mixed case, and bracketed dots, plus env override.",
+ "args": [
+  "--spring.profiles.active=my-prod,MyMixed,dot.name"
+ ],
+ "environ": [
+  "SPRING_PROFILES_GROUP_MY_PROD=envsub"
+ ],
+ "queries": [
+  "k"
+ ]
+}

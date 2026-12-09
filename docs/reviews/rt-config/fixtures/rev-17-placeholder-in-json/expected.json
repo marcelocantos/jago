@@ -1,0 +1,61 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "base.val": {
+   "found": true,
+   "value": "from-file"
+  },
+  "derived": {
+   "found": true,
+   "value": "from-file"
+  },
+  "envref": {
+   "found": true,
+   "value": "from-env"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "spring.application.json",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "base.val": {
+   "found": true,
+   "value": "from-file"
+  },
+  "derived": {
+   "found": true,
+   "value": "from-file"
+  },
+  "envref": {
+   "found": true,
+   "value": "from-env"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'": [
+   "base.val"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "spring.application.json": [
+   "derived",
+   "envref"
+  ]
+ },
+ "subs": {}
+}

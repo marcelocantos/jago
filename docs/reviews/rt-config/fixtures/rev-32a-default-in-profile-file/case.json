@@ -1,0 +1,9 @@
+{
+ "description": "spring.profiles.default placed inside a profile-specific file (application-dev.properties).",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "k"
+ ]
+}

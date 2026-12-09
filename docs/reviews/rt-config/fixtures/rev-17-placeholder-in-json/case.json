@@ -1,0 +1,12 @@
+{
+ "description": "Placeholder inside SPRING_APPLICATION_JSON referencing a config file property.",
+ "environ": [
+  "SPRING_APPLICATION_JSON={\"derived\":\"${base.val:fb}\",\"envref\":\"${RAW_ENV}\"}",
+  "RAW_ENV=from-env"
+ ],
+ "queries": [
+  "derived",
+  "envref",
+  "base.val"
+ ]
+}

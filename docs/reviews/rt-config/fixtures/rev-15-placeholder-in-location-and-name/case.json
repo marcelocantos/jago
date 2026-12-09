@@ -1,0 +1,14 @@
+{
+ "description": "Placeholders in spring.config.location and spring.config.name.",
+ "environ": [
+  "CFG_DIR=custom",
+  "CFG_NAME=mycfg"
+ ],
+ "args": [
+  "--spring.config.location=optional:file:./${CFG_DIR}/",
+  "--spring.config.name=${CFG_NAME}"
+ ],
+ "queries": [
+  "loaded"
+ ]
+}

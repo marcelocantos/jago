@@ -1,0 +1,36 @@
+{
+ "description": "Environment variables with double underscores, leading/trailing underscores, digits, lowercase, and compact vs split collisions.",
+ "environ": [
+  "APP__FOO=dbl1",
+  "APP_FOO__BAR=dbl2",
+  "_LEADING=lead",
+  "TRAILING_=trail",
+  "APP_0_NAME=zero",
+  "APP_10_NAME=ten",
+  "APP_V2_HOST=v2",
+  "APP_2V_HOST=2v",
+  "APP_MYKEY=compact",
+  "APP_MY_KEY=split",
+  "app_lower_var=lower",
+  "Mixed_Case_Var=mixed"
+ ],
+ "queries": [
+  "app.foo",
+  "app.foo.bar",
+  "leading",
+  "trailing",
+  "app[0].name",
+  "app[10].name",
+  "app.v2.host",
+  "app.2v.host",
+  "app.my-key",
+  "app.mykey",
+  "app.my.key",
+  "app.lower.var",
+  "app.lower-var",
+  "mixed.case.var"
+ ],
+ "subs": [
+  "app"
+ ]
+}

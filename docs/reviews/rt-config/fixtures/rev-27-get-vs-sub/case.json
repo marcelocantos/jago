@@ -1,0 +1,19 @@
+{
+ "description": "Contrasting Environment.getProperty (Get) and Binder (Sub) on spellings, placeholders, and empty prefix.",
+ "environ": [
+  "APP_FOO_BAR=env-fb",
+  "APP_CAMELCASE=env-cc"
+ ],
+ "queries": [
+  "app.foo-bar",
+  "app.fooBar",
+  "app.foo.bar",
+  "app.camel-case",
+  "app.camelCase",
+  "app.unres",
+  "app.res"
+ ],
+ "subs": [
+  "app"
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "description": "Wildcard not at trailing */ of file: directory.",
+ "args": [
+  "--spring.config.location=optional:file:./a/*/b/"
+ ],
+ "queries": [
+  "k"
+ ]
+}

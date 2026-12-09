@@ -1,0 +1,12 @@
+{
+ "description": "Mixed-case profile group in file overridden by canonical/env spelling.",
+ "args": [
+  "--spring.profiles.active=MyMixed"
+ ],
+ "environ": [
+  "SPRING_PROFILES_GROUP_MYMIXED=fromenv"
+ ],
+ "queries": [
+  "k"
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "description": "Complex boolean profile expressions and edge syntax probes (repeated operators, double negation, spaces).",
+ "args": [
+  "--spring.profiles.active=a,c"
+ ],
+ "queries": [
+  "doc1",
+  "doc2",
+  "doc3",
+  "doc4"
+ ],
+ "profile_exprs": [
+  "!(a | b) & (c | !d)",
+  "((a & c) | (b & d))",
+  "!!a",
+  "! (b | d)",
+  "a && c",
+  "a &&& c",
+  "a & & c",
+  "a || b",
+  "a ||| b",
+  "a | | b",
+  "()"
+ ]
+}

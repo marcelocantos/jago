@@ -1,0 +1,11 @@
+{
+ "description": "on-profile given as a YAML sequence [dev, prod] and as empty string, when only 'other' is active.",
+ "args": [
+  "--spring.profiles.active=other"
+ ],
+ "queries": [
+  "fromList",
+  "fromEmpty",
+  "base"
+ ]
+}

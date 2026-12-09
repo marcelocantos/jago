@@ -1,0 +1,11 @@
+{
+ "description": "YAML !!omap tag on a sequence node (README promises UnsupportedError).",
+ "queries": [
+  "myomap[0].a",
+  "myomap[1].b",
+  "ok"
+ ],
+ "subs": [
+  "myomap"
+ ]
+}

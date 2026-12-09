@@ -1,0 +1,10 @@
+{
+ "description": "spring.profiles.active uses a placeholder referencing an env var with default.",
+ "environ": [
+  "TARGET_ENV=prod"
+ ],
+ "queries": [
+  "from",
+  "spring.profiles.active"
+ ]
+}

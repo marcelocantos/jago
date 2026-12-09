@@ -1,0 +1,11 @@
+{
+ "description": ".properties using !--- as multi-document divider and indented #--- as comment.",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "a",
+  "b",
+  "c"
+ ]
+}

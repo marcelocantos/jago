@@ -1,0 +1,7 @@
+{
+ "description": "spring.config.import written as a YAML sequence (flattens to spring.config.import[0]).",
+ "queries": [
+  "imported",
+  "base"
+ ]
+}

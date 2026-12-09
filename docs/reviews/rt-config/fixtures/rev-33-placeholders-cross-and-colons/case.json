@@ -1,0 +1,23 @@
+{
+ "description": "Placeholders referencing higher and lower sources, env vars in multiple spellings, and defaults with colons.",
+ "args": [
+  "--high.val=from-cli",
+  "--from.low=${def.only}"
+ ],
+ "environ": [
+  "MY_SERVICE_HOST=envhost"
+ ],
+ "defaults": {
+  "def.only": "from-default"
+ },
+ "queries": [
+  "low.ref.high",
+  "from.low",
+  "env.kebab",
+  "env.exact",
+  "env.camel",
+  "url.default",
+  "empty.default",
+  "colon.nested"
+ ]
+}

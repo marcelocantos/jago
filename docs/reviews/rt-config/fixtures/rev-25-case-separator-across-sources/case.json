@@ -1,0 +1,21 @@
+{
+ "description": "Same logical key spelled differently (kebab, camel, snake, UPPER) across sources.",
+ "environ": [
+  "APP_ENV_KEY=from-env"
+ ],
+ "queries": [
+  "app.my-key",
+  "app.myKey",
+  "app.my_key",
+  "app.mykey",
+  "app.other-val",
+  "app.otherVal",
+  "app.other_val",
+  "app.env-key",
+  "app.envKey",
+  "app.env_key"
+ ],
+ "subs": [
+  "app"
+ ]
+}

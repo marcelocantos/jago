@@ -1,0 +1,167 @@
+{
+ "active_profiles": [
+  "prod"
+ ],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "p.cli": {
+   "found": true,
+   "value": "cli"
+  },
+  "p.cpbase": {
+   "found": true,
+   "value": "cb"
+  },
+  "p.cpprof": {
+   "found": true,
+   "value": "cp"
+  },
+  "p.def": {
+   "found": true,
+   "value": "def"
+  },
+  "p.env": {
+   "found": true,
+   "value": "env"
+  },
+  "p.json": {
+   "found": true,
+   "value": "json"
+  },
+  "p.workbase": {
+   "found": true,
+   "value": "wb"
+  },
+  "p.workprof": {
+   "found": true,
+   "value": "wp"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.profiles.active": {
+   "found": true,
+   "value": "prod"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "spring.application.json",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'file [application-prod.properties]' via location 'optional:file:./'",
+  "Config resource 'file [application.properties]' via location 'optional:file:./'",
+  "Config resource 'class path resource [application-prod.yml]' via location 'optional:classpath:/'",
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'",
+  "applicationInfo",
+  "defaultProperties"
+ ],
+ "queries": {
+  "p.cli": {
+   "found": true,
+   "value": "cli"
+  },
+  "p.cpbase": {
+   "found": true,
+   "value": "cb"
+  },
+  "p.cpprof": {
+   "found": true,
+   "value": "cp"
+  },
+  "p.def": {
+   "found": true,
+   "value": "def"
+  },
+  "p.env": {
+   "found": true,
+   "value": "env"
+  },
+  "p.json": {
+   "found": true,
+   "value": "json"
+  },
+  "p.workbase": {
+   "found": true,
+   "value": "wb"
+  },
+  "p.workprof": {
+   "found": true,
+   "value": "wp"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application-prod.yml]' via location 'optional:classpath:/'": [
+   "p.cli",
+   "p.cpprof",
+   "p.env",
+   "p.json",
+   "p.workbase",
+   "p.workprof"
+  ],
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'": [
+   "p.cli",
+   "p.cpbase",
+   "p.cpprof",
+   "p.env",
+   "p.json",
+   "p.workbase",
+   "p.workprof"
+  ],
+  "Config resource 'file [application-prod.properties]' via location 'optional:file:./'": [
+   "p.cli",
+   "p.env",
+   "p.json",
+   "p.workprof"
+  ],
+  "Config resource 'file [application.properties]' via location 'optional:file:./'": [
+   "p.cli",
+   "p.env",
+   "p.json",
+   "p.workbase",
+   "p.workprof"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "p.cli",
+   "spring.profiles.active"
+  ],
+  "defaultProperties": [
+   "p.cli",
+   "p.cpbase",
+   "p.cpprof",
+   "p.def",
+   "p.env",
+   "p.json",
+   "p.workbase",
+   "p.workprof"
+  ],
+  "spring.application.json": [
+   "p.cli",
+   "p.json"
+  ]
+ },
+ "subs": {
+  "p": {
+   "bound": true,
+   "map": {
+    "cli": "cli",
+    "cpbase": "cb",
+    "cpprof": "cp",
+    "def": "def",
+    "env": "env",
+    "json": "json",
+    "workbase": "wb",
+    "workprof": "wp"
+   }
+  }
+ }
+}

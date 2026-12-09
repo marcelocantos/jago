@@ -55,8 +55,11 @@ type Result struct {
 	First *Blocker `json:"first_blocker,omitempty"`
 	// Blockers are the distinct blockers, in discovery order.
 	Blockers []Blocker `json:"blockers"`
-	// Methods are the kept methods in the closure, sorted.
+	// Methods are the kept methods in the closure, sorted
+	// (class.name+descriptor), and Classes the kept classes whose
+	// declarations are in it.
 	Methods []string `json:"methods"`
+	Classes []string `json:"classes"`
 	// Fingerprint identifies the code the operation concerns: it
 	// changes when any method or class declaration in the closure
 	// changes.
@@ -282,6 +285,10 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 		res.Methods = append(res.Methods, m)
 	}
 	sort.Strings(res.Methods)
+	for c := range w.seenC {
+		res.Classes = append(res.Classes, c)
+	}
+	sort.Strings(res.Classes)
 	sort.Strings(w.digest)
 	h := sha256.New()
 	for _, d := range w.digest {

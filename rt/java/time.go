@@ -1085,7 +1085,13 @@ func (d *LocalDateTime) Format(f *DateTimeFormatter) string {
 }
 
 // ZoneOffset is java.time.ZoneOffset: a fixed offset from UTC.
-type ZoneOffset struct{ seconds int32 }
+type ZoneOffset struct {
+	seconds int32
+	// region is set for a ZoneId that is a region with a fixed offset
+	// ("UTC", "GMT+02:00"): it prints as its ID and is not equal to
+	// the plain offset.
+	region string
+}
 
 var zoneUTC = &ZoneOffset{}
 
@@ -1100,7 +1106,7 @@ func ZoneOffsetOfHours(h int32) *ZoneOffset {
 	if h == 0 {
 		return zoneUTC
 	}
-	return &ZoneOffset{h * 3600}
+	return &ZoneOffset{seconds: h * 3600}
 }
 
 func needOffset(o *ZoneOffset) *ZoneOffset {
@@ -1114,10 +1120,18 @@ func (o *ZoneOffset) GetTotalSeconds() int32 { return o.seconds }
 func (o *ZoneOffset) GetId() string          { return o.ToString() }
 func (o *ZoneOffset) Equals(x any) bool {
 	p, ok := x.(*ZoneOffset)
-	return ok && p.seconds == o.seconds
+	return ok && p.seconds == o.seconds && p.region == o.region
 }
-func (o *ZoneOffset) HashCode() int32 { return o.seconds }
+func (o *ZoneOffset) HashCode() int32 {
+	if o.region != "" {
+		return StringHashCode(o.region)
+	}
+	return o.seconds
+}
 func (o *ZoneOffset) ToString() string {
+	if o.region != "" {
+		return o.region
+	}
 	if o.seconds == 0 {
 		return "Z"
 	}

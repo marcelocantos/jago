@@ -14,3 +14,4 @@ Who made and who checked each piece. Updated as pieces land.
 
 | Target | Made by | Checked by | Result |
 |---|---|---|---|
+| `rt/config` pack | Claude Sonnet 5.5 delegate | Gemini 4 Neon delegate (a trial model; review running) | 169 fixtures recorded from Spring Boot 4.2; maker's tests pass when re-run by the orchestrator |

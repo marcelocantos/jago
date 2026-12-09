@@ -87,3 +87,24 @@ A service that fails to build or boot on the reference machine after a
 reasonable attempt (Docker allowed for its JDK and its dependencies) is
 listed under `excluded` with the reason and replaced by the next
 candidate in its stratum.
+
+## Replay commits for the pilot (added 10 December 2026, before the pilot was known)
+
+🎯T11 replays twenty historical commits of the pilot service. The
+clerk chooses them, by this rule, and lists them in
+`corpus/pilot-replay.yaml` (oldest first: full SHA, date, subject, and
+one of `feature` or `bug-fix`):
+
+- Walk the pilot repository's default branch backwards from the pinned
+  revision.
+- Take a commit when it changes at least one Java file under the
+  service's main sources and is a feature or a bug fix by its diff and
+  message. Skip merges, pure formatting, renames, dependency or build
+  changes, documentation and tests-only commits, noting each skip.
+- Stop at twenty. The pinned revision itself may be the twentieth if
+  it qualifies. If fewer than twenty qualify in the whole history,
+  list what there is and say so.
+
+The first of the twenty must build and boot like the pinned revision
+(same recipe); if the recipe needs a change at some revision, record
+the change against that revision in the file.

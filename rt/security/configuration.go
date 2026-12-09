@@ -152,3 +152,6 @@ func DefaultUserDetailsManager(env Env, encoder PasswordEncoder) *InMemoryUserDe
 		UserWithUsername(name).Password(password).Roles(roles).Build(),
 	})
 }
+
+// Providers returns the AuthenticationProvider beans.
+func (c *Configuration) Providers() []AuthenticationProvider { return c.args.AuthenticationProviders }

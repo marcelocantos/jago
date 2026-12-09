@@ -329,6 +329,10 @@ func (h *HttpSecurity) Build() *DefaultSecurityFilterChain {
 				if h.session.policy == SessionAlways {
 					add(securityPackage+"session.ForceEagerSessionCreationFilter", forceEagerSessionFilter{})
 				}
+				if h.session.explicit {
+					add(securityPackage+"session.SessionManagementFilter",
+						&sessionManagementFilter{repository: repository, stateless: stateless, csrf: h.csrf})
+				}
 			}
 		case "securityContext":
 			add(securityPackage+"context.SecurityContextHolderFilter", &securityContextHolderFilter{repository: repository})
@@ -608,9 +612,12 @@ func (p *SessionCreationPolicy) ToString() string { return p.name }
 
 // SessionManagementConfigurer is the sessionManagement() configurer.
 type SessionManagementConfigurer struct {
-	http    *HttpSecurity
-	policy  *SessionCreationPolicy
-	refused string
+	http   *HttpSecurity
+	policy *SessionCreationPolicy
+	// explicit records that the application set a session option, which
+	// is what makes Spring add the SessionManagementFilter.
+	explicit bool
+	refused  string
 }
 
 // SessionManagement is sessionManagement(Customizer).
@@ -638,6 +645,14 @@ func (c *SessionManagementConfigurer) SessionCreationPolicy(policy *SessionCreat
 		panic(illegalArgument("sessionCreationPolicy cannot be null"))
 	}
 	c.policy = policy
+	c.explicit = true
+	return c
+}
+
+// RequireExplicitAuthenticationStrategy is the setter of that name:
+// false adds the SessionManagementFilter.
+func (c *SessionManagementConfigurer) RequireExplicitAuthenticationStrategy(v bool) *SessionManagementConfigurer {
+	c.explicit = !v
 	return c
 }
 
@@ -974,4 +989,25 @@ func (h *HttpSecurity) RequestCacheDisable() *HttpSecurity {
 	h.requestCacheOn = false
 	h.removed("requestCache")
 	return h
+}
+
+// FormLoginConfigurer is the formLogin() configurer, which this pack
+// does not implement: asking for it refuses the chain.
+type FormLoginConfigurer struct{}
+
+// FormLogin is formLogin(Customizer): refused by name.
+func (h *HttpSecurity) FormLogin(customizer func(*FormLoginConfigurer)) *HttpSecurity {
+	refuse("formLogin() (form login, the generated login page and the redirect to it)")
+	return h
+}
+
+// BootDefaultSecurityFilterChain is the chain of Spring Boot's
+// SecurityFilterChainConfiguration, used when the application declares
+// no SecurityFilterChain: every request authenticated, form login and
+// HTTP Basic. Form login is not implemented, so this refuses.
+func BootDefaultSecurityFilterChain(http *HttpSecurity) *DefaultSecurityFilterChain {
+	http.AuthorizeHttpRequests(func(auth *AuthorizeHttpRequestsConfigurer) { auth.AnyRequest().Authenticated() })
+	http.FormLogin(func(*FormLoginConfigurer) {})
+	http.HttpBasic(func(*HttpBasicConfigurer) {})
+	return http.Build()
 }

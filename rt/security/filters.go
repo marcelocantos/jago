@@ -213,22 +213,63 @@ func hstsWriter(maxAge int64, includeSubDomains, preload bool) headerWriter {
 }
 
 // headerWriterFilter is HeaderWriterFilter: the headers are written
-// when the response is about to be committed, which is no later than
-// the end of the filter, so a handler's own headers win.
+// when the response is about to be committed (sendError, sendRedirect,
+// a flush) and otherwise at the end of the filter, so a handler's own
+// headers win.
 type headerWriterFilter struct {
 	writers []headerWriter
+}
+
+// headerWriterResponse is HeaderWriterFilter.HeaderWriterResponse.
+type headerWriterResponse struct {
+	HttpServletResponse
+	request HttpServletRequest
+	writers []headerWriter
+	written bool
+}
+
+func (r *headerWriterResponse) writeHeaders() {
+	if r.written {
+		return
+	}
+	r.written = true
+	for _, w := range r.writers {
+		w(r.request, r.HttpServletResponse)
+	}
+}
+
+func (r *headerWriterResponse) SendError(sc int32, message string) {
+	r.writeHeaders()
+	r.HttpServletResponse.SendError(sc, message)
+}
+
+func (r *headerWriterResponse) SendRedirect(location string) {
+	r.writeHeaders()
+	r.HttpServletResponse.SendRedirect(location)
+}
+
+func (r *headerWriterResponse) GetWriter() PrintWriter {
+	return &flushWatcher{PrintWriter: r.HttpServletResponse.GetWriter(), before: r.writeHeaders}
+}
+
+// flushWatcher runs before ahead of a flush, which commits.
+type flushWatcher struct {
+	PrintWriter
+	before func()
+}
+
+func (w *flushWatcher) Flush() {
+	w.before()
+	w.PrintWriter.Flush()
 }
 
 func (f *headerWriterFilter) DoFilter(th *java.Thread, request HttpServletRequest, response HttpServletResponse, chain FilterChain) {
 	oncePerRequest(th, request, response, chain, &onceArgs{
 		name: securityPackage + "header.HeaderWriterFilter",
 		filter: func(th *java.Thread, request HttpServletRequest, response HttpServletResponse, chain FilterChain) {
-			defer func() {
-				for _, w := range f.writers {
-					w(request, response)
-				}
-			}()
-			chain.DoFilter(th, request, response)
+			wrapped := &headerWriterResponse{HttpServletResponse: response, request: request, writers: f.writers}
+			defer wrapped.writeHeaders()
+			chain.DoFilter(th, request, wrapped)
 		},
 	})
 }
@@ -386,6 +427,56 @@ func (f *anonymousAuthenticationFilter) DoFilter(th *java.Thread, request HttpSe
 		resolved = anonymous
 		return resolved
 	})
+	chain.DoFilter(th, request, response)
+}
+
+// sessionManagementFilter is SessionManagementFilter, which a chain has
+// only when the application set a session option explicitly (calling
+// sessionCreationPolicy is enough). An authentication made during the
+// request and not yet in the session gets the session-fixation
+// protection (a new session id when the client's session is valid),
+// the CSRF token is renewed, and the context is saved to the session
+// when the policy allows one.
+type sessionManagementFilter struct {
+	repository *contextRepository
+	stateless  bool
+	csrf       *CsrfConfigurer
+}
+
+const sessionManagementFilterApplied = "__spring_security_session_mgmt_filter_applied"
+
+func (f *sessionManagementFilter) DoFilter(th *java.Thread, request HttpServletRequest, response HttpServletResponse, chain FilterChain) {
+	if request.GetAttribute(sessionManagementFilterApplied) != nil {
+		chain.DoFilter(th, request, response)
+		return
+	}
+	request.SetAttribute(sessionManagementFilterApplied, true)
+	contains := false
+	if !f.stateless {
+		if s := request.GetSession(false); s != nil {
+			contains = s.GetAttribute(sessionContextAttribute) != nil
+		}
+	}
+	if !contains {
+		context := GetContext(th)
+		if isAuthenticated(context.GetAuthentication()) {
+			// ChangeSessionIdAuthenticationStrategy.
+			if request.GetSession(false) != nil && request.IsRequestedSessionIdValid() {
+				request.ChangeSessionId()
+			}
+			// CsrfAuthenticationStrategy.
+			if f.csrf != nil && f.csrf.repository.LoadToken(request) != nil {
+				f.csrf.repository.SaveToken(nil, request, response)
+				deferred := &deferredCsrfToken{repository: f.csrf.repository, request: request, response: response}
+				f.csrf.handler.Handle(request, response, deferred.get)
+			}
+			if !f.stateless {
+				if s := request.GetSession(f.repository.allowSessionCreation); s != nil {
+					s.SetAttribute(sessionContextAttribute, context)
+				}
+			}
+		}
+	}
 	chain.DoFilter(th, request, response)
 }
 

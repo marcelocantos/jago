@@ -1,0 +1,5 @@
+k: base
+---
+spring.config.activate.on-cloud-platform: cloud-foundry
+spring.config.activate.on-profile: nope
+k: cf

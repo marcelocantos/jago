@@ -1,0 +1,7 @@
+{
+ "description": "A ${random.*} placeholder with a default.",
+ "unsupported": "random",
+ "queries": [
+  "v"
+ ]
+}

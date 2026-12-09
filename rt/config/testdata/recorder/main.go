@@ -32,6 +32,7 @@ type Case struct {
 	Kind         string            `json:"kind"` // "direct" (default) or "witness"
 	Args         []string          `json:"args"`
 	Environ      []string          `json:"environ"`
+	Unsupported  string            `json:"unsupported"` // Spring accepts the inputs; rt/config must refuse, naming this
 	Defaults     map[string]string `json:"defaults"`
 	Queries      []string          `json:"queries"`
 	Subs         []string          `json:"subs"`
@@ -106,6 +107,15 @@ func run(fixtures, jar, jago, java, work string, only []string) error {
 		}
 		if err != nil {
 			return fmt.Errorf("%s: %w", e.Name(), err)
+		}
+		if c.Unsupported != "" {
+			// Spring accepts these inputs and rt/config refuses them, so the
+			// tests replay none of the answer. Keep only that Spring accepted
+			// them: its values can be random or hold machine paths.
+			if _, failed := expected["error"]; failed {
+				return fmt.Errorf("%s: marked unsupported, but Spring stops: %v", e.Name(), expected["error"])
+			}
+			expected = map[string]any{"spring_accepted": true, "active_profiles": expected["active_profiles"]}
 		}
 		out, err := json.MarshalIndent(expected, "", " ")
 		if err != nil {

@@ -1,0 +1,10 @@
+{
+ "description": "spring.config.import in a profile-specific file.",
+ "unsupported": "spring.config.import",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "k"
+ ]
+}

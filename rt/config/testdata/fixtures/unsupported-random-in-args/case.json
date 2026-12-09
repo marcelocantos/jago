@@ -1,0 +1,10 @@
+{
+ "description": "A ${random.*} placeholder in an argument.",
+ "unsupported": "random",
+ "args": [
+  "--v=${random.uuid}"
+ ],
+ "queries": [
+  "v"
+ ]
+}

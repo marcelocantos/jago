@@ -1,0 +1,10 @@
+{
+ "description": "An application-dev.xml next to the profile it belongs to.",
+ "unsupported": "XML",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "k"
+ ]
+}

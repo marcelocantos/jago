@@ -1,0 +1,9 @@
+{
+ "description": "A missing file with an unknown extension as a location that is not optional.",
+ "args": [
+  "--spring.config.location=file:./y.cfg"
+ ],
+ "queries": [
+  "k"
+ ]
+}

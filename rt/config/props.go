@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf16"
 )
 
 // document is one document of a config file: its properties in file
@@ -161,6 +163,7 @@ func splitKeyValue(line []rune) (string, []string, error) {
 			if err != nil {
 				return "", nil, err
 			}
+			r, n = joinSurrogates(line, i, r, n)
 			val = append(val, r)
 			i += n
 		case list && line[i] == ',':
@@ -177,6 +180,20 @@ func splitKeyValue(line []rune) (string, []string, error) {
 		}
 	}
 	return string(key), append(pieces, string(val)), nil
+}
+
+// joinSurrogates combines a \uD83D\uDE00 pair into one rune, as Java's UTF-16
+// strings do. A lone surrogate becomes U+FFFD.
+func joinSurrogates(line []rune, i int, r rune, n int) (rune, int) {
+	if r < 0xD800 || r > 0xDFFF {
+		return r, n
+	}
+	if r < 0xDC00 && i+n+1 < len(line) && line[i+n] == '\\' && line[i+n+1] == 'u' {
+		if low, m, err := unescape(line, i+n); err == nil && low >= 0xDC00 && low <= 0xDFFF {
+			return utf16.DecodeRune(r, low), n + m
+		}
+	}
+	return unicode.ReplacementChar, n
 }
 
 // unescape reads the escape that starts at line[i] and returns the rune

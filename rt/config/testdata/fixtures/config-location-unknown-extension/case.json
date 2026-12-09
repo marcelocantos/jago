@@ -1,0 +1,9 @@
+{
+ "description": "An existing file with an extension Boot does not read, named as the location.",
+ "args": [
+  "--spring.config.location=optional:file:./x.cfg"
+ ],
+ "queries": [
+  "k"
+ ]
+}

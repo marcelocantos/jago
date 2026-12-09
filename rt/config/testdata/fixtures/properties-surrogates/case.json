@@ -1,0 +1,7 @@
+{
+ "description": "A \\u escape pair for a character outside the basic plane.",
+ "queries": [
+  "emoji",
+  "bmp"
+ ]
+}

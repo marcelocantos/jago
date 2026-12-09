@@ -1,0 +1,9 @@
+{
+ "description": "An existing file with no extension, named as the location.",
+ "args": [
+  "--spring.config.location=optional:file:./noext"
+ ],
+ "queries": [
+  "k"
+ ]
+}

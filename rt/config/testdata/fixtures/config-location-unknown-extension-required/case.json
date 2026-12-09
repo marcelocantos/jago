@@ -1,0 +1,9 @@
+{
+ "description": "The same file as a location that is not optional.",
+ "args": [
+  "--spring.config.location=file:./x.cfg"
+ ],
+ "queries": [
+  "k"
+ ]
+}

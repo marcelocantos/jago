@@ -4,7 +4,6 @@
 package config
 
 import (
-	"errors"
 	"fmt"
 	"io/fs"
 	"os"
@@ -361,14 +360,12 @@ func (l *loader) resources(loc *location, names []string, profile string) ([]*re
 			known = known || x == ext
 		}
 		if !known {
-			r := mk(loc.dir, ext)
-			if profile == "" && l.exists(r) {
-				return nil, unsupported("config files with an unknown extension", "the location "+loc.text)
+			// Boot cannot tell what a file with another extension holds: an
+			// optional location of that kind finds nothing, any other fails.
+			if loc.optional {
+				return nil, nil
 			}
-			if profile == "" && !loc.optional {
-				return nil, fmt.Errorf("config: Config data location '%s' cannot be found", loc.text)
-			}
-			return nil, nil
+			return nil, fmt.Errorf("config: Unable to load config data from '%s'", loc.text)
 		}
 		p := strings.TrimSuffix(loc.dir, "."+ext) + suffix + "." + ext
 		r := mk(p, ext)
@@ -750,5 +747,3 @@ func expandProfiles(profiles []string, groups map[string][]string) []string {
 	}
 	return out
 }
-
-var _ = errors.New

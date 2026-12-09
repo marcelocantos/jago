@@ -13,10 +13,8 @@
 package config
 
 import (
-	"errors"
 	"fmt"
 	"io/fs"
-	"os"
 	"sort"
 	"strings"
 )
@@ -389,13 +387,4 @@ func (e *Environment) Sub(prefix string) map[string]string {
 		panic(err)
 	}
 	return m
-}
-
-var errNoDirectory = errors.New("not a directory")
-
-func readFileIn(dir, path string) ([]byte, error) {
-	if !strings.HasPrefix(path, "/") {
-		path = dir + "/" + path
-	}
-	return os.ReadFile(path)
 }

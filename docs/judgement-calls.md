@@ -236,10 +236,24 @@ constant in kept code that is the name of a dependency class outside
 every framework makes that class kept code (an import selector
 returns names).
 
-**Still true and still a limit.** Outside those types and packages
-the JDK is not default-denied: `java.lang.Class` is covered by its
-listed methods, and an entry point elsewhere in the JDK that the list
-omits is not flagged by the sweep. Service providers that a dependency jar registers under `META-INF/services`
+**After round 3 (`docs/reviews/T4-review-round3.md`),** which found
+six more families that principles section 6 requires: loaders reached
+through a subclass of a JDK loader (`URLClassLoader`, `MLet`),
+`MBeanServer.createMBean` and `instantiate`, `ResourceBundle.Control`,
+the JAXP factory overloads that take an implementation class name,
+`java.lang.foreign` library lookups, and `defaultReadObject` and
+`readFields`, which had been listed as benign. All are now reported.
+
+**Still true and still a limit, by name** (round 3 judged these
+disclosed limits, not defects): other `java.lang.Class` methods
+(`getNestHost`, `getPermittedSubclasses`, `getClasses`,
+`getClassLoader` and the like); context class loaders;
+`Charset.forName`; `MessageDigest`, `KeyFactory` and
+`Cipher.getInstance`; `DriverManager`; the no-argument JAXP factories
+and factory ids set through system properties; `System.setProperty`
+of provider keys; `ToolProvider.findFirst`; `ObjectInputFilter`; URL
+handlers; XSLT extension functions inside a stylesheet. The sweep does
+not flag these. Service providers that a dependency jar registers under `META-INF/services`
 are not pulled into kept code; the `ServiceLoader` call that would run
 them is what is reported.
 

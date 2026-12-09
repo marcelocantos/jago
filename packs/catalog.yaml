@@ -178,7 +178,8 @@ extension_points:
     - org/springframework/web/server/ResponseStatusException
 
 # JVM primitives through which code can enter or be chosen by name.
-# only limits a static rule to the listed parameter lists; other
+# when limits a primitive to the listed parameter lists (other overloads
+# of the member are not primitives). only limits a static rule to the listed parameter lists; other
 # overloads of the member are always open.
 # static names what must be a compile-time constant at the call for the
 # site to be resolved statically: arg0-string, arg0-class, recv-class,
@@ -264,6 +265,17 @@ primitives:
   - {owner: java/io/ObjectInputStream, name: readObject, category: deserialisation, static: never}
   - {owner: java/io/ObjectInputStream, name: readUnshared, category: deserialisation, static: never}
   - {owner: java/beans/XMLDecoder, name: <init>, category: deserialisation, static: never}
+  # JAXP factories: only the overloads that take an implementation
+  # class name load code by name.
+  - {owner: javax/xml/parsers/DocumentBuilderFactory, name: newInstance, category: class-load, static: never, when: ["(Ljava/lang/String;Ljava/lang/ClassLoader;)"]}
+  - {owner: javax/xml/parsers/SAXParserFactory, name: newInstance, category: class-load, static: never, when: ["(Ljava/lang/String;Ljava/lang/ClassLoader;)"]}
+  - {owner: javax/xml/transform/TransformerFactory, name: newInstance, category: class-load, static: never, when: ["(Ljava/lang/String;Ljava/lang/ClassLoader;)"]}
+  - {owner: javax/xml/validation/SchemaFactory, name: newInstance, category: class-load, static: never, when: ["(Ljava/lang/String;Ljava/lang/String;Ljava/lang/ClassLoader;)"]}
+  - {owner: javax/xml/xpath/XPathFactory, name: newInstance, category: class-load, static: never, when: ["(Ljava/lang/String;Ljava/lang/String;Ljava/lang/ClassLoader;)"]}
+  - {owner: javax/xml/datatype/DatatypeFactory, name: newInstance, category: class-load, static: never, when: ["(Ljava/lang/String;Ljava/lang/ClassLoader;)"]}
+  - {owner: javax/xml/stream/XMLInputFactory, name: newFactory, category: class-load, static: never, when: ["(Ljava/lang/String;Ljava/lang/ClassLoader;)"]}
+  - {owner: javax/xml/stream/XMLOutputFactory, name: newFactory, category: class-load, static: never, when: ["(Ljava/lang/String;Ljava/lang/ClassLoader;)"]}
+  - {owner: javax/xml/stream/XMLEventFactory, name: newFactory, category: class-load, static: never, when: ["(Ljava/lang/String;Ljava/lang/ClassLoader;)"]}
 
 # Types whose every member is a dynamic primitive unless the list above
 # gives it a rule or benign_members lists it. Listing a few methods of
@@ -273,6 +285,11 @@ primitives:
 # site. Subclasses count for ClassLoader.
 dynamic_types:
   - java/lang/ClassLoader
+  - java/net/URLClassLoader
+  - java/security/SecureClassLoader
+  - javax/management/loading/MLet
+  - javax/management/loading/PrivateMLet
+  - java/util/ResourceBundle$Control
   - java/lang/Module
   - java/lang/ModuleLayer
   - java/util/ServiceLoader
@@ -294,6 +311,8 @@ dynamic_packages:
   - {prefix: java/rmi/, category: remote-code}
   - {prefix: javax/tools/, category: class-define}
   - {prefix: jdk/jshell/, category: script}
+  - {prefix: javax/management/, category: instantiation-by-name}
+  - {prefix: java/lang/foreign/, category: native}
 # Members of the types and packages above that neither load nor choose
 # code: reading modifiers, array access, obtaining a lookup object.
 benign_members:
@@ -307,8 +326,6 @@ benign_members:
   - java/lang/invoke/MethodHandles.lookup
   - java/lang/invoke/MethodHandles.publicLookup
   - java/lang/invoke/WrongMethodTypeException.*
-  - java/io/ObjectInputStream.defaultReadObject
-  - java/io/ObjectInputStream.readFields
   - java/io/ObjectInputStream.close
   - javax/naming/NamingException.*
 

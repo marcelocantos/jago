@@ -83,11 +83,24 @@ types:
       "valueOf(Ljava/lang/String;)Ljava/time/Month;": {go: 'java.EnumValueOf(java.JDKClass("java.time.Month"), $0).(*java.Month)'}
       "values()[Ljava/time/Month;": {go: "java.MonthValues()"}
 
+  java/time/ZoneId:
+    go: "*java.ZoneOffset"
+    members:
+      "of(Ljava/lang/String;)Ljava/time/ZoneId;": {go: "java.ZoneIdOf($0)"}
+      "systemDefault()Ljava/time/ZoneId;": {go: "java.ZoneIdSystemDefault()"}
+      "getId()Ljava/lang/String;": {go: GetId}
+      "toString()Ljava/lang/String;": {go: ToString}
+      "equals(Ljava/lang/Object;)Z": {go: Equals}
+      "hashCode()I": {go: HashCode}
   java/time/ZoneOffset:
     go: "*java.ZoneOffset"
+    supers: [java/time/ZoneId]
     members:
       UTC: {go: "java.ZoneOffsetUTC()"}
       "ofHours(I)Ljava/time/ZoneOffset;": {go: "java.ZoneOffsetOfHours($0)"}
+      "ofHoursMinutes(II)Ljava/time/ZoneOffset;": {go: "java.ZoneOffsetOfHoursMinutes($0, $1)"}
+      "ofTotalSeconds(I)Ljava/time/ZoneOffset;": {go: "java.ZoneOffsetOfTotalSeconds($0)"}
+      "of(Ljava/lang/String;)Ljava/time/ZoneOffset;": {go: "java.ZoneOffsetOf($0)"}
       "getTotalSeconds()I": {go: GetTotalSeconds}
       "getId()Ljava/lang/String;": {go: GetId}
       "toString()Ljava/lang/String;": {go: ToString}
@@ -259,6 +272,8 @@ types:
       "toString()Ljava/lang/String;": {go: ToString}
       "toEpochSecond(Ljava/time/ZoneOffset;)J": {go: ToEpochSecond}
       "toInstant(Ljava/time/ZoneOffset;)Ljava/time/Instant;": {go: ToInstant}
+      "atOffset(Ljava/time/ZoneOffset;)Ljava/time/OffsetDateTime;": {go: AtOffset}
+      "ofInstant(Ljava/time/Instant;Ljava/time/ZoneId;)Ljava/time/LocalDateTime;": {go: "java.LocalDateTimeOfInstant($0, $1)"}
       "until(Ljava/time/temporal/Temporal;Ljava/time/temporal/TemporalUnit;)J": {go: UntilTemporal}
       "format(Ljava/time/format/DateTimeFormatter;)Ljava/lang/String;": {go: Format}
 
@@ -270,6 +285,7 @@ types:
       "ofEpochSecond(J)Ljava/time/Instant;": {go: "java.InstantOfEpochSecond($0)"}
       "ofEpochSecond(JJ)Ljava/time/Instant;": {go: "java.InstantOfEpochSecondNanos($0, $1)"}
       "ofEpochMilli(J)Ljava/time/Instant;": {go: "java.InstantOfEpochMilli($0)"}
+      "atOffset(Ljava/time/ZoneOffset;)Ljava/time/OffsetDateTime;": {go: AtOffset}
       "now()Ljava/time/Instant;": {go: "java.InstantNow()"}
       "parse(Ljava/lang/CharSequence;)Ljava/time/Instant;": {go: "java.InstantParse($0)"}
       "getEpochSecond()J": {go: GetEpochSecond}
@@ -349,3 +365,52 @@ types:
       ISO_LOCAL_DATE_TIME: {go: "java.DateTimeFormatterISOLocalDateTime"}
       "ofPattern(Ljava/lang/String;)Ljava/time/format/DateTimeFormatter;": {go: "java.DateTimeFormatterOfPattern($0)"}
       "format(Ljava/time/temporal/TemporalAccessor;)Ljava/lang/String;": {go: Format}
+
+  java/time/OffsetDateTime:
+    go: "*java.OffsetDateTime"
+    supers: [java/lang/Comparable, java/time/temporal/Temporal]
+    members:
+      "of(Ljava/time/LocalDateTime;Ljava/time/ZoneOffset;)Ljava/time/OffsetDateTime;": {go: "java.OffsetDateTimeOf($0, $1)"}
+      "of(IIIIIIILjava/time/ZoneOffset;)Ljava/time/OffsetDateTime;": {go: "java.OffsetDateTimeOfFields($0, $1, $2, $3, $4, $5, $6, $7)"}
+      "ofInstant(Ljava/time/Instant;Ljava/time/ZoneId;)Ljava/time/OffsetDateTime;": {go: "java.OffsetDateTimeOfInstant($0, $1)"}
+      "now()Ljava/time/OffsetDateTime;": {go: "java.OffsetDateTimeNow()"}
+      "parse(Ljava/lang/CharSequence;)Ljava/time/OffsetDateTime;": {go: "java.OffsetDateTimeParse($0)"}
+      "toLocalDateTime()Ljava/time/LocalDateTime;": {go: ToLocalDateTime}
+      "toLocalDate()Ljava/time/LocalDate;": {go: ToLocalDate}
+      "toLocalTime()Ljava/time/LocalTime;": {go: ToLocalTime}
+      "getOffset()Ljava/time/ZoneOffset;": {go: GetOffset}
+      "getYear()I": {go: GetYear}
+      "getMonthValue()I": {go: GetMonthValue}
+      "getMonth()Ljava/time/Month;": {go: GetMonth}
+      "getDayOfMonth()I": {go: GetDayOfMonth}
+      "getDayOfWeek()Ljava/time/DayOfWeek;": {go: GetDayOfWeek}
+      "getHour()I": {go: GetHour}
+      "getMinute()I": {go: GetMinute}
+      "getSecond()I": {go: GetSecond}
+      "getNano()I": {go: GetNano}
+      "toEpochSecond()J": {go: ToEpochSecond}
+      "toInstant()Ljava/time/Instant;": {go: ToInstant}
+      "plusDays(J)Ljava/time/OffsetDateTime;": {go: PlusDays}
+      "plusWeeks(J)Ljava/time/OffsetDateTime;": {go: PlusWeeks}
+      "plusMonths(J)Ljava/time/OffsetDateTime;": {go: PlusMonths}
+      "plusYears(J)Ljava/time/OffsetDateTime;": {go: PlusYears}
+      "plusHours(J)Ljava/time/OffsetDateTime;": {go: PlusHours}
+      "plusMinutes(J)Ljava/time/OffsetDateTime;": {go: PlusMinutes}
+      "plusSeconds(J)Ljava/time/OffsetDateTime;": {go: PlusSeconds}
+      "minusDays(J)Ljava/time/OffsetDateTime;": {go: MinusDays}
+      "minusHours(J)Ljava/time/OffsetDateTime;": {go: MinusHours}
+      "minusMinutes(J)Ljava/time/OffsetDateTime;": {go: MinusMinutes}
+      "minusSeconds(J)Ljava/time/OffsetDateTime;": {go: MinusSeconds}
+      "plus(JLjava/time/temporal/TemporalUnit;)Ljava/time/OffsetDateTime;": {go: Plus}
+      "minus(JLjava/time/temporal/TemporalUnit;)Ljava/time/OffsetDateTime;": {go: Minus}
+      "truncatedTo(Ljava/time/temporal/TemporalUnit;)Ljava/time/OffsetDateTime;": {go: TruncatedTo}
+      "withOffsetSameInstant(Ljava/time/ZoneOffset;)Ljava/time/OffsetDateTime;": {go: WithOffsetSameInstant}
+      "withOffsetSameLocal(Ljava/time/ZoneOffset;)Ljava/time/OffsetDateTime;": {go: WithOffsetSameLocal}
+      "isBefore(Ljava/time/OffsetDateTime;)Z": {go: IsBefore}
+      "isAfter(Ljava/time/OffsetDateTime;)Z": {go: IsAfter}
+      "isEqual(Ljava/time/OffsetDateTime;)Z": {go: IsEqual}
+      "compareTo(Ljava/time/OffsetDateTime;)I": {go: "$recv.CompareTo(java.Ref($0))"}
+      "equals(Ljava/lang/Object;)Z": {go: Equals}
+      "hashCode()I": {go: HashCode}
+      "toString()Ljava/lang/String;": {go: ToString}
+      "format(Ljava/time/format/DateTimeFormatter;)Ljava/lang/String;": {go: Format}

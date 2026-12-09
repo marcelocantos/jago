@@ -34,6 +34,9 @@ type Primitive struct {
 	// Only limits the static rule to these parameter lists
 	// ("(Ljava/lang/String;)"); other overloads are always open.
 	Only []string `yaml:"only"`
+	// When limits the primitive itself to these parameter lists: other
+	// overloads of the member are not primitives.
+	When []string `yaml:"when"`
 }
 
 // DynamicPackage is a JDK package denied whole.

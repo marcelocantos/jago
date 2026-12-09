@@ -343,9 +343,28 @@ func (s *sweeper) primitiveFor(m classfile.MemberRef, prims map[string]*packs.Pr
 	if !strings.HasPrefix(m.Owner, "java/") {
 		owners = append(owners, s.supers(m.Owner)...)
 	}
+	// The JDK's own loaders are not on the class path to walk: each
+	// stands for ClassLoader too.
+	for _, o := range owners {
+		switch o {
+		case "java/net/URLClassLoader", "java/security/SecureClassLoader", "javax/management/loading/MLet", "javax/management/loading/PrivateMLet":
+			owners = append(owners, "java/lang/ClassLoader")
+		}
+	}
+	params := m.Descriptor
+	if i := strings.IndexByte(params, ')'); i >= 0 {
+		params = params[:i+1]
+	}
 	for _, o := range owners {
 		if p := prims[o+"."+m.Name]; p != nil {
-			return p
+			if len(p.When) == 0 {
+				return p
+			}
+			for _, w := range p.When {
+				if w == params {
+					return p
+				}
+			}
 		}
 	}
 	for _, o := range owners {
@@ -362,10 +381,6 @@ func (s *sweeper) primitiveFor(m classfile.MemberRef, prims map[string]*packs.Pr
 				return &packs.Primitive{Owner: o, Name: m.Name, Category: pkg.Category, Static: "never"}
 			}
 		}
-	}
-	// A JDK subclass of ClassLoader named at the call.
-	if m.Owner == "java/net/URLClassLoader" || m.Owner == "java/security/SecureClassLoader" {
-		return &packs.Primitive{Owner: m.Owner, Name: m.Name, Category: "dynamic-type", Static: "never"}
 	}
 	return nil
 }

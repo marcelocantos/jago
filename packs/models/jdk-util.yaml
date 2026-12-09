@@ -476,6 +476,40 @@ types:
       "reverseOrder()Ljava/util/Comparator;": {go: "java.ComparatorReverseOrder()"}
       "reverseOrder(Ljava/util/Comparator;)Ljava/util/Comparator;": {go: "java.ComparatorReversed($0)"}
 
+  java/util/Date:
+    go: "*java.Date"
+    supers: [java/lang/Comparable]
+    members:
+      "<init>()V": {go: "java.NewDate()"}
+      "<init>(J)V": {go: "java.NewDateMillis($0)"}
+      "from(Ljava/time/Instant;)Ljava/util/Date;": {go: "java.DateFrom($0)"}
+      "getTime()J": {go: GetTime}
+      "setTime(J)V": {go: SetTime}
+      "before(Ljava/util/Date;)Z": {go: Before}
+      "after(Ljava/util/Date;)Z": {go: After}
+      "toInstant()Ljava/time/Instant;": {go: ToInstant}
+      "compareTo(Ljava/util/Date;)I": {go: "$recv.CompareTo(java.Ref($0))"}
+      "equals(Ljava/lang/Object;)Z": {go: Equals}
+      "hashCode()I": {go: HashCode}
+      "toString()Ljava/lang/String;": {go: ToString}
+
+  java/util/UUID:
+    go: "*java.UUID"
+    supers: [java/lang/Comparable]
+    members:
+      "<init>(JJ)V": {go: "java.NewUUID($0, $1)"}
+      "randomUUID()Ljava/util/UUID;": {go: "java.UUIDRandom()"}
+      "fromString(Ljava/lang/String;)Ljava/util/UUID;": {go: "java.UUIDFromString($0)"}
+      "nameUUIDFromBytes([B)Ljava/util/UUID;": {go: "java.UUIDNameFromBytes($0)"}
+      "getMostSignificantBits()J": {go: GetMostSignificantBits}
+      "getLeastSignificantBits()J": {go: GetLeastSignificantBits}
+      "version()I": {go: Version}
+      "variant()I": {go: Variant}
+      "compareTo(Ljava/util/UUID;)I": {go: "$recv.CompareTo(java.Ref($0))"}
+      "equals(Ljava/lang/Object;)Z": {go: Equals}
+      "hashCode()I": {go: HashCode}
+      "toString()Ljava/lang/String;": {go: ToString}
+
   java/util/StringJoiner:
     go: "*java.StringJoiner"
     members:

@@ -415,3 +415,34 @@ application method body and every JDK call, which is not true yet, and
 it counts HTTP method as the sign of a write. Both make it optimistic.
 
 **Reversal cost.** None; it is a formula over recorded data.
+
+## J16. The orchestrator challenged the clerk's first pilot on the rule's wording
+
+**Question.** The clerk, following the hash order, recorded Apache
+Fineract as the pilot (commit `13141e0`). Its own notes say Fineract's
+API is a Jersey (JAX-RS) application. The selection rule's first
+condition is that a service "serves HTTP through Spring MVC", and the
+pilot definition says "a single deployable MVC service". Makers must
+not choose the cases that judge them. May a maker object?
+
+**Choice.** The orchestrator sent the clerk the two sentences of the
+rule and asked it to check Fineract, and every other JDBC-write
+candidate, against them: name the Spring MVC handler that performs
+the transactional JDBC write, the security rule that guards it, and
+confirm the service booted against PostgreSQL. The clerk decides. The
+orchestrator named no alternative and has not read any candidate's
+code; what it knew about Fineract came from the clerk's published
+`corpus/pilot-operations.md`.
+
+**Why this is on the line and where.** It is a maker influencing the
+choice of its own test, and Fineract is plainly harder than a small
+MVC service: a pass with a smaller pilot is worth less than it would
+be if no maker had spoken. The defence is that the objection is to a
+misreading of a rule written before any candidate was seen, and that
+the rule's hash order still picks the replacement. The owner may
+reasonably prefer that Fineract had stood, or that the rule had been
+tighter in the first place (it does not say "the write itself must be
+an MVC handler" in so many words).
+
+**Reversal cost.** Low now (nothing was built against either choice);
+high once a pilot is converted.

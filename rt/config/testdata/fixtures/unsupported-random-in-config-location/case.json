@@ -1,0 +1,10 @@
+{
+ "description": "${random.*} in spring.config.location.",
+ "queries": [
+  "k"
+ ],
+ "unsupported": "random",
+ "args": [
+  "--spring.config.location=optional:file:./${random.int}/"
+ ]
+}

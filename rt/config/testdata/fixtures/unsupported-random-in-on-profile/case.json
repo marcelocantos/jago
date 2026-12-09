@@ -1,0 +1,7 @@
+{
+ "description": "${random.*} in on-profile of an active document.",
+ "queries": [
+  "k"
+ ],
+ "unsupported": "random"
+}

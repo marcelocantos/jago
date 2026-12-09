@@ -102,15 +102,33 @@ profile expressions; `Bind` with Boot's name matching.
 Each of these is an error naming the feature (`*UnsupportedError`) when a
 configuration uses it, except where noted.
 
-- `spring.config.import` (any source, any importer), `configtree:` locations,
-  other `ConfigDataLocationResolver`s.
-- `${random.*}`: any value that contains one, and a direct read of `random.*`.
+- `spring.config.import` in any form that is not empty: a value, a YAML list,
+  `[0]` indexes, `SPRING_CONFIG_IMPORT_0`, a JSON array, in default properties,
+  arguments, the environment, files and profile-specific files (an import in a
+  document that does not apply is ignored, as Boot ignores it); `configtree:`
+  locations in any property that names locations. Boot has no other
+  location resolvers here, so an unknown scheme (`vault:`) is read as a file path.
+- `${random.*}`: any file, argument, JSON or default value that contains one
+  fails `Load`; one that only appears at a read (in an environment variable, or built
+  from other placeholders) fails that `Lookup`/`Bind`; so does a read of any name that
+  starts with `random.`. A `random` source is listed but is empty.
 - XML properties files (`application.xml`).
 - `spring.config.activate.on-cloud-platform`.
-- YAML tags other than the ones above (including `!!timestamp` with a tag,
-  `!!set`, `!!omap`, custom tags) and collections used as mapping keys.
+- YAML tags other than `!!str`, `!!int`, `!!float`, `!!bool`, `!!null`, `!!binary`,
+  `!!map` and `!!seq`: `!!set`, `!!omap`, `!!pairs`, `!!timestamp` and
+  custom tags are `*UnsupportedError` (Boot builds sets, ordered maps and dates from them;
+  for an unknown tag Boot itself stops); and collections used as mapping keys.
 - Wildcards other than a trailing `*/` of a `file:` directory; `classpath*:`.
-- Not modelled, and not an error: JVM system properties (`-D`), the servlet
+- Not modelled, and not an error:
+  - Boot's own memory of the last name it mapped. `Environment.getProperty` for a
+    canonical name that has several spellings in one source (`a.bC` and `a.b-c`) can answer
+    with a different spelling depending on which names were read before it
+    (the one-name cache compares names relaxed); `Get` here answers by the
+    rules alone: an exact spelling first, then the spelling a `java.util.HashSet`
+    iterates first (lowest bucket, insertion order within a bucket). No fixture pins the
+    history-dependent cases.
+  - `{cipher}` values pass through unchanged, as in Boot without Spring Cloud.
+  - JVM system properties (`-D`), the servlet
   and JNDI property sources, `spring.application.version` (needs a manifest),
   names of environment variables with characters other than letters, digits and
   `_` in `Bind` (they are still found by `Get`), the SnakeYAML anchors limit and
@@ -173,6 +191,27 @@ launcher). With no case names it regenerates every `expected.json` and
 unchanged. To add a case, write `fixtures/<case>/case.json` and its
 `work/` and `classpath/` files, then run the recorder for that case.
 
+## Checks Boot makes that are easy to miss
+
+- Profile names (in `active`, `default`, `include` and group members) may hold
+  letters of any script, digits and `- _ . + @`; anything else, an empty name
+  (`a,,b`, a trailing comma) or a leading `!` stops the application.
+  An unresolvable placeholder in those properties stops it too; in
+  `spring.config.name`, `location` and `on-profile` it stays as written.
+- `spring.profiles.active|include|default` in a profile-specific file stops the
+  application; `spring.profiles` (and `spring.profiles[0]`) stops it wherever it is set,
+  command line and environment included.
+- The properties that steer loading read placeholders: `spring.config.*` against the
+  sources that exist before any file; the profile properties and `on-profile` against those
+  and the documents that apply whatever the profile.
+- An empty `spring.config.location=` means no locations; an empty `spring.config.name=` no
+  file names; an empty `spring.profiles.default=` no default profile. `on-profile` may
+  be a list; an empty value or empty list means "always", but an empty element
+  (`' '`, `['']`, `','`) is an error.
+- YAML more than 50 collections deep stops the application, as SnakeYAML's limit does;
+  `%YAML` version directives are accepted and read with the 1.1 rules; `.properties` files accept
+  `!---` as well as `#---`.
+
 ## Where the first implementation and Spring disagreed
 
 Kept as cases. "First run" is the first time the Go code met the fixtures
@@ -192,6 +231,26 @@ look for more.
 | `properties-bom-and-blank` | stripped the UTF-8 byte order mark | keeps the bytes as part of the first key (they still match `a` by the relaxed comparison) |
 | `matrix-names-profiles-locations` | location by location, each with its tiers | tier by tier within a `;` group (see "File order") |
 | `config-location-unknown-extension` | an existing `x.cfg` named as a location was an unsupported-feature error | an optional location of that kind finds nothing, without error; a required one fails |
+
+After the first independent review (53 cases in `fixtures/rev-*`, 23 of
+which failed), each finding became a fixture and its siblings were swept:
+
+| Finding | What was wrong | Pinned by |
+|---|---|---|
+| C1 panic on `_`, `___`, `-_`, `0x_`, `0b_`, `0_` | the float pattern matched `_`, `yamlFloat` indexed an empty string; int patterns took no digit | `rev-19-yaml-underscore-scalars`, `yaml-scalar-boundaries`, `yaml-scalar-boundaries-2`, `error-yaml-float-*`; `TestInputsNeverPanic` |
+| C2 `spring.config.import` as a list, indexed, JSON array, env index | only the scalar name was looked at | `rev-01..04`, `rev-49`, `unsupported-config-import-*`, `config-import-*` (empty and inactive forms Boot accepts) |
+| C3 tags on mappings and sequences | only scalars were checked | `rev-05`, `rev-06`, `rev-40`, `yaml-tag-*` |
+| H1 placeholders in bootstrap properties | read raw | `rev-14..16`, `rev-44`, `bootstrap-placeholder-*`, `*-placeholder-unresolvable*` |
+| H2 `on-profile` list and empty value | scalar only; empty meant "never" | `rev-30`, `on-profile-shape-*`, `on-profile-indexed-*` |
+| H3 `!---` | not a divider | `rev-21`, `rev-41`, `properties-divider-*` |
+| H4 `08`, `09`, `-08`, `+09`, `008`, `018` | read as floats | `rev-18`, `rev-47`, `yaml-scalar-boundaries*` |
+| H5 `spring.config.location=` | fell back to the defaults | `rev-46`, `config-location-empty-*`, `config-name-empty` |
+| H6 `spring.profiles.default` in a profile file | not refused | `rev-32a`, `profile-default-in-on-profile-profile-file` |
+| M1 group names with brackets or dots | dropped | `rev-29`, `profile-group-bracketed-names`, `profile-group-yaml-bracket-key` |
+| M2 surrogate pair in a `.properties` key | two U+FFFD | `rev-22`, `properties-key-surrogates-and-escapes` |
+| M3 collection YAML key | plain error | `rev-08` (now `*UnsupportedError`) |
+| M4 `Bind("")` | rejected | `TestBindEmptyPrefixBindsEverything` (Boot binds JVM system properties too, so no fixture) |
+| L1 mixed `1`/`'1'` YAML keys | Boot's answer depends on read order | `rev-20` replays the enumeration and the bind only |
 
 Findings from reading the first recordings, before any Go existed, that
 changed the design: `getProperty` is relaxed for canonical names; `Bind` keys

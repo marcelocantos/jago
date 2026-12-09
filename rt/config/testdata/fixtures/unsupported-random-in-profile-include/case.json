@@ -1,0 +1,7 @@
+{
+ "description": "${random.*} in spring.profiles.include.",
+ "queries": [
+  "k"
+ ],
+ "unsupported": "random"
+}

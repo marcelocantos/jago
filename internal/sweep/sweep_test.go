@@ -162,6 +162,10 @@ func TestSeededSitesAreReported(t *testing.T) {
 	check("load(Ljava/lang/String;)Ljava/lang/Object; java/lang/reflect/Constructor.newInstance", StatusOpen, "")
 	check("fixed()Ljava/lang/Class; java/lang/Class.forName", StatusStatic, "java.util.ArrayList")
 	check("either(Z)Ljava/lang/Class; java/lang/Class.forName", StatusOpen, "")
+	// Found by the T4 review (docs/reviews/T4-review.md).
+	check("withLoader(Ljava/lang/ClassLoader;)Ljava/lang/Class; java/lang/Class.forName", StatusOpen, "")
+	check("reference()Ljava/util/concurrent/Callable; java/lang/Class.forName (method reference)", StatusOpen, "")
+	check("lookup([Ljava/lang/Class;)Ljava/lang/Object; java/lang/Class.getMethod", StatusOpen, "")
 
 	var cond *Participant
 	for i := range rep.Participants {

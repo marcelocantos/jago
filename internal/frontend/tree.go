@@ -36,15 +36,18 @@ type Symbol struct {
 	Owner string `json:"o"` // binary name with slashes; the class itself for types
 	Desc  string `json:"d"` // erased descriptor, for fields and methods
 	// Generic is the method's type as declared, with type variables.
-	Generic  string          `json:"g"`
-	Varargs  bool            `json:"va"`
-	Static   bool            `json:"st"`
-	Private  bool            `json:"pv"`
-	Abstract bool            `json:"ab"`
-	Final    bool            `json:"fi"`
-	Default  bool            `json:"df"`
-	ID       int             `json:"id"` // distinguishes local variables
-	Const    json.RawMessage `json:"cv"`
+	Generic string `json:"g"`
+	// TypeParams are a method's own type parameter names, in declared
+	// order.
+	TypeParams []string        `json:"tp"`
+	Varargs    bool            `json:"va"`
+	Static     bool            `json:"st"`
+	Private    bool            `json:"pv"`
+	Abstract   bool            `json:"ab"`
+	Final      bool            `json:"fi"`
+	Default    bool            `json:"df"`
+	ID         int             `json:"id"` // distinguishes local variables
+	Const      json.RawMessage `json:"cv"`
 }
 
 // Literal is a long, float, double or char constant.

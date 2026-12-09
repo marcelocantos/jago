@@ -167,6 +167,28 @@ whole: a JDK API outside the primitive list is not flagged by the
 sweep. It is caught later, by the translator, which refuses any JDK
 member without a model entry.
 
+**After the T4 review (Grok 4.7, `docs/reviews/T4-review.md`), which
+found sites wrongly marked as resolved statically.** A site is now
+resolved statically only when the constant settles it completely: a
+call that also takes a `ClassLoader` is always open (the loader
+decides where the name resolves); reflective lookups whose parameter
+types the sweep does not track (`getMethod`, `getConstructor`,
+`findVirtual`, `findStatic`) are always open; `ClassLoader.loadClass`
+is always open. A method reference to a primitive (`Class::forName`)
+is an open site, and a method reference to a modelled member with a
+dynamic argument is open. `findClass`, `findSystemClass`,
+`MethodHandle.invoke*` and `MethodHandleProxies` joined the list. A
+class reached only through an annotation's class literal
+(`@Conditional(X.class)`) is now kept code, and classes outside every
+framework that a dependency jar registers through `spring.factories`
+or `*.imports` are kept and reported.
+
+**Still true and still a limit.** The primitive list is enumerated,
+so a JDK entry point it omits is not flagged by the sweep. Service
+providers that a dependency jar registers under `META-INF/services`
+are not pulled into kept code; the `ServiceLoader` call that would run
+them is what is reported.
+
 **Reversal cost.** Low: both are data files.
 
 ## J8. The 82 framework types of the PetClinic measurement

@@ -197,7 +197,7 @@ func (app *App) add(name string, data []byte, origin string) {
 			return
 		}
 		app.LibResources[name] = true
-		if name == "META-INF/spring.factories" || strings.HasPrefix(name, "META-INF/spring/") || strings.HasSuffix(name, "spring-configuration-metadata.json") || name == "META-INF/spring-autoconfigure-metadata.properties" {
+		if name == "META-INF/spring.factories" || strings.HasPrefix(name, "META-INF/services/") || strings.HasPrefix(name, "META-INF/spring/") || strings.HasSuffix(name, "spring-configuration-metadata.json") || name == "META-INF/spring-autoconfigure-metadata.properties" {
 			app.LibMeta[name] = append(app.LibMeta[name], LibFile{Jar: origin, Data: data})
 		}
 		return

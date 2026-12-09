@@ -50,6 +50,21 @@ type ModelType struct {
 	// (docs/design/encoding.md), empty when the type never appears as
 	// a value (an annotation).
 	Go string `yaml:"go"`
+	// Embed is the Go struct an application class embeds when it
+	// extends this type ("java.RuntimeException"). Empty: extending
+	// the type is a diagnostic. An embeddable type's constructors are
+	// modelled as init methods on the struct (a bare method name), and
+	// instanceof on it is the assertion to its As_<Name> method.
+	Embed string `yaml:"embed"`
+	// Is is the Go type that instanceof and casts assert, when it is
+	// not Go (a concrete class whose static Go type is an interface),
+	// or "fn:pkg.Func" for a predicate func(any) bool.
+	Is string `yaml:"is"`
+	// Supers are the modelled supertypes of the type, by internal
+	// name. A member that is not listed on a type is looked up on its
+	// supers; for types in dependency jars the class files' own
+	// supertypes are consulted as well.
+	Supers []string `yaml:"supers"`
 	// Members is keyed by name+descriptor, or by bare name to model
 	// every overload.
 	Members map[string]ModelMember `yaml:"members"`

@@ -102,6 +102,11 @@ type Participant struct {
 	// Via lists the framework types or registration files that make it
 	// a participant.
 	Via []string `json:"via"`
+	// Names are the string constants in the class that name a class on
+	// the class path: what an import selector or a registrar may bring
+	// in by name. The participant stays an open decision point; this
+	// is what there is to see.
+	Names []string `json:"names_classes,omitempty"`
 }
 
 type sweeper struct {
@@ -251,6 +256,12 @@ func Run(app *appjar.App, cat *packs.Catalog, model *packs.Model) *Report {
 			rep.KeptLibrary = append(rep.KeptLibrary, name)
 		}
 	}
+	if rep.KeptLibrary == nil {
+		rep.KeptLibrary = []string{}
+	}
+	if rep.Primitives == nil {
+		rep.Primitives = []Primitive{}
+	}
 	sort.Strings(rep.KeptLibrary)
 	rep.Missing = sortedKeys(s.missing)
 	sort.Strings(rep.Skipped)
@@ -287,7 +298,12 @@ func (s *sweeper) sweepRef(c *classfile.Class, r *classfile.Ref, w Where, prims 
 			for _, a := range bm.Args {
 				switch k := a.(type) {
 				case classfile.MethodHandle:
-					// The target of a lambda or method reference.
+					// The target of a lambda or method reference. A
+					// reference to a primitive has no constant
+					// argument: whatever is passed later decides.
+					if p := s.primitiveFor(k.Ref, prims); p != nil {
+						rep.Primitives = append(rep.Primitives, Primitive{Where: w, Primitive: p.Owner + "." + p.Name + " (method reference)", Category: p.Category, Status: StatusOpen})
+					}
 					s.memberRef(k.Ref, w, members, noteType, nil)
 				case classfile.MethodType:
 					for _, t := range classfile.DescriptorClasses(k.Descriptor) {
@@ -341,7 +357,21 @@ func discharge(p *packs.Primitive, r *classfile.Ref, w Where) Primitive {
 		}
 		return nil
 	}
+	// A caller-supplied class loader decides where a name resolves.
+	if strings.Contains(r.Member.Descriptor[:strings.IndexByte(r.Member.Descriptor, ')')+1], "Ljava/lang/ClassLoader;") {
+		return out
+	}
 	switch p.Static {
+	case "arg0-class+arg1-string":
+		v, ok1 := cls(arg0())
+		var n string
+		ok2 := false
+		if len(r.Args) > 1 {
+			n, ok2 = str(r.Args[1])
+		}
+		if ok1 && ok2 {
+			out.Status, out.Value = StatusStatic, v+"#"+n
+		}
 	case "arg0-string":
 		if v, ok := str(arg0()); ok {
 			out.Status, out.Value = StatusStatic, v
@@ -394,14 +424,16 @@ func (s *sweeper) memberRef(m classfile.MemberRef, w Where, members map[string]*
 	sm.Sites = append(sm.Sites, w)
 	// A modelled member with a dynamic argument is resolved only when
 	// that argument is a constant at every site.
-	if sm.Status == StatusPack && r != nil {
+	if sm.Status == StatusPack {
 		mt := s.model.Types[owner]
 		mm, ok := mt.Members[m.Name+m.Descriptor]
 		if !ok {
 			mm = mt.Members[m.Name]
 		}
 		for _, i := range mm.Dynamic {
-			if i >= len(r.Args) || r.Args[i] == nil {
+			// r is nil for a method reference: its arguments arrive
+			// later and are never constants here.
+			if r == nil || i >= len(r.Args) || r.Args[i] == nil {
 				sm.Status = StatusOpen
 				sm.OpenReason = fmt.Sprintf("argument %d can name code and is not a constant at %s line %d", i, w.Class, w.Line)
 			}
@@ -477,7 +509,20 @@ func (s *sweeper) participant(name string, extKind map[string]string) *Participa
 			}
 		}
 	}
-	return &Participant{Class: name, Kind: kind, Via: sortedKeys(via)}
+	names := map[string]bool{}
+	for _, m := range s.app.Classes[name].Class.Methods {
+		if m.Code == nil {
+			continue
+		}
+		for i := range m.Code.Refs {
+			if str, ok := m.Code.Refs[i].Const.(string); ok && str != "" {
+				if _, found := s.app.Classes[strings.ReplaceAll(str, ".", "/")]; found && strings.Contains(str, ".") {
+					names[str] = true
+				}
+			}
+		}
+	}
+	return &Participant{Class: name, Kind: kind, Via: sortedKeys(via), Names: sortedKeys(names)}
 }
 
 // registered reports kept classes named by the registration files the
@@ -490,6 +535,9 @@ func (s *sweeper) registered(rep *Report) {
 		}
 	}
 	sort.Strings(files)
+	for name, via := range s.libRegistrations() {
+		rep.Participants = append(rep.Participants, Participant{Class: name, Kind: "registered", Via: via})
+	}
 	for _, path := range files {
 		text := strings.ReplaceAll(string(s.app.Resources[path]), "\\\n", "")
 		for _, line := range strings.Split(text, "\n") {
@@ -510,12 +558,78 @@ func (s *sweeper) registered(rep *Report) {
 	}
 }
 
+// registrationNames parses a spring.factories, *.imports or
+// META-INF/services file into the class names it lists.
+func registrationNames(data []byte) []string {
+	var out []string
+	text := strings.ReplaceAll(strings.ReplaceAll(string(data), "\r\n", "\n"), "\\\n", "")
+	for _, line := range strings.Split(text, "\n") {
+		if i := strings.IndexByte(line, '#'); i >= 0 {
+			line = line[:i]
+		}
+		if i := strings.IndexByte(line, '='); i >= 0 {
+			line = line[i+1:]
+		}
+		for _, n := range strings.Split(line, ",") {
+			if n = strings.TrimSpace(n); n != "" {
+				out = append(out, strings.ReplaceAll(n, ".", "/"))
+			}
+		}
+	}
+	return out
+}
+
+// libRegistrations returns the classes outside every framework that
+// dependency jars register, with the files that name them.
+func (s *sweeper) libRegistrations() map[string][]string {
+	out := map[string][]string{}
+	for path, files := range s.app.LibMeta {
+		// Spring's own registration files only. A service-loader file in
+		// a dependency registers a provider that runs only if its
+		// service is looked up, and that lookup is itself a swept
+		// primitive.
+		if path != "META-INF/spring.factories" && !strings.HasSuffix(path, ".imports") {
+			continue
+		}
+		for _, f := range files {
+			for _, name := range registrationNames(f.Data) {
+				e, ok := s.app.Classes[name]
+				if !ok || e.Origin == appjar.OriginApp || s.cat.FrameworkOf(name) != "" {
+					continue
+				}
+				out[name] = append(out[name], f.Jar+"!"+path)
+			}
+		}
+	}
+	for _, v := range out {
+		sort.Strings(v)
+	}
+	return out
+}
+
+func (s *sweeper) libRegistered() []string {
+	var out []string
+	for name := range s.libRegistrations() {
+		out = append(out, name)
+	}
+	sort.Strings(out)
+	return out
+}
+
 // closeKept computes kept code: the application's classes and every
 // dependency class outside the replaced frameworks that they reach.
 func (s *sweeper) closeKept() {
 	var work []string
 	for name, e := range s.app.Classes {
 		if e.Origin == appjar.OriginApp {
+			s.kept[name] = true
+			work = append(work, name)
+		}
+	}
+	// Classes outside every framework that a dependency jar registers
+	// with Spring or the service loader run without being referred to.
+	for _, name := range s.libRegistered() {
+		if !s.kept[name] {
 			s.kept[name] = true
 			work = append(work, name)
 		}
@@ -647,8 +761,13 @@ func classRefs(c *classfile.Class) []string {
 	out := append([]string{c.Super}, c.Interfaces...)
 	out = append(out, c.ConstantClasses()...)
 	out = append(out, classfile.DescriptorClasses(c.Signature)...)
+	out = append(out, annotationClasses(c.Annotations)...)
 	for _, list := range [][]*classfile.Member{c.Fields, c.Methods} {
 		for _, m := range list {
+			out = append(out, annotationClasses(m.Annotations)...)
+			for _, pa := range m.ParamAnnotations {
+				out = append(out, annotationClasses(pa)...)
+			}
 			out = append(out, classfile.DescriptorClasses(m.Descriptor)...)
 			out = append(out, classfile.DescriptorClasses(m.Signature)...)
 			out = append(out, m.Exceptions...)
@@ -661,6 +780,35 @@ func classRefs(c *classfile.Class) []string {
 					}
 				}
 			}
+		}
+	}
+	return out
+}
+
+// annotationClasses lists the classes annotations name: their types
+// and every class literal and enum type among their values. A class
+// reached only as @Conditional(X.class) is reached all the same.
+func annotationClasses(as []*classfile.Annotation) []string {
+	var out []string
+	var value func(v classfile.ElementValue)
+	value = func(v classfile.ElementValue) {
+		switch v.Tag {
+		case 'e':
+			out = append(out, classfile.DescriptorClasses(v.EnumType)...)
+		case 'c':
+			out = append(out, classfile.DescriptorClasses(v.Class)...)
+		case '@':
+			out = append(out, annotationClasses([]*classfile.Annotation{v.Annotation})...)
+		case '[':
+			for _, x := range v.Array {
+				value(x)
+			}
+		}
+	}
+	for _, a := range as {
+		out = append(out, a.TypeName())
+		for _, el := range a.Elements {
+			value(el.Value)
 		}
 	}
 	return out

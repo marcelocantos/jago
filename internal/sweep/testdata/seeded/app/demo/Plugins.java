@@ -28,4 +28,46 @@ public class Plugins {
     public boolean named(String s) {
         return StringUtils.hasText(s);
     }
+
+    // A constant name with a caller-supplied loader: the loader decides.
+    public Class<?> withLoader(ClassLoader loader) throws Exception {
+        return Class.forName("java.util.ArrayList", false, loader);
+    }
+
+    // A method reference to a primitive: the name arrives later.
+    public java.util.concurrent.Callable<Class<?>> deferred(String name) {
+        java.util.function.Function<String, Class<?>> f = Plugins::load2;
+        return () -> f.apply(name);
+    }
+
+    static Class<?> load2(String n) {
+        try {
+            return java.util.Optional.of(n).map(Plugins::unchecked).get();
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    static Class<?> unchecked(String n) {
+        java.util.function.Function<String, Object> raw = Plugins::quiet;
+        return (Class<?>) raw.apply(n);
+    }
+
+    static Object quiet(String n) {
+        return null;
+    }
+
+    public java.util.concurrent.Callable<Class<?>> reference() {
+        ThrowingLoader l = Class::forName;
+        return () -> l.load("x");
+    }
+
+    interface ThrowingLoader {
+        Class<?> load(String name) throws ClassNotFoundException;
+    }
+
+    // A reflective lookup whose parameter types are not constants.
+    public Object lookup(Class<?>[] types) throws Exception {
+        return String.class.getMethod("valueOf", types);
+    }
 }

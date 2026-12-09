@@ -385,6 +385,19 @@ public final class ExportPlugin implements Plugin {
                     if (x.isVarArgs()) {
                         sb.append(",\"va\":true");
                     }
+                    if (!x.getTypeParameters().isEmpty()) {
+                        // The method's own type parameters, in declared
+                        // order: the translator binds a call's type
+                        // arguments to them.
+                        sb.append(",\"tp\":[");
+                        for (int i = 0; i < x.getTypeParameters().size(); i++) {
+                            if (i > 0) {
+                                sb.append(',');
+                            }
+                            quote(sb, x.getTypeParameters().get(i).getSimpleName().toString());
+                        }
+                        sb.append(']');
+                    }
                     flags(sb, e);
                 }
                 case FIELD, ENUM_CONSTANT -> {

@@ -2,61 +2,39 @@
 
 The selection rule left these choices open, or a requirement could not be met. The rule was not weakened in silence.
 
-## Pilot family
+## The pilot is spring-petclinic-rest, not Fineract
 
 Question: which JDBC-write family is the pilot?
 
-Choice: `fineract` (Apache Fineract, `apache/fineract` at `98fa00773b22bec7c7373e7de1b0eec542d888bf`).
+Choice: family `petclinic`, service `spring-petclinic-rest` (`spring-petclinic/spring-petclinic-rest` at `476026ae8bc519b197bc70d55f936b3c6449972d`). It is not held out. The classic `spring-projects/spring-petclinic` stays in the corpus as well, because the rule requires it, and it is not the JDBC-write service.
 
-Alternatives: `nacos` (hash `569bf0af`), `thingsboard` (hash `b5ad60de`), `petclinic` (hash `c256e679`).
+Alternatives: keep `fineract` (the choice in `13141e0`); take `nacos`; take `thingsboard`.
 
-Why: JDBC-write families are ordered by the SHA-256 of the lower-case family name. `fineract` is `12b96fdbb607`, which is below every other family that meets the definition. It was built on a downloaded Temurin 25 JDK and booted against PostgreSQL 18.3 in Docker. Health returned 200 with status UP.
+Why this replaces `13141e0`: a JDBC-write candidate has to be a single deployable MVC service, and the transactional JDBC write and the denied request have to be Spring MVC handler methods (`@RestController` / `@RequestMapping`). Fineract's API resources are JAX-RS (`@Path`). `DatatablesApiResource` is `@Path("/v1/datatables")`, and the insert that the previous T10 operation named is a JAX-RS method. The only production Spring MVC controller is `LoginController`, a `@GetMapping("/login")` that returns the view name `login`. That is not a JDBC write. Fineract does not meet the definition. It is excluded under eligibility rule 1. It was built on a downloaded Temurin 25 JDK and it did boot against PostgreSQL; the exclusion is the HTTP stack, not a failed boot.
 
-Families checked and rejected as the pilot, because they do not meet the definition:
+`spring-petclinic-rest` is the next family that meets every part, and the only one that does.
 
-- `cas` (`0ab2b186`, below fineract). The default Tomcat starter depends only on `cas-server-webapp-init-tomcat`. JDBC support modules are optional overlays and are not in the deployable that boots. Same treatment as a module that is not packaged.
-- `jeesite` (`0bf93eee`, below fineract). `thinkgem/jeesite5` is Spring Boot and MyBatis, not Spring JDBC.
-- `shenyu`, `mall`, `ruoyi`, `xxl-job` hash below fineract and do not use Spring JDBC for a transactional write in the booted service. RuoYi's `JdbcTemplate` writes are in modules commented out of `yudao-server`.
-- `camunda` has `JdbcTemplate` only in tests.
+- Handler: `OwnerRestControllerV1.addOwner`, `POST /petclinic/api/owners`, declared `@RestController` and `@RequestMapping("/api")`. The mapping comes from the OpenAPI interface it implements.
+- Transaction: `ClinicServiceImpl.saveOwner` is `org.springframework.transaction.annotation.Transactional` and calls `ownerRepository.save`.
+- JDBC: with profile `jdbc`, that repository is `JdbcOwnerRepositoryImpl`. `save` inserts through `SimpleJdbcInsert` or updates through `NamedParameterJdbcTemplate`. `JdbcOwnerRepositoryImpl.delete` is annotated `jakarta.transaction.Transactional`, which is the JTA annotation. The Spring transaction boundary is the service method, and that is the one this decision relies on.
+- Access rule: `BasicAuthenticationConfig` is active only when `petclinic.security.enable=true`. Its `SecurityFilterChain` requires `anyRequest().authenticated()` with HTTP Basic. `addOwner` is also `@PreAuthorize("hasRole(@roles.OWNER_ADMIN)")`. The shipped default leaves security off. This boot set it on.
+- PostgreSQL: `application-postgres.properties` selects PostgreSQL by configuration (`POSTGRES_URL`, default `jdbc:postgresql://localhost/petclinic`). This boot set `POSTGRES_URL` to the labelled PostgreSQL 18.3 container and set `spring.docker.compose.enabled=false`, because that profile otherwise starts the project's own Compose file. The process logged profiles `postgres` and `jdbc`, connected, and `GET /petclinic/actuator/health` returned 200 as `admin`/`admin` and 401 with no credentials. The body status was UP.
+- History: `git rev-list --count HEAD -- 'src/main/**/*.java'` at the pin is 279, which is at least 40.
 
-`nacos` and `petclinic` (the REST service, profile `jdbc`) do meet the definition and hash higher, so they are not the pilot. `thingsboard` meets it on a source reading (`JdbcTemplate` updates inside `TransactionTemplate`, `SecurityFilterChain`, PostgreSQL) and also hashes higher. It has not been built yet. Nothing that hashes between `fineract` and those families has been shown to qualify. `gravitee` (`3ac47aae`) has a JDBC repository module and is still unresolved; it cannot replace the pilot.
+Families checked and rejected as JDBC-write candidates:
 
-The second JDBC-write family, which the rule holds out for T1, is not named in this commit. The corpus is not frozen.
+- `fineract` (`12b96fdb`). JAX-RS, as above.
+- `shenyu`, `cas`, `jeesite`, `mall`, `ruoyi`, `xxl-job`. No transactional Spring JDBC write in the booted service. `cas` (`0ab2b186`) hashes below Fineract; its default Tomcat starter does not include the JDBC modules. `jeesite` (`0bf93eee`) is MyBatis.
+- `gravitee` (`3ac47aae`). Not a Spring Boot service. The parent is `gravitee-parent` and the standalone process is Jetty.
+- `nacos` (`569bf0af`). It has Spring MVC controllers and explicit `JdbcTemplate` writes inside `TransactionTemplate`, and it configures Spring Security, so the feature booleans `jdbc` and `security` stay true. It is not a JDBC-write candidate: every `SecurityFilterChain` permits `/**`, and the boot that succeeded was MySQL, not PostgreSQL.
+- `thingsboard` (`b5ad60de`). Not cloned and not booted. The root POM depends on `org.thingsboard.ai:common:2.1.13-SNAPSHOT`, which is not on Maven Central, and the private repository returns HTTP 401. A handler was not named and PostgreSQL was not started, so it is not a candidate.
 
-## Develop is merge commits
+No other family both names such a handler and was booted on PostgreSQL. The corpus therefore has one JDBC-write family, not the three the rule requires. There is no second family to hold out, and there is no T1 service. PetClinic's family is never held out, which does not change that result: it is the pilot, and it would have been skipped in the every-third count anyway.
 
-Question: how do you walk Fineract's default branch when every first-parent commit is a GitHub merge?
+## Replay walk for spring-petclinic-rest
 
-Choice: skip those merges, and take non-merge commits reachable from the pinned revision (`git log --no-merges`).
+Question: the pin `476026ae` does not change main Java. Several later commits change only the OpenAPI document, tests, or dependencies.
 
-Alternatives: stop at zero commits, because a first-parent walk is entirely merges.
+Choice: `git log --no-merges` from the pin. Skip a commit with no Java file under `src/main/java`, and skip formatting, renames, refactors, and dependency or build commits. Take twenty. The oldest is `85366a56` (2025-04-15, Boot 3.4.4, artifact 3.4.3).
 
-Why: the rule says to skip merges and to take feature and bug-fix commits that change main Java. Those commits are the ones the merges brought in.
-
-## JDK 25 build
-
-Question: the host JDK is 21, and a Docker Temurin 25 build fails.
-
-Choice: download Temurin 25 for macOS aarch64 and run Gradle on the host. `build_image` is empty.
-
-Alternatives: exclude Fineract; keep fighting the container build.
-
-Why: QueryDSL codegen starts PostgreSQL through Testcontainers inside a Gradle worker. In the container that worker's `PATH` was null (`CommandLine.getSystemPath` threw), so codegen aborted before Docker was used. On the host, `PATH` and the Docker socket are both present. The pinned revision then built, and the jar booted. One failed container build, then the host build. That is the recipe.
-
-## Boot with TLS off
-
-Question: `server.ssl.enabled` defaults to true, with `classpath:keystore.jks`.
-
-Choice: set `FINERACT_SERVER_SSL_ENABLED=false` and serve HTTP on port 18443.
-
-Alternatives: boot HTTPS and trust the sample keystore.
-
-Why: the ready check is a plain HTTP GET. The keystore password `openmf` is the project's sample default; turning TLS off is a documented property, not a patch.
-
-## Remote jobs without Kafka
-
-Question: Kafka bootstrap defaults to `localhost:9092`, and no broker was running.
-
-Choice: set `FINERACT_REMOTE_JOB_MESSAGE_HANDLER_SPRING_EVENTS_ENABLED=true`, which the project's `fineract-common.env` also sets. Do not start Kafka for this boot.
-
-Why: the process came up and health was UP without a broker. Messaging stays true because the deployable includes Spring Kafka and the external-event producer. The boot itself used Spring events for remote jobs.
+Why: the rule says to skip merges, formatting, renames, dependency changes, documentation, and tests-only commits, and to keep features and bug fixes that change main Java. The pin is one of the skips. The oldest built with the host Temurin 21 JDK and `./mvnw`, and it booted with the same command line against a newly created `petclinic` database. Health returned 200 as `admin`/`admin` and 401 without credentials. Profiles were `postgres` and `jdbc`. PostgreSQL reported version 18.3. `--spring.docker.compose.enabled=false` is not a property this revision defines; the process started with it on the command line anyway. One earlier boot of this same jar returned 401 for `admin`/`admin` because `DROP DATABASE` had been run inside a transaction and the previous pin's bcrypt user was still in the table. That was a clerk error, not a recipe change. The clean-database boot is the one that counts.

@@ -8,7 +8,7 @@
         "message": "Could not open JDBC Connection for transaction",
         "cause": {
           "class": "java.sql.SQLTransientConnectionException",
-          "message": "jago-pool - Connection is not available, request timed out after 1005ms (total=4, active=4, idle=0, waiting=0)"
+          "message": "jago-pool - Connection is not available, request timed out after 1097ms (total=4, active=4, idle=0, waiting=0)"
         }
       }
     },
@@ -19,7 +19,7 @@
         "message": "Failed to obtain JDBC Connection",
         "cause": {
           "class": "java.sql.SQLTransientConnectionException",
-          "message": "jago-pool - Connection is not available, request timed out after 1005ms (total=4, active=4, idle=0, waiting=0)"
+          "message": "jago-pool - Connection is not available, request timed out after 1075ms (total=4, active=4, idle=0, waiting=0)"
         }
       }
     },

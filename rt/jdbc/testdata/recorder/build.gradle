@@ -12,6 +12,11 @@ plugins {
 }
 
 group = 'jago.recorder'
+
+// The driver builds outside the repository, under the scratch root.
+if (project.hasProperty('recorderBuildDir')) {
+    layout.buildDirectory = file(recorderBuildDir)
+}
 version = '0.1.0'
 
 java {

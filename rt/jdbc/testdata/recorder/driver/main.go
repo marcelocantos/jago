@@ -28,7 +28,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/marcelocantos/jago/rt/jdbc/jdbctest"
+	"github.com/marcelocantos/jago/rt/jdbc/jdbctest/harness"
 )
 
 func main() {
@@ -44,10 +44,22 @@ func main() {
 
 func run(boot, java, gradle string, only []string) error {
 	ctx := context.Background()
-	testdata := jdbctest.TestdataDir()
+	testdata := harness.TestdataDir()
 	project := filepath.Join(testdata, "recorder")
 
-	gradleArgs := []string{"-q", "-p", project}
+	// Build and work files live under the scratch root, not in the
+	// repository.
+	rootOut, err := exec.Command("scratch-root").Output()
+	if err != nil {
+		return fmt.Errorf("scratch-root: %w", err)
+	}
+	scratch := filepath.Join(strings.TrimSpace(string(rootOut)), "jago-jdbc-build")
+	buildDir := filepath.Join(scratch, "recorder")
+	if err := os.MkdirAll(scratch, 0o755); err != nil {
+		return err
+	}
+	gradleArgs := []string{"-q", "-p", project, "-PrecorderBuildDir=" + buildDir,
+		"--project-cache-dir", filepath.Join(scratch, "gradle-cache")}
 	if boot != "" {
 		gradleArgs = append(gradleArgs, "-PspringBootVersion="+boot)
 	}
@@ -72,7 +84,7 @@ func run(boot, java, gradle string, only []string) error {
 	line := parts[0] + "." + parts[1]
 
 	fmt.Fprintln(os.Stderr, "driver: starting PostgreSQL")
-	pg, err := jdbctest.StartPostgres(ctx)
+	pg, err := harness.StartPostgres(ctx)
 	if err != nil {
 		return err
 	}
@@ -86,7 +98,7 @@ func run(boot, java, gradle string, only []string) error {
 	if err != nil {
 		return err
 	}
-	args := []string{"-Duser.timezone=" + jdbctest.Zone, "-jar", filepath.Join(project, "build", "libs", "recorder.jar"),
+	args := []string{"-Duser.timezone=" + harness.Zone, "-jar", filepath.Join(buildDir, "libs", "recorder.jar"),
 		"--spring.datasource.url=" + pg.JDBCURL(),
 		"--spring.datasource.username=" + pg.User,
 		"--spring.datasource.password=" + pg.Password,
@@ -176,7 +188,7 @@ func run(boot, java, gradle string, only []string) error {
 		selected = only
 	}
 
-	work, err := os.MkdirTemp("", "jago-jdbc-record-")
+	work, err := os.MkdirTemp(scratch, "record-")
 	if err != nil {
 		return err
 	}
@@ -211,13 +223,13 @@ func run(boot, java, gradle string, only []string) error {
 		if err != nil {
 			return err
 		}
-		fixture := &jdbctest.Fixture{}
+		fixture := &harness.Fixture{}
 		if err := json.Unmarshal(data, fixture); err != nil {
 			return fmt.Errorf("%s: steps: %w", name, err)
 		}
 		fixture.Tables = tables
 		fixture.Transcript = transcript
-		path, err := jdbctest.FixturePath(name, line)
+		path, err := harness.FixturePath(name, line)
 		if err != nil {
 			return err
 		}
@@ -239,7 +251,7 @@ func run(boot, java, gradle string, only []string) error {
 	// no longer exists is removed, and the provenance file is rewritten.
 	if len(only) == 0 {
 		for _, pack := range []string{"jdbc", "tx"} {
-			dir := jdbctest.FixtureDir(pack, line)
+			dir := harness.FixtureDir(pack, line)
 			entries, err := os.ReadDir(dir)
 			if err != nil {
 				return err
@@ -267,8 +279,8 @@ func run(boot, java, gradle string, only []string) error {
 			for _, k := range libs {
 				fmt.Fprintf(&b, "%s: %s\n", k, versions[k])
 			}
-			fmt.Fprintf(&b, "postgresql server: %s (%s)\n", serverVersion, jdbctest.Image)
-			fmt.Fprintf(&b, "jvm default time zone: %s\n", jdbctest.Zone)
+			fmt.Fprintf(&b, "postgresql server: %s (%s)\n", serverVersion, harness.Image)
+			fmt.Fprintf(&b, "jvm default time zone: %s\n", harness.Zone)
 			fmt.Fprintf(&b, "scenarios: %d\n", len(names))
 			for _, n := range names {
 				fmt.Fprintf(&b, "  %s/%s\n", pack, n)
@@ -281,7 +293,7 @@ func run(boot, java, gradle string, only []string) error {
 	return nil
 }
 
-func serverVersion(ctx context.Context, pg *jdbctest.Postgres) (string, error) {
+func serverVersion(ctx context.Context, pg *harness.Postgres) (string, error) {
 	peer, err := pg.NewPeer(ctx)
 	if err != nil {
 		return "", err

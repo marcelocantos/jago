@@ -88,6 +88,11 @@
         "sql": "SET application_name = 'jago-peer'",
         "simple": true,
         "raw": "statement: SET application_name = 'jago-peer'"
+      },
+      {
+        "conn": 2,
+        "simple": true,
+        "raw": "statement: "
       }
     ]
   }

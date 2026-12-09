@@ -1,17 +1,19 @@
 // Copyright 2026 Marcelo Cantos
 // SPDX-License-Identifier: Apache-2.0
 
-// Package jdbctest is the harness that holds rt/jdbc and rt/tx to
-// fixtures recorded from real Spring. It starts a PostgreSQL in Docker,
-// resets it before a scenario, and afterwards reads what the server saw
-// (its statement log, per connection) and what the tables contain.
+// Package harness observes a scenario from outside whatever runs it. It
+// starts a PostgreSQL in Docker, resets it before a scenario, and
+// afterwards reads what the server saw (its statement log, per
+// connection) and what the tables contain.
 //
 // The same harness observes both sides: the recorder driver
 // (rt/jdbc/testdata/recorder/driver) uses it around a scenario run by
-// real Spring, and the Go tests use it around the same scenario run
-// through the packs. Everything it reports comes from the server, over
-// a connection of its own, so neither implementation can influence it.
-package jdbctest
+// real Spring, and the Go tests (through rt/jdbc/jdbctest) use it
+// around the same scenario run through the packs. Everything it
+// reports comes from the server, over a connection of its own, so
+// neither implementation can influence it. It imports neither rt/jdbc
+// nor rt/java: recording does not depend on the packs building.
+package harness
 
 import (
 	"context"
@@ -76,7 +78,7 @@ func TestdataDir() string {
 	if !ok {
 		panic("jdbctest: cannot locate its own source file")
 	}
-	return filepath.Join(filepath.Dir(filepath.Dir(file)), "testdata")
+	return filepath.Join(filepath.Dir(filepath.Dir(filepath.Dir(file))), "testdata")
 }
 
 // StartPostgres runs a fresh PostgreSQL container with statement logging on and

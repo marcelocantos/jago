@@ -59,8 +59,8 @@ func TestRiskyDecisionNeedsPassedOracleAndAnotherReviewer(t *testing.T) {
 		sum := sha256.Sum256([]byte(body))
 		return name, hex.EncodeToString(sum[:])
 	}
-	pass, passSum := write("pass.json", `{"verdict":"pass","cases":[{"name":"c1","differences":[]}]}`)
-	fail, failSum := write("fail.json", `{"verdict":"fail","cases":[{"name":"c1","differences":[{"channel":"http"}]}]}`)
+	pass, passSum := write("pass.json", `{"result":"pass","passed":1,"failed":0,"errors":0,"cases":[{"case":"c1","result":"pass"}]}`)
+	fail, failSum := write("fail.json", `{"result":"fail","passed":0,"failed":1,"errors":0,"cases":[{"case":"c1","result":"fail","differences":[{"channel":"http"}]}]}`)
 
 	cases := []struct {
 		name     string

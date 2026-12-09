@@ -17,3 +17,5 @@ Who made and who checked each piece. Updated as pieces land.
 | `rt/config` pack | Claude Sonnet 5.5 delegate | Gemini 4 Neon delegate (a trial model) | Round 1: REJECTED (`docs/reviews/rt-config-review.md`): 23 of the reviewer's 53 new Spring-recorded cases fail, including a panic and silently ignored `spring.config.import` forms. Back with the maker |
 | Sweep (🎯T4) | Claude Fable 5.2 (orchestrator) | Grok 4.7 delegate | Round 1: NOT ACHIEVED (`docs/reviews/T4-review.md`), eleven findings; fixed by the maker; round 2 running |
 | Front end and model (🎯T5) | Claude Fable 5.2 (orchestrator) | Grok 4.7 delegate | Round 1: NOT ACHIEVED (`docs/reviews/T5-review.md`), fifteen findings; fixed by the maker; round 2 running. Pilot half not yet judged |
+| Oracle (🎯T2) | Claude Opus 5.5 delegate | Grok 4.7 delegate (review running) | Maker reports all four contract acceptance items passing: 24 cases, fresh-JVM replay clean, five negative controls each named on its channel |
+| Seeded defects (🎯T6) | Gemini 4 Neon delegate (seeder; a trial model) | the oracle itself; results published by the seeder | Running. The oracle's maker has not been told what is seeded |

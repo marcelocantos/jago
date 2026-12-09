@@ -5,38 +5,34 @@ package decisions
 
 import "encoding/json"
 
-// ReportPassed reads an oracle replay report and says whether it
-// records a run with no differences and no errors. The oracle is a
-// separate program; this reads only the fields of its report that say
-// pass or fail, and treats anything it cannot read as a failure.
+// ReportPassed reads a report written by `jago-oracle replay` and says
+// whether it records a run in which every case passed. The oracle is a
+// separate program that this package does not import; only the fields
+// of its report that say pass or fail are read, and anything missing,
+// unreadable or unexpected is a failure.
 func ReportPassed(data []byte) bool {
 	var rep struct {
-		Verdict     string            `json:"verdict"`
-		Pass        *bool             `json:"pass"`
-		Differences []json.RawMessage `json:"differences"`
-		Errors      []json.RawMessage `json:"errors"`
-		Cases       []struct {
-			Differences []json.RawMessage `json:"differences"`
+		Result string `json:"result"`
+		Passed int    `json:"passed"`
+		Failed int    `json:"failed"`
+		Errors int    `json:"errors"`
+		Cases  []struct {
+			Case        string            `json:"case"`
+			Result      string            `json:"result"`
 			Error       string            `json:"error"`
+			Differences []json.RawMessage `json:"differences"`
 		} `json:"cases"`
 	}
 	if err := json.Unmarshal(data, &rep); err != nil {
 		return false
 	}
-	if len(rep.Differences) > 0 || len(rep.Errors) > 0 {
+	if rep.Result != "pass" || rep.Failed != 0 || rep.Errors != 0 || len(rep.Cases) == 0 || rep.Passed != len(rep.Cases) {
 		return false
 	}
 	for _, c := range rep.Cases {
-		if len(c.Differences) > 0 || c.Error != "" {
+		if c.Result != "pass" || c.Error != "" || len(c.Differences) > 0 {
 			return false
 		}
 	}
-	switch {
-	case rep.Pass != nil:
-		return *rep.Pass
-	case rep.Verdict != "":
-		return rep.Verdict == "pass"
-	}
-	// No explicit verdict: a report must at least list the cases run.
-	return len(rep.Cases) > 0
+	return true
 }

@@ -1,0 +1,52 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+//
+// The rt/jdbc and rt/tx fixture recorder: real Spring Boot, HikariCP and
+// pgjdbc running named scenarios. Built and driven by ./driver (see
+// ../../README.md, "Re-recording").
+
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version "${springBootVersion}"
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'jago.recorder'
+version = '0.1.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
+    implementation 'org.postgresql:postgresql'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.compilerArgs << '-parameters'
+}
+
+bootJar {
+    archiveFileName = 'recorder.jar'
+}
+
+// Prints the resolved versions of the libraries whose behaviour is
+// recorded, for the fixtures' provenance file.
+tasks.register('recordedVersions') {
+    def rc = configurations.runtimeClasspath
+    doLast {
+        rc.resolvedConfiguration.resolvedArtifacts
+            .collect { it.moduleVersion.id }
+            .findAll { it.name in ['spring-boot', 'spring-jdbc', 'spring-tx', 'HikariCP', 'postgresql'] }
+            .sort { it.name }
+            .each { println "@@version ${it.name} ${it.version}" }
+    }
+}

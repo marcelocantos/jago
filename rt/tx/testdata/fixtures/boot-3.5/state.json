@@ -1,0 +1,601 @@
+{
+  "scenario": "tx/state",
+  "steps": [
+    {
+      "name": "none.actual-active",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "false"
+      }
+    },
+    {
+      "name": "none.sync-active",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "false"
+      }
+    },
+    {
+      "name": "none.read-only",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "false"
+      }
+    },
+    {
+      "name": "none.name",
+      "value": {
+        "type": "null"
+      }
+    },
+    {
+      "name": "none.isolation",
+      "value": {
+        "type": "null"
+      }
+    },
+    {
+      "name": "none.status",
+      "exception": {
+        "class": "org.springframework.transaction.NoTransactionException",
+        "message": "No transaction aspect-managed TransactionStatus in scope"
+      }
+    },
+    {
+      "name": "required.actual-active",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "required.sync-active",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "required.read-only",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "false"
+      }
+    },
+    {
+      "name": "required.name",
+      "value": {
+        "type": "java.lang.String",
+        "value": "jago.recorder.TxService.required"
+      }
+    },
+    {
+      "name": "required.isolation",
+      "value": {
+        "type": "null"
+      }
+    },
+    {
+      "name": "required.status",
+      "value": {
+        "type": "java.lang.String",
+        "value": "new=true has=true savepoint=false rollbackOnly=false completed=false readOnly=false nested=false name=jago.recorder.TxService.required"
+      }
+    },
+    {
+      "name": "required-required.actual-active",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "required-required.sync-active",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "required-required.read-only",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "false"
+      }
+    },
+    {
+      "name": "required-required.name",
+      "value": {
+        "type": "java.lang.String",
+        "value": "jago.recorder.TxService.required"
+      }
+    },
+    {
+      "name": "required-required.isolation",
+      "value": {
+        "type": "null"
+      }
+    },
+    {
+      "name": "required-required.status",
+      "value": {
+        "type": "java.lang.String",
+        "value": "new=false has=true savepoint=false rollbackOnly=false completed=false readOnly=false nested=false name=jago.recorder.TxService.required"
+      }
+    },
+    {
+      "name": "required-requiresNew.actual-active",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "required-requiresNew.sync-active",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "required-requiresNew.read-only",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "false"
+      }
+    },
+    {
+      "name": "required-requiresNew.name",
+      "value": {
+        "type": "java.lang.String",
+        "value": "jago.recorder.TxService.requiresNew"
+      }
+    },
+    {
+      "name": "required-requiresNew.isolation",
+      "value": {
+        "type": "null"
+      }
+    },
+    {
+      "name": "required-requiresNew.status",
+      "value": {
+        "type": "java.lang.String",
+        "value": "new=true has=true savepoint=false rollbackOnly=false completed=false readOnly=false nested=false name=jago.recorder.TxService.requiresNew"
+      }
+    },
+    {
+      "name": "required-nested.actual-active",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "required-nested.sync-active",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "required-nested.read-only",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "false"
+      }
+    },
+    {
+      "name": "required-nested.name",
+      "value": {
+        "type": "java.lang.String",
+        "value": "jago.recorder.TxService.required"
+      }
+    },
+    {
+      "name": "required-nested.isolation",
+      "value": {
+        "type": "null"
+      }
+    },
+    {
+      "name": "required-nested.status",
+      "value": {
+        "type": "java.lang.String",
+        "value": "new=false has=true savepoint=true rollbackOnly=false completed=false readOnly=false nested=true name=jago.recorder.TxService.nested"
+      }
+    },
+    {
+      "name": "required-readOnly.actual-active",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "required-readOnly.sync-active",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "required-readOnly.read-only",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "false"
+      }
+    },
+    {
+      "name": "required-readOnly.name",
+      "value": {
+        "type": "java.lang.String",
+        "value": "jago.recorder.TxService.required"
+      }
+    },
+    {
+      "name": "required-readOnly.isolation",
+      "value": {
+        "type": "null"
+      }
+    },
+    {
+      "name": "required-readOnly.status",
+      "value": {
+        "type": "java.lang.String",
+        "value": "new=false has=true savepoint=false rollbackOnly=false completed=false readOnly=true nested=false name=jago.recorder.TxService.readOnly"
+      }
+    },
+    {
+      "name": "required-plain.actual-active",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "required-plain.sync-active",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "required-plain.read-only",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "false"
+      }
+    },
+    {
+      "name": "required-plain.name",
+      "value": {
+        "type": "java.lang.String",
+        "value": "jago.recorder.TxService.required"
+      }
+    },
+    {
+      "name": "required-plain.isolation",
+      "value": {
+        "type": "null"
+      }
+    },
+    {
+      "name": "required-plain.status",
+      "value": {
+        "type": "java.lang.String",
+        "value": "new=true has=true savepoint=false rollbackOnly=false completed=false readOnly=false nested=false name=jago.recorder.TxService.required"
+      }
+    },
+    {
+      "name": "readOnly.actual-active",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "readOnly.sync-active",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "readOnly.read-only",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "readOnly.name",
+      "value": {
+        "type": "java.lang.String",
+        "value": "jago.recorder.TxService.readOnly"
+      }
+    },
+    {
+      "name": "readOnly.isolation",
+      "value": {
+        "type": "null"
+      }
+    },
+    {
+      "name": "readOnly.status",
+      "value": {
+        "type": "java.lang.String",
+        "value": "new=true has=true savepoint=false rollbackOnly=false completed=false readOnly=true nested=false name=jago.recorder.TxService.readOnly"
+      }
+    },
+    {
+      "name": "serializable.actual-active",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "serializable.sync-active",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "serializable.read-only",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "false"
+      }
+    },
+    {
+      "name": "serializable.name",
+      "value": {
+        "type": "java.lang.String",
+        "value": "jago.recorder.TxService.serializable"
+      }
+    },
+    {
+      "name": "serializable.isolation",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "8"
+      }
+    },
+    {
+      "name": "serializable.status",
+      "value": {
+        "type": "java.lang.String",
+        "value": "new=true has=true savepoint=false rollbackOnly=false completed=false readOnly=false nested=false name=jago.recorder.TxService.serializable"
+      }
+    },
+    {
+      "name": "supportsReadOnly.actual-active",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "false"
+      }
+    },
+    {
+      "name": "supportsReadOnly.sync-active",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "supportsReadOnly.read-only",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "supportsReadOnly.name",
+      "value": {
+        "type": "java.lang.String",
+        "value": "jago.recorder.TxService.supportsReadOnly"
+      }
+    },
+    {
+      "name": "supportsReadOnly.isolation",
+      "value": {
+        "type": "null"
+      }
+    },
+    {
+      "name": "supportsReadOnly.status",
+      "value": {
+        "type": "java.lang.String",
+        "value": "new=false has=false savepoint=false rollbackOnly=false completed=false readOnly=true nested=false name=jago.recorder.TxService.supportsReadOnly"
+      }
+    },
+    {
+      "name": "notSupported.actual-active",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "false"
+      }
+    },
+    {
+      "name": "notSupported.sync-active",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "notSupported.read-only",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "false"
+      }
+    },
+    {
+      "name": "notSupported.name",
+      "value": {
+        "type": "java.lang.String",
+        "value": "jago.recorder.TxService.notSupported"
+      }
+    },
+    {
+      "name": "notSupported.isolation",
+      "value": {
+        "type": "null"
+      }
+    },
+    {
+      "name": "notSupported.status",
+      "value": {
+        "type": "java.lang.String",
+        "value": "new=false has=false savepoint=false rollbackOnly=false completed=false readOnly=false nested=false name=jago.recorder.TxService.notSupported"
+      }
+    },
+    {
+      "name": "nested.actual-active",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "nested.sync-active",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "nested.read-only",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "false"
+      }
+    },
+    {
+      "name": "nested.name",
+      "value": {
+        "type": "java.lang.String",
+        "value": "jago.recorder.TxService.nested"
+      }
+    },
+    {
+      "name": "nested.isolation",
+      "value": {
+        "type": "null"
+      }
+    },
+    {
+      "name": "nested.status",
+      "value": {
+        "type": "java.lang.String",
+        "value": "new=true has=true savepoint=false rollbackOnly=false completed=false readOnly=false nested=false name=jago.recorder.TxService.nested"
+      }
+    },
+    {
+      "name": "plain.actual-active",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "false"
+      }
+    },
+    {
+      "name": "plain.sync-active",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "false"
+      }
+    },
+    {
+      "name": "plain.read-only",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "false"
+      }
+    },
+    {
+      "name": "plain.name",
+      "value": {
+        "type": "null"
+      }
+    },
+    {
+      "name": "plain.isolation",
+      "value": {
+        "type": "null"
+      }
+    },
+    {
+      "name": "plain.status",
+      "exception": {
+        "class": "org.springframework.transaction.NoTransactionException",
+        "message": "No transaction aspect-managed TransactionStatus in scope"
+      }
+    }
+  ],
+  "tables": {
+    "account": [
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":100.00,\"active\":true,\"note\":null}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"second\"}",
+      "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"closed\"}"
+    ],
+    "audit": [],
+    "deferred_ref": [],
+    "entry": [
+      "{\"id\":1,\"account_id\":1,\"amount\":10.00,\"memo\":\"open\",\"created_at\":\"2024-03-01T09:30:00\"}",
+      "{\"id\":2,\"account_id\":1,\"amount\":-2.50,\"memo\":null,\"created_at\":\"2024-03-02T10:00:00\"}",
+      "{\"id\":3,\"account_id\":2,\"amount\":50.50,\"memo\":\"open\",\"created_at\":\"2024-03-03T11:15:30.123456\"}"
+    ],
+    "typed": [
+      "{\"id\":1,\"c_bool\":true,\"c_int2\":7,\"c_int4\":42,\"c_int8\":9000000000,\"c_float4\":1.5,\"c_float8\":2.25,\"c_numeric\":1234.560000,\"c_text\":\"text value\",\"c_varchar\":\"varchar value\",\"c_char\":\"ab   \",\"c_date\":\"2024-02-29\",\"c_time\":\"13:45:10\",\"c_ts\":\"2024-02-29T13:45:10.5\",\"c_tstz\":\"2024-02-29T13:45:10.5+00:00\",\"c_uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"c_bytea\":\"\\\\x00017f80ff\",\"c_jsonb\":{\"k\": [1, 2]},\"c_ints\":[1,2,3]}",
+      "{\"id\":2,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}"
+    ]
+  },
+  "transcript": {
+    "entries": [
+      {
+        "conn": 1,
+        "sql": "BEGIN",
+        "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 1,
+        "sql": "SAVEPOINT \"SAVEPOINT_1\"",
+        "raw": "execute \u003cunnamed\u003e: SAVEPOINT \"SAVEPOINT_1\""
+      },
+      {
+        "conn": 1,
+        "sql": "RELEASE SAVEPOINT \"SAVEPOINT_1\"",
+        "raw": "execute \u003cunnamed\u003e: RELEASE SAVEPOINT \"SAVEPOINT_1\""
+      },
+      {
+        "conn": 1,
+        "sql": "COMMIT",
+        "raw": "execute S_49: COMMIT"
+      },
+      {
+        "conn": 1,
+        "sql": "SHOW TRANSACTION ISOLATION LEVEL",
+        "raw": "execute \u003cunnamed\u003e: SHOW TRANSACTION ISOLATION LEVEL"
+      },
+      {
+        "conn": 1,
+        "sql": "SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL SERIALIZABLE",
+        "raw": "execute \u003cunnamed\u003e: SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL SERIALIZABLE"
+      },
+      {
+        "conn": 1,
+        "sql": "SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL READ COMMITTED",
+        "raw": "execute \u003cunnamed\u003e: SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL READ COMMITTED"
+      }
+    ],
+    "housekeeping": [
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'jago-peer'",
+        "raw": "statement: SET application_name = 'jago-peer'"
+      }
+    ]
+  }
+}

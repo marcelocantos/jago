@@ -1,0 +1,44 @@
+Recorded from real Spring by rt/jdbc/testdata/recorder. Do not edit; re-record.
+
+command: GOWORK=off go run ./rt/jdbc/testdata/recorder/driver -boot 3.5.16
+HikariCP: 6.3.3
+postgresql: 42.7.11
+spring-boot: 3.5.16
+spring-jdbc: 6.2.19
+spring-tx: 6.2.19
+postgresql server: 16.15 (Debian 16.15-1.pgdg13+2) (postgres:16)
+jvm default time zone: America/New_York
+scenarios: 33
+  jdbc/batch-update
+  jdbc/batch-update-failure
+  jdbc/bind-sql-types
+  jdbc/bind-types
+  jdbc/client-errors
+  jdbc/client-keys
+  jdbc/client-mapped-class
+  jdbc/client-query
+  jdbc/client-update
+  jdbc/errors
+  jdbc/execute
+  jdbc/generated-keys
+  jdbc/named-batch
+  jdbc/named-bean
+  jdbc/named-keys
+  jdbc/named-parsing
+  jdbc/named-query
+  jdbc/named-update
+  jdbc/query-callback-handler
+  jdbc/query-extractor
+  jdbc/query-for-list
+  jdbc/query-for-map
+  jdbc/query-for-object-mapper
+  jdbc/query-for-object-type
+  jdbc/query-rowmapper
+  jdbc/resultset-get-object-class
+  jdbc/resultset-getters
+  jdbc/resultset-navigation
+  jdbc/session
+  jdbc/single-column-types
+  jdbc/typed-insert-read
+  jdbc/update-args
+  jdbc/update-static

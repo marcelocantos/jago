@@ -1,0 +1,473 @@
+{
+  "scenario": "jdbc/bind-types",
+  "steps": [
+    {
+      "name": "Integer",
+      "value": {
+        "type": "java.lang.String",
+        "value": "integer|42"
+      }
+    },
+    {
+      "name": "Integer-negative",
+      "value": {
+        "type": "java.lang.String",
+        "value": "integer|-7"
+      }
+    },
+    {
+      "name": "Long",
+      "value": {
+        "type": "java.lang.String",
+        "value": "bigint|9000000000"
+      }
+    },
+    {
+      "name": "Short",
+      "value": {
+        "type": "java.lang.String",
+        "value": "smallint|7"
+      }
+    },
+    {
+      "name": "Byte",
+      "value": {
+        "type": "java.lang.String",
+        "value": "smallint|5"
+      }
+    },
+    {
+      "name": "Double",
+      "value": {
+        "type": "java.lang.String",
+        "value": "double precision|2.25"
+      }
+    },
+    {
+      "name": "Double-large",
+      "value": {
+        "type": "java.lang.String",
+        "value": "double precision|1e+20"
+      }
+    },
+    {
+      "name": "Float",
+      "value": {
+        "type": "java.lang.String",
+        "value": "real|1.5"
+      }
+    },
+    {
+      "name": "Boolean-true",
+      "value": {
+        "type": "java.lang.String",
+        "value": "boolean|true"
+      }
+    },
+    {
+      "name": "Boolean-false",
+      "value": {
+        "type": "java.lang.String",
+        "value": "boolean|false"
+      }
+    },
+    {
+      "name": "String",
+      "value": {
+        "type": "java.lang.String",
+        "value": "character varying|text"
+      }
+    },
+    {
+      "name": "String-empty",
+      "value": {
+        "type": "java.lang.String",
+        "value": "character varying|"
+      }
+    },
+    {
+      "name": "String-unicode",
+      "value": {
+        "type": "java.lang.String",
+        "value": "character varying|naïve — ☃"
+      }
+    },
+    {
+      "name": "Character",
+      "value": {
+        "type": "java.lang.String",
+        "value": "character varying|c"
+      }
+    },
+    {
+      "name": "BigDecimal",
+      "value": {
+        "type": "java.lang.String",
+        "value": "numeric|1234.5600"
+      }
+    },
+    {
+      "name": "BigDecimal-negative-scale",
+      "value": {
+        "type": "java.lang.String",
+        "value": "numeric|1000"
+      }
+    },
+    {
+      "name": "BigDecimal-zero",
+      "value": {
+        "type": "java.lang.String",
+        "value": "numeric|0.00"
+      }
+    },
+    {
+      "name": "BigInteger",
+      "value": {
+        "type": "java.lang.String",
+        "value": "numeric|123456789012345678901234567890"
+      }
+    },
+    {
+      "name": "LocalDate",
+      "value": {
+        "type": "java.lang.String",
+        "value": "date|2024-02-29"
+      }
+    },
+    {
+      "name": "LocalTime",
+      "value": {
+        "type": "java.lang.String",
+        "value": "time without time zone|13:45:10.123456"
+      }
+    },
+    {
+      "name": "LocalDateTime",
+      "value": {
+        "type": "java.lang.String",
+        "value": "timestamp without time zone|2024-02-29 13:45:10.5"
+      }
+    },
+    {
+      "name": "LocalDateTime-nanos",
+      "value": {
+        "type": "java.lang.String",
+        "value": "timestamp without time zone|2024-02-29 13:45:10.123457"
+      }
+    },
+    {
+      "name": "OffsetDateTime",
+      "value": {
+        "type": "java.lang.String",
+        "value": "timestamp with time zone|2024-02-29 06:45:10-05"
+      }
+    },
+    {
+      "name": "ZonedDateTime",
+      "exception": {
+        "class": "org.springframework.jdbc.BadSqlGrammarException",
+        "message": "PreparedStatementCallback; bad SQL grammar [SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT ? AS v) t]",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "Can't infer the SQL type to use for an instance of java.time.ZonedDateTime. Use setObject() with an explicit Types value to specify the type to use.",
+          "sql_state": "07006"
+        }
+      }
+    },
+    {
+      "name": "Instant",
+      "exception": {
+        "class": "org.springframework.jdbc.BadSqlGrammarException",
+        "message": "PreparedStatementCallback; bad SQL grammar [SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT ? AS v) t]",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "Can't infer the SQL type to use for an instance of java.time.Instant. Use setObject() with an explicit Types value to specify the type to use.",
+          "sql_state": "07006"
+        }
+      }
+    },
+    {
+      "name": "java.util.Date",
+      "value": {
+        "type": "java.lang.String",
+        "value": "text|2024-02-29 08:45:10.5-05"
+      }
+    },
+    {
+      "name": "java.sql.Date",
+      "value": {
+        "type": "java.lang.String",
+        "value": "text|2024-02-29 -05"
+      }
+    },
+    {
+      "name": "java.sql.Time",
+      "value": {
+        "type": "java.lang.String",
+        "value": "text|13:45:10-05"
+      }
+    },
+    {
+      "name": "java.sql.Timestamp",
+      "value": {
+        "type": "java.lang.String",
+        "value": "text|2024-02-29 13:45:10.5-05"
+      }
+    },
+    {
+      "name": "java.sql.Timestamp-summer",
+      "value": {
+        "type": "java.lang.String",
+        "value": "text|2024-07-01 08:00:00-04"
+      }
+    },
+    {
+      "name": "UUID",
+      "value": {
+        "type": "java.lang.String",
+        "value": "uuid|123e4567-e89b-12d3-a456-426614174000"
+      }
+    },
+    {
+      "name": "byte[]",
+      "value": {
+        "type": "java.lang.String",
+        "value": "bytea|\\x00017f80ff"
+      }
+    },
+    {
+      "name": "enum",
+      "exception": {
+        "class": "org.springframework.jdbc.BadSqlGrammarException",
+        "message": "PreparedStatementCallback; bad SQL grammar [SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT ? AS v) t]",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "Can't infer the SQL type to use for an instance of jago.recorder.TypeScenarios$Colour. Use setObject() with an explicit Types value to specify the type to use.",
+          "sql_state": "07006"
+        }
+      }
+    },
+    {
+      "name": "null",
+      "value": {
+        "type": "java.lang.String",
+        "value": "text|\u003cnull\u003e"
+      }
+    }
+  ],
+  "tables": {
+    "account": [
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":100.00,\"active\":true,\"note\":null}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"second\"}",
+      "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"closed\"}"
+    ],
+    "audit": [],
+    "deferred_ref": [],
+    "entry": [
+      "{\"id\":1,\"account_id\":1,\"amount\":10.00,\"memo\":\"open\",\"created_at\":\"2024-03-01T09:30:00\"}",
+      "{\"id\":2,\"account_id\":1,\"amount\":-2.50,\"memo\":null,\"created_at\":\"2024-03-02T10:00:00\"}",
+      "{\"id\":3,\"account_id\":2,\"amount\":50.50,\"memo\":\"open\",\"created_at\":\"2024-03-03T11:15:30.123456\"}"
+    ],
+    "typed": [
+      "{\"id\":1,\"c_bool\":true,\"c_int2\":7,\"c_int4\":42,\"c_int8\":9000000000,\"c_float4\":1.5,\"c_float8\":2.25,\"c_numeric\":1234.560000,\"c_text\":\"text value\",\"c_varchar\":\"varchar value\",\"c_char\":\"ab   \",\"c_date\":\"2024-02-29\",\"c_time\":\"13:45:10\",\"c_ts\":\"2024-02-29T13:45:10.5\",\"c_tstz\":\"2024-02-29T13:45:10.5+00:00\",\"c_uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"c_bytea\":\"\\\\x00017f80ff\",\"c_jsonb\":{\"k\": [1, 2]},\"c_ints\":[1,2,3]}",
+      "{\"id\":2,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}"
+    ]
+  },
+  "transcript": {
+    "entries": [
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '42'",
+        "raw": "execute \u003cunnamed\u003e: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '-7'",
+        "raw": "execute \u003cunnamed\u003e: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '9000000000'",
+        "raw": "execute \u003cunnamed\u003e: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '7'",
+        "raw": "execute \u003cunnamed\u003e: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '5'",
+        "raw": "execute S_9: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '2.25'",
+        "raw": "execute S_10: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '1e+20'",
+        "raw": "execute S_10: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '1.5'",
+        "raw": "execute S_11: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = 't'",
+        "raw": "execute S_12: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = 'f'",
+        "raw": "execute S_12: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = 'text'",
+        "raw": "execute S_13: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = ''",
+        "raw": "execute S_13: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = 'naïve — ☃'",
+        "raw": "execute S_13: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = 'c'",
+        "raw": "execute S_13: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '1234.5600'",
+        "raw": "execute S_14: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '1000'",
+        "raw": "execute S_14: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '0.00'",
+        "raw": "execute S_14: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '123456789012345678901234567890'",
+        "raw": "execute S_14: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '2024-02-29'",
+        "raw": "execute S_15: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '13:45:10.123456'",
+        "raw": "execute S_16: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '2024-02-29 13:45:10.5'",
+        "raw": "execute S_17: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '2024-02-29 13:45:10.123457'",
+        "raw": "execute S_17: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '2024-02-29 06:45:10-05'",
+        "raw": "execute S_18: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '2024-02-29 08:45:10.5-05'",
+        "raw": "execute S_19: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '2024-02-29 -05'",
+        "raw": "execute S_19: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '13:45:10-05'",
+        "raw": "execute S_19: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '2024-02-29 13:45:10.5-05'",
+        "raw": "execute S_19: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '2024-07-01 08:00:00-04'",
+        "raw": "execute S_19: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '123e4567-e89b-12d3-a456-426614174000'",
+        "raw": "execute S_20: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '\\x00017f80ff'",
+        "raw": "execute S_21: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = NULL",
+        "raw": "execute S_22: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      }
+    ],
+    "housekeeping": [
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'jago-peer'",
+        "raw": "statement: SET application_name = 'jago-peer'"
+      }
+    ]
+  }
+}

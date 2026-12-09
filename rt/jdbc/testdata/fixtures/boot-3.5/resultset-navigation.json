@@ -1,0 +1,355 @@
+{
+  "scenario": "jdbc/resultset-navigation",
+  "steps": [
+    {
+      "name": "row-before-next",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "0"
+      }
+    },
+    {
+      "name": "get-before-next",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "ResultSet not positioned properly, perhaps you need to call next.",
+        "sql_state": "24000"
+      }
+    },
+    {
+      "name": "next",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "row",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "by-index",
+      "value": {
+        "type": "java.lang.String",
+        "value": "1/alice/100.00"
+      }
+    },
+    {
+      "name": "label-exact",
+      "value": {
+        "type": "java.lang.String",
+        "value": "alice"
+      }
+    },
+    {
+      "name": "label-lower",
+      "value": {
+        "type": "java.lang.String",
+        "value": "alice"
+      }
+    },
+    {
+      "name": "label-upper",
+      "value": {
+        "type": "java.lang.String",
+        "value": "alice"
+      }
+    },
+    {
+      "name": "duplicate-label",
+      "value": {
+        "type": "java.lang.String",
+        "value": "1"
+      }
+    },
+    {
+      "name": "find-column",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "3"
+      }
+    },
+    {
+      "name": "find-column-missing",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "The column name missing was not found in this ResultSet.",
+        "sql_state": "42703"
+      }
+    },
+    {
+      "name": "index-zero",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "The column index is out of range: 0, number of columns: 6.",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "index-too-large",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "The column index is out of range: 7, number of columns: 6.",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "was-null-false",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "false"
+      }
+    },
+    {
+      "name": "was-null-true",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "int-of-null",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "column-count",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "6"
+      }
+    },
+    {
+      "name": "columns",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "id/id/int4/4"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Owner/Owner/varchar/12"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "balance/balance/numeric/2"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "note/note/text/12"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "dup/dup/int4/4"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "dup/dup/varchar/12"
+          }
+        ]
+      }
+    },
+    {
+      "name": "next-2",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "next-3",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "row-3",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "3"
+      }
+    },
+    {
+      "name": "next-4",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "false"
+      }
+    },
+    {
+      "name": "row-after-end",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "0"
+      }
+    },
+    {
+      "name": "get-after-end",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "ResultSet not positioned properly, perhaps you need to call next.",
+        "sql_state": "24000"
+      }
+    },
+    {
+      "name": "next-5",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "false"
+      }
+    },
+    {
+      "name": "typed-columns",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "id/int4/4/java.lang.Integer"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "c_bool/bool/-7/java.lang.Boolean"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "c_int2/int2/5/java.lang.Integer"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "c_int4/int4/4/java.lang.Integer"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "c_int8/int8/-5/java.lang.Long"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "c_float4/float4/7/java.lang.Float"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "c_float8/float8/8/java.lang.Double"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "c_numeric/numeric/2/java.math.BigDecimal"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "c_text/text/12/java.lang.String"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "c_varchar/varchar/12/java.lang.String"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "c_char/bpchar/1/java.lang.String"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "c_date/date/91/java.sql.Date"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "c_time/time/92/java.sql.Time"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "c_ts/timestamp/93/java.sql.Timestamp"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "c_tstz/timestamptz/93/java.sql.Timestamp"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "c_uuid/uuid/1111/java.util.UUID"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "c_bytea/bytea/-2/[B"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "c_jsonb/jsonb/1111/org.postgresql.util.PGobject"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "c_ints/_int4/2003/java.sql.Array"
+          }
+        ]
+      }
+    }
+  ],
+  "tables": {
+    "account": [
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":100.00,\"active\":true,\"note\":null}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"second\"}",
+      "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"closed\"}"
+    ],
+    "audit": [],
+    "deferred_ref": [],
+    "entry": [
+      "{\"id\":1,\"account_id\":1,\"amount\":10.00,\"memo\":\"open\",\"created_at\":\"2024-03-01T09:30:00\"}",
+      "{\"id\":2,\"account_id\":1,\"amount\":-2.50,\"memo\":null,\"created_at\":\"2024-03-02T10:00:00\"}",
+      "{\"id\":3,\"account_id\":2,\"amount\":50.50,\"memo\":\"open\",\"created_at\":\"2024-03-03T11:15:30.123456\"}"
+    ],
+    "typed": [
+      "{\"id\":1,\"c_bool\":true,\"c_int2\":7,\"c_int4\":42,\"c_int8\":9000000000,\"c_float4\":1.5,\"c_float8\":2.25,\"c_numeric\":1234.560000,\"c_text\":\"text value\",\"c_varchar\":\"varchar value\",\"c_char\":\"ab   \",\"c_date\":\"2024-02-29\",\"c_time\":\"13:45:10\",\"c_ts\":\"2024-02-29T13:45:10.5\",\"c_tstz\":\"2024-02-29T13:45:10.5+00:00\",\"c_uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"c_bytea\":\"\\\\x00017f80ff\",\"c_jsonb\":{\"k\": [1, 2]},\"c_ints\":[1,2,3]}",
+      "{\"id\":2,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}"
+    ]
+  },
+  "transcript": {
+    "entries": [
+      {
+        "conn": 1,
+        "sql": "SELECT id, owner AS \"Owner\", balance, note, id AS dup, owner AS dup FROM account ORDER BY id",
+        "raw": "execute \u003cunnamed\u003e: SELECT id, owner AS \"Owner\", balance, note, id AS dup, owner AS dup FROM account ORDER BY id"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT c.oid, a.attnum, a.attname, c.relname, n.nspname, a.attnotnull OR (t.typtype = 'd' AND t.typnotnull), a.attidentity != '' OR pg_catalog.pg_get_expr(d.adbin, d.adrelid) LIKE '%nextval(%' FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON (c.relnamespace = n.oid) JOIN pg_catalog.pg_attribute a ON (c.oid = a.attrelid) JOIN pg_catalog.pg_type t ON (a.atttypid = t.oid) LEFT JOIN pg_catalog.pg_attrdef d ON (d.adrelid = a.attrelid AND d.adnum = a.attnum) JOIN (SELECT 16385 AS oid , 1 AS attnum UNION ALL SELECT 16385, 2 UNION ALL SELECT 16385, 3 UNION ALL SELECT 16385, 5 UNION ALL SELECT 16385, 1 UNION ALL SELECT 16385, 2) vals ON (c.oid = vals.oid AND a.attnum = vals.attnum) where c.oid in (16385)",
+        "raw": "execute \u003cunnamed\u003e: SELECT c.oid, a.attnum, a.attname, c.relname, n.nspname, a.attnotnull OR (t.typtype = 'd' AND t.typnotnull), a.attidentity != '' OR pg_catalog.pg_get_expr(d.adbin, d.adrelid) LIKE '%nextval(%' FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON (c.relnamespace = n.oid) JOIN pg_catalog.pg_attribute a ON (c.oid = a.attrelid) JOIN pg_catalog.pg_type t ON (a.atttypid = t.oid) LEFT JOIN pg_catalog.pg_attrdef d ON (d.adrelid = a.attrelid AND d.adnum = a.attnum) JOIN (SELECT 16385 AS oid , 1 AS attnum UNION ALL SELECT 16385, 2 UNION ALL SELECT 16385, 3 UNION ALL SELECT 16385, 5 UNION ALL SELECT 16385, 1 UNION ALL SELECT 16385, 2) vals ON (c.oid = vals.oid AND a.attnum = vals.attnum) where c.oid in (16385)"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM typed WHERE id = 1",
+        "raw": "execute \u003cunnamed\u003e: SELECT * FROM typed WHERE id = 1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT c.oid, a.attnum, a.attname, c.relname, n.nspname, a.attnotnull OR (t.typtype = 'd' AND t.typnotnull), a.attidentity != '' OR pg_catalog.pg_get_expr(d.adbin, d.adrelid) LIKE '%nextval(%' FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON (c.relnamespace = n.oid) JOIN pg_catalog.pg_attribute a ON (c.oid = a.attrelid) JOIN pg_catalog.pg_type t ON (a.atttypid = t.oid) LEFT JOIN pg_catalog.pg_attrdef d ON (d.adrelid = a.attrelid AND d.adnum = a.attnum) JOIN (SELECT 16419 AS oid , 1 AS attnum) vals ON (c.oid = vals.oid AND a.attnum = vals.attnum) where c.oid in (16419)",
+        "raw": "execute \u003cunnamed\u003e: SELECT c.oid, a.attnum, a.attname, c.relname, n.nspname, a.attnotnull OR (t.typtype = 'd' AND t.typnotnull), a.attidentity != '' OR pg_catalog.pg_get_expr(d.adbin, d.adrelid) LIKE '%nextval(%' FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON (c.relnamespace = n.oid) JOIN pg_catalog.pg_attribute a ON (c.oid = a.attrelid) JOIN pg_catalog.pg_type t ON (a.atttypid = t.oid) LEFT JOIN pg_catalog.pg_attrdef d ON (d.adrelid = a.attrelid AND d.adnum = a.attnum) JOIN (SELECT 16419 AS oid , 1 AS attnum) vals ON (c.oid = vals.oid AND a.attnum = vals.attnum) where c.oid in (16419)"
+      }
+    ],
+    "housekeeping": [
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'jago-peer'",
+        "raw": "statement: SET application_name = 'jago-peer'"
+      }
+    ]
+  }
+}

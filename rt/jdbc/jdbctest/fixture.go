@@ -1,0 +1,192 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+package jdbctest
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strings"
+)
+
+// Value is the recorded form of a value: its Java class name and a
+// canonical text, or its items. The recorder's Enc.java writes it for
+// Java values; Encode writes it for Go values.
+type Value struct {
+	Type    string     `json:"type"`
+	Class   string     `json:"class,omitempty"`
+	Value   *string    `json:"value,omitempty"`
+	Text    string     `json:"text,omitempty"`
+	Items   []Value    `json:"items,omitempty"`
+	Entries [][2]Value `json:"entries,omitempty"`
+}
+
+// Exception is a recorded throwable.
+type Exception struct {
+	Class        string     `json:"class"`
+	Message      *string    `json:"message"`
+	SQLState     *string    `json:"sql_state,omitempty"`
+	UpdateCounts *Value     `json:"update_counts,omitempty"`
+	Cause        *Exception `json:"cause,omitempty"`
+}
+
+// Step is one recorded step of a scenario.
+type Step struct {
+	Name      string     `json:"name"`
+	Value     *Value     `json:"value,omitempty"`
+	Exception *Exception `json:"exception,omitempty"`
+	// Peer is what a second connection saw: the first column of each
+	// row.
+	Peer      []string `json:"peer,omitempty"`
+	PeerError string   `json:"peer_error,omitempty"`
+}
+
+// Fixture is everything recorded for one scenario.
+type Fixture struct {
+	Scenario   string              `json:"scenario"`
+	Steps      []Step              `json:"steps"`
+	Tables     map[string][]string `json:"tables"`
+	Transcript *Transcript         `json:"transcript"`
+}
+
+// FixtureDir is the fixture directory of a pack ("jdbc" or "tx") for a
+// Spring Boot line ("3.5").
+func FixtureDir(pack, bootLine string) string {
+	return filepath.Join(filepath.Dir(filepath.Dir(TestdataDir())), pack, "testdata", "fixtures", "boot-"+bootLine)
+}
+
+// FixturePath is where the fixture of a scenario ("jdbc/update-args")
+// lives.
+func FixturePath(scenario, bootLine string) (string, error) {
+	pack, name, ok := strings.Cut(scenario, "/")
+	if !ok || (pack != "jdbc" && pack != "tx") {
+		return "", fmt.Errorf("jdbctest: scenario %q must be named jdbc/... or tx/...", scenario)
+	}
+	return filepath.Join(FixtureDir(pack, bootLine), name+".json"), nil
+}
+
+// ReadFixture loads a recorded fixture.
+func ReadFixture(scenario, bootLine string) (*Fixture, error) {
+	path, err := FixturePath(scenario, bootLine)
+	if err != nil {
+		return nil, err
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	f := &Fixture{}
+	if err := json.Unmarshal(data, f); err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	return f, nil
+}
+
+// Recorded lists the scenarios of a pack that have a fixture.
+func Recorded(pack, bootLine string) ([]string, error) {
+	entries, err := os.ReadDir(FixtureDir(pack, bootLine))
+	if err != nil {
+		return nil, err
+	}
+	var names []string
+	for _, e := range entries {
+		if name, ok := strings.CutSuffix(e.Name(), ".json"); ok {
+			names = append(names, pack+"/"+name)
+		}
+	}
+	sort.Strings(names)
+	return names, nil
+}
+
+// Texts that differ between two runs of the same implementation and are
+// masked on both sides before comparing: a pool wait in milliseconds,
+// and a transaction deadline.
+var noise = []struct {
+	re   *regexp.Regexp
+	repl string
+}{
+	{regexp.MustCompile(`request timed out after \d+ms`), "request timed out after <N>ms"},
+	{regexp.MustCompile(`deadline was .*$`), "deadline was <T>"},
+}
+
+func mask(s *string) *string {
+	if s == nil {
+		return nil
+	}
+	out := *s
+	for _, n := range noise {
+		out = n.re.ReplaceAllString(out, n.repl)
+	}
+	return &out
+}
+
+func maskException(e *Exception) *Exception {
+	if e == nil {
+		return nil
+	}
+	c := *e
+	c.Message = mask(e.Message)
+	c.Cause = maskException(e.Cause)
+	return &c
+}
+
+// Diff compares what the packs did with what Spring did and returns one
+// line per difference, empty when they agree. Statement transcripts
+// compare the SQL text, the parameters as the server rendered them, the
+// errors the server raised and which connection each arrived on.
+func Diff(want, got *Fixture) []string {
+	var diffs []string
+	add := func(format string, args ...any) { diffs = append(diffs, fmt.Sprintf(format, args...)) }
+
+	for i := 0; i < len(want.Steps) || i < len(got.Steps); i++ {
+		if i >= len(got.Steps) {
+			add("step %d %q: recorded from Spring, missing here", i, want.Steps[i].Name)
+			continue
+		}
+		if i >= len(want.Steps) {
+			add("step %d %q: not in the recording", i, got.Steps[i].Name)
+			continue
+		}
+		w, g := want.Steps[i], got.Steps[i]
+		w.Exception, g.Exception = maskException(w.Exception), maskException(g.Exception)
+		wj, gj := compact(w), compact(g)
+		if wj != gj {
+			add("step %d %q:\n    spring: %s\n    go:     %s", i, w.Name, wj, gj)
+		}
+	}
+
+	for _, table := range Tables {
+		w, g := want.Tables[table], got.Tables[table]
+		if compact(w) != compact(g) {
+			add("table %s:\n    spring: %s\n    go:     %s", table, compact(w), compact(g))
+		}
+	}
+
+	we, ge := want.Transcript.Entries, got.Transcript.Entries
+	for i := 0; i < len(we) || i < len(ge); i++ {
+		var w, g Entry
+		if i < len(we) {
+			w = we[i]
+		}
+		if i < len(ge) {
+			g = ge[i]
+		}
+		w.Raw, g.Raw = "", ""
+		if w != g {
+			add("transcript entry %d:\n    spring: %s\n    go:     %s", i, compact(w), compact(g))
+		}
+	}
+	return diffs
+}
+
+func compact(v any) string {
+	data, err := json.Marshal(v)
+	if err != nil {
+		return "<" + err.Error() + ">"
+	}
+	return string(data)
+}

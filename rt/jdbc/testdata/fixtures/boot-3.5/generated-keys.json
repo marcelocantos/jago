@@ -1,0 +1,384 @@
+{
+  "scenario": "jdbc/generated-keys",
+  "steps": [
+    {
+      "name": "return-generated-keys",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "get-key-many-columns",
+      "exception": {
+        "class": "org.springframework.dao.InvalidDataAccessApiUsageException",
+        "message": "The getKey method should only be used when a single key is returned. The current key entry contains multiple keys: [{id=4, account_id=1, amount=7.25, memo=gen, created_at=2024-01-01 00:00:00.0}]"
+      }
+    },
+    {
+      "name": "get-keys",
+      "value": {
+        "type": "map",
+        "class": "org.springframework.util.LinkedCaseInsensitiveMap",
+        "entries": [
+          [
+            {
+              "type": "java.lang.String",
+              "value": "id"
+            },
+            {
+              "type": "java.lang.Long",
+              "value": "4"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "account_id"
+            },
+            {
+              "type": "java.lang.Integer",
+              "value": "1"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "amount"
+            },
+            {
+              "type": "java.math.BigDecimal",
+              "value": "7.25"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "memo"
+            },
+            {
+              "type": "java.lang.String",
+              "value": "gen"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "created_at"
+            },
+            {
+              "type": "java.sql.Timestamp",
+              "value": "2024-01-01 00:00:00.0"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "get-key-list",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "map",
+            "class": "org.springframework.util.LinkedCaseInsensitiveMap",
+            "entries": [
+              [
+                {
+                  "type": "java.lang.String",
+                  "value": "id"
+                },
+                {
+                  "type": "java.lang.Long",
+                  "value": "4"
+                }
+              ],
+              [
+                {
+                  "type": "java.lang.String",
+                  "value": "account_id"
+                },
+                {
+                  "type": "java.lang.Integer",
+                  "value": "1"
+                }
+              ],
+              [
+                {
+                  "type": "java.lang.String",
+                  "value": "amount"
+                },
+                {
+                  "type": "java.math.BigDecimal",
+                  "value": "7.25"
+                }
+              ],
+              [
+                {
+                  "type": "java.lang.String",
+                  "value": "memo"
+                },
+                {
+                  "type": "java.lang.String",
+                  "value": "gen"
+                }
+              ],
+              [
+                {
+                  "type": "java.lang.String",
+                  "value": "created_at"
+                },
+                {
+                  "type": "java.sql.Timestamp",
+                  "value": "2024-01-01 00:00:00.0"
+                }
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "column-names",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "get-key",
+      "value": {
+        "type": "java.lang.Long",
+        "value": "5"
+      }
+    },
+    {
+      "name": "get-key-as-long",
+      "value": {
+        "type": "java.lang.Long",
+        "value": "5"
+      }
+    },
+    {
+      "name": "get-key-as-integer",
+      "exception": {
+        "class": "org.springframework.dao.DataRetrievalFailureException",
+        "message": "The generated key type is not supported. Unable to cast [java.lang.Long] to [java.lang.Integer]."
+      }
+    },
+    {
+      "name": "get-keys-single",
+      "value": {
+        "type": "map",
+        "class": "org.springframework.util.LinkedCaseInsensitiveMap",
+        "entries": [
+          [
+            {
+              "type": "java.lang.String",
+              "value": "id"
+            },
+            {
+              "type": "java.lang.Long",
+              "value": "5"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "two-column-names",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "get-keys-two",
+      "value": {
+        "type": "map",
+        "class": "org.springframework.util.LinkedCaseInsensitiveMap",
+        "entries": [
+          [
+            {
+              "type": "java.lang.String",
+              "value": "id"
+            },
+            {
+              "type": "java.lang.Long",
+              "value": "6"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "created_at"
+            },
+            {
+              "type": "java.sql.Timestamp",
+              "value": "2024-01-01 00:00:00.0"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "multi-row",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "2"
+      }
+    },
+    {
+      "name": "get-key-multi-row",
+      "exception": {
+        "class": "org.springframework.dao.InvalidDataAccessApiUsageException",
+        "message": "The getKey method should only be used when a single key is returned. The current key entry contains multiple keys: [{id=1}, {id=2}]"
+      }
+    },
+    {
+      "name": "get-keys-multi-row",
+      "exception": {
+        "class": "org.springframework.dao.InvalidDataAccessApiUsageException",
+        "message": "The getKeys method should only be used when keys for a single row are returned. The current key list contains keys for multiple rows: [{id=1}, {id=2}]"
+      }
+    },
+    {
+      "name": "get-key-list-multi-row",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "map",
+            "class": "org.springframework.util.LinkedCaseInsensitiveMap",
+            "entries": [
+              [
+                {
+                  "type": "java.lang.String",
+                  "value": "id"
+                },
+                {
+                  "type": "java.lang.Integer",
+                  "value": "1"
+                }
+              ]
+            ]
+          },
+          {
+            "type": "map",
+            "class": "org.springframework.util.LinkedCaseInsensitiveMap",
+            "entries": [
+              [
+                {
+                  "type": "java.lang.String",
+                  "value": "id"
+                },
+                {
+                  "type": "java.lang.Integer",
+                  "value": "2"
+                }
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "no-rows",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "0"
+      }
+    },
+    {
+      "name": "get-key-empty",
+      "value": {
+        "type": "null"
+      }
+    },
+    {
+      "name": "get-keys-empty",
+      "value": {
+        "type": "null"
+      }
+    },
+    {
+      "name": "plain-creator",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    }
+  ],
+  "tables": {
+    "account": [
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":100.00,\"active\":true,\"note\":\"creator\"}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"second\"}",
+      "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"closed\"}"
+    ],
+    "audit": [
+      "{\"id\":1,\"what\":\"a\"}",
+      "{\"id\":2,\"what\":\"b\"}"
+    ],
+    "deferred_ref": [],
+    "entry": [
+      "{\"id\":1,\"account_id\":1,\"amount\":10.00,\"memo\":\"open\",\"created_at\":\"2024-03-01T09:30:00\"}",
+      "{\"id\":2,\"account_id\":1,\"amount\":-2.50,\"memo\":null,\"created_at\":\"2024-03-02T10:00:00\"}",
+      "{\"id\":3,\"account_id\":2,\"amount\":50.50,\"memo\":\"open\",\"created_at\":\"2024-03-03T11:15:30.123456\"}",
+      "{\"id\":4,\"account_id\":1,\"amount\":7.25,\"memo\":\"gen\",\"created_at\":\"2024-01-01T00:00:00\"}",
+      "{\"id\":5,\"account_id\":2,\"amount\":1.00,\"memo\":null,\"created_at\":\"2024-01-01T00:00:00\"}",
+      "{\"id\":6,\"account_id\":2,\"amount\":2.00,\"memo\":null,\"created_at\":\"2024-01-01T00:00:00\"}"
+    ],
+    "typed": [
+      "{\"id\":1,\"c_bool\":true,\"c_int2\":7,\"c_int4\":42,\"c_int8\":9000000000,\"c_float4\":1.5,\"c_float8\":2.25,\"c_numeric\":1234.560000,\"c_text\":\"text value\",\"c_varchar\":\"varchar value\",\"c_char\":\"ab   \",\"c_date\":\"2024-02-29\",\"c_time\":\"13:45:10\",\"c_ts\":\"2024-02-29T13:45:10.5\",\"c_tstz\":\"2024-02-29T13:45:10.5+00:00\",\"c_uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"c_bytea\":\"\\\\x00017f80ff\",\"c_jsonb\":{\"k\": [1, 2]},\"c_ints\":[1,2,3]}",
+      "{\"id\":2,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}"
+    ]
+  },
+  "transcript": {
+    "entries": [
+      {
+        "conn": 1,
+        "sql": "INSERT INTO entry (account_id, amount, memo) VALUES ($1, $2, $3)\nRETURNING *",
+        "parameters": "$1 = '1', $2 = '7.25', $3 = 'gen'",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO entry (account_id, amount, memo) VALUES ($1, $2, $3)\nRETURNING *"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO entry (account_id, amount) VALUES ($1, $2)\nRETURNING \"id\"",
+        "parameters": "$1 = '2', $2 = '1.00'",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO entry (account_id, amount) VALUES ($1, $2)\nRETURNING \"id\""
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO entry (account_id, amount) VALUES ($1, $2)\nRETURNING \"id\", \"created_at\"",
+        "parameters": "$1 = '2', $2 = '2.00'",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO entry (account_id, amount) VALUES ($1, $2)\nRETURNING \"id\", \"created_at\""
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (what) VALUES ('a'), ('b')\nRETURNING \"id\"",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO audit (what) VALUES ('a'), ('b')\nRETURNING \"id\""
+      },
+      {
+        "conn": 1,
+        "sql": "UPDATE audit SET what = 'x' WHERE id = $1\nRETURNING *",
+        "parameters": "$1 = '999'",
+        "raw": "execute \u003cunnamed\u003e: UPDATE audit SET what = 'x' WHERE id = $1\nRETURNING *"
+      },
+      {
+        "conn": 1,
+        "sql": "UPDATE account SET note = $1 WHERE id = $2",
+        "parameters": "$1 = 'creator', $2 = '1'",
+        "raw": "execute \u003cunnamed\u003e: UPDATE account SET note = $1 WHERE id = $2"
+      }
+    ],
+    "housekeeping": [
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'jago-peer'",
+        "raw": "statement: SET application_name = 'jago-peer'"
+      }
+    ]
+  }
+}

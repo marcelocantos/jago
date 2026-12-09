@@ -2,7 +2,7 @@
 # A go.work in the parent directory does not list this module.
 export GOWORK := off
 
-.PHONY: all build test vet
+.PHONY: all build test vet gate
 
 all: build
 
@@ -12,8 +12,15 @@ build:
 vet:
 	go vet ./...
 
-test:
-	go test ./...
+# The front end's annotation-processor test needs Lombok and MapStruct
+# (see apt-libs below); tests that need Docker or a JDK fail without
+# them rather than passing unrun.
+test: apt-libs
+	JAGO_APT_LIBS=$(APT_LIBS) go test ./...
+
+# The standing gate: everything that can be checked without the
+# corpus. Long; run it detached (cv -d -pool default -label gate gate).
+gate: vet test
 
 # --- oracle (owned by the oracle maker; see oracle/README.md) ----------
 ORACLE_BIN := bin/jago-oracle
@@ -41,13 +48,15 @@ oracle-test: oracle-fixture
 oracle-selftest: oracle-fixture oracle-bin
 	JAVA_HOME="$(ORACLE_JAVA_HOME)" ORACLE_BIN="$(ORACLE_BIN)" oracle/selftest.sh "$(ORACLE_SCRATCH)"
 
-# The front end's annotation-processor test needs Lombok and MapStruct.
+# Lombok and MapStruct for the front end's annotation-processor test.
 # They are fetched into a scratch directory, never into the repository.
 APT_LIBS := $(shell scratch-root)/jago-apt-libs
-.PHONY: frontend-apt-test
-frontend-apt-test:
+.PHONY: apt-libs frontend-apt-test
+apt-libs:
 	mkdir -p $(APT_LIBS)
 	test -f $(APT_LIBS)/lombok.jar || curl -fsSL -o $(APT_LIBS)/lombok.jar https://repo1.maven.org/maven2/org/projectlombok/lombok/1.18.40/lombok-1.18.40.jar
 	test -f $(APT_LIBS)/mapstruct.jar || curl -fsSL -o $(APT_LIBS)/mapstruct.jar https://repo1.maven.org/maven2/org/mapstruct/mapstruct/1.6.3/mapstruct-1.6.3.jar
 	test -f $(APT_LIBS)/mapstruct-processor.jar || curl -fsSL -o $(APT_LIBS)/mapstruct-processor.jar https://repo1.maven.org/maven2/org/mapstruct/mapstruct-processor/1.6.3/mapstruct-processor-1.6.3.jar
+
+frontend-apt-test: apt-libs
 	JAGO_APT_LIBS=$(APT_LIBS) go test ./internal/frontend/

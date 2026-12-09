@@ -243,14 +243,3 @@ func fullRequestURL(request HttpServletRequest) string {
 	}
 	return url
 }
-
-// baseURL is the scheme, host and port of the request, for redirects.
-func baseURL(request HttpServletRequest) string {
-	scheme := strings.ToLower(request.GetScheme())
-	port := request.GetServerPort()
-	url := scheme + "://" + request.GetServerName()
-	if !(scheme == "http" && port == 80) && !(scheme == "https" && port == 443) {
-		url += ":" + java.IntToString(port)
-	}
-	return url + orEmpty(request.GetContextPath())
-}

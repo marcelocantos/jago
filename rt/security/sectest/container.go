@@ -230,6 +230,8 @@ func (r *ServletRequest) ChangeSessionId() string {
 // buffered, and committing follows the servlet rules the security
 // filters depend on.
 type ServletResponse struct {
+	// base is scheme://host[:port] of the request, for redirects.
+	base         string
 	status       int32
 	headers      http.Header
 	body         []byte
@@ -283,6 +285,11 @@ func (w *ServletResponse) SendRedirect(location string) {
 	}
 	w.body = nil
 	w.status = 302
+	// Tomcat 10 makes a relative location absolute (useRelativeRedirects
+	// is off); the security filters pass a relative one, as Spring's do.
+	if strings.HasPrefix(location, "/") && w.base != "" {
+		location = w.base + location
+	}
 	w.headers.Set("Location", location)
 	w.committed = true
 }
@@ -407,6 +414,7 @@ func (c *Container) ServeHTTP(out http.ResponseWriter, in *http.Request) {
 		query: query, hasQuery: hasQuery, attributes: map[string]any{}, dispatch: security.DispatchRequest,
 	}
 	request.attributes[outputAttribute] = response
+	response.base = request.GetScheme() + "://" + in.Host
 	if c.ForwardHeaders && strings.EqualFold(in.Header.Get("X-Forwarded-Proto"), "https") {
 		request.secure = true
 	}

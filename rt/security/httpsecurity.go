@@ -964,7 +964,7 @@ func (c *LogoutConfigurer) build(repository *contextRepository) Filter {
 			if response.IsCommitted() {
 				return
 			}
-			response.SendRedirect(baseURL(request) + successURL)
+			response.SendRedirect(orEmpty(request.GetContextPath()) + successURL)
 		})
 		success = redirect
 		if c.http.basic != nil {

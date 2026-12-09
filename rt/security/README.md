@@ -261,7 +261,9 @@ aliases of them). The container must:
   `sendError` inside it leaves the bare status;
 - provide sessions (`JSESSIONID`): the request cache, CSRF and the
   session policies create and read them;
-- give `getWriter()` the servlet default charset;
+- give `getWriter()` the servlet default charset, and make a relative
+  `sendRedirect` location absolute, as Tomcat 10 does (the filters pass
+  a relative one, as Spring's do);
 - not model `getUserPrincipal`, `getRemoteUser`, `isUserInRole`,
   `authenticate`, `login`, `logout`.
 
@@ -328,6 +330,10 @@ func (this *SecuredService) docOwner__proxy(th *java.Thread, doc *Doc) string {
 each against the Java types at build time and emits the accessor.
 `Expression.BeanCalls()` lists the `@bean.method` calls for the
 dispatcher. A denial panics with `AuthorizationDeniedException`.
+
+**The generated module** needs `golang.org/x/crypto` (scrypt, Argon2,
+MD4) and `rt/wiring` (the two auto-configuration conditions) beside
+this package.
 
 **Build-time checks.**
 

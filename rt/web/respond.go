@@ -1,0 +1,528 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+package web
+
+import (
+	"fmt"
+	"html"
+	"net/http"
+	"strings"
+	"time"
+
+	"github.com/marcelocantos/jago/rt/json"
+)
+
+// ---- what a handler adapter calls to write a result
+
+// ResponseStatus applies a method's @ResponseStatus after it returned.
+// With a reason Spring calls sendError and ignores the return value.
+func (c *Ctx) ResponseStatus(code int, reason string) {
+	if reason != "" {
+		c.SendError(code, reason)
+		c.res.handled = true
+		return
+	}
+	c.res.status = code
+}
+
+// Text writes a String return value; a null String writes nothing.
+func (c *Ctx) Text(s string) {
+	if c.res.handled || s == NullString {
+		return
+	}
+	c.write(s, nil)
+}
+
+// Body writes a @ResponseBody return value as type t; null writes nothing.
+func (c *Ctx) Body(t *json.Type, v any) {
+	if c.res.handled || c.app.cfg.JSON.IsNull(v) {
+		return
+	}
+	c.write(v, t)
+}
+
+// Problem writes a ProblemDetail return value.
+func (c *Ctx) Problem(p *ProblemDetail) {
+	if c.res.handled || p == nil {
+		return
+	}
+	// A ProblemDetail returned from a handler sets the response status.
+	if p.Status != 0 {
+		c.res.status = p.Status
+	}
+	c.writeProblem(p)
+}
+
+// Entity writes a ResponseEntity return value: status, headers, then
+// the body as type t (the entity's type argument; json.ObjectType when
+// it is a wildcard or Object). A null entity writes nothing.
+func (c *Ctx) Entity(e *ResponseEntity, t *json.Type) {
+	if c.res.handled || e == nil {
+		return
+	}
+	e.Headers.Each(func(name string, values []string) {
+		key := http.CanonicalHeaderKey(name)
+		if key == "Vary" {
+			for _, v := range values {
+				c.res.header.Add(key, v)
+			}
+			return
+		}
+		c.res.header[key] = append([]string{}, values...)
+	})
+	c.res.status = e.Status
+	if e.Status == http.StatusOK && (c.Request.Method == http.MethodGet || c.Request.Method == http.MethodHead) && c.notModified() {
+		c.res.status = http.StatusNotModified
+		return
+	}
+	if e.Body == nil || c.app.cfg.JSON.IsNull(e.Body) {
+		return
+	}
+	if p, ok := e.Body.(*ProblemDetail); ok {
+		c.writeProblem(p)
+		return
+	}
+	if t == nil {
+		t = json.ObjectType
+	}
+	c.write(e.Body, t)
+}
+
+// notModified is ServletWebRequest.checkNotModified for the ETag and
+// Last-Modified the handler set.
+func (c *Ctx) notModified() bool {
+	if inm := c.Request.Header.Values("If-None-Match"); len(inm) > 0 {
+		etag := c.res.header.Get("Etag")
+		if etag == "" {
+			return false
+		}
+		weak := func(s string) string { return strings.TrimPrefix(strings.TrimSpace(s), "W/") }
+		for _, line := range inm {
+			for _, candidate := range strings.Split(line, ",") {
+				if strings.TrimSpace(candidate) == "*" || weak(candidate) == weak(etag) {
+					return true
+				}
+			}
+		}
+		return false
+	}
+	ims := c.Request.Header.Get("If-Modified-Since")
+	lm := c.res.header.Get("Last-Modified")
+	if ims == "" || lm == "" {
+		return false
+	}
+	t1, err1 := http.ParseTime(ims)
+	t2, err2 := http.ParseTime(lm)
+	return err1 == nil && err2 == nil && !t2.After(t1)
+}
+
+// ---- writeWithMessageConverters
+
+var (
+	stringProducible = []MediaType{MediaTextPlain, MediaAll, MediaJSON, MediaJSONPlus}
+	bytesProducible  = []MediaType{MediaOctet, MediaAll, MediaJSON, MediaJSONPlus}
+	jsonProducible   = []MediaType{MediaJSON, MediaJSONPlus}
+	problemTypes     = []MediaType{MediaProblemJSON}
+)
+
+func jsonCompatible(m MediaType) bool {
+	return MediaJSON.Includes(m) || MediaJSONPlus.Includes(m) || m.CompatibleWith(MediaJSON) && !m.Concrete()
+}
+
+// acceptable is the request's acceptable media types, most specific
+// first; an unparsable Accept header raises 406.
+func (c *Ctx) acceptable() []MediaType {
+	if c.q.badAccept {
+		value := strings.Join(c.Request.Header.Values("Accept"), ", ")
+		_, err := ParseMediaTypes(value)
+		msg := "Too many elements"
+		if err != nil {
+			msg = err.Error()
+		}
+		panic(newNotAcceptable(nil, "Could not parse 'Accept' header ["+value+"]: "+msg))
+	}
+	return c.q.accept
+}
+
+// selectMediaType chooses the media type for a body given what the
+// converters can produce for it.
+func (c *Ctx) selectMediaType(producible []MediaType, fallback []MediaType) MediaType {
+	if ct := c.res.header.Get("Content-Type"); ct != "" {
+		if m, err := ParseMediaType(ct); err == nil && m.Concrete() {
+			return m
+		}
+	}
+	acceptable := c.acceptable()
+	if c.route != nil && len(c.route.produces) > 0 {
+		producible = nil
+		for _, e := range c.route.produces {
+			if !e.negated {
+				producible = append(producible, e.media)
+			}
+		}
+	}
+	compatible := func(producible []MediaType) []MediaType {
+		var out []MediaType
+		for _, a := range acceptable {
+			for _, p := range producible {
+				if !a.CompatibleWith(p) {
+					continue
+				}
+				// getMostSpecificMediaType: the producible type takes the
+				// acceptable one's quality; the acceptable one wins a tie.
+				pq := p
+				if q, ok := a.Param("q"); ok {
+					pq = p.WithoutQuality()
+					pq.Params = append(pq.Params, [2]string{"q", q})
+				}
+				if pq.moreSpecific(a) {
+					out = append(out, pq)
+				} else {
+					out = append(out, a)
+				}
+			}
+		}
+		return out
+	}
+	types := compatible(producible)
+	if len(types) == 0 && fallback != nil {
+		types = compatible(fallback)
+		if len(types) == 0 {
+			types = fallback
+		}
+	}
+	if len(types) == 0 {
+		panic(newNotAcceptable(producible, ""))
+	}
+	sortBySpecificity(types)
+	for _, t := range types {
+		if t.Concrete() {
+			return t.WithoutQuality()
+		}
+		if t.EqualsTypeAndSubtype(MediaAll) || (t.Type == "application" && t.Subtype == "*") {
+			return MediaOctet
+		}
+	}
+	panic(newNotAcceptable(producible, ""))
+}
+
+// write is AbstractMessageConverterMethodProcessor.writeWithMessageConverters
+// for a non-null body: a String, a byte array, or a value for Jackson.
+func (c *Ctx) write(v any, t *json.Type) {
+	switch x := v.(type) {
+	case string:
+		m := c.selectMediaType(stringProducible, nil)
+		// StringHttpMessageConverter adds its charset except for JSON.
+		if _, has := m.Param("charset"); !has && !(MediaJSON.Includes(m) || m.Type == "application" && strings.HasSuffix(m.Subtype, "+json")) {
+			m = m.WithCharset("UTF-8")
+		}
+		body := []byte(x)
+		if cs, _ := m.Param("charset"); strings.EqualFold(cs, "ISO-8859-1") || strings.EqualFold(cs, "US-ASCII") {
+			body = latin1(x)
+		}
+		c.commit(m, body)
+	case []int8:
+		m := c.selectMediaType(bytesProducible, nil)
+		if !MediaOctet.Includes(m) && jsonCompatible(m) {
+			c.writeJSON(m, v, t)
+			return
+		}
+		raw := make([]byte, len(x))
+		for i, b := range x {
+			raw[i] = byte(b)
+		}
+		c.commit(m, raw)
+	default:
+		m := c.selectMediaType(jsonProducible, nil)
+		if !jsonCompatible(m) {
+			panic(newNotWritable("No converter for ["+className(t)+"] with preset Content-Type '"+c.res.header.Get("Content-Type")+"'", nil))
+		}
+		c.writeJSON(m, v, t)
+	}
+}
+
+func className(t *json.Type) string {
+	if t == nil {
+		return "class java.lang.Object"
+	}
+	return "class " + t.Class
+}
+
+func latin1(s string) []byte {
+	out := make([]byte, 0, len(s))
+	for _, r := range s {
+		if r > 0xFF {
+			out = append(out, '?')
+		} else {
+			out = append(out, byte(r))
+		}
+	}
+	return out
+}
+
+func (c *Ctx) writeJSON(m MediaType, v any, t *json.Type) {
+	if t == nil {
+		t = json.ObjectType
+	}
+	body, err := c.app.cfg.JSON.Write(t, v)
+	if err != nil {
+		if we, ok := err.(*json.WriteError); ok {
+			if we.Class == json.ClassDefinition {
+				panic(newConversion("Type definition error: "+we.Message, err))
+			}
+			panic(newNotWritable("Could not write JSON: "+we.Message, err))
+		}
+		// A type this pack refuses: the operation should not have been converted.
+		panic(newNotWritable(err.Error(), err))
+	}
+	c.commit(m, body)
+}
+
+// commit sets the content type and body, with the Content-Disposition
+// Spring adds against reflected file download.
+func (c *Ctx) commit(m MediaType, body []byte) {
+	c.res.header.Set("Content-Type", m.String())
+	c.contentDisposition()
+	c.res.body = body
+}
+
+// safeExtensions are the extensions Spring serves without a
+// Content-Disposition, and the ones whose media type is an image, audio
+// or video type or ends in +xml (which it derives from the servlet
+// container's MIME table; this is the part of that table in common use).
+var safeExtensions = map[string]bool{
+	"txt": true, "text": true, "yml": true, "properties": true, "csv": true,
+	"json": true, "xml": true, "atom": true, "rss": true,
+	"png": true, "jpe": true, "jpeg": true, "jpg": true, "gif": true, "wbmp": true, "bmp": true,
+	"ico": true, "svg": true, "svgz": true, "webp": true, "tif": true, "tiff": true, "avif": true, "heic": true,
+	"mp3": true, "wav": true, "ogg": true, "oga": true, "m4a": true, "aac": true, "flac": true, "mid": true, "midi": true,
+	"mp4": true, "m4v": true, "mov": true, "avi": true, "mpeg": true, "mpg": true, "webm": true, "ogv": true, "mkv": true,
+	"xhtml": true, "xsl": true, "xslt": true, "rdf": true, "mathml": true, "xul": true,
+}
+
+func (c *Ctx) contentDisposition() {
+	if c.res.header.Get("Content-Disposition") != "" {
+		return
+	}
+	if s := c.res.status; s < 200 || (s > 299 && s < 400) {
+		return
+	}
+	path := c.q.rawPath
+	file := path[strings.LastIndexByte(path, '/')+1:]
+	params := ""
+	if i := strings.IndexByte(file, ';'); i >= 0 {
+		params, file = file[i:], file[:i]
+	}
+	safe := func(name string) bool {
+		name, _ = percentDecode(name)
+		i := strings.LastIndexByte(name, '.')
+		if i < 0 || i == len(name)-1 {
+			return true
+		}
+		ext := strings.ToLower(name[i+1:])
+		if strings.TrimSpace(ext) == "" || safeExtensions[ext] {
+			return true
+		}
+		if c.pattern != "" && strings.HasSuffix(c.pattern, "."+ext) {
+			return true
+		}
+		if ext == "html" && c.route != nil {
+			for _, e := range c.route.produces {
+				if !e.negated && e.media.EqualsTypeAndSubtype(MediaTextHTML) {
+					return true
+				}
+			}
+		}
+		return false
+	}
+	if !safe(file) || !safe(params) {
+		c.res.header.Add("Content-Disposition", "inline;filename=f.txt")
+	}
+}
+
+// ---- ProblemDetail
+
+func boxInt(v int) *int32 {
+	x := int32(v)
+	return &x
+}
+
+// writeProblem writes an RFC 9457 body. Spring negotiates it against
+// application/problem+json and falls back to that type whatever the
+// client accepts.
+func (c *Ctx) writeProblem(p *ProblemDetail) {
+	jdk := c.app.cfg.JSON.Config().JDK
+	m := jdk.NewMap("java.util.LinkedHashMap")
+	jdk.Put(m, "type", problemType(p))
+	if t := problemTitle(p); t != NullString {
+		jdk.Put(m, "title", t)
+	}
+	jdk.Put(m, "status", boxInt(p.Status))
+	if p.Detail != NullString {
+		jdk.Put(m, "detail", p.Detail)
+	}
+	instance := p.Instance
+	if instance == NullString {
+		instance = c.q.rawPath
+	}
+	jdk.Put(m, "instance", instance)
+	for _, prop := range p.Properties {
+		jdk.Put(m, prop.Name, prop.Value)
+	}
+	media := c.selectMediaType(problemTypes, problemTypes)
+	c.writeJSON(media, m, json.ObjectType)
+}
+
+// ---- Boot's error handling (BasicErrorController, DefaultErrorAttributes)
+
+func (c *Ctx) include(setting, param string) bool {
+	switch setting {
+	case "always":
+		return true
+	case "on_param":
+		v, ok := c.param(param)
+		return ok && !(len(v) > 0 && strings.EqualFold(v[0], "false"))
+	}
+	return false
+}
+
+// renderError writes the error response for a sendError or an
+// unresolved exception: what Boot's /error mapping produces.
+func (a *App) renderError(c *Ctx) {
+	status := c.res.status
+	direct := c.exception == nil && !c.res.hasMessage && c.q.rawPath == a.cfg.Error.Path && c.route == nil
+	if status == http.StatusNoContent {
+		return
+	}
+	// The error mapping is negotiated on its own: HTML when the client
+	// prefers text/html, JSON otherwise.
+	wantHTML := false
+	accept := c.q.accept
+	if !c.q.badAccept {
+		for _, t := range accept {
+			if t.EqualsTypeAndSubtype(MediaTextHTML) {
+				wantHTML = true
+				break
+			}
+			if t.EqualsTypeAndSubtype(MediaAll) {
+				break
+			}
+			if MediaTextHTML.CompatibleWith(t) {
+				wantHTML = true
+				break
+			}
+		}
+	}
+	now := a.cfg.Now()
+	e := &a.cfg.Error
+	bodyStatus, errorText := status, ""
+	if direct {
+		bodyStatus, errorText = 999, "None"
+	} else if phrase, ok := reasonPhrases[status]; ok {
+		errorText = phrase
+	} else {
+		errorText = fmt.Sprintf("Http Status %d", status)
+	}
+	message, exception := "", ""
+	var result *BindingResult
+	if c.exception != nil {
+		class, msg, _, _ := a.describe(c.exception)
+		exception = class
+		if v, ok := c.exception.(*MethodArgumentNotValidException); ok {
+			result = v.Result
+		}
+		switch {
+		case result != nil:
+			message = fmt.Sprintf("Validation failed for object='%s'. Error count: %d", result.ObjectName, len(result.Errors))
+		case c.res.hasMessage:
+			message = c.res.message
+		case msg != NullString && msg != "":
+			message = msg
+		default:
+			message = "No message available"
+		}
+	} else if c.res.hasMessage {
+		message = c.res.message
+	} else {
+		message = "No message available"
+	}
+	showMessage := c.include(e.IncludeMessage, "message")
+	showErrors := result != nil && c.include(e.IncludeBindingErrors, "errors")
+	showPath := c.include(e.IncludePath, "path")
+
+	if wantHTML && e.Whitelabel {
+		var b strings.Builder
+		b.WriteString("<html><body><h1>Whitelabel Error Page</h1><p>This application has no explicit mapping for /error, so you are seeing this as a fallback.</p>")
+		b.WriteString("<div id='created'>" + now.UTC().Format("Mon Jan 02 15:04:05 MST 2006") + "</div>")
+		fmt.Fprintf(&b, "<div>There was an unexpected error (type=%s, status=%d).</div>", html.EscapeString(errorText), bodyStatus)
+		if showMessage {
+			b.WriteString("<div>" + html.EscapeString(message) + "</div>")
+		}
+		b.WriteString("</body></html>")
+		c.res.header.Set("Content-Type", "text/html;charset=UTF-8")
+		c.res.header.Set("Content-Language", a.locale(c))
+		c.res.body = []byte(b.String())
+		return
+	}
+	// The JSON body, when the client accepts JSON at all.
+	acceptsJSON := !c.q.badAccept
+	if acceptsJSON {
+		acceptsJSON = false
+		for _, t := range accept {
+			if t.CompatibleWith(MediaJSON) || t.CompatibleWith(MediaJSONPlus) {
+				acceptsJSON = true
+			}
+		}
+	}
+	if !acceptsJSON {
+		c.res.body = nil
+		return
+	}
+	jdk := a.cfg.JSON.Config().JDK
+	m := jdk.NewMap("java.util.LinkedHashMap")
+	jdk.Put(m, "timestamp", jdk.Date.Make(now.UnixMilli()))
+	jdk.Put(m, "status", boxInt(bodyStatus))
+	jdk.Put(m, "error", errorText)
+	if e.IncludeException && exception != "" {
+		jdk.Put(m, "exception", exception)
+	}
+	if showMessage {
+		jdk.Put(m, "message", message)
+	}
+	if showErrors {
+		jdk.Put(m, "errors", result.errorAttributes(jdk))
+	}
+	if showPath && !direct {
+		jdk.Put(m, "path", c.q.rawPath)
+	}
+	body, err := a.cfg.JSON.Write(json.ObjectType, m)
+	if err != nil {
+		panic(err)
+	}
+	selected := MediaJSON
+	for _, t := range accept {
+		if t.Concrete() && (MediaJSON.Includes(t) || MediaJSONPlus.Includes(t)) {
+			selected = t.WithoutQuality()
+			break
+		}
+		if t.CompatibleWith(MediaJSON) {
+			break
+		}
+	}
+	c.commit(selected, body)
+}
+
+// locale is the response locale as a language tag.
+func (a *App) locale(c *Ctx) string {
+	if al := c.Request.Header.Get("Accept-Language"); al != "" {
+		first, _, _ := strings.Cut(al, ",")
+		first, _, _ = strings.Cut(first, ";")
+		if first = strings.TrimSpace(first); first != "" && first != "*" {
+			return first
+		}
+	}
+	return a.cfg.Locale
+}
+
+var _ = time.Now

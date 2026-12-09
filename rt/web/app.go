@@ -1,0 +1,785 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+// Package web is jago's stand-in for Spring MVC under Spring Boot: the
+// DispatcherServlet's choice of handler, argument binding, response
+// writing, exception resolution and Boot's error handling. Generated
+// code registers every handler mapping of the application as a Route
+// whose Handler binds the arguments, calls the translated controller
+// method and writes the result. A request whose mapping is not
+// converted is proxied to the original Java service.
+//
+// The package is held to exchanges recorded from real Spring Boot
+// (testdata/fixtures); README.md says what is implemented, what is
+// refused by name, and what the generator and the witness must supply.
+package web
+
+import (
+	"context"
+	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"sort"
+	"strings"
+	"time"
+
+	"github.com/marcelocantos/jago/rt/json"
+)
+
+// Java binds rt/web to the Java runtime (rt/java): how to look at a
+// thrown value and how to make the JDK exceptions Spring itself throws.
+type Java struct {
+	// Throwable describes a value recovered from a panic in application
+	// code. ok is false when it is not a Java throwable, in which case
+	// the panic continues. message is NullString for a null message.
+	Throwable func(v any) (class, message string, cause any, ok bool)
+	// New makes a JDK exception (java.lang.IllegalStateException, ...).
+	// Nil makes a *JavaException.
+	New func(class, message string) any
+	// NewThread makes the logical thread of a request (*java.Thread).
+	NewThread func(ctx context.Context) any
+}
+
+// ErrorProperties are Boot's server.error.* properties.
+type ErrorProperties struct {
+	// IncludeMessage, IncludeBindingErrors and IncludePath are "never",
+	// "always" or "on_param".
+	IncludeMessage       string
+	IncludeBindingErrors string
+	IncludePath          string
+	IncludeException     bool
+	// Path is server.error.path.
+	Path string
+	// Whitelabel is server.error.whitelabel.enabled.
+	Whitelabel bool
+}
+
+// Config configures an App.
+type Config struct {
+	// Boot is the Spring Boot line reproduced: "3.5".
+	Boot string
+	// JSON is the application's ObjectMapper.
+	JSON *json.Mapper
+	Java *Java
+	// Error is server.error.*; ProblemDetails is
+	// spring.mvc.problemdetails.enabled.
+	Error          ErrorProperties
+	ProblemDetails bool
+	// Upstream is the base URL of the original Java service. Requests
+	// that no converted operation handles go there unchanged. Empty when
+	// the whole service is converted.
+	Upstream string
+	// Filter is the servlet filter hook: it runs around the dispatcher
+	// for every request this App answers itself (not for proxied ones),
+	// on the request dispatch and again on the error dispatch, as Boot
+	// registers springSecurityFilterChain. It calls next with the
+	// request and response to pass on, which may be wrappers.
+	Filter FilterHook
+	// ForwardHeaders is server.forward-headers-strategy=native: a
+	// request with X-Forwarded-Proto: https is secure.
+	ForwardHeaders bool
+	// Advice are the @ControllerAdvice beans.
+	Advice []*Advice
+	// ResponseStatus reports the @ResponseStatus of an exception's class.
+	ResponseStatus func(ex any) (status int, reason string, ok bool)
+	// Locale is the locale Spring resolves for a request without
+	// Accept-Language (the JVM's default): "en-US".
+	Locale string
+	// Now is the clock; time.Now when nil.
+	Now func() time.Time
+}
+
+// DefaultErrorProperties are Boot 3's defaults.
+func DefaultErrorProperties() ErrorProperties {
+	return ErrorProperties{IncludeMessage: "never", IncludeBindingErrors: "never", IncludePath: "always", Path: "/error", Whitelabel: true}
+}
+
+// ConfigFromProperties reads the properties this package honours from
+// the application's configuration (rt/config's Environment.Get). A
+// property it knows but does not implement is an error naming it.
+func ConfigFromProperties(get func(key string) (string, bool)) (*Config, error) {
+	cfg := &Config{Boot: "3.5", Error: DefaultErrorProperties()}
+	include := func(key string, dst *string) error {
+		v, ok := get(key)
+		if !ok {
+			return nil
+		}
+		switch v = strings.ToLower(strings.ReplaceAll(v, "-", "_")); v {
+		case "never", "always", "on_param":
+			*dst = v
+			return nil
+		}
+		return fmt.Errorf("web: %s=%s is not a valid value", key, v)
+	}
+	if err := include("server.error.include-message", &cfg.Error.IncludeMessage); err != nil {
+		return nil, err
+	}
+	if err := include("server.error.include-binding-errors", &cfg.Error.IncludeBindingErrors); err != nil {
+		return nil, err
+	}
+	if err := include("server.error.include-path", &cfg.Error.IncludePath); err != nil {
+		return nil, err
+	}
+	flag := func(key string, dst *bool) {
+		if v, ok := get(key); ok {
+			*dst = strings.EqualFold(v, "true")
+		}
+	}
+	flag("server.error.include-exception", &cfg.Error.IncludeException)
+	flag("server.error.whitelabel.enabled", &cfg.Error.Whitelabel)
+	flag("spring.mvc.problemdetails.enabled", &cfg.ProblemDetails)
+	if v, ok := get("server.error.path"); ok {
+		cfg.Error.Path = v
+	}
+	refuse := map[string]string{
+		"server.error.include-stacktrace":                "never",
+		"spring.mvc.pathmatch.matching-strategy":         "path_pattern_parser",
+		"server.servlet.context-path":                    "",
+		"spring.mvc.servlet.path":                        "/",
+		"spring.mvc.throw-exception-if-no-handler-found": "false",
+		"spring.mvc.contentnegotiation.favor-parameter":  "false",
+		"server.forward-headers-strategy":                "none",
+	}
+	keys := make([]string, 0, len(refuse))
+	for k := range refuse {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		if v, ok := get(k); ok && !strings.EqualFold(strings.ReplaceAll(v, "-", "_"), refuse[k]) && v != refuse[k] {
+			return nil, fmt.Errorf("web: not implemented: %s=%s", k, v)
+		}
+	}
+	return cfg, nil
+}
+
+// Advice is a @ControllerAdvice bean as exception resolution sees it.
+type Advice struct {
+	Class string
+	// Order is the bean's order (@Order or Ordered); Spring's default
+	// is the lowest precedence, 2147483647.
+	Order int
+	// The selectors of the annotation, resolved to names. An advice
+	// without selectors applies to every controller, and to exceptions
+	// raised before a handler was chosen.
+	BasePackages    []string
+	AssignableTypes []string
+	Annotations     []string
+	// Handlers are the @ExceptionHandler methods, most specific
+	// exception type first.
+	Handlers []*ExceptionHandler
+}
+
+// ExceptionHandler is one @ExceptionHandler method.
+type ExceptionHandler struct {
+	// Matches reports whether a throwable is an instance of one of the
+	// method's exception types.
+	Matches func(ex any) bool
+	// Handle calls the translated method and writes its result.
+	Handle func(c *Ctx, x *Raised)
+}
+
+// Raised is what an exception handler is given.
+type Raised struct {
+	// Exception is the exception resolution started from; Matched is it
+	// or the cause that the handler's declared type matched.
+	Exception any
+	Matched   any
+}
+
+// FilterHook is the chain of servlet filters in front of the
+// dispatcher. th is the request's logical thread (*java.Thread).
+type FilterHook func(th any, request *ServletRequest, response *ServletResponse, next func(request, response any))
+
+// App is the converted application's web layer.
+type App struct {
+	cfg      Config
+	routes   []*Route
+	direct   map[string][]*Route
+	advice   []*Advice
+	proxy    http.Handler
+	sessions *sessions
+}
+
+// New checks the configuration and returns an App without routes.
+func New(cfg *Config) (*App, error) {
+	a := &App{cfg: *cfg, direct: map[string][]*Route{}, sessions: &sessions{byID: map[string]*Session{}}}
+	if a.cfg.JSON == nil {
+		return nil, fmt.Errorf("web: Config.JSON is required")
+	}
+	if a.cfg.Boot == "" {
+		a.cfg.Boot = "3.5"
+	}
+	if !strings.HasPrefix(a.cfg.Boot, "3.") {
+		return nil, fmt.Errorf("web: not implemented: Spring Boot %s (fixtures are recorded for Boot 3.5)", a.cfg.Boot)
+	}
+	e := &a.cfg.Error
+	if e.Path == "" {
+		*e = DefaultErrorProperties()
+	}
+	if a.cfg.Locale == "" {
+		a.cfg.Locale = "en-US"
+	}
+	if a.cfg.Now == nil {
+		a.cfg.Now = time.Now
+	}
+	if a.cfg.Java == nil {
+		a.cfg.Java = &Java{}
+	}
+	a.advice = append(a.advice, cfg.Advice...)
+	if cfg.ProblemDetails {
+		a.advice = append(a.advice, problemDetailsAdvice())
+	}
+	sort.SliceStable(a.advice, func(i, j int) bool { return a.advice[i].Order < a.advice[j].Order })
+	if cfg.Upstream != "" {
+		p, err := newProxy(cfg.Upstream)
+		if err != nil {
+			return nil, err
+		}
+		a.proxy = p
+	}
+	return a, nil
+}
+
+// Handle registers a mapping. It panics on a mapping this package
+// cannot express, naming it: registration happens at startup.
+func (a *App) Handle(r *Route) {
+	if err := r.compile(); err != nil {
+		panic(err)
+	}
+	a.routes = append(a.routes, r)
+	for _, p := range r.patterns {
+		if lit, ok := p.literal(); ok {
+			a.direct[lit] = append(a.direct[lit], r)
+		}
+	}
+}
+
+func (a *App) javaException(class, message string) any {
+	if a.cfg.Java.New != nil {
+		return a.cfg.Java.New(class, message)
+	}
+	return newJava(class, message)
+}
+
+// describe returns the class, message and cause of a thrown value.
+func (a *App) describe(v any) (class, message string, cause any, ok bool) {
+	switch x := v.(type) {
+	case Exception:
+		return x.JavaClass(), x.GetMessage(), x.GetCause(), true
+	}
+	if a.cfg.Java.Throwable != nil {
+		return a.cfg.Java.Throwable(v)
+	}
+	return "", "", nil, false
+}
+
+// Ctx is one request being handled.
+type Ctx struct {
+	app     *App
+	Request *http.Request
+	// Thread is the request's logical thread.
+	Thread any
+
+	q       *request
+	route   *Route
+	vars    map[string]string
+	pattern string
+
+	paramNames []string
+	params     map[string][]string
+	formRead   bool
+	body       []byte
+	bodyRead   bool
+
+	req       *ServletRequest
+	res       *ServletResponse
+	exception any
+	// out is the response the filter chain passed on, when it is a
+	// wrapper: sendError goes through it, as a servlet's would.
+	out any
+}
+
+// Servlet returns the container's request and response objects.
+func (c *Ctx) Servlet() (*ServletRequest, *ServletResponse) { return c.req, c.res }
+
+// Context returns the request's context.
+func (c *Ctx) Context() context.Context { return c.Request.Context() }
+
+// Route returns the mapping selected for the request, or nil.
+func (c *Ctx) Route() *Route { return c.route }
+
+// Header returns the response headers.
+func (c *Ctx) Header() http.Header { return c.res.header }
+
+// SendError is HttpServletResponse.sendError: Boot's error response
+// with the status and, when configured to show it, the message.
+func (c *Ctx) SendError(status int, message string) {
+	if message == "" {
+		message = NullString
+	}
+	if out, ok := c.out.(interface {
+		SendError(sc int32, message string)
+	}); ok {
+		out.SendError(int32(status), message)
+		return
+	}
+	c.res.SendError(int32(status), message)
+}
+
+func splitTarget(target string) (path, query string) {
+	if i := strings.IndexByte(target, '?'); i >= 0 {
+		return target[:i], target[i+1:]
+	}
+	return target, ""
+}
+
+// parseQuery decodes a query string or form body as Tomcat does: a
+// pair that does not decode is dropped.
+func parseQuery(raw string, add func(name, value string)) {
+	for raw != "" {
+		var pair string
+		pair, raw, _ = strings.Cut(raw, "&")
+		if pair == "" {
+			continue
+		}
+		k, v, _ := strings.Cut(pair, "=")
+		name, err1 := url.QueryUnescape(k)
+		value, err2 := url.QueryUnescape(v)
+		if err1 != nil || err2 != nil {
+			continue
+		}
+		add(name, value)
+	}
+}
+
+func (c *Ctx) addParam(name, value string) {
+	if _, ok := c.params[name]; !ok {
+		c.paramNames = append(c.paramNames, name)
+	}
+	c.params[name] = append(c.params[name], value)
+}
+
+// loadForm adds the parameters of a form body, as getParameter does.
+func (c *Ctx) loadForm() {
+	if c.formRead {
+		return
+	}
+	c.formRead = true
+	r := c.Request
+	if r.Method != http.MethodPost || c.q.contentType == nil || !c.q.contentType.EqualsTypeAndSubtype(MediaForm) {
+		return
+	}
+	parseQuery(string(c.readBody()), c.addParam)
+}
+
+func (c *Ctx) readBody() []byte {
+	if !c.bodyRead {
+		c.bodyRead = true
+		if c.Request.Body != nil {
+			c.body, _ = io.ReadAll(c.Request.Body)
+		}
+	}
+	return c.body
+}
+
+func (c *Ctx) param(name string) ([]string, bool) {
+	c.loadForm()
+	v, ok := c.params[name]
+	return v, ok
+}
+
+// rejectedByTomcat reports a request target Tomcat answers itself with
+// 400 before Spring sees it: an encoded slash or backslash, or a
+// malformed escape, in the path.
+func rejectedByTomcat(path string) bool {
+	lower := strings.ToLower(path)
+	if strings.Contains(lower, "%2f") || strings.Contains(lower, "%5c") || strings.Contains(path, "\\") {
+		return true
+	}
+	_, ok := percentDecode(path)
+	return !ok
+}
+
+// ServeHTTP answers a request, or proxies it to the Java service.
+func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	path, query := splitTarget(r.RequestURI)
+	if r.RequestURI == "" {
+		path, query = r.URL.EscapedPath(), r.URL.RawQuery
+	}
+	c := &Ctx{app: a, Request: r, params: map[string][]string{}}
+	c.res = &ServletResponse{app: a, status: http.StatusOK, header: http.Header{}}
+	q := &request{method: r.Method, rawPath: path, header: r.Header, params: c.param}
+	c.q = q
+	parseQuery(query, c.addParam)
+	if ct := r.Header.Get("Content-Type"); ct != "" {
+		if m, err := ParseMediaType(ct); err == nil {
+			q.contentType = &m
+		} else {
+			q.badContent = true
+		}
+	}
+	q.hasBody = r.Header.Get("Transfer-Encoding") != "" || r.ContentLength > 0 || len(r.TransferEncoding) > 0
+	q.accept = []MediaType{MediaAll}
+	if values := r.Header.Values("Accept"); len(values) > 0 {
+		types, err := ParseMediaTypes(strings.Join(values, ", "))
+		switch {
+		case err != nil || len(types) > 50:
+			q.badAccept = true
+		case len(types) > 0:
+			sortBySpecificity(types)
+			q.accept = types
+		}
+	}
+
+	var lk *lookup
+	container := r.Method == http.MethodTrace || rejectedByTomcat(path)
+	if !container {
+		q.path, _ = parsePath(path)
+		lk = a.find(q)
+	}
+	converted := lk != nil && lk.match != nil && lk.match.route.Handler != nil
+	if a.proxy != nil && !converted {
+		a.proxy.ServeHTTP(w, r)
+		return
+	}
+	if a.cfg.Java.NewThread != nil {
+		c.Thread = a.cfg.Java.NewThread(r.Context())
+	}
+	c.req = &ServletRequest{c: c, uri: path, path: servletPath(path), query: query, hasQuery: strings.Contains(r.RequestURI, "?"),
+		attributes: map[string]any{}, dispatch: DispatchRequest}
+	c.req.secure = r.TLS != nil || (a.cfg.ForwardHeaders && strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https"))
+	c.res.base = c.req.GetScheme() + "://" + r.Host
+	if ck, err := r.Cookie("JSESSIONID"); err == nil {
+		c.req.requested = ck.Value
+		a.sessions.mu.Lock()
+		if s := a.sessions.byID[ck.Value]; s != nil && s.valid {
+			c.req.session = s
+		}
+		a.sessions.mu.Unlock()
+	}
+
+	switch {
+	case r.Method == http.MethodTrace:
+		// Tomcat refuses TRACE itself, before any filter runs.
+		c.res.header.Set("Allow", "HEAD, DELETE, POST, GET, OPTIONS, PUT")
+		c.res.SendError(http.StatusMethodNotAllowed, "TRACE method is not allowed")
+		c.res.error = false
+	case container:
+		// Tomcat's own 400 page is not reproduced.
+		c.res.status = http.StatusBadRequest
+		c.res.header.Set("Content-Type", "text/plain;charset=UTF-8")
+		c.res.body = []byte("jago: not implemented: a request target the servlet container rejects before Spring sees it")
+	default:
+		thrown := a.filtered(c, func() { a.dispatch(c, lk) })
+		if thrown != nil && !c.res.committed {
+			c.exception = thrown
+			c.res.SendError(http.StatusInternalServerError, NullString)
+		}
+	}
+	if c.res.error {
+		// The error dispatch: through the filters again, to Boot's
+		// error controller.
+		attrs := c.req.attributes
+		attrs[ErrorStatusCodeAttribute] = int32(c.res.status)
+		attrs[ErrorRequestURIAttribute] = c.req.uri
+		attrs[ErrorMessageAttribute] = c.res.message
+		if c.exception != nil {
+			attrs[ErrorExceptionAttribute] = c.exception
+		}
+		c.req.dispatch = DispatchError
+		c.req.uri, c.req.path = a.cfg.Error.Path, a.cfg.Error.Path
+		c.req.query, c.req.hasQuery = "", false
+		c.res.error, c.res.committed, c.res.body = false, false, nil
+		c.out = nil
+		if again := a.filtered(c, func() { a.renderError(c) }); again != nil || c.res.error {
+			// A second failure in the error dispatch leaves the bare status.
+			c.res.body = nil
+			c.res.header.Del("Content-Type")
+		}
+	}
+	c.flush(w)
+}
+
+// filtered runs rest behind the filter hook and returns a Java
+// throwable that escaped the filters.
+func (a *App) filtered(c *Ctx, rest func()) (thrown any) {
+	defer func() {
+		if r := recover(); r != nil {
+			if _, _, _, ok := a.describe(r); !ok {
+				panic(r)
+			}
+			thrown = r
+		}
+	}()
+	if a.cfg.Filter == nil {
+		rest()
+		return nil
+	}
+	a.cfg.Filter(c.Thread, c.req, c.res, func(request, response any) {
+		if response != any(c.res) {
+			c.out = response
+		}
+		rest()
+	})
+	return nil
+}
+
+func (c *Ctx) flush(w http.ResponseWriter) {
+	h := w.Header()
+	for k, v := range c.res.header {
+		h[k] = v
+	}
+	body := c.res.body
+	if !statusAllowsBody(c.res.status) {
+		body = nil
+	}
+	if c.Request.Method == http.MethodHead {
+		h.Set("Content-Length", fmt.Sprint(len(body)))
+		body = nil
+	}
+	w.WriteHeader(c.res.status)
+	_, _ = w.Write(body)
+}
+
+// dispatch is DispatcherServlet.doDispatch for a request this App answers.
+func (a *App) dispatch(c *Ctx, lk *lookup) {
+	defer func() {
+		if r := recover(); r != nil {
+			if _, _, _, ok := a.describe(r); !ok {
+				panic(r)
+			}
+			a.resolve(c, r)
+		}
+	}()
+	q := c.q
+	switch {
+	case lk.ambiguous != nil:
+		panic(a.javaException("java.lang.IllegalStateException",
+			"Ambiguous handler methods mapped for '"+q.rawPath+"': {"+lk.ambiguous[0].Method+", "+lk.ambiguous[1].Method+"}"))
+	case lk.match != nil:
+		c.route = lk.match.route
+		c.vars = lk.match.vars
+		c.pattern = lk.match.pattern.text
+		c.route.Handler(c)
+	case lk.options:
+		c.res.header.Set("Allow", strings.Join(allowHeader(lk.allowed), ","))
+		c.res.header.Set("Accept-Patch", joinMedia(lk.patch))
+	case lk.allowed != nil || (lk.pathMatch && lk.consumed == nil && lk.producible == nil && lk.params == nil && q.method == http.MethodOptions):
+		panic(newMethodNotSupported(q.method, lk.allowed))
+	case lk.consumed != nil:
+		ct := "null"
+		if v := c.Request.Header.Get("Content-Type"); v != "" {
+			ct = v
+		}
+		if q.badContent {
+			_, err := ParseMediaType(ct)
+			panic(newMediaTypeNotSupported(err.Error(), true, lk.consumed, q.method))
+		}
+		panic(newMediaTypeNotSupported(ct, false, lk.consumed, q.method))
+	case lk.producible != nil:
+		panic(newNotAcceptable(lk.producible, ""))
+	case lk.params != nil:
+		panic(newUnsatisfiedParams(lk.params, c.paramsDesc()))
+	case q.rawPath == a.cfg.Error.Path:
+		// The error page requested directly: no error to describe.
+		c.res.status = http.StatusInternalServerError
+		a.renderError(c)
+	default:
+		// No handler: the static resource handler answers, and finds nothing.
+		for _, v := range []string{"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers"} {
+			c.res.header.Add("Vary", v)
+		}
+		panic(newNoResource(q.method, strings.TrimPrefix(q.rawPath, "/")))
+	}
+}
+
+func (c *Ctx) paramsDesc() string {
+	c.loadForm()
+	var parts []string
+	for _, n := range c.paramNames {
+		parts = append(parts, n+"={"+strings.Join(c.params[n], ", ")+"}")
+	}
+	return strings.Join(parts, ", ")
+}
+
+// ---- exception resolution
+
+func (a *App) applies(adv *Advice, ctl *Controller) bool {
+	if len(adv.BasePackages) == 0 && len(adv.AssignableTypes) == 0 && len(adv.Annotations) == 0 {
+		return true
+	}
+	if ctl == nil {
+		return false
+	}
+	pkg := ""
+	if i := strings.LastIndexByte(ctl.Class, '.'); i >= 0 {
+		pkg = ctl.Class[:i]
+	}
+	for _, p := range adv.BasePackages {
+		p = strings.TrimSuffix(p, ".")
+		if pkg == p || strings.HasPrefix(pkg, p+".") {
+			return true
+		}
+	}
+	for _, t := range adv.AssignableTypes {
+		if t == ctl.Class {
+			return true
+		}
+		for _, s := range ctl.Assignable {
+			if s == t {
+				return true
+			}
+		}
+	}
+	for _, t := range adv.Annotations {
+		for _, s := range ctl.Annotations {
+			if s == t {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// chain is the exception and its causes, outermost first.
+func (a *App) chain(ex any) []any {
+	var out []any
+	for e := ex; e != nil && len(out) < 50; {
+		out = append(out, e)
+		_, _, cause, ok := a.describe(e)
+		if !ok || cause == nil || cause == e {
+			break
+		}
+		e = cause
+	}
+	return out
+}
+
+func findIn(handlers []*ExceptionHandler, chain []any) (*ExceptionHandler, any) {
+	for _, e := range chain {
+		for _, h := range handlers {
+			if h.Matches(e) {
+				return h, e
+			}
+		}
+	}
+	return nil, nil
+}
+
+// resolve is the HandlerExceptionResolver chain Spring Boot configures:
+// @ExceptionHandler methods, then @ResponseStatus and
+// ResponseStatusException, then Spring's own exceptions; what none
+// resolves becomes a 500 through Boot's error handling.
+func (a *App) resolve(c *Ctx, ex any) {
+	c.exception = ex
+	chain := a.chain(ex)
+	var ctl *Controller
+	if c.route != nil {
+		ctl = c.route.Controller
+	}
+	var handler *ExceptionHandler
+	var matched any
+	if ctl != nil {
+		handler, matched = findIn(ctl.Handlers, chain)
+	}
+	if handler == nil {
+		for _, adv := range a.advice {
+			if !a.applies(adv, ctl) {
+				continue
+			}
+			if handler, matched = findIn(adv.Handlers, chain); handler != nil {
+				break
+			}
+		}
+	}
+	if handler != nil && a.invoke(c, handler, &Raised{Exception: ex, Matched: matched}) {
+		return
+	}
+	// ResponseStatusExceptionResolver.
+	if rse, ok := ex.(*ResponseStatusException); ok {
+		c.addHeaders(rse.Headers)
+		reason := ""
+		if rse.Reason != NullString {
+			reason = rse.Reason
+		}
+		c.SendError(rse.Status, reason)
+		return
+	}
+	if a.cfg.ResponseStatus != nil {
+		for _, e := range chain {
+			if status, reason, ok := a.cfg.ResponseStatus(e); ok {
+				c.SendError(status, reason)
+				return
+			}
+		}
+	}
+	// DefaultHandlerExceptionResolver.
+	if er, ok := ex.(ErrorResponse); ok {
+		c.addHeaders(er.ResponseHeaders())
+		message := ""
+		if se, plain := ex.(interface{ isPlain() bool }); !plain || !se.isPlain() {
+			if d, has := er.Detail(); has {
+				message = d
+			}
+		}
+		c.SendError(er.StatusCode(), message)
+		return
+	}
+	c.SendError(http.StatusInternalServerError, "")
+}
+
+func (e *springError) isPlain() bool { return e.plain }
+
+func (c *Ctx) addHeaders(h *HttpHeaders) {
+	h.Each(func(name string, values []string) {
+		for _, v := range values {
+			c.res.header.Add(name, v)
+		}
+	})
+}
+
+// invoke runs an exception handler. A Java throwable it raises is
+// dropped, as Spring does, and resolution continues with the original.
+func (a *App) invoke(c *Ctx, h *ExceptionHandler, x *Raised) (ok bool) {
+	saved := *c.res
+	c.res.body = nil
+	c.res.status = http.StatusOK
+	c.res.handled = false
+	c.res.header = saved.header.Clone()
+	c.res.header.Del("Content-Type")
+	defer func() {
+		if r := recover(); r != nil {
+			if _, _, _, java := a.describe(r); !java {
+				panic(r)
+			}
+			*c.res = saved
+			ok = false
+		}
+	}()
+	h.Handle(c, x)
+	return true
+}
+
+// problemDetailsAdvice is the ProblemDetailsExceptionHandler Boot
+// registers under spring.mvc.problemdetails.enabled: a
+// ResponseEntityExceptionHandler, at order 0.
+func problemDetailsAdvice() *Advice {
+	return &Advice{
+		Class: "org.springframework.boot.autoconfigure.web.servlet.ProblemDetailsExceptionHandler",
+		Order: 0,
+		Handlers: []*ExceptionHandler{{
+			Matches: func(ex any) bool {
+				_, ok := ex.(ErrorResponse)
+				return ok
+			},
+			Handle: func(c *Ctx, x *Raised) {
+				er := x.Matched.(ErrorResponse)
+				c.addHeaders(er.ResponseHeaders())
+				c.res.status = er.StatusCode()
+				c.writeProblem(problem(er))
+			},
+		}},
+	}
+}

@@ -1,0 +1,470 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+package web
+
+import (
+	"fmt"
+	"net/http"
+	"sort"
+	"strings"
+)
+
+// Route is one handler mapping of the application: a @RequestMapping
+// method as Spring registered it. Every mapping is registered, also the
+// ones that stay on Java (Handler nil), because which mapping Spring
+// selects for a request depends on all of them.
+type Route struct {
+	// Method is the handler method as Method.toGenericString() prints
+	// it. Spring's messages quote it.
+	Method string
+	// Controller carries what exception resolution needs to know about
+	// the controller class.
+	Controller *Controller
+	// The mapping's conditions, as the annotations give them.
+	Methods  []string // empty: every method
+	Paths    []string
+	Params   []string // "name", "!name", "name=value", "name!=value"
+	Headers  []string
+	Consumes []string // media types, "!type" to negate
+	Produces []string
+	// BodyOptional is set when the method's @RequestBody is not
+	// required: a request without a body then matches any consumes
+	// condition.
+	BodyOptional bool
+	// Handler binds the arguments, calls the translated method and
+	// writes its result. Nil keeps the operation on Java.
+	Handler func(c *Ctx)
+
+	patterns []*PathPattern
+	params   []nameValue
+	headers  []nameValue
+	consumes []mediaExpr
+	produces []mediaExpr
+}
+
+// Controller is a controller class as exception resolution sees it.
+type Controller struct {
+	// Class is the binary class name; Package its package.
+	Class string
+	// Assignable lists the class, its superclasses and its interfaces,
+	// for advice selected by assignableTypes; Annotations lists its
+	// annotation types, for advice selected by annotations.
+	Assignable  []string
+	Annotations []string
+	// Handlers are the class's @ExceptionHandler methods, each most
+	// specific exception type first.
+	Handlers []*ExceptionHandler
+}
+
+type nameValue struct {
+	name    string
+	value   string
+	has     bool // an expression with a value: name=value
+	negated bool
+}
+
+func parseNameValue(expr string) nameValue {
+	nv := nameValue{}
+	if i := strings.Index(expr, "="); i >= 0 {
+		nv.has = true
+		nv.value = expr[i+1:]
+		name := expr[:i]
+		if strings.HasSuffix(name, "!") {
+			nv.negated = true
+			name = name[:len(name)-1]
+		}
+		nv.name = name
+		return nv
+	}
+	if strings.HasPrefix(expr, "!") {
+		nv.negated = true
+		expr = expr[1:]
+	}
+	nv.name = expr
+	return nv
+}
+
+type mediaExpr struct {
+	media   MediaType
+	negated bool
+}
+
+func parseMediaExprs(exprs []string) ([]mediaExpr, error) {
+	var out []mediaExpr
+	for _, e := range exprs {
+		neg := strings.HasPrefix(e, "!")
+		if neg {
+			e = e[1:]
+		}
+		m, err := ParseMediaType(e)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, mediaExpr{m, neg})
+	}
+	return out, nil
+}
+
+func (r *Route) compile() error {
+	if len(r.Paths) == 0 {
+		r.Paths = []string{""}
+	}
+	for _, p := range r.Paths {
+		pp, err := ParsePattern(p)
+		if err != nil {
+			return err
+		}
+		r.patterns = append(r.patterns, pp)
+	}
+	for _, e := range r.Params {
+		r.params = append(r.params, parseNameValue(e))
+	}
+	for _, e := range r.Headers {
+		nv := parseNameValue(e)
+		// Content-Type and Accept header conditions become consumes and
+		// produces conditions in Spring.
+		switch strings.ToLower(nv.name) {
+		case "content-type", "accept":
+			return fmt.Errorf("web: not implemented: a headers condition on %s (%s)", nv.name, r.Method)
+		}
+		r.headers = append(r.headers, nv)
+	}
+	var err error
+	if r.consumes, err = parseMediaExprs(r.Consumes); err != nil {
+		return fmt.Errorf("web: %s: consumes: %v", r.Method, err)
+	}
+	if r.produces, err = parseMediaExprs(r.Produces); err != nil {
+		return fmt.Errorf("web: %s: produces: %v", r.Method, err)
+	}
+	sort.SliceStable(r.consumes, func(i, j int) bool { return r.consumes[i].media.moreSpecific(r.consumes[j].media) })
+	sort.SliceStable(r.produces, func(i, j int) bool { return r.produces[i].media.moreSpecific(r.produces[j].media) })
+	return nil
+}
+
+// request is what the conditions are matched against.
+type request struct {
+	method      string
+	path        []segment
+	rawPath     string
+	params      func(name string) ([]string, bool)
+	header      http.Header
+	contentType *MediaType // nil when absent
+	badContent  bool       // a Content-Type that does not parse
+	accept      []MediaType
+	badAccept   bool
+	hasBody     bool
+}
+
+func (r *Route) methodMatches(q *request) bool {
+	if len(r.Methods) == 0 {
+		return q.method != http.MethodOptions
+	}
+	for _, m := range r.Methods {
+		if m == q.method || (q.method == http.MethodHead && m == http.MethodGet) {
+			return true
+		}
+	}
+	return false
+}
+
+func nameValuesMatch(exprs []nameValue, get func(name string) ([]string, bool), fold bool) bool {
+	for _, e := range exprs {
+		vals, present := get(e.name)
+		var ok bool
+		switch {
+		case e.has:
+			ok = present && len(vals) > 0 && vals[0] == e.value
+			if e.negated {
+				ok = !ok
+			}
+		default:
+			ok = present != e.negated
+		}
+		if !ok {
+			return false
+		}
+	}
+	return true
+}
+
+func (r *Route) consumesMatches(q *request) bool {
+	if len(r.consumes) == 0 {
+		return true
+	}
+	if q.badContent {
+		return false
+	}
+	if !q.hasBody && r.BodyOptional {
+		return true
+	}
+	ct := MediaOctet
+	if q.contentType != nil {
+		ct = *q.contentType
+	}
+	for _, e := range r.consumes {
+		if e.media.Includes(ct) != e.negated {
+			return true
+		}
+	}
+	return false
+}
+
+func (r *Route) producesMatches(q *request) bool {
+	if len(r.produces) == 0 {
+		return true
+	}
+	if q.badAccept {
+		return false
+	}
+	for _, e := range r.produces {
+		for _, a := range q.accept {
+			if e.media.CompatibleWith(a) != e.negated {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// match is one mapping that matches a request.
+type match struct {
+	route   *Route
+	pattern *PathPattern
+	vars    map[string]string
+}
+
+func (r *Route) matchPath(q *request) (*PathPattern, map[string]string) {
+	var best *PathPattern
+	var bestVars map[string]string
+	for _, p := range r.patterns {
+		vars, ok := p.match(q.path)
+		if !ok {
+			continue
+		}
+		if best == nil || compareSpecificity(p, best) < 0 {
+			best, bestVars = p, vars
+		}
+	}
+	return best, bestVars
+}
+
+// producesIndex is the position of the first acceptable type the
+// route's produces condition matches; routes without the condition sort
+// by it as if they matched everything.
+func (r *Route) producesIndex(q *request) int {
+	for i, a := range q.accept {
+		for _, e := range r.produces {
+			if e.media.CompatibleWith(a) != e.negated {
+				return i
+			}
+		}
+	}
+	return len(q.accept)
+}
+
+// compareMatches is RequestMappingInfo.compareTo: negative when a is
+// the better match.
+func compareMatches(a, b *match, q *request) int {
+	if q.method == http.MethodHead {
+		if d := compareMethods(a.route, b.route); d != 0 {
+			return d
+		}
+	}
+	if d := compareSpecificity(a.pattern, b.pattern); d != 0 {
+		return d
+	}
+	if d := len(b.route.params) - len(a.route.params); d != 0 {
+		return d
+	}
+	if d := len(b.route.headers) - len(a.route.headers); d != 0 {
+		return d
+	}
+	switch {
+	case len(a.route.consumes) == 0 && len(b.route.consumes) == 0:
+	case len(a.route.consumes) == 0:
+		return 1
+	case len(b.route.consumes) == 0:
+		return -1
+	default:
+		x, y := a.route.consumes[0].media, b.route.consumes[0].media
+		if x.moreSpecific(y) {
+			return -1
+		}
+		if y.moreSpecific(x) {
+			return 1
+		}
+	}
+	if len(a.route.produces) > 0 || len(b.route.produces) > 0 {
+		if d := a.route.producesIndex(q) - b.route.producesIndex(q); d != 0 {
+			return d
+		}
+	}
+	return compareMethods(a.route, b.route)
+}
+
+func compareMethods(a, b *Route) int {
+	if d := len(b.Methods) - len(a.Methods); d != 0 {
+		return d
+	}
+	if len(a.Methods) == 1 {
+		switch {
+		case a.Methods[0] == http.MethodHead && b.Methods[0] != http.MethodHead:
+			return -1
+		case b.Methods[0] == http.MethodHead && a.Methods[0] != http.MethodHead:
+			return 1
+		}
+	}
+	return 0
+}
+
+// lookup is what AbstractHandlerMethodMapping decided for a request.
+type lookup struct {
+	match *match
+	// When there is no match, at most one of these explains why.
+	ambiguous  []*Route
+	allowed    []string    // 405: the methods the path supports
+	options    bool        // an OPTIONS request Spring answers itself
+	patch      []MediaType // Accept-Patch for that answer
+	consumed   []MediaType // 415: what could have been consumed
+	producible []MediaType // 406
+	params     [][]string  // 400: the unmet params conditions
+	pathMatch  bool        // some mapping matched the path
+}
+
+// find is AbstractHandlerMethodMapping.lookupHandlerMethod with
+// RequestMappingInfoHandlerMapping.handleNoMatch.
+func (a *App) find(q *request) *lookup {
+	var matches []*match
+	collect := func(routes []*Route) {
+		for _, r := range routes {
+			if !r.methodMatches(q) || !nameValuesMatch(r.params, q.params, false) ||
+				!nameValuesMatch(r.headers, func(n string) ([]string, bool) { v, ok := q.header[http.CanonicalHeaderKey(n)]; return v, ok }, true) ||
+				!r.consumesMatches(q) || !r.producesMatches(q) {
+				continue
+			}
+			if p, vars := r.matchPath(q); p != nil {
+				matches = append(matches, &match{route: r, pattern: p, vars: vars})
+			}
+		}
+	}
+	// Mappings whose pattern is the path itself are tried first, and
+	// alone if any of them matches.
+	collect(a.direct[q.rawPath])
+	if len(matches) == 0 {
+		collect(a.routes)
+	}
+	if len(matches) > 0 {
+		sort.SliceStable(matches, func(i, j int) bool { return compareMatches(matches[i], matches[j], q) < 0 })
+		if len(matches) > 1 && compareMatches(matches[0], matches[1], q) == 0 {
+			return &lookup{ambiguous: []*Route{matches[0].route, matches[1].route}, pathMatch: true}
+		}
+		return &lookup{match: matches[0], pathMatch: true}
+	}
+	// No match: find out what the mappings that match the path lack.
+	var partial []*Route
+	for _, r := range a.routes {
+		if p, _ := r.matchPath(q); p != nil {
+			partial = append(partial, r)
+		}
+	}
+	res := &lookup{pathMatch: len(partial) > 0}
+	if len(partial) == 0 {
+		return res
+	}
+	keep := func(in []*Route, ok func(*Route) bool) []*Route {
+		var out []*Route
+		for _, r := range in {
+			if ok(r) {
+				out = append(out, r)
+			}
+		}
+		return out
+	}
+	byMethod := keep(partial, func(r *Route) bool { return r.methodMatches(q) })
+	if len(byMethod) == 0 {
+		seen := map[string]bool{}
+		for _, r := range partial {
+			for _, m := range r.Methods {
+				if !seen[m] {
+					seen[m] = true
+					res.allowed = append(res.allowed, m)
+				}
+			}
+		}
+		if q.method == http.MethodOptions {
+			res.options = true
+			for _, r := range partial {
+				patches := false
+				for _, m := range r.Methods {
+					patches = patches || m == http.MethodPatch
+				}
+				if !patches {
+					continue
+				}
+				for _, e := range r.consumes {
+					if !e.negated {
+						res.patch = append(res.patch, e.media)
+					}
+				}
+			}
+		}
+		return res
+	}
+	byConsumes := keep(byMethod, func(r *Route) bool { return r.consumesMatches(q) })
+	if len(byConsumes) == 0 {
+		res.consumed = []MediaType{}
+		for _, r := range byMethod {
+			for _, e := range r.consumes {
+				if !e.negated {
+					res.consumed = append(res.consumed, e.media)
+				}
+			}
+		}
+		return res
+	}
+	byProduces := keep(byConsumes, func(r *Route) bool { return r.producesMatches(q) })
+	if len(byProduces) == 0 {
+		res.producible = []MediaType{}
+		for _, r := range byConsumes {
+			for _, e := range r.produces {
+				if !e.negated {
+					res.producible = append(res.producible, e.media)
+				}
+			}
+		}
+		return res
+	}
+	byParams := keep(byProduces, func(r *Route) bool { return nameValuesMatch(r.params, q.params, false) })
+	if len(byParams) == 0 {
+		for _, r := range byProduces {
+			res.params = append(res.params, r.Params)
+		}
+		return res
+	}
+	// Only the headers conditions failed: Spring reports no handler.
+	return res
+}
+
+// allowHeader is the Allow header of Spring's own OPTIONS answer.
+func allowHeader(declared []string) []string {
+	if len(declared) == 0 {
+		return []string{"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}
+	}
+	out := append([]string{}, declared...)
+	has := func(m string) bool {
+		for _, x := range out {
+			if x == m {
+				return true
+			}
+		}
+		return false
+	}
+	if has("GET") && !has("HEAD") {
+		out = append(out, "HEAD")
+	}
+	if !has("OPTIONS") {
+		out = append(out, "OPTIONS")
+	}
+	return out
+}

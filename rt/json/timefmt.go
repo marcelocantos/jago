@@ -1099,6 +1099,13 @@ func concat(parts ...[]dtElem) []dtElem {
 	return out
 }
 
+// Strict is withResolverStyle(ResolverStyle.STRICT).
+func (f *Formatter) Strict() *Formatter {
+	c := *f
+	c.style = resolveStrict
+	return &c
+}
+
 // WithZone is DateTimeFormatter.withZone.
 func (f *Formatter) WithZone(loc *time.Location) *Formatter {
 	c := *f

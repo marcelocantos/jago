@@ -252,6 +252,9 @@ func shortestDigits(f float64, prec, bits int) (string, int) {
 	return digits, exp
 }
 
+// ParseJavaDouble is Double.parseDouble (Float.parseFloat for bits 32).
+func ParseJavaDouble(s string, bits int) (float64, bool) { return parseJavaDouble(s, bits) }
+
 // parseJavaDouble is Double.parseDouble (and Float.parseFloat for
 // bits == 32): Java's FloatingPointLiteral grammar with white space
 // trimmed, an optional f, F, d or D suffix and hexadecimal forms.

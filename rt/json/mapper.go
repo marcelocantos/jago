@@ -178,6 +178,10 @@ func (m *Mapper) Register(t *Type) error {
 // Config returns the mapper's configuration.
 func (m *Mapper) Config() *Config { return &m.cfg }
 
+// IsNull reports whether v is Java's null in any of the forms values
+// cross this package in.
+func (m *Mapper) IsNull(v any) bool { return m.null(v) }
+
 // null reports whether v is Java's null in any of the forms values
 // cross this package in.
 func (m *Mapper) null(v any) bool {

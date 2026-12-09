@@ -24,9 +24,14 @@ const (
 	OnWebApplication    = "on-web-application"
 	OnNotWebApplication = "on-not-web-application"
 	OnThreading         = "on-threading"
-	Folded              = "folded"   // decided when the class path was fixed
-	Asserted            = "asserted" // fixed by an assertion in the decisions file
-	Custom              = "custom"   // a condition class; needs a registered implementation
+	// OnGate holds when the configuration class that declares or
+	// imports the candidate was itself accepted. Spring evaluates a
+	// configuration class's conditions once, before any of its beans,
+	// and members inherit the result.
+	OnGate   = "gate"
+	Folded   = "folded"   // decided when the class path was fixed
+	Asserted = "asserted" // fixed by an assertion in the decisions file
+	Custom   = "custom"   // a condition class; needs a registered implementation
 )
 
 // Guard is one condition on a candidate.
@@ -35,6 +40,12 @@ type Guard struct {
 	// Why is the condition as the application or framework wrote it,
 	// for reports and refusals.
 	Why string
+	// Source is the class, or class#method, the condition is written
+	// on.
+	Source string
+
+	// OnGate: the configuration class.
+	Gate string
 
 	// OnProperty: every name must match.
 	Prefix         string
@@ -83,6 +94,14 @@ type Candidate struct {
 	Presence bool
 }
 
+// Gate is the conditions on one configuration class. It holds when
+// the class's own guards hold and, if anything imports it, at least
+// one of its importers' gates holds.
+type Gate struct {
+	Importers []string
+	Guards    []Guard
+}
+
 // Env is the configuration a guard reads.
 type Env interface {
 	// Get returns a property the way Spring's Environment does.
@@ -103,6 +122,11 @@ type Context struct {
 	// Conditions are the implementations of custom condition classes,
 	// by class name.
 	Conditions map[string]CustomCondition
+	// Gates are the configuration-class gates, by class.
+	Gates map[string]*Gate
+
+	gateResult map[string]bool
+	gateBusy   map[string]bool
 
 	registered []*Candidate
 	byName     map[string]*Candidate
@@ -134,6 +158,8 @@ func (e *OpaqueError) Error() string {
 func (c *Context) Evaluate(candidates []*Candidate) ([]Trace, error) {
 	c.registered = nil
 	c.byName = map[string]*Candidate{}
+	c.gateResult = map[string]bool{}
+	c.gateBusy = map[string]bool{}
 	traces := make([]Trace, 0, len(candidates))
 	for _, cand := range candidates {
 		t := Trace{Candidate: cand, Registered: true}
@@ -193,6 +219,8 @@ func (c *Context) eval(cand *Candidate, g *Guard) (bool, error) {
 	switch g.Kind {
 	case Folded, Asserted:
 		return g.Value, nil
+	case OnGate:
+		return c.gate(cand, g.Gate)
 	case OnProperty:
 		prefix := g.Prefix
 		if prefix != "" && !strings.HasSuffix(prefix, ".") {
@@ -288,4 +316,46 @@ func (c *Context) eval(cand *Candidate, g *Guard) (bool, error) {
 		return false, &OpaqueError{Candidate: cand.Name, Guard: *g}
 	}
 	return false, fmt.Errorf("wiring: candidate %s has a guard of unknown kind %q", cand.Name, g.Kind)
+}
+
+// gate evaluates a configuration class's gate once and remembers the
+// answer, as Spring's tracked condition evaluator does.
+func (c *Context) gate(cand *Candidate, name string) (bool, error) {
+	if v, ok := c.gateResult[name]; ok {
+		return v, nil
+	}
+	g := c.Gates[name]
+	if g == nil {
+		return false, fmt.Errorf("wiring: candidate %s refers to gate %s, which is not defined", cand.Name, name)
+	}
+	if c.gateBusy[name] {
+		return false, nil // an import cycle cannot admit itself
+	}
+	c.gateBusy[name] = true
+	defer delete(c.gateBusy, name)
+	ok := len(g.Importers) == 0
+	for _, imp := range g.Importers {
+		v, err := c.gate(cand, imp)
+		if err != nil {
+			return false, err
+		}
+		if v {
+			ok = true
+			break
+		}
+	}
+	if ok {
+		for i := range g.Guards {
+			v, err := c.eval(cand, &g.Guards[i])
+			if err != nil {
+				return false, err
+			}
+			if !v {
+				ok = false
+				break
+			}
+		}
+	}
+	c.gateResult[name] = ok
+	return ok, nil
 }

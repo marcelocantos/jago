@@ -38,15 +38,29 @@ type App struct {
 	Jars []string
 	// Resources are the application's own non-class files by path.
 	Resources map[string][]byte
+	// LibMeta holds the files under META-INF/ of each dependency jar
+	// that Spring reads at the definition phase (spring.factories,
+	// META-INF/spring/*, configuration metadata), by path, in
+	// class-path order.
+	LibMeta map[string][]LibFile
+	// LibResources records which non-class paths exist in dependency
+	// jars (for resource conditions), without their content.
+	LibResources map[string]bool
 	// Skipped lists class files that could not be parsed, with the error.
 	Skipped []string
+}
+
+// LibFile is one metadata file from a dependency jar.
+type LibFile struct {
+	Jar  string
+	Data []byte
 }
 
 // Load reads a Spring Boot executable jar (BOOT-INF layout), a plain
 // jar, or a directory of classes. extraJars are added to the class path
 // after the application's own entries, in the order given.
 func Load(path string, extraJars []string) (*App, error) {
-	app := &App{Classes: map[string]*Entry{}, Resources: map[string][]byte{}}
+	app := &App{Classes: map[string]*Entry{}, Resources: map[string][]byte{}, LibMeta: map[string][]LibFile{}, LibResources: map[string]bool{}}
 	info, err := os.Stat(path)
 	if err != nil {
 		return nil, err
@@ -180,6 +194,11 @@ func (app *App) add(name string, data []byte, origin string) {
 	if !strings.HasSuffix(name, ".class") {
 		if origin == OriginApp {
 			app.Resources[name] = data
+			return
+		}
+		app.LibResources[name] = true
+		if name == "META-INF/spring.factories" || strings.HasPrefix(name, "META-INF/spring/") || strings.HasSuffix(name, "spring-configuration-metadata.json") || name == "META-INF/spring-autoconfigure-metadata.properties" {
+			app.LibMeta[name] = append(app.LibMeta[name], LibFile{Jar: origin, Data: data})
 		}
 		return
 	}

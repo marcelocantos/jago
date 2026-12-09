@@ -91,11 +91,42 @@ public final class Describe {
         out.put("mapper", mapperInfo());
         List<String> rootKeys = new ArrayList<>();
         for (String r : roots) {
-            rootKeys.add(describe(mapper.getTypeFactory().constructFromCanonical(r)));
+            rootKeys.add(describe(rootType(mapper, r)));
         }
         out.put("roots", rootKeys);
         out.put("types", types);
         return out;
+    }
+
+    /**
+     * Parses a canonical type name and rebuilds it through the type
+     * factory's reflective path, so that type modifiers registered by
+     * modules apply (Optional becomes a reference type, as it is for a
+     * declared property or a controller method's signature).
+     */
+    static JavaType rootType(ObjectMapper mapper, String canonical) {
+        return mapper.getTypeFactory().constructType(reflect(mapper.getTypeFactory().constructFromCanonical(canonical)));
+    }
+
+    private static java.lang.reflect.Type reflect(JavaType t) {
+        if (t.containedTypeCount() == 0 || t.isArrayType()) {
+            return t.getRawClass();
+        }
+        java.lang.reflect.Type[] args = new java.lang.reflect.Type[t.containedTypeCount()];
+        for (int i = 0; i < args.length; i++) {
+            args[i] = reflect(t.containedType(i));
+        }
+        Class<?> raw = t.getRawClass();
+        return new java.lang.reflect.ParameterizedType() {
+            @Override
+            public java.lang.reflect.Type[] getActualTypeArguments() { return args; }
+
+            @Override
+            public java.lang.reflect.Type getRawType() { return raw; }
+
+            @Override
+            public java.lang.reflect.Type getOwnerType() { return raw.getDeclaringClass(); }
+        };
     }
 
     // ---- the mapper
@@ -118,6 +149,7 @@ public final class Describe {
         for (JsonParser.Feature x : JsonParser.Feature.values()) { f.put(x.name(), mapper.isEnabled(x)); }
         m.put("parser", f);
         m.put("timeZone", sc.getTimeZone().getID());
+        m.put("explicitTimeZone", sc.hasExplicitTimeZone());
         m.put("locale", sc.getLocale().toString());
         DateFormat df = sc.getDateFormat();
         Map<String, Object> d = new LinkedHashMap<>();
@@ -296,6 +328,23 @@ public final class Describe {
             d.put("caseInsensitive", field(deser, "_caseInsensitive"));
             d.put("fromIntValue", field(deser, "_isFromIntValue"));
         }
+        Object factory = field(deser, "_factory");
+        if (factory != null) {
+            d.put("factory", String.valueOf(factory));
+            Object input = field(deser, "_inputType");
+            d.put("factoryInput", input instanceof JavaType ? ((JavaType) input).toCanonical() : null);
+        }
+        try {
+            Object kd = ctxt.findKeyDeserializer(t, null);
+            d.put("keyDeserializer", kd == null ? null : kd.getClass().getName());
+            d.put("keyLookupByName", resolverLookup(field(kd, "_byNameResolver")));
+            d.put("keyLookupByToString", resolverLookup(field(kd, "_byToStringResolver")));
+            d.put("keyFactory", field(kd, "_factory") != null);
+            Object kdef = field(kd, "_enumDefaultValue");
+            d.put("keyDefaultValue", kdef == null ? null : ((Enum<?>) kdef).name());
+        } catch (Exception e) {
+            d.put("keyDeserializerError", e.getMessage());
+        }
     }
 
     private String keyText(JavaType t, Enum<?> e) throws Exception {
@@ -307,15 +356,30 @@ public final class Describe {
         return mapper.readTree(s).fieldNames().next();
     }
 
+    /** Accepted text to constant name, as [text, name] pairs in the order Jackson lists them in its error message. */
     private static Object lookup(Object compact) {
         if (!(compact instanceof CompactStringObjectMap)) {
             return "unavailable";
         }
         CompactStringObjectMap map = (CompactStringObjectMap) compact;
-        Map<String, Object> out = new TreeMap<>();
+        List<Object> out = new ArrayList<>();
         for (String k : map.keys()) {
             Object v = map.find(k);
-            out.put(k, v instanceof Enum ? ((Enum<?>) v).name() : String.valueOf(v));
+            out.add(java.util.Arrays.asList(k, v instanceof Enum ? ((Enum<?>) v).name() : String.valueOf(v)));
+        }
+        return out;
+    }
+
+    /** The same for an EnumResolver (the map-key deserializer's). */
+    private static Object resolverLookup(Object resolver) {
+        if (!(resolver instanceof com.fasterxml.jackson.databind.util.EnumResolver)) {
+            return null;
+        }
+        com.fasterxml.jackson.databind.util.EnumResolver r = (com.fasterxml.jackson.databind.util.EnumResolver) resolver;
+        List<Object> out = new ArrayList<>();
+        for (String k : r.getEnumIds()) {
+            Enum<?> v = r.findEnum(k);
+            out.add(java.util.Arrays.asList(k, v == null ? null : v.name()));
         }
         return out;
     }
@@ -360,7 +424,11 @@ public final class Describe {
             }
             p.put("format", format(w.findPropertyFormat(sc, w.getType().getRawClass())));
             p.put("unwrapped", w.isUnwrapping());
-            p.put("views", w.getViews() != null);
+            // Views only matter under an active view; record whether any are declared.
+            p.put("views", w.getViews() != null && w.getViews().length > 0);
+            JsonInclude.Value incl = w.findPropertyInclusion(sc, w.getType().getRawClass());
+            p.put("inclusion", incl == null ? null : incl.getValueInclusion().name());
+            p.put("contentInclusion", incl == null ? null : incl.getContentInclusion().name());
             p.put("typeInfo", w.getTypeSerializer() != null);
             p.put("nullSerializer", w.hasNullSerializer());
             props.add(p);

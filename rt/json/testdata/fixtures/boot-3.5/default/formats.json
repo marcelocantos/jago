@@ -2,8 +2,8 @@
  "cases": [
   {
    "id": "formats.txt:4",
-   "type": "recorder.json.Formats",
    "json": "{}",
+   "type": "recorder.json.Formats",
    "read": {
     "ok": true
    },
@@ -14,8 +14,8 @@
   },
   {
    "id": "formats.txt:5",
-   "type": "recorder.json.Formats",
    "json": "{\"slashDate\":\"29/02/2024\"}",
+   "type": "recorder.json.Formats",
    "read": {
     "ok": true
    },
@@ -26,8 +26,8 @@
   },
   {
    "id": "formats.txt:6",
-   "type": "recorder.json.Formats",
    "json": "{\"slashDate\":\"2024-02-29\"}",
+   "type": "recorder.json.Formats",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -40,8 +40,8 @@
   },
   {
    "id": "formats.txt:7",
-   "type": "recorder.json.Formats",
    "json": "{\"slashDate\":\"1/2/2024\"}",
+   "type": "recorder.json.Formats",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -54,8 +54,8 @@
   },
   {
    "id": "formats.txt:8",
-   "type": "recorder.json.Formats",
    "json": "{\"slashDate\":\"31/02/2024\"}",
+   "type": "recorder.json.Formats",
    "read": {
     "ok": true
    },
@@ -66,8 +66,8 @@
   },
   {
    "id": "formats.txt:9",
-   "type": "recorder.json.Formats",
    "json": "{\"slashDate\":\"\"}",
+   "type": "recorder.json.Formats",
    "read": {
     "ok": true
    },
@@ -78,8 +78,8 @@
   },
   {
    "id": "formats.txt:10",
-   "type": "recorder.json.Formats",
    "json": "{\"slashDate\":[2024,2,29]}",
+   "type": "recorder.json.Formats",
    "read": {
     "ok": true
    },
@@ -90,8 +90,8 @@
   },
   {
    "id": "formats.txt:11",
-   "type": "recorder.json.Formats",
    "json": "{\"spaceDateTime\":\"2024-02-29 10:15:30\"}",
+   "type": "recorder.json.Formats",
    "read": {
     "ok": true
    },
@@ -102,8 +102,8 @@
   },
   {
    "id": "formats.txt:12",
-   "type": "recorder.json.Formats",
    "json": "{\"spaceDateTime\":\"2024-02-29T10:15:30\"}",
+   "type": "recorder.json.Formats",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -116,8 +116,8 @@
   },
   {
    "id": "formats.txt:13",
-   "type": "recorder.json.Formats",
    "json": "{\"spaceDateTime\":\"2024-02-29 10:15\"}",
+   "type": "recorder.json.Formats",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -130,8 +130,8 @@
   },
   {
    "id": "formats.txt:14",
-   "type": "recorder.json.Formats",
    "json": "{\"shortTime\":\"10:15\"}",
+   "type": "recorder.json.Formats",
    "read": {
     "ok": true
    },
@@ -142,8 +142,8 @@
   },
   {
    "id": "formats.txt:15",
-   "type": "recorder.json.Formats",
    "json": "{\"shortTime\":\"10:15:30\"}",
+   "type": "recorder.json.Formats",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -156,8 +156,8 @@
   },
   {
    "id": "formats.txt:16",
-   "type": "recorder.json.Formats",
    "json": "{\"millisOffset\":\"2024-02-29T10:15:30.123+02:00\"}",
+   "type": "recorder.json.Formats",
    "read": {
     "ok": true
    },
@@ -168,8 +168,8 @@
   },
   {
    "id": "formats.txt:17",
-   "type": "recorder.json.Formats",
    "json": "{\"millisOffset\":\"2024-02-29T10:15:30.123Z\"}",
+   "type": "recorder.json.Formats",
    "read": {
     "ok": true
    },
@@ -180,8 +180,8 @@
   },
   {
    "id": "formats.txt:18",
-   "type": "recorder.json.Formats",
    "json": "{\"millisOffset\":\"2024-02-29T10:15:30+02:00\"}",
+   "type": "recorder.json.Formats",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -194,8 +194,8 @@
   },
   {
    "id": "formats.txt:19",
-   "type": "recorder.json.Formats",
    "json": "{\"legacyDay\":\"2024-02-29\"}",
+   "type": "recorder.json.Formats",
    "read": {
     "ok": true
    },
@@ -206,8 +206,8 @@
   },
   {
    "id": "formats.txt:20",
-   "type": "recorder.json.Formats",
    "json": "{\"legacyDay\":\"2024-02-29T10:00:00Z\"}",
+   "type": "recorder.json.Formats",
    "read": {
     "ok": true
    },
@@ -218,8 +218,8 @@
   },
   {
    "id": "formats.txt:21",
-   "type": "recorder.json.Formats",
    "json": "{\"legacyDay\":\"29/02/2024\"}",
+   "type": "recorder.json.Formats",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -232,8 +232,8 @@
   },
   {
    "id": "formats.txt:22",
-   "type": "recorder.json.Formats",
    "json": "{\"legacyDay\":1709201730123}",
+   "type": "recorder.json.Formats",
    "read": {
     "ok": true
    },
@@ -244,8 +244,8 @@
   },
   {
    "id": "formats.txt:23",
-   "type": "recorder.json.Formats",
    "json": "{\"legacyTokyo\":\"2024-02-29 10:15\"}",
+   "type": "recorder.json.Formats",
    "read": {
     "ok": true
    },
@@ -256,8 +256,8 @@
   },
   {
    "id": "formats.txt:24",
-   "type": "recorder.json.Formats",
    "json": "{\"legacyTokyo\":\"2024-02-29\"}",
+   "type": "recorder.json.Formats",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -270,8 +270,8 @@
   },
   {
    "id": "formats.txt:25",
-   "type": "recorder.json.Formats",
    "json": "{\"numericInstant\":1709201730.5}",
+   "type": "recorder.json.Formats",
    "read": {
     "ok": true
    },
@@ -282,8 +282,8 @@
   },
   {
    "id": "formats.txt:26",
-   "type": "recorder.json.Formats",
    "json": "{\"numericInstant\":\"2024-02-29T10:15:30Z\"}",
+   "type": "recorder.json.Formats",
    "read": {
     "ok": true
    },
@@ -294,8 +294,8 @@
   },
   {
    "id": "formats.txt:27",
-   "type": "recorder.json.Formats",
    "json": "{\"stringInt\":5}",
+   "type": "recorder.json.Formats",
    "read": {
     "ok": true
    },
@@ -306,8 +306,8 @@
   },
   {
    "id": "formats.txt:28",
-   "type": "recorder.json.Formats",
    "json": "{\"stringInt\":\"5\"}",
+   "type": "recorder.json.Formats",
    "read": {
     "ok": true
    },
@@ -318,8 +318,8 @@
   },
   {
    "id": "formats.txt:29",
-   "type": "recorder.json.Formats",
    "json": "{\"stringDecimal\":1.50}",
+   "type": "recorder.json.Formats",
    "read": {
     "ok": true
    },
@@ -330,8 +330,8 @@
   },
   {
    "id": "formats.txt:30",
-   "type": "recorder.json.Formats",
    "json": "{\"stringDecimal\":\"1.50\"}",
+   "type": "recorder.json.Formats",
    "read": {
     "ok": true
    },
@@ -342,8 +342,8 @@
   },
   {
    "id": "formats.txt:31",
-   "type": "recorder.json.Formats",
    "json": "{\"stringDecimal\":1e3}",
+   "type": "recorder.json.Formats",
    "read": {
     "ok": true
    },
@@ -354,8 +354,8 @@
   },
   {
    "id": "formats.txt:32",
-   "type": "recorder.json.Formats",
    "json": "{\"numericDate\":[2024,2,29]}",
+   "type": "recorder.json.Formats",
    "read": {
     "ok": true
    },
@@ -366,8 +366,8 @@
   },
   {
    "id": "formats.txt:33",
-   "type": "recorder.json.Formats",
    "json": "{\"numericDate\":\"2024-02-29\"}",
+   "type": "recorder.json.Formats",
    "read": {
     "ok": true
    },
@@ -378,8 +378,8 @@
   },
   {
    "id": "formats.txt:34",
-   "type": "recorder.json.Formats",
    "json": "{\"utcInstant\":\"2024-02-29T10:15:30Z\"}",
+   "type": "recorder.json.Formats",
    "read": {
     "ok": true
    },
@@ -390,8 +390,8 @@
   },
   {
    "id": "formats.txt:35",
-   "type": "recorder.json.Formats",
    "json": "{\"utcInstant\":1709201730}",
+   "type": "recorder.json.Formats",
    "read": {
     "ok": true
    },

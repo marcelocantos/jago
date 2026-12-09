@@ -1,0 +1,198 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+// Package json is jago's stand-in for Jackson as Spring MVC uses it:
+// MappingJackson2HttpMessageConverter over the application's
+// ObjectMapper. It does not introspect classes. The witness asks the
+// real ObjectMapper, at build time, what it resolved for each type, and
+// generated code hands that to this package as Type descriptors with
+// accessor functions over the translated structs. From there this
+// package produces the text Jackson writes and accepts the input
+// Jackson accepts, with Jackson's messages for what it rejects.
+//
+// It is held to fixtures recorded from real Jackson under Spring Boot
+// (testdata/fixtures); README.md says what is implemented, what is
+// refused by name, and what the generator and the witness must supply.
+package json
+
+import (
+	"fmt"
+	"reflect"
+	"time"
+)
+
+// Config is the configuration of the application's ObjectMapper, as
+// the witness read it. The field names are Jackson's feature names;
+// BootDefaults returns the values Spring Boot configures when the
+// application sets no spring.jackson.* property.
+type Config struct {
+	JDK *JDK
+
+	// SerializationFeature
+	WriteDatesAsTimestamps           bool
+	WriteDurationsAsTimestamps       bool
+	WriteDateTimestampsAsNanoseconds bool
+	WriteDatesWithZoneID             bool
+	WriteDatesWithContextTimeZone    bool
+	IndentOutput                     bool
+	OrderMapEntriesByKeys            bool
+	FailOnEmptyBeans                 bool
+	// JsonGenerator.Feature
+	WriteBigDecimalAsPlain bool
+
+	// DeserializationFeature
+	FailOnUnknownProperties         bool
+	FailOnNullForPrimitives         bool
+	FailOnNumbersForEnums           bool
+	FailOnTrailingTokens            bool
+	FailOnIgnoredProperties         bool
+	FailOnNullCreatorProperties     bool
+	FailOnMissingCreatorProperties  bool
+	AcceptSingleValueAsArray        bool
+	AcceptFloatAsInt                bool
+	AcceptEmptyStringAsNullObject   bool
+	UseBigDecimalForFloats          bool
+	UseBigIntegerForInts            bool
+	UseLongForInts                  bool
+	AdjustDatesToContextTimeZone    bool
+	ReadDateTimestampsAsNanoseconds bool
+	ReadUnknownEnumValuesAsNull     bool
+	// MapperFeature
+	AllowCoercionOfScalars bool
+
+	// TimeZone is the mapper's time zone id (spring.jackson.time-zone)
+	// and ExplicitTimeZone whether the application set it
+	// (SerializationConfig.hasExplicitTimeZone); DateFormat is a SimpleDateFormat pattern (spring.jackson.date-format)
+	// or "" for Jackson's StdDateFormat.
+	TimeZone         string
+	ExplicitTimeZone bool
+	DateFormat       string
+	// DefaultContent is the content half of the default property
+	// inclusion: it applies to the values of maps that no property owns.
+	DefaultContent Include
+
+	// Types are the bean and enum types of the application, so that a
+	// value whose static type is Object or a supertype is written as
+	// what it is.
+	Types []*Type
+}
+
+// BootDefaults is the configuration of the ObjectMapper Spring Boot
+// builds when no spring.jackson.* property is set.
+func BootDefaults(jdk *JDK) *Config {
+	return &Config{
+		JDK:                              jdk,
+		WriteDateTimestampsAsNanoseconds: true,
+		WriteDatesWithContextTimeZone:    true,
+		FailOnEmptyBeans:                 true,
+		AcceptFloatAsInt:                 true,
+		AdjustDatesToContextTimeZone:     true,
+		ReadDateTimestampsAsNanoseconds:  true,
+		AllowCoercionOfScalars:           true,
+		TimeZone:                         "UTC",
+	}
+}
+
+// Mapper reads and writes values the way the configured ObjectMapper
+// does behind Spring's JSON message converter.
+type Mapper struct {
+	cfg        Config
+	jdk        *JDK
+	zone       *time.Location
+	dateFormat *Formatter // the SimpleDateFormat for java.util.Date, nil for StdDateFormat
+	byGo       map[reflect.Type]*Type
+	limits     readLimits
+}
+
+// NewMapper checks the configuration and returns a Mapper. A setting
+// this package does not implement is an error naming it: the
+// application then cannot be served by this pack as configured.
+func NewMapper(cfg *Config) (*Mapper, error) {
+	if cfg.JDK == nil {
+		return nil, fmt.Errorf("json: Config.JDK is required")
+	}
+	unsupported := []struct {
+		set  bool
+		name string
+	}{
+		{cfg.WriteDatesWithZoneID, "SerializationFeature.WRITE_DATES_WITH_ZONE_ID"},
+		{!cfg.WriteDatesWithContextTimeZone, "SerializationFeature.WRITE_DATES_WITH_CONTEXT_TIME_ZONE disabled"},
+		{!cfg.WriteDateTimestampsAsNanoseconds, "SerializationFeature.WRITE_DATE_TIMESTAMPS_AS_NANOSECONDS disabled"},
+		{!cfg.ReadDateTimestampsAsNanoseconds, "DeserializationFeature.READ_DATE_TIMESTAMPS_AS_NANOSECONDS disabled"},
+		{!cfg.FailOnEmptyBeans, "SerializationFeature.FAIL_ON_EMPTY_BEANS disabled"},
+		{cfg.FailOnTrailingTokens, "DeserializationFeature.FAIL_ON_TRAILING_TOKENS"},
+		{cfg.FailOnIgnoredProperties, "DeserializationFeature.FAIL_ON_IGNORED_PROPERTIES"},
+		{cfg.FailOnNullCreatorProperties, "DeserializationFeature.FAIL_ON_NULL_CREATOR_PROPERTIES"},
+		{cfg.FailOnMissingCreatorProperties, "DeserializationFeature.FAIL_ON_MISSING_CREATOR_PROPERTIES"},
+		{cfg.FailOnNumbersForEnums, "DeserializationFeature.FAIL_ON_NUMBERS_FOR_ENUMS"},
+		{cfg.AcceptEmptyStringAsNullObject, "DeserializationFeature.ACCEPT_EMPTY_STRING_AS_NULL_OBJECT"},
+		{cfg.UseBigIntegerForInts, "DeserializationFeature.USE_BIG_INTEGER_FOR_INTS"},
+		{cfg.UseLongForInts, "DeserializationFeature.USE_LONG_FOR_INTS"},
+		{cfg.ReadUnknownEnumValuesAsNull, "DeserializationFeature.READ_UNKNOWN_ENUM_VALUES_AS_NULL"},
+		{!cfg.AcceptFloatAsInt, "DeserializationFeature.ACCEPT_FLOAT_AS_INT disabled"},
+		{!cfg.AllowCoercionOfScalars, "MapperFeature.ALLOW_COERCION_OF_SCALARS disabled"},
+	}
+	for _, u := range unsupported {
+		if u.set {
+			return nil, fmt.Errorf("json: not implemented: %s", u.name)
+		}
+	}
+	m := &Mapper{cfg: *cfg, jdk: cfg.JDK, byGo: map[reflect.Type]*Type{}, limits: defaultLimits}
+	zone := cfg.TimeZone
+	if zone == "" {
+		zone = "UTC"
+	}
+	loc, err := time.LoadLocation(zone)
+	if err != nil {
+		return nil, fmt.Errorf("json: time zone %q: %v", cfg.TimeZone, err)
+	}
+	m.zone = loc
+	if cfg.DateFormat != "" {
+		f, err := compilePattern(cfg.DateFormat, true)
+		if err != nil {
+			return nil, fmt.Errorf("json: date format %q: %v", cfg.DateFormat, err)
+		}
+		m.dateFormat = f
+	}
+	for _, t := range cfg.Types {
+		if err := m.Register(t); err != nil {
+			return nil, err
+		}
+	}
+	return m, nil
+}
+
+// Register makes a bean or enum type known for values whose static type
+// is Object or a supertype.
+func (m *Mapper) Register(t *Type) error {
+	if t.GoType == nil {
+		return fmt.Errorf("json: type %s has no GoType", t.Java)
+	}
+	if prev, dup := m.byGo[t.GoType]; dup && prev != t {
+		return fmt.Errorf("json: Go type %v registered for both %s and %s", t.GoType, prev.Java, t.Java)
+	}
+	m.byGo[t.GoType] = t
+	return nil
+}
+
+// Config returns the mapper's configuration.
+func (m *Mapper) Config() *Config { return &m.cfg }
+
+// null reports whether v is Java's null in any of the forms values
+// cross this package in.
+func (m *Mapper) null(v any) bool {
+	switch x := v.(type) {
+	case nil:
+		return true
+	case string:
+		return x == m.jdk.NullString
+	case bool, int8, int16, uint16, int32, int64, float32, float64:
+		return false
+	}
+	rv := reflect.ValueOf(v)
+	switch rv.Kind() {
+	case reflect.Pointer, reflect.Map, reflect.Slice, reflect.Interface, reflect.Func:
+		return rv.IsNil()
+	}
+	return false
+}

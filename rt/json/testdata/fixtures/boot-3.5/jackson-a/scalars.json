@@ -2,8 +2,8 @@
  "cases": [
   {
    "id": "scalars.txt:4",
-   "type": "recorder.json.Scalars",
    "json": "{}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -14,8 +14,8 @@
   },
   {
    "id": "scalars.txt:5",
-   "type": "recorder.json.Scalars",
    "json": "{\"str\":\"plain\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -26,8 +26,8 @@
   },
   {
    "id": "scalars.txt:6",
-   "type": "recorder.json.Scalars",
    "json": "{\"str\":\"\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -38,8 +38,8 @@
   },
   {
    "id": "scalars.txt:7",
-   "type": "recorder.json.Scalars",
    "json": "{\"str\":null}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -50,8 +50,8 @@
   },
   {
    "id": "scalars.txt:8",
-   "type": "recorder.json.Scalars",
    "json": "{\"str\":\"quote \\\" backslash \\\\ slash \\/ tab \\t newline \\n return \\r feed \\f back \\b\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -62,8 +62,8 @@
   },
   {
    "id": "scalars.txt:9",
-   "type": "recorder.json.Scalars",
    "json": "{\"str\":\"\\u0000\\u0001\\u001f\\u007f\\u0080\\u009f\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -74,8 +74,8 @@
   },
   {
    "id": "scalars.txt:10",
-   "type": "recorder.json.Scalars",
    "json": "{\"str\":\"é ü ß 世界 😀 😀\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -86,8 +86,8 @@
   },
   {
    "id": "scalars.txt:11",
+   "json": "{\"str\":\"\u2028\u2029 \u003cscript\u003e\u0026amp;\u003c/script\u003e\"}",
    "type": "recorder.json.Scalars",
-   "json": "{\"str\":\"\u2028\u2029 <script>&amp;</script>\"}",
    "read": {
     "ok": true
    },
@@ -98,8 +98,8 @@
   },
   {
    "id": "scalars.txt:12",
-   "type": "recorder.json.Scalars",
    "json": "{\"str\":\"\\ud83d\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -110,8 +110,8 @@
   },
   {
    "id": "scalars.txt:13",
-   "type": "recorder.json.Scalars",
    "json": "{\"str\":\"\\ude00 lone low\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -122,8 +122,8 @@
   },
   {
    "id": "scalars.txt:14",
-   "type": "recorder.json.Scalars",
    "json": "{\"str\":123}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -134,8 +134,8 @@
   },
   {
    "id": "scalars.txt:15",
-   "type": "recorder.json.Scalars",
    "json": "{\"str\":1.50}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -146,8 +146,8 @@
   },
   {
    "id": "scalars.txt:16",
-   "type": "recorder.json.Scalars",
    "json": "{\"str\":1e5}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -158,8 +158,8 @@
   },
   {
    "id": "scalars.txt:17",
-   "type": "recorder.json.Scalars",
    "json": "{\"str\":true}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -170,8 +170,8 @@
   },
   {
    "id": "scalars.txt:18",
-   "type": "recorder.json.Scalars",
    "json": "{\"str\":false}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -182,8 +182,8 @@
   },
   {
    "id": "scalars.txt:19",
-   "type": "recorder.json.Scalars",
    "json": "{\"str\":[\"a\"]}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -196,8 +196,8 @@
   },
   {
    "id": "scalars.txt:20",
-   "type": "recorder.json.Scalars",
    "json": "{\"str\":[]}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -210,8 +210,8 @@
   },
   {
    "id": "scalars.txt:21",
-   "type": "recorder.json.Scalars",
    "json": "{\"str\":{\"a\":1}}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -224,8 +224,8 @@
   },
   {
    "id": "scalars.txt:22",
-   "type": "recorder.json.Scalars",
    "json": "{\"str\":{}}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -238,8 +238,8 @@
   },
   {
    "id": "scalars.txt:23",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":0}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -252,8 +252,8 @@
   },
   {
    "id": "scalars.txt:24",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":-0}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -266,8 +266,8 @@
   },
   {
    "id": "scalars.txt:25",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":2147483647}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -280,8 +280,8 @@
   },
   {
    "id": "scalars.txt:26",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":-2147483648}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -294,8 +294,8 @@
   },
   {
    "id": "scalars.txt:27",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":2147483648}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -308,8 +308,8 @@
   },
   {
    "id": "scalars.txt:28",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":-2147483649}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -322,8 +322,8 @@
   },
   {
    "id": "scalars.txt:29",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":99999999999999999999}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -336,8 +336,8 @@
   },
   {
    "id": "scalars.txt:30",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":1.0}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -350,8 +350,8 @@
   },
   {
    "id": "scalars.txt:31",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":1.9}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -364,8 +364,8 @@
   },
   {
    "id": "scalars.txt:32",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":-1.9}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -378,8 +378,8 @@
   },
   {
    "id": "scalars.txt:33",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":1e2}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -392,8 +392,8 @@
   },
   {
    "id": "scalars.txt:34",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":1e-2}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -406,8 +406,8 @@
   },
   {
    "id": "scalars.txt:35",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":\"12\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -420,8 +420,8 @@
   },
   {
    "id": "scalars.txt:36",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":\" 12 \"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -434,8 +434,8 @@
   },
   {
    "id": "scalars.txt:37",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":\"+12\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -448,8 +448,8 @@
   },
   {
    "id": "scalars.txt:38",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":\"-12\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -462,8 +462,8 @@
   },
   {
    "id": "scalars.txt:39",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":\"012\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -476,8 +476,8 @@
   },
   {
    "id": "scalars.txt:40",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":\"1.0\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -490,8 +490,8 @@
   },
   {
    "id": "scalars.txt:41",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":\"1e2\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -504,8 +504,8 @@
   },
   {
    "id": "scalars.txt:42",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":\"\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -518,8 +518,8 @@
   },
   {
    "id": "scalars.txt:43",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":\" \"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -532,8 +532,8 @@
   },
   {
    "id": "scalars.txt:44",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":\"abc\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -546,8 +546,8 @@
   },
   {
    "id": "scalars.txt:45",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":\"0x10\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -560,8 +560,8 @@
   },
   {
    "id": "scalars.txt:46",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":\"2147483648\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -574,8 +574,8 @@
   },
   {
    "id": "scalars.txt:47",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":null}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -588,8 +588,8 @@
   },
   {
    "id": "scalars.txt:48",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":true}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -602,8 +602,8 @@
   },
   {
    "id": "scalars.txt:49",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":false}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -616,8 +616,8 @@
   },
   {
    "id": "scalars.txt:50",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":[1]}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -630,8 +630,8 @@
   },
   {
    "id": "scalars.txt:51",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":[]}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -644,8 +644,8 @@
   },
   {
    "id": "scalars.txt:52",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":[1,2]}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -658,8 +658,8 @@
   },
   {
    "id": "scalars.txt:53",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":{}}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -672,8 +672,8 @@
   },
   {
    "id": "scalars.txt:54",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":01}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -686,8 +686,8 @@
   },
   {
    "id": "scalars.txt:55",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":+1}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -700,8 +700,8 @@
   },
   {
    "id": "scalars.txt:56",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":.5}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -714,8 +714,8 @@
   },
   {
    "id": "scalars.txt:57",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":1.}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -728,8 +728,8 @@
   },
   {
    "id": "scalars.txt:58",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":0x10}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -742,8 +742,8 @@
   },
   {
    "id": "scalars.txt:59",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":NaN}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -756,8 +756,8 @@
   },
   {
    "id": "scalars.txt:60",
-   "type": "recorder.json.Scalars",
    "json": "{\"intVal\":- 1}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -770,8 +770,8 @@
   },
   {
    "id": "scalars.txt:61",
-   "type": "recorder.json.Scalars",
    "json": "{\"longVal\":9223372036854775807}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -784,8 +784,8 @@
   },
   {
    "id": "scalars.txt:62",
-   "type": "recorder.json.Scalars",
    "json": "{\"longVal\":-9223372036854775808}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -798,8 +798,8 @@
   },
   {
    "id": "scalars.txt:63",
-   "type": "recorder.json.Scalars",
    "json": "{\"longVal\":9223372036854775808}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -812,8 +812,8 @@
   },
   {
    "id": "scalars.txt:64",
-   "type": "recorder.json.Scalars",
    "json": "{\"longVal\":\"9223372036854775807\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -826,8 +826,8 @@
   },
   {
    "id": "scalars.txt:65",
-   "type": "recorder.json.Scalars",
    "json": "{\"longVal\":1.5}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -840,8 +840,8 @@
   },
   {
    "id": "scalars.txt:66",
-   "type": "recorder.json.Scalars",
    "json": "{\"longVal\":1e18}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -854,8 +854,8 @@
   },
   {
    "id": "scalars.txt:67",
-   "type": "recorder.json.Scalars",
    "json": "{\"longVal\":1e19}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -868,8 +868,8 @@
   },
   {
    "id": "scalars.txt:68",
-   "type": "recorder.json.Scalars",
    "json": "{\"longVal\":\"x\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -882,8 +882,8 @@
   },
   {
    "id": "scalars.txt:69",
-   "type": "recorder.json.Scalars",
    "json": "{\"longVal\":null}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -896,8 +896,8 @@
   },
   {
    "id": "scalars.txt:70",
-   "type": "recorder.json.Scalars",
    "json": "{\"shortVal\":32767}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -910,8 +910,8 @@
   },
   {
    "id": "scalars.txt:71",
-   "type": "recorder.json.Scalars",
    "json": "{\"shortVal\":32768}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -924,8 +924,8 @@
   },
   {
    "id": "scalars.txt:72",
-   "type": "recorder.json.Scalars",
    "json": "{\"shortVal\":-32769}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -938,8 +938,8 @@
   },
   {
    "id": "scalars.txt:73",
-   "type": "recorder.json.Scalars",
    "json": "{\"shortVal\":\"7\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -952,8 +952,8 @@
   },
   {
    "id": "scalars.txt:74",
-   "type": "recorder.json.Scalars",
    "json": "{\"shortVal\":1.2}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -966,8 +966,8 @@
   },
   {
    "id": "scalars.txt:75",
-   "type": "recorder.json.Scalars",
    "json": "{\"byteVal\":127}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -980,8 +980,8 @@
   },
   {
    "id": "scalars.txt:76",
-   "type": "recorder.json.Scalars",
    "json": "{\"byteVal\":128}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -994,8 +994,8 @@
   },
   {
    "id": "scalars.txt:77",
-   "type": "recorder.json.Scalars",
    "json": "{\"byteVal\":255}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1008,8 +1008,8 @@
   },
   {
    "id": "scalars.txt:78",
-   "type": "recorder.json.Scalars",
    "json": "{\"byteVal\":256}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1022,8 +1022,8 @@
   },
   {
    "id": "scalars.txt:79",
-   "type": "recorder.json.Scalars",
    "json": "{\"byteVal\":-128}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1036,8 +1036,8 @@
   },
   {
    "id": "scalars.txt:80",
-   "type": "recorder.json.Scalars",
    "json": "{\"byteVal\":-129}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1050,8 +1050,8 @@
   },
   {
    "id": "scalars.txt:81",
-   "type": "recorder.json.Scalars",
    "json": "{\"byteVal\":\"5\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1064,8 +1064,8 @@
   },
   {
    "id": "scalars.txt:82",
-   "type": "recorder.json.Scalars",
    "json": "{\"charVal\":\"a\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1078,8 +1078,8 @@
   },
   {
    "id": "scalars.txt:83",
-   "type": "recorder.json.Scalars",
    "json": "{\"charVal\":\"ab\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1092,8 +1092,8 @@
   },
   {
    "id": "scalars.txt:84",
-   "type": "recorder.json.Scalars",
    "json": "{\"charVal\":\"\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1106,8 +1106,8 @@
   },
   {
    "id": "scalars.txt:85",
-   "type": "recorder.json.Scalars",
    "json": "{\"charVal\":\"é\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1120,8 +1120,8 @@
   },
   {
    "id": "scalars.txt:86",
-   "type": "recorder.json.Scalars",
    "json": "{\"charVal\":\"😀\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1134,8 +1134,8 @@
   },
   {
    "id": "scalars.txt:87",
-   "type": "recorder.json.Scalars",
    "json": "{\"charVal\":65}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1148,8 +1148,8 @@
   },
   {
    "id": "scalars.txt:88",
-   "type": "recorder.json.Scalars",
    "json": "{\"charVal\":65536}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1162,8 +1162,8 @@
   },
   {
    "id": "scalars.txt:89",
-   "type": "recorder.json.Scalars",
    "json": "{\"charVal\":-1}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1176,8 +1176,8 @@
   },
   {
    "id": "scalars.txt:90",
-   "type": "recorder.json.Scalars",
    "json": "{\"charVal\":null}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1190,8 +1190,8 @@
   },
   {
    "id": "scalars.txt:91",
-   "type": "recorder.json.Scalars",
    "json": "{\"charVal\":true}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1204,8 +1204,8 @@
   },
   {
    "id": "scalars.txt:92",
-   "type": "recorder.json.Scalars",
    "json": "{\"charVal\":\"\\u0000\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1218,8 +1218,8 @@
   },
   {
    "id": "scalars.txt:93",
-   "type": "recorder.json.Scalars",
    "json": "{\"boolVal\":true}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1232,8 +1232,8 @@
   },
   {
    "id": "scalars.txt:94",
-   "type": "recorder.json.Scalars",
    "json": "{\"boolVal\":false}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1246,8 +1246,8 @@
   },
   {
    "id": "scalars.txt:95",
-   "type": "recorder.json.Scalars",
    "json": "{\"boolVal\":null}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1260,8 +1260,8 @@
   },
   {
    "id": "scalars.txt:96",
-   "type": "recorder.json.Scalars",
    "json": "{\"boolVal\":1}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1274,8 +1274,8 @@
   },
   {
    "id": "scalars.txt:97",
-   "type": "recorder.json.Scalars",
    "json": "{\"boolVal\":0}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1288,8 +1288,8 @@
   },
   {
    "id": "scalars.txt:98",
-   "type": "recorder.json.Scalars",
    "json": "{\"boolVal\":2}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1302,8 +1302,8 @@
   },
   {
    "id": "scalars.txt:99",
-   "type": "recorder.json.Scalars",
    "json": "{\"boolVal\":-1}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1316,8 +1316,8 @@
   },
   {
    "id": "scalars.txt:100",
-   "type": "recorder.json.Scalars",
    "json": "{\"boolVal\":1.0}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1330,8 +1330,8 @@
   },
   {
    "id": "scalars.txt:101",
-   "type": "recorder.json.Scalars",
    "json": "{\"boolVal\":\"true\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1344,8 +1344,8 @@
   },
   {
    "id": "scalars.txt:102",
-   "type": "recorder.json.Scalars",
    "json": "{\"boolVal\":\"false\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1358,8 +1358,8 @@
   },
   {
    "id": "scalars.txt:103",
-   "type": "recorder.json.Scalars",
    "json": "{\"boolVal\":\"TRUE\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1372,8 +1372,8 @@
   },
   {
    "id": "scalars.txt:104",
-   "type": "recorder.json.Scalars",
    "json": "{\"boolVal\":\"True\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1386,8 +1386,8 @@
   },
   {
    "id": "scalars.txt:105",
-   "type": "recorder.json.Scalars",
    "json": "{\"boolVal\":\"tRuE\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1400,8 +1400,8 @@
   },
   {
    "id": "scalars.txt:106",
-   "type": "recorder.json.Scalars",
    "json": "{\"boolVal\":\" true \"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1414,8 +1414,8 @@
   },
   {
    "id": "scalars.txt:107",
-   "type": "recorder.json.Scalars",
    "json": "{\"boolVal\":\"yes\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1428,8 +1428,8 @@
   },
   {
    "id": "scalars.txt:108",
-   "type": "recorder.json.Scalars",
    "json": "{\"boolVal\":\"1\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1442,8 +1442,8 @@
   },
   {
    "id": "scalars.txt:109",
-   "type": "recorder.json.Scalars",
    "json": "{\"boolVal\":\"\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1456,8 +1456,8 @@
   },
   {
    "id": "scalars.txt:110",
-   "type": "recorder.json.Scalars",
    "json": "{\"boolVal\":[true]}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1470,8 +1470,8 @@
   },
   {
    "id": "scalars.txt:111",
-   "type": "recorder.json.Scalars",
    "json": "{\"boolVal\":{}}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1484,8 +1484,8 @@
   },
   {
    "id": "scalars.txt:112",
-   "type": "recorder.json.Scalars",
    "json": "{\"intBox\":5}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1498,8 +1498,8 @@
   },
   {
    "id": "scalars.txt:113",
-   "type": "recorder.json.Scalars",
    "json": "{\"intBox\":null}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1512,8 +1512,8 @@
   },
   {
    "id": "scalars.txt:114",
-   "type": "recorder.json.Scalars",
    "json": "{\"intBox\":\"\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1526,8 +1526,8 @@
   },
   {
    "id": "scalars.txt:115",
-   "type": "recorder.json.Scalars",
    "json": "{\"intBox\":\"x\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1540,8 +1540,8 @@
   },
   {
    "id": "scalars.txt:116",
-   "type": "recorder.json.Scalars",
    "json": "{\"intBox\":\"null\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1554,8 +1554,8 @@
   },
   {
    "id": "scalars.txt:117",
-   "type": "recorder.json.Scalars",
    "json": "{\"intBox\":1.5}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1568,8 +1568,8 @@
   },
   {
    "id": "scalars.txt:118",
-   "type": "recorder.json.Scalars",
    "json": "{\"intBox\":3000000000}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1582,8 +1582,8 @@
   },
   {
    "id": "scalars.txt:119",
-   "type": "recorder.json.Scalars",
    "json": "{\"intBox\":true}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1596,8 +1596,8 @@
   },
   {
    "id": "scalars.txt:120",
-   "type": "recorder.json.Scalars",
    "json": "{\"longBox\":5}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1610,8 +1610,8 @@
   },
   {
    "id": "scalars.txt:121",
-   "type": "recorder.json.Scalars",
    "json": "{\"longBox\":\"5\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1624,8 +1624,8 @@
   },
   {
    "id": "scalars.txt:122",
-   "type": "recorder.json.Scalars",
    "json": "{\"longBox\":\"\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1638,8 +1638,8 @@
   },
   {
    "id": "scalars.txt:123",
-   "type": "recorder.json.Scalars",
    "json": "{\"longBox\":5.0}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1652,8 +1652,8 @@
   },
   {
    "id": "scalars.txt:124",
-   "type": "recorder.json.Scalars",
    "json": "{\"shortBox\":1}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1666,8 +1666,8 @@
   },
   {
    "id": "scalars.txt:125",
-   "type": "recorder.json.Scalars",
    "json": "{\"shortBox\":70000}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1680,8 +1680,8 @@
   },
   {
    "id": "scalars.txt:126",
-   "type": "recorder.json.Scalars",
    "json": "{\"byteBox\":1}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1694,8 +1694,8 @@
   },
   {
    "id": "scalars.txt:127",
-   "type": "recorder.json.Scalars",
    "json": "{\"byteBox\":200}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1708,8 +1708,8 @@
   },
   {
    "id": "scalars.txt:128",
-   "type": "recorder.json.Scalars",
    "json": "{\"byteBox\":300}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1722,8 +1722,8 @@
   },
   {
    "id": "scalars.txt:129",
-   "type": "recorder.json.Scalars",
    "json": "{\"charBox\":\"z\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1736,8 +1736,8 @@
   },
   {
    "id": "scalars.txt:130",
-   "type": "recorder.json.Scalars",
    "json": "{\"charBox\":\"\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1750,8 +1750,8 @@
   },
   {
    "id": "scalars.txt:131",
-   "type": "recorder.json.Scalars",
    "json": "{\"charBox\":\"zz\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1764,8 +1764,8 @@
   },
   {
    "id": "scalars.txt:132",
-   "type": "recorder.json.Scalars",
    "json": "{\"charBox\":null}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1778,8 +1778,8 @@
   },
   {
    "id": "scalars.txt:133",
-   "type": "recorder.json.Scalars",
    "json": "{\"boolBox\":true}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1792,8 +1792,8 @@
   },
   {
    "id": "scalars.txt:134",
-   "type": "recorder.json.Scalars",
    "json": "{\"boolBox\":null}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1806,8 +1806,8 @@
   },
   {
    "id": "scalars.txt:135",
-   "type": "recorder.json.Scalars",
    "json": "{\"boolBox\":\"\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1820,8 +1820,8 @@
   },
   {
    "id": "scalars.txt:136",
-   "type": "recorder.json.Scalars",
    "json": "{\"boolBox\":\"false\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1834,8 +1834,8 @@
   },
   {
    "id": "scalars.txt:137",
-   "type": "recorder.json.Scalars",
    "json": "{\"boolBox\":\"x\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1848,8 +1848,8 @@
   },
   {
    "id": "scalars.txt:138",
-   "type": "recorder.json.Scalars",
    "json": "{\"boolBox\":0}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1862,8 +1862,8 @@
   },
   {
    "id": "scalars.txt:139",
-   "type": "recorder.json.Scalars",
    "json": "{\"STR\":\"case\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1876,8 +1876,8 @@
   },
   {
    "id": "scalars.txt:140",
-   "type": "recorder.json.Scalars",
    "json": "{\"Str\":\"case\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1890,8 +1890,8 @@
   },
   {
    "id": "scalars.txt:141",
-   "type": "recorder.json.Scalars",
    "json": "{\"str\":\"a\",\"str\":\"b\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1902,8 +1902,8 @@
   },
   {
    "id": "scalars.txt:142",
-   "type": "recorder.json.Scalars",
    "json": "{\"unknown\":1}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1916,8 +1916,8 @@
   },
   {
    "id": "scalars.txt:143",
-   "type": "recorder.json.Scalars",
    "json": "{\"unknown\":{\"deep\":[1,{\"x\":null}]},\"str\":\"after\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1926,6 +1926,1174 @@
     "causeMessage": "Unrecognized field \"unknown\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"unknown\"])",
     "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
     "rootMessage": "Unrecognized field \"unknown\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"unknown\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:145",
+   "json": "{\"shortVal\":\"x\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"shortVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"shortVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Scalars[\"shortVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"shortVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Scalars[\"shortVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:146",
+   "json": "{\"shortVal\":\"99999\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"shortVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"shortVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Scalars[\"shortVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"shortVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Scalars[\"shortVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:147",
+   "json": "{\"shortVal\":\"\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"shortVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"shortVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Scalars[\"shortVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"shortVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Scalars[\"shortVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:148",
+   "json": "{\"shortBox\":\"x\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"shortBox\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"shortBox\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Scalars[\"shortBox\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"shortBox\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Scalars[\"shortBox\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:149",
+   "json": "{\"shortBox\":\"99999\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"shortBox\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"shortBox\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Scalars[\"shortBox\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"shortBox\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Scalars[\"shortBox\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:150",
+   "json": "{\"byteVal\":\"x\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"byteVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"byteVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"byteVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"byteVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"byteVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:151",
+   "json": "{\"byteVal\":\"300\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"byteVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"byteVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"byteVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"byteVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"byteVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:152",
+   "json": "{\"byteVal\":\"200\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"byteVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"byteVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"byteVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"byteVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"byteVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:153",
+   "json": "{\"byteBox\":\"x\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"byteBox\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"byteBox\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"byteBox\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"byteBox\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"byteBox\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:154",
+   "json": "{\"byteBox\":\"300\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"byteBox\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"byteBox\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"byteBox\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"byteBox\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"byteBox\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:155",
+   "json": "{\"longVal\":\"9223372036854775808\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"longVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"longVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"longVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"longVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"longVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:156",
+   "json": "{\"longBox\":\"x\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"longBox\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"longBox\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"longBox\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"longBox\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"longBox\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:157",
+   "json": "{\"longBox\":\"9223372036854775808\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"longBox\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"longBox\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"longBox\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"longBox\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"longBox\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:158",
+   "json": "{\"intBox\":\"2147483648\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"intBox\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"intBox\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"intBox\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"intBox\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"intBox\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:159",
+   "json": "{\"intBox\":\"99999999999999999999\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"intBox\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"intBox\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"intBox\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"intBox\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"intBox\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:160",
+   "json": "{\"intVal\":1e10}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"intVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"intVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"intVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"intVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"intVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:161",
+   "json": "{\"intVal\":-1e10}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"intVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"intVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 16] (through reference chain: recorder.json.Scalars[\"intVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"intVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 16] (through reference chain: recorder.json.Scalars[\"intVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:162",
+   "json": "{\"longVal\":1e30}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"longVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"longVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 16] (through reference chain: recorder.json.Scalars[\"longVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"longVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 16] (through reference chain: recorder.json.Scalars[\"longVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:163",
+   "json": "{\"shortVal\":1e10}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"shortVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"shortVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 17] (through reference chain: recorder.json.Scalars[\"shortVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"shortVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 17] (through reference chain: recorder.json.Scalars[\"shortVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:164",
+   "json": "{\"intVal\":\"null\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"intVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"intVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"intVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"intVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"intVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:165",
+   "json": "{\"boolVal\":\"null\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"boolVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"boolVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"boolVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"boolVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"boolVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:166",
+   "json": "{\"doubleVal\":\"null\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:167",
+   "json": "{\"charVal\":\"null\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"charVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"charVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"charVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"charVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"charVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:168",
+   "json": "{\"intVal\":\"١٢\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"intVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"intVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"intVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"intVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"intVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:169",
+   "json": "{\"intVal\":\"1 2\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"intVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"intVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"intVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"intVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"intVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:170",
+   "json": "{\"intVal\":\"-\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"intVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"intVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"intVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"intVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"intVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:171",
+   "json": "{\"intVal\":\"+\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"intVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"intVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"intVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"intVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"intVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:172",
+   "json": "{\"intVal\":\"--1\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"intVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"intVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"intVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"intVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"intVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:173",
+   "json": "{\"longVal\":\"\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"longVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"longVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"longVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"longVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"longVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:174",
+   "json": "{\"charVal\":\" \"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"charVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"charVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"charVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"charVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"charVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:175",
+   "json": "{\"charVal\":\"  \"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"charVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"charVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"charVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"charVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"charVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:176",
+   "json": "{\"charBox\":65}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"charBox\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"charBox\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Scalars[\"charBox\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"charBox\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Scalars[\"charBox\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:177",
+   "json": "{\"charBox\":1.5}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"charBox\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"charBox\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"charBox\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"charBox\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"charBox\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:178",
+   "json": "{\"charVal\":[]}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"charVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"charVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"charVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"charVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"charVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:179",
+   "json": "{\"intVal\":\u0001 1}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Illegal character ((CTRL-CHAR, code 1)): only regular white space (\\r, \\n, \\t) is allowed between tokens",
+    "cause": "com.fasterxml.jackson.core.JsonParseException",
+    "causeMessage": "Illegal character ((CTRL-CHAR, code 1)): only regular white space (\\r, \\n, \\t) is allowed between tokens\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12]",
+    "root": "com.fasterxml.jackson.core.JsonParseException",
+    "rootMessage": "Illegal character ((CTRL-CHAR, code 1)): only regular white space (\\r, \\n, \\t) is allowed between tokens\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12]"
+   }
+  },
+  {
+   "id": "scalars.txt:180",
+   "json": "{\"intVal\"\f:1}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Illegal character ((CTRL-CHAR, code 12)): only regular white space (\\r, \\n, \\t) is allowed between tokens",
+    "cause": "com.fasterxml.jackson.core.JsonParseException",
+    "causeMessage": "Illegal character ((CTRL-CHAR, code 12)): only regular white space (\\r, \\n, \\t) is allowed between tokens\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11]",
+    "root": "com.fasterxml.jackson.core.JsonParseException",
+    "rootMessage": "Illegal character ((CTRL-CHAR, code 12)): only regular white space (\\r, \\n, \\t) is allowed between tokens\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11]"
+   }
+  },
+  {
+   "id": "scalars.txt:181",
+   "json": "{\"str\":\"a\",\"intVal\":1}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ((CTRL-CHAR, code 127)): was expecting double-quote to start field name",
+    "cause": "com.fasterxml.jackson.core.JsonParseException",
+    "causeMessage": "Unexpected character ((CTRL-CHAR, code 127)): was expecting double-quote to start field name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12]",
+    "root": "com.fasterxml.jackson.core.JsonParseException",
+    "rootMessage": "Unexpected character ((CTRL-CHAR, code 127)): was expecting double-quote to start field name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12]"
+   }
+  },
+  {
+   "id": "scalars.txt:183",
+   "json": "{\"doubleBox\":\"abc\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"doubleBox\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"doubleBox\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleBox\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"doubleBox\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleBox\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:184",
+   "json": "{\"doubleBox\":\"NaN\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"doubleBox\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"doubleBox\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleBox\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"doubleBox\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleBox\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:185",
+   "json": "{\"floatBox\":\"x\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"floatBox\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"floatBox\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Scalars[\"floatBox\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"floatBox\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Scalars[\"floatBox\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:186",
+   "json": "{\"floatBox\":\"1e40\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"floatBox\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"floatBox\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Scalars[\"floatBox\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"floatBox\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Scalars[\"floatBox\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:187",
+   "json": "{\"doubleVal\":\"+INF\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:188",
+   "json": "{\"doubleVal\":\" NaN \"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:189",
+   "json": "{\"doubleVal\":\" Infinity\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:190",
+   "json": "{\"doubleVal\":\"1e999\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:191",
+   "json": "{\"doubleVal\":\"1.5f\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:192",
+   "json": "{\"doubleVal\":\"1.5F \"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:193",
+   "json": "{\"doubleVal\":\"0x10\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:194",
+   "json": "{\"doubleVal\":\"0x1.8p1\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:195",
+   "json": "{\"doubleVal\":\"1_0\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:196",
+   "json": "{\"doubleVal\":\"1e\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:197",
+   "json": "{\"doubleVal\":\".\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:198",
+   "json": "{\"doubleVal\":\"5.\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:199",
+   "json": "{\"doubleVal\":\".5\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:200",
+   "json": "{\"doubleVal\":\"+.5e1\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"doubleVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:201",
+   "json": "{\"floatVal\":\"1.17549435E-38f\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"floatVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"floatVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Scalars[\"floatVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"floatVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Scalars[\"floatVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:202",
+   "json": "{\"floatVal\":16777216.5}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"floatVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"floatVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 23] (through reference chain: recorder.json.Scalars[\"floatVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"floatVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 23] (through reference chain: recorder.json.Scalars[\"floatVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:203",
+   "json": "{\"floatVal\":0.30000001192092896}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"floatVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"floatVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 32] (through reference chain: recorder.json.Scalars[\"floatVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"floatVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 32] (through reference chain: recorder.json.Scalars[\"floatVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:204",
+   "json": "{\"floatVal\":1e-10}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"floatVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"floatVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 18] (through reference chain: recorder.json.Scalars[\"floatVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"floatVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 18] (through reference chain: recorder.json.Scalars[\"floatVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:205",
+   "json": "{\"doubleVal\":9.5e-323}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 22] (through reference chain: recorder.json.Scalars[\"doubleVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 22] (through reference chain: recorder.json.Scalars[\"doubleVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:206",
+   "json": "{\"doubleVal\":1.0E-323}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 22] (through reference chain: recorder.json.Scalars[\"doubleVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 22] (through reference chain: recorder.json.Scalars[\"doubleVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:207",
+   "json": "{\"doubleVal\":2.0E-323}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 22] (through reference chain: recorder.json.Scalars[\"doubleVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 22] (through reference chain: recorder.json.Scalars[\"doubleVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:208",
+   "json": "{\"doubleVal\":5e-324}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 20] (through reference chain: recorder.json.Scalars[\"doubleVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 20] (through reference chain: recorder.json.Scalars[\"doubleVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:209",
+   "json": "{\"floatVal\":1e-45}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"floatVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"floatVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 18] (through reference chain: recorder.json.Scalars[\"floatVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"floatVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 18] (through reference chain: recorder.json.Scalars[\"floatVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:210",
+   "json": "{\"floatVal\":2.8e-45}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"floatVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"floatVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 20] (through reference chain: recorder.json.Scalars[\"floatVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"floatVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 20] (through reference chain: recorder.json.Scalars[\"floatVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:211",
+   "json": "{\"doubleVal\":123456789.0}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 25] (through reference chain: recorder.json.Scalars[\"doubleVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 25] (through reference chain: recorder.json.Scalars[\"doubleVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:212",
+   "json": "{\"doubleVal\":0.000123456789}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 28] (through reference chain: recorder.json.Scalars[\"doubleVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 28] (through reference chain: recorder.json.Scalars[\"doubleVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:213",
+   "json": "{\"doubleVal\":100000.0}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 22] (through reference chain: recorder.json.Scalars[\"doubleVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 22] (through reference chain: recorder.json.Scalars[\"doubleVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:214",
+   "json": "{\"doubleVal\":1234567.125}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 25] (through reference chain: recorder.json.Scalars[\"doubleVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 25] (through reference chain: recorder.json.Scalars[\"doubleVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:215",
+   "json": "{\"doubleVal\":999999999999999900000}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 35] (through reference chain: recorder.json.Scalars[\"doubleVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 35] (through reference chain: recorder.json.Scalars[\"doubleVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:216",
+   "json": "{\"doubleVal\":-9999999.999999998}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 32] (through reference chain: recorder.json.Scalars[\"doubleVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"doubleVal\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 32] (through reference chain: recorder.json.Scalars[\"doubleVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:217",
+   "json": "{\"decimal\":\"+1.5\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"int_val\" : 0,\n  \"long_val\" : 0,\n  \"double_val\" : 0.0,\n  \"float_val\" : 0.0,\n  \"bool_val\" : false,\n  \"short_val\" : 0,\n  \"byte_val\" : 0,\n  \"char_val\" : \"\\u0000\",\n  \"decimal\" : 1.5\n}"
+   }
+  },
+  {
+   "id": "scalars.txt:218",
+   "json": "{\"decimal\":\"1.5e\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.math.BigDecimal` from String \"1.5e\": not a valid representation",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.math.BigDecimal` from String \"1.5e\": not a valid representation\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"decimal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.math.BigDecimal` from String \"1.5e\": not a valid representation\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"decimal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:219",
+   "json": "{\"decimal\":\".5\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"int_val\" : 0,\n  \"long_val\" : 0,\n  \"double_val\" : 0.0,\n  \"float_val\" : 0.0,\n  \"bool_val\" : false,\n  \"short_val\" : 0,\n  \"byte_val\" : 0,\n  \"char_val\" : \"\\u0000\",\n  \"decimal\" : 0.5\n}"
+   }
+  },
+  {
+   "id": "scalars.txt:220",
+   "json": "{\"decimal\":\"5.\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"int_val\" : 0,\n  \"long_val\" : 0,\n  \"double_val\" : 0.0,\n  \"float_val\" : 0.0,\n  \"bool_val\" : false,\n  \"short_val\" : 0,\n  \"byte_val\" : 0,\n  \"char_val\" : \"\\u0000\",\n  \"decimal\" : 5\n}"
+   }
+  },
+  {
+   "id": "scalars.txt:221",
+   "json": "{\"decimal\":\"-.5e-3\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"int_val\" : 0,\n  \"long_val\" : 0,\n  \"double_val\" : 0.0,\n  \"float_val\" : 0.0,\n  \"bool_val\" : false,\n  \"short_val\" : 0,\n  \"byte_val\" : 0,\n  \"char_val\" : \"\\u0000\",\n  \"decimal\" : -0.0005\n}"
+   }
+  },
+  {
+   "id": "scalars.txt:222",
+   "json": "{\"decimal\":\"1e99999999999\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.math.BigDecimal` from String \"1e99999999999\": not a valid representation",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.math.BigDecimal` from String \"1e99999999999\": not a valid representation\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"decimal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.math.BigDecimal` from String \"1e99999999999\": not a valid representation\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"decimal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:223",
+   "json": "{\"decimal\":\"0x10\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.math.BigDecimal` from String \"0x10\": not a valid representation",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.math.BigDecimal` from String \"0x10\": not a valid representation\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"decimal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.math.BigDecimal` from String \"0x10\": not a valid representation\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"decimal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:224",
+   "json": "{\"bigInt\":\"+5\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"bigInt\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"bigInt\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"bigInt\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"bigInt\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"bigInt\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:225",
+   "json": "{\"bigInt\":\"-0\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"bigInt\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"bigInt\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"bigInt\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"bigInt\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"bigInt\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:226",
+   "json": "{\"bigInt\":\" 7 \"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"bigInt\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"bigInt\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"bigInt\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"bigInt\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"bigInt\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:227",
+   "json": "{\"bigInt\":true}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"bigInt\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"bigInt\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"bigInt\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"bigInt\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"bigInt\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:228",
+   "json": "{\"bigInt\":[1]}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"bigInt\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"bigInt\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"bigInt\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"bigInt\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"bigInt\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:229",
+   "json": "{\"bigInt\":1e-5}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"bigInt\" (class recorder.json.Scalars), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"bigInt\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"bigInt\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"bigInt\" (class recorder.json.Scalars), not marked as ignorable (19 known properties: \"char_box\", \"long_box\", \"byte_val\", \"bool_val\", \"big_int\", \"str\", \"double_val\", \"byte_box\", \"bool_box\", \"char_val\", \"int_box\", \"double_box\", \"long_val\", \"float_box\", \"int_val\", \"float_val\", \"short_val\", \"short_box\", \"decimal\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"bigInt\"])"
    }
   }
  ],

@@ -2,8 +2,8 @@
  "cases": [
   {
    "id": "unsupported.txt:4",
-   "type": "recorder.json.Unsupported$Shape",
    "json": "{\"type\":\"circle\",\"label\":\"c\",\"radius\":1.5}",
+   "type": "recorder.json.Unsupported$Shape",
    "read": {
     "ok": true
    },
@@ -14,8 +14,8 @@
   },
   {
    "id": "unsupported.txt:6",
-   "type": "recorder.json.Unsupported$Unwrapping",
    "json": "{\"name\":\"n\",\"street\":\"s\",\"city\":\"c\"}",
+   "type": "recorder.json.Unsupported$Unwrapping",
    "read": {
     "ok": true
    },
@@ -26,8 +26,8 @@
   },
   {
    "id": "unsupported.txt:8",
-   "type": "recorder.json.Unsupported$AnyProps",
    "json": "{\"fixed\":\"f\",\"other\":1,\"more\":[1,2]}",
+   "type": "recorder.json.Unsupported$AnyProps",
    "read": {
     "ok": true
    },
@@ -38,8 +38,8 @@
   },
   {
    "id": "unsupported.txt:10",
-   "type": "recorder.json.Unsupported$CustomSer",
    "json": "{\"shout\":\"quiet\"}",
+   "type": "recorder.json.Unsupported$CustomSer",
    "read": {
     "ok": true
    },
@@ -50,8 +50,8 @@
   },
   {
    "id": "unsupported.txt:12",
-   "type": "recorder.json.Unsupported$Abstract",
    "json": "{\"name\":\"x\"}",
+   "type": "recorder.json.Unsupported$Abstract",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageConversionException",
@@ -64,8 +64,8 @@
   },
   {
    "id": "unsupported.txt:14",
-   "type": "recorder.json.Unsupported$NoCreator",
    "json": "{\"v\":\"x\"}",
+   "type": "recorder.json.Unsupported$NoCreator",
    "read": {
     "ok": true
    },
@@ -76,8 +76,8 @@
   },
   {
    "id": "unsupported.txt:16",
-   "type": "recorder.json.Unsupported$Empty",
    "json": "{}",
+   "type": "recorder.json.Unsupported$Empty",
    "read": {
     "ok": true
    },
@@ -93,8 +93,8 @@
   },
   {
    "id": "unsupported.txt:18",
-   "type": "recorder.json.Unsupported$GetterOnlyList",
    "json": "{\"items\":[\"a\",\"b\"]}",
+   "type": "recorder.json.Unsupported$GetterOnlyList",
    "read": {
     "ok": true
    },

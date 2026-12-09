@@ -71,3 +71,25 @@ null
 ["H","S","CLUBS"]
 = java.util.Map<recorder.web.Color,java.lang.String>
 {"GREEN":"g","RED":"r"}
+= recorder.json.Enums
+{"status":{"a":1}}
+{"status":[1]}
+{"status":["open"]}
+{"status":true}
+{"status":1.5}
+{"status":" open "}
+{"level":"x"}
+{"level":[1]}
+{"level":true}
+{"level":" 5 "}
+{"suit":0}
+{"suit":"0"}
+{"suit":"00"}
+{"suit":"3"}
+{"suit":""}
+{"color":"01"}
+{"color":"+1"}
+{"color":99999999999}
+{"bySuit":{"":1}}
+{"bySuit":{"0":1}}
+{"byColor":{"RED":1,"RED":2}}

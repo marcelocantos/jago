@@ -145,6 +145,7 @@
       "USE_FAST_DOUBLE_PARSER" : false
     },
     "timeZone" : "America/New_York",
+    "explicitTimeZone" : true,
     "locale" : "en_US",
     "dateFormat" : {
       "class" : "java.text.SimpleDateFormat",
@@ -352,23 +353,16 @@
         "json" : "\"clubs\"",
         "key" : "clubs"
       } ],
-      "lookupByName" : {
-        "CLUBS" : "CLUBS",
-        "H" : "HEARTS",
-        "S" : "SPADES",
-        "pik" : "SPADES",
-        "spade" : "SPADES"
-      },
-      "lookupByToString" : {
-        "H" : "HEARTS",
-        "S" : "SPADES",
-        "clubs" : "CLUBS",
-        "pik" : "SPADES",
-        "spade" : "SPADES"
-      },
+      "lookupByName" : [ [ "H", "HEARTS" ], [ "pik", "SPADES" ], [ "S", "SPADES" ], [ "spade", "SPADES" ], [ "CLUBS", "CLUBS" ] ],
+      "lookupByToString" : [ [ "H", "HEARTS" ], [ "pik", "SPADES" ], [ "S", "SPADES" ], [ "clubs", "CLUBS" ], [ "spade", "SPADES" ] ],
       "defaultValue" : null,
       "caseInsensitive" : false,
-      "fromIntValue" : false
+      "fromIntValue" : false,
+      "keyDeserializer" : "com.fasterxml.jackson.databind.deser.std.StdKeyDeserializer$EnumKD",
+      "keyLookupByName" : [ [ "S", "SPADES" ], [ "pik", "SPADES" ], [ "H", "HEARTS" ], [ "spade", "SPADES" ], [ "CLUBS", "CLUBS" ] ],
+      "keyLookupByToString" : [ [ "S", "SPADES" ], [ "pik", "SPADES" ], [ "clubs", "CLUBS" ], [ "H", "HEARTS" ], [ "spade", "SPADES" ] ],
+      "keyFactory" : false,
+      "keyDefaultValue" : null
     },
     "java.util.List<recorder.web.Person>" : {
       "java" : "`java.util.List<recorder.web.Person>`",
@@ -411,7 +405,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -437,7 +433,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -463,7 +461,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -489,7 +489,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -515,7 +517,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -541,7 +545,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -567,7 +573,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -593,7 +601,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -619,7 +629,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         } ],
@@ -960,19 +972,16 @@
         "json" : "\"BLUE\"",
         "key" : "BLUE"
       } ],
-      "lookupByName" : {
-        "BLUE" : "BLUE",
-        "GREEN" : "GREEN",
-        "RED" : "RED"
-      },
-      "lookupByToString" : {
-        "BLUE" : "BLUE",
-        "GREEN" : "GREEN",
-        "RED" : "RED"
-      },
+      "lookupByName" : [ [ "RED", "RED" ], [ "BLUE", "BLUE" ], [ "GREEN", "GREEN" ] ],
+      "lookupByToString" : [ [ "RED", "RED" ], [ "BLUE", "BLUE" ], [ "GREEN", "GREEN" ] ],
       "defaultValue" : null,
       "caseInsensitive" : false,
-      "fromIntValue" : false
+      "fromIntValue" : false,
+      "keyDeserializer" : "com.fasterxml.jackson.databind.deser.std.StdKeyDeserializer$EnumKD",
+      "keyLookupByName" : [ [ "RED", "RED" ], [ "BLUE", "BLUE" ], [ "GREEN", "GREEN" ] ],
+      "keyLookupByToString" : [ [ "RED", "RED" ], [ "BLUE", "BLUE" ], [ "GREEN", "GREEN" ] ],
+      "keyFactory" : false,
+      "keyDefaultValue" : null
     },
     "recorder.web.Address" : {
       "java" : "`recorder.web.Address`",
@@ -1005,7 +1014,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -1031,7 +1042,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -1057,7 +1070,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         } ],
@@ -1249,18 +1264,24 @@
     "java.util.Optional<java.lang.Integer>" : {
       "java" : "`java.util.Optional<java.lang.Integer>`",
       "raw" : "java.util.Optional",
-      "serializer" : "com.fasterxml.jackson.databind.ser.impl.UnsupportedTypeSerializer",
+      "serializer" : "com.fasterxml.jackson.datatype.jdk8.OptionalSerializer",
       "deserializer" : "com.fasterxml.jackson.datatype.jdk8.OptionalDeserializer",
       "typeInfo" : false,
-      "kind" : "scalar"
+      "contentSuppressNulls" : false,
+      "contentSuppress" : "none",
+      "kind" : "reference",
+      "elem" : "java.lang.Integer"
     },
     "java.util.Optional<java.lang.String>" : {
       "java" : "`java.util.Optional<java.lang.String>`",
       "raw" : "java.util.Optional",
-      "serializer" : "com.fasterxml.jackson.databind.ser.impl.UnsupportedTypeSerializer",
+      "serializer" : "com.fasterxml.jackson.datatype.jdk8.OptionalSerializer",
       "deserializer" : "com.fasterxml.jackson.datatype.jdk8.OptionalDeserializer",
       "typeInfo" : false,
-      "kind" : "scalar"
+      "contentSuppressNulls" : false,
+      "contentSuppress" : "none",
+      "kind" : "reference",
+      "elem" : "java.lang.String"
     },
     "java.util.Set<java.lang.String>" : {
       "java" : "`java.util.Set<java.lang.String>`",
@@ -1303,7 +1324,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -1329,7 +1352,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -1355,7 +1380,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -1381,7 +1408,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -1407,7 +1436,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "ALWAYS",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -1433,7 +1464,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "ALWAYS",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -1459,7 +1492,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "ALWAYS",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -1485,7 +1520,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "ALWAYS",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -1513,7 +1550,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_ABSENT",
+          "contentInclusion" : "ALWAYS",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -1540,7 +1579,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_DEFAULT",
+          "contentInclusion" : "ALWAYS",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -1567,7 +1608,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_DEFAULT",
+          "contentInclusion" : "ALWAYS",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -1593,7 +1636,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "ALWAYS",
+          "contentInclusion" : "ALWAYS",
           "typeInfo" : false,
           "nullSerializer" : true
         }, {
@@ -1619,7 +1664,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "ALWAYS",
+          "contentInclusion" : "NON_NULL",
           "typeInfo" : false,
           "nullSerializer" : true
         }, {
@@ -1645,7 +1692,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -1671,7 +1720,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         } ],
@@ -2191,7 +2242,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -2217,7 +2270,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         } ],
@@ -2344,7 +2399,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -2370,7 +2427,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -2396,7 +2455,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -2422,7 +2483,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -2448,7 +2511,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -2474,7 +2539,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -2500,7 +2567,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -2526,7 +2595,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -2552,7 +2623,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -2578,7 +2651,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -2604,7 +2679,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -2630,7 +2707,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -2656,7 +2735,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -2682,7 +2763,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -2708,7 +2791,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -2734,7 +2819,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -2760,7 +2847,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -2786,7 +2875,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -2812,7 +2903,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -2840,7 +2933,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -2866,7 +2961,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -2892,7 +2989,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -2918,7 +3017,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         } ],
@@ -3855,7 +3956,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -3881,7 +3984,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -3907,7 +4012,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -3933,7 +4040,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         } ],
@@ -4117,7 +4226,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -4142,7 +4253,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -4167,7 +4280,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -4192,7 +4307,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -4217,7 +4334,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -4242,7 +4361,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -4267,7 +4388,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -4292,7 +4415,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         } ],
@@ -4580,19 +4705,16 @@
         "json" : "10",
         "key" : "10"
       } ],
-      "lookupByName" : {
-        "1" : "LOW",
-        "10" : "HIGH",
-        "5" : "MID"
-      },
-      "lookupByToString" : {
-        "HIGH" : "HIGH",
-        "LOW" : "LOW",
-        "MID" : "MID"
-      },
+      "lookupByName" : [ [ "1", "LOW" ], [ "5", "MID" ], [ "10", "HIGH" ] ],
+      "lookupByToString" : [ [ "MID", "MID" ], [ "HIGH", "HIGH" ], [ "LOW", "LOW" ] ],
       "defaultValue" : null,
       "caseInsensitive" : false,
-      "fromIntValue" : true
+      "fromIntValue" : true,
+      "keyDeserializer" : "com.fasterxml.jackson.databind.deser.std.StdKeyDeserializer$EnumKD",
+      "keyLookupByName" : [ [ "1", "LOW" ], [ "5", "MID" ], [ "10", "HIGH" ] ],
+      "keyLookupByToString" : [ [ "HIGH", "HIGH" ], [ "LOW", "LOW" ], [ "MID", "MID" ] ],
+      "keyFactory" : false,
+      "keyDefaultValue" : null
     },
     "recorder.json.Status" : {
       "java" : "`recorder.json.Status`",
@@ -4619,7 +4741,14 @@
         "toString" : "DONE",
         "json" : "\"done\"",
         "key" : "done"
-      } ]
+      } ],
+      "factory" : "[method recorder.json.Status#fromLabel(java.lang.String)]",
+      "factoryInput" : null,
+      "keyDeserializer" : "com.fasterxml.jackson.databind.deser.std.StdKeyDeserializer$EnumKD",
+      "keyLookupByName" : [ [ "done", "DONE" ], [ "in-progress", "IN_PROGRESS" ], [ "open", "OPEN" ] ],
+      "keyLookupByToString" : [ [ "IN_PROGRESS", "IN_PROGRESS" ], [ "DONE", "DONE" ], [ "OPEN", "OPEN" ] ],
+      "keyFactory" : true,
+      "keyDefaultValue" : null
     },
     "java.util.List<recorder.web.Color>" : {
       "java" : "`java.util.List<recorder.web.Color>`",
@@ -4703,7 +4832,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -4729,7 +4860,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -4755,7 +4888,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -4781,7 +4916,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         } ],
@@ -5096,7 +5233,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -5122,7 +5261,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -5148,7 +5289,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -5174,7 +5317,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -5200,7 +5345,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -5225,33 +5372,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
-          "typeInfo" : false,
-          "nullSerializer" : false
-        }, {
-          "name" : "notBoolean",
-          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
-          "type" : "boolean",
-          "member" : {
-            "kind" : "method",
-            "params" : [ ],
-            "class" : "recorder.json.Naming",
-            "name" : "isNotBoolean",
-            "static" : false
-          },
-          "suppressNulls" : true,
-          "suppress" : "empty",
-          "serializer" : "com.fasterxml.jackson.databind.ser.std.BooleanSerializer",
-          "format" : {
-            "shape" : "ANY",
-            "pattern" : null,
-            "timezone" : null,
-            "locale" : null,
-            "lenient" : null,
-            "features" : { }
-          },
-          "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -5277,7 +5400,37 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        }, {
+          "name" : "notBoolean",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "boolean",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Naming",
+            "name" : "isNotBoolean",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "empty",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.BooleanSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         } ],
@@ -5519,7 +5672,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -5545,7 +5700,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -5571,7 +5728,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         } ],
@@ -5736,7 +5895,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -5761,7 +5922,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -5786,7 +5949,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -5811,7 +5976,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         } ],
@@ -5992,7 +6159,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -6018,7 +6187,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -6044,7 +6215,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         } ],
@@ -6200,7 +6373,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -6226,7 +6401,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -6252,7 +6429,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         } ],
@@ -6408,7 +6587,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -6434,7 +6615,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -6460,7 +6643,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         } ],
@@ -6616,7 +6801,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -6642,7 +6829,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -6668,7 +6857,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -6694,7 +6885,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         } ],
@@ -7052,7 +7245,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -7078,7 +7273,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -7104,7 +7301,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -7130,7 +7329,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -7156,7 +7357,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -7182,7 +7385,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -7208,7 +7413,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -7234,7 +7441,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -7260,7 +7469,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -7286,7 +7497,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -7312,7 +7525,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -7338,7 +7553,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -7364,7 +7581,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -7390,7 +7609,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -7416,7 +7637,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -7442,7 +7665,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -7468,7 +7693,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -7494,7 +7721,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -7520,7 +7749,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         } ],
@@ -8188,7 +8419,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -8214,7 +8447,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -8240,7 +8475,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -8266,7 +8503,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -8292,7 +8531,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -8318,7 +8559,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -8344,7 +8587,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -8370,7 +8615,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
@@ -8396,7 +8643,9 @@
             "features" : { }
           },
           "unwrapped" : false,
-          "views" : true,
+          "views" : false,
+          "inclusion" : "NON_EMPTY",
+          "contentInclusion" : "NON_EMPTY",
           "typeInfo" : false,
           "nullSerializer" : false
         } ],

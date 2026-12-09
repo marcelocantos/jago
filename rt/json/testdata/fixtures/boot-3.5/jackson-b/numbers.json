@@ -2,8 +2,8 @@
  "cases": [
   {
    "id": "numbers.txt:4",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":0}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -14,8 +14,8 @@
   },
   {
    "id": "numbers.txt:5",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":-0}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -26,8 +26,8 @@
   },
   {
    "id": "numbers.txt:6",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":0.0}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -38,8 +38,8 @@
   },
   {
    "id": "numbers.txt:7",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":-0.0}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -50,8 +50,8 @@
   },
   {
    "id": "numbers.txt:8",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":1}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -62,8 +62,8 @@
   },
   {
    "id": "numbers.txt:9",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":1.0}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -74,8 +74,8 @@
   },
   {
    "id": "numbers.txt:10",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":1.5}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -86,8 +86,8 @@
   },
   {
    "id": "numbers.txt:11",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":0.1}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -98,8 +98,8 @@
   },
   {
    "id": "numbers.txt:12",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":0.2}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -110,8 +110,8 @@
   },
   {
    "id": "numbers.txt:13",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":0.30000000000000004}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -122,8 +122,8 @@
   },
   {
    "id": "numbers.txt:14",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":100}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -134,8 +134,8 @@
   },
   {
    "id": "numbers.txt:15",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":1234567.0}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -146,8 +146,8 @@
   },
   {
    "id": "numbers.txt:16",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":9999999.0}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -158,8 +158,8 @@
   },
   {
    "id": "numbers.txt:17",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":10000000.0}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -170,8 +170,8 @@
   },
   {
    "id": "numbers.txt:18",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":12345678.9}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -182,8 +182,8 @@
   },
   {
    "id": "numbers.txt:19",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":1e7}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -194,8 +194,8 @@
   },
   {
    "id": "numbers.txt:20",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":1.0e-3}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -206,8 +206,8 @@
   },
   {
    "id": "numbers.txt:21",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":0.001}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -218,8 +218,8 @@
   },
   {
    "id": "numbers.txt:22",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":0.0009999}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -230,8 +230,8 @@
   },
   {
    "id": "numbers.txt:23",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":1e-4}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -242,8 +242,8 @@
   },
   {
    "id": "numbers.txt:24",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":1.5e-7}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -254,8 +254,8 @@
   },
   {
    "id": "numbers.txt:25",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":1e21}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -266,8 +266,8 @@
   },
   {
    "id": "numbers.txt:26",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":1e22}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -278,8 +278,8 @@
   },
   {
    "id": "numbers.txt:27",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":1e23}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -290,8 +290,8 @@
   },
   {
    "id": "numbers.txt:28",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":1.7976931348623157e308}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -302,8 +302,8 @@
   },
   {
    "id": "numbers.txt:29",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":1.7976931348623159e308}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -314,8 +314,8 @@
   },
   {
    "id": "numbers.txt:30",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":1e309}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -326,8 +326,8 @@
   },
   {
    "id": "numbers.txt:31",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":-1e309}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -338,8 +338,8 @@
   },
   {
    "id": "numbers.txt:32",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":4.9e-324}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -350,8 +350,8 @@
   },
   {
    "id": "numbers.txt:33",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":2.5e-324}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -362,8 +362,8 @@
   },
   {
    "id": "numbers.txt:34",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":2.4e-324}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -374,8 +374,8 @@
   },
   {
    "id": "numbers.txt:35",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":1e-400}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -386,8 +386,8 @@
   },
   {
    "id": "numbers.txt:36",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":2.2250738585072014E-308}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -398,8 +398,8 @@
   },
   {
    "id": "numbers.txt:37",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":123456789012345678}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -410,8 +410,8 @@
   },
   {
    "id": "numbers.txt:38",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":9007199254740993}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -422,8 +422,8 @@
   },
   {
    "id": "numbers.txt:39",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":0.1e1}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -434,8 +434,8 @@
   },
   {
    "id": "numbers.txt:40",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":5e-1}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -446,8 +446,8 @@
   },
   {
    "id": "numbers.txt:41",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":3.141592653589793238462643383279}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -458,8 +458,8 @@
   },
   {
    "id": "numbers.txt:42",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":2e0}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -470,8 +470,8 @@
   },
   {
    "id": "numbers.txt:43",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":2E0}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -482,8 +482,8 @@
   },
   {
    "id": "numbers.txt:44",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":2e+0}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -494,8 +494,8 @@
   },
   {
    "id": "numbers.txt:45",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":\"1.5\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -506,8 +506,8 @@
   },
   {
    "id": "numbers.txt:46",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":\" 1.5 \"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -518,8 +518,8 @@
   },
   {
    "id": "numbers.txt:47",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":\"1e3\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -530,8 +530,8 @@
   },
   {
    "id": "numbers.txt:48",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":\"NaN\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -542,8 +542,8 @@
   },
   {
    "id": "numbers.txt:49",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":\"Infinity\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -554,8 +554,8 @@
   },
   {
    "id": "numbers.txt:50",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":\"-Infinity\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -566,8 +566,8 @@
   },
   {
    "id": "numbers.txt:51",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":\"+Infinity\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -578,8 +578,8 @@
   },
   {
    "id": "numbers.txt:52",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":\"INF\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -590,8 +590,8 @@
   },
   {
    "id": "numbers.txt:53",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":\"-INF\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -602,8 +602,8 @@
   },
   {
    "id": "numbers.txt:54",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":\"nan\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -616,8 +616,8 @@
   },
   {
    "id": "numbers.txt:55",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":\"1.5d\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -628,8 +628,8 @@
   },
   {
    "id": "numbers.txt:56",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":\"0x1p3\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -640,8 +640,8 @@
   },
   {
    "id": "numbers.txt:57",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":\"\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -654,8 +654,8 @@
   },
   {
    "id": "numbers.txt:58",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":\"abc\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -668,8 +668,8 @@
   },
   {
    "id": "numbers.txt:59",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":\"1,5\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -682,8 +682,8 @@
   },
   {
    "id": "numbers.txt:60",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":null}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -696,8 +696,8 @@
   },
   {
    "id": "numbers.txt:61",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":true}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -710,8 +710,8 @@
   },
   {
    "id": "numbers.txt:62",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":[1.5]}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -724,8 +724,8 @@
   },
   {
    "id": "numbers.txt:63",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":NaN}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -738,8 +738,8 @@
   },
   {
    "id": "numbers.txt:64",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":Infinity}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -752,8 +752,8 @@
   },
   {
    "id": "numbers.txt:65",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":1.}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -766,8 +766,8 @@
   },
   {
    "id": "numbers.txt:66",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":.5}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -780,8 +780,8 @@
   },
   {
    "id": "numbers.txt:67",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":1e}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -794,8 +794,8 @@
   },
   {
    "id": "numbers.txt:68",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":1e+}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -808,8 +808,8 @@
   },
   {
    "id": "numbers.txt:69",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":-}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -822,8 +822,8 @@
   },
   {
    "id": "numbers.txt:70",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":--1}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -836,8 +836,8 @@
   },
   {
    "id": "numbers.txt:71",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleVal\":1.5.5}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -850,8 +850,8 @@
   },
   {
    "id": "numbers.txt:72",
-   "type": "recorder.json.Scalars",
    "json": "{\"floatVal\":0}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -862,8 +862,8 @@
   },
   {
    "id": "numbers.txt:73",
-   "type": "recorder.json.Scalars",
    "json": "{\"floatVal\":1.5}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -874,8 +874,8 @@
   },
   {
    "id": "numbers.txt:74",
-   "type": "recorder.json.Scalars",
    "json": "{\"floatVal\":0.1}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -886,8 +886,8 @@
   },
   {
    "id": "numbers.txt:75",
-   "type": "recorder.json.Scalars",
    "json": "{\"floatVal\":3.4028235e38}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -898,8 +898,8 @@
   },
   {
    "id": "numbers.txt:76",
-   "type": "recorder.json.Scalars",
    "json": "{\"floatVal\":3.4028236e38}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -910,8 +910,8 @@
   },
   {
    "id": "numbers.txt:77",
-   "type": "recorder.json.Scalars",
    "json": "{\"floatVal\":1e39}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -922,8 +922,8 @@
   },
   {
    "id": "numbers.txt:78",
-   "type": "recorder.json.Scalars",
    "json": "{\"floatVal\":1.4e-45}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -934,8 +934,8 @@
   },
   {
    "id": "numbers.txt:79",
-   "type": "recorder.json.Scalars",
    "json": "{\"floatVal\":1e-46}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -946,8 +946,8 @@
   },
   {
    "id": "numbers.txt:80",
-   "type": "recorder.json.Scalars",
    "json": "{\"floatVal\":16777217}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -958,8 +958,8 @@
   },
   {
    "id": "numbers.txt:81",
-   "type": "recorder.json.Scalars",
    "json": "{\"floatVal\":1234567.9}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -970,8 +970,8 @@
   },
   {
    "id": "numbers.txt:82",
-   "type": "recorder.json.Scalars",
    "json": "{\"floatVal\":12345678.9}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -982,8 +982,8 @@
   },
   {
    "id": "numbers.txt:83",
-   "type": "recorder.json.Scalars",
    "json": "{\"floatVal\":0.001}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -994,8 +994,8 @@
   },
   {
    "id": "numbers.txt:84",
-   "type": "recorder.json.Scalars",
    "json": "{\"floatVal\":0.0001}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1006,8 +1006,8 @@
   },
   {
    "id": "numbers.txt:85",
-   "type": "recorder.json.Scalars",
    "json": "{\"floatVal\":3.1415927410125732}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1018,8 +1018,8 @@
   },
   {
    "id": "numbers.txt:86",
-   "type": "recorder.json.Scalars",
    "json": "{\"floatVal\":\"2.5\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1030,8 +1030,8 @@
   },
   {
    "id": "numbers.txt:87",
-   "type": "recorder.json.Scalars",
    "json": "{\"floatVal\":\"NaN\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1042,8 +1042,8 @@
   },
   {
    "id": "numbers.txt:88",
-   "type": "recorder.json.Scalars",
    "json": "{\"floatVal\":\"x\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1056,8 +1056,8 @@
   },
   {
    "id": "numbers.txt:89",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleBox\":1.1}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1068,8 +1068,8 @@
   },
   {
    "id": "numbers.txt:90",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleBox\":null}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1080,8 +1080,8 @@
   },
   {
    "id": "numbers.txt:91",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleBox\":\"\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1092,8 +1092,8 @@
   },
   {
    "id": "numbers.txt:92",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleBox\":\"1e-10\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1104,8 +1104,8 @@
   },
   {
    "id": "numbers.txt:93",
-   "type": "recorder.json.Scalars",
    "json": "{\"doubleBox\":7}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1116,8 +1116,8 @@
   },
   {
    "id": "numbers.txt:94",
-   "type": "recorder.json.Scalars",
    "json": "{\"floatBox\":7}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1128,8 +1128,8 @@
   },
   {
    "id": "numbers.txt:95",
-   "type": "recorder.json.Scalars",
    "json": "{\"floatBox\":null}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1140,8 +1140,8 @@
   },
   {
    "id": "numbers.txt:96",
-   "type": "recorder.json.Scalars",
    "json": "{\"floatBox\":\"-Infinity\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1152,8 +1152,8 @@
   },
   {
    "id": "numbers.txt:97",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":0}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1164,8 +1164,8 @@
   },
   {
    "id": "numbers.txt:98",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":0.0}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1176,8 +1176,8 @@
   },
   {
    "id": "numbers.txt:99",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":0.00}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1188,8 +1188,8 @@
   },
   {
    "id": "numbers.txt:100",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":-0.0}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1200,8 +1200,8 @@
   },
   {
    "id": "numbers.txt:101",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":1}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1212,8 +1212,8 @@
   },
   {
    "id": "numbers.txt:102",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":1.0}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1224,8 +1224,8 @@
   },
   {
    "id": "numbers.txt:103",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":1.10}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1236,8 +1236,8 @@
   },
   {
    "id": "numbers.txt:104",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":100}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1248,8 +1248,8 @@
   },
   {
    "id": "numbers.txt:105",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":1e2}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1260,8 +1260,8 @@
   },
   {
    "id": "numbers.txt:106",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":1E+2}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1272,8 +1272,8 @@
   },
   {
    "id": "numbers.txt:107",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":1.0e2}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1284,8 +1284,8 @@
   },
   {
    "id": "numbers.txt:108",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":1.00e2}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1296,8 +1296,8 @@
   },
   {
    "id": "numbers.txt:109",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":1e-2}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1308,8 +1308,8 @@
   },
   {
    "id": "numbers.txt:110",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":1e-7}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1320,8 +1320,8 @@
   },
   {
    "id": "numbers.txt:111",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":0.000001}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1332,8 +1332,8 @@
   },
   {
    "id": "numbers.txt:112",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":0.0000001}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1344,8 +1344,8 @@
   },
   {
    "id": "numbers.txt:113",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":0.00000012}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1356,8 +1356,8 @@
   },
   {
    "id": "numbers.txt:114",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":123e-7}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1368,8 +1368,8 @@
   },
   {
    "id": "numbers.txt:115",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":1e10}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1380,8 +1380,8 @@
   },
   {
    "id": "numbers.txt:116",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":12e10}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1392,8 +1392,8 @@
   },
   {
    "id": "numbers.txt:117",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":1.2e10}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1404,8 +1404,8 @@
   },
   {
    "id": "numbers.txt:118",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":-1.5e-10}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1416,8 +1416,8 @@
   },
   {
    "id": "numbers.txt:119",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":123456789012345678901234567890.123456789012345678901234567890}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1428,8 +1428,8 @@
   },
   {
    "id": "numbers.txt:120",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":1e400}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1440,8 +1440,8 @@
   },
   {
    "id": "numbers.txt:121",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":1e-400}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1452,8 +1452,8 @@
   },
   {
    "id": "numbers.txt:122",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":0e5}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1464,8 +1464,8 @@
   },
   {
    "id": "numbers.txt:123",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":0e-10}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1476,8 +1476,8 @@
   },
   {
    "id": "numbers.txt:124",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":\"12.340\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1488,8 +1488,8 @@
   },
   {
    "id": "numbers.txt:125",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":\" 12.340 \"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1500,8 +1500,8 @@
   },
   {
    "id": "numbers.txt:126",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":\"1e3\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1512,8 +1512,8 @@
   },
   {
    "id": "numbers.txt:127",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":\"abc\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1526,8 +1526,8 @@
   },
   {
    "id": "numbers.txt:128",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":\"\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1538,8 +1538,8 @@
   },
   {
    "id": "numbers.txt:129",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":\"NaN\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1552,8 +1552,8 @@
   },
   {
    "id": "numbers.txt:130",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":\"1_000\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1566,8 +1566,8 @@
   },
   {
    "id": "numbers.txt:131",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":null}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1578,8 +1578,8 @@
   },
   {
    "id": "numbers.txt:132",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":true}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1592,8 +1592,8 @@
   },
   {
    "id": "numbers.txt:133",
-   "type": "recorder.json.Scalars",
    "json": "{\"decimal\":[1]}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1606,8 +1606,8 @@
   },
   {
    "id": "numbers.txt:134",
-   "type": "recorder.json.Scalars",
    "json": "{\"bigInt\":0}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1618,8 +1618,8 @@
   },
   {
    "id": "numbers.txt:135",
-   "type": "recorder.json.Scalars",
    "json": "{\"bigInt\":123456789012345678901234567890}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1630,8 +1630,8 @@
   },
   {
    "id": "numbers.txt:136",
-   "type": "recorder.json.Scalars",
    "json": "{\"bigInt\":-123456789012345678901234567890}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1642,8 +1642,8 @@
   },
   {
    "id": "numbers.txt:137",
-   "type": "recorder.json.Scalars",
    "json": "{\"bigInt\":1.0}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1654,8 +1654,8 @@
   },
   {
    "id": "numbers.txt:138",
-   "type": "recorder.json.Scalars",
    "json": "{\"bigInt\":1.5}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1666,8 +1666,8 @@
   },
   {
    "id": "numbers.txt:139",
-   "type": "recorder.json.Scalars",
    "json": "{\"bigInt\":1e3}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1678,8 +1678,8 @@
   },
   {
    "id": "numbers.txt:140",
-   "type": "recorder.json.Scalars",
    "json": "{\"bigInt\":1e30}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1690,8 +1690,8 @@
   },
   {
    "id": "numbers.txt:141",
-   "type": "recorder.json.Scalars",
    "json": "{\"bigInt\":\"99999999999999999999\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1702,8 +1702,8 @@
   },
   {
    "id": "numbers.txt:142",
-   "type": "recorder.json.Scalars",
    "json": "{\"bigInt\":\"1.5\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1716,8 +1716,8 @@
   },
   {
    "id": "numbers.txt:143",
-   "type": "recorder.json.Scalars",
    "json": "{\"bigInt\":\"\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1728,8 +1728,8 @@
   },
   {
    "id": "numbers.txt:144",
-   "type": "recorder.json.Scalars",
    "json": "{\"bigInt\":\"x\"}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1742,8 +1742,8 @@
   },
   {
    "id": "numbers.txt:145",
-   "type": "recorder.json.Scalars",
    "json": "{\"bigInt\":null}",
+   "type": "recorder.json.Scalars",
    "read": {
     "ok": true
    },
@@ -1754,8 +1754,8 @@
   },
   {
    "id": "numbers.txt:147",
-   "type": "double",
    "json": "1.5",
+   "type": "double",
    "read": {
     "ok": true
    },
@@ -1766,8 +1766,8 @@
   },
   {
    "id": "numbers.txt:148",
-   "type": "double",
    "json": "\"1.5\"",
+   "type": "double",
    "read": {
     "ok": true
    },
@@ -1778,8 +1778,8 @@
   },
   {
    "id": "numbers.txt:149",
-   "type": "double",
    "json": "null",
+   "type": "double",
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
@@ -1792,8 +1792,8 @@
   },
   {
    "id": "numbers.txt:151",
-   "type": "java.lang.Double",
    "json": "null",
+   "type": "java.lang.Double",
    "read": {
     "ok": true
    },
@@ -1809,8 +1809,8 @@
   },
   {
    "id": "numbers.txt:152",
-   "type": "java.lang.Double",
    "json": "1e400",
+   "type": "java.lang.Double",
    "read": {
     "ok": true
    },
@@ -1821,8 +1821,8 @@
   },
   {
    "id": "numbers.txt:154",
-   "type": "java.math.BigDecimal",
    "json": "1.500",
+   "type": "java.math.BigDecimal",
    "read": {
     "ok": true
    },
@@ -1833,8 +1833,8 @@
   },
   {
    "id": "numbers.txt:155",
-   "type": "java.math.BigDecimal",
    "json": "\"1.500\"",
+   "type": "java.math.BigDecimal",
    "read": {
     "ok": true
    },
@@ -1845,8 +1845,8 @@
   },
   {
    "id": "numbers.txt:156",
-   "type": "java.math.BigDecimal",
    "json": "1e1000",
+   "type": "java.math.BigDecimal",
    "read": {
     "ok": true
    },
@@ -1857,8 +1857,8 @@
   },
   {
    "id": "numbers.txt:158",
-   "type": "float",
    "json": "0.1",
+   "type": "float",
    "read": {
     "ok": true
    },
@@ -1869,14 +1869,298 @@
   },
   {
    "id": "numbers.txt:160",
-   "type": "java.lang.Float",
    "json": "3.4028235E38",
+   "type": "java.lang.Float",
    "read": {
     "ok": true
    },
    "write": {
     "ok": true,
     "text": "3.4028235E38"
+   }
+  },
+  {
+   "id": "numbers.txt:163",
+   "json": "{\"floatVal\":\"1.5f\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `float` from String \"1.5f\": not a valid `float` value",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `float` from String \"1.5f\": not a valid `float` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"floatVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `float` from String \"1.5f\": not a valid `float` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"floatVal\"])"
+   }
+  },
+  {
+   "id": "numbers.txt:164",
+   "json": "{\"floatVal\":\"1.5d\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `float` from String \"1.5d\": not a valid `float` value",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `float` from String \"1.5d\": not a valid `float` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"floatVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `float` from String \"1.5d\": not a valid `float` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"floatVal\"])"
+   }
+  },
+  {
+   "id": "numbers.txt:165",
+   "json": "{\"floatVal\":\"5.\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":5.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "numbers.txt:166",
+   "json": "{\"floatVal\":\".5\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.5,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "numbers.txt:167",
+   "json": "{\"floatVal\":\"0x1p3\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `float` from String \"0x1p3\": not a valid `float` value",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `float` from String \"0x1p3\": not a valid `float` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"floatVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `float` from String \"0x1p3\": not a valid `float` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"floatVal\"])"
+   }
+  },
+  {
+   "id": "numbers.txt:168",
+   "json": "{\"floatVal\":\" 1.5 \"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":1.5,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "numbers.txt:169",
+   "json": "{\"floatVal\":\"+1.5e2\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":150.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "numbers.txt:170",
+   "json": "{\"floatVal\":\"1e\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `float` from String \"1e\": not a valid `float` value",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `float` from String \"1e\": not a valid `float` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"floatVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `float` from String \"1e\": not a valid `float` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"floatVal\"])"
+   }
+  },
+  {
+   "id": "numbers.txt:171",
+   "json": "{\"floatVal\":\"Infinity\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":\"Infinity\",\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "numbers.txt:172",
+   "json": "{\"floatVal\":\"+INF\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":\"Infinity\",\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "numbers.txt:173",
+   "json": "{\"floatVal\":\"-INF\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":\"-Infinity\",\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "numbers.txt:174",
+   "json": "{\"floatVal\":\"1\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":1.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "numbers.txt:175",
+   "json": "{\"floatVal\":\"x1\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `float` from String \"x1\": not a valid `float` value",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `float` from String \"x1\": not a valid `float` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"floatVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `float` from String \"x1\": not a valid `float` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"floatVal\"])"
+   }
+  },
+  {
+   "id": "numbers.txt:176",
+   "json": "{\"floatBox\":\"1.5f\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.Float` from String \"1.5f\": not a valid `Float` value",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.Float` from String \"1.5f\": not a valid `Float` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"floatBox\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.Float` from String \"1.5f\": not a valid `Float` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"floatBox\"])"
+   }
+  },
+  {
+   "id": "numbers.txt:177",
+   "json": "{\"floatBox\":\"5.\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":5.0,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "numbers.txt:178",
+   "json": "{\"floatBox\":\"0x1p3\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.Float` from String \"0x1p3\": not a valid `Float` value",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.Float` from String \"0x1p3\": not a valid `Float` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"floatBox\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.Float` from String \"0x1p3\": not a valid `Float` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Scalars[\"floatBox\"])"
+   }
+  },
+  {
+   "id": "numbers.txt:179",
+   "json": "{\"floatBox\":\"1e2\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":100.0,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "numbers.txt:180",
+   "json": "{\"doubleBox\":\"1.5d\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.Double` from String \"1.5d\": not a valid `Double` value",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.Double` from String \"1.5d\": not a valid `Double` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Scalars[\"doubleBox\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.Double` from String \"1.5d\": not a valid `Double` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Scalars[\"doubleBox\"])"
+   }
+  },
+  {
+   "id": "numbers.txt:181",
+   "json": "{\"doubleBox\":\"0x1p3\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.Double` from String \"0x1p3\": not a valid `Double` value",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.Double` from String \"0x1p3\": not a valid `Double` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Scalars[\"doubleBox\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.Double` from String \"0x1p3\": not a valid `Double` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Scalars[\"doubleBox\"])"
+   }
+  },
+  {
+   "id": "numbers.txt:182",
+   "json": "{\"doubleBox\":\"5.\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":5.0,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "numbers.txt:183",
+   "json": "{\"doubleBox\":\"+INF\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":\"Infinity\",\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "numbers.txt:184",
+   "json": "{\"doubleBox\":\"1e\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.Double` from String \"1e\": not a valid `Double` value",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.Double` from String \"1e\": not a valid `Double` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Scalars[\"doubleBox\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.Double` from String \"1e\": not a valid `Double` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Scalars[\"doubleBox\"])"
    }
   }
  ],

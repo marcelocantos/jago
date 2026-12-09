@@ -81,7 +81,8 @@ public class RecController {
 
     public static class RoundTrip {
         public String type;
-        public String json;
+        /** The input bytes, base64: inputs include invalid UTF-8. */
+        public String jsonBase64;
     }
 
     /** Reads json as type through Spring's converter, then writes the value back through it. */
@@ -92,10 +93,10 @@ public class RecController {
 
     private Map<String, Object> roundTrip(RoundTrip in) {
         Map<String, Object> out = new LinkedHashMap<>();
-        JavaType type = mapper.getTypeFactory().constructFromCanonical(in.type);
+        JavaType type = Describe.rootType(mapper, in.type);
         Object value;
         try {
-            byte[] bytes = in.json.getBytes(StandardCharsets.UTF_8);
+            byte[] bytes = java.util.Base64.getDecoder().decode(in.jsonBase64);
             value = converter.read(type, null, new HttpInputMessage() {
                 @Override
                 public InputStream getBody() { return new ByteArrayInputStream(bytes); }

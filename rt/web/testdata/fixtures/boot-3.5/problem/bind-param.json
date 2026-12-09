@@ -762,7 +762,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-09T22:23:20.388+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/bind/param/primitive-optional\"}"
+    "body": "{\"timestamp\":\"2026-12-09T23:19:37.053+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/bind/param/primitive-optional\"}"
    }
   },
   {
@@ -2001,7 +2001,7 @@
       "application/problem+json"
      ]
     },
-    "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to convert 'id' with value: '[Ljava.lang.String;@1aa0f024'\",\"instance\":\"/bind/param/intarray\"}"
+    "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to convert 'id' with value: '[Ljava.lang.String;@4e2d113f'\",\"instance\":\"/bind/param/intarray\"}"
    }
   },
   {

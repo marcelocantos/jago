@@ -98,7 +98,7 @@
     "status": 405,
     "headers": {
      "Allow": [
-      "PUT, PATCH, GET, POST"
+      "GET, PUT, PATCH, POST"
      ],
      "Content-Type": [
       "application/problem+json"
@@ -139,7 +139,7 @@
       ""
      ],
      "Allow": [
-      "PUT,PATCH,GET,HEAD,POST,OPTIONS"
+      "GET,HEAD,PUT,PATCH,POST,OPTIONS"
      ],
      "Content-Length": [
       "0"
@@ -1019,7 +1019,7 @@
     "status": 415,
     "headers": {
      "Accept": [
-      "application/json, text/plain"
+      "text/plain, application/json"
      ],
      "Content-Type": [
       "application/problem+json"
@@ -1039,7 +1039,7 @@
     "status": 415,
     "headers": {
      "Accept": [
-      "application/json, text/plain"
+      "text/plain, application/json"
      ],
      "Content-Type": [
       "application/problem+json"
@@ -1058,7 +1058,7 @@
     "status": 415,
     "headers": {
      "Accept": [
-      "application/json, text/plain"
+      "text/plain, application/json"
      ],
      "Content-Type": [
       "application/problem+json"
@@ -1084,7 +1084,7 @@
     "status": 415,
     "headers": {
      "Accept": [
-      "application/json, text/plain"
+      "text/plain, application/json"
      ],
      "Content-Type": [
       "application/problem+json"

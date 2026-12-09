@@ -13,6 +13,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/base64"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -26,6 +27,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/marcelocantos/jago/rt/web/internal/fixture"
 )
@@ -63,16 +65,45 @@ type jsonCases struct {
 	cases    []jsonCase
 }
 
+// jsonCase is one input. In the fixture the input is "json" when it is
+// valid UTF-8 and "jsonBase64" otherwise.
 type jsonCase struct {
-	ID   string `json:"id"`
-	Type string `json:"type"`
-	JSON string `json:"json"`
+	ID   string
+	Type string
+	JSON string
+}
+
+func (c jsonCase) MarshalJSON() ([]byte, error) {
+	out := map[string]string{"id": c.ID, "type": c.Type}
+	if utf8.ValidString(c.JSON) {
+		out["json"] = c.JSON
+	} else {
+		out["jsonBase64"] = base64.StdEncoding.EncodeToString([]byte(c.JSON))
+	}
+	return json.Marshal(out)
 }
 
 type recordedCase struct {
-	jsonCase
-	Read  json.RawMessage `json:"read"`
-	Write json.RawMessage `json:"write,omitempty"`
+	Case  jsonCase
+	Read  json.RawMessage
+	Write json.RawMessage
+}
+
+func (c recordedCase) MarshalJSON() ([]byte, error) {
+	head, err := json.Marshal(c.Case)
+	if err != nil {
+		return nil, err
+	}
+	var buf bytes.Buffer
+	buf.Write(head[:len(head)-1])
+	buf.WriteString(`,"read":`)
+	buf.Write(c.Read)
+	if len(c.Write) > 0 {
+		buf.WriteString(`,"write":`)
+		buf.Write(c.Write)
+	}
+	buf.WriteByte('}')
+	return buf.Bytes(), nil
 }
 
 func run(a *args) error {
@@ -300,7 +331,7 @@ func recordProfile(a *args, profile string, lists []namedList, cases []jsonCases
 		var recorded []recordedCase
 		for _, jc := range c.cases {
 			types[jc.Type] = true
-			body, _ := json.Marshal(map[string]string{"type": jc.Type, "json": jc.JSON})
+			body, _ := json.Marshal(map[string]string{"type": jc.Type, "jsonBase64": base64.StdEncoding.EncodeToString([]byte(jc.JSON))})
 			var res struct {
 				Read  json.RawMessage `json:"read"`
 				Write json.RawMessage `json:"write"`

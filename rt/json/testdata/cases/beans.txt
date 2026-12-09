@@ -104,3 +104,20 @@ true
 []
 [{}]
 ""
+= recorder.json.Money
+{"amount":1,"currency":5,"minorUnits":"x"}
+{"minorUnits":2,"currency":"A","memo":"buffered","amount":3}
+{"memo":{"a":1},"amount":3}
+{"amount":3,"minorUnits":1,"currency":"C","unknown":{"x":[1,2]},"memo":"after"}
+true
+1
+= recorder.json.Point
+{"x":1,"y":2,"label":"p","z-index":3,"after":true}
+{"x":"bad"}
+"p"
+= recorder.json.Annotated
+{"ingest":5}
+{"nonAbsent":{"a":1}}
+{"noNullValues":{"a":1,"b":[1]}}
+= recorder.json.Node
+>> "{\"name\":\"deep\",\"next\":{\"children\":[{\"next\":{\"name\":\"x\"}},{\"children\":[{\"name\":\"y\",\"next\":{\"next\":tru}}]}]}}"

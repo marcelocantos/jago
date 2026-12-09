@@ -1,0 +1,394 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+// Package recorder is the Go mirror of the recorder application's data
+// classes (rt/web/testdata/recorder, packages recorder.json and
+// recorder.web): what the faithful translator would produce for them,
+// written by hand, plus the accessors a generator would emit. The JSON
+// and web packs' tests replay the recorded fixtures against it.
+package recorder
+
+import (
+	"math/big"
+	"reflect"
+	"strings"
+
+	"github.com/marcelocantos/jago/rt/json"
+	jt "github.com/marcelocantos/jago/rt/json/jsontest"
+	"github.com/marcelocantos/jago/rt/json/witness"
+)
+
+// ---- enums: one singleton per constant
+
+type Color struct{ Name string }
+
+var (
+	ColorRED   = &Color{"RED"}
+	ColorGREEN = &Color{"GREEN"}
+	ColorBLUE  = &Color{"BLUE"}
+)
+
+type Level struct {
+	Name string
+	Code int32
+}
+
+var (
+	LevelLOW  = &Level{"LOW", 1}
+	LevelMID  = &Level{"MID", 5}
+	LevelHIGH = &Level{"HIGH", 10}
+)
+
+type Status struct{ Name, Label string }
+
+var (
+	StatusOPEN       = &Status{"OPEN", "open"}
+	StatusINPROGRESS = &Status{"IN_PROGRESS", "in-progress"}
+	StatusDONE       = &Status{"DONE", "done"}
+)
+
+// StatusFromLabel is Status.fromLabel.
+func StatusFromLabel(label string) *Status {
+	for _, s := range []*Status{StatusOPEN, StatusINPROGRESS, StatusDONE} {
+		if strings.EqualFold(s.Label, label) {
+			return s
+		}
+	}
+	panic(&jt.Throwable{Class: "java.lang.IllegalArgumentException", Message: "unknown status " + label})
+}
+
+type Suit struct{ Name string }
+
+var (
+	SuitHEARTS = &Suit{"HEARTS"}
+	SuitSPADES = &Suit{"SPADES"}
+	SuitCLUBS  = &Suit{"CLUBS"}
+)
+
+// ---- recorder.web
+
+type Address struct {
+	Street, City, Postcode string
+}
+
+type Person struct {
+	Id        *int64
+	Name      string
+	Age       int32
+	Active    *bool
+	Balance   *jt.BigDecimal
+	Born      *jt.LocalDate
+	Favourite *Color
+	Address   *Address
+	Tags      *jt.Collection
+}
+
+type Line struct {
+	Sku   string
+	Count int32
+}
+
+type ValidatedOrder struct {
+	Customer  string
+	Email     string
+	Code      string
+	Reference string
+	Quantity  int32
+	Priority  *int32
+	Discount  int64
+	Total     *jt.BigDecimal
+	Tags      *jt.Collection
+	First     *Line
+	Lines     *jt.Collection
+	Accepted  bool
+	Note      string
+}
+
+type ValidatedMisc struct {
+	Negative        *int32
+	NegativeOrZero  *float64
+	Past            *jt.LocalDate
+	PastOrPresent   *jt.LocalDateTime
+	Future          *jt.Instant
+	FutureOrPresent *jt.LocalDate
+	MustBeFalse     *bool
+	MustBeNull      string
+	Attributes      *jt.Map
+	Sized           *jt.Map
+	Text            string
+	Above           *jt.BigDecimal
+	DecimalMin      *jt.BigDecimal
+	LongMax         *int64
+	Array           []string
+}
+
+// ---- recorder.json
+
+type Scalars struct {
+	Str       string
+	IntVal    int32
+	LongVal   int64
+	DoubleVal float64
+	FloatVal  float32
+	BoolVal   bool
+	ShortVal  int16
+	ByteVal   int8
+	CharVal   uint16
+	IntBox    *int32
+	LongBox   *int64
+	DoubleBox *float64
+	FloatBox  *float32
+	BoolBox   *bool
+	ShortBox  *int16
+	ByteBox   *int8
+	CharBox   *uint16
+	Decimal   *jt.BigDecimal
+	BigInt    *big.Int
+}
+
+type Temporals struct {
+	Date     *jt.LocalDate
+	DateTime *jt.LocalDateTime
+	Time     *jt.LocalTime
+	Instant  *jt.Instant
+	Offset   *jt.OffsetDateTime
+	Zoned    *jt.ZonedDateTime
+	Legacy   *jt.Date
+	Duration *jt.Duration
+	Uuid     *jt.UUID
+}
+
+type Containers struct {
+	Strings      *jt.Collection
+	Ints         *jt.Collection
+	StringSet    *jt.Collection
+	HashSet      *jt.Collection
+	Linked       *jt.Collection
+	Doubles      *jt.Collection
+	Counts       *jt.Map
+	Anything     *jt.Map
+	HashMap      *jt.Map
+	TreeMap      *jt.Map
+	ByInt        *jt.Map
+	ByColor      *jt.Map
+	StringArray  []string
+	IntArray     []int32
+	Bytes        []int8
+	Chars        []uint16
+	Addresses    *jt.Collection
+	AddressBook  *jt.Map
+	Matrix       *jt.Collection
+	Maybe        *jt.Optional
+	Any          any
+	Anys         *jt.Collection
+	AddressArray []*Address
+}
+
+type Node struct {
+	Name     string
+	Next     *Node
+	Children *jt.Collection
+}
+
+// Page is Page<T>: the type variable is erased to Object.
+type Page struct {
+	Content *jt.Collection
+	Total   int32
+	First   any
+}
+
+type Base struct {
+	Id        *int64
+	CreatedBy string
+}
+
+type Derived struct {
+	Base
+	Extra   string
+	Flagged bool
+}
+
+type Formats struct {
+	SlashDate      *jt.LocalDate
+	SpaceDateTime  *jt.LocalDateTime
+	ShortTime      *jt.LocalTime
+	MillisOffset   *jt.OffsetDateTime
+	LegacyDay      *jt.Date
+	LegacyTokyo    *jt.Date
+	NumericInstant *jt.Instant
+	StringInt      int32
+	StringDecimal  *jt.BigDecimal
+	NumericDate    *jt.LocalDate
+	UtcInstant     *jt.Instant
+}
+
+type Annotated struct {
+	Alpha          string
+	Zeta           string
+	Original       string
+	Secret         string
+	Dropped        string
+	ReadOnly       string
+	WriteOnly      string
+	Aliased        string
+	NonNull        string
+	NonEmptyString string
+	NonEmptyList   *jt.Collection
+	NonEmptyMap    *jt.Map
+	NonAbsent      *jt.Optional
+	NonDefaultInt  int32
+	NonDefaultBool *bool
+	Always         string
+	NoNullValues   *jt.Map
+}
+
+type NonNullBean struct {
+	A string
+	B *int32
+	C *jt.Collection
+	D int32
+}
+
+type Money struct {
+	Amount     *jt.BigDecimal
+	Currency   string
+	MinorUnits int32
+	Memo       string
+}
+
+// NewMoney is Money(BigDecimal, String, int).
+func NewMoney(amount *jt.BigDecimal, currency string, minorUnits int32) *Money {
+	if currency == jt.NullString {
+		currency = "XXX"
+	}
+	return &Money{Amount: amount, Currency: currency, MinorUnits: minorUnits, Memo: jt.NullString}
+}
+
+// Point is the record Point(int x, int y, String label, Integer z).
+type Point struct {
+	X, Y  int32
+	Label string
+	Z     *int32
+}
+
+type Enums struct {
+	Color      *Color
+	Level      *Level
+	Status     *Status
+	Suit       *Suit
+	Colors     *jt.Collection
+	BySuit     *jt.Map
+	ByLevel    *jt.Map
+	ColorArray []*Color
+}
+
+type Naming struct {
+	URL         string
+	Enabled     bool
+	Verified    *bool
+	XCoord      string
+	Count       int32
+	PublicField string
+}
+
+// The classes of recorder.json.Unsupported, mirrored so that rt/json
+// refuses them for what they use and not for a missing accessor.
+type (
+	Shape  struct{ Label string }
+	Circle struct {
+		Shape
+		Radius float64
+	}
+	Square struct {
+		Shape
+		Side float64
+	}
+	Unwrapping struct {
+		Name    string
+		Address *Address
+	}
+	AnyProps       struct{ Fixed string }
+	CustomSer      struct{ Shout string }
+	NoCreator      struct{ V string }
+	Empty          struct{}
+	GetterOnlyList struct{ Items *jt.Collection }
+)
+
+func enum(goType any, constants map[string]any, factory func(string) any) *witness.EnumAccessors {
+	return &witness.EnumAccessors{GoType: reflect.TypeOf(goType), Constants: constants, Factory: factory}
+}
+
+// Accessors is what a generator would emit for the classes above.
+func Accessors() *witness.Accessors {
+	return &witness.Accessors{
+		Beans: map[string]*witness.BeanAccessors{
+			"recorder.web.Address":             jt.Bean[Address](nil, nil),
+			"recorder.web.Person":              jt.Bean[Person](nil, nil),
+			"recorder.web.ValidatedOrder$Line": jt.Bean[Line](nil, nil),
+			"recorder.web.ValidatedOrder":      jt.Bean(func(o *ValidatedOrder) { o.Note = "ok" }, nil),
+			"recorder.web.ValidatedMisc":       jt.Bean[ValidatedMisc](nil, nil),
+			"recorder.json.Scalars":            jt.Bean[Scalars](nil, nil),
+			"recorder.json.Temporals":          jt.Bean[Temporals](nil, nil),
+			"recorder.json.Containers":         jt.Bean[Containers](nil, nil),
+			"recorder.json.Node":               jt.Bean[Node](nil, nil),
+			"recorder.json.Page":               jt.Bean[Page](nil, nil),
+			"recorder.json.Base":               jt.Bean[Base](nil, nil),
+			"recorder.json.Derived":            jt.Bean[Derived](nil, nil),
+			"recorder.json.Formats":            jt.Bean[Formats](nil, nil),
+			"recorder.json.NonNullBean":        jt.Bean[NonNullBean](nil, nil),
+			"recorder.json.Enums":              jt.Bean[Enums](nil, nil),
+			"recorder.json.Annotated": jt.Bean(func(a *Annotated) {
+				a.Secret, a.Dropped, a.ReadOnly = "s3cret", "gone", "ro"
+			}, &witness.BeanAccessors{
+				Getters: map[string]func(any) any{
+					"method:getComputed": func(o any) any { a := o.(*Annotated); return jt.Concat(a.Alpha, "/", a.Zeta) },
+				},
+				Setters: map[string]func(any, any){
+					"method:setIngest": func(o, v any) { o.(*Annotated).Alpha = jt.Concat("ingested:", jt.Str(v)) },
+				},
+			}),
+			"recorder.json.Money": jt.Bean[Money](nil, &witness.BeanAccessors{
+				Creators: map[string]func([]any) any{
+					"constructor:(java.math.BigDecimal,java.lang.String,int)": func(a []any) any {
+						amount, _ := a[0].(*jt.BigDecimal)
+						return NewMoney(amount, jt.Str(a[1]), a[2].(int32))
+					},
+				},
+			}),
+			"recorder.json.Point": jt.Bean[Point](nil, &witness.BeanAccessors{
+				Creators: map[string]func([]any) any{
+					"constructor:(int,int,java.lang.String,java.lang.Integer)": func(a []any) any {
+						z, _ := a[3].(*int32)
+						return &Point{X: a[0].(int32), Y: a[1].(int32), Label: jt.Str(a[2]), Z: z}
+					},
+				},
+			}),
+			"recorder.json.Naming": jt.Bean(func(n *Naming) { n.PublicField = "pf" }, &witness.BeanAccessors{
+				Getters: map[string]func(any) any{
+					"method:getter":       func(any) any { return "not-a-getter" },
+					"method:isNotBoolean": func(any) any { return true },
+				},
+			}),
+			"recorder.json.Unsupported$Shape":          jt.Bean[Shape](nil, nil),
+			"recorder.json.Unsupported$Circle":         jt.Bean[Circle](nil, nil),
+			"recorder.json.Unsupported$Square":         jt.Bean[Square](nil, nil),
+			"recorder.json.Unsupported$Unwrapping":     jt.Bean[Unwrapping](nil, nil),
+			"recorder.json.Unsupported$AnyProps":       jt.Bean[AnyProps](nil, nil),
+			"recorder.json.Unsupported$CustomSer":      jt.Bean[CustomSer](nil, nil),
+			"recorder.json.Unsupported$NoCreator":      jt.Bean[NoCreator](nil, nil),
+			"recorder.json.Unsupported$Empty":          jt.Bean[Empty](nil, nil),
+			"recorder.json.Unsupported$GetterOnlyList": jt.Bean[GetterOnlyList](nil, nil),
+		},
+		Enums: map[string]*witness.EnumAccessors{
+			"recorder.web.Color":  enum(ColorRED, map[string]any{"RED": ColorRED, "GREEN": ColorGREEN, "BLUE": ColorBLUE}, nil),
+			"recorder.json.Level": enum(LevelLOW, map[string]any{"LOW": LevelLOW, "MID": LevelMID, "HIGH": LevelHIGH}, nil),
+			"recorder.json.Status": enum(StatusOPEN, map[string]any{"OPEN": StatusOPEN, "IN_PROGRESS": StatusINPROGRESS, "DONE": StatusDONE},
+				func(text string) any { return StatusFromLabel(text) }),
+			"recorder.json.Suit": enum(SuitHEARTS, map[string]any{"HEARTS": SuitHEARTS, "SPADES": SuitSPADES, "CLUBS": SuitCLUBS}, nil),
+		},
+		Arrays: map[string]*json.ArrayOps{
+			"[Lrecorder.web.Address;": json.SliceOps[*Address](),
+			"[Lrecorder.web.Color;":   json.SliceOps[*Color](),
+		},
+	}
+}

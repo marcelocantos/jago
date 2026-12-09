@@ -158,3 +158,27 @@ null
 0.1
 = java.lang.Float
 3.4028235E38
+# Which String forms each floating type takes.
+= recorder.json.Scalars
+{"floatVal":"1.5f"}
+{"floatVal":"1.5d"}
+{"floatVal":"5."}
+{"floatVal":".5"}
+{"floatVal":"0x1p3"}
+{"floatVal":" 1.5 "}
+{"floatVal":"+1.5e2"}
+{"floatVal":"1e"}
+{"floatVal":"Infinity"}
+{"floatVal":"+INF"}
+{"floatVal":"-INF"}
+{"floatVal":"1"}
+{"floatVal":"x1"}
+{"floatBox":"1.5f"}
+{"floatBox":"5."}
+{"floatBox":"0x1p3"}
+{"floatBox":"1e2"}
+{"doubleBox":"1.5d"}
+{"doubleBox":"0x1p3"}
+{"doubleBox":"5."}
+{"doubleBox":"+INF"}
+{"doubleBox":"1e"}

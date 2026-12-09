@@ -141,3 +141,89 @@
 {"str":"a","str":"b"}
 {"unknown":1}
 {"unknown":{"deep":[1,{"x":null}]},"str":"after"}
+# Messages of the less common integer and floating types.
+{"shortVal":"x"}
+{"shortVal":"99999"}
+{"shortVal":""}
+{"shortBox":"x"}
+{"shortBox":"99999"}
+{"byteVal":"x"}
+{"byteVal":"300"}
+{"byteVal":"200"}
+{"byteBox":"x"}
+{"byteBox":"300"}
+{"longVal":"9223372036854775808"}
+{"longBox":"x"}
+{"longBox":"9223372036854775808"}
+{"intBox":"2147483648"}
+{"intBox":"99999999999999999999"}
+{"intVal":1e10}
+{"intVal":-1e10}
+{"longVal":1e30}
+{"shortVal":1e10}
+{"intVal":"null"}
+{"boolVal":"null"}
+{"doubleVal":"null"}
+{"charVal":"null"}
+{"intVal":"١٢"}
+{"intVal":"1 2"}
+{"intVal":"-"}
+{"intVal":"+"}
+{"intVal":"--1"}
+{"longVal":""}
+{"charVal":" "}
+{"charVal":"  "}
+{"charBox":65}
+{"charBox":1.5}
+{"charVal":[]}
+>> "{\"intVal\":\x01 1}"
+>> "{\"intVal\"\x0c:1}"
+>> "{\"str\":\"a\",\x7f\"intVal\":1}"
+= recorder.json.Scalars
+{"doubleBox":"abc"}
+{"doubleBox":"NaN"}
+{"floatBox":"x"}
+{"floatBox":"1e40"}
+{"doubleVal":"+INF"}
+{"doubleVal":" NaN "}
+{"doubleVal":" Infinity"}
+{"doubleVal":"1e999"}
+{"doubleVal":"1.5f"}
+{"doubleVal":"1.5F "}
+{"doubleVal":"0x10"}
+{"doubleVal":"0x1.8p1"}
+{"doubleVal":"1_0"}
+{"doubleVal":"1e"}
+{"doubleVal":"."}
+{"doubleVal":"5."}
+{"doubleVal":".5"}
+{"doubleVal":"+.5e1"}
+{"floatVal":"1.17549435E-38f"}
+{"floatVal":16777216.5}
+{"floatVal":0.30000001192092896}
+{"floatVal":1e-10}
+{"doubleVal":9.5e-323}
+{"doubleVal":1.0E-323}
+{"doubleVal":2.0E-323}
+{"doubleVal":5e-324}
+{"floatVal":1e-45}
+{"floatVal":2.8e-45}
+{"doubleVal":123456789.0}
+{"doubleVal":0.000123456789}
+{"doubleVal":100000.0}
+{"doubleVal":1234567.125}
+{"doubleVal":999999999999999900000}
+{"doubleVal":-9999999.999999998}
+{"decimal":"+1.5"}
+{"decimal":"1.5e"}
+{"decimal":".5"}
+{"decimal":"5."}
+{"decimal":"-.5e-3"}
+{"decimal":"1e99999999999"}
+{"decimal":"0x10"}
+{"bigInt":"+5"}
+{"bigInt":"-0"}
+{"bigInt":" 7 "}
+{"bigInt":true}
+{"bigInt":[1]}
+{"bigInt":1e-5}

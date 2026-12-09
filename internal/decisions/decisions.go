@@ -190,6 +190,22 @@ func (r *Resolver) Ask(q Question) *Decision {
 	return d
 }
 
+// Peek returns the decision recorded for a question id without
+// asking the question.
+func (r *Resolver) Peek(id string) *Decision { return r.byID[id] }
+
+// Refuse turns an honoured decision back into an open question with a
+// reason: the pipeline cannot act on it.
+func (r *Resolver) Refuse(id, why string) {
+	for i, d := range r.Honoured {
+		if d.ID == id {
+			r.Honoured = append(r.Honoured[:i], r.Honoured[i+1:]...)
+			r.Open = append(r.Open, Question{ID: id, Site: id, Fingerprint: d.Fingerprint, Permitted: []string{KindKeepOnJava}, Refused: why})
+			return
+		}
+	}
+}
+
 // evidenceProblem says why a replacement or assertion is not yet
 // honoured, or returns "".
 func (r *Resolver) evidenceProblem(d *Decision) string {

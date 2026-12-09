@@ -4,7 +4,7 @@ Who made and who checked each piece. Updated as pieces land.
 
 | Role | Holder | Owns | May not |
 |---|---|---|---|
-| Converter maker, architect | Claude Fable 5.2 (orchestrator); Claude Fable 5.2 delegates for the translator, the JDBC/transaction packs and the web/JSON packs; a Claude Sonnet 5.5 delegate for `rt/config` | everything outside `oracle/` and `corpus/` | edit `oracle/`; read held-out services or `corpus/sealed/`; accept its own targets |
+| Converter maker, architect | Claude Fable 5.2 (orchestrator); Claude Fable 5.2 delegates for the translator, the JDBC/transaction packs, the web/JSON packs and the security pack; a Claude Sonnet 5.5 delegate for `rt/config` | everything outside `oracle/` and `corpus/` | edit `oracle/`; read held-out services or `corpus/sealed/`; accept its own targets |
 | Oracle maker | Claude Opus 5.5 delegate | `oracle/` | build converter code; learn the seeded defects |
 | Clerk | Grok 4.7 delegate | `corpus/`, reference recordings | build converter code |
 | Defect seeder | Grok 4.7 or Gemini 4 delegate | seeded variants for 🎯T6 | tell the oracle maker what was seeded |

@@ -265,14 +265,16 @@ condition engine wholesale.
 **Question.** The owner said mid-pass that Fable was underspent and
 asked for demanding work to go to subagents.
 
-**Choice.** Three Claude Fable 5.2 delegates at high effort: the
+**Choice.** Four Claude Fable 5.2 delegates at high effort: the
 faithful translator with `rt/java`; the JDBC and transaction packs;
-the web and JSON packs. All three are makers on the converter side,
+the web and JSON packs; and, a little later, the security pack
+(started before the pilot was known, since any service with an access
+rule needs it). All three are makers on the converter side,
 like the orchestrator. Their work is accepted only through the oracle
 and by reviewers on another vendor's model. A Claude Sonnet 5.5
 delegate builds `rt/config`.
 
-**Risk.** Four pieces built in parallel against a written contract
+**Risk.** Five pieces built in parallel against a written contract
 ([design/encoding.md](design/encoding.md)) may not fit at the seams;
 the orchestrator integrates and owns the mismatch.
 

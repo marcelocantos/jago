@@ -100,3 +100,217 @@ the Go side cannot influence what is recorded.
 
 **Reversal cost.** Medium. Ties the oracle to PostgreSQL; another
 database needs another proxy.
+
+## J5. jago runs javac itself for the source front end
+
+**Question.** 🎯T5 wants attributed trees "from javac after annotation
+processing". Hook the application's own Maven or Gradle build, or
+compile again?
+
+**Choice.** jago runs its own `javac` over the application's source
+roots with the application's compile class path (which carries Lombok
+and other processors) and a plugin that exports each class's tree when
+javac finishes attributing it. Declarations and annotations are always
+taken from the class files of the built jar; only method bodies come
+from the trees. `jago model` cross-checks the two: every call written
+in the source must appear in the compiled classes.
+
+**Alternatives.** Inject the plugin into the customer's build
+(per-build-tool work, forked-compiler flags, processor-path
+conflicts). A Java agent on the build's JVM.
+
+**Why.** One mechanism for every build tool. The cost is that the
+class path must be supplied (Maven's `dependency:build-classpath` or a
+Gradle equivalent).
+
+**Reversal cost.** Low: the plugin is the same either way.
+
+## J6. "Same model shape" for code with no source
+
+**Question.** 🎯T5 asks that a class-file reader produce "the same
+model shape for code with no source". A tree and bytecode are not the
+same shape.
+
+**Choice.** The model's shape is: declarations (always from class
+files, so identical in both cases) plus a method body that answers the
+same questions either way: which methods it calls, which fields and
+types it uses. With source the body is the attributed tree; without,
+the bytecode's references. Translation of bodies (the faithful source
+lane) exists only for trees. There is no bytecode-to-Go lane in this
+pass.
+
+**Why.** The sweep, the closure analysis, the census and the decisions
+all work on the common shape, so they work without source. Only L2
+needs trees. A faithful bytecode lane (L1) is deferred by the strategy
+until a census shows it unlocks whole services.
+
+**Reversal cost.** None to what exists; L1 would be additive.
+
+## J7. What the sweep treats as a framework, and as a JVM primitive
+
+**Question.** The sweep is default-deny for references into "replaced
+frameworks", and lists calls to "JVM dynamic primitives". Both sets
+need a definition.
+
+**Choice.** `packs/catalog.yaml` lists framework families by package
+prefix (Spring, Jakarta EE, Hibernate, Jackson, servlet containers,
+logging, drivers and so on). A dependency class outside every family is
+*kept code*: it is swept like application code and would take a
+faithful lane. The JVM primitives are an enumerated list (class
+loading and definition, reflection, proxies, service and resource
+lookup, native loading, processes, script engines, Java
+deserialisation, non-standard `invokedynamic` bootstraps).
+
+**Consequence to know.** Default-deny holds for the framework seam
+(anything unmodelled is reported). It does not hold for the JDK as a
+whole: a JDK API outside the primitive list is not flagged by the
+sweep. It is caught later, by the translator, which refuses any JDK
+member without a model entry.
+
+**Reversal cost.** Low: both are data files.
+
+## J8. The 82 framework types of the PetClinic measurement
+
+**Question.** 🎯T4 requires the seam list to contain "all 82 framework
+types recorded in measurements.md". That file records only the count;
+the list was not kept.
+
+**Choice.** Re-derived the list with the same tool (`jdeps
+-verbose:class` on the same PetClinic revision, `1a87d298`). It gives
+121 non-application types as before, split 40 JDK and 81 framework
+(not 39 and 82: one type was counted on the other side by the earlier
+ad-hoc script). The check is that every non-`java.*` type jdeps finds
+is in the sweep's seam list. It is: 81 of 81, plus 3 enum types that
+appear only as annotation values, which jdeps does not report.
+
+**Reversal cost.** None.
+
+## J9. A question is asked per operation, and operations default to Java
+
+**Question.** 🎯T9: "every open decision point of an app is answered in
+its decisions file". With no packs, PetClinic alone has 121 open sites.
+One question per site would bury the decisions that matter.
+
+**Choice.** Nothing is converted unless its whole closure is supported.
+The build asks one question per operation that does not close, naming
+its first blocker and the count of the rest; the risk-free answer is
+`keep-on-java`, which answers every site reachable only from that
+operation. Site-level questions (an assertion about a reflective call,
+a replacement for one unit, a constraint on a key) are asked only when
+someone tries to close an operation past them. Each decision carries
+the fingerprint of the operation's closure (every method and class
+declaration in it), so any change to that code voids it.
+
+**Alternatives.** One question per open site (hundreds per app, almost
+all answered identically).
+
+**Consequence.** The decision count of an app is dominated by
+operations kept on Java while packs are narrow. That is the honest
+headline: it falls as packs grow.
+
+**Reversal cost.** Medium: the decisions files written so far would
+need regenerating.
+
+## J10. Cross-cutting code is part of every operation's closure
+
+**Question.** What does an operation's closure contain besides what
+its handler calls?
+
+**Choice.** Also the code Spring applies without being called: advice
+classes, aspects, application classes that implement a framework
+extension point registered globally (filters, interceptors,
+converters, post-processors), and `@Bean` methods whose product only
+the framework consumes (a security filter chain, an object mapper).
+Web-only extensions apply to HTTP operations only. Dispatch through
+application interfaces uses class-hierarchy analysis: every
+implementation may run.
+
+**Why.** An operation "with its transaction, identities and effects"
+includes what the framework runs around it; a blocker there blocks the
+operation.
+
+**Known imprecision.** It over-approximates (an interceptor mapped to
+other paths still counts), which can only keep operations on Java, not
+convert them wrongly.
+
+**Reversal cost.** Low.
+
+## J11. Guarded wiring is demand-driven and uses real Spring only as a check
+
+**Question.** 🎯T8 wants wiring "as an ordered list of candidate
+definitions, each behind a guard". Spring Boot has hundreds of
+auto-configuration candidates with dozens of condition kinds.
+
+**Choice.** Candidates and their guards are read statically from class
+files (the application's and every auto-configuration on the class
+path), in Spring's registration order. Class-path conditions fold.
+Property, bean, profile, web-application and threading conditions
+become guard data evaluated by `rt/wiring` at Go startup. A condition
+class with no Go implementation is *opaque*: reaching one while wiring
+a converted operation is a question for the decisions file, pre-filled
+with what the witness boot observed. Only the candidates that the
+converted operations need, and those their guards mention, are
+emitted. The witness boot is used to check the result (the registered
+set must equal Spring's for every reference configuration), not to
+produce it.
+
+**Alternatives.** Emit Spring AOT's output for one configuration (it
+bakes the configuration, which the principles rule out). Port Spring's
+condition engine wholesale.
+
+**Reversal cost.** Medium.
+
+## J12. Strong-model delegates for the three hardest converter pieces
+
+**Question.** The owner said mid-pass that Fable was underspent and
+asked for demanding work to go to subagents.
+
+**Choice.** Three Claude Fable 5.2 delegates at high effort: the
+faithful translator with `rt/java`; the JDBC and transaction packs;
+the web and JSON packs. All three are makers on the converter side,
+like the orchestrator. Their work is accepted only through the oracle
+and by reviewers on another vendor's model. A Claude Sonnet 5.5
+delegate builds `rt/config`.
+
+**Risk.** Four pieces built in parallel against a written contract
+([design/encoding.md](design/encoding.md)) may not fit at the seams;
+the orchestrator integrates and owns the mismatch.
+
+**Reversal cost.** Spend only.
+
+## J13. Encoding choices inherited from gouml
+
+**Question.** How are Java values represented in Go?
+
+**Choice.** As gouml does, adjusted for services: a null `String` is a
+sentinel string value, boxed numbers are pointers, classes embed their
+superclass with a self pointer, exceptions are Go panics recovered by
+closures, `HashMap` reproduces the JVM's iteration order. New here:
+thread-bound state (transactions, security context) travels in an
+explicit logical-thread token passed only to methods that can reach
+code observing it, as the red-team review asked; and `instanceof`,
+casts and `catch` use a promoted `As_C()` method, not reflection.
+
+**Consequence to know.** This is faithful Go, not idiomatic Go. The
+lifted lane (L4) of the strategy is not built in this pass, which
+bears directly on the handover half of 🎯T1 and 🎯T11: an engineer
+taking over an operation takes over Java-shaped Go.
+
+**Reversal cost.** High for the translator; none for the packs.
+
+## J14. JSON codecs come from the witness, not from re-implementing Jackson's introspection
+
+**Question.** Jackson decides a class's JSON properties by intricate
+rules (visibility, naming, ordering, annotations, mix-ins, modules).
+
+**Choice.** The witness boot asks the application's real
+`ObjectMapper` for each class's resolved properties; the generator
+emits them as descriptors over the translated structs; `rt/json`
+implements only value encoding and decoding. This is strategy 5
+("run real Spring at build time and read the result") applied to JSON.
+
+**Consequence.** The property list is fixed at build time for the
+configurations witnessed. A `spring.jackson.*` key that changes the
+property list makes those keys part of the supported region.
+
+**Reversal cost.** Medium.

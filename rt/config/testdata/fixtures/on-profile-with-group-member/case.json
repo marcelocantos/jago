@@ -1,0 +1,10 @@
+{
+ "description": "An on-profile document that matches only because a group added the profile.",
+ "args": [
+  "--spring.profiles.active=main"
+ ],
+ "queries": [
+  "k",
+  "k2"
+ ]
+}

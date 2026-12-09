@@ -1,0 +1,9 @@
+{
+ "description": "The same key in several documents, some inactive; the last active one wins; Keys lists each once.",
+ "queries": [
+  "k",
+  "only0",
+  "only1",
+  "only2"
+ ]
+}

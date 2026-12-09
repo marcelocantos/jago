@@ -1,0 +1,8 @@
+{
+ "description": "The applicationInfo source: the process id, and no version.",
+ "queries": [
+  "spring.application.pid",
+  "spring.application.version",
+  "spring.application.name"
+ ]
+}

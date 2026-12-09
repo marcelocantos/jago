@@ -1,0 +1,92 @@
+{
+ "active_profiles": [
+  "p",
+  "q"
+ ],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "k": {
+   "found": true,
+   "value": "c-q"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.config.location": {
+   "found": true,
+   "value": "optional:file:./a/;optional:file:./b/,optional:file:./c/;optional:file:./d/"
+  },
+  "spring.profiles.active": {
+   "found": true,
+   "value": "p,q"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'file [c/application-q.properties]' via location 'optional:file:./c/'",
+  "Config resource 'file [d/application-p.properties]' via location 'optional:file:./d/'",
+  "Config resource 'file [c/application-p.properties]' via location 'optional:file:./c/'",
+  "Config resource 'file [c/application.properties]' via location 'optional:file:./c/'",
+  "Config resource 'file [b/application-q.properties]' via location 'optional:file:./b/'",
+  "Config resource 'file [a/application-q.properties]' via location 'optional:file:./a/'",
+  "Config resource 'file [b/application-p.properties]' via location 'optional:file:./b/'",
+  "Config resource 'file [a/application-p.properties]' via location 'optional:file:./a/'",
+  "Config resource 'file [b/application.properties]' via location 'optional:file:./b/'",
+  "Config resource 'file [a/application.properties]' via location 'optional:file:./a/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "k": {
+   "found": true,
+   "value": "c-q"
+  }
+ },
+ "source_keys": {
+  "Config resource 'file [a/application-p.properties]' via location 'optional:file:./a/'": [
+   "k"
+  ],
+  "Config resource 'file [a/application-q.properties]' via location 'optional:file:./a/'": [
+   "k"
+  ],
+  "Config resource 'file [a/application.properties]' via location 'optional:file:./a/'": [
+   "k"
+  ],
+  "Config resource 'file [b/application-p.properties]' via location 'optional:file:./b/'": [
+   "k"
+  ],
+  "Config resource 'file [b/application-q.properties]' via location 'optional:file:./b/'": [
+   "k"
+  ],
+  "Config resource 'file [b/application.properties]' via location 'optional:file:./b/'": [
+   "k"
+  ],
+  "Config resource 'file [c/application-p.properties]' via location 'optional:file:./c/'": [
+   "k"
+  ],
+  "Config resource 'file [c/application-q.properties]' via location 'optional:file:./c/'": [
+   "k"
+  ],
+  "Config resource 'file [c/application.properties]' via location 'optional:file:./c/'": [
+   "k"
+  ],
+  "Config resource 'file [d/application-p.properties]' via location 'optional:file:./d/'": [
+   "k"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.config.location",
+   "spring.profiles.active"
+  ]
+ },
+ "subs": {}
+}

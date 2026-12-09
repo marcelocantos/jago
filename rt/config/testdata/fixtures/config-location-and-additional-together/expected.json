@@ -1,0 +1,62 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "k": {
+   "found": true,
+   "value": "add"
+  },
+  "only.add": {
+   "found": true,
+   "value": "1"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.config.additional-location": {
+   "found": true,
+   "value": "optional:file:./add/"
+  },
+  "spring.config.location": {
+   "found": true,
+   "value": "optional:file:./loc/"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'file [add/application.properties]' via location 'optional:file:./add/'",
+  "Config resource 'file [loc/application.properties]' via location 'optional:file:./loc/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "k": {
+   "found": true,
+   "value": "add"
+  }
+ },
+ "source_keys": {
+  "Config resource 'file [add/application.properties]' via location 'optional:file:./add/'": [
+   "k",
+   "only.add"
+  ],
+  "Config resource 'file [loc/application.properties]' via location 'optional:file:./loc/'": [
+   "k"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.config.additional-location",
+   "spring.config.location"
+  ]
+ },
+ "subs": {}
+}

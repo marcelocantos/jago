@@ -1,0 +1,11 @@
+{
+ "description": "Profile names are case-sensitive; whitespace inside spring.profiles.active in a file.",
+ "queries": [
+  "k"
+ ],
+ "profile_exprs": [
+  "Dev",
+  "dev",
+  "DEV"
+ ]
+}

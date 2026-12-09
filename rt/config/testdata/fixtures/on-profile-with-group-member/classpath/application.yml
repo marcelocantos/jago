@@ -1,0 +1,7 @@
+spring.profiles.group.main: sub
+---
+spring.config.activate.on-profile: sub
+k: from-sub
+---
+spring.config.activate.on-profile: main & sub
+k2: both

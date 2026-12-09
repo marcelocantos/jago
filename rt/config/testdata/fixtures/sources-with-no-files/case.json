@@ -1,0 +1,9 @@
+{
+ "description": "Nothing configured at all but one argument that is not an option.",
+ "args": [
+  "plain"
+ ],
+ "queries": [
+  "k"
+ ]
+}

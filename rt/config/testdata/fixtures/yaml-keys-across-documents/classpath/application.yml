@@ -1,0 +1,11 @@
+k: 0
+only0: a
+---
+k: 1
+only1: b
+---
+spring.config.activate.on-profile: nope
+k: 2
+only2: c
+---
+k: 3

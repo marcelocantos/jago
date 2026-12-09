@@ -35,14 +35,13 @@ const (
 	defaultProfileName  = "default"
 )
 
-// defaultLocations are Boot's default config locations, lowest
-// precedence first.
+// defaultLocations are Boot's default config location entries, lowest
+// precedence first. The locations of one entry (separated by ";") are
+// read together: all their files without a profile, then all their files
+// of the first profile, and so on.
 var defaultLocations = []string{
-	"optional:classpath:/",
-	"optional:classpath:/config/",
-	"optional:file:./",
-	"optional:file:./config/",
-	"optional:file:./config/*/",
+	"optional:classpath:/;optional:classpath:/config/",
+	"optional:file:./;optional:file:./config/;optional:file:./config/*/",
 }
 
 // extensions are the config file extensions, lowest precedence first:
@@ -527,36 +526,45 @@ func (l *loader) loadConfigData(initial []*source) ([]*source, []string, []strin
 	if v, ok := bindList(initial, mustName(propConfigName)); ok && len(v) > 0 {
 		names = v
 	}
-	locTexts := append([]string(nil), defaultLocations...)
+	entries := append([]string(nil), defaultLocations...)
 	if v, ok := bindList(initial, mustName(propConfigLocation)); ok && len(v) > 0 {
-		locTexts = splitLocations(v)
+		entries = v
 	}
 	if v, ok := bindList(initial, mustName(propConfigAdditonal)); ok {
-		locTexts = append(locTexts, splitLocations(v)...)
+		entries = append(entries, v...)
 	}
-	var locs []*location
-	for _, t := range locTexts {
-		loc, err := parseLocation(t)
-		if err != nil {
-			return nil, nil, nil, err
-		}
-		locs = append(locs, loc)
-	}
-
-	// Phase 1: files without a profile, lowest precedence first.
-	general := make([][]*configDoc, len(locs))
-	var all []*configDoc
-	for i, loc := range locs {
-		rs, err := l.resources(loc, names, "")
-		if err != nil {
-			return nil, nil, nil, err
-		}
-		for _, r := range rs {
-			docs, err := l.parseResource(r, false)
+	var groups [][]*location
+	for _, entry := range entries {
+		var group []*location
+		for _, t := range strings.Split(entry, ";") {
+			if t == "" {
+				continue
+			}
+			loc, err := parseLocation(t)
 			if err != nil {
 				return nil, nil, nil, err
 			}
-			general[i] = append(general[i], docs...)
+			group = append(group, loc)
+		}
+		groups = append(groups, group)
+	}
+
+	// Phase 1: files without a profile, lowest precedence first.
+	general := make([][]*configDoc, len(groups))
+	var all []*configDoc
+	for i, group := range groups {
+		for _, loc := range group {
+			rs, err := l.resources(loc, names, "")
+			if err != nil {
+				return nil, nil, nil, err
+			}
+			for _, r := range rs {
+				docs, err := l.parseResource(r, false)
+				if err != nil {
+					return nil, nil, nil, err
+				}
+				general[i] = append(general[i], docs...)
+			}
 		}
 		all = append(all, general[i]...)
 	}
@@ -582,32 +590,26 @@ func (l *loader) loadConfigData(initial []*source) ([]*source, []string, []strin
 		return false
 	}
 
-	// Phase 2: per location, the general files and then each profile's.
+	// Phase 2: per entry, the files without a profile and then those of
+	// each profile in turn, all the entry's locations for one profile
+	// before the next profile.
 	var lowToHigh []*configDoc
-	for i, loc := range locs {
-		tiers := [][]*configDoc{general[i]}
-		if loc.wildcard {
-			// Boot lists the profile-specific files of every subdirectory
-			// after the general files of every subdirectory.
-			_ = loc
-		}
+	for i, group := range groups {
+		lowToHigh = append(lowToHigh, general[i]...)
 		for _, p := range accepted {
-			rs, err := l.resources(loc, names, p)
-			if err != nil {
-				return nil, nil, nil, err
-			}
-			var docs []*configDoc
-			for _, r := range rs {
-				ds, err := l.parseResource(r, true)
+			for _, loc := range group {
+				rs, err := l.resources(loc, names, p)
 				if err != nil {
 					return nil, nil, nil, err
 				}
-				docs = append(docs, ds...)
+				for _, r := range rs {
+					ds, err := l.parseResource(r, true)
+					if err != nil {
+						return nil, nil, nil, err
+					}
+					lowToHigh = append(lowToHigh, ds...)
+				}
 			}
-			tiers = append(tiers, docs)
-		}
-		for _, t := range tiers {
-			lowToHigh = append(lowToHigh, t...)
 		}
 	}
 	var sources []*source
@@ -626,18 +628,6 @@ func (l *loader) loadConfigData(initial []*source) ([]*source, []string, []strin
 		sources = append(sources, d.src)
 	}
 	return sources, active, defaults, nil
-}
-
-func splitLocations(items []string) []string {
-	var out []string
-	for _, it := range items {
-		for _, p := range strings.Split(it, ";") {
-			if p != "" {
-				out = append(out, p)
-			}
-		}
-	}
-	return out
 }
 
 // mergeSources puts the documents read from config files between the

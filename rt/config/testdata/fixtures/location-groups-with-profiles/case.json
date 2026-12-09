@@ -1,0 +1,10 @@
+{
+ "description": "Locations separated by ';' form one group ordered by profile tier; locations separated by ',' are separate groups.",
+ "args": [
+  "--spring.config.location=optional:file:./a/;optional:file:./b/,optional:file:./c/;optional:file:./d/",
+  "--spring.profiles.active=p,q"
+ ],
+ "queries": [
+  "k"
+ ]
+}

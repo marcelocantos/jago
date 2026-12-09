@@ -1,0 +1,9 @@
+{
+ "description": "Two profiles and files in every default location: within the file: group, all general files come before all p files before all q files.",
+ "args": [
+  "--spring.profiles.active=p,q"
+ ],
+ "queries": [
+  "k"
+ ]
+}

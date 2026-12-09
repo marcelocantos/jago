@@ -1,0 +1,9 @@
+{
+ "description": "SPRING_CONFIG_NAME in lower case and through the underscore-dot spelling.",
+ "environ": [
+  "spring_config_name=myapp"
+ ],
+ "queries": [
+  "k"
+ ]
+}

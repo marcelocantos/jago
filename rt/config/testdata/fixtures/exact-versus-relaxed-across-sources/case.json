@@ -1,0 +1,12 @@
+{
+ "description": "A high source spelled in camelCase and a low source in kebab-case: which one a canonical or an exact lookup finds.",
+ "queries": [
+  "a.b-c",
+  "a.bC",
+  "a.bc",
+  "x.y-z",
+  "x.yZ",
+  "x.yz",
+  "only.low"
+ ]
+}

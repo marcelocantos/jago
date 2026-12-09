@@ -1,0 +1,20 @@
+{
+ "description": "The same property in the command line, the environment and a file under three spellings.",
+ "args": [
+  "--my.fooBar=arg-camel"
+ ],
+ "environ": [
+  "MY_FOOBAR=env",
+  "MY_FOO_BAR=env2"
+ ],
+ "queries": [
+  "my.foo-bar",
+  "my.fooBar",
+  "my.foo_bar",
+  "my.foobar",
+  "MY_FOOBAR"
+ ],
+ "subs": [
+  "my"
+ ]
+}

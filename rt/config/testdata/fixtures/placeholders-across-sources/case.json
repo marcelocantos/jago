@@ -1,0 +1,19 @@
+{
+ "description": "Placeholders that name keys held only by the environment, the arguments, the JSON and the defaults.",
+ "args": [
+  "--only.arg=A"
+ ],
+ "environ": [
+  "ONLY_ENV=E",
+  "SPRING_APPLICATION_JSON={\"only\":{\"json\":\"J\",\"json.nested\":{\"deep\":\"JD\"}}}"
+ ],
+ "defaults": {
+  "only.default": "D"
+ },
+ "queries": [
+  "a",
+  "b",
+  "c",
+  "d"
+ ]
+}

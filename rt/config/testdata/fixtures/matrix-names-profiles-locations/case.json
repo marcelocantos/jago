@@ -1,0 +1,11 @@
+{
+ "description": "Two names, two profiles and several locations at once, each file naming itself in 'k'.",
+ "args": [
+  "--spring.config.name=a,b",
+  "--spring.profiles.active=p,q"
+ ],
+ "queries": [
+  "k",
+  "kq"
+ ]
+}

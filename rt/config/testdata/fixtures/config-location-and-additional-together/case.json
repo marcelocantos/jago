@@ -1,0 +1,10 @@
+{
+ "description": "spring.config.location replaces the defaults and additional-location still adds on top.",
+ "args": [
+  "--spring.config.location=optional:file:./loc/",
+  "--spring.config.additional-location=optional:file:./add/"
+ ],
+ "queries": [
+  "k"
+ ]
+}

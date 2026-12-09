@@ -1,0 +1,17 @@
+{
+ "description": "Non-ASCII text in the environment, the arguments and the defaults.",
+ "args": [
+  "--arg=über"
+ ],
+ "environ": [
+  "GREETING=héllo 世界"
+ ],
+ "defaults": {
+  "d": "å"
+ },
+ "queries": [
+  "greeting",
+  "arg",
+  "d"
+ ]
+}

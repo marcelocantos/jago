@@ -1,0 +1,10 @@
+{
+ "description": "A ';' group given to spring.config.additional-location is ordered the same way, above the defaults.",
+ "args": [
+  "--spring.config.additional-location=optional:file:./x/;optional:file:./y/",
+  "--spring.profiles.active=p"
+ ],
+ "queries": [
+  "k"
+ ]
+}

@@ -14,9 +14,10 @@ Who made and who checked each piece. Updated as pieces land.
 
 | Target | Made by | Checked by | Result |
 |---|---|---|---|
-| `rt/config` pack | Claude Sonnet 5.5 delegate | Gemini 4 Neon delegate (a trial model) | Round 1: REJECTED (`docs/reviews/rt-config-review.md`): 23 of the reviewer's 53 new Spring-recorded cases fail, including a panic and silently ignored `spring.config.import` forms. Back with the maker |
-| Sweep (🎯T4) | Claude Fable 5.2 (orchestrator) | Grok 4.7 delegate | Round 1: NOT ACHIEVED (`docs/reviews/T4-review.md`), eleven findings; fixed by the maker; round 2 running |
-| Front end and model (🎯T5) | Claude Fable 5.2 (orchestrator) | Grok 4.7 delegate | Round 1: NOT ACHIEVED (`docs/reviews/T5-review.md`), fifteen findings; fixed by the maker; round 2 running. Pilot half not yet judged |
+| `rt/config` pack | Claude Sonnet 5.5 delegate; taken over by a Claude Opus 5.5 delegate after two failed reviews (the routing rule's one-tier escalation) | Gemini 4 Neon delegate (a trial model) | Round 1 REJECTED (`docs/reviews/rt-config-review.md`); round 2 REJECTED (`docs/reviews/rt-config-review-round2.md`): two fatal stack overflows and several stock Boot features silently ignored. Opus rework running |
+| Sweep (🎯T4) | Claude Fable 5.2 (orchestrator) | Grok 4.7 delegates | Rounds 1 to 3 NOT ACHIEVED, each fixed by the maker; round 3 found criteria 2 to 6 met and criterion 1 partly met; round 4 running |
+| Front end and model (🎯T5) | Claude Fable 5.2 (orchestrator) | Grok 4.7 delegates | Rounds 1 and 2 NOT ACHIEVED, each fixed by the maker; round 3 running. Pilot half not yet judged |
 | Oracle (🎯T2) | Claude Opus 5.5 delegate | Grok 4.7 delegate (review running) | Maker reports all four contract acceptance items passing: 24 cases, fresh-JVM replay clean, five negative controls each named on its channel |
 | Seeded defects (🎯T6) | Gemini 4 Neon delegate (seeder; a trial model) | the oracle itself; results published by the seeder | Running. The oracle's maker has not been told what is seeded |
 | `rt/jdbc`, `rt/tx` packs | Claude Fable 5.2 delegate | Gemini 4 Neon delegate (a trial model; review running) | 77 scenarios recorded from Spring Boot 3.5; maker's tests pass when re-run by the orchestrator (cv job 967) |
+| `rt/security` pack | Claude Fable 5.2 delegate | not yet reviewed | 935 exchanges recorded from Boot 3.5 / Security 6.5; maker's tests pass when re-run by the orchestrator. Security 5 (Boot 2) and 7 (Boot 4) are refused; no JWT pack |

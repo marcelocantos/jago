@@ -7,8 +7,8 @@ package rt
 
 import "embed"
 
-// Sources holds every Go file of the runtime packs, one and two
+// Sources holds every Go file of the runtime packs, up to four
 // directories deep. Tests and test data are filtered out when copying.
 //
-//go:embed */*.go
+//go:embed */*.go */*/*.go */*/*/*.go
 var Sources embed.FS

@@ -117,27 +117,32 @@ func (o *Output) AddRuntime(module string, packs []string) error {
 	from := jago.ModulePath + "/rt/"
 	to := module + "/rt/"
 	want := map[string]bool{}
-	var add func(pack string) error
-	add = func(pack string) error {
-		if want[pack] {
+	// add copies one package directory (a pack or a package nested in
+	// one) and whatever it imports from the runtime.
+	var add func(dir string) error
+	add = func(dir string) error {
+		if want[dir] {
 			return nil
 		}
-		want[pack] = true
-		entries, err := fs.ReadDir(rt.Sources, pack)
+		want[dir] = true
+		if strings.Contains("/"+dir+"/", "/testdata/") {
+			return fmt.Errorf("gen: runtime package %q is test data", dir)
+		}
+		entries, err := fs.ReadDir(rt.Sources, dir)
 		if err != nil {
-			return fmt.Errorf("gen: runtime pack %q is not in this build of jago", pack)
+			return fmt.Errorf("gen: runtime package %q is not in this build of jago", dir)
 		}
 		for _, e := range entries {
 			name := e.Name()
 			if e.IsDir() || !strings.HasSuffix(name, ".go") || strings.HasSuffix(name, "_test.go") {
 				continue
 			}
-			data, err := rt.Sources.ReadFile(pack + "/" + name)
+			data, err := rt.Sources.ReadFile(dir + "/" + name)
 			if err != nil {
 				return err
 			}
 			src := string(data)
-			// Packs this one imports come along.
+			// Runtime packages this one imports come along.
 			for rest := src; ; {
 				i := strings.Index(rest, `"`+from)
 				if i < 0 {
@@ -148,12 +153,12 @@ func (o *Output) AddRuntime(module string, packs []string) error {
 				if j < 0 {
 					break
 				}
-				if err := add(strings.SplitN(rest[:j], "/", 2)[0]); err != nil {
+				if err := add(rest[:j]); err != nil {
 					return err
 				}
 			}
 			src = strings.ReplaceAll(src, `"`+from, `"`+to)
-			if err := o.Add("rt/"+pack+"/"+name, []byte(src)); err != nil {
+			if err := o.Add("rt/"+dir+"/"+name, []byte(src)); err != nil {
 				return err
 			}
 		}

@@ -59,7 +59,7 @@ func NewArrayListCap(n int32) List {
 // NewArrayListOf is `new ArrayList<>(Collection)`.
 func NewArrayListOf(c Collection) List {
 	if c == nil {
-		panic(NewNullPointerException(NullString))
+		panic(NewNullPointerException("Cannot invoke \"java.util.Collection.toArray()\" because \"c\" is null"))
 	}
 	return newArrayList(c.ToArray())
 }
@@ -184,7 +184,14 @@ func (l *listBase) query(o any) {
 
 func (l *listBase) index(i int32) {
 	if i < 0 || int(i) >= len(l.elems) {
-		panic(NewIndexOutOfBoundsException("Index " + IntToString(i) + " out of bounds for length " + IntToString(int32(len(l.elems)))))
+		n := IntToString(int32(len(l.elems)))
+		switch l.class {
+		case immutableListClass:
+			panic(NewIndexOutOfBoundsException("Index: " + IntToString(i) + " Size: " + n))
+		case linkedListClass:
+			panic(NewIndexOutOfBoundsException("Index: " + IntToString(i) + ", Size: " + n))
+		}
+		panic(NewIndexOutOfBoundsException("Index " + IntToString(i) + " out of bounds for length " + n))
 	}
 }
 
@@ -222,7 +229,7 @@ func (l *listBase) AddAt(i int32, e any) {
 func (l *listBase) AddAll(c Collection) bool {
 	l.resizable()
 	if c == nil {
-		panic(NewNullPointerException(NullString))
+		panic(NewNullPointerException("Cannot invoke \"java.util.Collection.toArray()\" because \"c\" is null"))
 	}
 	add := c.ToArray()
 	l.modCount++
@@ -679,7 +686,7 @@ type ArrayDeque struct{ listBase }
 // NewArrayDeque is `new ArrayDeque<>()`.
 func NewArrayDeque() *ArrayDeque {
 	d := &ArrayDeque{}
-	d.class, d.self = arrayDequeClass, nil
+	d.class, d.self = arrayDequeClass, d
 	return d
 }
 

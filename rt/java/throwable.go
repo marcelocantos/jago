@@ -46,6 +46,10 @@ type ThrowableObject struct {
 // As_Throwable is the instanceof Throwable test.
 func (t *ThrowableObject) As_Throwable() *ThrowableObject { return t }
 
+// As_ThrowableObject is the same test under the name the embedding
+// convention derives from the struct (As_<struct name>).
+func (t *ThrowableObject) As_ThrowableObject() *ThrowableObject { return t }
+
 // Class_ is the class of a plain Throwable.
 func (t *ThrowableObject) Class_() *Class { return throwableClass }
 

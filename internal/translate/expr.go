@@ -1058,7 +1058,7 @@ func (f *fn) applyOp(n *frontend.Node, kind string, cur string, lt *jtype, e *fr
 func (f *fn) compoundAssign(n *frontend.Node, value bool) string {
 	kind := compoundOps[n.Kind]
 	v, e := n.Child("variable"), n.Child("expression")
-	lv := f.lvalueOf(v, true)
+	lv := f.lvalueOf(v, false)
 	g := f.goT(lv.typ, n)
 	if lv.simple && f.effectFree(e) && !value {
 		return lv.code + " = " + f.applyOp(n, kind, lv.code, lv.typ, e)
@@ -1075,7 +1075,7 @@ func (f *fn) compoundAssign(n *frontend.Node, value bool) string {
 // incDec translates ++ and --. value says whether the result is used.
 func (f *fn) incDec(n *frontend.Node, value bool) string {
 	e := n.Child("expression")
-	lv := f.lvalueOf(e, true)
+	lv := f.lvalueOf(e, false)
 	prefix := strings.HasPrefix(n.Kind, "PREFIX")
 	op := "+"
 	if strings.HasSuffix(n.Kind, "DECREMENT") {

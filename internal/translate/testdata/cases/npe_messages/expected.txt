@@ -1,0 +1,45 @@
+Cannot invoke "cases.npe_messages.Main$Node.getName()" because "local" is null
+Cannot read field "name" because "local" is null
+Cannot assign field "name" because "local" is null
+Cannot invoke "cases.npe_messages.Main$Node.getName()" because "chain.next" is null
+Cannot invoke "cases.npe_messages.Main$Node.getName()" because the return value of "cases.npe_messages.Main$Node.getNext()" is null
+Cannot read field "name" because the return value of "cases.npe_messages.Main$Node.getNext()" is null
+Cannot read field "next" because "chain.next" is null
+Cannot invoke "String.length()" because "s" is null
+Cannot invoke "String.equals(Object)" because "s" is null
+Cannot load from int array because "arr" is null
+Cannot store to int array because "arr" is null
+Cannot read the array length because "arr" is null
+Cannot invoke "cases.npe_messages.Main$Node.getName()" because "nodes[1]" is null
+Cannot read field "name" because "nodes[0]" is null
+Cannot load from int array because "chain.data" is null
+Cannot load from object array because "chain.kids" is null
+Cannot invoke "cases.npe_messages.Main$Node.getName()" because "cases.npe_messages.Main.root" is null
+Cannot invoke "String.isEmpty()" because "cases.npe_messages.Main.label" is null
+Cannot invoke "cases.npe_messages.Main$Node.getName()" because the return value of "cases.npe_messages.Main.make()" is null
+Cannot read field "next" because the return value of "cases.npe_messages.Main.make()" is null
+Cannot invoke "java.util.List.size()" because "list" is null
+Cannot invoke "java.util.List.iterator()" because "list" is null
+Cannot invoke "java.lang.Integer.intValue()" because the return value of "java.util.Map.get(Object)" is null
+Cannot invoke "java.lang.Integer.intValue()" because "chain.count" is null
+Cannot invoke "java.lang.Integer.intValue()" because "chain.count" is null
+Cannot throw exception because "null" is null
+Cannot invoke "cases.npe_messages.Main$Node.getName()" because "null" is null
+Cannot invoke "cases.npe_messages.Main$Node.getName()"
+Cannot invoke "String.isEmpty()" because "str" is null
+Cannot invoke "cases.npe_messages.Main$Node.getName()" because "this.field" is null
+Cannot read field "name" because "this.field" is null
+no exception
+Cannot invoke "cases.npe_messages.Main$Node.getName()" because "this.field" is null
+Cannot read field "name" because "this.field" is null
+Cannot invoke "String.toUpperCase()" because "t" is null
+Cannot invoke "Object.hashCode()" because "o" is null
+Cannot invoke "java.lang.Boolean.booleanValue()" because "b" is null
+Cannot read field "next" because "n" is null
+no exception
+Cannot invoke "String.length()" because the return value of "cases.npe_messages.Main$Node.getName()" is null
+Cannot invoke "String.length()" because "chain.name" is null
+null
+s must not be null
+Cannot invoke "java.lang.CharSequence.toString()" because "s" is null
+Cannot invoke "String.trim()" because "s" is null

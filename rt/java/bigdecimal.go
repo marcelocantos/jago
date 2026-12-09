@@ -208,13 +208,21 @@ func NewBigDecimalDouble(v float64) *BigDecimal {
 // NewBigDecimalString is `new BigDecimal(String)`.
 func NewBigDecimalString(s string) *BigDecimal {
 	if s == NullString {
-		panic(NewNullPointerException(NullString))
+		panic(NewNullPointerException("Cannot invoke \"String.toCharArray()\" because \"val\" is null"))
 	}
 	bad := func() Throwable {
-		if s == "" {
-			return NewNumberFormatException("Index 0 out of bounds for length 0")
+		switch {
+		case s == "":
+			return NewNumberFormatException(NullString)
+		case strings.Count(s, ".") > 1:
+			return NewNumberFormatException("Character array contains more than one decimal point.")
 		}
-		return NewNumberFormatException("Character array is missing \"exponent\" mark 'e' or 'E'.")
+		for _, c := range s {
+			if !(c >= '0' && c <= '9') && c != '.' && c != '-' && c != '+' && c != 'e' && c != 'E' {
+				return NewNumberFormatException("Character " + string(c) + " is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark.")
+			}
+		}
+		return NewNumberFormatException("No digits found.")
 	}
 	body := s
 	exp := int64(0)
@@ -390,7 +398,8 @@ func (d *BigDecimal) DivideScale(o *BigDecimal, scale int32, mode *RoundingMode)
 		panic(NewNullPointerException(NullString))
 	}
 	if o.unscaled.Sign() == 0 {
-		panic(divisionByZero(d))
+		// The scaled forms divide the unscaled values directly.
+		panic(NewArithmeticException("/ by zero"))
 	}
 	// d/o × 10^scale = (ud × 10^(scale - sd + so)) / uo
 	num, den := new(big.Int).Set(d.unscaled), new(big.Int).Set(o.unscaled)

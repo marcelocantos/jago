@@ -44,7 +44,10 @@ func (m *TreeMap) compare(a, b any) int32 {
 	if m.cmp != nil {
 		return m.cmp(a, b)
 	}
-	return CompareTo(nonNullArg(a), nonNullArg(b))
+	if a == nil {
+		panic(NewNullPointerException("Cannot invoke \"java.lang.Comparable.compareTo(Object)\" because \"k1\" is null"))
+	}
+	return CompareTo(a, nonNullArg(b))
 }
 
 // find returns the position of key and whether it is present.

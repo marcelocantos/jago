@@ -105,14 +105,14 @@ func (b *StringBuilder) IsEmpty() bool    { return len(b.u) == 0 }
 
 func (b *StringBuilder) CharAt(i int32) uint16 {
 	if i < 0 || int(i) >= len(b.u) {
-		panic(newStringIndexOutOfBounds("index " + IntToString(i) + ",length " + IntToString(int32(len(b.u)))))
+		panic(newStringIndexOutOfBounds("Index " + IntToString(i) + " out of bounds for length " + IntToString(int32(len(b.u)))))
 	}
 	return b.u[i]
 }
 
 func (b *StringBuilder) SetCharAt(i int32, c uint16) {
 	if i < 0 || int(i) >= len(b.u) {
-		panic(newStringIndexOutOfBounds("index " + IntToString(i) + ",length " + IntToString(int32(len(b.u)))))
+		panic(newStringIndexOutOfBounds("Index " + IntToString(i) + " out of bounds for length " + IntToString(int32(len(b.u)))))
 	}
 	b.u[i] = c
 }
@@ -129,7 +129,7 @@ func (b *StringBuilder) SetLength(n int32) {
 
 func (b *StringBuilder) insertUnits(offset int32, ins []uint16) *StringBuilder {
 	if offset < 0 || int(offset) > len(b.u) {
-		panic(newStringIndexOutOfBounds("offset " + IntToString(offset) + ", length " + IntToString(int32(len(b.u)))))
+		panic(newStringIndexOutOfBounds(rangeMessage(offset, int32(len(b.u)), int32(len(b.u)))))
 	}
 	out := make([]uint16, 0, len(b.u)+len(ins))
 	out = append(out, b.u[:offset]...)
@@ -183,7 +183,7 @@ func (b *StringBuilder) Reverse() *StringBuilder {
 
 func (b *StringBuilder) DeleteCharAt(i int32) *StringBuilder {
 	if i < 0 || int(i) >= len(b.u) {
-		panic(newStringIndexOutOfBounds("index " + IntToString(i) + ",length " + IntToString(int32(len(b.u)))))
+		panic(newStringIndexOutOfBounds("Index " + IntToString(i) + " out of bounds for length " + IntToString(int32(len(b.u)))))
 	}
 	b.u = append(b.u[:i], b.u[i+1:]...)
 	return b
@@ -195,7 +195,7 @@ func (b *StringBuilder) Delete(start, end int32) *StringBuilder {
 		end = n
 	}
 	if start < 0 || start > end {
-		panic(newStringIndexOutOfBounds("start " + IntToString(start) + ", end " + IntToString(end) + ", length " + IntToString(n)))
+		panic(newStringIndexOutOfBounds(rangeMessage(start, end, n)))
 	}
 	b.u = append(b.u[:start], b.u[end:]...)
 	return b
@@ -207,7 +207,7 @@ func (b *StringBuilder) Replace(start, end int32, s string) *StringBuilder {
 		end = n
 	}
 	if start < 0 || start > n || start > end {
-		panic(newStringIndexOutOfBounds("start " + IntToString(start) + ", end " + IntToString(end) + ", length " + IntToString(n)))
+		panic(newStringIndexOutOfBounds(rangeMessage(start, end, n)))
 	}
 	ins := units(argString(s))
 	out := make([]uint16, 0, len(b.u)+len(ins))
@@ -221,7 +221,7 @@ func (b *StringBuilder) Replace(start, end int32, s string) *StringBuilder {
 func (b *StringBuilder) Substring(start, end int32) string {
 	n := int32(len(b.u))
 	if start < 0 || end > n || start > end {
-		panic(newStringIndexOutOfBounds("start " + IntToString(start) + ", end " + IntToString(end) + ", length " + IntToString(n)))
+		panic(newStringIndexOutOfBounds(rangeMessage(start, end, n)))
 	}
 	return fromUnits(b.u[start:end])
 }

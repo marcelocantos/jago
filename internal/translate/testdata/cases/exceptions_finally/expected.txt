@@ -1,0 +1,21 @@
+done
+caught use failed: b
+caught use failed: b suppressed close failed: b
+close error close failed: b suppressed=0
+[open a, open b, use a, use b, close b, close a, finally, open a, open b, use a, use b, close b, close a, finally, open a, open b, use a, use b, close b, close a, finally, open a, open b, use a, use b, close b, close a, finally]
+2 3
+abcde:innerf
+IllegalArgumentException:second
+from catch: first
+13066
+multi state true|multi arg true|runtime arith|none
+io:io
+bottom
+[finally x=3, after catch throw, unwind 0, unwind 1, unwind 2, unwind 3]
+java.lang.RuntimeException: top
+java.lang.IllegalStateException: mid
+java.lang.Error: root
+2 s2
+java.lang.Error: an error false
+rethrown original
+[finally x=3, after catch throw, unwind 0, unwind 1, unwind 2, unwind 3, open only, use only, close only, null resource body]

@@ -97,7 +97,7 @@ types:
     supers: [java/lang/CharSequence, java/lang/Comparable]
     members:
       "<init>()V": {go: '""'}
-      "<init>(Ljava/lang/String;)V": {go: 'java.NNS($0, java.NullString)'}
+      "<init>(Ljava/lang/String;)V": {go: "java.StringNew($0)"}
       "<init>([C)V": {go: "java.StringValueOfChars($0)"}
       "<init>([CII)V": {go: "java.StringValueOfCharsRange($0, $1, $2)"}
       CASE_INSENSITIVE_ORDER: {go: "java.StringCaseInsensitiveOrder"}
@@ -202,6 +202,51 @@ types:
       "indexOf(Ljava/lang/String;I)I": {go: IndexOfFrom}
       "lastIndexOf(Ljava/lang/String;)I": {go: LastIndexOf}
       "compareTo(Ljava/lang/StringBuilder;)I": {go: "$recv.CompareTo(java.Ref($0))"}
+      "chars()Ljava/util/stream/IntStream;": {go: Chars}
+
+  java/lang/StringBuffer:
+    go: "*java.StringBuilder"
+    supers: [java/lang/CharSequence, java/lang/Comparable]
+    members:
+      "<init>()V": {go: "java.NewStringBuilder()"}
+      "<init>(I)V": {go: "java.NewStringBuilderCap($0)"}
+      "<init>(Ljava/lang/String;)V": {go: "java.NewStringBuilderString($0)"}
+      "<init>(Ljava/lang/CharSequence;)V": {go: "java.NewStringBuilderSeq($0)"}
+      "append(Ljava/lang/String;)Ljava/lang/StringBuffer;": {go: AppendString}
+      "append(Ljava/lang/Object;)Ljava/lang/StringBuffer;": {go: AppendObject}
+      "append(Ljava/lang/CharSequence;)Ljava/lang/StringBuffer;": {go: AppendObject}
+      "append(Ljava/lang/CharSequence;II)Ljava/lang/StringBuffer;": {go: AppendRange}
+      "append(C)Ljava/lang/StringBuffer;": {go: AppendChar}
+      "append(I)Ljava/lang/StringBuffer;": {go: AppendInt}
+      "append(J)Ljava/lang/StringBuffer;": {go: AppendLong}
+      "append(Z)Ljava/lang/StringBuffer;": {go: AppendBoolean}
+      "append(D)Ljava/lang/StringBuffer;": {go: AppendDouble}
+      "append(F)Ljava/lang/StringBuffer;": {go: AppendFloat}
+      "append([C)Ljava/lang/StringBuffer;": {go: AppendChars}
+      "appendCodePoint(I)Ljava/lang/StringBuffer;": {go: AppendCodePoint}
+      "insert(ILjava/lang/String;)Ljava/lang/StringBuffer;": {go: InsertString}
+      "insert(ILjava/lang/Object;)Ljava/lang/StringBuffer;": {go: InsertObject}
+      "insert(IC)Ljava/lang/StringBuffer;": {go: InsertChar}
+      "insert(II)Ljava/lang/StringBuffer;": {go: InsertInt}
+      "insert(IJ)Ljava/lang/StringBuffer;": {go: InsertLong}
+      "insert(IZ)Ljava/lang/StringBuffer;": {go: InsertBoolean}
+      "insert(ID)Ljava/lang/StringBuffer;": {go: InsertDouble}
+      "reverse()Ljava/lang/StringBuffer;": {go: Reverse}
+      "deleteCharAt(I)Ljava/lang/StringBuffer;": {go: DeleteCharAt}
+      "delete(II)Ljava/lang/StringBuffer;": {go: Delete}
+      "replace(IILjava/lang/String;)Ljava/lang/StringBuffer;": {go: Replace}
+      "toString()Ljava/lang/String;": {go: ToString}
+      "length()I": {go: Length}
+      "isEmpty()Z": {go: IsEmpty}
+      "charAt(I)C": {go: CharAt}
+      "setCharAt(IC)V": {go: SetCharAt}
+      "setLength(I)V": {go: SetLength}
+      "substring(I)Ljava/lang/String;": {go: SubstringFrom}
+      "substring(II)Ljava/lang/String;": {go: Substring}
+      "indexOf(Ljava/lang/String;)I": {go: IndexOf}
+      "indexOf(Ljava/lang/String;I)I": {go: IndexOfFrom}
+      "lastIndexOf(Ljava/lang/String;)I": {go: LastIndexOf}
+      "compareTo(Ljava/lang/StringBuffer;)I": {go: "$recv.CompareTo(java.Ref($0))"}
       "chars()Ljava/util/stream/IntStream;": {go: Chars}
 
   java/lang/Integer:
@@ -553,7 +598,14 @@ types:
   java/lang/InterruptedException: {go: java.Throwable, embed: java.InterruptedException, supers: [java/lang/Exception], members: *throwable_msg}
   java/lang/CloneNotSupportedException: {go: java.Throwable, embed: java.CloneNotSupportedException, supers: [java/lang/Exception], members: *throwable_msg}
   java/lang/StackOverflowError: {go: java.Throwable, embed: java.StackOverflowError, supers: [java/lang/Error], members: *throwable_msg}
-  java/lang/LinkageError: {go: java.Throwable, embed: java.LinkageError, supers: [java/lang/Error], members: *throwable}
+  java/lang/LinkageError:
+    go: java.Throwable
+    embed: java.LinkageError
+    supers: [java/lang/Error]
+    members:
+      "<init>()V": {go: Init0}
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
   java/lang/NoClassDefFoundError: {go: java.Throwable, embed: java.NoClassDefFoundError, supers: [java/lang/LinkageError], members: *throwable_msg}
   java/lang/ExceptionInInitializerError: {go: java.Throwable, embed: java.ExceptionInInitializerError, supers: [java/lang/LinkageError]}
   java/lang/MatchException: {go: java.Throwable, embed: java.MatchException, supers: [java/lang/RuntimeException]}

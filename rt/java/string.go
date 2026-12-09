@@ -199,12 +199,32 @@ func argString(s string) string {
 	return s
 }
 
+// argNamed checks an argument the JDK's own code dereferences: the
+// message is the one the JVM builds from that code (measured on
+// Temurin 21, whose classes carry their parameter names).
+func argNamed(s string, msg string) string {
+	if s == NullString {
+		panic(NewNullPointerException(msg))
+	}
+	return s
+}
+
+func seqArg(cs any, name string) string {
+	if cs == nil {
+		panic(NewNullPointerException("Cannot invoke \"java.lang.CharSequence.toString()\" because \"" + name + "\" is null"))
+	}
+	return CharSequenceToString(cs)
+}
+
 // StringIndexOf is String.indexOf(String).
-func StringIndexOf(s, sub string) int32 { return StringIndexOfFrom(s, sub, 0) }
+func StringIndexOf(s, sub string) int32 {
+	argNamed(sub, "Cannot invoke \"String.coder()\" because \"str\" is null")
+	return StringIndexOfFrom(s, sub, 0)
+}
 
 // StringIndexOfFrom is String.indexOf(String, int).
 func StringIndexOfFrom(s, sub string, from int32) int32 {
-	argString(sub)
+	argNamed(sub, "Cannot invoke \"String.length()\" because \"tgtStr\" is null")
 	if from < 0 {
 		from = 0
 	}
@@ -252,12 +272,13 @@ func fromCodePoint(ch int32) string {
 
 // StringLastIndexOf is String.lastIndexOf(String).
 func StringLastIndexOf(s, sub string) int32 {
+	argNamed(sub, "Cannot read field \"value\" because \"tgtStr\" is null")
 	return StringLastIndexOfFrom(s, sub, StringLength(s))
 }
 
 // StringLastIndexOfFrom is String.lastIndexOf(String, int).
 func StringLastIndexOfFrom(s, sub string, from int32) int32 {
-	argString(sub)
+	argNamed(sub, "Cannot read field \"value\" because \"tgtStr\" is null")
 	u, v := units(s), units(sub)
 	start := len(u) - len(v)
 	if int(from) < start {
@@ -289,15 +310,17 @@ func StringLastIndexOfCharFrom(s string, ch, from int32) int32 {
 
 // StringContains is String.contains.
 func StringContains(s string, sub any) bool {
-	return strings.Contains(s, CharSequenceToString(nonNullArg(sub)))
+	return strings.Contains(s, seqArg(sub, "s"))
 }
 
 // StringStartsWith is String.startsWith(String).
-func StringStartsWith(s, prefix string) bool { return strings.HasPrefix(s, argString(prefix)) }
+func StringStartsWith(s, prefix string) bool {
+	return strings.HasPrefix(s, argNamed(prefix, "Cannot invoke \"String.length()\" because \"prefix\" is null"))
+}
 
 // StringStartsWithAt is String.startsWith(String, int).
 func StringStartsWithAt(s, prefix string, offset int32) bool {
-	argString(prefix)
+	argNamed(prefix, "Cannot invoke \"String.length()\" because \"prefix\" is null")
 	u, v := units(s), units(prefix)
 	if offset < 0 || int(offset) > len(u)-len(v) {
 		return false
@@ -306,7 +329,9 @@ func StringStartsWithAt(s, prefix string, offset int32) bool {
 }
 
 // StringEndsWith is String.endsWith.
-func StringEndsWith(s, suffix string) bool { return strings.HasSuffix(s, argString(suffix)) }
+func StringEndsWith(s, suffix string) bool {
+	return strings.HasSuffix(s, argNamed(suffix, "Cannot invoke \"String.length()\" because \"suffix\" is null"))
+}
 
 // StringIsEmpty is String.isEmpty.
 func StringIsEmpty(s string) bool { return s == "" }
@@ -366,7 +391,7 @@ func foldUnit(c uint16) uint16 {
 
 // StringCompareTo is String.compareTo: by UTF-16 code unit.
 func StringCompareTo(a, b string) int32 {
-	argString(b)
+	argNamed(b, "Cannot read field \"value\" because \"anotherString\" is null")
 	if isASCII(a) && isASCII(b) {
 		n := min(len(a), len(b))
 		for i := 0; i < n; i++ {
@@ -387,7 +412,7 @@ func StringCompareTo(a, b string) int32 {
 
 // StringCompareToIgnoreCase is String.compareToIgnoreCase.
 func StringCompareToIgnoreCase(a, b string) int32 {
-	argString(b)
+	argNamed(b, "Cannot read field \"value\" because \"s2\" is null")
 	u, v := units(a), units(b)
 	for i := 0; i < len(u) && i < len(v); i++ {
 		if u[i] != v[i] {
@@ -471,8 +496,8 @@ func StringReplaceChar(s string, old, repl uint16) string {
 
 // StringReplace is String.replace(CharSequence, CharSequence).
 func StringReplace(s string, target, repl any) string {
-	t := CharSequenceToString(nonNullArg(target))
-	r := CharSequenceToString(nonNullArg(repl))
+	t := seqArg(target, "target")
+	r := seqArg(repl, "replacement")
 	if isASCII(s) && isASCII(t) {
 		return canonical(strings.ReplaceAll(s, t, r))
 	}
@@ -504,7 +529,7 @@ func StringToCharArray(s string) []uint16 { return units(s) }
 // StringValueOfChars is String.valueOf(char[]) and new String(char[]).
 func StringValueOfChars(u []uint16) string {
 	if u == nil {
-		panic(NewNullPointerException(NullString))
+		panic(NewNullPointerException("Cannot read the array length because \"value\" is null"))
 	}
 	return fromUnits(u)
 }
@@ -529,11 +554,18 @@ func StringRepeat(s string, n int32) string {
 }
 
 // StringConcatMethod is String.concat.
-func StringConcatMethod(s, other string) string { return canonical(s + argString(other)) }
+func StringConcatMethod(s, other string) string {
+	return canonical(s + argNamed(other, "Cannot invoke \"String.isEmpty()\" because \"str\" is null"))
+}
+
+// StringNew is `new String(String)`.
+func StringNew(s string) string {
+	return argNamed(s, "Cannot read field \"value\" because \"original\" is null")
+}
 
 // StringJoin is String.join(CharSequence, CharSequence...).
 func StringJoin(delim any, parts []any) string {
-	d := CharSequenceToString(nonNullArg(delim))
+	d := seqArg(delim, "delimiter")
 	if parts == nil {
 		panic(NewNullPointerException(NullString))
 	}
@@ -581,7 +613,7 @@ func StringSplit(s, regex string) []string { return StringSplitLimit(s, regex, 0
 // metacharacter, or an escaped char) and those the pattern engine
 // supports are handled.
 func StringSplitLimit(s, regex string, limit int32) []string {
-	argString(regex)
+	argNamed(regex, "Cannot invoke \"String.length()\" because \"regex\" is null")
 	lit, ok := literalRegex(regex)
 	var parts []string
 	if ok {
@@ -657,17 +689,21 @@ func literalRegex(regex string) (string, bool) {
 
 // StringMatches is String.matches(regex).
 func StringMatches(s, regex string) bool {
-	return PatternCompile(argString(regex)).Matcher(s).Matches()
+	return PatternCompile(patternArg(regex)).Matcher(s).Matches()
+}
+
+func patternArg(regex string) string {
+	return argNamed(regex, "Cannot invoke \"String.isEmpty()\" because \"this.pattern\" is null")
 }
 
 // StringReplaceAll is String.replaceAll(regex, replacement).
 func StringReplaceAll(s, regex, repl string) string {
-	return PatternCompile(argString(regex)).Matcher(s).ReplaceAll(argString(repl))
+	return PatternCompile(patternArg(regex)).Matcher(s).ReplaceAll(argNamed(repl, "Cannot invoke \"String.length()\" because \"replacement\" is null"))
 }
 
 // StringReplaceFirst is String.replaceFirst(regex, replacement).
 func StringReplaceFirst(s, regex, repl string) string {
-	return PatternCompile(argString(regex)).Matcher(s).ReplaceFirst(argString(repl))
+	return PatternCompile(patternArg(regex)).Matcher(s).ReplaceFirst(argNamed(repl, "Cannot invoke \"String.length()\" because \"replacement\" is null"))
 }
 
 // CharSequenceToString is CharSequence.toString for the runtime's two

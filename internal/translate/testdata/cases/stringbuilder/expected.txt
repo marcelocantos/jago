@@ -1,0 +1,21 @@
+a1c2.5true101.5nullnull 23
+sta42rt-a1c2.5true101.5nullnull!
+sta42|5
+Sa42
+SXYZ2
+YZ2 Y 1 -1
+2ZY
+ZY 2Z false
+init2ZYxy23
+true
+true false
+true
+0, 1, 4, 9, 16
+x3y
+-2147483648 9223372036854775807 4.9E-324 3.4028235E38
+1.0E7 1.0E-5 1.23456789E8 0.001 100.0 1.0E10
+Index 99 out of bounds for length 3
+Range [99, 3) out of bounds for length 3
+Index -1 out of bounds for length 3
+1fub
+11 n 11

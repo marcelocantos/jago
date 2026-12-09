@@ -364,7 +364,7 @@ func (m *hashMapBase) PutIfAbsent(key, value any) any { return m.putVal(key, val
 // putMapEntries is HashMap.putMapEntries (JDK 21), with its pre-sizing.
 func (m *hashMapBase) putMapEntries(src Map) {
 	if src == nil {
-		panic(NewNullPointerException(NullString))
+		panic(NewNullPointerException("Cannot invoke \"java.util.Map.size()\" because \"m\" is null"))
 	}
 	s := src.Size()
 	if s == 0 {

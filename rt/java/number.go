@@ -545,7 +545,7 @@ func numberFormat(input string, radix int32) Throwable {
 // the minimum is representable.
 func parseSigned(s string, radix int32, minimum int64) int64 {
 	if s == NullString {
-		panic(NewNumberFormatException("Cannot parse null string: null"))
+		panic(NewNumberFormatException("Cannot parse null string"))
 	}
 	if radix < 2 {
 		panic(NewNumberFormatException("radix " + IntToString(radix) + " less than Character.MIN_RADIX"))
@@ -631,7 +631,7 @@ func ParseBoolean(s string) bool { return s != NullString && strings.EqualFold(s
 // ParseDouble is Double.parseDouble.
 func ParseDouble(s string) float64 {
 	if s == NullString {
-		panic(NewNullPointerException(NullString))
+		panic(NewNullPointerException("Cannot invoke \"String.trim()\" because \"in\" is null"))
 	}
 	return parseFloating(s, 64)
 }
@@ -639,7 +639,7 @@ func ParseDouble(s string) float64 {
 // ParseFloat is Float.parseFloat: the decimal rounded once to binary32.
 func ParseFloat(s string) float32 {
 	if s == NullString {
-		panic(NewNullPointerException(NullString))
+		panic(NewNullPointerException("Cannot invoke \"String.trim()\" because \"in\" is null"))
 	}
 	return float32(parseFloating(s, 32))
 }

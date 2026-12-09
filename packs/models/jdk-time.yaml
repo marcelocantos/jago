@@ -1,0 +1,351 @@
+# Model entries for java.time. Zones other than fixed offsets are not
+# modelled: ZonedDateTime, OffsetDateTime and ZoneId are diagnostics.
+pack: jdk-time
+imports:
+  java: rt/java
+
+x-throwable: &throwable
+  "<init>(Ljava/lang/String;)V": {go: InitM}
+  "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+
+types:
+  java/time/DateTimeException: {go: java.Throwable, embed: java.DateTimeException, supers: [java/lang/RuntimeException], members: *throwable}
+  java/time/format/DateTimeParseException: {go: java.Throwable, embed: java.DateTimeParseException, supers: [java/time/DateTimeException]}
+  java/time/temporal/UnsupportedTemporalTypeException: {go: java.Throwable, embed: java.UnsupportedTemporalTypeException, supers: [java/time/DateTimeException], members: *throwable}
+
+  java/time/temporal/Temporal: {go: any}
+  java/time/temporal/TemporalAccessor: {go: any}
+  java/time/temporal/TemporalUnit: {go: "*java.ChronoUnit"}
+  java/time/temporal/TemporalAmount: {go: any}
+  java/time/chrono/ChronoLocalDate: {go: any}
+  java/time/chrono/ChronoLocalDateTime: {go: any}
+
+  java/time/temporal/ChronoUnit:
+    go: "*java.ChronoUnit"
+    supers: [java/lang/Enum, java/time/temporal/TemporalUnit]
+    members:
+      NANOS: {go: "java.ChronoUnitNanos"}
+      MICROS: {go: "java.ChronoUnitMicros"}
+      MILLIS: {go: "java.ChronoUnitMillis"}
+      SECONDS: {go: "java.ChronoUnitSeconds"}
+      MINUTES: {go: "java.ChronoUnitMinutes"}
+      HOURS: {go: "java.ChronoUnitHours"}
+      HALF_DAYS: {go: "java.ChronoUnitHalfDays"}
+      DAYS: {go: "java.ChronoUnitDays"}
+      WEEKS: {go: "java.ChronoUnitWeeks"}
+      MONTHS: {go: "java.ChronoUnitMonths"}
+      YEARS: {go: "java.ChronoUnitYears"}
+      DECADES: {go: "java.ChronoUnitDecades"}
+      "between(Ljava/time/temporal/Temporal;Ljava/time/temporal/Temporal;)J": {go: Between}
+      "values()[Ljava/time/temporal/ChronoUnit;": {go: "java.ChronoUnitValues()"}
+      "valueOf(Ljava/lang/String;)Ljava/time/temporal/ChronoUnit;": {go: 'java.EnumValueOf(java.JDKClass("java.time.temporal.ChronoUnit"), $0).(*java.ChronoUnit)'}
+      "toString()Ljava/lang/String;": {go: ToString}
+
+  java/time/DayOfWeek:
+    go: "*java.DayOfWeek"
+    supers: [java/lang/Enum]
+    members:
+      MONDAY: {go: "java.DayOfWeekConst(0)"}
+      TUESDAY: {go: "java.DayOfWeekConst(1)"}
+      WEDNESDAY: {go: "java.DayOfWeekConst(2)"}
+      THURSDAY: {go: "java.DayOfWeekConst(3)"}
+      FRIDAY: {go: "java.DayOfWeekConst(4)"}
+      SATURDAY: {go: "java.DayOfWeekConst(5)"}
+      SUNDAY: {go: "java.DayOfWeekConst(6)"}
+      "getValue()I": {go: GetValue}
+      "plus(J)Ljava/time/DayOfWeek;": {go: Plus}
+      "minus(J)Ljava/time/DayOfWeek;": {go: Minus}
+      "of(I)Ljava/time/DayOfWeek;": {go: "java.DayOfWeekOf($0)"}
+      "valueOf(Ljava/lang/String;)Ljava/time/DayOfWeek;": {go: 'java.EnumValueOf(java.JDKClass("java.time.DayOfWeek"), $0).(*java.DayOfWeek)'}
+      "values()[Ljava/time/DayOfWeek;": {go: "java.DayOfWeekValues()"}
+
+  java/time/Month:
+    go: "*java.Month"
+    supers: [java/lang/Enum]
+    members:
+      JANUARY: {go: "java.MonthConst(0)"}
+      FEBRUARY: {go: "java.MonthConst(1)"}
+      MARCH: {go: "java.MonthConst(2)"}
+      APRIL: {go: "java.MonthConst(3)"}
+      MAY: {go: "java.MonthConst(4)"}
+      JUNE: {go: "java.MonthConst(5)"}
+      JULY: {go: "java.MonthConst(6)"}
+      AUGUST: {go: "java.MonthConst(7)"}
+      SEPTEMBER: {go: "java.MonthConst(8)"}
+      OCTOBER: {go: "java.MonthConst(9)"}
+      NOVEMBER: {go: "java.MonthConst(10)"}
+      DECEMBER: {go: "java.MonthConst(11)"}
+      "getValue()I": {go: GetValue}
+      "plus(J)Ljava/time/Month;": {go: Plus}
+      "length(Z)I": {go: Length}
+      "maxLength()I": {go: MaxLength}
+      "of(I)Ljava/time/Month;": {go: "java.MonthOf($0)"}
+      "valueOf(Ljava/lang/String;)Ljava/time/Month;": {go: 'java.EnumValueOf(java.JDKClass("java.time.Month"), $0).(*java.Month)'}
+      "values()[Ljava/time/Month;": {go: "java.MonthValues()"}
+
+  java/time/ZoneOffset:
+    go: "*java.ZoneOffset"
+    members:
+      UTC: {go: "java.ZoneOffsetUTC()"}
+      "ofHours(I)Ljava/time/ZoneOffset;": {go: "java.ZoneOffsetOfHours($0)"}
+      "getTotalSeconds()I": {go: GetTotalSeconds}
+      "getId()Ljava/lang/String;": {go: GetId}
+      "toString()Ljava/lang/String;": {go: ToString}
+      "equals(Ljava/lang/Object;)Z": {go: Equals}
+      "hashCode()I": {go: HashCode}
+
+  java/time/LocalDate:
+    go: "*java.LocalDate"
+    supers: [java/lang/Comparable, java/time/temporal/Temporal, java/time/chrono/ChronoLocalDate]
+    members:
+      "of(III)Ljava/time/LocalDate;": {go: "java.LocalDateOf($0, $1, $2)"}
+      "of(ILjava/time/Month;I)Ljava/time/LocalDate;": {go: "java.LocalDateOfMonth($0, $1, $2)"}
+      "ofEpochDay(J)Ljava/time/LocalDate;": {go: "java.LocalDateOfEpochDay($0)"}
+      "now()Ljava/time/LocalDate;": {go: "java.LocalDateNow()"}
+      "parse(Ljava/lang/CharSequence;)Ljava/time/LocalDate;": {go: "java.LocalDateParse($0)"}
+      "parse(Ljava/lang/CharSequence;Ljava/time/format/DateTimeFormatter;)Ljava/time/LocalDate;": {go: "java.LocalDateParseWith($0, $1)"}
+      "getYear()I": {go: GetYear}
+      "getMonthValue()I": {go: GetMonthValue}
+      "getMonth()Ljava/time/Month;": {go: GetMonth}
+      "getDayOfMonth()I": {go: GetDayOfMonth}
+      "getDayOfWeek()Ljava/time/DayOfWeek;": {go: GetDayOfWeek}
+      "getDayOfYear()I": {go: GetDayOfYear}
+      "isLeapYear()Z": {go: IsLeapYear}
+      "lengthOfMonth()I": {go: LengthOfMonth}
+      "lengthOfYear()I": {go: LengthOfYear}
+      "toEpochDay()J": {go: ToEpochDay}
+      "plusDays(J)Ljava/time/LocalDate;": {go: PlusDays}
+      "plusWeeks(J)Ljava/time/LocalDate;": {go: PlusWeeks}
+      "plusMonths(J)Ljava/time/LocalDate;": {go: PlusMonths}
+      "plusYears(J)Ljava/time/LocalDate;": {go: PlusYears}
+      "minusDays(J)Ljava/time/LocalDate;": {go: MinusDays}
+      "minusWeeks(J)Ljava/time/LocalDate;": {go: MinusWeeks}
+      "minusMonths(J)Ljava/time/LocalDate;": {go: MinusMonths}
+      "minusYears(J)Ljava/time/LocalDate;": {go: MinusYears}
+      "plus(JLjava/time/temporal/TemporalUnit;)Ljava/time/LocalDate;": {go: Plus}
+      "minus(JLjava/time/temporal/TemporalUnit;)Ljava/time/LocalDate;": {go: Minus}
+      "withDayOfMonth(I)Ljava/time/LocalDate;": {go: WithDayOfMonth}
+      "withMonth(I)Ljava/time/LocalDate;": {go: WithMonth}
+      "withYear(I)Ljava/time/LocalDate;": {go: WithYear}
+      "withDayOfYear(I)Ljava/time/LocalDate;": {go: WithDayOfYear}
+      "isBefore(Ljava/time/chrono/ChronoLocalDate;)Z": {go: IsBefore}
+      "isAfter(Ljava/time/chrono/ChronoLocalDate;)Z": {go: IsAfter}
+      "isEqual(Ljava/time/chrono/ChronoLocalDate;)Z": {go: IsEqual}
+      "compareTo(Ljava/time/chrono/ChronoLocalDate;)I": {go: CompareTo}
+      "equals(Ljava/lang/Object;)Z": {go: Equals}
+      "hashCode()I": {go: HashCode}
+      "toString()Ljava/lang/String;": {go: ToString}
+      "until(Ljava/time/temporal/Temporal;Ljava/time/temporal/TemporalUnit;)J": {go: UntilTemporal}
+      "until(Ljava/time/chrono/ChronoLocalDate;)Ljava/time/Period;": {go: UntilPeriod}
+      "atStartOfDay()Ljava/time/LocalDateTime;": {go: AtStartOfDay}
+      "atTime(II)Ljava/time/LocalDateTime;": {go: AtTime}
+      "atTime(III)Ljava/time/LocalDateTime;": {go: AtTimeSeconds}
+      "atTime(Ljava/time/LocalTime;)Ljava/time/LocalDateTime;": {go: AtLocalTime}
+      "format(Ljava/time/format/DateTimeFormatter;)Ljava/lang/String;": {go: Format}
+
+  java/time/Period:
+    go: "*java.Period"
+    members:
+      "of(III)Ljava/time/Period;": {go: "java.PeriodOf($0, $1, $2)"}
+      "ofDays(I)Ljava/time/Period;": {go: "java.PeriodOfDays($0)"}
+      "ofWeeks(I)Ljava/time/Period;": {go: "java.PeriodOfWeeks($0)"}
+      "ofMonths(I)Ljava/time/Period;": {go: "java.PeriodOfMonths($0)"}
+      "ofYears(I)Ljava/time/Period;": {go: "java.PeriodOfYears($0)"}
+      "between(Ljava/time/LocalDate;Ljava/time/LocalDate;)Ljava/time/Period;": {go: "java.PeriodBetween($0, $1)"}
+      "getYears()I": {go: GetYears}
+      "getMonths()I": {go: GetMonths}
+      "getDays()I": {go: GetDays}
+      "isZero()Z": {go: IsZero}
+      "isNegative()Z": {go: IsNegative}
+      "toTotalMonths()J": {go: ToTotalMonths}
+      "equals(Ljava/lang/Object;)Z": {go: Equals}
+      "hashCode()I": {go: HashCode}
+      "toString()Ljava/lang/String;": {go: ToString}
+
+  java/time/LocalTime:
+    go: "*java.LocalTime"
+    supers: [java/lang/Comparable, java/time/temporal/Temporal]
+    members:
+      MIDNIGHT: {go: "java.LocalTimeMidnight()"}
+      MIN: {go: "java.LocalTimeMidnight()"}
+      NOON: {go: "java.LocalTimeNoon()"}
+      "of(II)Ljava/time/LocalTime;": {go: "java.LocalTimeOf($0, $1, 0, 0)"}
+      "of(III)Ljava/time/LocalTime;": {go: "java.LocalTimeOf($0, $1, $2, 0)"}
+      "of(IIII)Ljava/time/LocalTime;": {go: "java.LocalTimeOf($0, $1, $2, $3)"}
+      "ofSecondOfDay(J)Ljava/time/LocalTime;": {go: "java.LocalTimeOfSecondOfDay($0)"}
+      "parse(Ljava/lang/CharSequence;)Ljava/time/LocalTime;": {go: "java.LocalTimeParse($0)"}
+      "parse(Ljava/lang/CharSequence;Ljava/time/format/DateTimeFormatter;)Ljava/time/LocalTime;": {go: "java.LocalTimeParseWith($0, $1)"}
+      "getHour()I": {go: GetHour}
+      "getMinute()I": {go: GetMinute}
+      "getSecond()I": {go: GetSecond}
+      "getNano()I": {go: GetNano}
+      "toSecondOfDay()I": {go: ToSecondOfDay}
+      "toNanoOfDay()J": {go: ToNanoOfDay}
+      "plusHours(J)Ljava/time/LocalTime;": {go: PlusHours}
+      "plusMinutes(J)Ljava/time/LocalTime;": {go: PlusMinutes}
+      "plusSeconds(J)Ljava/time/LocalTime;": {go: PlusSeconds}
+      "plusNanos(J)Ljava/time/LocalTime;": {go: PlusNanos}
+      "minusHours(J)Ljava/time/LocalTime;": {go: MinusHours}
+      "minusMinutes(J)Ljava/time/LocalTime;": {go: MinusMinutes}
+      "minusSeconds(J)Ljava/time/LocalTime;": {go: MinusSeconds}
+      "withHour(I)Ljava/time/LocalTime;": {go: WithHour}
+      "withMinute(I)Ljava/time/LocalTime;": {go: WithMinute}
+      "withSecond(I)Ljava/time/LocalTime;": {go: WithSecond}
+      "withNano(I)Ljava/time/LocalTime;": {go: WithNano}
+      "truncatedTo(Ljava/time/temporal/TemporalUnit;)Ljava/time/LocalTime;": {go: TruncatedTo}
+      "isBefore(Ljava/time/LocalTime;)Z": {go: IsBefore}
+      "isAfter(Ljava/time/LocalTime;)Z": {go: IsAfter}
+      "compareTo(Ljava/time/LocalTime;)I": {go: "$recv.CompareTo(java.Ref($0))"}
+      "equals(Ljava/lang/Object;)Z": {go: Equals}
+      "hashCode()I": {go: HashCode}
+      "toString()Ljava/lang/String;": {go: ToString}
+      "format(Ljava/time/format/DateTimeFormatter;)Ljava/lang/String;": {go: Format}
+
+  java/time/LocalDateTime:
+    go: "*java.LocalDateTime"
+    supers: [java/lang/Comparable, java/time/temporal/Temporal, java/time/chrono/ChronoLocalDateTime]
+    members:
+      "of(IIIII)Ljava/time/LocalDateTime;": {go: "java.LocalDateTimeOf($0, $1, $2, $3, $4, 0, 0)"}
+      "of(IIIIII)Ljava/time/LocalDateTime;": {go: "java.LocalDateTimeOf($0, $1, $2, $3, $4, $5, 0)"}
+      "of(IIIIIII)Ljava/time/LocalDateTime;": {go: "java.LocalDateTimeOf($0, $1, $2, $3, $4, $5, $6)"}
+      "of(Ljava/time/LocalDate;Ljava/time/LocalTime;)Ljava/time/LocalDateTime;": {go: "java.LocalDateTimeOfParts($0, $1)"}
+      "ofEpochSecond(JILjava/time/ZoneOffset;)Ljava/time/LocalDateTime;": {go: "java.LocalDateTimeOfEpochSecond($0, $1, $2)"}
+      "now()Ljava/time/LocalDateTime;": {go: "java.LocalDateTimeNow()"}
+      "parse(Ljava/lang/CharSequence;)Ljava/time/LocalDateTime;": {go: "java.LocalDateTimeParse($0)"}
+      "parse(Ljava/lang/CharSequence;Ljava/time/format/DateTimeFormatter;)Ljava/time/LocalDateTime;": {go: "java.LocalDateTimeParseWith($0, $1)"}
+      "toLocalDate()Ljava/time/LocalDate;": {go: ToLocalDate}
+      "toLocalTime()Ljava/time/LocalTime;": {go: ToLocalTime}
+      "getYear()I": {go: GetYear}
+      "getMonthValue()I": {go: GetMonthValue}
+      "getMonth()Ljava/time/Month;": {go: GetMonth}
+      "getDayOfMonth()I": {go: GetDayOfMonth}
+      "getDayOfWeek()Ljava/time/DayOfWeek;": {go: GetDayOfWeek}
+      "getDayOfYear()I": {go: GetDayOfYear}
+      "getHour()I": {go: GetHour}
+      "getMinute()I": {go: GetMinute}
+      "getSecond()I": {go: GetSecond}
+      "getNano()I": {go: GetNano}
+      "plusDays(J)Ljava/time/LocalDateTime;": {go: PlusDays}
+      "plusWeeks(J)Ljava/time/LocalDateTime;": {go: PlusWeeks}
+      "plusMonths(J)Ljava/time/LocalDateTime;": {go: PlusMonths}
+      "plusYears(J)Ljava/time/LocalDateTime;": {go: PlusYears}
+      "plusHours(J)Ljava/time/LocalDateTime;": {go: PlusHours}
+      "plusMinutes(J)Ljava/time/LocalDateTime;": {go: PlusMinutes}
+      "plusSeconds(J)Ljava/time/LocalDateTime;": {go: PlusSeconds}
+      "plusNanos(J)Ljava/time/LocalDateTime;": {go: PlusNanos}
+      "minusDays(J)Ljava/time/LocalDateTime;": {go: MinusDays}
+      "minusWeeks(J)Ljava/time/LocalDateTime;": {go: MinusWeeks}
+      "minusMonths(J)Ljava/time/LocalDateTime;": {go: MinusMonths}
+      "minusYears(J)Ljava/time/LocalDateTime;": {go: MinusYears}
+      "minusHours(J)Ljava/time/LocalDateTime;": {go: MinusHours}
+      "minusMinutes(J)Ljava/time/LocalDateTime;": {go: MinusMinutes}
+      "minusSeconds(J)Ljava/time/LocalDateTime;": {go: MinusSeconds}
+      "plus(JLjava/time/temporal/TemporalUnit;)Ljava/time/LocalDateTime;": {go: Plus}
+      "minus(JLjava/time/temporal/TemporalUnit;)Ljava/time/LocalDateTime;": {go: Minus}
+      "withHour(I)Ljava/time/LocalDateTime;": {go: WithHour}
+      "withMinute(I)Ljava/time/LocalDateTime;": {go: WithMinute}
+      "withSecond(I)Ljava/time/LocalDateTime;": {go: WithSecond}
+      "withNano(I)Ljava/time/LocalDateTime;": {go: WithNano}
+      "withDayOfMonth(I)Ljava/time/LocalDateTime;": {go: WithDayOfMonth}
+      "withMonth(I)Ljava/time/LocalDateTime;": {go: WithMonth}
+      "withYear(I)Ljava/time/LocalDateTime;": {go: WithYear}
+      "truncatedTo(Ljava/time/temporal/TemporalUnit;)Ljava/time/LocalDateTime;": {go: TruncatedTo}
+      "isBefore(Ljava/time/chrono/ChronoLocalDateTime;)Z": {go: IsBefore}
+      "isAfter(Ljava/time/chrono/ChronoLocalDateTime;)Z": {go: IsAfter}
+      "isEqual(Ljava/time/chrono/ChronoLocalDateTime;)Z": {go: IsEqual}
+      "compareTo(Ljava/time/chrono/ChronoLocalDateTime;)I": {go: CompareTo}
+      "equals(Ljava/lang/Object;)Z": {go: Equals}
+      "hashCode()I": {go: HashCode}
+      "toString()Ljava/lang/String;": {go: ToString}
+      "toEpochSecond(Ljava/time/ZoneOffset;)J": {go: ToEpochSecond}
+      "toInstant(Ljava/time/ZoneOffset;)Ljava/time/Instant;": {go: ToInstant}
+      "until(Ljava/time/temporal/Temporal;Ljava/time/temporal/TemporalUnit;)J": {go: UntilTemporal}
+      "format(Ljava/time/format/DateTimeFormatter;)Ljava/lang/String;": {go: Format}
+
+  java/time/Instant:
+    go: "*java.Instant"
+    supers: [java/lang/Comparable, java/time/temporal/Temporal]
+    members:
+      EPOCH: {go: "java.InstantEpoch()"}
+      "ofEpochSecond(J)Ljava/time/Instant;": {go: "java.InstantOfEpochSecond($0)"}
+      "ofEpochSecond(JJ)Ljava/time/Instant;": {go: "java.InstantOfEpochSecondNanos($0, $1)"}
+      "ofEpochMilli(J)Ljava/time/Instant;": {go: "java.InstantOfEpochMilli($0)"}
+      "now()Ljava/time/Instant;": {go: "java.InstantNow()"}
+      "parse(Ljava/lang/CharSequence;)Ljava/time/Instant;": {go: "java.InstantParse($0)"}
+      "getEpochSecond()J": {go: GetEpochSecond}
+      "getNano()I": {go: GetNano}
+      "toEpochMilli()J": {go: ToEpochMilli}
+      "plusSeconds(J)Ljava/time/Instant;": {go: PlusSeconds}
+      "plusMillis(J)Ljava/time/Instant;": {go: PlusMillis}
+      "plusNanos(J)Ljava/time/Instant;": {go: PlusNanos}
+      "minusSeconds(J)Ljava/time/Instant;": {go: MinusSeconds}
+      "minusMillis(J)Ljava/time/Instant;": {go: MinusMillis}
+      "plus(JLjava/time/temporal/TemporalUnit;)Ljava/time/Instant;": {go: Plus}
+      "minus(JLjava/time/temporal/TemporalUnit;)Ljava/time/Instant;": {go: Minus}
+      "truncatedTo(Ljava/time/temporal/TemporalUnit;)Ljava/time/Instant;": {go: TruncatedTo}
+      "isBefore(Ljava/time/Instant;)Z": {go: IsBefore}
+      "isAfter(Ljava/time/Instant;)Z": {go: IsAfter}
+      "compareTo(Ljava/time/Instant;)I": {go: "$recv.CompareTo(java.Ref($0))"}
+      "equals(Ljava/lang/Object;)Z": {go: Equals}
+      "hashCode()I": {go: HashCode}
+      "toString()Ljava/lang/String;": {go: ToString}
+
+  java/time/Duration:
+    go: "*java.Duration"
+    supers: [java/lang/Comparable, java/time/temporal/TemporalAmount]
+    members:
+      ZERO: {go: "java.DurationZero()"}
+      "ofDays(J)Ljava/time/Duration;": {go: "java.DurationOfDays($0)"}
+      "ofHours(J)Ljava/time/Duration;": {go: "java.DurationOfHours($0)"}
+      "ofMinutes(J)Ljava/time/Duration;": {go: "java.DurationOfMinutes($0)"}
+      "ofSeconds(J)Ljava/time/Duration;": {go: "java.DurationOfSeconds($0)"}
+      "ofSeconds(JJ)Ljava/time/Duration;": {go: "java.DurationOfSecondsNanos($0, $1)"}
+      "ofMillis(J)Ljava/time/Duration;": {go: "java.DurationOfMillis($0)"}
+      "ofNanos(J)Ljava/time/Duration;": {go: "java.DurationOfNanos($0)"}
+      "of(JLjava/time/temporal/TemporalUnit;)Ljava/time/Duration;": {go: "java.DurationOf($0, $1)"}
+      "between(Ljava/time/temporal/Temporal;Ljava/time/temporal/Temporal;)Ljava/time/Duration;": {go: "java.DurationBetween($0, $1)"}
+      "getSeconds()J": {go: GetSeconds}
+      "toSeconds()J": {go: ToSeconds}
+      "getNano()I": {go: GetNano}
+      "toDays()J": {go: ToDays}
+      "toHours()J": {go: ToHours}
+      "toMinutes()J": {go: ToMinutes}
+      "toMillis()J": {go: ToMillis}
+      "toNanos()J": {go: ToNanos}
+      "toHoursPart()I": {go: ToHoursPart}
+      "toMinutesPart()I": {go: ToMinutesPart}
+      "toSecondsPart()I": {go: ToSecondsPart}
+      "toMillisPart()I": {go: ToMillisPart}
+      "isZero()Z": {go: IsZero}
+      "isNegative()Z": {go: IsNegative}
+      "plus(Ljava/time/Duration;)Ljava/time/Duration;": {go: Plus}
+      "minus(Ljava/time/Duration;)Ljava/time/Duration;": {go: Minus}
+      "plusDays(J)Ljava/time/Duration;": {go: PlusDays}
+      "plusHours(J)Ljava/time/Duration;": {go: PlusHours}
+      "plusMinutes(J)Ljava/time/Duration;": {go: PlusMinutes}
+      "plusSeconds(J)Ljava/time/Duration;": {go: PlusSeconds}
+      "plusMillis(J)Ljava/time/Duration;": {go: PlusMillis}
+      "plusNanos(J)Ljava/time/Duration;": {go: PlusNanos}
+      "minusDays(J)Ljava/time/Duration;": {go: MinusDays}
+      "minusHours(J)Ljava/time/Duration;": {go: MinusHours}
+      "minusMinutes(J)Ljava/time/Duration;": {go: MinusMinutes}
+      "minusSeconds(J)Ljava/time/Duration;": {go: MinusSeconds}
+      "minusMillis(J)Ljava/time/Duration;": {go: MinusMillis}
+      "multipliedBy(J)Ljava/time/Duration;": {go: MultipliedBy}
+      "dividedBy(J)Ljava/time/Duration;": {go: DividedBy}
+      "negated()Ljava/time/Duration;": {go: Negated}
+      "abs()Ljava/time/Duration;": {go: Abs}
+      "compareTo(Ljava/time/Duration;)I": {go: "$recv.CompareTo(java.Ref($0))"}
+      "equals(Ljava/lang/Object;)Z": {go: Equals}
+      "hashCode()I": {go: HashCode}
+      "toString()Ljava/lang/String;": {go: ToString}
+
+  java/time/format/DateTimeFormatter:
+    go: "*java.DateTimeFormatter"
+    members:
+      ISO_LOCAL_DATE: {go: "java.DateTimeFormatterISOLocalDate"}
+      ISO_DATE: {go: "java.DateTimeFormatterISOLocalDate"}
+      ISO_LOCAL_TIME: {go: "java.DateTimeFormatterISOLocalTime"}
+      ISO_LOCAL_DATE_TIME: {go: "java.DateTimeFormatterISOLocalDateTime"}
+      "ofPattern(Ljava/lang/String;)Ljava/time/format/DateTimeFormatter;": {go: "java.DateTimeFormatterOfPattern($0)"}
+      "format(Ljava/time/temporal/TemporalAccessor;)Ljava/lang/String;": {go: Format}

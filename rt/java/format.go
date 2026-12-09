@@ -52,7 +52,7 @@ func newFormatError(class *Class, msg string) Throwable {
 // half-up to the precision.
 func StringFormat(format string, args []any) string {
 	if format == NullString {
-		panic(NewNullPointerException(NullString))
+		panic(NewNullPointerException("Cannot invoke \"String.length()\" because \"s\" is null"))
 	}
 	var b strings.Builder
 	next := 0

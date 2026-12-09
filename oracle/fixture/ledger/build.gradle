@@ -1,0 +1,54 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+//
+// The oracle's fixture service. Build with `gradle -p oracle/fixture/ledger bootJar`
+// (or `make oracle-fixture` from the repository root).
+
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.5.16'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'jago.fixture'
+version = '0.1.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-cache'
+    implementation 'org.springframework.kafka:spring-kafka'
+    runtimeOnly 'org.postgresql:postgresql'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.compilerArgs << '-parameters'
+}
+
+bootJar {
+    archiveFileName = 'ledger.jar'
+}
+
+jar {
+    enabled = false
+}
+
+// Copies the PostgreSQL JDBC driver next to the build so the oracle's
+// proxy test can run pgjdbc without a second dependency resolver.
+tasks.register('pgjdbc', Copy) {
+    from(configurations.runtimeClasspath) {
+        include 'postgresql-*.jar'
+    }
+    into layout.buildDirectory.dir('pgjdbc')
+}

@@ -1,0 +1,353 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+// Package model holds the oracle's files: recordings, noise and reports.
+// All are JSON with stable ordering.
+package model
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
+)
+
+// Channels, in the order the comparator reports them.
+const (
+	ChanHTTP     = "http"
+	ChanSQL      = "sql"
+	ChanTx       = "tx"
+	ChanMessage  = "message"
+	ChanOutbound = "outbound"
+	ChanState    = "state"
+	ChanPeer     = "peer"
+)
+
+// Channels lists every compared channel in report order.
+var Channels = []string{ChanHTTP, ChanSQL, ChanTx, ChanMessage, ChanOutbound, ChanState, ChanPeer}
+
+// Manifest describes one recording directory.
+type Manifest struct {
+	Tool    string   `json:"tool"`
+	Suite   string   `json:"suite"`
+	Stand   string   `json:"stand"`
+	Created string   `json:"created"`
+	Cases   []string `json:"cases"`
+}
+
+// StepInfo is one step of a case as run.
+type StepInfo struct {
+	Index    int    `json:"index"`
+	Kind     string `json:"kind"` // request, group, peer, pause
+	Name     string `json:"name,omitempty"`
+	Parallel bool   `json:"parallel,omitempty"`
+	SeqStart int    `json:"seqStart"` // first SQL Seq of the step
+	SeqEnd   int    `json:"seqEnd"`   // first SQL Seq after the step
+}
+
+// Body is an HTTP or message payload.
+type Body struct {
+	// Kind is "empty", "json", "text" or "base64".
+	Kind  string `json:"kind"`
+	Value any    `json:"value,omitempty"`
+}
+
+// Exchange is one HTTP request the oracle made and what came back.
+type Exchange struct {
+	Step           int               `json:"step"`
+	Name           string            `json:"name"`
+	Group          string            `json:"group,omitempty"`
+	Method         string            `json:"method"`
+	Path           string            `json:"path"`
+	RequestHeaders map[string]string `json:"requestHeaders,omitempty"`
+	RequestBody    Body              `json:"requestBody"`
+	Status         int               `json:"status"`
+	Headers        map[string]string `json:"headers,omitempty"`
+	Body           Body              `json:"body"`
+	// TransportError is set when no HTTP answer came back.
+	TransportError string `json:"transportError,omitempty"`
+}
+
+// Statement is one SQL statement the service ran.
+type Statement struct {
+	Seq          int      `json:"seq"`
+	Step         int      `json:"step"` // -1: outside every step
+	Conn         int      `json:"conn"`
+	Tx           int      `json:"tx"`
+	Kind         string   `json:"kind"`
+	SQL          string   `json:"sql"`
+	Params       []string `json:"params,omitempty"`
+	Tags         []string `json:"tags,omitempty"`
+	Rows         int      `json:"rows,omitempty"`
+	Error        string   `json:"error,omitempty"` // SQLSTATE
+	ErrorMessage string   `json:"errorMessage,omitempty"`
+	Skipped      bool     `json:"skipped,omitempty"`
+	Incomplete   bool     `json:"incomplete,omitempty"`
+	Simple       bool     `json:"simple,omitempty"`
+	Name         string   `json:"name,omitempty"`
+	Interference string   `json:"interference,omitempty"`
+}
+
+// Tx is one transaction.
+type Tx struct {
+	ID         int    `json:"id"`
+	Step       int    `json:"step"`
+	Conn       int    `json:"conn"`
+	Implicit   bool   `json:"implicit,omitempty"`
+	Isolation  string `json:"isolation,omitempty"`
+	ReadOnly   bool   `json:"readOnly,omitempty"`
+	Outcome    string `json:"outcome"`
+	Statements []int  `json:"statements"`
+}
+
+// Header is one Kafka record header; names may repeat.
+type Header struct {
+	Key   string `json:"key"`
+	Value string `json:"value"`
+}
+
+// Message is one record the service produced.
+type Message struct {
+	Topic     string   `json:"topic"`
+	Partition int32    `json:"partition"`
+	Index     int64    `json:"index"` // offset relative to the case's start
+	Key       *string  `json:"key"`
+	Value     Body     `json:"value"`
+	Headers   []Header `json:"headers,omitempty"`
+}
+
+// OutboundCall is one request the service made to a stub.
+type OutboundCall struct {
+	Stub      string            `json:"stub"`
+	Step      int               `json:"step"`
+	Method    string            `json:"method"`
+	Path      string            `json:"path"`
+	Query     string            `json:"query,omitempty"`
+	Headers   map[string]string `json:"headers,omitempty"`
+	Body      Body              `json:"body"`
+	Status    int               `json:"status"`
+	Unmatched bool              `json:"unmatched,omitempty"`
+}
+
+// Table is a dump of one table.
+type Table struct {
+	Columns    []string            `json:"columns"`
+	PrimaryKey []string            `json:"primaryKey,omitempty"`
+	Rows       []map[string]string `json:"rows"`
+}
+
+// PeerObservation is what the oracle's own connection saw.
+type PeerObservation struct {
+	Step    int        `json:"step"`
+	Name    string     `json:"name"`
+	At      string     `json:"at"`
+	Fired   bool       `json:"fired"`
+	Outcome string     `json:"outcome,omitempty"` // of the observed transaction, for after-end
+	SQL     string     `json:"sql"`
+	Columns []string   `json:"columns,omitempty"`
+	Rows    [][]string `json:"rows"`
+	Error   string     `json:"error,omitempty"`
+}
+
+// Induced is one failure or hold the oracle armed during a step.
+type Induced struct {
+	Step  int    `json:"step"`
+	Kind  string `json:"kind"`
+	Fired bool   `json:"fired"`
+}
+
+// Case is the recording of one case.
+type Case struct {
+	Case      string     `json:"case"`
+	Operation string     `json:"operation"`
+	SQLMode   string     `json:"sqlMode"`
+	Stand     string     `json:"stand"`
+	Error     string     `json:"error,omitempty"`
+	Steps     []StepInfo `json:"steps"`
+	// Unordered steps ran requests in parallel; their items compare as
+	// a multiset.
+	HTTP     []Exchange        `json:"http"`
+	SQL      []Statement       `json:"sql"`
+	Tx       []Tx              `json:"tx"`
+	Messages []Message         `json:"messages"`
+	Outbound []OutboundCall    `json:"outbound"`
+	State    map[string]*Table `json:"state"`
+	Peer     []PeerObservation `json:"peer"`
+	// Induced lists the failures and holds the oracle armed, and whether
+	// each caught its moment. Compared with the transaction channel.
+	Induced      []Induced           `json:"induced,omitempty"`
+	Housekeeping []Statement         `json:"housekeeping,omitempty"`
+	Anomalies    []string            `json:"anomalies,omitempty"`
+	Sessions     []map[string]string `json:"sessions,omitempty"`
+	Log          string              `json:"log,omitempty"`
+}
+
+// StepName gives a readable name for a step index.
+func (c *Case) StepName(i int) string {
+	if i < 0 || i >= len(c.Steps) {
+		return "(outside steps)"
+	}
+	s := c.Steps[i]
+	if s.Name != "" {
+		return fmt.Sprintf("%d:%s", i, s.Name)
+	}
+	return fmt.Sprintf("%d:%s", i, s.Kind)
+}
+
+// Parallel reports whether any step of the case ran requests in parallel.
+func (c *Case) Parallel() bool {
+	for _, s := range c.Steps {
+		if s.Parallel {
+			return true
+		}
+	}
+	return false
+}
+
+// WriteJSON writes v as indented JSON with a trailing newline.
+func WriteJSON(path string, v any) error {
+	var b bytes.Buffer
+	enc := json.NewEncoder(&b)
+	enc.SetEscapeHTML(false)
+	enc.SetIndent("", "  ")
+	if err := enc.Encode(v); err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(path, b.Bytes(), 0o644)
+}
+
+// ReadJSON reads a JSON file keeping numbers exact.
+func ReadJSON(path string, v any) error {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	dec := json.NewDecoder(bytes.NewReader(b))
+	dec.UseNumber()
+	if err := dec.Decode(v); err != nil {
+		return fmt.Errorf("%s: %w", path, err)
+	}
+	return nil
+}
+
+// CasePath is where a case's recording lives in a recording directory.
+func CasePath(dir, name string) string { return filepath.Join(dir, "cases", name+".json") }
+
+// LoadRecording reads a recording directory.
+func LoadRecording(dir string) (*Manifest, map[string]*Case, error) {
+	var m Manifest
+	if err := ReadJSON(filepath.Join(dir, "manifest.json"), &m); err != nil {
+		return nil, nil, err
+	}
+	cases := map[string]*Case{}
+	for _, name := range m.Cases {
+		var c Case
+		if err := ReadJSON(CasePath(dir, name), &c); err != nil {
+			return nil, nil, err
+		}
+		cases[name] = &c
+	}
+	return &m, cases, nil
+}
+
+// NoiseEntry is one position that differed between control runs.
+type NoiseEntry struct {
+	Channel string `json:"channel"`
+	Path    string `json:"path"`
+	// Token is the index of the differing token within a string leaf;
+	// -1 means the whole leaf.
+	Token int `json:"token"`
+	// Kind is "mask" (ignored), "correlate" (must equal the other
+	// members of Group in the candidate, by position, not by value), or
+	// "unstable" (the structure itself varied; the subtree is ignored).
+	Kind  string `json:"kind"`
+	Group int    `json:"group,omitempty"`
+	// Sample is the reference value, for people reading the file.
+	Sample string `json:"sample,omitempty"`
+}
+
+// Noise kinds.
+const (
+	NoiseMask      = "mask"
+	NoiseCorrelate = "correlate"
+	NoiseUnstable  = "unstable"
+)
+
+// CaseNoise is the noise of one case.
+type CaseNoise struct {
+	Entries []NoiseEntry `json:"entries"`
+}
+
+// Noise is the file `jago-oracle noise` writes.
+type Noise struct {
+	Tool     string                `json:"tool"`
+	Suite    string                `json:"suite"`
+	Stand    string                `json:"stand"`
+	Runs     int                   `json:"runs"` // including the reference
+	Controls []string              `json:"controls"`
+	Cases    map[string]*CaseNoise `json:"cases"`
+	// Errors lists cases that could not be judged in a control run.
+	Errors map[string]string `json:"errors,omitempty"`
+}
+
+// Difference is one channel's first divergence in one case.
+type Difference struct {
+	Channel  string `json:"channel"`
+	Step     string `json:"step,omitempty"`
+	Index    int    `json:"index"` // first diverging item on the channel
+	Path     string `json:"path"`
+	Expected any    `json:"expected"`
+	Actual   any    `json:"actual"`
+	// More counts further differing positions on the same channel.
+	More int    `json:"more,omitempty"`
+	Note string `json:"note,omitempty"`
+	// Detail carries extra context, for example both read lists when the
+	// query budget differs.
+	Detail any `json:"detail,omitempty"`
+}
+
+// Case results.
+const (
+	ResultPass  = "pass"
+	ResultFail  = "fail"
+	ResultError = "error"
+)
+
+// CaseReport is the verdict on one case.
+type CaseReport struct {
+	Case        string       `json:"case"`
+	Operation   string       `json:"operation"`
+	Result      string       `json:"result"`
+	Error       string       `json:"error,omitempty"`
+	Differences []Difference `json:"differences,omitempty"`
+	// Info lists differences on recorded but uncompared fields.
+	Info []Difference `json:"info,omitempty"`
+}
+
+// Report is the file `jago-oracle replay` writes.
+type Report struct {
+	Tool      string       `json:"tool"`
+	Suite     string       `json:"suite"`
+	Reference string       `json:"reference"`
+	Candidate string       `json:"candidate"`
+	Result    string       `json:"result"`
+	Passed    int          `json:"passed"`
+	Failed    int          `json:"failed"`
+	Errors    int          `json:"errors"`
+	Cases     []CaseReport `json:"cases"`
+}
+
+// SortedKeys returns a map's keys in order.
+func SortedKeys[V any](m map[string]V) []string {
+	out := make([]string, 0, len(m))
+	for k := range m {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
+}

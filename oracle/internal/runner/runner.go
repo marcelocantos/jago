@@ -1,0 +1,777 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+// Package runner records a suite against one stand: for every case it
+// gives the implementation a fresh database, fresh stubs and a clean
+// broker position, drives the steps, and writes what every channel saw.
+package runner
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"sort"
+	"strconv"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+
+	"github.com/marcelocantos/jago/oracle/internal/deps"
+	"github.com/marcelocantos/jago/oracle/internal/kafkarec"
+	"github.com/marcelocantos/jago/oracle/internal/model"
+	"github.com/marcelocantos/jago/oracle/internal/pgval"
+	"github.com/marcelocantos/jago/oracle/internal/pgwire"
+	"github.com/marcelocantos/jago/oracle/internal/stub"
+	"github.com/marcelocantos/jago/oracle/internal/suite"
+)
+
+// Tool names the oracle in the files it writes.
+var Tool = "jago-oracle"
+
+// Args configures a recording run.
+type Args struct {
+	Suite *suite.Suite
+	Stand *suite.Stand
+	Out   string
+	// Cases limits the run to these case names; empty runs all.
+	Cases []string
+	// CheckExpect applies the suite's expect clauses (reference and
+	// control runs). Replays do not.
+	CheckExpect bool
+	Log         io.Writer
+}
+
+// env is what a run shares across cases.
+type env struct {
+	args    *Args
+	runID   string
+	pg      *pgServer
+	kafka   *kafkarec.Broker
+	kfwd    *deps.Forwarder
+	kc      *deps.Container
+	logf    func(format string, a ...any)
+	caseIdx int
+}
+
+// Record runs the suite and writes the recording to args.Out.
+func Record(ctx context.Context, args *Args) (*model.Manifest, error) {
+	s := args.Suite
+	logw := args.Log
+	if logw == nil {
+		logw = io.Discard
+	}
+	e := &env{
+		args:  args,
+		runID: fmt.Sprintf("%d-%d", os.Getpid(), time.Now().UnixNano()),
+		logf: func(format string, a ...any) {
+			fmt.Fprintf(logw, "jago-oracle: "+format+"\n", a...)
+		},
+	}
+	for _, sub := range []string{"cases", "logs"} {
+		if err := os.RemoveAll(filepath.Join(args.Out, sub)); err != nil {
+			return nil, err
+		}
+	}
+	os.Remove(filepath.Join(args.Out, "manifest.json"))
+	if err := os.MkdirAll(filepath.Join(args.Out, "cases"), 0o755); err != nil {
+		return nil, err
+	}
+	defer func() {
+		if err := deps.RemoveRun(e.runID); err != nil {
+			e.logf("removing containers of run %s: %v", e.runID, err)
+		}
+	}()
+	defer func() {
+		if e.kafka != nil {
+			e.kafka.Close()
+		}
+		if e.kfwd != nil {
+			e.kfwd.Close()
+		}
+	}()
+
+	if s.Postgres != nil {
+		e.logf("starting %s", s.Postgres.Image)
+		pg, err := startPostgres(ctx, e.runID, s.Postgres, s)
+		if err != nil {
+			return nil, fmt.Errorf("postgres: %w", err)
+		}
+		e.pg = pg
+	}
+	if s.Kafka != nil {
+		if err := e.startKafka(ctx); err != nil {
+			return nil, fmt.Errorf("kafka: %w", err)
+		}
+	}
+
+	m := &model.Manifest{Tool: Tool, Suite: s.Name, Stand: args.Stand.Name, Created: time.Now().UTC().Format(time.RFC3339)}
+	want := map[string]bool{}
+	for _, c := range args.Cases {
+		want[c] = true
+	}
+	filter := len(want) > 0
+	for _, c := range s.Cases {
+		if filter && !want[c.Name] {
+			continue
+		}
+		delete(want, c.Name)
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+		e.caseIdx++
+		start := time.Now()
+		rec := e.runCase(ctx, c)
+		status := "ok"
+		if rec.Error != "" {
+			status = "ERROR: " + firstLine(rec.Error)
+		}
+		e.logf("%-32s %5.1fs %s", c.Name, time.Since(start).Seconds(), status)
+		if err := model.WriteJSON(model.CasePath(args.Out, c.Name), rec); err != nil {
+			return nil, err
+		}
+		m.Cases = append(m.Cases, c.Name)
+	}
+	if len(want) > 0 {
+		return nil, fmt.Errorf("unknown cases: %s", strings.Join(sortedKeys(want), ", "))
+	}
+	if err := model.WriteJSON(filepath.Join(args.Out, "manifest.json"), m); err != nil {
+		return nil, err
+	}
+	return m, nil
+}
+
+func firstLine(s string) string {
+	if i := strings.IndexByte(s, '\n'); i >= 0 {
+		return s[:i]
+	}
+	return s
+}
+
+func (e *env) startKafka(ctx context.Context) error {
+	k := e.args.Suite.Kafka
+	image := k.Image
+	if image == "" {
+		image = "docker.redpanda.com/redpandadata/redpanda:v24.3.6"
+	}
+	// The broker advertises the forwarder's address, so every client
+	// (the application's and ours) goes through it and the oracle can
+	// make the broker unavailable.
+	fwd, err := deps.Forward("127.0.0.1:0", "127.0.0.1:1")
+	if err != nil {
+		return err
+	}
+	e.kfwd = fwd
+	e.logf("starting %s", image)
+	c, err := deps.Run(ctx, &deps.RunArgs{
+		RunID: e.runID,
+		Image: image,
+		Ports: []string{"9092/tcp"},
+		Cmd: []string{"redpanda", "start", "--mode", "dev-container", "--smp", "1", "--memory", "1G",
+			"--overprovisioned", "--node-id", "0", "--check=false",
+			"--kafka-addr", "PLAINTEXT://0.0.0.0:9092",
+			"--advertise-kafka-addr", "PLAINTEXT://" + fwd.Addr()},
+	})
+	if err != nil {
+		return err
+	}
+	e.kc = c
+	hp, err := c.HostPort(ctx, "9092/tcp")
+	if err != nil {
+		return err
+	}
+	fwd.SetTarget(hp)
+	b, err := kafkarec.Connect(fwd.Addr())
+	if err != nil {
+		return err
+	}
+	e.kafka = b
+	wctx, cancel := context.WithTimeout(ctx, 90*time.Second)
+	defer cancel()
+	if err := b.Ping(wctx); err != nil {
+		return fmt.Errorf("%w\n%s", err, c.Logs(context.Background()))
+	}
+	for _, t := range k.Topics {
+		if err := b.CreateTopic(ctx, t.Name, t.Partitions); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// caseRun is the state of one case.
+type caseRun struct {
+	e       *env
+	c       *suite.Case
+	rec     *model.Case
+	proxy   *pgwire.Proxy
+	direct  *direct
+	stubs   map[string]*stub.Server
+	calls   *stub.Recorder
+	drv     *driver
+	step    atomic.Int64
+	mu      sync.Mutex
+	peers   []model.PeerObservation
+	induced []model.Induced
+}
+
+func (e *env) runCase(ctx context.Context, c *suite.Case) *model.Case {
+	s := e.args.Suite
+	r := &caseRun{e: e, c: c, stubs: map[string]*stub.Server{}}
+	r.rec = &model.Case{
+		Case: c.Name, Operation: c.Operation, SQLMode: s.SQLModeFor(c), Stand: e.args.Stand.Name,
+		HTTP: []model.Exchange{}, SQL: []model.Statement{}, Tx: []model.Tx{}, Messages: []model.Message{},
+		Outbound: []model.OutboundCall{}, State: map[string]*model.Table{}, Peer: []model.PeerObservation{},
+	}
+	r.step.Store(-1)
+	if err := r.run(ctx); err != nil {
+		r.rec.Error = err.Error()
+	}
+	return r.rec
+}
+
+func (r *caseRun) run(ctx context.Context) (err error) {
+	e, s, c := r.e, r.e.args.Suite, r.c
+	vars := map[string]string{
+		"STAND_DIR": e.args.Stand.FileDir,
+		"SUITE_DIR": s.Dir,
+		"CASE":      c.Name,
+	}
+	port, err := deps.FreePort()
+	if err != nil {
+		return err
+	}
+	vars["HTTP_PORT"] = strconv.Itoa(port)
+	vars["HTTP_ADDR"] = fmt.Sprintf("127.0.0.1:%d", port)
+	vars["HTTP_BASE"] = fmt.Sprintf("http://127.0.0.1:%d", port)
+
+	if e.pg != nil {
+		dbName := fmt.Sprintf("case_%03d", e.caseIdx)
+		if err := e.pg.createCaseDB(ctx, dbName, c.Setup); err != nil {
+			return fmt.Errorf("database: %w", err)
+		}
+		conn, err := e.pg.connect(ctx, dbName)
+		if err != nil {
+			return fmt.Errorf("database: %w", err)
+		}
+		r.direct = &direct{conn: conn, desc: map[string][]uint32{}}
+		defer r.direct.close()
+		r.proxy, err = pgwire.Listen("127.0.0.1:0", e.pg.addr)
+		if err != nil {
+			return err
+		}
+		defer r.proxy.Close()
+		pp := r.proxy.Addr().Port
+		pg := s.Postgres
+		vars["DB_HOST"] = "127.0.0.1"
+		vars["DB_PORT"] = strconv.Itoa(pp)
+		vars["DB_NAME"] = dbName
+		vars["DB_USER"] = pg.User
+		vars["DB_PASSWORD"] = pg.Password
+		vars["JDBC_URL"] = fmt.Sprintf("jdbc:postgresql://127.0.0.1:%d/%s", pp, dbName)
+		vars["DB_URL"] = fmt.Sprintf("postgres://%s:%s@127.0.0.1:%d/%s?sslmode=disable", pg.User, pg.Password, pp, dbName)
+	}
+
+	r.calls = &stub.Recorder{Step: func() int { return int(r.step.Load()) }}
+	for _, name := range sortedKeys(s.Stubs) {
+		def := s.Stubs[name]
+		routes, down := def.Routes, def.Down
+		if o, ok := c.Stubs[name]; ok {
+			if o.Routes != nil {
+				routes = o.Routes
+			}
+			down = o.Down
+		}
+		st, err := stub.Start(&stub.StartArgs{Name: name, Routes: routes, Down: down, Recorder: r.calls})
+		if err != nil {
+			return err
+		}
+		defer st.Close()
+		r.stubs[name] = st
+		vars[suite.StubVar(name)] = st.URL()
+	}
+
+	var kStart kafkarec.Offsets
+	if e.kafka != nil {
+		vars["KAFKA_BOOTSTRAP"] = e.kfwd.Addr()
+		kStart, err = e.kafka.Ends(ctx)
+		if err != nil {
+			return fmt.Errorf("kafka offsets: %w", err)
+		}
+	}
+
+	logPath := filepath.Join(e.args.Out, "logs", c.Name+".log")
+	r.rec.Log = filepath.Join("logs", c.Name+".log")
+	p, err := startProc(e.args.Stand, vars, logPath)
+	if err != nil {
+		return err
+	}
+	stopped := false
+	stopProc := func() {
+		if !stopped {
+			stopped = true
+			p.stop(time.Duration(e.args.Stand.Stop.Timeout))
+		}
+	}
+	defer stopProc()
+	if err := p.waitReady(ctx, e.args.Stand, vars["HTTP_BASE"]); err != nil {
+		return err
+	}
+	r.drv = newDriver(vars["HTTP_BASE"], s.Defaults, time.Duration(s.RequestTimeout))
+	defer r.drv.close()
+
+	var stepErr error
+	for i, st := range c.Steps {
+		info := model.StepInfo{Index: i, SeqStart: r.seq()}
+		r.step.Store(int64(i))
+		switch {
+		case st.Request != nil:
+			info.Kind, info.Name = "request", st.Request.Name
+			stepErr = r.request(ctx, st.Request, i, "")
+		case st.Group != nil:
+			info.Kind, info.Name, info.Parallel = "group", st.Group.Name, st.Group.Schedule.Parallel
+			stepErr = r.group(ctx, st.Group, i)
+		case st.Peer != nil:
+			info.Kind, info.Name = "peer", st.Peer.Name
+			r.observe(ctx, i, st.Peer, "")
+		case st.Pause != 0:
+			info.Kind = "pause"
+			time.Sleep(time.Duration(st.Pause))
+		}
+		r.rec.Steps = append(r.rec.Steps, info)
+		if stepErr != nil {
+			break
+		}
+		if p.exited() {
+			stepErr = fmt.Errorf("the implementation exited during step %d (%v); log: %s", i, p.waitErr, logPath)
+			break
+		}
+	}
+	r.settle(ctx, time.Duration(s.Settle))
+	end := r.seq()
+	for i := range r.rec.Steps {
+		if i+1 < len(r.rec.Steps) {
+			r.rec.Steps[i].SeqEnd = r.rec.Steps[i+1].SeqStart
+		} else {
+			r.rec.Steps[i].SeqEnd = end
+		}
+	}
+	stopProc()
+	if r.proxy != nil {
+		r.proxy.Close()
+		if err := r.collectSQL(ctx); err != nil {
+			return err
+		}
+	}
+	r.collectOutbound()
+	r.mu.Lock()
+	r.rec.Peer = append(r.rec.Peer, r.peers...)
+	r.mu.Unlock()
+	sort.SliceStable(r.rec.Peer, func(i, j int) bool { return r.rec.Peer[i].Step < r.rec.Peer[j].Step })
+	if e.kafka != nil {
+		recs, err := e.kafka.ReadSince(ctx, kStart)
+		if err != nil {
+			return fmt.Errorf("kafka: %w", err)
+		}
+		for _, k := range recs {
+			msg := model.Message{Topic: k.Topic, Partition: k.Partition, Index: k.Index, Value: bodyOf(k.Value, "")}
+			if k.Key != nil {
+				ks := string(k.Key)
+				msg.Key = &ks
+			}
+			for _, h := range k.Headers {
+				msg.Headers = append(msg.Headers, model.Header{Key: h.Key, Value: string(h.Value)})
+			}
+			r.rec.Messages = append(r.rec.Messages, msg)
+		}
+	}
+	if r.direct != nil {
+		st, err := r.direct.dumpState(ctx)
+		if err != nil {
+			return fmt.Errorf("state: %w", err)
+		}
+		r.rec.State = st
+	}
+	r.mu.Lock()
+	r.rec.Induced = append(r.rec.Induced, r.induced...)
+	r.mu.Unlock()
+	sort.SliceStable(r.rec.Induced, func(i, j int) bool { return r.rec.Induced[i].Step < r.rec.Induced[j].Step })
+	if len(r.induced) > 0 {
+		for _, f := range r.induced {
+			if !f.Fired && e.args.CheckExpect {
+				return fmt.Errorf("induced failure %s at step %d never fired: the case does not exercise what it says", f.Kind, f.Step)
+			}
+		}
+	}
+	return stepErr
+}
+
+// seq is the proxy's next statement number (0 without a database).
+func (r *caseRun) seq() int {
+	if r.proxy == nil {
+		return 0
+	}
+	return r.proxy.Seq()
+}
+
+// settle waits until no statement is in flight and neither SQL nor stub
+// activity has happened for the settle period, at most ten periods.
+func (r *caseRun) settle(ctx context.Context, quiet time.Duration) {
+	limit := time.Now().Add(10 * quiet)
+	if limit.Before(time.Now().Add(3 * time.Second)) {
+		limit = time.Now().Add(3 * time.Second)
+	}
+	lastSeq, lastCall := -1, time.Time{}
+	stableSince := time.Now()
+	for time.Now().Before(limit) && ctx.Err() == nil {
+		seq, pending := 0, 0
+		if r.proxy != nil {
+			seq, pending = r.proxy.LastActivity()
+		}
+		call := r.calls.Last()
+		if seq != lastSeq || !call.Equal(lastCall) || pending > 0 {
+			lastSeq, lastCall = seq, call
+			stableSince = time.Now()
+		} else if time.Since(stableSince) >= quiet {
+			return
+		}
+		time.Sleep(25 * time.Millisecond)
+	}
+}
+
+func (r *caseRun) addExchange(ex model.Exchange) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.rec.HTTP = append(r.rec.HTTP, ex)
+}
+
+// request runs one request with its observations and induced failure.
+func (r *caseRun) request(ctx context.Context, req *suite.Request, step int, group string) error {
+	var triggers []*pgwire.Trigger
+	var peerObs []*model.PeerObservation
+	for _, pd := range req.During {
+		if r.proxy == nil {
+			return fmt.Errorf("request %s: during needs a database", req.Name)
+		}
+		obs := &model.PeerObservation{Step: step, Name: pd.Name, At: pd.At, SQL: pd.SQL, Rows: [][]string{}}
+		peerObs = append(peerObs, obs)
+		pd := pd
+		t := pgwire.NewTrigger(pgwire.Trigger{
+			Moment: pgwire.Moment(pd.At), Action: pgwire.ActionCall, Table: pd.Table,
+			Call: func(cctx context.Context, outcome string) {
+				qctx, cancel := context.WithTimeout(cctx, 5*time.Second)
+				defer cancel()
+				cols, rows, err := r.direct.query(qctx, pd.SQL, pd.Params)
+				obs.Fired = true
+				obs.Outcome = outcome
+				obs.Columns = cols
+				if rows != nil {
+					obs.Rows = rows
+				}
+				if err != nil {
+					obs.Error = sqlState(err)
+				}
+			},
+		})
+		r.proxy.Arm(t)
+		triggers = append(triggers, t)
+	}
+	var failTrig *pgwire.Trigger
+	var induced *model.Induced
+	if f := req.Fail; f != nil {
+		induced = &model.Induced{Step: step}
+		switch {
+		case f.Commit != "":
+			if r.proxy == nil {
+				return fmt.Errorf("request %s: commit failure needs a database", req.Name)
+			}
+			induced.Kind = f.Commit
+			action := pgwire.ActionDrop
+			if f.Commit == suite.FailDropCommitAck {
+				action = pgwire.ActionDropAck
+			}
+			failTrig = pgwire.NewTrigger(pgwire.Trigger{Moment: pgwire.BeforeCommit, Action: action, Table: f.Table})
+			r.proxy.Arm(failTrig)
+		case f.StubDown != "":
+			induced.Kind = "stub-down:" + f.StubDown
+			induced.Fired = true
+			if err := r.stubs[f.StubDown].SetDown(true); err != nil {
+				return err
+			}
+			defer r.stubs[f.StubDown].SetDown(false)
+		case f.BrokerDown:
+			induced.Kind = "broker-down"
+			induced.Fired = true
+			r.e.kfwd.SetDown(true)
+			defer r.e.kfwd.SetDown(false)
+		}
+	}
+	ex, err := r.drv.do(ctx, req, step, group)
+	r.addExchange(ex)
+	if r.proxy != nil {
+		for _, t := range triggers {
+			r.proxy.Disarm1(t)
+		}
+		if failTrig != nil {
+			r.proxy.Disarm1(failTrig)
+			select {
+			case <-failTrig.Fired():
+				induced.Fired = true
+			default:
+			}
+		}
+	}
+	r.mu.Lock()
+	for _, o := range peerObs {
+		r.peers = append(r.peers, *o)
+	}
+	if induced != nil {
+		r.induced = append(r.induced, *induced)
+	}
+	r.mu.Unlock()
+	if err == nil && r.e.args.CheckExpect && req.Expect != nil && req.Expect.Status != 0 && ex.Status != req.Expect.Status {
+		err = fmt.Errorf("request %s answered %d, expected %d (%s): the case does not exercise what it says",
+			req.Name, ex.Status, req.Expect.Status, describeBody(ex))
+	}
+	return err
+}
+
+func describeBody(ex model.Exchange) string {
+	if ex.TransportError != "" {
+		return ex.TransportError
+	}
+	s := fmt.Sprint(ex.Body.Value)
+	if len(s) > 200 {
+		s = s[:200] + "…"
+	}
+	return s
+}
+
+// observe runs a peer query now.
+func (r *caseRun) observe(ctx context.Context, step int, pd *suite.Peer, at string) {
+	obs := model.PeerObservation{Step: step, Name: pd.Name, At: "now", SQL: pd.SQL, Fired: true, Rows: [][]string{}}
+	if r.direct == nil {
+		obs.Error = "no database"
+	} else {
+		qctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+		cols, rows, err := r.direct.query(qctx, pd.SQL, pd.Params)
+		cancel()
+		obs.Columns = cols
+		if rows != nil {
+			obs.Rows = rows
+		}
+		if err != nil {
+			obs.Error = sqlState(err)
+		}
+	}
+	r.mu.Lock()
+	r.peers = append(r.peers, obs)
+	r.mu.Unlock()
+}
+
+func sqlState(err error) string {
+	var pe interface{ SQLState() string }
+	if errors.As(err, &pe) {
+		return "SQLSTATE " + pe.SQLState()
+	}
+	return err.Error()
+}
+
+// group runs requests concurrently under a schedule.
+func (r *caseRun) group(ctx context.Context, g *suite.Group, step int) error {
+	type result struct {
+		ex  model.Exchange
+		err error
+	}
+	byName := map[string]*suite.Request{}
+	for _, q := range g.Requests {
+		byName[q.Name] = q
+	}
+	results := map[string]chan result{}
+	// Each request records its own exchange; collect them, then put them
+	// in declared order.
+	var exMu sync.Mutex
+	exchanges := map[string]model.Exchange{}
+	launch := func(name string, gate <-chan struct{}) {
+		ch := make(chan result, 1)
+		results[name] = ch
+		go func() {
+			if gate != nil {
+				<-gate
+			}
+			sub := &caseRun{e: r.e, c: r.c, rec: &model.Case{}, proxy: r.proxy, direct: r.direct, stubs: r.stubs, calls: r.calls, drv: r.drv}
+			err := sub.request(ctx, byName[name], step, g.Name)
+			exMu.Lock()
+			if len(sub.rec.HTTP) > 0 {
+				exchanges[name] = sub.rec.HTTP[0]
+			}
+			exMu.Unlock()
+			r.mu.Lock()
+			r.peers = append(r.peers, sub.peers...)
+			r.induced = append(r.induced, sub.induced...)
+			r.mu.Unlock()
+			ch <- result{err: err}
+		}()
+	}
+	holds := map[string]*pgwire.Trigger{}
+	var firstErr error
+	if g.Schedule.Parallel {
+		gate := make(chan struct{})
+		for _, q := range g.Requests {
+			launch(q.Name, gate)
+		}
+		close(gate)
+	} else {
+		for _, op := range g.Schedule.Ops {
+			switch {
+			case op.Start != "":
+				launch(op.Start, nil)
+			case op.Hold != nil:
+				if r.proxy == nil {
+					return fmt.Errorf("group %s: hold needs a database", g.Name)
+				}
+				t := pgwire.NewTrigger(pgwire.Trigger{Moment: pgwire.Moment(op.Hold.At), Action: pgwire.ActionHold, Table: op.Hold.Table})
+				holds[op.Hold.ID] = t
+				r.proxy.Arm(t)
+			case op.AwaitHeld != "":
+				t := holds[op.AwaitHeld]
+				fired := false
+				select {
+				case <-t.Fired():
+					fired = true
+				case <-time.After(10 * time.Second):
+				case <-ctx.Done():
+				}
+				r.mu.Lock()
+				r.induced = append(r.induced, model.Induced{Step: step, Kind: "hold:" + op.AwaitHeld, Fired: fired})
+				r.mu.Unlock()
+			case op.Release != "":
+				holds[op.Release].Release()
+			case op.Await != "":
+				res := <-results[op.Await]
+				results[op.Await] <- res // keep it for the final wait
+				if res.err != nil && firstErr == nil {
+					firstErr = res.err
+				}
+			case op.Settle != 0:
+				time.Sleep(time.Duration(op.Settle))
+			}
+		}
+	}
+	for _, q := range g.Requests {
+		ch, ok := results[q.Name]
+		if !ok {
+			continue
+		}
+		res := <-ch
+		if res.err != nil && firstErr == nil {
+			firstErr = res.err
+		}
+	}
+	for _, t := range holds {
+		t.Release()
+		if r.proxy != nil {
+			r.proxy.Disarm1(t)
+		}
+	}
+	for _, q := range g.Requests {
+		if ex, ok := exchanges[q.Name]; ok {
+			r.addExchange(ex)
+		}
+	}
+	return firstErr
+}
+
+// collectSQL turns the proxy's record into the case's SQL and
+// transaction channels.
+func (r *caseRun) collectSQL(ctx context.Context) error {
+	snap := r.proxy.Snapshot()
+	stepOf := func(seq int) int {
+		for _, s := range r.rec.Steps {
+			if seq >= s.SeqStart && seq < s.SeqEnd {
+				return s.Index
+			}
+		}
+		return -1
+	}
+	for _, a := range snap.Anomalies {
+		r.rec.Anomalies = append(r.rec.Anomalies, fmt.Sprintf("conn %d after statement %d: %s", a.Conn, a.Seq, a.Message))
+	}
+	for _, s := range snap.Sessions {
+		m := map[string]string{"conn": strconv.Itoa(s.Conn)}
+		for k, v := range s.Params {
+			if k == "user" || k == "database" || k == "application_name" {
+				m[k] = v
+			}
+		}
+		r.rec.Sessions = append(r.rec.Sessions, m)
+	}
+	for _, st := range snap.Statements {
+		oids := st.ParamOIDs
+		unresolved := false
+		for _, o := range oids {
+			if o == 0 {
+				unresolved = true
+			}
+		}
+		if unresolved && st.SQL != "" {
+			if d := r.direct.describe(ctx, st.SQL, oids); len(d) == len(oids) {
+				oids = d
+			}
+		}
+		ms := model.Statement{
+			Seq: st.Seq, Step: stepOf(st.Seq), Conn: st.Conn, Tx: st.Tx,
+			Kind: string(pgwire.Classify(st.SQL, first(st.Tags))), SQL: pgwire.Normalize(st.SQL),
+			Tags: st.Tags, Rows: st.Rows, Error: st.ErrCode, ErrorMessage: st.ErrMessage,
+			Skipped: st.Skipped, Incomplete: st.Incomplete, Simple: st.Simple, Name: st.Name,
+			Interference: st.Interference,
+		}
+		for i, p := range st.Params {
+			var oid uint32
+			if i < len(oids) {
+				oid = oids[i]
+			}
+			ms.Params = append(ms.Params, pgval.Canonical(oid, p.Format, p.Data, p.Null))
+		}
+		if ms.Kind == string(pgwire.KindHousekeeping) {
+			r.rec.Housekeeping = append(r.rec.Housekeeping, ms)
+			continue
+		}
+		r.rec.SQL = append(r.rec.SQL, ms)
+	}
+	for _, tx := range snap.Txs {
+		r.rec.Tx = append(r.rec.Tx, model.Tx{
+			ID: tx.ID, Step: stepOf(tx.BeginSeq), Conn: tx.Conn, Implicit: tx.Implicit,
+			Isolation: tx.Isolation, ReadOnly: tx.ReadOnly, Outcome: tx.Outcome, Statements: tx.Statements,
+		})
+	}
+	sort.SliceStable(r.rec.Tx, func(i, j int) bool { return txStart(r.rec.Tx[i]) < txStart(r.rec.Tx[j]) })
+	return nil
+}
+
+func txStart(t model.Tx) int {
+	if len(t.Statements) == 0 {
+		return 1 << 30
+	}
+	return t.Statements[0]
+}
+
+func first(s []string) string {
+	if len(s) > 0 {
+		return s[0]
+	}
+	return ""
+}
+
+func (r *caseRun) collectOutbound() {
+	for _, c := range r.calls.Calls() {
+		r.rec.Outbound = append(r.rec.Outbound, model.OutboundCall{
+			Stub: c.Stub, Step: c.Step, Method: c.Method, Path: c.Path, Query: c.Query,
+			Headers: flatHeaders(c.Headers), Body: bodyOf(c.Body, c.Headers.Get("Content-Type")),
+			Status: c.Status, Unmatched: c.Unmatched,
+		})
+	}
+}

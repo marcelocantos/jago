@@ -1,0 +1,25 @@
+# Copyright 2026 Marcelo Cantos
+# SPDX-License-Identifier: Apache-2.0
+#
+# The oracle maker's negative control: the same build, started with a
+# property that changes the error code of an overdraft. A correct oracle
+# reports the transfer-insufficient-funds case on the HTTP channel.
+name: ledger-jvm-negative
+command:
+  - ${env:JAVA_HOME}/bin/java
+  - -XX:TieredStopAtLevel=1
+  - -Xshare:auto
+  - -jar
+  - ${STAND_DIR}/build/libs/ledger.jar
+  - --server.port=${HTTP_PORT}
+  - --spring.datasource.url=${JDBC_URL}
+  - --spring.datasource.username=${DB_USER}
+  - --spring.datasource.password=${DB_PASSWORD}
+  - --spring.kafka.bootstrap-servers=${KAFKA_BOOTSTRAP}
+  - --ledger.risk-url=${STUB_RISK_URL}
+  - --ledger.insufficient-funds-code=funds_insufficient
+ready:
+  http: /
+  timeout: 120s
+stop:
+  timeout: 20s

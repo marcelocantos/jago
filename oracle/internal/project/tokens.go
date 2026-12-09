@@ -1,0 +1,98 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+package project
+
+import (
+	"regexp"
+	"strings"
+	"time"
+)
+
+// timestampPattern matches an ISO-8601 date or date-time as one token, so
+// a clock reading is one value however many of its digits changed.
+const timestampPattern = `\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}(?::?\d{2})?)?)?`
+
+// Token classes.
+const (
+	ClassUUID = "uuid"
+	ClassTime = "time"
+	ClassNum  = "num"
+	ClassWord = "word"
+	ClassSep  = "sep"
+)
+
+var tokenRE = regexp.MustCompile(`(?i)([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})|(` +
+	timestampPattern + `)|(\d+(?:\.\d+)?)|([A-Za-z_][A-Za-z0-9_]*)|([^A-Za-z0-9_])`)
+
+// Token is one piece of a string leaf.
+type Token struct {
+	Text  string
+	Class string
+}
+
+// Tokenize splits a string into UUIDs, timestamps, numbers, words and
+// single separator characters. Noise is tracked per token, so a value
+// that embeds a generated id ("/transfers/<uuid>") keeps the rest of
+// its text under comparison.
+func Tokenize(s string) []Token {
+	var out []Token
+	for _, m := range tokenRE.FindAllStringSubmatchIndex(s, -1) {
+		cls := ClassSep
+		switch {
+		case m[2] >= 0:
+			cls = ClassUUID
+		case m[4] >= 0:
+			cls = ClassTime
+		case m[6] >= 0:
+			cls = ClassNum
+		case m[8] >= 0:
+			cls = ClassWord
+		}
+		out = append(out, Token{Text: s[m[0]:m[1]], Class: cls})
+	}
+	// Characters the pattern does not cover (non-ASCII letters) would be
+	// lost; keep the tokenisation lossless by falling back to one token.
+	n := 0
+	for _, t := range out {
+		n += len(t.Text)
+	}
+	if n != len(s) {
+		return []Token{{Text: s, Class: ClassWord}}
+	}
+	return out
+}
+
+// NormalizeToken gives a token's identity for correlation: instants are
+// rewritten in one UTC form and UUIDs in lower case, so two renderings of
+// the same generated value are the same value.
+func NormalizeToken(t Token) string {
+	switch t.Class {
+	case ClassUUID:
+		return strings.ToLower(t.Text)
+	case ClassTime:
+		if ts, ok := parseInstant(t.Text); ok {
+			return ts
+		}
+	}
+	return t.Text
+}
+
+// NormalizeLeaf applies NormalizeToken to a leaf that is one token.
+func NormalizeLeaf(s string) string {
+	toks := Tokenize(s)
+	if len(toks) == 1 {
+		return NormalizeToken(toks[0])
+	}
+	return s
+}
+
+func parseInstant(s string) (string, bool) {
+	s2 := strings.Replace(s, " ", "T", 1)
+	for _, layout := range []string{time.RFC3339Nano, "2006-01-02T15:04:05.999999999", "2006-01-02T15:04:05.999999999Z0700", "2006-01-02T15:04:05.999999999-07", "2006-01-02T15:04", "2006-01-02"} {
+		if t, err := time.Parse(layout, s2); err == nil {
+			return t.UTC().Format("2006-01-02T15:04:05.000000000Z"), true
+		}
+	}
+	return "", false
+}

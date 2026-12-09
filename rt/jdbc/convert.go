@@ -18,47 +18,61 @@ import (
 )
 
 // catalogue is what the driver has looked up in the system catalogue
-// for a data source: type names and which columns have a sequence
-// default.
+// for a data source: types it does not know by OID and which columns
+// have a sequence default.
 type catalogue struct {
-	mu        sync.Mutex
-	typeNames map[uint32]string
-	serial    map[[2]uint32]bool
+	mu     sync.Mutex
+	types  map[uint32]typeInfo
+	serial map[[2]uint32]bool
 }
 
 var catalogues sync.Map // *DataSource -> *catalogue
 
 func (ds *DataSource) catalogue() *catalogue {
-	c, _ := catalogues.LoadOrStore(ds, &catalogue{typeNames: map[uint32]string{}, serial: map[[2]uint32]bool{}})
+	c, _ := catalogues.LoadOrStore(ds, &catalogue{types: map[uint32]typeInfo{}, serial: map[[2]uint32]bool{}})
 	return c.(*catalogue)
 }
 
-// typeName is the name of a type the driver does not know by OID. Like
-// pgjdbc, it asks the catalogue once per type.
-func (ds *DataSource) typeName(con *Connection, oid uint32) string {
+// lookupType describes a type the driver does not know by OID. Like
+// pgjdbc, it asks the catalogue once per type: an enum is read as a
+// string, an array as an array, anything else as an object of the
+// type's name.
+func (ds *DataSource) lookupType(con *Connection, oid uint32) typeInfo {
 	cat := ds.catalogue()
 	cat.mu.Lock()
-	name, ok := cat.typeNames[oid]
+	info, ok := cat.types[oid]
 	cat.mu.Unlock()
 	if ok {
-		return name
+		return info
 	}
-	st := pgwire.Prepare(con.pc, "SELECT n.nspname = ANY(current_schemas(true)), n.nspname, t.typname "+
+	st := pgwire.Prepare(con.pc, "SELECT n.nspname = ANY(current_schemas(true)), n.nspname, t.typname, t.typtype, "+
+		"t.typinput = 'pg_catalog.array_in'::regproc "+
 		"FROM pg_catalog.pg_type t JOIN pg_catalog.pg_namespace n ON t.typnamespace = n.oid WHERE t.oid = ?", nil)
 	check(st.SetParam(1, pgwire.Param{OID: oidOID, Text: strconv.FormatUint(uint64(oid), 10)}))
 	res, err := st.ExecuteQuery(con.ctx, "")
 	check(err)
-	name = "unknown"
+	info = typeInfo{"unknown", TypesOther, "java.lang.Object"}
 	if len(res.Rows) > 0 {
-		name = string(res.Rows[0][2])
-		if string(res.Rows[0][0]) != "t" {
-			name = `"` + string(res.Rows[0][1]) + `"."` + name + `"`
+		row := res.Rows[0]
+		info.name = string(row[2])
+		if string(row[0]) != "t" {
+			info.name = `"` + string(row[1]) + `"."` + info.name + `"`
+		}
+		switch {
+		case string(row[4]) == "t":
+			info.sqlType, info.class = TypesArray, "java.sql.Array"
+		case string(row[3]) == "e":
+			info.sqlType, info.class = TypesVarchar, "java.lang.String"
+		case string(row[3]) == "c":
+			info.sqlType = TypesStruct
+		case string(row[3]) == "d":
+			info.sqlType = TypesDistinct
 		}
 	}
 	cat.mu.Lock()
-	cat.typeNames[oid] = name
+	cat.types[oid] = info
 	cat.mu.Unlock()
-	return name
+	return info
 }
 
 // autoIncrement says whether a table column has a sequence default or
@@ -636,7 +650,16 @@ func convertValueToRequiredType(value any, required *java.Class) any {
 			if strings.TrimSpace(v) == "" {
 				return nil
 			}
-			return java.EnumValueOf(required, strings.TrimSpace(v))
+			var constant any
+			if thrown := catch(func() { constant = java.EnumValueOf(required, strings.TrimSpace(v)) }); thrown != nil {
+				cause := java.Caught(thrown)
+				if cause == nil {
+					panic(thrown)
+				}
+				throwJava(java.New2((*ConversionFailedException).InitMC,
+					"Failed to convert from type [java.lang.String] to type ["+name+"] for value ["+v+"]", cause))
+			}
+			return constant
 		case name == "java.lang.Character" && len([]rune(v)) == 1:
 			return java.BoxChar(uint16([]rune(v)[0]))
 		}

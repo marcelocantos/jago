@@ -1,0 +1,312 @@
+{
+  "scenario": "jdbc/custom-types",
+  "steps": [
+    {
+      "name": "rows",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "map",
+            "class": "org.springframework.util.LinkedCaseInsensitiveMap",
+            "entries": [
+              [
+                {
+                  "type": "java.lang.String",
+                  "value": "id"
+                },
+                {
+                  "type": "java.lang.Integer",
+                  "value": "1"
+                }
+              ],
+              [
+                {
+                  "type": "java.lang.String",
+                  "value": "name"
+                },
+                {
+                  "type": "java.lang.String",
+                  "value": "ann"
+                }
+              ],
+              [
+                {
+                  "type": "java.lang.String",
+                  "value": "mood"
+                },
+                {
+                  "type": "java.lang.String",
+                  "value": "happy"
+                }
+              ],
+              [
+                {
+                  "type": "java.lang.String",
+                  "value": "tags"
+                },
+                {
+                  "type": "java.sql.Array",
+                  "value": "{a,b}"
+                }
+              ]
+            ]
+          },
+          {
+            "type": "map",
+            "class": "org.springframework.util.LinkedCaseInsensitiveMap",
+            "entries": [
+              [
+                {
+                  "type": "java.lang.String",
+                  "value": "id"
+                },
+                {
+                  "type": "java.lang.Integer",
+                  "value": "2"
+                }
+              ],
+              [
+                {
+                  "type": "java.lang.String",
+                  "value": "name"
+                },
+                {
+                  "type": "java.lang.String",
+                  "value": "ben"
+                }
+              ],
+              [
+                {
+                  "type": "java.lang.String",
+                  "value": "mood"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              [
+                {
+                  "type": "java.lang.String",
+                  "value": "tags"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "enum-as-string",
+      "value": {
+        "type": "java.lang.String",
+        "value": "happy"
+      }
+    },
+    {
+      "name": "enum-as-object",
+      "value": {
+        "type": "java.lang.String",
+        "value": "happy"
+      }
+    },
+    {
+      "name": "metadata",
+      "value": {
+        "type": "java.lang.String",
+        "value": "happy/java.lang.String/mood/12/java.lang.String/{a,b}/_text/2003"
+      }
+    },
+    {
+      "name": "bind-string-fails",
+      "exception": {
+        "class": "org.springframework.jdbc.BadSqlGrammarException",
+        "message": "PreparedStatementCallback; bad SQL grammar [UPDATE person SET mood = ? WHERE id = 2]",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: column \"mood\" is of type mood but expression is of type character varying\n  Hint: You will need to rewrite or cast the expression.\n  Position: 26",
+          "sql_state": "42804"
+        }
+      }
+    },
+    {
+      "name": "bind-cast",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "bind-other",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "bind-java-enum-other",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "java-enum-from-text",
+      "value": {
+        "type": "jago.recorder.TypeScenarios$Colour",
+        "value": "GREEN"
+      }
+    },
+    {
+      "name": "java-enum-bad",
+      "exception": {
+        "class": "org.springframework.core.convert.ConversionFailedException",
+        "message": "Failed to convert from type [java.lang.String] to type [jago.recorder.TypeScenarios$Colour] for value [PURPLE]",
+        "cause": {
+          "class": "java.lang.IllegalArgumentException",
+          "message": "No enum constant jago.recorder.TypeScenarios.Colour.PURPLE"
+        }
+      }
+    },
+    {
+      "name": "java-enum-from-pg-enum",
+      "value": {
+        "type": "java.lang.String",
+        "value": "HAPPY"
+      }
+    },
+    {
+      "name": "where-enum",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "ann"
+          }
+        ]
+      }
+    }
+  ],
+  "tables": {
+    "account": [
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":100.00,\"active\":true,\"note\":null}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"second\"}",
+      "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"closed\"}"
+    ],
+    "audit": [],
+    "deferred_ref": [],
+    "entry": [
+      "{\"id\":1,\"account_id\":1,\"amount\":10.00,\"memo\":\"open\",\"created_at\":\"2024-03-01T09:30:00\"}",
+      "{\"id\":2,\"account_id\":1,\"amount\":-2.50,\"memo\":null,\"created_at\":\"2024-03-02T10:00:00\"}",
+      "{\"id\":3,\"account_id\":2,\"amount\":50.50,\"memo\":\"open\",\"created_at\":\"2024-03-03T11:15:30.123456\"}"
+    ],
+    "person": [
+      "{\"id\":1,\"name\":\"ann\",\"mood\":\"happy\",\"tags\":[\"a\",\"b\"]}",
+      "{\"id\":2,\"name\":\"RED\",\"mood\":\"calm\",\"tags\":null}"
+    ],
+    "typed": [
+      "{\"id\":1,\"c_bool\":true,\"c_int2\":7,\"c_int4\":42,\"c_int8\":9000000000,\"c_float4\":1.5,\"c_float8\":2.25,\"c_numeric\":1234.560000,\"c_text\":\"text value\",\"c_varchar\":\"varchar value\",\"c_char\":\"ab   \",\"c_date\":\"2024-02-29\",\"c_time\":\"13:45:10\",\"c_ts\":\"2024-02-29T13:45:10.5\",\"c_tstz\":\"2024-02-29T13:45:10.5+00:00\",\"c_uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"c_bytea\":\"\\\\x00017f80ff\",\"c_jsonb\":{\"k\": [1, 2]},\"c_ints\":[1,2,3]}",
+      "{\"id\":2,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}"
+    ]
+  },
+  "transcript": {
+    "entries": [
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM person ORDER BY id",
+        "raw": "execute \u003cunnamed\u003e: SELECT * FROM person ORDER BY id"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT mood FROM person WHERE id = 1",
+        "raw": "execute \u003cunnamed\u003e: SELECT mood FROM person WHERE id = 1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT mood FROM person WHERE id = 1",
+        "raw": "execute \u003cunnamed\u003e: SELECT mood FROM person WHERE id = 1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT mood, tags FROM person WHERE id = 1",
+        "raw": "execute \u003cunnamed\u003e: SELECT mood, tags FROM person WHERE id = 1"
+      },
+      {
+        "conn": 1,
+        "error": "column \"mood\" is of type mood but expression is of type character varying",
+        "sql_state": "42804",
+        "raw": "column \"mood\" is of type mood but expression is of type character varying"
+      },
+      {
+        "conn": 1,
+        "sql": "UPDATE person SET mood = $1::mood WHERE id = 2",
+        "parameters": "$1 = 'sad'",
+        "raw": "execute \u003cunnamed\u003e: UPDATE person SET mood = $1::mood WHERE id = 2"
+      },
+      {
+        "conn": 1,
+        "sql": "UPDATE person SET mood = $1 WHERE id = 2",
+        "parameters": "$1 = 'calm'",
+        "raw": "execute \u003cunnamed\u003e: UPDATE person SET mood = $1 WHERE id = 2"
+      },
+      {
+        "conn": 1,
+        "sql": "UPDATE person SET name = $1 WHERE id = 2",
+        "parameters": "$1 = 'RED'",
+        "raw": "execute \u003cunnamed\u003e: UPDATE person SET name = $1 WHERE id = 2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 'GREEN'::text",
+        "raw": "execute \u003cunnamed\u003e: SELECT 'GREEN'::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 'PURPLE'::text",
+        "raw": "execute \u003cunnamed\u003e: SELECT 'PURPLE'::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT upper(mood::text)::text FROM person WHERE id = 1",
+        "raw": "execute \u003cunnamed\u003e: SELECT upper(mood::text)::text FROM person WHERE id = 1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT name FROM person WHERE mood = $1::mood",
+        "parameters": "$1 = 'happy'",
+        "raw": "execute \u003cunnamed\u003e: SELECT name FROM person WHERE mood = $1::mood"
+      }
+    ],
+    "housekeeping": [
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'jago-peer'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'jago-peer'"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT n.nspname = ANY(current_schemas(true)), n.nspname, t.typname FROM pg_catalog.pg_type t JOIN pg_catalog.pg_namespace n ON t.typnamespace = n.oid WHERE t.oid = $1",
+        "parameters": "$1 = '16436'",
+        "raw": "execute \u003cunnamed\u003e: SELECT n.nspname = ANY(current_schemas(true)), n.nspname, t.typname FROM pg_catalog.pg_type t JOIN pg_catalog.pg_namespace n ON t.typnamespace = n.oid WHERE t.oid = $1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT typinput='pg_catalog.array_in'::regproc as is_array, typtype, typname, pg_type.oid   FROM pg_catalog.pg_type   LEFT JOIN (select ns.oid as nspoid, ns.nspname, r.r           from pg_namespace as ns           join ( select s.r, (current_schemas(false))[s.r] as nspname                    from generate_series(1, array_upper(current_schemas(false), 1)) as s(r) ) as r          using ( nspname )        ) as sp     ON sp.nspoid = typnamespace  WHERE pg_type.oid = $1  ORDER BY sp.r, pg_type.oid DESC",
+        "parameters": "$1 = '16436'",
+        "raw": "execute \u003cunnamed\u003e: SELECT typinput='pg_catalog.array_in'::regproc as is_array, typtype, typname, pg_type.oid   FROM pg_catalog.pg_type   LEFT JOIN (select ns.oid as nspoid, ns.nspname, r.r           from pg_namespace as ns           join ( select s.r, (current_schemas(false))[s.r] as nspname                    from generate_series(1, array_upper(current_schemas(false), 1)) as s(r) ) as r          using ( nspname )        ) as sp     ON sp.nspoid = typnamespace  WHERE pg_type.oid = $1  ORDER BY sp.r, pg_type.oid DESC"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT c.oid, a.attnum, a.attname, c.relname, n.nspname, a.attnotnull OR (t.typtype = 'd' AND t.typnotnull), a.attidentity != '' OR pg_catalog.pg_get_expr(d.adbin, d.adrelid) LIKE '%nextval(%' FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON (c.relnamespace = n.oid) JOIN pg_catalog.pg_attribute a ON (c.oid = a.attrelid) JOIN pg_catalog.pg_type t ON (a.atttypid = t.oid) LEFT JOIN pg_catalog.pg_attrdef d ON (d.adrelid = a.attrelid AND d.adnum = a.attnum) JOIN (SELECT 16443 AS oid , 3 AS attnum UNION ALL SELECT 16443, 4) vals ON (c.oid = vals.oid AND a.attnum = vals.attnum) where c.oid in (16443)",
+        "raw": "execute \u003cunnamed\u003e: SELECT c.oid, a.attnum, a.attname, c.relname, n.nspname, a.attnotnull OR (t.typtype = 'd' AND t.typnotnull), a.attidentity != '' OR pg_catalog.pg_get_expr(d.adbin, d.adrelid) LIKE '%nextval(%' FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON (c.relnamespace = n.oid) JOIN pg_catalog.pg_attribute a ON (c.oid = a.attrelid) JOIN pg_catalog.pg_type t ON (a.atttypid = t.oid) LEFT JOIN pg_catalog.pg_attrdef d ON (d.adrelid = a.attrelid AND d.adnum = a.attnum) JOIN (SELECT 16443 AS oid , 3 AS attnum UNION ALL SELECT 16443, 4) vals ON (c.oid = vals.oid AND a.attnum = vals.attnum) where c.oid in (16443)"
+      }
+    ]
+  }
+}

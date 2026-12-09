@@ -113,6 +113,9 @@ var noise = []struct {
 	{regexp.MustCompile(`request timed out after \d+ms`), "request timed out after <N>ms"},
 	{regexp.MustCompile(`deadline was .*$`), "deadline was <T>"},
 	{regexp.MustCompile(`\[B@[0-9a-f]+`), "[B@<hash>"},
+	// A byte array's default toString parsed as a number: how much of
+	// it Java's BigInteger quotes depends on the length of the hash.
+	{regexp.MustCompile(`For input string: "\[B?"`), `For input string: "[B@<hash> prefix"`},
 }
 
 func mask(s *string) *string {

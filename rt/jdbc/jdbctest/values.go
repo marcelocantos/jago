@@ -107,9 +107,12 @@ func UtilDate(millis int64) *JavaValue {
 // Colour is the recorder's enum TypeScenarios.Colour.
 type Colour struct{ java.Enum }
 
-var colourClass = java.NewClass("jago.recorder.TypeScenarios$Colour", "Colour", java.KindEnum)
+// ColourClass is Colour.class.
+var ColourClass = java.NewEnumClass("jago.recorder.TypeScenarios$Colour", "Colour", func() []any {
+	return []any{ColourRed, ColourGreen}
+})
 
-func (c *Colour) Class_() *java.Class { return colourClass }
+func (c *Colour) Class_() *java.Class { return ColourClass }
 
 // The enum's constants.
 var (

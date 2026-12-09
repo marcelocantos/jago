@@ -590,10 +590,9 @@ func (rs *ResultSet) typeInfo(index int32) typeInfo {
 	if oid == 705 { // unknown
 		return typeInfo{"unknown", TypesOther, "java.lang.String"}
 	}
-	// A type the driver would look up in pg_type: an enum, a domain,
-	// a composite. Its values are text.
-	name := rs.con.ds.typeName(rs.con, oid)
-	return typeInfo{name, TypesOther, "java.lang.Object"}
+	// A type the driver looks up in pg_type: an enum, a domain, a
+	// composite, an array of one of those.
+	return rs.con.ds.lookupType(rs.con, oid)
 }
 
 // GetObject is getObject(index): the Java class pgjdbc maps the
@@ -637,6 +636,11 @@ func (rs *ResultSet) GetObject(index int32) any {
 		a := &Array{text: string(v), typeName: info.name}
 		a.SetSelf(a)
 		return a
+	}
+	switch info.sqlType {
+	case TypesStruct, TypesDistinct:
+		throwJava(java.NewUnsupportedOperationException("rt/jdbc: reading a column of the composite or domain type " + info.name +
+			" with getObject is not implemented"))
 	}
 	switch info.name {
 	case "unknown":

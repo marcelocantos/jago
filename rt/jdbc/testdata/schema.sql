@@ -53,3 +53,14 @@ CREATE TABLE audit (
     id    serial PRIMARY KEY,
     what  text NOT NULL
 );
+
+-- A PostgreSQL enum and an array column: types the driver has no Java
+-- class for.
+CREATE TYPE mood AS ENUM ('happy', 'sad', 'calm');
+
+CREATE TABLE person (
+    id    integer PRIMARY KEY,
+    name  text NOT NULL,
+    mood  mood,
+    tags  text[]
+);

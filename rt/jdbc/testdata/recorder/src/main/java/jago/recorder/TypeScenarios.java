@@ -266,6 +266,31 @@ final class TypeScenarios {
             }
         });
 
+        s.put("jdbc/custom-types", c -> {
+            c.step("rows", () -> c.jdbc.queryForList("SELECT * FROM person ORDER BY id"));
+            c.step("enum-as-string", () -> c.jdbc.queryForObject("SELECT mood FROM person WHERE id = 1", String.class));
+            c.step("enum-as-object", () -> c.jdbc.queryForObject("SELECT mood FROM person WHERE id = 1", Object.class));
+            c.step("metadata", () -> c.jdbc.query("SELECT mood, tags FROM person WHERE id = 1", rs -> {
+                rs.next();
+                ResultSetMetaData md = rs.getMetaData();
+                return rs.getString(1) + "/" + rs.getObject(1).getClass().getName() + "/" + md.getColumnTypeName(1) + "/"
+                        + md.getColumnType(1) + "/" + md.getColumnClassName(1) + "/" + rs.getString(2) + "/"
+                        + md.getColumnTypeName(2) + "/" + md.getColumnType(2);
+            }));
+            c.step("bind-string-fails", () -> c.jdbc.update("UPDATE person SET mood = ? WHERE id = 2", "sad"));
+            c.step("bind-cast", () -> c.jdbc.update("UPDATE person SET mood = ?::mood WHERE id = 2", "sad"));
+            c.step("bind-other", () -> c.jdbc.update("UPDATE person SET mood = ? WHERE id = 2",
+                    new SqlParameterValue(Types.OTHER, "calm")));
+            c.step("bind-java-enum-other", () -> c.jdbc.update("UPDATE person SET name = ? WHERE id = 2",
+                    new SqlParameterValue(Types.OTHER, Colour.RED)));
+            c.step("java-enum-from-text", () -> c.jdbc.queryForObject("SELECT 'GREEN'::text", Colour.class));
+            c.step("java-enum-bad", () -> c.jdbc.queryForObject("SELECT 'PURPLE'::text", Colour.class));
+            c.step("java-enum-from-pg-enum", () -> c.jdbc.queryForObject(
+                    "SELECT upper(mood::text)::text FROM person WHERE id = 1", String.class));
+            c.step("where-enum", () -> c.jdbc.queryForList("SELECT name FROM person WHERE mood = ?::mood", String.class,
+                    "happy"));
+        });
+
         s.put("jdbc/resultset-navigation", c -> {
             c.jdbc.query("SELECT id, owner AS \"Owner\", balance, note, id AS dup, owner AS dup FROM account ORDER BY id", rs -> {
                 c.step("row-before-next", () -> rs.getRow());

@@ -254,6 +254,44 @@ var typeScenarios = map[string]jdbctest.Scenario{
 		}
 	},
 
+	"jdbc/custom-types": func(c *Ctx) {
+		c.Step("rows", func() any { return c.JDBC.QueryForList(c.Th, "SELECT * FROM person ORDER BY id") })
+		c.Step("enum-as-string", func() any {
+			return c.JDBC.QueryForObjectType(c.Th, "SELECT mood FROM person WHERE id = 1", stringClass)
+		})
+		c.Step("enum-as-object", func() any {
+			return c.JDBC.QueryForObjectType(c.Th, "SELECT mood FROM person WHERE id = 1", objectClass)
+		})
+		c.Step("metadata", func() any {
+			return c.JDBC.QueryExtract(c.Th, "SELECT mood, tags FROM person WHERE id = 1", func(th *java.Thread, rs *jdbc.ResultSet) any {
+				rs.Next()
+				md := rs.GetMetaData()
+				return text(rs.GetString(1)) + "/" + java.GetClass(rs.GetObject(1)).GetName() + "/" + md.GetColumnTypeName(1) + "/" +
+					java.IntToString(md.GetColumnType(1)) + "/" + md.GetColumnClassName(1) + "/" + text(rs.GetString(2)) + "/" +
+					md.GetColumnTypeName(2) + "/" + java.IntToString(md.GetColumnType(2))
+			})
+		})
+		upd := func(name, sql string, a ...any) {
+			c.Step(name, func() any { return box(c.JDBC.UpdateArgs(c.Th, sql, a)) })
+		}
+		upd("bind-string-fails", "UPDATE person SET mood = ? WHERE id = 2", "sad")
+		upd("bind-cast", "UPDATE person SET mood = ?::mood WHERE id = 2", "sad")
+		upd("bind-other", "UPDATE person SET mood = ? WHERE id = 2", pv(jdbc.TypesOther, "calm"))
+		upd("bind-java-enum-other", "UPDATE person SET name = ? WHERE id = 2", pv(jdbc.TypesOther, jdbctest.ColourRed))
+		c.Step("java-enum-from-text", func() any {
+			return c.JDBC.QueryForObjectType(c.Th, "SELECT 'GREEN'::text", jdbctest.ColourClass)
+		})
+		c.Step("java-enum-bad", func() any {
+			return c.JDBC.QueryForObjectType(c.Th, "SELECT 'PURPLE'::text", jdbctest.ColourClass)
+		})
+		c.Step("java-enum-from-pg-enum", func() any {
+			return c.JDBC.QueryForObjectType(c.Th, "SELECT upper(mood::text)::text FROM person WHERE id = 1", stringClass)
+		})
+		c.Step("where-enum", func() any {
+			return c.JDBC.QueryForListTypeArgs(c.Th, "SELECT name FROM person WHERE mood = ?::mood", stringClass, args("happy"))
+		})
+	},
+
 	"jdbc/resultset-navigation": func(c *Ctx) {
 		c.JDBC.QueryExtract(c.Th, `SELECT id, owner AS "Owner", balance, note, id AS dup, owner AS dup FROM account ORDER BY id`,
 			func(th *java.Thread, rs *jdbc.ResultSet) any {

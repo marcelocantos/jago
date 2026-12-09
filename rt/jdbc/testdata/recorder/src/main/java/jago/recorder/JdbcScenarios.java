@@ -4,15 +4,20 @@
 package jago.recorder;
 
 import java.math.BigDecimal;
+import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.jdbc.core.BatchPreparedStatementSetter;
+import org.springframework.jdbc.core.ConnectionCallback;
+import org.springframework.jdbc.core.PreparedStatementSetter;
+import org.springframework.jdbc.core.StatementCallback;
 import org.springframework.jdbc.core.PreparedStatementCallback;
 import org.springframework.jdbc.core.ResultSetExtractor;
 import org.springframework.jdbc.core.RowMapper;
@@ -268,6 +273,60 @@ final class JdbcScenarios {
                 ps.setInt(2, 1);
                 return ps;
             }));
+        });
+
+        s.put("jdbc/callbacks", c -> {
+            c.step("connection-callback", () -> c.jdbc.execute((ConnectionCallback<String>) con -> {
+                String state = con.getAutoCommit() + "/" + con.isReadOnly();
+                try (PreparedStatement ps = con.prepareStatement("SELECT owner FROM account WHERE id = ?")) {
+                    ps.setInt(1, 2);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        rs.next();
+                        return state + "/" + rs.getString(1);
+                    }
+                }
+            }));
+            c.step("statement-callback", () -> c.jdbc.execute(
+                    (StatementCallback<Integer>) st -> st.executeUpdate("UPDATE account SET note = 'st' WHERE id = 1")));
+            c.step("statement-callback-fails", () -> c.jdbc.execute(
+                    (StatementCallback<Integer>) st -> st.executeUpdate("UPDATE nowhere SET x = 1")));
+            c.step("connection-callback-in-tx", () -> c.tx.required(() -> c.jdbc.execute((ConnectionCallback<String>) con -> {
+                boolean auto = con.getAutoCommit();
+                try (Statement st = con.createStatement()) {
+                    st.executeUpdate("UPDATE account SET note = 'cc' WHERE id = 2");
+                }
+                return "autoCommit=" + auto;
+            })));
+            c.step("data-source-connection-closed-uncommitted", () -> {
+                try (Connection con = c.dataSource.getConnection()) {
+                    con.setAutoCommit(false);
+                    try (Statement st = con.createStatement()) {
+                        st.executeUpdate("UPDATE account SET note = 'raw' WHERE id = 3");
+                    }
+                }
+                return c.jdbc.queryForObject("SELECT note FROM account WHERE id = 3", String.class);
+            });
+            c.step("data-source-connection-committed", () -> {
+                try (Connection con = c.dataSource.getConnection()) {
+                    con.setAutoCommit(false);
+                    try (Statement st = con.createStatement()) {
+                        st.executeUpdate("UPDATE account SET note = 'raw2' WHERE id = 3");
+                    }
+                    con.commit();
+                }
+                return c.jdbc.queryForObject("SELECT note FROM account WHERE id = 3", String.class);
+            });
+            c.step("setter-query", () -> c.jdbc.query("SELECT owner FROM account WHERE id > ? ORDER BY id",
+                    (PreparedStatementSetter) ps -> ps.setInt(1, 1), (RowMapper<String>) (rs, n) -> rs.getString(1)));
+            c.step("setter-update", () -> c.jdbc.update("UPDATE account SET note = ? WHERE id = ?",
+                    (PreparedStatementSetter) ps -> {
+                        ps.setString(1, "pss");
+                        ps.setInt(2, 1);
+                    }));
+            c.step("arg-types-query", () -> c.jdbc.queryForObject("SELECT owner FROM account WHERE id = ?",
+                    new Object[] {"2"}, new int[] {Types.INTEGER}, String.class));
+            c.step("arg-types-mismatch", () -> c.jdbc.update("UPDATE account SET note = ? WHERE id = ?",
+                    new Object[] {"x", 1}, new int[] {Types.VARCHAR}));
         });
 
         s.put("jdbc/errors", c -> {

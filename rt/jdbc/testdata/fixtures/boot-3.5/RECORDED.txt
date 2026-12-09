@@ -8,16 +8,18 @@ spring-jdbc: 6.2.19
 spring-tx: 6.2.19
 postgresql server: 16.15 (Debian 16.15-1.pgdg13+2) (postgres:16)
 jvm default time zone: America/New_York
-scenarios: 33
+scenarios: 35
   jdbc/batch-update
   jdbc/batch-update-failure
   jdbc/bind-sql-types
   jdbc/bind-types
+  jdbc/callbacks
   jdbc/client-errors
   jdbc/client-keys
   jdbc/client-mapped-class
   jdbc/client-query
   jdbc/client-update
+  jdbc/custom-types
   jdbc/errors
   jdbc/execute
   jdbc/generated-keys

@@ -359,6 +359,73 @@ var jdbcScenarios = map[string]jdbctest.Scenario{
 		})
 	},
 
+	"jdbc/callbacks": func(c *Ctx) {
+		c.Step("connection-callback", func() any {
+			return c.JDBC.ExecuteConnectionCallback(c.Th, func(th *java.Thread, con *jdbc.Connection) any {
+				state := boolText(con.GetAutoCommit()) + "/" + boolText(con.IsReadOnly())
+				ps := con.PrepareStatement("SELECT owner FROM account WHERE id = ?")
+				ps.SetInt(1, 2)
+				rs := ps.ExecuteQuery()
+				rs.Next()
+				return state + "/" + text(rs.GetString(1))
+			})
+		})
+		c.Step("statement-callback", func() any {
+			return c.JDBC.ExecuteStatementCallback(c.Th, func(th *java.Thread, st *jdbc.Statement) any {
+				return box(st.ExecuteUpdate("UPDATE account SET note = 'st' WHERE id = 1"))
+			})
+		})
+		c.Step("statement-callback-fails", func() any {
+			return c.JDBC.ExecuteStatementCallback(c.Th, func(th *java.Thread, st *jdbc.Statement) any {
+				return box(st.ExecuteUpdate("UPDATE nowhere SET x = 1"))
+			})
+		})
+		c.Step("connection-callback-in-tx", func() any {
+			return c.Tx(jdbctest.Required, func() any {
+				return c.JDBC.ExecuteConnectionCallback(c.Th, func(th *java.Thread, con *jdbc.Connection) any {
+					auto := con.GetAutoCommit()
+					con.CreateStatement().ExecuteUpdate("UPDATE account SET note = 'cc' WHERE id = 2")
+					return "autoCommit=" + boolText(auto)
+				})
+			})
+		})
+		note := func() any {
+			return c.JDBC.QueryForObjectType(c.Th, "SELECT note FROM account WHERE id = 3", stringClass)
+		}
+		c.Step("data-source-connection-closed-uncommitted", func() any {
+			con := c.DS.GetConnection(c.Th)
+			con.SetAutoCommit(false)
+			con.CreateStatement().ExecuteUpdate("UPDATE account SET note = 'raw' WHERE id = 3")
+			con.Close()
+			return note()
+		})
+		c.Step("data-source-connection-committed", func() any {
+			con := c.DS.GetConnection(c.Th)
+			con.SetAutoCommit(false)
+			con.CreateStatement().ExecuteUpdate("UPDATE account SET note = 'raw2' WHERE id = 3")
+			con.Commit()
+			con.Close()
+			return note()
+		})
+		c.Step("setter-query", func() any {
+			return c.JDBC.QuerySetter(c.Th, "SELECT owner FROM account WHERE id > ? ORDER BY id",
+				func(th *java.Thread, ps *jdbc.PreparedStatement) { ps.SetInt(1, 1) },
+				func(th *java.Thread, rs *jdbc.ResultSet, n int32) any { return java.SAny(rs.GetString(1)) })
+		})
+		c.Step("setter-update", func() any {
+			return box(c.JDBC.UpdateSetter(c.Th, "UPDATE account SET note = ? WHERE id = ?", func(th *java.Thread, ps *jdbc.PreparedStatement) {
+				ps.SetString(1, "pss")
+				ps.SetInt(2, 1)
+			}))
+		})
+		c.Step("arg-types-query", func() any {
+			return c.JDBC.QueryForObjectTypeArgTypes(c.Th, "SELECT owner FROM account WHERE id = ?", args("2"), []int32{jdbc.TypesInteger}, stringClass)
+		})
+		c.Step("arg-types-mismatch", func() any {
+			return box(c.JDBC.UpdateArgTypes(c.Th, "UPDATE account SET note = ? WHERE id = ?", args("x", I(1)), []int32{jdbc.TypesVarchar}))
+		})
+	},
+
 	"jdbc/errors": func(c *Ctx) {
 		upd := func(name, sql string, a ...any) {
 			c.Step(name, func() any { return box(c.JDBC.UpdateArgs(c.Th, sql, a)) })

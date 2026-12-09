@@ -1,5 +1,5 @@
 -- Run before every scenario by the harness, on its own connection.
-TRUNCATE account, entry, deferred_ref, typed, audit RESTART IDENTITY CASCADE;
+TRUNCATE account, entry, deferred_ref, typed, audit, person RESTART IDENTITY CASCADE;
 DROP TABLE IF EXISTS scratch;
 INSERT INTO account (id, owner, balance, active, note) VALUES
     (1, 'alice', 100.00, true, NULL),
@@ -15,3 +15,4 @@ INSERT INTO typed VALUES
      '123e4567-e89b-12d3-a456-426614174000', '\x00017f80ff', '{"k": [1, 2]}', '{1,2,3}'),
     (2, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
      NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+INSERT INTO person VALUES (1, 'ann', 'happy', '{a,b}'), (2, 'ben', NULL, NULL);

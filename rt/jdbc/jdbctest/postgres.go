@@ -52,7 +52,7 @@ const (
 )
 
 // Tables are dumped after every scenario, in this order.
-var Tables = []string{"account", "entry", "deferred_ref", "typed", "audit"}
+var Tables = []string{"account", "entry", "deferred_ref", "typed", "audit", "person"}
 
 // Postgres is one running PostgreSQL container.
 type Postgres struct {

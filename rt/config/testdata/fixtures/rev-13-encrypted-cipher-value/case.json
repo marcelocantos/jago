@@ -1,0 +1,6 @@
+{
+ "description": "Value prefixed with {cipher} (mentioned in docs/design/runtime-packs.md).",
+ "queries": [
+  "secret"
+ ]
+}

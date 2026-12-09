@@ -1,0 +1,814 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "s.v0": {
+   "found": true,
+   "value": "0.5"
+  },
+  "s.v1": {
+   "found": true,
+   "value": "0.5"
+  },
+  "s.v10": {
+   "found": true,
+   "value": "7"
+  },
+  "s.v11": {
+   "found": true,
+   "value": "0_"
+  },
+  "s.v12": {
+   "found": true,
+   "value": "0b_"
+  },
+  "s.v13": {
+   "found": true,
+   "value": "0b__"
+  },
+  "s.v14": {
+   "found": true,
+   "value": "-1"
+  },
+  "s.v15": {
+   "found": true,
+   "value": "1"
+  },
+  "s.v16": {
+   "found": true,
+   "value": "-1"
+  },
+  "s.v17": {
+   "found": true,
+   "value": "0x-1"
+  },
+  "s.v18": {
+   "found": true,
+   "value": "-7"
+  },
+  "s.v19": {
+   "found": true,
+   "value": "+0_"
+  },
+  "s.v2": {
+   "found": true,
+   "value": "1e_5"
+  },
+  "s.v20": {
+   "found": true,
+   "value": "0"
+  },
+  "s.v21": {
+   "found": true,
+   "value": "0"
+  },
+  "s.v22": {
+   "found": true,
+   "value": "0_8_"
+  },
+  "s.v23": {
+   "found": true,
+   "value": "0_9"
+  },
+  "s.v24": {
+   "found": true,
+   "value": "-0_"
+  },
+  "s.v25": {
+   "found": true,
+   "value": "-_"
+  },
+  "s.v26": {
+   "found": true,
+   "value": "_"
+  },
+  "s.v27": {
+   "found": true,
+   "value": "__"
+  },
+  "s.v28": {
+   "found": true,
+   "value": "___"
+  },
+  "s.v29": {
+   "found": true,
+   "value": "-_"
+  },
+  "s.v3": {
+   "found": true,
+   "value": "1e5_"
+  },
+  "s.v30": {
+   "found": true,
+   "value": "+_"
+  },
+  "s.v31": {
+   "found": true,
+   "value": "0x_"
+  },
+  "s.v32": {
+   "found": true,
+   "value": "1"
+  },
+  "s.v33": {
+   "found": true,
+   "value": "-0b_"
+  },
+  "s.v34": {
+   "found": true,
+   "value": "1:3_0"
+  },
+  "s.v35": {
+   "found": true,
+   "value": "90"
+  },
+  "s.v36": {
+   "found": true,
+   "value": "1:_30"
+  },
+  "s.v37": {
+   "found": true,
+   "value": "1:30_"
+  },
+  "s.v38": {
+   "found": true,
+   "value": "1:30:_"
+  },
+  "s.v39": {
+   "found": true,
+   "value": "190:20_:30"
+  },
+  "s.v4": {
+   "found": true,
+   "value": "100000.0"
+  },
+  "s.v40": {
+   "found": true,
+   "value": "190:2_0:30"
+  },
+  "s.v41": {
+   "found": true,
+   "value": "5430.5"
+  },
+  "s.v42": {
+   "found": true,
+   "value": "5430.0"
+  },
+  "s.v43": {
+   "found": true,
+   "value": "5430.0"
+  },
+  "s.v44": {
+   "found": true,
+   "value": "1:30.e1"
+  },
+  "s.v45": {
+   "found": true,
+   "value": "1:30.5e1"
+  },
+  "s.v46": {
+   "found": true,
+   "value": "-5430.5"
+  },
+  "s.v47": {
+   "found": true,
+   "value": "685230.15"
+  },
+  "s.v48": {
+   "found": true,
+   "value": "60"
+  },
+  "s.v49": {
+   "found": true,
+   "value": "65"
+  },
+  "s.v5": {
+   "found": true,
+   "value": "1.e_5"
+  },
+  "s.v50": {
+   "found": true,
+   "value": "65"
+  },
+  "s.v51": {
+   "found": true,
+   "value": "01:30"
+  },
+  "s.v52": {
+   "found": true,
+   "value": "630"
+  },
+  "s.v53": {
+   "found": true,
+   "value": "0.5:30"
+  },
+  "s.v54": {
+   "found": true,
+   "value": "1:30:60"
+  },
+  "s.v55": {
+   "found": true,
+   "value": "5405"
+  },
+  "s.v56": {
+   "found": true,
+   "value": "7199"
+  },
+  "s.v57": {
+   "found": true,
+   "value": "325830"
+  },
+  "s.v58": {
+   "found": true,
+   "value": "1e1_0"
+  },
+  "s.v59": {
+   "found": true,
+   "value": "1500.0"
+  },
+  "s.v6": {
+   "found": true,
+   "value": "1.0"
+  },
+  "s.v60": {
+   "found": true,
+   "value": "1.5e_3"
+  },
+  "s.v61": {
+   "found": true,
+   "value": "1000.0"
+  },
+  "s.v62": {
+   "found": true,
+   "value": "-0.5"
+  },
+  "s.v63": {
+   "found": true,
+   "value": "-5.0E-4"
+  },
+  "s.v64": {
+   "found": true,
+   "value": "500.0"
+  },
+  "s.v65": {
+   "found": true,
+   "value": "500.0"
+  },
+  "s.v66": {
+   "found": true,
+   "value": "1000.0"
+  },
+  "s.v67": {
+   "found": true,
+   "value": "0.005"
+  },
+  "s.v68": {
+   "found": true,
+   "value": "1000.0"
+  },
+  "s.v69": {
+   "found": true,
+   "value": "1.5e5.5"
+  },
+  "s.v7": {
+   "found": true,
+   "value": "1000.0"
+  },
+  "s.v70": {
+   "found": true,
+   "value": "0.0"
+  },
+  "s.v71": {
+   "found": true,
+   "value": "-0.0"
+  },
+  "s.v72": {
+   "found": true,
+   "value": "0.0"
+  },
+  "s.v73": {
+   "found": true,
+   "value": "0.5"
+  },
+  "s.v74": {
+   "found": true,
+   "value": "0.5"
+  },
+  "s.v75": {
+   "found": true,
+   "value": "0x1.5"
+  },
+  "s.v76": {
+   "found": true,
+   "value": "0b1.5"
+  },
+  "s.v77": {
+   "found": true,
+   "value": "0b1e5"
+  },
+  "s.v78": {
+   "found": true,
+   "value": "10.5"
+  },
+  "s.v79": {
+   "found": true,
+   "value": "85.0"
+  },
+  "s.v8": {
+   "found": true,
+   "value": "1"
+  },
+  "s.v80": {
+   "found": true,
+   "value": "-Infinity"
+  },
+  "s.v81": {
+   "found": true,
+   "value": "Infinity"
+  },
+  "s.v82": {
+   "found": true,
+   "value": "-Infinity"
+  },
+  "s.v83": {
+   "found": true,
+   "value": ".INFx"
+  },
+  "s.v84": {
+   "found": true,
+   "value": "+.nan"
+  },
+  "s.v85": {
+   "found": true,
+   "value": "0.nan"
+  },
+  "s.v86": {
+   "found": true,
+   "value": ".inf_"
+  },
+  "s.v9": {
+   "found": true,
+   "value": "1"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "s.v0": {
+   "found": true,
+   "value": "0.5"
+  },
+  "s.v1": {
+   "found": true,
+   "value": "0.5"
+  },
+  "s.v10": {
+   "found": true,
+   "value": "7"
+  },
+  "s.v11": {
+   "found": true,
+   "value": "0_"
+  },
+  "s.v12": {
+   "found": true,
+   "value": "0b_"
+  },
+  "s.v13": {
+   "found": true,
+   "value": "0b__"
+  },
+  "s.v14": {
+   "found": true,
+   "value": "-1"
+  },
+  "s.v15": {
+   "found": true,
+   "value": "1"
+  },
+  "s.v16": {
+   "found": true,
+   "value": "-1"
+  },
+  "s.v17": {
+   "found": true,
+   "value": "0x-1"
+  },
+  "s.v18": {
+   "found": true,
+   "value": "-7"
+  },
+  "s.v19": {
+   "found": true,
+   "value": "+0_"
+  },
+  "s.v2": {
+   "found": true,
+   "value": "1e_5"
+  },
+  "s.v20": {
+   "found": true,
+   "value": "0"
+  },
+  "s.v21": {
+   "found": true,
+   "value": "0"
+  },
+  "s.v22": {
+   "found": true,
+   "value": "0_8_"
+  },
+  "s.v23": {
+   "found": true,
+   "value": "0_9"
+  },
+  "s.v24": {
+   "found": true,
+   "value": "-0_"
+  },
+  "s.v25": {
+   "found": true,
+   "value": "-_"
+  },
+  "s.v26": {
+   "found": true,
+   "value": "_"
+  },
+  "s.v27": {
+   "found": true,
+   "value": "__"
+  },
+  "s.v28": {
+   "found": true,
+   "value": "___"
+  },
+  "s.v29": {
+   "found": true,
+   "value": "-_"
+  },
+  "s.v3": {
+   "found": true,
+   "value": "1e5_"
+  },
+  "s.v30": {
+   "found": true,
+   "value": "+_"
+  },
+  "s.v31": {
+   "found": true,
+   "value": "0x_"
+  },
+  "s.v32": {
+   "found": true,
+   "value": "1"
+  },
+  "s.v33": {
+   "found": true,
+   "value": "-0b_"
+  },
+  "s.v34": {
+   "found": true,
+   "value": "1:3_0"
+  },
+  "s.v35": {
+   "found": true,
+   "value": "90"
+  },
+  "s.v36": {
+   "found": true,
+   "value": "1:_30"
+  },
+  "s.v37": {
+   "found": true,
+   "value": "1:30_"
+  },
+  "s.v38": {
+   "found": true,
+   "value": "1:30:_"
+  },
+  "s.v39": {
+   "found": true,
+   "value": "190:20_:30"
+  },
+  "s.v4": {
+   "found": true,
+   "value": "100000.0"
+  },
+  "s.v40": {
+   "found": true,
+   "value": "190:2_0:30"
+  },
+  "s.v41": {
+   "found": true,
+   "value": "5430.5"
+  },
+  "s.v42": {
+   "found": true,
+   "value": "5430.0"
+  },
+  "s.v43": {
+   "found": true,
+   "value": "5430.0"
+  },
+  "s.v44": {
+   "found": true,
+   "value": "1:30.e1"
+  },
+  "s.v45": {
+   "found": true,
+   "value": "1:30.5e1"
+  },
+  "s.v46": {
+   "found": true,
+   "value": "-5430.5"
+  },
+  "s.v47": {
+   "found": true,
+   "value": "685230.15"
+  },
+  "s.v48": {
+   "found": true,
+   "value": "60"
+  },
+  "s.v49": {
+   "found": true,
+   "value": "65"
+  },
+  "s.v5": {
+   "found": true,
+   "value": "1.e_5"
+  },
+  "s.v50": {
+   "found": true,
+   "value": "65"
+  },
+  "s.v51": {
+   "found": true,
+   "value": "01:30"
+  },
+  "s.v52": {
+   "found": true,
+   "value": "630"
+  },
+  "s.v53": {
+   "found": true,
+   "value": "0.5:30"
+  },
+  "s.v54": {
+   "found": true,
+   "value": "1:30:60"
+  },
+  "s.v55": {
+   "found": true,
+   "value": "5405"
+  },
+  "s.v56": {
+   "found": true,
+   "value": "7199"
+  },
+  "s.v57": {
+   "found": true,
+   "value": "325830"
+  },
+  "s.v58": {
+   "found": true,
+   "value": "1e1_0"
+  },
+  "s.v59": {
+   "found": true,
+   "value": "1500.0"
+  },
+  "s.v6": {
+   "found": true,
+   "value": "1.0"
+  },
+  "s.v60": {
+   "found": true,
+   "value": "1.5e_3"
+  },
+  "s.v61": {
+   "found": true,
+   "value": "1000.0"
+  },
+  "s.v62": {
+   "found": true,
+   "value": "-0.5"
+  },
+  "s.v63": {
+   "found": true,
+   "value": "-5.0E-4"
+  },
+  "s.v64": {
+   "found": true,
+   "value": "500.0"
+  },
+  "s.v65": {
+   "found": true,
+   "value": "500.0"
+  },
+  "s.v66": {
+   "found": true,
+   "value": "1000.0"
+  },
+  "s.v67": {
+   "found": true,
+   "value": "0.005"
+  },
+  "s.v68": {
+   "found": true,
+   "value": "1000.0"
+  },
+  "s.v69": {
+   "found": true,
+   "value": "1.5e5.5"
+  },
+  "s.v7": {
+   "found": true,
+   "value": "1000.0"
+  },
+  "s.v70": {
+   "found": true,
+   "value": "0.0"
+  },
+  "s.v71": {
+   "found": true,
+   "value": "-0.0"
+  },
+  "s.v72": {
+   "found": true,
+   "value": "0.0"
+  },
+  "s.v73": {
+   "found": true,
+   "value": "0.5"
+  },
+  "s.v74": {
+   "found": true,
+   "value": "0.5"
+  },
+  "s.v75": {
+   "found": true,
+   "value": "0x1.5"
+  },
+  "s.v76": {
+   "found": true,
+   "value": "0b1.5"
+  },
+  "s.v77": {
+   "found": true,
+   "value": "0b1e5"
+  },
+  "s.v78": {
+   "found": true,
+   "value": "10.5"
+  },
+  "s.v79": {
+   "found": true,
+   "value": "85.0"
+  },
+  "s.v8": {
+   "found": true,
+   "value": "1"
+  },
+  "s.v80": {
+   "found": true,
+   "value": "-Infinity"
+  },
+  "s.v81": {
+   "found": true,
+   "value": "Infinity"
+  },
+  "s.v82": {
+   "found": true,
+   "value": "-Infinity"
+  },
+  "s.v83": {
+   "found": true,
+   "value": ".INFx"
+  },
+  "s.v84": {
+   "found": true,
+   "value": "+.nan"
+  },
+  "s.v85": {
+   "found": true,
+   "value": "0.nan"
+  },
+  "s.v86": {
+   "found": true,
+   "value": ".inf_"
+  },
+  "s.v9": {
+   "found": true,
+   "value": "1"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'": [
+   "s.v0",
+   "s.v1",
+   "s.v10",
+   "s.v11",
+   "s.v12",
+   "s.v13",
+   "s.v14",
+   "s.v15",
+   "s.v16",
+   "s.v17",
+   "s.v18",
+   "s.v19",
+   "s.v2",
+   "s.v20",
+   "s.v21",
+   "s.v22",
+   "s.v23",
+   "s.v24",
+   "s.v25",
+   "s.v26",
+   "s.v27",
+   "s.v28",
+   "s.v29",
+   "s.v3",
+   "s.v30",
+   "s.v31",
+   "s.v32",
+   "s.v33",
+   "s.v34",
+   "s.v35",
+   "s.v36",
+   "s.v37",
+   "s.v38",
+   "s.v39",
+   "s.v4",
+   "s.v40",
+   "s.v41",
+   "s.v42",
+   "s.v43",
+   "s.v44",
+   "s.v45",
+   "s.v46",
+   "s.v47",
+   "s.v48",
+   "s.v49",
+   "s.v5",
+   "s.v50",
+   "s.v51",
+   "s.v52",
+   "s.v53",
+   "s.v54",
+   "s.v55",
+   "s.v56",
+   "s.v57",
+   "s.v58",
+   "s.v59",
+   "s.v6",
+   "s.v60",
+   "s.v61",
+   "s.v62",
+   "s.v63",
+   "s.v64",
+   "s.v65",
+   "s.v66",
+   "s.v67",
+   "s.v68",
+   "s.v69",
+   "s.v7",
+   "s.v70",
+   "s.v71",
+   "s.v72",
+   "s.v73",
+   "s.v74",
+   "s.v75",
+   "s.v76",
+   "s.v77",
+   "s.v78",
+   "s.v79",
+   "s.v8",
+   "s.v80",
+   "s.v81",
+   "s.v82",
+   "s.v83",
+   "s.v84",
+   "s.v85",
+   "s.v86",
+   "s.v9"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {}
+}

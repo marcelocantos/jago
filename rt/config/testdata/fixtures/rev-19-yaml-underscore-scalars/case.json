@@ -1,0 +1,12 @@
+{
+ "description": "YAML plain scalars made of underscores or prefix+underscore.",
+ "queries": [
+  "single",
+  "triple",
+  "hexU",
+  "binU",
+  "octU",
+  "dashU",
+  "dotU"
+ ]
+}

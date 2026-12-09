@@ -1,0 +1,11 @@
+{
+ "description": "Placeholders in spring.profiles.include and spring.profiles.default.",
+ "environ": [
+  "INC_P=extra",
+  "DEF_P=mydef"
+ ],
+ "queries": [
+  "from-extra",
+  "from-def"
+ ]
+}

@@ -1,0 +1,16 @@
+# working directory: <fixture>/work (empty if there is no work/)
+# classpath:         <fixture>/classpath (empty if there is no classpath/)
+# process environment is exactly the environ list in case.json
+env -i 'APP_ENV_KEY=from-env' java -cp '<fixture>/classpath:<BOOT-INF/lib>/*' rt/config/testdata/recorder/Recorder.java <input.txt> <output.json>
+# input.txt, one directive per line:
+query	app.my-key
+query	app.myKey
+query	app.my_key
+query	app.mykey
+query	app.other-val
+query	app.otherVal
+query	app.other_val
+query	app.env-key
+query	app.envKey
+query	app.env_key
+sub	app

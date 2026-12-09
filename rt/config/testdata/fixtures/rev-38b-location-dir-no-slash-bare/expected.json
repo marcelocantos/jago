@@ -1,0 +1,4 @@
+{
+ "error": "java.lang.IllegalStateException: Unable to load config data from './mydir'",
+ "root_error": "java.lang.IllegalStateException: File extension is not known to any PropertySourceLoader. If the location is meant to reference a directory, it must end in '/' or File.separator"
+}

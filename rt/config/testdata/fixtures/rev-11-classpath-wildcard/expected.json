@@ -1,0 +1,4 @@
+{
+ "error": "java.lang.IllegalStateException: Location 'classpath*:/application.yaml' cannot use classpath wildcards",
+ "root_error": "java.lang.IllegalStateException: Location 'classpath*:/application.yaml' cannot use classpath wildcards"
+}

@@ -1,0 +1,6 @@
+{
+ "description": "spring.profiles.active inside an on-profile document when doc #0 activates that profile.",
+ "queries": [
+  "k"
+ ]
+}

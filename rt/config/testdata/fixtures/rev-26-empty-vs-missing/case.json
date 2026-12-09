@@ -1,0 +1,26 @@
+{
+ "description": "Empty string, YAML null, blank, empty arg, empty env overriding lower sources, plus placeholders.",
+ "args": [
+  "--arg.empty="
+ ],
+ "environ": [
+  "ENV_EMPTY="
+ ],
+ "queries": [
+  "k",
+  "y",
+  "n",
+  "b",
+  "arg.empty",
+  "env.empty",
+  "missing",
+  "ref.k",
+  "ref.n",
+  "ref.arg",
+  "ref.env",
+  "ref.missing"
+ ],
+ "subs": [
+  "ref"
+ ]
+}

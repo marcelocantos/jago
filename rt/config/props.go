@@ -104,11 +104,14 @@ func splitLines(text []rune) [][]rune {
 	return lines
 }
 
-// isDocumentDivider reports whether line is "#---" in column 0 followed
+// isDocumentDivider reports whether line is "#---" or "!---" in column 0 followed
 // only by white space.
 func isDocumentDivider(line []rune) bool {
 	s := string(line)
 	rest, ok := strings.CutPrefix(s, "#---")
+	if !ok {
+		rest, ok = strings.CutPrefix(s, "!---")
+	}
 	return ok && strings.Trim(rest, " \t\f") == ""
 }
 
@@ -133,6 +136,7 @@ func splitKeyValue(line []rune) (string, []string, error) {
 			if err != nil {
 				return "", nil, err
 			}
+			r, n = joinSurrogates(line, i, r, n)
 			key = append(key, r)
 			i += n
 			continue

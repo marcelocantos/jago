@@ -1,0 +1,5 @@
+base: yes
+spring:
+  config:
+    import:
+      - optional:file:./extra.properties

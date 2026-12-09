@@ -5,6 +5,7 @@ package config
 
 import (
 	"encoding/json"
+	"errors"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -17,15 +18,18 @@ import (
 
 // fixtureCase is testdata/fixtures/<case>/case.json: the inputs.
 type fixtureCase struct {
-	Description  string            `json:"description"`
-	Kind         string            `json:"kind"`
-	Unsupported  string            `json:"unsupported"` // Spring succeeds; this package must refuse, naming this
-	Args         []string          `json:"args"`
-	Environ      []string          `json:"environ"`
-	Defaults     map[string]string `json:"defaults"`
-	Queries      []string          `json:"queries"`
-	Subs         []string          `json:"subs"`
-	ProfileExprs []string          `json:"profile_exprs"`
+	Description string `json:"description"`
+	Kind        string `json:"kind"`
+	Unsupported string `json:"unsupported"` // Spring succeeds; this package must refuse, naming this
+	// UnsupportedReads lists what must fail at the read, not at Load: a key to
+	// Lookup, or "bind:<prefix>". Load must succeed.
+	UnsupportedReads []string          `json:"unsupported_reads"`
+	Args             []string          `json:"args"`
+	Environ          []string          `json:"environ"`
+	Defaults         map[string]string `json:"defaults"`
+	Queries          []string          `json:"queries"`
+	Subs             []string          `json:"subs"`
+	ProfileExprs     []string          `json:"profile_exprs"`
 }
 
 // answer is what Spring said about one name.
@@ -101,11 +105,30 @@ func TestFixtures(t *testing.T) {
 		t.Run(filepath.Base(dir), func(t *testing.T) {
 			c, x := loadFixture(t, dir)
 			env, err := Load(fixtureArgs(t, dir, c))
+			if c.Unsupported != "" && len(c.UnsupportedReads) > 0 {
+				if err != nil {
+					t.Fatalf("Load: %v (the refusal is at the read)", err)
+				}
+				for _, r := range c.UnsupportedReads {
+					var rerr error
+					if prefix, ok := strings.CutPrefix(r, "bind:"); ok {
+						_, rerr = env.Bind(prefix)
+					} else {
+						_, _, rerr = env.Lookup(r)
+					}
+					var ue *UnsupportedError
+					if !errors.As(rerr, &ue) || !strings.Contains(rerr.Error(), c.Unsupported) {
+						t.Errorf("reading %s: want an UnsupportedError naming %q, got %v", r, c.Unsupported, rerr)
+					}
+				}
+				return
+			}
 			if c.Unsupported != "" {
 				if err == nil {
 					t.Fatalf("Spring accepts this configuration but %s is not implemented: Load must fail naming it", c.Unsupported)
 				}
-				if _, ok := err.(*UnsupportedError); !ok || !strings.Contains(err.Error(), c.Unsupported) {
+				var ue *UnsupportedError
+				if !errors.As(err, &ue) || !strings.Contains(err.Error(), c.Unsupported) {
 					t.Fatalf("want an UnsupportedError naming %q, got %v", c.Unsupported, err)
 				}
 				return

@@ -1,0 +1,8 @@
+# working directory: <fixture>/work (empty if there is no work/)
+# classpath:         <fixture>/classpath (empty if there is no classpath/)
+# process environment is exactly the environ list in case.json
+env -i 'SPRING_APPLICATION_JSON={"derived":"${base.val:fb}","envref":"${RAW_ENV}"}' 'RAW_ENV=from-env' java -cp '<fixture>/classpath:<BOOT-INF/lib>/*' rt/config/testdata/recorder/Recorder.java <input.txt> <output.json>
+# input.txt, one directive per line:
+query	derived
+query	envref
+query	base.val

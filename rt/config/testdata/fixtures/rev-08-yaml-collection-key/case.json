@@ -1,0 +1,7 @@
+{
+ "description": "YAML sequence used as a mapping key (README promises UnsupportedError).",
+ "queries": [
+  "ok"
+ ],
+ "unsupported": "mapping key"
+}

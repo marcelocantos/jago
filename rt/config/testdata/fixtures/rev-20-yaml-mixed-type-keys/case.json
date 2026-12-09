@@ -1,0 +1,6 @@
+{
+ "description": "YAML mapping with unquoted 1 and quoted '1', unquoted true and quoted 'true'. (Spring answers m.1 differently before and after m[1] is read, a cache effect, so no name is queried; only the enumeration and the bind are replayed)",
+ "subs": [
+  "m"
+ ]
+}

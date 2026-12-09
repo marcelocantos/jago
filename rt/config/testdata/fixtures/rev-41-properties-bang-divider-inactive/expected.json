@@ -1,0 +1,52 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "a": {
+   "found": true,
+   "value": "base"
+  },
+  "b": {
+   "found": true,
+   "value": "keep"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/' (document #0)",
+  "applicationInfo"
+ ],
+ "queries": {
+  "a": {
+   "found": true,
+   "value": "base"
+  },
+  "b": {
+   "found": true,
+   "value": "keep"
+  },
+  "c": {
+   "found": false
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/' (document #0)": [
+   "a",
+   "b"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {}
+}

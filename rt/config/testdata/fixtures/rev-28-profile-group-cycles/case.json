@@ -1,0 +1,16 @@
+{
+ "description": "Mutual cycles, 3-node cycles, self-cycle, and diamond dependencies in spring.profiles.group.",
+ "args": [
+  "--spring.profiles.active=a"
+ ],
+ "queries": [
+  "v"
+ ],
+ "profile_exprs": [
+  "a",
+  "b",
+  "c",
+  "d",
+  "a & b & c & d"
+ ]
+}

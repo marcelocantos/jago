@@ -1,0 +1,9 @@
+{
+ "description": "Explicitly empty --spring.config.location= on command line.",
+ "args": [
+  "--spring.config.location="
+ ],
+ "queries": [
+  "k"
+ ]
+}

@@ -1,0 +1,4 @@
+ok: 1
+myomap: !!omap
+  - a: 1
+  - b: 2

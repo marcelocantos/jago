@@ -1,0 +1,36 @@
+{
+ "description": "Precedence across CLI args, SPRING_APPLICATION_JSON, OS env, work profile, work base, classpath profile, classpath base, defaults.",
+ "args": [
+  "--spring.profiles.active=prod",
+  "--p.cli=cli"
+ ],
+ "environ": [
+  "SPRING_APPLICATION_JSON={\"p\":{\"cli\":\"json\",\"json\":\"json\"}}",
+  "P_CLI=env",
+  "P_JSON=env",
+  "P_ENV=env"
+ ],
+ "defaults": {
+  "p.cli": "def",
+  "p.json": "def",
+  "p.env": "def",
+  "p.workprof": "def",
+  "p.workbase": "def",
+  "p.cpprof": "def",
+  "p.cpbase": "def",
+  "p.def": "def"
+ },
+ "queries": [
+  "p.cli",
+  "p.json",
+  "p.env",
+  "p.workprof",
+  "p.workbase",
+  "p.cpprof",
+  "p.cpbase",
+  "p.def"
+ ],
+ "subs": [
+  "p"
+ ]
+}

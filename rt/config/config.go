@@ -136,6 +136,9 @@ func checkEnvName(env map[string]string, name string) (string, bool) {
 	return "", false
 }
 
+// exactOf is the value stored under a key of a map source.
+func (s *source) exactOf(key string) (string, bool) { return s.exact(key) }
+
 // relaxed is the ConfigurationPropertySource lookup behind the
 // configurationProperties source: the value whose name equals n under
 // Boot's relaxed comparison.
@@ -192,6 +195,11 @@ type Environment struct {
 // resolution: canonical names are matched relaxed against every source
 // first, then every source is asked for the name as given.
 func (e *Environment) raw(key string) (string, bool, error) {
+	return rawIn(e.sources, key)
+}
+
+// rawIn is raw over any list of sources, highest precedence first.
+func rawIn(sources []*source, key string) (string, bool, error) {
 	if key == "" {
 		return "", false, nil // Boot never finds the empty name, even as a key
 	}
@@ -199,11 +207,11 @@ func (e *Environment) raw(key string) (string, bool, error) {
 		return "", false, unsupported("${random.*}", "the property "+key)
 	}
 	if n, ok := strictName(key); ok {
-		if v, ok := e.relaxedLookup(n); ok {
+		if v, ok := relaxedIn(sources, n); ok {
 			return v, true, nil
 		}
 	}
-	for _, s := range e.sources {
+	for _, s := range sources {
 		if v, ok := s.exact(key); ok {
 			return v, true, nil
 		}
@@ -211,14 +219,16 @@ func (e *Environment) raw(key string) (string, bool, error) {
 	return "", false, nil
 }
 
-func (e *Environment) relaxedLookup(n *propName) (string, bool) {
-	for _, s := range e.sources {
+func relaxedIn(sources []*source, n *propName) (string, bool) {
+	for _, s := range sources {
 		if v, ok := s.relaxed(n); ok {
 			return v, true
 		}
 	}
 	return "", false
 }
+
+func (e *Environment) relaxedLookup(n *propName) (string, bool) { return relaxedIn(e.sources, n) }
 
 // Lookup is Environment.getProperty: the value of key with its
 // placeholders resolved. A placeholder with no value and no default is
@@ -341,9 +351,12 @@ func (e *Environment) Keys() []string {
 // empty map means nothing is bound; an error means the prefix itself has a
 // value but nothing below it, or is not a valid name.
 func (e *Environment) Bind(prefix string) (map[string]string, error) {
-	root, ok := strictName(prefix)
-	if !ok {
-		return nil, fmt.Errorf("config: Configuration property name '%s' is not valid", prefix)
+	root := &propName{} // the empty prefix binds everything
+	if prefix != "" {
+		var ok bool
+		if root, ok = strictName(prefix); !ok {
+			return nil, fmt.Errorf("config: Configuration property name '%s' is not valid", prefix)
+		}
 	}
 	out := map[string]string{}
 	r := &placeholderResolver{lookup: e.raw, lenient: true}
@@ -371,7 +384,7 @@ func (e *Environment) Bind(prefix string) (map[string]string, error) {
 			out[key] = resolved
 		}
 	}
-	if len(out) == 0 {
+	if len(out) == 0 && prefix != "" {
 		if _, ok := e.relaxedLookup(root); ok {
 			return nil, fmt.Errorf("config: Failed to bind properties under '%s' to java.util.Map<java.lang.String, java.lang.String>", prefix)
 		}

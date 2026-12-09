@@ -1,0 +1,7 @@
+{
+ "description": "YAML explicit !!timestamp tag on a scalar (README promises UnsupportedError).",
+ "queries": [
+  "ts"
+ ],
+ "unsupported": "YAML tags"
+}

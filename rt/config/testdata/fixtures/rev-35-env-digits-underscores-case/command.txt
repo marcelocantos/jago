@@ -1,0 +1,20 @@
+# working directory: <fixture>/work (empty if there is no work/)
+# classpath:         <fixture>/classpath (empty if there is no classpath/)
+# process environment is exactly the environ list in case.json
+env -i 'APP__FOO=dbl1' 'APP_FOO__BAR=dbl2' '_LEADING=lead' 'TRAILING_=trail' 'APP_0_NAME=zero' 'APP_10_NAME=ten' 'APP_V2_HOST=v2' 'APP_2V_HOST=2v' 'APP_MYKEY=compact' 'APP_MY_KEY=split' 'app_lower_var=lower' 'Mixed_Case_Var=mixed' java -cp '<fixture>/classpath:<BOOT-INF/lib>/*' rt/config/testdata/recorder/Recorder.java <input.txt> <output.json>
+# input.txt, one directive per line:
+query	app.foo
+query	app.foo.bar
+query	leading
+query	trailing
+query	app[0].name
+query	app[10].name
+query	app.v2.host
+query	app.2v.host
+query	app.my-key
+query	app.mykey
+query	app.my.key
+query	app.lower.var
+query	app.lower-var
+query	mixed.case.var
+sub	app

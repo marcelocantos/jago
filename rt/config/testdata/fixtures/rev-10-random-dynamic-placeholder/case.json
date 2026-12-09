@@ -1,0 +1,11 @@
+{
+ "description": "Dynamic placeholder resolving to random.int via ${${prefix}.int}.",
+ "queries": [
+  "prefix",
+  "val"
+ ],
+ "unsupported": "random",
+ "unsupported_reads": [
+  "val"
+ ]
+}

@@ -154,10 +154,39 @@ func (l *loader) load() (*Environment, error) {
 	return e, nil
 }
 
+// importsIn reports whether a source sets spring.config.import in any
+// form: a value, a list in a file or JSON, an indexed argument, an
+// indexed environment variable. An empty value imports nothing.
+func importsIn(src *source) bool {
+	root := mustName(propConfigImport)
+	var names []*propName
+	var keys []string
+	switch src.kind {
+	case kindMap:
+		names, keys = src.names, src.doc.keys
+	case kindEnv:
+		names, keys = src.envNames, src.envKeys
+	}
+	for i, n := range names {
+		if n == nil {
+			continue
+		}
+		switch {
+		case n.equals(root):
+			v, _ := src.exactOf(keys[i])
+			if strings.TrimSpace(v) != "" {
+				return true
+			}
+		case n.hasPrefix(root):
+			return true
+		}
+	}
+	return false
+}
+
 func checkInitialImport(sources []*source) error {
-	n, _ := strictName(propConfigImport)
 	for _, s := range sources {
-		if _, ok := s.relaxed(n); ok {
+		if importsIn(s) {
 			return unsupported(propConfigImport, "set in "+s.name)
 		}
 	}
@@ -209,13 +238,30 @@ func listOf(s string) []string {
 	return out
 }
 
+// binder reads the properties that steer the loading itself (config
+// names and locations, profiles) the way Boot's bootstrap binder does:
+// placeholders in the values are resolved against scope, and one that
+// cannot be resolved stays as written.
+type binder struct {
+	scope []*source
+}
+
+func (b *binder) resolve(v string) (string, error) {
+	r := &placeholderResolver{lookup: func(k string) (string, bool, error) { return rawIn(b.scope, k) }, lenient: true}
+	return r.resolve(v, nil)
+}
+
 // bindList binds a List/Set<String> property under name over sources:
 // the first source that has the name, as one comma-delimited value or as
-// name[0], name[1], ... decides.
-func bindList(sources []*source, name *propName) ([]string, bool) {
+// name[0], name[1], ... decides. found is true for an empty value too.
+func (b *binder) bindList(sources []*source, name *propName) ([]string, bool, error) {
 	for _, s := range sources {
 		if v, ok := s.relaxed(name); ok {
-			return listOf(v), true
+			v, err := b.resolve(v)
+			if err != nil {
+				return nil, false, err
+			}
+			return listOf(v), true, nil
 		}
 		var items []string
 		for i := 0; ; i++ {
@@ -224,13 +270,17 @@ func bindList(sources []*source, name *propName) ([]string, bool) {
 			if !ok {
 				break
 			}
+			v, err := b.resolve(v)
+			if err != nil {
+				return nil, false, err
+			}
 			items = append(items, v)
 		}
 		if len(items) > 0 {
-			return items, true
+			return items, true, nil
 		}
 	}
-	return nil, false
+	return nil, false, nil
 }
 
 func mustName(s string) *propName {
@@ -422,9 +472,9 @@ type configDoc struct {
 	index        int
 	count        int // documents in the file
 	src          *source
-	onProfile    string
-	hasOnProfile bool
-	specific     bool // from a profile-specific file
+	conds        []string // spring.config.activate.on-profile, resolved; none means always active
+	hasOnProfile bool     // conditional when profiles are first chosen (decided with the initial sources)
+	specific     bool     // from a profile-specific file
 }
 
 func (d *configDoc) name() string {
@@ -454,10 +504,7 @@ func (l *loader) parseResource(r *resource, specific bool) ([]*configDoc, error)
 	for i, d := range docs {
 		cd := &configDoc{res: r, index: i, count: len(docs), specific: specific}
 		cd.src = newMapSource(cd.name(), d)
-		if v, ok := cd.src.relaxed(mustName(propOnProfile)); ok {
-			cd.onProfile, cd.hasOnProfile = v, true
-		}
-		if _, ok := cd.src.relaxed(mustName(propOnCloud)); ok {
+		if hasKeyUnder(cd.src, mustName(propOnCloud)) {
 			return nil, unsupported(propOnCloud, "in "+cd.name())
 		}
 		if err := checkLegacy(cd); err != nil {
@@ -472,7 +519,7 @@ func (l *loader) parseResource(r *resource, specific bool) ([]*configDoc, error)
 // spring.profiles key, and profile selection inside a profile-specific file.
 func checkLegacy(cd *configDoc) error {
 	legacy := mustName(propLegacyProfiles)
-	bad := []*propName{mustName(propActiveProfiles), mustName(propIncludeProfiles)}
+	bad := []*propName{mustName(propActiveProfiles), mustName(propIncludeProfiles), mustName(propDefaultProfiles)}
 	for i, k := range cd.src.doc.keys {
 		n := cd.src.names[i]
 		if n == nil {
@@ -492,16 +539,29 @@ func checkLegacy(cd *configDoc) error {
 	return nil
 }
 
+// evaluate reads the document's on-profile expressions, resolving
+// placeholders in them against scope.
+func (d *configDoc) evaluate(scope []*source) error {
+	b := &binder{scope: scope}
+	items, _, err := b.bindList([]*source{d.src}, mustName(propOnProfile))
+	if err != nil {
+		return err
+	}
+	d.conds = nil
+	for _, it := range items {
+		if strings.TrimSpace(it) != "" {
+			d.conds = append(d.conds, it)
+		}
+	}
+	return nil
+}
+
 func (d *configDoc) active(accepted func(string) bool) (bool, error) {
-	if !d.hasOnProfile {
+	if len(d.conds) == 0 {
 		return true, nil
 	}
-	for _, part := range strings.Split(d.onProfile, ",") {
-		part = strings.TrimSpace(part)
-		if part == "" {
-			continue
-		}
-		expr, err := parseProfileExpr(part)
+	for _, part := range d.conds {
+		expr, err := parseProfileExpr(strings.TrimSpace(part))
 		if err != nil {
 			return false, err
 		}
@@ -512,6 +572,16 @@ func (d *configDoc) active(accepted func(string) bool) (bool, error) {
 	return false, nil
 }
 
+// hasKeyUnder reports whether a document holds name or anything below it.
+func hasKeyUnder(src *source, name *propName) bool {
+	for _, n := range src.names {
+		if n != nil && (n.equals(name) || n.hasPrefix(name)) {
+			return true
+		}
+	}
+	return false
+}
+
 // loadConfigData is Boot's ConfigDataEnvironment: read the files that
 // do not depend on a profile, choose the profiles from everything that
 // has been read, then read the profile-specific files. It returns the
@@ -519,15 +589,22 @@ func (d *configDoc) active(accepted func(string) bool) (bool, error) {
 func (l *loader) loadConfigData(initial []*source) ([]*source, []string, []string, error) {
 	// Where to look and what to call the files come from the sources
 	// that exist before any file is read.
+	boot := &binder{scope: initial}
 	names := []string{defaultConfigName}
-	if v, ok := bindList(initial, mustName(propConfigName)); ok && len(v) > 0 {
+	if v, ok, err := boot.bindList(initial, mustName(propConfigName)); err != nil {
+		return nil, nil, nil, err
+	} else if ok && len(v) > 0 {
 		names = v
 	}
 	entries := append([]string(nil), defaultLocations...)
-	if v, ok := bindList(initial, mustName(propConfigLocation)); ok && len(v) > 0 {
-		entries = v
+	if v, ok, err := boot.bindList(initial, mustName(propConfigLocation)); err != nil {
+		return nil, nil, nil, err
+	} else if ok {
+		entries = v // an empty value means no locations at all
 	}
-	if v, ok := bindList(initial, mustName(propConfigAdditonal)); ok {
+	if v, ok, err := boot.bindList(initial, mustName(propConfigAdditonal)); err != nil {
+		return nil, nil, nil, err
+	} else if ok {
 		entries = append(entries, v...)
 	}
 	var groups [][]*location
@@ -560,6 +637,12 @@ func (l *loader) loadConfigData(initial []*source) ([]*source, []string, []strin
 				if err != nil {
 					return nil, nil, nil, err
 				}
+				for _, d := range docs {
+					if err := d.evaluate(initial); err != nil {
+						return nil, nil, nil, err
+					}
+					d.hasOnProfile = len(d.conds) > 0
+				}
 				general[i] = append(general[i], docs...)
 			}
 		}
@@ -570,7 +653,20 @@ func (l *loader) loadConfigData(initial []*source) ([]*source, []string, []strin
 	// read (including those whose on-profile does not match yet), and
 	// the default properties.
 	binderSources := mergeSources(initial, all)
-	active, defaults, err := chooseProfiles(binderSources, all)
+	// Placeholders may refer to the documents that apply whatever the profile.
+	var unconditional []*configDoc
+	for _, d := range all {
+		if !d.hasOnProfile {
+			unconditional = append(unconditional, d)
+		}
+	}
+	scope := mergeSources(initial, unconditional)
+	for _, d := range all {
+		if err := d.evaluate(scope); err != nil {
+			return nil, nil, nil, err
+		}
+	}
+	active, defaults, err := chooseProfiles(binderSources, scope, all)
 	if err != nil {
 		return nil, nil, nil, err
 	}
@@ -604,6 +700,11 @@ func (l *loader) loadConfigData(initial []*source) ([]*source, []string, []strin
 					if err != nil {
 						return nil, nil, nil, err
 					}
+					for _, d := range ds {
+						if err := d.evaluate(scope); err != nil {
+							return nil, nil, nil, err
+						}
+					}
 					lowToHigh = append(lowToHigh, ds...)
 				}
 			}
@@ -619,7 +720,7 @@ func (l *loader) loadConfigData(initial []*source) ([]*source, []string, []strin
 		if !ok {
 			continue
 		}
-		if _, has := d.src.relaxed(mustName(propConfigImport)); has {
+		if importsIn(d.src) {
 			return nil, nil, nil, unsupported(propConfigImport, "in "+d.name())
 		}
 		sources = append(sources, d.src)
@@ -658,7 +759,8 @@ func docSources(docs []*configDoc) []*source {
 // chooseProfiles is Boot's Profiles: spring.profiles.active from the
 // first source that sets it, preceded by every spring.profiles.include,
 // expanded through spring.profiles.group.
-func chooseProfiles(sources []*source, docs []*configDoc) (active, defaults []string, err error) {
+func chooseProfiles(sources, scope []*source, docs []*configDoc) (active, defaults []string, err error) {
+	b := &binder{scope: scope}
 	include := mustName(propIncludeProfiles)
 	var includes []string
 	byName := map[*source]*configDoc{}
@@ -666,7 +768,10 @@ func chooseProfiles(sources []*source, docs []*configDoc) (active, defaults []st
 		byName[d.src] = d
 	}
 	for _, s := range sources {
-		items, ok := bindList([]*source{s}, include)
+		items, ok, err := b.bindList([]*source{s}, include)
+		if err != nil {
+			return nil, nil, err
+		}
 		if !ok {
 			continue
 		}
@@ -675,18 +780,32 @@ func chooseProfiles(sources []*source, docs []*configDoc) (active, defaults []st
 		}
 		includes = append(includes, items...)
 	}
-	act, _ := bindList(sources, mustName(propActiveProfiles))
-	def, ok := bindList(sources, mustName(propDefaultProfiles))
+	act, _, err := b.bindList(sources, mustName(propActiveProfiles))
+	if err != nil {
+		return nil, nil, err
+	}
+	def, ok, err := b.bindList(sources, mustName(propDefaultProfiles))
+	if err != nil {
+		return nil, nil, err
+	}
 	if !ok || len(def) == 0 {
 		def = []string{defaultProfileName}
 	}
-	groups := profileGroups(sources)
+	groups, err := profileGroups(b, sources)
+	if err != nil {
+		return nil, nil, err
+	}
 	return expandProfiles(unique(append(includes, act...)), groups), expandProfiles(unique(def), groups), nil
 }
 
-func profileGroups(sources []*source) map[string][]string {
+func profileGroups(b *binder, sources []*source) (map[string][]string, error) {
 	root := mustName(propProfileGroups)
-	keys := map[string]bool{}
+	type group struct {
+		key  string
+		name *propName
+	}
+	var found []group
+	seen := map[string]bool{}
 	for _, s := range sources {
 		var names []*propName
 		switch s.kind {
@@ -696,19 +815,30 @@ func profileGroups(sources []*source) map[string][]string {
 			names = s.envNames
 		}
 		for _, n := range names {
-			if n != nil && n.hasPrefix(root) {
-				keys[n.original(len(root.elems))] = true
+			if n == nil || !n.hasPrefix(root) {
+				continue
 			}
+			key := n.original(len(root.elems))
+			if seen[key] {
+				continue
+			}
+			seen[key] = true
+			// The group's own name is the element as its source spelled it,
+			// so that bracketed names like group[dot.name] match themselves.
+			found = append(found, group{key, &propName{elems: append(append([]element{}, root.elems...), n.elems[len(root.elems)])}})
 		}
 	}
 	groups := map[string][]string{}
-	for k := range keys {
-		name := &propName{elems: append(append([]element{}, root.elems...), element{text: k, typ: typeUniform})}
-		if items, ok := bindList(sources, name); ok {
-			groups[k] = items
+	for _, g := range found {
+		items, ok, err := b.bindList(sources, g.name)
+		if err != nil {
+			return nil, err
+		}
+		if ok {
+			groups[g.key] = items
 		}
 	}
-	return groups
+	return groups, nil
 }
 
 func unique(items []string) []string {

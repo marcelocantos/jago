@@ -1,0 +1,12 @@
+{
+ "description": "--spring.application.json=${MY_JSON} where MY_JSON is an env var.",
+ "args": [
+  "--spring.application.json=${MY_JSON}"
+ ],
+ "environ": [
+  "MY_JSON={\"fromJson\":\"yes\"}"
+ ],
+ "queries": [
+  "fromJson"
+ ]
+}

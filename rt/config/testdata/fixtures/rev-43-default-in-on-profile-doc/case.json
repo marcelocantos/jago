@@ -1,0 +1,6 @@
+{
+ "description": "spring.profiles.default inside an on-profile document in multi-doc YAML.",
+ "queries": [
+  "k"
+ ]
+}

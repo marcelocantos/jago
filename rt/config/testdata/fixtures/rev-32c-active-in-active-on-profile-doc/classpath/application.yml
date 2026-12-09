@@ -1,0 +1,5 @@
+k: base
+---
+spring.config.activate.on-profile: dev
+spring.profiles.active: prod
+k: dev

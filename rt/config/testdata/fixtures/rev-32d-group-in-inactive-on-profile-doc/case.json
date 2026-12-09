@@ -1,0 +1,9 @@
+{
+ "description": "spring.profiles.group inside a multi-doc YAML document whose on-profile is NOT active.",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "k"
+ ]
+}

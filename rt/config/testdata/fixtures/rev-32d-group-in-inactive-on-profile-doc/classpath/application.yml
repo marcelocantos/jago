@@ -1,0 +1,5 @@
+k: base
+---
+spring.config.activate.on-profile: never
+spring.profiles.group.dev: secret
+k: never

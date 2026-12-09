@@ -1,0 +1,15 @@
+base: yes
+---
+spring:
+  config:
+    activate:
+      on-profile:
+        - dev
+        - prod
+fromList: should-not-match
+---
+spring:
+  config:
+    activate:
+      on-profile: ''
+fromEmpty: empty-doc

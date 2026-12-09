@@ -1,0 +1,8 @@
+{
+ "description": ".properties !--- divider when on-profile=dev is NOT active.",
+ "queries": [
+  "a",
+  "b",
+  "c"
+ ]
+}

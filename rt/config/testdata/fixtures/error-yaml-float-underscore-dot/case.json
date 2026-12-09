@@ -1,0 +1,6 @@
+{
+ "description": "A plain scalar that matches SnakeYAML's float pattern but is not a number: Spring stops at startup.",
+ "queries": [
+  "v"
+ ]
+}

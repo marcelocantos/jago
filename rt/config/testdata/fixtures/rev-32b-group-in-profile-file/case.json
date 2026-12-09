@@ -1,0 +1,9 @@
+{
+ "description": "spring.profiles.group placed inside a profile-specific file (application-dev.properties).",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "k"
+ ]
+}

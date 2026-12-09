@@ -45,6 +45,9 @@ func parseYAML(data []byte) ([]*document, error) {
 		if root.Kind == yaml.ScalarNode && root.Style == 0 && yamlNull.MatchString(root.Value) {
 			continue // an empty or comment-only document
 		}
+		if err := checkCollectionTag(root); err != nil {
+			return nil, err
+		}
 		if root.Kind == yaml.MappingNode {
 			if err := flattenMapping(d, root, ""); err != nil {
 				return nil, err
@@ -60,6 +63,16 @@ func parseYAML(data []byte) ([]*document, error) {
 		}
 	}
 	return docs, nil
+}
+
+// checkCollectionTag refuses a tag on a mapping or sequence other than
+// the plain !!map and !!seq: Boot's loader builds sets, ordered maps and
+// custom types from them, which this package does not.
+func checkCollectionTag(n *yaml.Node) error {
+	if (n.Kind == yaml.MappingNode || n.Kind == yaml.SequenceNode) && n.Style&yaml.TaggedStyle != 0 && n.Tag != "!!map" && n.Tag != "!!seq" {
+		return unsupported("YAML tags", "the tag "+n.Tag+" on a collection")
+	}
+	return nil
 }
 
 func resolveAlias(n *yaml.Node) *yaml.Node {
@@ -79,6 +92,9 @@ func mappingPairs(m *yaml.Node) ([]pair, error) {
 		k, v := resolveAlias(m.Content[i]), m.Content[i+1]
 		if k.Kind == yaml.ScalarNode && k.Tag == "!!merge" {
 			v = resolveAlias(v)
+			if err := checkCollectionTag(v); err != nil {
+				return nil, err
+			}
 			switch v.Kind {
 			case yaml.MappingNode:
 				p, err := mappingPairs(v)
@@ -89,6 +105,9 @@ func mappingPairs(m *yaml.Node) ([]pair, error) {
 			case yaml.SequenceNode:
 				for _, item := range v.Content {
 					item = resolveAlias(item)
+					if err := checkCollectionTag(item); err != nil {
+						return nil, err
+					}
 					if item.Kind != yaml.MappingNode {
 						return nil, fmt.Errorf("config: YAML merge key needs a mapping")
 					}
@@ -135,7 +154,7 @@ func mappingPairs(m *yaml.Node) ([]pair, error) {
 // scalar in brackets.
 func keyName(k *yaml.Node) (string, error) {
 	if k.Kind != yaml.ScalarNode {
-		return "", fmt.Errorf("config: unsupported YAML feature: a collection used as a mapping key")
+		return "", unsupported("YAML mapping keys", "a collection used as a mapping key")
 	}
 	s, isString, err := scalarString(k)
 	if err != nil {
@@ -176,6 +195,9 @@ func flattenMapping(d *document, m *yaml.Node, path string) error {
 
 func flattenValue(d *document, key string, v *yaml.Node) error {
 	v = resolveAlias(v)
+	if err := checkCollectionTag(v); err != nil {
+		return err
+	}
 	switch v.Kind {
 	case yaml.MappingNode:
 		if len(v.Content) == 0 {
@@ -213,10 +235,14 @@ func flattenValue(d *document, key string, v *yaml.Node) error {
 	return fmt.Errorf("config: unsupported YAML node")
 }
 
+// The implicit scalar patterns of SnakeYAML (YAML 1.1), with the
+// underscore rules its constructors apply: digits may be separated by
+// underscores but a number needs a digit, and a float needs a "." or an
+// exponent.
 var (
 	yamlBool = regexp.MustCompile(`^(?:yes|Yes|YES|no|No|NO|true|True|TRUE|false|False|FALSE|on|On|ON|off|Off|OFF)$`)
-	yamlInt  = regexp.MustCompile(`^(?:[-+]?0b[0-1_]+|[-+]?0[0-7_]+|[-+]?(?:0|[1-9][0-9_]*)|[-+]?0x[0-9a-fA-F_]+|[-+]?[1-9][0-9_]*(?::[0-5]?[0-9])+)$`)
-	yamlFlt  = regexp.MustCompile(`^(?:[-+]?(?:\.[0-9]+|[0-9_]+(?:\.[0-9_]*)?)(?:[eE][-+]?[0-9]+)?|[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+\.[0-9_]*|[-+]?\.(?:inf|Inf|INF)|\.(?:nan|NaN|NAN))$`)
+	yamlInt  = regexp.MustCompile(`^(?:[-+]?0b_*[01][01_]*|[-+]?0_*[0-7][0-7_]*|[-+]?(?:0|[1-9][0-9_]*)|[-+]?0x_*[0-9a-fA-F][0-9a-fA-F_]*|[-+]?[1-9][0-9_]*(?::[0-5]?[0-9])+)$`)
+	yamlFlt  = regexp.MustCompile(`^(?:[-+]?[0-9][0-9_]*\.[0-9_]*(?:[eE][-+]?[0-9]+)?|[-+]?[0-9][0-9_]*[eE][-+]?[0-9]+|[-+]?\.[0-9_]+(?:[eE][-+]?[0-9]+)?|[-+]?[1-9][0-9_]*(?::[0-5]?[0-9])+\.[0-9_]*|[-+]?\.(?:inf|Inf|INF)|\.(?:nan|NaN|NAN))$`)
 	yamlNull = regexp.MustCompile(`^(?:~|null|Null|NULL)?$`)
 )
 
@@ -374,9 +400,17 @@ func javaDouble(f float64) string {
 	}
 	// Shortest digits that round-trip, as Java 19 and later print them.
 	e := strconv.FormatFloat(math.Abs(f), 'e', -1, 64)
+	if !strings.Contains(e, ".") {
+		// One shortest digit: Java picks the closest two-digit decimal
+		// (4.9E-324, not 5.0E-324), which is the same digit when it ends in 0.
+		e = strconv.FormatFloat(math.Abs(f), 'e', 1, 64)
+	}
 	mant, expStr, _ := strings.Cut(e, "e")
 	exp, _ := strconv.Atoi(expStr)
 	digits := strings.Replace(mant, ".", "", 1)
+	if len(digits) == 2 && digits[1] == '0' {
+		digits = digits[:1]
+	}
 	sign := ""
 	if f < 0 {
 		sign = "-"

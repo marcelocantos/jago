@@ -1,0 +1,11 @@
+{
+ "description": "Single, double, and triple backslashes before ${...} and escaped colons in placeholders.",
+ "queries": [
+  "single",
+  "double",
+  "triple",
+  "escColonKey",
+  "escColonDef",
+  "plainBackslash"
+ ]
+}

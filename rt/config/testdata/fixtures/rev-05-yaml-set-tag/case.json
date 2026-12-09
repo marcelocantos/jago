@@ -1,0 +1,12 @@
+{
+ "description": "YAML !!set tag on a mapping node (README promises UnsupportedError).",
+ "queries": [
+  "myset.a",
+  "myset.b",
+  "ok"
+ ],
+ "subs": [
+  "myset"
+ ],
+ "unsupported": "YAML tags"
+}

@@ -1,0 +1,20 @@
+{
+ "description": "SPRING_APPLICATION_JSON with 3D arrays, objects inside arrays, null values, empty objects and arrays.",
+ "environ": [
+  "SPRING_APPLICATION_JSON={\"a\":[[[1,2],[3]],[{\"x\":[true,null,{}]}]],\"n\":null,\"emptyObj\":{},\"emptyArr\":[]}"
+ ],
+ "queries": [
+  "a[0][0][0]",
+  "a[0][0][1]",
+  "a[0][1][0]",
+  "a[1][0].x[0]",
+  "a[1][0].x[1]",
+  "a[1][0].x[2]",
+  "n",
+  "emptyObj",
+  "emptyArr"
+ ],
+ "subs": [
+  "a"
+ ]
+}

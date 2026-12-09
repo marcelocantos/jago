@@ -1,0 +1,186 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "emptyList[0]": {
+   "found": true,
+   "value": ""
+  },
+  "esc[0]": {
+   "found": true,
+   "value": "a,b"
+  },
+  "esc[1]": {
+   "found": true,
+   "value": "c"
+  },
+  "gaps[0]": {
+   "found": true,
+   "value": "a"
+  },
+  "gaps[1]": {
+   "found": true,
+   "value": ""
+  },
+  "gaps[2]": {
+   "found": true,
+   "value": "b"
+  },
+  "k space": {
+   "found": true,
+   "value": "v3"
+  },
+  "k:colon": {
+   "found": true,
+   "value": "v2"
+  },
+  "k=eq": {
+   "found": true,
+   "value": "v1"
+  },
+  "key.😀": {
+   "found": true,
+   "value": "emoji-key"
+  },
+  "list[0]": {
+   "found": true,
+   "value": "a "
+  },
+  "list[1]": {
+   "found": true,
+   "value": "b "
+  },
+  "list[2]": {
+   "found": true,
+   "value": "c"
+  },
+  "raw.utf8": {
+   "found": true,
+   "value": "cafÃ©"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "trailing[0]": {
+   "found": true,
+   "value": "x"
+  },
+  "u.surrogate": {
+   "found": true,
+   "value": "😀"
+  },
+  "u.val": {
+   "found": true,
+   "value": "café"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "emptyList": {
+   "found": false
+  },
+  "emptyList[0]": {
+   "found": true,
+   "value": ""
+  },
+  "esc[0]": {
+   "found": true,
+   "value": "a,b"
+  },
+  "esc[1]": {
+   "found": true,
+   "value": "c"
+  },
+  "gaps[0]": {
+   "found": true,
+   "value": "a"
+  },
+  "gaps[1]": {
+   "found": true,
+   "value": ""
+  },
+  "gaps[2]": {
+   "found": true,
+   "value": "b"
+  },
+  "k space": {
+   "found": true,
+   "value": "v3"
+  },
+  "k:colon": {
+   "found": true,
+   "value": "v2"
+  },
+  "k=eq": {
+   "found": true,
+   "value": "v1"
+  },
+  "list[0]": {
+   "found": true,
+   "value": "a "
+  },
+  "list[1]": {
+   "found": true,
+   "value": "b "
+  },
+  "list[2]": {
+   "found": true,
+   "value": "c"
+  },
+  "raw.utf8": {
+   "found": true,
+   "value": "cafÃ©"
+  },
+  "trailing[0]": {
+   "found": true,
+   "value": "x"
+  },
+  "trailing[1]": {
+   "found": false
+  },
+  "u.surrogate": {
+   "found": true,
+   "value": "😀"
+  },
+  "u.val": {
+   "found": true,
+   "value": "café"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'": [
+   "emptyList[0]",
+   "esc[0]",
+   "esc[1]",
+   "gaps[0]",
+   "gaps[1]",
+   "gaps[2]",
+   "k space",
+   "k:colon",
+   "k=eq",
+   "key.😀",
+   "list[0]",
+   "list[1]",
+   "list[2]",
+   "raw.utf8",
+   "trailing[0]",
+   "u.surrogate",
+   "u.val"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {}
+}

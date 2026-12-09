@@ -1,0 +1,59 @@
+{
+ "active_profiles": [
+  "dev"
+ ],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "k": {
+   "found": true,
+   "value": "dev"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.profiles.active": {
+   "found": true,
+   "value": "dev"
+  },
+  "spring.profiles.group.dev": {
+   "found": true,
+   "value": "extra"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application-dev.properties]' via location 'optional:classpath:/'",
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "k": {
+   "found": true,
+   "value": "dev"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application-dev.properties]' via location 'optional:classpath:/'": [
+   "k",
+   "spring.profiles.group.dev"
+  ],
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'": [
+   "k"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.profiles.active"
+  ]
+ },
+ "subs": {}
+}

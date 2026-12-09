@@ -1,0 +1,9 @@
+{
+ "description": "Bare relative directory path ./mydir (no file: prefix, no trailing slash) in spring.config.location.",
+ "args": [
+  "--spring.config.location=./mydir"
+ ],
+ "queries": [
+  "k"
+ ]
+}

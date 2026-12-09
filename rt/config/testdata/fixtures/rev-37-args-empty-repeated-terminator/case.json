@@ -1,0 +1,27 @@
+{
+ "description": "CLI args with empty values, bare flags, mixed repeated flags, multiple '=', and '--' terminator.",
+ "args": [
+  "--empty=",
+  "--noval",
+  "--rep=a",
+  "--rep=b",
+  "--rep=",
+  "--mix",
+  "--mix=val",
+  "--mix2=val",
+  "--mix2",
+  "--eq=a=b=c",
+  "--",
+  "--after=ignored",
+  "positional"
+ ],
+ "queries": [
+  "empty",
+  "noval",
+  "rep",
+  "mix",
+  "mix2",
+  "eq",
+  "after"
+ ]
+}

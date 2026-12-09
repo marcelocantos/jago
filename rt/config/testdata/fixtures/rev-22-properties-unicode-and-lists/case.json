@@ -1,0 +1,23 @@
+{
+ "description": ".properties unicode escapes, surrogate pairs in key and value, escaped separators, raw UTF-8, and list[] edge cases.",
+ "queries": [
+  "u.val",
+  "u.surrogate",
+  "k=eq",
+  "k:colon",
+  "k space",
+  "raw.utf8",
+  "list[0]",
+  "list[1]",
+  "list[2]",
+  "esc[0]",
+  "esc[1]",
+  "emptyList[0]",
+  "emptyList",
+  "trailing[0]",
+  "trailing[1]",
+  "gaps[0]",
+  "gaps[1]",
+  "gaps[2]"
+ ]
+}

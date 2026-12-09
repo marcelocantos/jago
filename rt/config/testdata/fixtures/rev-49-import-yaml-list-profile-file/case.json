@@ -1,0 +1,11 @@
+{
+ "description": "spring.config.import as a YAML sequence inside application-dev.yml.",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "imported",
+  "base"
+ ],
+ "unsupported": "spring.config.import"
+}

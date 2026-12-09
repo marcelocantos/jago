@@ -1,0 +1,24 @@
+{
+ "description": "YAML scalars that look like octal, scientific notation, booleans, dates, sexagesimal.",
+ "queries": [
+  "oct08",
+  "oct09",
+  "oct00",
+  "oct010",
+  "oct12",
+  "sciInt",
+  "sciNeg",
+  "sciDot",
+  "leadDot",
+  "trailDot",
+  "boolY",
+  "boolN",
+  "boolYes",
+  "boolOff",
+  "sexa1",
+  "sexa0",
+  "dateIso",
+  "numUnder",
+  "negZero"
+ ]
+}

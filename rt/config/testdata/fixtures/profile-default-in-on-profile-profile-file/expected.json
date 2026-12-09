@@ -1,0 +1,4 @@
+{
+ "error": "org.springframework.boot.context.config.InvalidConfigDataPropertyException: Property 'spring.profiles.default' imported from location 'class path resource [application-dev.yml]' is invalid in a profile specific resource [origin: class path resource [application-dev.yml] - 4:26]",
+ "root_error": "org.springframework.boot.context.config.InvalidConfigDataPropertyException: Property 'spring.profiles.default' imported from location 'class path resource [application-dev.yml]' is invalid in a profile specific resource [origin: class path resource [application-dev.yml] - 4:26]"
+}

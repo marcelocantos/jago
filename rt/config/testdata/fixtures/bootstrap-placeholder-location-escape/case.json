@@ -1,0 +1,12 @@
+{
+ "description": "An escaped placeholder in spring.config.location.",
+ "args": [
+  "--spring.config.location=optional:file:./\\${x}/"
+ ],
+ "environ": [
+  "x=x"
+ ],
+ "queries": [
+  "k"
+ ]
+}

@@ -1,0 +1,6 @@
+{
+ "description": "An unresolvable placeholder in spring.profiles.active stays as the profile name.",
+ "queries": [
+  "k"
+ ]
+}

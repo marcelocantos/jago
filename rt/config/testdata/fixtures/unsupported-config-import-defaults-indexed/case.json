@@ -1,0 +1,10 @@
+{
+ "description": "spring.config.import[0] in default properties.",
+ "unsupported": "spring.config.import",
+ "defaults": {
+  "spring.config.import[0]": "optional:file:./x.properties"
+ },
+ "queries": [
+  "k"
+ ]
+}

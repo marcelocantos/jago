@@ -1,0 +1,10 @@
+{
+ "description": "An .xml file in an additional location directory.",
+ "unsupported": "XML",
+ "args": [
+  "--spring.config.additional-location=optional:file:./more/"
+ ],
+ "queries": [
+  "k"
+ ]
+}

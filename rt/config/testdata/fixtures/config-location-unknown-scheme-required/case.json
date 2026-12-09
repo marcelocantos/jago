@@ -1,0 +1,9 @@
+{
+ "description": "vault:secret/ without optional:.",
+ "args": [
+  "--spring.config.location=vault:secret/"
+ ],
+ "queries": [
+  "k"
+ ]
+}

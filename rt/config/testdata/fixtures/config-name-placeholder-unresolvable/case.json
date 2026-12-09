@@ -1,0 +1,9 @@
+{
+ "description": "An unresolvable placeholder in spring.config.name and in spring.config.location.",
+ "queries": [
+  "k"
+ ],
+ "args": [
+  "--spring.config.name=${nope}"
+ ]
+}

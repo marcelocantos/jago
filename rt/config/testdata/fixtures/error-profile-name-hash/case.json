@@ -1,0 +1,9 @@
+{
+ "description": "A profile name with a character Boot rejects.",
+ "queries": [
+  "k"
+ ],
+ "args": [
+  "--spring.profiles.active=a#b"
+ ]
+}

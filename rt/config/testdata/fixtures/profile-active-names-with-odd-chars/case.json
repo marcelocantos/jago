@@ -1,0 +1,9 @@
+{
+ "description": "Profile names with a space inside, a slash, and a dot-dot.",
+ "queries": [
+  "k"
+ ],
+ "args": [
+  "--spring.profiles.active=a b,a..b"
+ ]
+}

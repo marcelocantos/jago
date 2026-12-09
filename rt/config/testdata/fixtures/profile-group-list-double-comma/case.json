@@ -1,0 +1,12 @@
+{
+ "description": "group members with an empty element.",
+ "queries": [
+  "ka",
+  "kb",
+  "kdash"
+ ],
+ "args": [
+  "--spring.profiles.active=a",
+  "--spring.profiles.group.a=b,,b"
+ ]
+}

@@ -1,0 +1,63 @@
+{
+ "active_profiles": [
+  "other"
+ ],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "doc": {
+   "found": true,
+   "value": "matched"
+  },
+  "k": {
+   "found": true,
+   "value": "base"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.config.activate.on-profile": {
+   "found": true,
+   "value": ""
+  },
+  "spring.profiles.active": {
+   "found": true,
+   "value": "other"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)",
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #0)",
+  "applicationInfo"
+ ],
+ "queries": {
+  "doc": {
+   "found": true,
+   "value": "matched"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #0)": [
+   "k"
+  ],
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)": [
+   "doc",
+   "spring.config.activate.on-profile"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.profiles.active"
+  ]
+ },
+ "subs": {}
+}

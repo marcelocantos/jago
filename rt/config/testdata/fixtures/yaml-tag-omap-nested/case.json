@@ -1,0 +1,8 @@
+{
+ "description": "A !!omap two levels down.",
+ "queries": [
+  "a.b.x",
+  "a.b[0].x"
+ ],
+ "unsupported": "YAML tags"
+}

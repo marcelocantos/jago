@@ -1,0 +1,19 @@
+a: "\u00e9\x41\n\t\\\""
+b: 'it''s'
+c: |-
+  line1
+  line2
+d: |+
+  keep
+
+e: >-
+  folded
+  text
+f: |2
+    indented
+g: plain
+  continued
+h: "multi
+  line"
+i: !!str |
+  tagged block

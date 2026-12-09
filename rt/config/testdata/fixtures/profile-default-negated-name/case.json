@@ -1,0 +1,9 @@
+{
+ "description": "spring.profiles.default with a '!' name.",
+ "queries": [
+  "k"
+ ],
+ "args": [
+  "--spring.profiles.default=!a"
+ ]
+}

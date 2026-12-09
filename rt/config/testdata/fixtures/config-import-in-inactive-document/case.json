@@ -1,0 +1,7 @@
+{
+ "description": "spring.config.import in a document that never applies: Spring ignores it, so must rt/config.",
+ "queries": [
+  "k",
+  "k0"
+ ]
+}

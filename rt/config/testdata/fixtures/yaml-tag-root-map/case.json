@@ -1,0 +1,7 @@
+{
+ "description": "An explicit !!map as the whole document.",
+ "queries": [
+  "a",
+  "b"
+ ]
+}

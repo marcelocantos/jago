@@ -1,0 +1,6 @@
+{
+ "description": "Mapping keys that resolve to numbers, booleans and null.",
+ "subs": [
+  "m"
+ ]
+}

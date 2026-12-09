@@ -1,0 +1,9 @@
+{
+ "description": "A profile name that starts with '!'.",
+ "queries": [
+  "k"
+ ],
+ "args": [
+  "--spring.profiles.active=!a"
+ ]
+}

@@ -1,0 +1,14 @@
+{
+ "description": "'!---' and '#---' lines with trailing spaces, with text after, indented, and mixed in one file.",
+ "queries": [
+  "k0",
+  "k1",
+  "k2",
+  "k3",
+  "k4",
+  "k5",
+  "k6",
+  "k7",
+  "k8"
+ ]
+}

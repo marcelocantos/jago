@@ -1,0 +1,9 @@
+{
+ "description": "An indexed on-profile element containing a comma is one expression, not a list.",
+ "args": [
+  "--spring.profiles.active=a"
+ ],
+ "queries": [
+  "k"
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "description": "A file location that is an .xml properties file.",
+ "unsupported": "XML",
+ "args": [
+  "--spring.config.location=optional:file:./x.xml"
+ ],
+ "queries": [
+  "k"
+ ]
+}

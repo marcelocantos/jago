@@ -1,0 +1,5 @@
+a: 1
+---
+spring.config.activate.on-profile: dev
+spring.config.import:
+  - optional:file:./x.properties

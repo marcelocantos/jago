@@ -1,0 +1,19 @@
+{
+ "description": "spring.profiles.default through a placeholder, and group of it.",
+ "args": [
+  "--spring.profiles.default=${DEFP}",
+  "--spring.profiles.group.d=${GRP}"
+ ],
+ "environ": [
+  "DEFP=d",
+  "GRP=g"
+ ],
+ "queries": [
+  "k"
+ ],
+ "profile_exprs": [
+  "d",
+  "g",
+  "default"
+ ]
+}

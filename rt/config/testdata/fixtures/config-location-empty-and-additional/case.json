@@ -1,0 +1,10 @@
+{
+ "description": "An empty location with an additional one: only the additional is read.",
+ "args": [
+  "--spring.config.location=",
+  "--spring.config.additional-location=optional:file:./more/"
+ ],
+ "queries": [
+  "k"
+ ]
+}

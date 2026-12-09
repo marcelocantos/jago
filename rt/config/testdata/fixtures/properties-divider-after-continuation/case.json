@@ -1,0 +1,7 @@
+{
+ "description": "A divider line right after a continued line, and a divider inside a continuation.",
+ "queries": [
+  "a",
+  "b"
+ ]
+}

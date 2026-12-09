@@ -1,0 +1,6 @@
+{
+ "description": "${RANDOM.int} is not the random source.",
+ "queries": [
+  "v"
+ ]
+}

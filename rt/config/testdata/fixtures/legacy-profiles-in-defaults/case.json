@@ -1,0 +1,9 @@
+{
+ "description": "spring.profiles in default properties.",
+ "queries": [
+  "k"
+ ],
+ "defaults": {
+  "spring.profiles": "x"
+ }
+}

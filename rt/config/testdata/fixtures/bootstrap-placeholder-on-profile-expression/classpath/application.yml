@@ -1,0 +1,4 @@
+k: base
+---
+spring.config.activate.on-profile: ${X} & !${Y}
+k: matched

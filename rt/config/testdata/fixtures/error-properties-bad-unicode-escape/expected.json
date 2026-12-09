@@ -1,0 +1,4 @@
+{
+ "error": "java.lang.IllegalStateException: Malformed \\uxxxx encoding.",
+ "root_error": "java.lang.IllegalStateException: Malformed \\uxxxx encoding."
+}

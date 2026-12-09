@@ -1,0 +1,16 @@
+{
+ "description": "Group names written with brackets, dots, underscores and capitals.",
+ "args": [
+  "--spring.profiles.active=a.b,Cap_Name,x-y",
+  "--spring.profiles.group[a.b]=sub1",
+  "--spring.profiles.group.Cap_Name=sub2",
+  "--spring.profiles.group.x-y=sub3",
+  "--spring.profiles.group.[a.b]=sub4"
+ ],
+ "queries": [
+  "s1",
+  "s2",
+  "s3",
+  "s4"
+ ]
+}

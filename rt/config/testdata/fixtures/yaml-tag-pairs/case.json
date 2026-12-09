@@ -1,0 +1,8 @@
+{
+ "description": "A !!pairs sequence.",
+ "queries": [
+  "a[0].x",
+  "a.x"
+ ],
+ "unsupported": "YAML tags"
+}

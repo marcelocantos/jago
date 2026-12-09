@@ -1,0 +1,9 @@
+{
+ "description": "SPRING_PROFILES (the legacy key) in the environment.",
+ "queries": [
+  "k"
+ ],
+ "environ": [
+  "SPRING_PROFILES=x"
+ ]
+}

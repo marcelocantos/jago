@@ -1,0 +1,5 @@
+spring:
+  profiles:
+    group:
+      '[a.b]': [sub1]
+      'c.d': [sub2]

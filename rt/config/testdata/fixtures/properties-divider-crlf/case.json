@@ -1,0 +1,8 @@
+{
+ "description": "Dividers in a file with CRLF line ends.",
+ "queries": [
+  "a",
+  "b",
+  "c"
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "description": "A file key random.int: the random source comes first.",
+ "unsupported": "random",
+ "unsupported_reads": [
+  "random.int"
+ ],
+ "queries": [
+  "k"
+ ]
+}

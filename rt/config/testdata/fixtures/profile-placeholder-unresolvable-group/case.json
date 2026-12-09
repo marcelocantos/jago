@@ -1,0 +1,9 @@
+{
+ "description": "An unresolvable placeholder in a group member list.",
+ "queries": [
+  "k"
+ ],
+ "args": [
+  "--spring.profiles.active=a"
+ ]
+}

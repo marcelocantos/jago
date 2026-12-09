@@ -1,0 +1,10 @@
+{
+ "description": "spring.config.import inside spring.application.json given as an argument.",
+ "unsupported": "spring.config.import",
+ "args": [
+  "--spring.application.json={\"spring\":{\"config\":{\"import\":[\"optional:file:./x.properties\"]}}}"
+ ],
+ "queries": [
+  "k"
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "description": "spring.profiles as a command-line argument is only a property.",
+ "args": [
+  "--spring.profiles=x"
+ ],
+ "queries": [
+  "spring.profiles"
+ ]
+}

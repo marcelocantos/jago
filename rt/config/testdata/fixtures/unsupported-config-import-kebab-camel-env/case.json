@@ -1,0 +1,10 @@
+{
+ "description": "SPRING_CONFIG_IMPORT as a comma list of two.",
+ "unsupported": "spring.config.import",
+ "environ": [
+  "SPRING_CONFIG_IMPORT=optional:file:./x.properties,optional:file:./y.properties"
+ ],
+ "queries": [
+  "k"
+ ]
+}

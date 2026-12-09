@@ -1,0 +1,4 @@
+{
+ "error": "org.springframework.boot.context.config.InvalidConfigDataPropertyException: Property 'spring.profiles.active[0]' imported from location 'class path resource [application-dev.properties]' is invalid in a profile specific resource [origin: class path resource [application-dev.properties] - 1:27]",
+ "root_error": "org.springframework.boot.context.config.InvalidConfigDataPropertyException: Property 'spring.profiles.active[0]' imported from location 'class path resource [application-dev.properties]' is invalid in a profile specific resource [origin: class path resource [application-dev.properties] - 1:27]"
+}

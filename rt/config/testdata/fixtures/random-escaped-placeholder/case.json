@@ -1,0 +1,6 @@
+{
+ "description": "An escaped ${random.int} is only text.",
+ "queries": [
+  "v"
+ ]
+}

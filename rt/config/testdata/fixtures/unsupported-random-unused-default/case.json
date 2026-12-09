@@ -1,0 +1,7 @@
+{
+ "description": "${random.*} as the default of a placeholder whose key exists: Spring never evaluates it.",
+ "unsupported": "random",
+ "queries": [
+  "v"
+ ]
+}

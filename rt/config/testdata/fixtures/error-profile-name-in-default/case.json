@@ -1,0 +1,9 @@
+{
+ "description": "An invalid name in spring.profiles.default.",
+ "queries": [
+  "k"
+ ],
+ "args": [
+  "--spring.profiles.default=a/b"
+ ]
+}

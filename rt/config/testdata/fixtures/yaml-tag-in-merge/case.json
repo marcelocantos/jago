@@ -1,0 +1,7 @@
+{
+ "description": "A custom tag on the mapping a merge key points to.",
+ "queries": [
+  "out.a",
+  "out.c"
+ ]
+}

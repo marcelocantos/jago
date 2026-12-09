@@ -1,0 +1,9 @@
+{
+ "description": "Keys with a surrogate pair, an escaped space, a unicode escape and a trailing backslash pair.",
+ "queries": [
+  "k.😀",
+  "k with space",
+  "k.é",
+  "k.back\\slash"
+ ]
+}

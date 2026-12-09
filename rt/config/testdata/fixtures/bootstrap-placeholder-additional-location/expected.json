@@ -1,0 +1,57 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "k": {
+   "found": true,
+   "value": "two"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.config.additional-location[0]": {
+   "found": true,
+   "value": "optional:file:./one/"
+  },
+  "spring.config.additional-location[1]": {
+   "found": true,
+   "value": "optional:file:./two/"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'file [two/application.properties]' via location 'optional:file:./two/'",
+  "Config resource 'file [one/application.properties]' via location 'optional:file:./one/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "k": {
+   "found": true,
+   "value": "two"
+  }
+ },
+ "source_keys": {
+  "Config resource 'file [one/application.properties]' via location 'optional:file:./one/'": [
+   "k"
+  ],
+  "Config resource 'file [two/application.properties]' via location 'optional:file:./two/'": [
+   "k"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.config.additional-location[0]",
+   "spring.config.additional-location[1]"
+  ]
+ },
+ "subs": {}
+}

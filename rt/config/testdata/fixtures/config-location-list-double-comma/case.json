@@ -1,0 +1,10 @@
+{
+ "description": "locations with an empty element.",
+ "queries": [
+  "ka",
+  "kb"
+ ],
+ "args": [
+  "--spring.config.location=optional:file:./a/,,optional:file:./b/"
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "description": "on-profile whose placeholder expands to a comma list.",
+ "args": [
+  "--spring.profiles.active=b"
+ ],
+ "environ": [
+  "ONP=a,b"
+ ],
+ "queries": [
+  "k"
+ ]
+}

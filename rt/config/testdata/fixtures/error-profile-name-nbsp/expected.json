@@ -1,0 +1,4 @@
+{
+ "error": "java.lang.IllegalStateException: Invalid profile property value found in Environment under 'spring.profiles.active'",
+ "root_error": "java.lang.IllegalStateException: Profile 'a b' must contain a letter, digit or allowed char ('-', '_', '.', '+', '@')"
+}

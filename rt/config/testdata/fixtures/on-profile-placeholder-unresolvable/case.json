@@ -1,0 +1,9 @@
+{
+ "description": "An unresolvable placeholder in on-profile.",
+ "queries": [
+  "doc"
+ ],
+ "args": [
+  "--spring.profiles.active=a"
+ ]
+}

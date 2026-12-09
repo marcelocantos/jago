@@ -1,0 +1,13 @@
+{
+ "description": "on-profile with an expression and a placeholder inside it.",
+ "args": [
+  "--spring.profiles.active=a"
+ ],
+ "environ": [
+  "X=a",
+  "Y=z"
+ ],
+ "queries": [
+  "k"
+ ]
+}

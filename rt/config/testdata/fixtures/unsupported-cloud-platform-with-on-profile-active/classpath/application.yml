@@ -1,0 +1,5 @@
+k: base
+---
+spring.config.activate.on-cloud-platform: none
+spring.config.activate.on-profile: dev
+k: other

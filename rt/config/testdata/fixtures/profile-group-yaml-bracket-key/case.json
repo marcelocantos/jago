@@ -1,0 +1,10 @@
+{
+ "description": "A YAML key '[a.b]' under group.",
+ "args": [
+  "--spring.profiles.active=a.b,c.d"
+ ],
+ "queries": [
+  "s1",
+  "s2"
+ ]
+}

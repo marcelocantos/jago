@@ -1,0 +1,11 @@
+{
+ "description": "include with an empty element.",
+ "queries": [
+  "ka",
+  "kb",
+  "kdash"
+ ],
+ "args": [
+  "--spring.profiles.include=a,,b"
+ ]
+}

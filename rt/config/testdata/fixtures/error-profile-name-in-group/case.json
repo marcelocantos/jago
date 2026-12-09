@@ -1,0 +1,10 @@
+{
+ "description": "An invalid group member.",
+ "queries": [
+  "k"
+ ],
+ "args": [
+  "--spring.profiles.active=a",
+  "--spring.profiles.group.a=b/c"
+ ]
+}

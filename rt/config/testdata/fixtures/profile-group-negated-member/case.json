@@ -1,0 +1,10 @@
+{
+ "description": "A group member that starts with '!'.",
+ "queries": [
+  "k"
+ ],
+ "args": [
+  "--spring.profiles.active=a",
+  "--spring.profiles.group.a=!b"
+ ]
+}

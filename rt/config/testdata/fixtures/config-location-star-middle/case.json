@@ -1,0 +1,9 @@
+{
+ "description": "A wildcard directory in the middle of the path.",
+ "args": [
+  "--spring.config.location=optional:file:./*/z/"
+ ],
+ "queries": [
+  "k"
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "description": "A !!set inside a list.",
+ "queries": [
+  "l[0].a"
+ ],
+ "unsupported": "YAML tags"
+}

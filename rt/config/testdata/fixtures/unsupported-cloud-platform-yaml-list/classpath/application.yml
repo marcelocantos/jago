@@ -1,0 +1,5 @@
+k: base
+---
+spring.config.activate:
+  on-cloud-platform: [kubernetes, heroku]
+k: kube

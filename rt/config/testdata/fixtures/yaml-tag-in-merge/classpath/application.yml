@@ -1,0 +1,4 @@
+base: &b !custom {a: 1}
+out:
+  <<: *b
+  c: 2

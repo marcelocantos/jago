@@ -1,0 +1,9 @@
+{
+ "description": "An invalid name in spring.profiles.include.",
+ "queries": [
+  "k"
+ ],
+ "args": [
+  "--spring.profiles.include=a/b"
+ ]
+}

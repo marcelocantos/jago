@@ -1,0 +1,9 @@
+{
+ "description": "on-profile set to []: is the document active, or does Spring stop?",
+ "args": [
+  "--spring.profiles.active=other"
+ ],
+ "queries": [
+  "doc"
+ ]
+}

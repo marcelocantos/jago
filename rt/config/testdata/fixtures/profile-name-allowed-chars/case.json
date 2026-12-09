@@ -1,0 +1,15 @@
+{
+ "description": "Letters of any script, digits and - _ . + @ are allowed in profile names.",
+ "queries": [
+  "k1",
+  "k2",
+  "k3",
+  "k4",
+  "k5",
+  "k6",
+  "k7"
+ ],
+ "args": [
+  "--spring.profiles.active=a+b,a-b,a.b,a@b,a_b,a\u00e9b,\u65e5\u672c"
+ ]
+}

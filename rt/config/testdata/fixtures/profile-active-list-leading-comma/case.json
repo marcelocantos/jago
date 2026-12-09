@@ -1,0 +1,12 @@
+{
+ "description": "spring.profiles.active=',a'",
+ "queries": [
+  "ka",
+  "kb",
+  "kdash",
+  "kspace"
+ ],
+ "args": [
+  "--spring.profiles.active=,a"
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "description": "names with an empty element.",
+ "queries": [
+  "ka",
+  "kb",
+  "kdot"
+ ],
+ "args": [
+  "--spring.config.name=a,,b"
+ ]
+}

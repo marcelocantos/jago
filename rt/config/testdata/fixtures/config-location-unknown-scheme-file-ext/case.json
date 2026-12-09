@@ -1,0 +1,9 @@
+{
+ "description": "optional:foo:bar.properties.",
+ "args": [
+  "--spring.config.location=optional:foo:bar.properties"
+ ],
+ "queries": [
+  "k"
+ ]
+}

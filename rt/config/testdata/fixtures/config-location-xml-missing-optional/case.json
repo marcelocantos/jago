@@ -1,0 +1,9 @@
+{
+ "description": "An optional .xml location that does not exist.",
+ "args": [
+  "--spring.config.location=optional:file:./nope.xml"
+ ],
+ "queries": [
+  "k"
+ ]
+}

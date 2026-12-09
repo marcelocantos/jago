@@ -1,0 +1,12 @@
+{
+ "description": "Group names from environment variables: dashes and dots cannot appear, case is lost.",
+ "args": [
+  "--spring.profiles.active=myprof"
+ ],
+ "environ": [
+  "SPRING_PROFILES_GROUP_MYPROF=sub1"
+ ],
+ "queries": [
+  "s1"
+ ]
+}

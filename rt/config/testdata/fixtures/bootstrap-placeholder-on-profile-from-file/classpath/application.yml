@@ -1,0 +1,4 @@
+which: dev
+---
+spring.config.activate.on-profile: ${which}
+k: matched

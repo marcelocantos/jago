@@ -1,0 +1,10 @@
+{
+ "description": "spring.config.import in a document whose on-profile matches.",
+ "unsupported": "spring.config.import",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "k"
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "description": "SPRING_CONFIG_LOCATION= (empty) in the environment.",
+ "environ": [
+  "SPRING_CONFIG_LOCATION="
+ ],
+ "queries": [
+  "k"
+ ]
+}

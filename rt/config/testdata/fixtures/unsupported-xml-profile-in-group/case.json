@@ -1,0 +1,11 @@
+{
+ "description": "application-x.xml where x comes from a group.",
+ "unsupported": "XML",
+ "args": [
+  "--spring.profiles.active=a",
+  "--spring.profiles.group.a=x"
+ ],
+ "queries": [
+  "k"
+ ]
+}

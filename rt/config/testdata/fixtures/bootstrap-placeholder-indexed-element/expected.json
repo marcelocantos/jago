@@ -1,0 +1,70 @@
+{
+ "active_profiles": [
+  "a",
+  "c",
+  "b"
+ ],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "k": {
+   "found": true,
+   "value": "b"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.profiles.active[0]": {
+   "found": true,
+   "value": "a"
+  },
+  "spring.profiles.active[1]": {
+   "found": true,
+   "value": "b"
+  },
+  "spring.profiles.group.a[0]": {
+   "found": true,
+   "value": "c"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application-b.properties]' via location 'optional:classpath:/'",
+  "Config resource 'class path resource [application-c.properties]' via location 'optional:classpath:/'",
+  "Config resource 'class path resource [application-a.properties]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "k": {
+   "found": true,
+   "value": "b"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application-a.properties]' via location 'optional:classpath:/'": [
+   "k"
+  ],
+  "Config resource 'class path resource [application-b.properties]' via location 'optional:classpath:/'": [
+   "k"
+  ],
+  "Config resource 'class path resource [application-c.properties]' via location 'optional:classpath:/'": [
+   "k"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.profiles.active[0]",
+   "spring.profiles.active[1]",
+   "spring.profiles.group.a[0]"
+  ]
+ },
+ "subs": {}
+}

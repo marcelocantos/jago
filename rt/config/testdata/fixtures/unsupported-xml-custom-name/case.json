@@ -1,0 +1,10 @@
+{
+ "description": "A custom config name with an .xml file.",
+ "unsupported": "XML",
+ "args": [
+  "--spring.config.name=myapp"
+ ],
+ "queries": [
+  "k"
+ ]
+}

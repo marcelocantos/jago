@@ -1,0 +1,14 @@
+{
+ "description": "Placeholders in JSON and default-property profile settings.",
+ "environ": [
+  "SPRING_APPLICATION_JSON={\"spring\":{\"profiles\":{\"active\":\"${JP}\"}}}",
+  "DP=d",
+  "JP=j"
+ ],
+ "defaults": {
+  "spring.profiles.include": "${DP}"
+ },
+ "queries": [
+  "k"
+ ]
+}

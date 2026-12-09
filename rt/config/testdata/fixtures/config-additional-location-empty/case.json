@@ -1,0 +1,9 @@
+{
+ "description": "spring.config.additional-location= (empty).",
+ "args": [
+  "--spring.config.additional-location="
+ ],
+ "queries": [
+  "k"
+ ]
+}

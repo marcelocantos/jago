@@ -1,0 +1,5 @@
+k0: base
+---
+spring.config.activate.on-profile: nope
+spring.config.import:
+  - optional:file:./x.properties

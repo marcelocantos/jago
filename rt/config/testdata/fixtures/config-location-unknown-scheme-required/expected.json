@@ -1,0 +1,4 @@
+{
+ "error": "org.springframework.boot.context.config.ConfigDataLocationNotFoundException: Config data location 'vault:secret/' cannot be found",
+ "root_error": "org.springframework.boot.context.config.ConfigDataLocationNotFoundException: Config data location 'vault:secret/' cannot be found"
+}

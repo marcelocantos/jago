@@ -1,0 +1,9 @@
+{
+ "description": "A wildcard inside a file name.",
+ "args": [
+  "--spring.config.location=optional:file:./a/*.properties"
+ ],
+ "queries": [
+  "k"
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "description": "spring.profiles.other in args is not the legacy key.",
+ "queries": [
+  "spring.profiles.other"
+ ],
+ "args": [
+  "--spring.profiles.other=x"
+ ]
+}

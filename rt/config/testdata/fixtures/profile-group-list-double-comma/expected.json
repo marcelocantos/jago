@@ -1,0 +1,4 @@
+{
+ "error": "org.springframework.boot.context.properties.bind.BindException: Failed to bind properties under 'spring.profiles.group.a' to java.util.List\u003cjava.lang.String\u003e",
+ "root_error": "java.lang.IllegalStateException: Invalid empty profile"
+}

@@ -1,0 +1,4 @@
+{
+ "error": "java.lang.IllegalArgumentException: Invalid profile expression []: must contain text",
+ "root_error": "java.lang.IllegalArgumentException: Invalid profile expression []: must contain text"
+}

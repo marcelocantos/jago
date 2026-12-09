@@ -13,6 +13,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"unicode"
 )
 
 // Property names Boot reads while it loads configuration.
@@ -123,6 +124,9 @@ func (l *loader) load() (*Environment, error) {
 	if err := checkInitialImport(initial); err != nil {
 		return nil, err
 	}
+	if err := checkInitialLegacy(initial); err != nil {
+		return nil, err
+	}
 
 	// Config files.
 	cfgSources, profiles, defaults, err := l.loadConfigData(initial)
@@ -178,10 +182,38 @@ func importsIn(src *source) bool {
 				return true
 			}
 		case n.hasPrefix(root):
-			return true
+			v, _ := src.exactOf(keys[i])
+			if strings.TrimSpace(v) != "" {
+				return true
+			}
 		}
 	}
 	return false
+}
+
+// checkInitialLegacy rejects the pre-2.4 spring.profiles key wherever it
+// is set before the config files are read.
+func checkInitialLegacy(sources []*source) error {
+	legacy := mustName(propLegacyProfiles)
+	for _, s := range sources {
+		var names []*propName
+		switch s.kind {
+		case kindMap:
+			names = s.names
+		case kindEnv:
+			names = s.envNames
+		}
+		for _, n := range names {
+			if n != nil && isLegacyProfilesName(n, legacy) {
+				return fmt.Errorf("config: Property 'spring.profiles' from %s is invalid and should be replaced with 'spring.config.activate.on-profile'", s.name)
+			}
+		}
+	}
+	return nil
+}
+
+func isLegacyProfilesName(n, legacy *propName) bool {
+	return n.equals(legacy) || (n.hasPrefix(legacy) && len(n.elems) == len(legacy.elems)+1 && n.elems[len(n.elems)-1].typ.indexed())
 }
 
 func checkInitialImport(sources []*source) error {
@@ -227,15 +259,16 @@ func commandLineSource(args []string) (*source, error) {
 }
 
 // listOf splits a comma-delimited property the way Boot's converters
-// do: trimmed items, empty items dropped.
+// do: trimmed items, empty items kept; an empty value is an empty list.
 func listOf(s string) []string {
-	var out []string
-	for _, p := range strings.Split(s, ",") {
-		if p = strings.TrimSpace(p); p != "" {
-			out = append(out, p)
-		}
+	if s == "" {
+		return []string{}
 	}
-	return out
+	parts := strings.Split(s, ",")
+	for i := range parts {
+		parts[i] = strings.TrimSpace(parts[i])
+	}
+	return parts
 }
 
 // binder reads the properties that steer the loading itself (config
@@ -243,11 +276,12 @@ func listOf(s string) []string {
 // placeholders in the values are resolved against scope, and one that
 // cannot be resolved stays as written.
 type binder struct {
-	scope []*source
+	scope  []*source
+	strict bool // a placeholder with no value fails (the profile binder) instead of staying as written
 }
 
 func (b *binder) resolve(v string) (string, error) {
-	r := &placeholderResolver{lookup: func(k string) (string, bool, error) { return rawIn(b.scope, k) }, lenient: true}
+	r := &placeholderResolver{lookup: func(k string) (string, bool, error) { return rawIn(b.scope, k) }, lenient: !b.strict}
 	return r.resolve(v, nil)
 }
 
@@ -525,7 +559,7 @@ func checkLegacy(cd *configDoc) error {
 		if n == nil {
 			continue
 		}
-		if n.equals(legacy) || (n.hasPrefix(legacy) && len(n.elems) == len(legacy.elems)+1 && n.elems[len(n.elems)-1].typ.indexed()) {
+		if isLegacyProfilesName(n, legacy) {
 			return fmt.Errorf("config: Property 'spring.profiles' imported from location '%s' is invalid and should be replaced with 'spring.config.activate.on-profile' (key %s)", cd.res.display, k)
 		}
 		if cd.specific {
@@ -549,9 +583,10 @@ func (d *configDoc) evaluate(scope []*source) error {
 	}
 	d.conds = nil
 	for _, it := range items {
-		if strings.TrimSpace(it) != "" {
-			d.conds = append(d.conds, it)
+		if strings.TrimSpace(it) == "" {
+			return fmt.Errorf("config: Invalid profile expression []: must contain text")
 		}
+		d.conds = append(d.conds, it)
 	}
 	return nil
 }
@@ -593,8 +628,8 @@ func (l *loader) loadConfigData(initial []*source) ([]*source, []string, []strin
 	names := []string{defaultConfigName}
 	if v, ok, err := boot.bindList(initial, mustName(propConfigName)); err != nil {
 		return nil, nil, nil, err
-	} else if ok && len(v) > 0 {
-		names = v
+	} else if ok {
+		names = v // an empty value means no file names, so no files
 	}
 	entries := append([]string(nil), defaultLocations...)
 	if v, ok, err := boot.bindList(initial, mustName(propConfigLocation)); err != nil {
@@ -609,10 +644,13 @@ func (l *loader) loadConfigData(initial []*source) ([]*source, []string, []strin
 	}
 	var groups [][]*location
 	for _, entry := range entries {
+		if entry == "" {
+			continue
+		}
 		var group []*location
 		for _, t := range strings.Split(entry, ";") {
 			if t == "" {
-				continue
+				return nil, nil, nil, fmt.Errorf("config: Unable to load config data from ''")
 			}
 			loc, err := parseLocation(t)
 			if err != nil {
@@ -760,7 +798,7 @@ func docSources(docs []*configDoc) []*source {
 // first source that sets it, preceded by every spring.profiles.include,
 // expanded through spring.profiles.group.
 func chooseProfiles(sources, scope []*source, docs []*configDoc) (active, defaults []string, err error) {
-	b := &binder{scope: scope}
+	b := &binder{scope: scope, strict: true}
 	include := mustName(propIncludeProfiles)
 	var includes []string
 	byName := map[*source]*configDoc{}
@@ -780,12 +818,21 @@ func chooseProfiles(sources, scope []*source, docs []*configDoc) (active, defaul
 		}
 		includes = append(includes, items...)
 	}
+	if err := checkProfileNames(propIncludeProfiles, includes); err != nil {
+		return nil, nil, err
+	}
 	act, _, err := b.bindList(sources, mustName(propActiveProfiles))
 	if err != nil {
 		return nil, nil, err
 	}
+	if err := checkProfileNames(propActiveProfiles, act); err != nil {
+		return nil, nil, err
+	}
 	def, ok, err := b.bindList(sources, mustName(propDefaultProfiles))
 	if err != nil {
+		return nil, nil, err
+	}
+	if err := checkProfileNames(propDefaultProfiles, def); err != nil {
 		return nil, nil, err
 	}
 	if !ok || len(def) == 0 {
@@ -818,14 +865,20 @@ func profileGroups(b *binder, sources []*source) (map[string][]string, error) {
 			if n == nil || !n.hasPrefix(root) {
 				continue
 			}
-			key := n.original(len(root.elems))
+			// The group's name is what follows the prefix, minus the list
+			// indexes of its members: group.prod[0] is group "prod",
+			// group.c.d[0] is group "c.d" and group[a.b][0] is "a.b".
+			end := len(n.elems)
+			for end > len(root.elems)+1 && n.elems[end-1].typ == typeNumericallyIndexed {
+				end--
+			}
+			gname := &propName{elems: append([]element{}, n.elems[:end]...)}
+			key := gname.keyAfter(len(root.elems))
 			if seen[key] {
 				continue
 			}
 			seen[key] = true
-			// The group's own name is the element as its source spelled it,
-			// so that bracketed names like group[dot.name] match themselves.
-			found = append(found, group{key, &propName{elems: append(append([]element{}, root.elems...), n.elems[len(root.elems)])}})
+			found = append(found, group{key, gname})
 		}
 	}
 	groups := map[string][]string{}
@@ -835,10 +888,31 @@ func profileGroups(b *binder, sources []*source) (map[string][]string, error) {
 			return nil, err
 		}
 		if ok {
+			if err := checkProfileNames(propProfileGroups+"."+g.key, items); err != nil {
+				return nil, err
+			}
 			groups[g.key] = items
 		}
 	}
 	return groups, nil
+}
+
+// checkProfileNames rejects what Boot's profile binding rejects: a name
+// with anything but letters, digits and "-_.+@" in it, which includes the
+// empty name and a leading "!".
+func checkProfileNames(property string, names []string) error {
+	for _, n := range names {
+		ok := n != ""
+		for _, c := range n {
+			if !(unicode.IsLetter(c) || unicode.IsDigit(c) || strings.ContainsRune("-_.+@", c)) {
+				ok = false
+			}
+		}
+		if !ok {
+			return fmt.Errorf("config: Invalid profile property value %q found under '%s'", n, property)
+		}
+	}
+	return nil
 }
 
 func unique(items []string) []string {

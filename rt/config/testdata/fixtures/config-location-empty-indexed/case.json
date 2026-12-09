@@ -1,0 +1,9 @@
+{
+ "description": "spring.config.location[0]= (an indexed empty element).",
+ "args": [
+  "--spring.config.location[0]="
+ ],
+ "queries": [
+  "k"
+ ]
+}

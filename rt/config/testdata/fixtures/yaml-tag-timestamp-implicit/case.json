@@ -1,0 +1,8 @@
+{
+ "description": "Timestamp-looking plain scalars stay text.",
+ "queries": [
+  "a",
+  "b",
+  "c"
+ ]
+}

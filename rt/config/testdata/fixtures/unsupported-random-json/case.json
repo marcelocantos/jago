@@ -1,0 +1,10 @@
+{
+ "description": "${random.*} in SPRING_APPLICATION_JSON.",
+ "unsupported": "random",
+ "environ": [
+  "SPRING_APPLICATION_JSON={\"a\":\"${random.int(10)}\"}"
+ ],
+ "queries": [
+  "a"
+ ]
+}

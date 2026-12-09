@@ -1,0 +1,9 @@
+{
+ "description": "A placeholder that names an environment variable through a canonical name.",
+ "environ": [
+  "TARGET_ENVNAME=prod"
+ ],
+ "queries": [
+  "k"
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "description": "spring.profiles[0] as an argument.",
+ "queries": [
+  "k"
+ ],
+ "args": [
+  "--spring.profiles[0]=x"
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "description": "A placeholder in spring.config.additional-location, and in an indexed one.",
+ "args": [
+  "--spring.config.additional-location[0]=optional:file:./${D1}/",
+  "--spring.config.additional-location[1]=optional:file:./${D2:two}/"
+ ],
+ "environ": [
+  "D1=one"
+ ],
+ "queries": [
+  "k"
+ ]
+}

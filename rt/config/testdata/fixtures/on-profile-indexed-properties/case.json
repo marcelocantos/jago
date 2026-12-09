@@ -1,0 +1,9 @@
+{
+ "description": "on-profile[0] and [1] in a properties document.",
+ "args": [
+  "--spring.profiles.active=prod"
+ ],
+ "queries": [
+  "k"
+ ]
+}

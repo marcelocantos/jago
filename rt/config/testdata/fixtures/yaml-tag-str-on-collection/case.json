@@ -1,0 +1,6 @@
+{
+ "description": "!!str on a mapping.",
+ "queries": [
+  "m.a"
+ ]
+}

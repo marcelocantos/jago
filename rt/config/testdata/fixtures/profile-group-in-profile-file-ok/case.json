@@ -1,0 +1,9 @@
+{
+ "description": "spring.profiles.group.* inside a profile-specific file is allowed but arrives after profiles are chosen.",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "k"
+ ]
+}

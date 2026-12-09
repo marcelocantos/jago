@@ -1,0 +1,10 @@
+{
+ "description": "${random.*} in a profile-specific file.",
+ "unsupported": "random",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "v"
+ ]
+}

@@ -1,0 +1,4 @@
+{
+ "error": "org.springframework.boot.context.config.InvalidConfigDataPropertyException: Property 'spring.profiles' is invalid and should be replaced with 'spring.config.activate.on-profile' [origin: \"spring.profiles\" from property source \"commandLineArgs\"]",
+ "root_error": "org.springframework.boot.context.config.InvalidConfigDataPropertyException: Property 'spring.profiles' is invalid and should be replaced with 'spring.config.activate.on-profile' [origin: \"spring.profiles\" from property source \"commandLineArgs\"]"
+}

@@ -1,0 +1,7 @@
+{
+ "description": "A tagged !!set as the whole document.",
+ "queries": [
+  "a"
+ ],
+ "unsupported": "YAML tags"
+}

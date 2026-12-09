@@ -1,0 +1,128 @@
+{
+ "active_profiles": [
+  "a+b",
+  "a-b",
+  "a.b",
+  "a@b",
+  "a_b",
+  "aéb",
+  "日本"
+ ],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "k1": {
+   "found": true,
+   "value": "1"
+  },
+  "k2": {
+   "found": true,
+   "value": "1"
+  },
+  "k3": {
+   "found": true,
+   "value": "1"
+  },
+  "k4": {
+   "found": true,
+   "value": "1"
+  },
+  "k5": {
+   "found": true,
+   "value": "1"
+  },
+  "k6": {
+   "found": true,
+   "value": "1"
+  },
+  "k7": {
+   "found": true,
+   "value": "1"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.profiles.active": {
+   "found": true,
+   "value": "a+b,a-b,a.b,a@b,a_b,aéb,日本"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application-日本.properties]' via location 'optional:classpath:/'",
+  "Config resource 'class path resource [application-aéb.properties]' via location 'optional:classpath:/'",
+  "Config resource 'class path resource [application-a_b.properties]' via location 'optional:classpath:/'",
+  "Config resource 'class path resource [application-a@b.properties]' via location 'optional:classpath:/'",
+  "Config resource 'class path resource [application-a.b.properties]' via location 'optional:classpath:/'",
+  "Config resource 'class path resource [application-a-b.properties]' via location 'optional:classpath:/'",
+  "Config resource 'class path resource [application-a+b.properties]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "k1": {
+   "found": true,
+   "value": "1"
+  },
+  "k2": {
+   "found": true,
+   "value": "1"
+  },
+  "k3": {
+   "found": true,
+   "value": "1"
+  },
+  "k4": {
+   "found": true,
+   "value": "1"
+  },
+  "k5": {
+   "found": true,
+   "value": "1"
+  },
+  "k6": {
+   "found": true,
+   "value": "1"
+  },
+  "k7": {
+   "found": true,
+   "value": "1"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application-a+b.properties]' via location 'optional:classpath:/'": [
+   "k1"
+  ],
+  "Config resource 'class path resource [application-a-b.properties]' via location 'optional:classpath:/'": [
+   "k7"
+  ],
+  "Config resource 'class path resource [application-a.b.properties]' via location 'optional:classpath:/'": [
+   "k6"
+  ],
+  "Config resource 'class path resource [application-a@b.properties]' via location 'optional:classpath:/'": [
+   "k2"
+  ],
+  "Config resource 'class path resource [application-a_b.properties]' via location 'optional:classpath:/'": [
+   "k3"
+  ],
+  "Config resource 'class path resource [application-aéb.properties]' via location 'optional:classpath:/'": [
+   "k4"
+  ],
+  "Config resource 'class path resource [application-日本.properties]' via location 'optional:classpath:/'": [
+   "k5"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.profiles.active"
+  ]
+ },
+ "subs": {}
+}

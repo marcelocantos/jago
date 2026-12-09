@@ -1,0 +1,9 @@
+{
+ "description": "on-profile whose placeholder refers to a key in a general file.",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "k"
+ ]
+}

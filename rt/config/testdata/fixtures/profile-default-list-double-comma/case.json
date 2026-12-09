@@ -1,0 +1,11 @@
+{
+ "description": "default with an empty element.",
+ "queries": [
+  "ka",
+  "kb",
+  "kdash"
+ ],
+ "args": [
+  "--spring.profiles.default=a,,b"
+ ]
+}

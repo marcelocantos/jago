@@ -1,0 +1,10 @@
+{
+ "description": "${random.*} built from two placeholders.",
+ "unsupported": "random",
+ "unsupported_reads": [
+  "v"
+ ],
+ "queries": [
+  "v"
+ ]
+}

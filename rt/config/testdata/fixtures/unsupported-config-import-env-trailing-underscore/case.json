@@ -1,0 +1,10 @@
+{
+ "description": "SPRING_CONFIG_IMPORT_0_ in the environment.",
+ "unsupported": "spring.config.import",
+ "environ": [
+  "SPRING_CONFIG_IMPORT_0_=optional:file:./x.properties"
+ ],
+ "queries": [
+  "k"
+ ]
+}

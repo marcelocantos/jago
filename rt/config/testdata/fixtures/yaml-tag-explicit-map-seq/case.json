@@ -1,0 +1,8 @@
+{
+ "description": "Explicit !!map and !!seq tags.",
+ "queries": [
+  "m.a",
+  "l[0]",
+  "l[1]"
+ ]
+}

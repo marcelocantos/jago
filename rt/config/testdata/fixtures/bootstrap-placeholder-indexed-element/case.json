@@ -1,0 +1,15 @@
+{
+ "description": "Placeholders in indexed spring.profiles.active elements and group members.",
+ "args": [
+  "--spring.profiles.active[0]=${P0}",
+  "--spring.profiles.active[1]=${P1:b}",
+  "--spring.profiles.group.a[0]=${GM}"
+ ],
+ "environ": [
+  "P0=a",
+  "GM=c"
+ ],
+ "queries": [
+  "k"
+ ]
+}

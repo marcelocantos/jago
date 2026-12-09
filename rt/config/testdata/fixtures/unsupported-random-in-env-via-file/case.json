@@ -1,0 +1,13 @@
+{
+ "description": "A property whose placeholder names an environment variable that holds ${random.*}.",
+ "unsupported": "random",
+ "unsupported_reads": [
+  "a"
+ ],
+ "environ": [
+  "APP_RAND=${random.int}"
+ ],
+ "queries": [
+  "a"
+ ]
+}

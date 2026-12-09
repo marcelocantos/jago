@@ -1,0 +1,11 @@
+{
+ "description": "JSON strings: surrogate pairs, control escapes, a literal slash.",
+ "environ": [
+  "SPRING_APPLICATION_JSON={\"a\":\"\\ud83d\\ude00x\",\"b\":\"t\\tn\\nq\\\"s\\\\\\/\",\"c\":\"\\u0000z\"}"
+ ],
+ "queries": [
+  "a",
+  "b",
+  "c"
+ ]
+}

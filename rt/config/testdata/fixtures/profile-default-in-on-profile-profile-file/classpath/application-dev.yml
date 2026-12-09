@@ -1,0 +1,4 @@
+k: dev
+---
+spring.config.activate.on-profile: dev
+spring.profiles.default: other

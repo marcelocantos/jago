@@ -1,0 +1,7 @@
+{
+ "description": "spring.config.Import (a relaxed spelling) in a properties file.",
+ "unsupported": "spring.config.import",
+ "queries": [
+  "k"
+ ]
+}

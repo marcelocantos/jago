@@ -1,0 +1,10 @@
+{
+ "description": "A configtree: location in default properties.",
+ "unsupported": "config tree",
+ "defaults": {
+  "spring.config.additional-location": "optional:configtree:./t/"
+ },
+ "queries": [
+  "a"
+ ]
+}

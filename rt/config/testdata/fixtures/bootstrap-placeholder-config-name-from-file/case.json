@@ -1,0 +1,9 @@
+{
+ "description": "spring.config.name refers to a key a config file would define: files are not read yet.",
+ "args": [
+  "--spring.config.name=${n}"
+ ],
+ "queries": [
+  "k"
+ ]
+}

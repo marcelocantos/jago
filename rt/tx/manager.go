@@ -309,7 +309,7 @@ func (m *Manager) processCommit(th *java.Thread, status *Status) {
 		if status.HasSavepoint() {
 			unexpectedRollback = status.isGlobalRollbackOnly()
 			status.releaseHeldSavepoint(th)
-		} else if status.newTransaction {
+		} else if status.IsNewTransaction() {
 			unexpectedRollback = status.isGlobalRollbackOnly()
 			m.rm.DoCommit(th, status)
 		}
@@ -369,7 +369,7 @@ func (m *Manager) processRollback(th *java.Thread, status *Status, unexpected bo
 		switch {
 		case status.HasSavepoint():
 			status.rollbackToHeldSavepoint(th)
-		case status.newTransaction:
+		case status.IsNewTransaction():
 			m.rm.DoRollback(th, status)
 		default:
 			// Participating in a larger transaction: mark it
@@ -393,7 +393,7 @@ func (m *Manager) processRollback(th *java.Thread, status *Status, unexpected bo
 
 func (m *Manager) doRollbackOnCommitException(th *java.Thread, status *Status) {
 	if thrown := catch(func() {
-		if status.newTransaction {
+		if status.IsNewTransaction() {
 			m.rm.DoRollback(th, status)
 		} else if status.HasTransaction() {
 			m.rm.DoSetRollbackOnly(th, status)
@@ -429,7 +429,7 @@ func (m *Manager) triggerAfterCompletion(th *java.Thread, status *Status, comple
 	}
 	syncs := synchronizations(th)
 	ClearSynchronization(th)
-	if !status.HasTransaction() || status.newTransaction {
+	if !status.HasTransaction() || status.IsNewTransaction() {
 		invokeAfterCompletion(th, syncs, completion)
 	} else if len(syncs) > 0 {
 		// Synchronisation was started while participating in an
@@ -444,7 +444,7 @@ func (m *Manager) cleanupAfterCompletion(th *java.Thread, status *Status) {
 	if status.newSynchronization {
 		Clear(th)
 	}
-	if status.newTransaction {
+	if status.IsNewTransaction() {
 		m.rm.DoCleanupAfterCompletion(th, status.transaction)
 	}
 	if status.suspended != nil {

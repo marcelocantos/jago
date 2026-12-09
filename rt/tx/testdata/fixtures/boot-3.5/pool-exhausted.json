@@ -8,7 +8,7 @@
         "message": "Could not open JDBC Connection for transaction",
         "cause": {
           "class": "java.sql.SQLTransientConnectionException",
-          "message": "jago-pool - Connection is not available, request timed out after 1005ms (total=4, active=4, idle=0, waiting=0)"
+          "message": "jago-pool - Connection is not available, request timed out after 1011ms (total=4, active=4, idle=0, waiting=0)"
         }
       }
     },
@@ -19,7 +19,7 @@
         "message": "Failed to obtain JDBC Connection",
         "cause": {
           "class": "java.sql.SQLTransientConnectionException",
-          "message": "jago-pool - Connection is not available, request timed out after 1005ms (total=4, active=4, idle=0, waiting=0)"
+          "message": "jago-pool - Connection is not available, request timed out after 1003ms (total=4, active=4, idle=0, waiting=0)"
         }
       }
     },
@@ -68,6 +68,7 @@
       {
         "conn": 1,
         "sql": "BEGIN",
+        "simple": true,
         "raw": "statement: BEGIN"
       },
       {
@@ -79,6 +80,7 @@
       {
         "conn": 2,
         "sql": "BEGIN",
+        "simple": true,
         "raw": "statement: BEGIN"
       },
       {
@@ -90,6 +92,7 @@
       {
         "conn": 3,
         "sql": "BEGIN",
+        "simple": true,
         "raw": "statement: BEGIN"
       },
       {
@@ -101,6 +104,7 @@
       {
         "conn": 4,
         "sql": "BEGIN",
+        "simple": true,
         "raw": "statement: BEGIN"
       },
       {
@@ -134,10 +138,12 @@
       {
         "conn": 0,
         "sql": "SET application_name = 'jago-peer'",
+        "simple": true,
         "raw": "statement: SET application_name = 'jago-peer'"
       },
       {
         "conn": 4,
+        "simple": true,
         "raw": "statement: "
       }
     ]

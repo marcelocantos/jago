@@ -79,9 +79,9 @@ func TestdataDir() string {
 	return filepath.Join(filepath.Dir(filepath.Dir(file)), "testdata")
 }
 
-// Start runs a fresh PostgreSQL container with statement logging on and
+// StartPostgres runs a fresh PostgreSQL container with statement logging on and
 // applies the schema. The caller must call Close.
-func Start(ctx context.Context) (*Postgres, error) {
+func StartPostgres(ctx context.Context) (*Postgres, error) {
 	if _, err := exec.LookPath("docker"); err != nil {
 		return nil, fmt.Errorf("jdbctest: docker is required: %w", err)
 	}

@@ -5,7 +5,7 @@
       "name": "expires",
       "exception": {
         "class": "org.springframework.transaction.TransactionTimedOutException",
-        "message": "Transaction timed out: deadline was Wed Dec 09 17:16:19 EST 2026"
+        "message": "Transaction timed out: deadline was Wed Dec 09 17:54:42 EST 2026"
       }
     },
     {
@@ -56,6 +56,7 @@
       {
         "conn": 1,
         "sql": "BEGIN",
+        "simple": true,
         "raw": "statement: BEGIN"
       },
       {
@@ -72,6 +73,7 @@
       {
         "conn": 1,
         "sql": "BEGIN",
+        "simple": true,
         "raw": "statement: BEGIN"
       },
       {
@@ -88,6 +90,7 @@
       {
         "conn": 1,
         "sql": "BEGIN",
+        "simple": true,
         "raw": "statement: BEGIN"
       },
       {
@@ -106,6 +109,7 @@
       {
         "conn": 0,
         "sql": "SET application_name = 'jago-peer'",
+        "simple": true,
         "raw": "statement: SET application_name = 'jago-peer'"
       }
     ]

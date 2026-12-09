@@ -72,7 +72,7 @@ func run(boot, java, gradle string, only []string) error {
 	line := parts[0] + "." + parts[1]
 
 	fmt.Fprintln(os.Stderr, "driver: starting PostgreSQL")
-	pg, err := jdbctest.Start(ctx)
+	pg, err := jdbctest.StartPostgres(ctx)
 	if err != nil {
 		return err
 	}

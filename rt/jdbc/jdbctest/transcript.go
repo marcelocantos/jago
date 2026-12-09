@@ -31,6 +31,9 @@ type Entry struct {
 	// Parameters is the server's rendering of the bind values
 	// ("$1 = '10', $2 = NULL"), empty when there are none.
 	Parameters string `json:"parameters,omitempty"`
+	// Simple marks a statement sent with the simple query protocol
+	// (pgjdbc sends BEGIN that way); the rest use the extended one.
+	Simple bool `json:"simple,omitempty"`
 	// Error and SQLState are set for an error the server raised.
 	Error    string `json:"error,omitempty"`
 	SQLState string `json:"sql_state,omitempty"`
@@ -44,7 +47,9 @@ type Transcript struct {
 	// Entries are compared between Spring and the packs.
 	Entries []Entry `json:"entries"`
 	// Housekeeping is driver traffic that is not the application's:
-	// session setup and connection validation. Recorded, not compared.
+	// session setup, connection validation and catalogue lookups (type
+	// names, column metadata), whose text carries object ids that
+	// differ between databases. Recorded, not compared.
 	Housekeeping []Entry `json:"housekeeping,omitempty"`
 }
 
@@ -52,7 +57,7 @@ var (
 	executePrefix = regexp.MustCompile(`^execute [^:]*: `)
 	// Statements a driver issues for itself when it opens or
 	// validates a connection.
-	housekeeping = regexp.MustCompile(`^(|SET extra_float_digits = 3|SET application_name = '[^']*')$`)
+	housekeeping = regexp.MustCompile(`(?s)^(|SET extra_float_digits = 3|SET application_name = '[^']*'|SELECT .*\bpg_catalog\.pg_(type|class)\b.*)$`)
 )
 
 func buildTranscript(lines []logLine) *Transcript {
@@ -66,6 +71,7 @@ func buildTranscript(lines []logLine) *Transcript {
 		switch {
 		case l.Severity == "LOG" && strings.HasPrefix(l.Message, "statement: "):
 			e.SQL = strings.TrimPrefix(l.Message, "statement: ")
+			e.Simple = true
 		case l.Severity == "LOG" && executePrefix.MatchString(l.Message):
 			e.SQL = executePrefix.ReplaceAllString(l.Message, "")
 			e.Parameters = strings.TrimPrefix(l.Detail, "parameters: ")

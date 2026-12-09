@@ -137,6 +137,7 @@
       {
         "conn": 1,
         "sql": "BEGIN",
+        "simple": true,
         "raw": "statement: BEGIN"
       },
       {
@@ -153,6 +154,7 @@
       {
         "conn": 1,
         "sql": "BEGIN",
+        "simple": true,
         "raw": "statement: BEGIN"
       },
       {
@@ -169,6 +171,7 @@
       {
         "conn": 1,
         "sql": "BEGIN",
+        "simple": true,
         "raw": "statement: BEGIN"
       },
       {
@@ -185,6 +188,7 @@
       {
         "conn": 1,
         "sql": "BEGIN",
+        "simple": true,
         "raw": "statement: BEGIN"
       },
       {
@@ -201,6 +205,7 @@
       {
         "conn": 1,
         "sql": "BEGIN",
+        "simple": true,
         "raw": "statement: BEGIN"
       },
       {
@@ -217,6 +222,7 @@
       {
         "conn": 1,
         "sql": "BEGIN",
+        "simple": true,
         "raw": "statement: BEGIN"
       },
       {
@@ -233,6 +239,7 @@
       {
         "conn": 1,
         "sql": "BEGIN",
+        "simple": true,
         "raw": "statement: BEGIN"
       },
       {
@@ -249,6 +256,7 @@
       {
         "conn": 1,
         "sql": "BEGIN",
+        "simple": true,
         "raw": "statement: BEGIN"
       },
       {
@@ -265,6 +273,7 @@
       {
         "conn": 1,
         "sql": "BEGIN",
+        "simple": true,
         "raw": "statement: BEGIN"
       },
       {
@@ -281,6 +290,7 @@
       {
         "conn": 1,
         "sql": "BEGIN",
+        "simple": true,
         "raw": "statement: BEGIN"
       },
       {
@@ -297,6 +307,7 @@
       {
         "conn": 1,
         "sql": "BEGIN",
+        "simple": true,
         "raw": "statement: BEGIN"
       },
       {
@@ -313,6 +324,7 @@
       {
         "conn": 1,
         "sql": "BEGIN",
+        "simple": true,
         "raw": "statement: BEGIN"
       },
       {
@@ -329,6 +341,7 @@
       {
         "conn": 1,
         "sql": "BEGIN",
+        "simple": true,
         "raw": "statement: BEGIN"
       },
       {
@@ -345,6 +358,7 @@
       {
         "conn": 1,
         "sql": "BEGIN",
+        "simple": true,
         "raw": "statement: BEGIN"
       },
       {
@@ -361,6 +375,7 @@
       {
         "conn": 1,
         "sql": "BEGIN",
+        "simple": true,
         "raw": "statement: BEGIN"
       },
       {
@@ -379,6 +394,7 @@
       {
         "conn": 0,
         "sql": "SET application_name = 'jago-peer'",
+        "simple": true,
         "raw": "statement: SET application_name = 'jago-peer'"
       }
     ]

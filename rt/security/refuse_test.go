@@ -1,0 +1,210 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+package security_test
+
+import (
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+	"testing"
+
+	"github.com/marcelocantos/jago/rt/java"
+	"github.com/marcelocantos/jago/rt/security"
+)
+
+// TestChainFiltersBoot35 compares the filters of every chain built
+// here, in order, with the list Spring Security logged for the same
+// configuration ("Will secure ... with filters: ..."): what `jago
+// witness` reports as security_chains.
+func TestChainFiltersBoot35(t *testing.T) {
+	names := make([]string, 0, len(configurations))
+	for name := range configurations {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	chainsChecked := 0
+	for _, name := range names {
+		data, err := os.ReadFile(filepath.Join("testdata", "fixtures", "boot-3.5", name+".chains.txt"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := strings.Split(strings.TrimSpace(string(data)), "\n")
+		_, chains, err := buildChains(name, security.Generation6)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(chains) != len(want) {
+			t.Errorf("%s: Spring built %d chains, this built %d", name, len(want), len(chains))
+			continue
+		}
+		for i, c := range chains {
+			var got []string
+			for _, full := range c.(*security.DefaultSecurityFilterChain).FilterClassNames() {
+				got = append(got, full[strings.LastIndexByte(full, '.')+1:])
+			}
+			if strings.Join(got, " ") != want[i] {
+				t.Errorf("%s chain %d:\n  spring %s\n  go     %s", name, i+1, want[i], strings.Join(got, " "))
+			}
+			chainsChecked++
+		}
+	}
+	t.Logf("%d chains over %d configurations have Spring's filters in Spring's order", chainsChecked, len(names))
+}
+
+func newTestConfiguration(t *testing.T) *security.Configuration {
+	t.Helper()
+	config, err := security.NewConfiguration(&security.ConfigurationArgs{Generation: security.Generation6, UserDetailsService: users()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return config
+}
+
+// thrown runs f and describes what it panicked with: a refusal by name,
+// or the Java exception Spring throws for the same mistake.
+func thrown(f func()) (what string) {
+	defer func() {
+		switch r := recover().(type) {
+		case nil:
+			what = ""
+		case *security.NotImplementedError:
+			what = "refused: " + r.Member
+		default:
+			if t := java.Caught(r); t != nil {
+				what = t.Class_().GetSimpleName() + ": " + t.GetMessage()
+				return
+			}
+			panic(r)
+		}
+	}()
+	f()
+	return ""
+}
+
+// TestDefaultDeny holds the pack to its rule: what it does not
+// implement, and what Spring itself rejects at startup, stops the
+// chain from being built, with the reason. Nothing here may build.
+func TestDefaultDeny(t *testing.T) {
+	type hs = security.HttpSecurity
+	cases := []struct {
+		name string
+		want string // a substring of the refusal
+		run  func(http *hs)
+	}{
+		{"formLogin", "refused: formLogin()", func(http *hs) {
+			http.FormLogin(func(*security.FormLoginConfigurer) {})
+		}},
+		{"a session option", "refused: sessionManagement().maximumSessions", func(http *hs) {
+			http.SessionManagement(func(s *security.SessionManagementConfigurer) { s.Refuse("maximumSessions") })
+			http.AuthorizeHttpRequests(func(a *az) { a.AnyRequest().PermitAll() }).Build()
+		}},
+		{"a logout option", "refused: logout().deleteCookies", func(http *hs) {
+			http.Logout(func(l *security.LogoutConfigurer) { l.Refuse("deleteCookies") })
+			http.AuthorizeHttpRequests(func(a *az) { a.AnyRequest().PermitAll() }).Build()
+		}},
+		{"cors with no source", "refused: cors() without a corsConfigurationSource bean", func(http *hs) {
+			http.Cors(func(*security.CorsConfigurer) {}).AuthorizeHttpRequests(func(a *az) { a.AnyRequest().PermitAll() }).Build()
+		}},
+		{"an expression outside the subset", "not in the supported subset: the function hasIpAddress()", func(http *hs) {
+			http.AuthorizeHttpRequests(func(a *az) {
+				a.AnyRequest().Access(security.NewWebExpressionAuthorizationManager("hasIpAddress('10.0.0.0/8')"))
+			})
+		}},
+		{"a pattern with ** in the middle", "No more pattern data allowed after {*...} or ** pattern element", func(http *hs) {
+			http.AuthorizeHttpRequests(func(a *az) { a.RequestMatchers([]string{"/a/**/b"}).PermitAll() })
+		}},
+		{"path variables of a rule", "refused: RequestAuthorizationContext.getVariables", func(http *hs) {
+			(&security.RequestAuthorizationContext{}).GetVariables()
+		}},
+		// What Spring rejects at startup.
+		{"no headers left", "IllegalStateException: Headers security is enabled, but no headers will be added", func(http *hs) {
+			http.Headers(func(h *security.HeadersConfigurer) { h.DefaultsDisabled() })
+			http.AuthorizeHttpRequests(func(a *az) { a.AnyRequest().PermitAll() }).Build()
+		}},
+		{"a rule after anyRequest", "IllegalStateException: Can't configure requestMatchers after anyRequest", func(http *hs) {
+			http.AuthorizeHttpRequests(func(a *az) { a.AnyRequest().PermitAll().RequestMatchers([]string{"/x"}).DenyAll() })
+		}},
+		{"matchers with no rule", "IllegalStateException: An incomplete mapping was found", func(http *hs) {
+			http.AuthorizeHttpRequests(func(a *az) { a.RequestMatchers([]string{"/x"}) }).Build()
+		}},
+		{"no rules", "IllegalStateException: At least one mapping is required", func(http *hs) {
+			http.AuthorizeHttpRequests(func(*az) {}).Build()
+		}},
+		{"hasRole with the prefix", "IllegalArgumentException: ROLE_ADMIN should not start with ROLE_", func(http *hs) {
+			http.AuthorizeHttpRequests(func(a *az) { a.AnyRequest().HasRole("ROLE_ADMIN") })
+		}},
+		{"a filter placed by an unknown class", "IllegalArgumentException: The Filter class nowhere.Unknown does not have a registered order", func(http *hs) {
+			http.AddFilterBefore(newClearFilter(), java.JDKClass("nowhere.Unknown"))
+		}},
+		{"an HttpSecurity used twice", "IllegalStateException: security: this HttpSecurity has already built its chain", func(http *hs) {
+			http.AuthorizeHttpRequests(func(a *az) { a.AnyRequest().PermitAll() }).Build()
+			http.Csrf(csrfOff)
+		}},
+	}
+	for _, c := range cases {
+		got := thrown(func() { c.run(newTestConfiguration(t).HttpSecurity()) })
+		if !strings.Contains(got, c.want) {
+			t.Errorf("%s: want %q, got %q", c.name, c.want, got)
+		}
+	}
+
+	// A chain that can never be reached.
+	config := newTestConfiguration(t)
+	any1 := config.HttpSecurity().AuthorizeHttpRequests(func(a *az) { a.AnyRequest().PermitAll() }).Build()
+	any2 := config.HttpSecurity().AuthorizeHttpRequests(func(a *az) { a.AnyRequest().DenyAll() }).Build()
+	if _, err := security.NewFilterChainProxy(&security.FilterChainProxyArgs{Chains: []sfc{any1, any2}}); err == nil ||
+		!strings.Contains(err.Error(), "matches any request has already been configured") {
+		t.Errorf("an unreachable chain: got %v", err)
+	}
+	// The generations that are not implemented.
+	for _, g := range []int{security.Generation5, security.Generation7, 0} {
+		if _, err := security.NewConfiguration(&security.ConfigurationArgs{Generation: g}); err == nil {
+			t.Errorf("generation %d: accepted", g)
+		}
+	}
+}
+
+// TestExpressionSubset holds the expression compiler to its subset:
+// each of these is refused when compiled, naming the construct.
+func TestExpressionSubset(t *testing.T) {
+	method := &security.ExpressionArgs{Method: true}
+	cases := []struct {
+		expr string
+		args *security.ExpressionArgs
+		want string
+	}{
+		{"hasPermission(#id, 'read')", method, "the function hasPermission()"},
+		{"hasIpAddress('10.0.0.1')", nil, "the function hasIpAddress()"},
+		{"#name == authentication.name", nil, "the variable #name"},
+		{"@guard.check(#id)", method, "the bean reference @guard.check(...)"},
+		{"authentication.name.equals(#name)", method, "the method call .equals(...)"},
+		{"authentication.authorities", method, "authentication.authorities"},
+		{"principal.id == #id", method, "the property .id of an application object"},
+		{"returnObject.owner == authentication.name", method, "returnObject"},
+		{"#root.authentication", method, "#root"},
+		{"T(java.lang.Math).random() > 0.5", method, "the function T()"},
+		{"#list.?[owner == 'x']", method, "the character"},
+		{"hasRole(#role)", method, "an argument of hasRole() that is not a string literal"},
+		{"#a + #b == 3", method, "the character"},
+		{"#name matches '[a-z]+'", method, "unexpected"},
+		{"request.remoteAddr == '127.0.0.1'", nil, "the name request"},
+		{"hasRole('A'", nil, "hasRole()"},
+		{"", nil, "an incomplete expression"},
+	}
+	for _, c := range cases {
+		_, err := security.CompileExpression(c.expr, c.args)
+		if err == nil {
+			t.Errorf("%q: compiled", c.expr)
+			continue
+		}
+		if !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%q: want a refusal naming %q, got %v", c.expr, c.want, err)
+		}
+	}
+	// Method annotations that are not implemented.
+	if _, err := security.NewMethodRule(&security.MethodRuleArgs{Method: "m", PreFilter: "filterObject.owner == authentication.name"}); err == nil {
+		t.Error("@PreFilter: accepted")
+	}
+}

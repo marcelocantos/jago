@@ -539,14 +539,19 @@ func (m mapEnv) Get(key string) (string, bool) {
 // bean order into the FilterChainProxy, which the container runs
 // before dispatch.
 func buildConfiguration(name string, generation int) (container *sectest.Container, err error) {
+	container, _, err = buildChains(name, generation)
+	return container, err
+}
+
+func buildChains(name string, generation int) (container *sectest.Container, chains []sfc, err error) {
 	c, ok := configurations[name]
 	if !ok {
-		return nil, fmt.Errorf("no configuration %s", name)
+		return nil, nil, fmt.Errorf("no configuration %s", name)
 	}
 	defer func() {
 		if r := recover(); r != nil {
 			if refusal, ok := r.(*security.NotImplementedError); ok {
-				container, err = nil, refusal
+				container, chains, err = nil, nil, refusal
 				return
 			}
 			panic(r)
@@ -563,18 +568,19 @@ func buildConfiguration(name string, generation int) (container *sectest.Contain
 	}
 	w.config, err = security.NewConfiguration(args)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	proxy, err := security.NewFilterChainProxy(&security.FilterChainProxyArgs{Chains: c.chains(w)})
+	chains = c.chains(w)
+	proxy, err := security.NewFilterChainProxy(&security.FilterChainProxyArgs{Chains: chains})
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	secured, err := newSecuredService()
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	app := &api{secured: secured, manager: w.manager}
 	return &sectest.Container{
 		Filter: proxy, Handler: app.handle, IncludeMessage: !c.noMessage, ForwardHeaders: c.forwardHeaders,
-	}, nil
+	}, chains, nil
 }

@@ -452,7 +452,12 @@ var normalizers = []struct {
 	{regexp.MustCompile(`\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b`), "<uuid>"},
 	// The timestamp of Boot's error body.
 	{regexp.MustCompile(`\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}\+00:00`), "<timestamp>"},
+	// The same under Spring Boot 4, which writes an Instant.
+	{regexp.MustCompile(`\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{1,9})?Z`), "<instant>"},
 }
+
+// The date on Boot's HTML error page.
+var whitelabelDate = regexp.MustCompile(`<div id='created'>[^<]*</div>`)
 
 var maskedToken = regexp.MustCompile(`"token":"([A-Za-z0-9_-]{40,})"`)
 
@@ -463,6 +468,7 @@ func Normalize(s string) string {
 	for _, n := range normalizers {
 		s = n.re.ReplaceAllString(s, n.with)
 	}
+	s = whitelabelDate.ReplaceAllString(s, "<div id='created'><date></div>")
 	return maskedToken.ReplaceAllStringFunc(s, func(m string) string {
 		v := maskedToken.FindStringSubmatch(m)[1]
 		return fmt.Sprintf(`"token":"<masked-token:%d>"`, len(v))

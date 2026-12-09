@@ -1,0 +1,1929 @@
+{
+ "recorded": {
+  "configuration": "csrf-session",
+  "spring-boot": "4.2.0",
+  "spring-security-config": "7.2.0",
+  "spring-security-crypto": "7.2.0",
+  "spring-security-web": "7.2.0",
+  "spring-webmvc": "7.1.0",
+  "tomcat-embed-core": "11.0.27"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "csrf-session.txt:3",
+    "method": "GET",
+    "path": "/public/hello"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "168"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /public/hello name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String details=WebAuthenticationDetails authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:5",
+    "method": "GET",
+    "path": "/api/hello",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "173"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /api/hello name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:8",
+    "method": "POST",
+    "path": "/api/items",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/api/items\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:11",
+    "method": "POST",
+    "path": "/api/items"
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/api/items\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:13",
+    "method": "POST",
+    "path": "/public/items"
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/public/items\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:15",
+    "method": "PUT",
+    "path": "/api/items",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/api/items\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:18",
+    "method": "PATCH",
+    "path": "/api/items",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/api/items\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:21",
+    "method": "DELETE",
+    "path": "/api/items",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/api/items\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:24",
+    "method": "HEAD",
+    "path": "/api/items",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "174"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:27",
+    "method": "OPTIONS",
+    "path": "/api/items",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Accept-Query": [
+      ""
+     ],
+     "Allow": [
+      "GET,HEAD,POST,PUT,PATCH,DELETE,OPTIONS,QUERY"
+     ],
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:30",
+    "method": "TRACE",
+    "path": "/api/items",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 405,
+    "headers": {
+     "Allow": [
+      "HEAD, DELETE, POST, GET, OPTIONS, PUT"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/api/items\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:33",
+    "method": "POST",
+    "path": "/api/items",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ],
+     [
+      "X-CSRF-TOKEN",
+      "made-up"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/api/items\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:37",
+    "method": "POST",
+    "path": "/api/items?_csrf=made-up",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/api/items\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:41",
+    "flow": "header-token",
+    "method": "GET",
+    "path": "/csrf",
+    "captures": [
+     {
+      "name": "csrf",
+      "source": "json:token"
+     }
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "160"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"headerName\":\"X-CSRF-TOKEN\",\"parameterName\":\"_csrf\",\"token\":\"\u003cmasked-token:96\u003e\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:44",
+    "flow": "header-token",
+    "method": "POST",
+    "path": "/api/items",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ],
+     [
+      "X-CSRF-TOKEN",
+      "${csrf}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "174"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "POST /api/items name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:48",
+    "flow": "header-token",
+    "method": "PUT",
+    "path": "/api/items",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ],
+     [
+      "X-CSRF-TOKEN",
+      "${csrf}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "173"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "PUT /api/items name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:52",
+    "flow": "header-token",
+    "method": "DELETE",
+    "path": "/api/items",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ],
+     [
+      "X-CSRF-TOKEN",
+      "${csrf}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "176"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "DELETE /api/items name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:56",
+    "flow": "header-token",
+    "method": "PATCH",
+    "path": "/api/items",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ],
+     [
+      "X-CSRF-TOKEN",
+      "${csrf}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "175"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "PATCH /api/items name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:60",
+    "flow": "header-token",
+    "method": "POST",
+    "path": "/public/items",
+    "headers": [
+     [
+      "X-CSRF-TOKEN",
+      "${csrf}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "169"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "POST /public/items name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String details=WebAuthenticationDetails authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:63",
+    "flow": "header-token",
+    "method": "POST",
+    "path": "/api/items",
+    "headers": [
+     [
+      "X-CSRF-TOKEN",
+      "${csrf}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/api/items\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:66",
+    "flow": "header-token",
+    "method": "POST",
+    "path": "/api/items",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ],
+     [
+      "X-CSRF-TOKEN",
+      "${csrf}x"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/api/items\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:70",
+    "flow": "header-token",
+    "method": "POST",
+    "path": "/api/items",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ],
+     [
+      "X-Csrf-Token",
+      "${csrf}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "174"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "POST /api/items name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:74",
+    "flow": "header-token",
+    "method": "POST",
+    "path": "/api/items",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ],
+     [
+      "X-XSRF-TOKEN",
+      "${csrf}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/api/items\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:78",
+    "flow": "header-token",
+    "method": "POST",
+    "path": "/api/items",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ],
+     [
+      "X-CSRF-TOKEN",
+      "${csrf}"
+     ]
+    ],
+    "noCookies": true
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/api/items\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:83",
+    "flow": "header-token",
+    "method": "GET",
+    "path": "/csrf"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "160"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"headerName\":\"X-CSRF-TOKEN\",\"parameterName\":\"_csrf\",\"token\":\"\u003cmasked-token:96\u003e\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:86",
+    "flow": "parameter-token",
+    "method": "GET",
+    "path": "/csrf",
+    "captures": [
+     {
+      "name": "csrf",
+      "source": "json:token"
+     }
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "160"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"headerName\":\"X-CSRF-TOKEN\",\"parameterName\":\"_csrf\",\"token\":\"\u003cmasked-token:96\u003e\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:89",
+    "flow": "parameter-token",
+    "method": "POST",
+    "path": "/api/items?_csrf=${csrf}",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "174"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "POST /api/items name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:92",
+    "flow": "parameter-token",
+    "method": "POST",
+    "path": "/api/items",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ],
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body": "_csrf=${csrf}&name=x",
+    "hasBody": true
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "174"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "POST /api/items name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:97",
+    "flow": "parameter-token",
+    "method": "POST",
+    "path": "/api/items",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ],
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"_csrf\":\"${csrf}\"}",
+    "hasBody": true
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/api/items\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:102",
+    "flow": "parameter-token",
+    "method": "POST",
+    "path": "/api/items?_csrf=wrong",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ],
+     [
+      "X-CSRF-TOKEN",
+      "${csrf}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "174"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "POST /api/items name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:106",
+    "flow": "parameter-token",
+    "method": "POST",
+    "path": "/api/items?_csrf=${csrf}",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ],
+     [
+      "X-CSRF-TOKEN",
+      "wrong"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/api/items\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:111",
+    "flow": "token-of-another-session-a",
+    "method": "GET",
+    "path": "/csrf",
+    "captures": [
+     {
+      "name": "csrf",
+      "source": "json:token"
+     }
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "160"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"headerName\":\"X-CSRF-TOKEN\",\"parameterName\":\"_csrf\",\"token\":\"\u003cmasked-token:96\u003e\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:115",
+    "flow": "token-of-another-session-b",
+    "method": "GET",
+    "path": "/csrf"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "160"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"headerName\":\"X-CSRF-TOKEN\",\"parameterName\":\"_csrf\",\"token\":\"\u003cmasked-token:96\u003e\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:117",
+    "flow": "token-of-another-session-b",
+    "method": "POST",
+    "path": "/api/items",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ],
+     [
+      "X-CSRF-TOKEN",
+      "made-up"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/api/items\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:122",
+    "flow": "session-without-token",
+    "method": "GET",
+    "path": "/session/create",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "166"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "session name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:125",
+    "flow": "session-without-token",
+    "method": "POST",
+    "path": "/api/items",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/api/items\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:128",
+    "flow": "session-without-token",
+    "method": "POST",
+    "path": "/api/items",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ],
+     [
+      "X-CSRF-TOKEN",
+      "made-up"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/api/items\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:133",
+    "flow": "token-survives-authentication",
+    "method": "GET",
+    "path": "/csrf",
+    "captures": [
+     {
+      "name": "csrf",
+      "source": "json:token"
+     }
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "160"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"headerName\":\"X-CSRF-TOKEN\",\"parameterName\":\"_csrf\",\"token\":\"\u003cmasked-token:96\u003e\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:136",
+    "flow": "token-survives-authentication",
+    "method": "GET",
+    "path": "/api/hello",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "173"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /api/hello name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:139",
+    "flow": "token-survives-authentication",
+    "method": "POST",
+    "path": "/api/items",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ],
+     [
+      "X-CSRF-TOKEN",
+      "${csrf}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "174"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "POST /api/items name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:143",
+    "flow": "token-survives-authentication",
+    "method": "GET",
+    "path": "/csrf",
+    "captures": [
+     {
+      "name": "csrf2",
+      "source": "json:token"
+     }
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "160"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"headerName\":\"X-CSRF-TOKEN\",\"parameterName\":\"_csrf\",\"token\":\"\u003cmasked-token:96\u003e\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:146",
+    "flow": "token-survives-authentication",
+    "method": "POST",
+    "path": "/api/items",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ],
+     [
+      "X-CSRF-TOKEN",
+      "${csrf2}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "174"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "POST /api/items name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:151",
+    "method": "POST",
+    "path": "/missing/closed"
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/missing/closed\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "csrf-session.txt:153",
+    "method": "POST",
+    "path": "/public//hello"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/public//hello\"}"
+   }
+  }
+ ]
+}

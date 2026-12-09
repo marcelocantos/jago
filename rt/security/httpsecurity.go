@@ -1005,9 +1005,18 @@ func (h *HttpSecurity) FormLogin(customizer func(*FormLoginConfigurer)) *HttpSec
 // SecurityFilterChainConfiguration, used when the application declares
 // no SecurityFilterChain: every request authenticated, form login and
 // HTTP Basic. Form login is not implemented, so this refuses.
-func BootDefaultSecurityFilterChain(http *HttpSecurity) *DefaultSecurityFilterChain {
+func BootDefaultSecurityFilterChain(http *HttpSecurity) (chain *DefaultSecurityFilterChain, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			refusal, ok := r.(*NotImplementedError)
+			if !ok {
+				panic(r)
+			}
+			err = refusal
+		}
+	}()
 	http.AuthorizeHttpRequests(func(auth *AuthorizeHttpRequestsConfigurer) { auth.AnyRequest().Authenticated() })
 	http.FormLogin(func(*FormLoginConfigurer) {})
 	http.HttpBasic(func(*HttpBasicConfigurer) {})
-	return http.Build()
+	return http.Build(), nil
 }

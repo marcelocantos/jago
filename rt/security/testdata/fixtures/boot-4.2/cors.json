@@ -1,0 +1,2301 @@
+{
+ "recorded": {
+  "configuration": "cors",
+  "spring-boot": "4.2.0",
+  "spring-security-config": "7.2.0",
+  "spring-security-crypto": "7.2.0",
+  "spring-security-web": "7.2.0",
+  "spring-webmvc": "7.1.0",
+  "tomcat-embed-core": "11.0.27"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "cors.txt:3",
+    "method": "GET",
+    "path": "/api/hello",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "173"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /api/hello name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:6",
+    "method": "GET",
+    "path": "/api/hello",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Credentials": [
+      "true"
+     ],
+     "Access-Control-Allow-Origin": [
+      "https://app.example"
+     ],
+     "Access-Control-Expose-Headers": [
+      "X-Total, X-Page"
+     ],
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "173"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /api/hello name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:10",
+    "method": "GET",
+    "path": "/api/hello",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Access-Control-Allow-Credentials": [
+      "true"
+     ],
+     "Access-Control-Allow-Origin": [
+      "https://app.example"
+     ],
+     "Access-Control-Expose-Headers": [
+      "X-Total, X-Page"
+     ],
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/api/hello\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:13",
+    "method": "GET",
+    "path": "/api/hello",
+    "headers": [
+     [
+      "Origin",
+      "https://other.example"
+     ],
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Credentials": [
+      "true"
+     ],
+     "Access-Control-Allow-Origin": [
+      "https://other.example"
+     ],
+     "Access-Control-Expose-Headers": [
+      "X-Total, X-Page"
+     ],
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "173"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /api/hello name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:17",
+    "method": "GET",
+    "path": "/api/hello",
+    "headers": [
+     [
+      "Origin",
+      "https://evil.example"
+     ],
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:21",
+    "method": "GET",
+    "path": "/api/hello",
+    "headers": [
+     [
+      "Origin",
+      "https://evil.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:24",
+    "method": "GET",
+    "path": "/api/hello",
+    "headers": [
+     [
+      "Origin",
+      "https://APP.example"
+     ],
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Credentials": [
+      "true"
+     ],
+     "Access-Control-Allow-Origin": [
+      "https://APP.example"
+     ],
+     "Access-Control-Expose-Headers": [
+      "X-Total, X-Page"
+     ],
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "173"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /api/hello name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:28",
+    "method": "GET",
+    "path": "/api/hello",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example/"
+     ],
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Credentials": [
+      "true"
+     ],
+     "Access-Control-Allow-Origin": [
+      "https://app.example/"
+     ],
+     "Access-Control-Expose-Headers": [
+      "X-Total, X-Page"
+     ],
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "173"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /api/hello name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:32",
+    "method": "GET",
+    "path": "/api/hello",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example:443"
+     ],
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:36",
+    "method": "GET",
+    "path": "/api/hello",
+    "headers": [
+     [
+      "Origin",
+      "http://app.example"
+     ],
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:40",
+    "method": "GET",
+    "path": "/api/hello",
+    "headers": [
+     [
+      "Origin",
+      "null"
+     ],
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:44",
+    "method": "GET",
+    "path": "/api/hello",
+    "headers": [
+     [
+      "Origin",
+      "http://recorder.test"
+     ],
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "173"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /api/hello name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:48",
+    "method": "GET",
+    "path": "/api/hello",
+    "headers": [
+     [
+      "Origin",
+      "http://recorder.test:80"
+     ],
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "173"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /api/hello name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:52",
+    "method": "GET",
+    "path": "/api/hello",
+    "headers": [
+     [
+      "Origin",
+      "https://recorder.test"
+     ],
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:56",
+    "method": "POST",
+    "path": "/api/hello",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Credentials": [
+      "true"
+     ],
+     "Access-Control-Allow-Origin": [
+      "https://app.example"
+     ],
+     "Access-Control-Expose-Headers": [
+      "X-Total, X-Page"
+     ],
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "174"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "POST /api/hello name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:60",
+    "method": "DELETE",
+    "path": "/api/hello",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:64",
+    "method": "PUT",
+    "path": "/api/hello",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Credentials": [
+      "true"
+     ],
+     "Access-Control-Allow-Origin": [
+      "https://app.example"
+     ],
+     "Access-Control-Expose-Headers": [
+      "X-Total, X-Page"
+     ],
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "173"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "PUT /api/hello name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:68",
+    "method": "HEAD",
+    "path": "/api/hello",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:73",
+    "method": "OPTIONS",
+    "path": "/api/hello",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Credentials": [
+      "true"
+     ],
+     "Access-Control-Allow-Methods": [
+      "GET,POST,PUT"
+     ],
+     "Access-Control-Allow-Origin": [
+      "https://app.example"
+     ],
+     "Access-Control-Expose-Headers": [
+      "X-Total, X-Page"
+     ],
+     "Access-Control-Max-Age": [
+      "3600"
+     ],
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:77",
+    "method": "OPTIONS",
+    "path": "/api/hello",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "POST"
+     ],
+     [
+      "Access-Control-Request-Headers",
+      "content-type, authorization"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Credentials": [
+      "true"
+     ],
+     "Access-Control-Allow-Headers": [
+      "content-type, authorization"
+     ],
+     "Access-Control-Allow-Methods": [
+      "GET,POST,PUT"
+     ],
+     "Access-Control-Allow-Origin": [
+      "https://app.example"
+     ],
+     "Access-Control-Expose-Headers": [
+      "X-Total, X-Page"
+     ],
+     "Access-Control-Max-Age": [
+      "3600"
+     ],
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:82",
+    "method": "OPTIONS",
+    "path": "/api/hello",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "POST"
+     ],
+     [
+      "Access-Control-Request-Headers",
+      "Content-Type,X-Other"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Credentials": [
+      "true"
+     ],
+     "Access-Control-Allow-Headers": [
+      "Content-Type"
+     ],
+     "Access-Control-Allow-Methods": [
+      "GET,POST,PUT"
+     ],
+     "Access-Control-Allow-Origin": [
+      "https://app.example"
+     ],
+     "Access-Control-Expose-Headers": [
+      "X-Total, X-Page"
+     ],
+     "Access-Control-Max-Age": [
+      "3600"
+     ],
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:87",
+    "method": "OPTIONS",
+    "path": "/api/hello",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "DELETE"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:91",
+    "method": "OPTIONS",
+    "path": "/api/hello",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "HEAD"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:95",
+    "method": "OPTIONS",
+    "path": "/api/hello",
+    "headers": [
+     [
+      "Origin",
+      "https://evil.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:99",
+    "method": "OPTIONS",
+    "path": "/api/hello",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:102",
+    "method": "OPTIONS",
+    "path": "/api/hello",
+    "headers": [
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/api/hello\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:105",
+    "method": "OPTIONS",
+    "path": "/api/hello",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "NOPE"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:109",
+    "method": "OPTIONS",
+    "path": "/api/hello",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Access-Control-Request-Headers",
+      ""
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Credentials": [
+      "true"
+     ],
+     "Access-Control-Allow-Methods": [
+      "GET,POST,PUT"
+     ],
+     "Access-Control-Allow-Origin": [
+      "https://app.example"
+     ],
+     "Access-Control-Expose-Headers": [
+      "X-Total, X-Page"
+     ],
+     "Access-Control-Max-Age": [
+      "3600"
+     ],
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:114",
+    "method": "OPTIONS",
+    "path": "/api/hello",
+    "headers": [
+     [
+      "Origin",
+      "http://recorder.test"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:119",
+    "method": "GET",
+    "path": "/public/hello",
+    "headers": [
+     [
+      "Origin",
+      "https://a.example.org"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Origin": [
+      "https://a.example.org"
+     ],
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "168"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /public/hello name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String details=WebAuthenticationDetails authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:122",
+    "method": "GET",
+    "path": "/public/hello",
+    "headers": [
+     [
+      "Origin",
+      "https://a.b.example.org"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Origin": [
+      "https://a.b.example.org"
+     ],
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "168"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /public/hello name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String details=WebAuthenticationDetails authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:125",
+    "method": "GET",
+    "path": "/public/hello",
+    "headers": [
+     [
+      "Origin",
+      "https://example.org"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:128",
+    "method": "GET",
+    "path": "/public/hello",
+    "headers": [
+     [
+      "Origin",
+      "https://a.example.org.evil.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:131",
+    "method": "POST",
+    "path": "/public/hello",
+    "headers": [
+     [
+      "Origin",
+      "https://a.example.org"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Origin": [
+      "https://a.example.org"
+     ],
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "169"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "POST /public/hello name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String details=WebAuthenticationDetails authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:134",
+    "method": "PUT",
+    "path": "/public/hello",
+    "headers": [
+     [
+      "Origin",
+      "https://a.example.org"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:137",
+    "method": "OPTIONS",
+    "path": "/public/hello",
+    "headers": [
+     [
+      "Origin",
+      "https://a.example.org"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "POST"
+     ],
+     [
+      "Access-Control-Request-Headers",
+      "X-Anything"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Headers": [
+      "X-Anything"
+     ],
+     "Access-Control-Allow-Methods": [
+      "GET,HEAD,POST"
+     ],
+     "Access-Control-Allow-Origin": [
+      "https://a.example.org"
+     ],
+     "Access-Control-Max-Age": [
+      "1800"
+     ],
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:142",
+    "method": "OPTIONS",
+    "path": "/public/hello",
+    "headers": [
+     [
+      "Origin",
+      "https://a.example.org"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "PUT"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:147",
+    "method": "GET",
+    "path": "/a/x",
+    "headers": [
+     [
+      "Origin",
+      "https://anyone.example"
+     ],
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "167"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /a/x name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:151",
+    "method": "GET",
+    "path": "/a/x",
+    "headers": [
+     [
+      "Origin",
+      "https://anyone.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/a/x\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:154",
+    "method": "OPTIONS",
+    "path": "/a/x",
+    "headers": [
+     [
+      "Origin",
+      "https://anyone.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "DELETE"
+     ],
+     [
+      "Access-Control-Request-Headers",
+      "X-One, X-Two"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Headers": [
+      "X-One, X-Two"
+     ],
+     "Access-Control-Allow-Methods": [
+      "DELETE"
+     ],
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:160",
+    "method": "GET",
+    "path": "/b/x",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "167"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /b/x name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:164",
+    "method": "OPTIONS",
+    "path": "/b/x",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:168",
+    "method": "OPTIONS",
+    "path": "/b/x",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "cors.txt:173",
+    "method": "GET",
+    "path": "/missing/closed",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/missing/closed\"}"
+   }
+  }
+ ]
+}

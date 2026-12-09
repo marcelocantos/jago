@@ -15,9 +15,15 @@ import (
 
 // Generations of Spring Security whose behaviour differs.
 const (
-	// Generation6 is Spring Security 6.x (Spring Boot 3).
+	// Generation5 is Spring Security 5.x (Spring Boot 2): not recorded,
+	// not implemented.
+	Generation5 = 5
+	// Generation6 is Spring Security 6.x (Spring Boot 3): implemented
+	// and held to the boot-3.5 fixtures.
 	Generation6 = 6
-	// Generation7 is Spring Security 7.x (Spring Boot 4).
+	// Generation7 is Spring Security 7.x (Spring Boot 4): recorded
+	// (boot-4.2 fixtures) and measurably different from 6; not yet
+	// implemented, so refused.
 	Generation7 = 7
 )
 
@@ -26,7 +32,8 @@ const (
 // where the application has no such bean (or, for the first two, more
 // than one, in which case Spring does not use them either).
 type ConfigurationArgs struct {
-	// Generation is Generation6 or Generation7.
+	// Generation is the Spring Security generation of the original
+	// application; only Generation6 is accepted.
 	Generation int
 	// UserDetailsService is the single UserDetailsService bean.
 	UserDetailsService UserDetailsService
@@ -67,8 +74,16 @@ type Configuration struct {
 
 // NewConfiguration builds the configuration.
 func NewConfiguration(args *ConfigurationArgs) (*Configuration, error) {
-	if args.Generation != Generation6 && args.Generation != Generation7 {
-		return nil, fmt.Errorf("security: Spring Security generation %d is not implemented (6 and 7 are)", args.Generation)
+	switch args.Generation {
+	case Generation6:
+	case Generation7:
+		return nil, fmt.Errorf("security: Spring Security 7 (Spring Boot 4) is not implemented: its recorded behaviour " +
+			"differs from Spring Security 6 (the Basic challenge, factor authorities, CORS preflight) and running it " +
+			"on the 6 behaviour would be a guess")
+	case Generation5:
+		return nil, fmt.Errorf("security: Spring Security 5 (Spring Boot 2) is not implemented: nothing is recorded for it")
+	default:
+		return nil, fmt.Errorf("security: unknown Spring Security generation %d", args.Generation)
 	}
 	c := &Configuration{args: *args, anonymousKey: randomUUID()}
 	c.SetSelf(c)

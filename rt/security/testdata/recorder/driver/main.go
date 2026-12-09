@@ -222,7 +222,9 @@ func recordProfile(a *args, lib, profile string, requests []sectest.Request) ([]
 	defer log.Close()
 	cmd := exec.Command(filepath.Join(a.javaHome, "bin", "java"),
 		"-Duser.timezone=UTC", "-Dfile.encoding=UTF-8", "-cp", filepath.Join(lib, "*"), "recorder.App",
-		"--spring.profiles.active="+profile, fmt.Sprintf("--server.port=%d", port), "--server.address=127.0.0.1")
+		"--spring.profiles.active="+profile, fmt.Sprintf("--server.port=%d", port), "--server.address=127.0.0.1",
+		// Spring Security logs each chain it builds and its filters.
+		"--logging.level.org.springframework.security.web.DefaultSecurityFilterChain=DEBUG")
 	cmd.Stdout, cmd.Stderr = log, log
 	if err := cmd.Start(); err != nil {
 		return nil, err
@@ -256,7 +258,43 @@ func recordProfile(a *args, lib, profile string, requests []sectest.Request) ([]
 		}
 		time.Sleep(200 * time.Millisecond)
 	}
-	return sectest.Run(addr, requests)
+	exchanges, err := sectest.Run(addr, requests)
+	if err != nil {
+		return nil, err
+	}
+	return exchanges, recordChains(logPath, filepath.Join(a.dir, "fixtures", "boot-"+bootLine(a.boot), profile+".chains.txt"))
+}
+
+func bootLine(version string) string {
+	parts := strings.Split(version, ".")
+	return parts[0] + "." + parts[1]
+}
+
+// recordChains writes the filters of each chain Spring Security built,
+// in the order it built them, from its own log line ("Will secure
+// <matcher> with filters: A, B, C"): one line per chain, the filters'
+// simple class names separated by spaces.
+func recordChains(logPath, outPath string) error {
+	data, err := os.ReadFile(logPath)
+	if err != nil {
+		return err
+	}
+	var out strings.Builder
+	for _, line := range strings.Split(string(data), "\n") {
+		_, filters, ok := strings.Cut(line, " with filters: ")
+		if !ok || !strings.Contains(line, "Will secure ") {
+			continue
+		}
+		out.WriteString(strings.Join(strings.Split(strings.TrimSpace(filters), ", "), " ") + "\n")
+	}
+	if out.Len() == 0 {
+		// A configuration with no chain logs nothing; an unknown log
+		// format must not pass for that.
+		if strings.Contains(string(data), "Will secure ") {
+			return fmt.Errorf("the chain log lines in %s are not in a known format", logPath)
+		}
+	}
+	return os.WriteFile(outPath, []byte(out.String()), 0o644)
 }
 
 func recordEncoders(a *args, lib, outDir string) (int, error) {

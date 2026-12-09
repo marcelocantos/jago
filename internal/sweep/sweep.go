@@ -110,6 +110,7 @@ type Participant struct {
 }
 
 type sweeper struct {
+	benign  map[string]bool
 	app     *appjar.App
 	cat     *packs.Catalog
 	model   *packs.Model
@@ -120,6 +121,10 @@ type sweeper struct {
 // Run sweeps a loaded application.
 func Run(app *appjar.App, cat *packs.Catalog, model *packs.Model) *Report {
 	s := &sweeper{app: app, cat: cat, model: model, kept: map[string]bool{}, missing: map[string]bool{}}
+	s.benign = map[string]bool{}
+	for _, b := range cat.BenignMembers {
+		s.benign[b] = true
+	}
 	s.closeKept()
 
 	rep := &Report{Skipped: app.Skipped}
@@ -326,20 +331,41 @@ func (s *sweeper) sweepRef(c *classfile.Class, r *classfile.Ref, w Where, prims 
 	}
 }
 
-// primitiveFor matches a call against the primitive list, by the owner
-// named at the call and by that owner's supertypes (a call to
-// MyLoader.loadClass is a call to ClassLoader.loadClass).
+// primitiveFor matches a call against the primitives: first the
+// listed members, by the owner named at the call and by that owner's
+// supertypes (a call to MyLoader.loadClass is a call to
+// ClassLoader.loadClass); then the types and packages denied whole.
 func (s *sweeper) primitiveFor(m classfile.MemberRef, prims map[string]*packs.Primitive) *packs.Primitive {
-	if p := prims[m.Owner+"."+m.Name]; p != nil {
-		return p
-	}
-	if strings.HasPrefix(m.Owner, "java/") || strings.HasPrefix(m.Owner, "[") {
+	if strings.HasPrefix(m.Owner, "[") {
 		return nil
 	}
-	for _, sup := range s.supers(m.Owner) {
-		if p := prims[sup+"."+m.Name]; p != nil {
+	owners := []string{m.Owner}
+	if !strings.HasPrefix(m.Owner, "java/") {
+		owners = append(owners, s.supers(m.Owner)...)
+	}
+	for _, o := range owners {
+		if p := prims[o+"."+m.Name]; p != nil {
 			return p
 		}
+	}
+	for _, o := range owners {
+		if s.benign[o+"."+m.Name] || s.benign[o+".*"] {
+			return nil
+		}
+		for _, t := range s.cat.DynamicTypes {
+			if o == t {
+				return &packs.Primitive{Owner: o, Name: m.Name, Category: "dynamic-type", Static: "never"}
+			}
+		}
+		for _, pkg := range s.cat.DynamicPackages {
+			if strings.HasPrefix(o, pkg.Prefix) {
+				return &packs.Primitive{Owner: o, Name: m.Name, Category: pkg.Category, Static: "never"}
+			}
+		}
+	}
+	// A JDK subclass of ClassLoader named at the call.
+	if m.Owner == "java/net/URLClassLoader" || m.Owner == "java/security/SecureClassLoader" {
+		return &packs.Primitive{Owner: m.Owner, Name: m.Name, Category: "dynamic-type", Static: "never"}
 	}
 	return nil
 }
@@ -356,6 +382,16 @@ func discharge(p *packs.Primitive, r *classfile.Ref, w Where) Primitive {
 			return r.Args[0]
 		}
 		return nil
+	}
+	if len(p.Only) > 0 {
+		params := r.Member.Descriptor[:strings.IndexByte(r.Member.Descriptor, ')')+1]
+		listed := false
+		for _, o := range p.Only {
+			listed = listed || o == params
+		}
+		if !listed {
+			return out
+		}
 	}
 	// A caller-supplied class loader decides where a name resolves.
 	if strings.Contains(r.Member.Descriptor[:strings.IndexByte(r.Member.Descriptor, ')')+1], "Ljava/lang/ClassLoader;") {
@@ -638,7 +674,28 @@ func (s *sweeper) closeKept() {
 	for len(work) > 0 {
 		name := work[len(work)-1]
 		work = work[:len(work)-1]
-		for _, ref := range classRefs(s.app.Classes[name].Class) {
+		refs := classRefs(s.app.Classes[name].Class)
+		// A string constant that is the name of a dependency class
+		// outside every framework may be how that class is brought in
+		// (an import selector returns names). It is kept.
+		for _, m := range s.app.Classes[name].Class.Methods {
+			if m.Code == nil {
+				continue
+			}
+			for i := range m.Code.Refs {
+				if str, ok := m.Code.Refs[i].Const.(string); ok && strings.Contains(str, ".") && !strings.ContainsAny(str, " /") {
+					refs = append(refs, strings.ReplaceAll(str, ".", "/"))
+				}
+			}
+		}
+		named := len(classRefs(s.app.Classes[name].Class))
+		for i, ref := range refs {
+			if i >= named {
+				// By name only: never report it as missing.
+				if _, ok := s.app.Classes[ref]; !ok {
+					continue
+				}
+			}
 			ref = elementClass(ref)
 			if ref == "" || s.kept[ref] {
 				continue

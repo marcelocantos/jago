@@ -1,0 +1,135 @@
+# Model entries for java.math.
+pack: jdk-math
+imports:
+  java: rt/java
+
+types:
+  java/math/RoundingMode:
+    go: "*java.RoundingMode"
+    supers: [java/lang/Enum]
+    members:
+      UP: {go: "java.RoundingModeUp"}
+      DOWN: {go: "java.RoundingModeDown"}
+      CEILING: {go: "java.RoundingModeCeiling"}
+      FLOOR: {go: "java.RoundingModeFloor"}
+      HALF_UP: {go: "java.RoundingModeHalfUp"}
+      HALF_DOWN: {go: "java.RoundingModeHalfDown"}
+      HALF_EVEN: {go: "java.RoundingModeHalfEven"}
+      UNNECESSARY: {go: "java.RoundingModeUnnecessary"}
+      "values()[Ljava/math/RoundingMode;": {go: "java.RoundingModeValues()"}
+      "valueOf(Ljava/lang/String;)Ljava/math/RoundingMode;": {go: "java.RoundingModeValueOf($0)"}
+      "valueOf(I)Ljava/math/RoundingMode;": {go: "java.RoundingModeOfInt($0)"}
+
+  java/math/MathContext:
+    go: "*java.MathContext"
+    members:
+      UNLIMITED: {go: "java.MathContextUnlimited"}
+      DECIMAL32: {go: "java.MathContextDecimal32"}
+      DECIMAL64: {go: "java.MathContextDecimal64"}
+      DECIMAL128: {go: "java.MathContextDecimal128"}
+      "<init>(I)V": {go: "java.NewMathContext($0)"}
+      "<init>(ILjava/math/RoundingMode;)V": {go: "java.NewMathContextMode($0, $1)"}
+      "getPrecision()I": {go: GetPrecision}
+      "getRoundingMode()Ljava/math/RoundingMode;": {go: GetRoundingMode}
+      "toString()Ljava/lang/String;": {go: ToString}
+      "equals(Ljava/lang/Object;)Z": {go: Equals}
+      "hashCode()I": {go: HashCode}
+
+  java/math/BigDecimal:
+    go: "*java.BigDecimal"
+    supers: [java/lang/Number, java/lang/Comparable]
+    members:
+      ZERO: {go: "java.BigDecimalZero"}
+      ONE: {go: "java.BigDecimalOne"}
+      TWO: {go: "java.BigDecimalTwo"}
+      TEN: {go: "java.BigDecimalTen"}
+      "<init>(Ljava/lang/String;)V": {go: "java.NewBigDecimalString($0)"}
+      "<init>(I)V": {go: "java.NewBigDecimalInt($0)"}
+      "<init>(J)V": {go: "java.NewBigDecimalLong($0)"}
+      "<init>(D)V": {go: "java.NewBigDecimalDouble($0)"}
+      "<init>(Ljava/math/BigInteger;)V": {go: "java.NewBigDecimalBigInteger($0)"}
+      "<init>(Ljava/math/BigInteger;I)V": {go: "java.NewBigDecimalBigIntegerScale($0, $1)"}
+      "valueOf(J)Ljava/math/BigDecimal;": {go: "java.BigDecimalValueOf($0)"}
+      "valueOf(JI)Ljava/math/BigDecimal;": {go: "java.BigDecimalValueOfScale($0, $1)"}
+      "valueOf(D)Ljava/math/BigDecimal;": {go: "java.BigDecimalValueOfDouble($0)"}
+      "add(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;": {go: Add}
+      "add(Ljava/math/BigDecimal;Ljava/math/MathContext;)Ljava/math/BigDecimal;": {go: AddContext}
+      "subtract(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;": {go: Subtract}
+      "subtract(Ljava/math/BigDecimal;Ljava/math/MathContext;)Ljava/math/BigDecimal;": {go: SubtractContext}
+      "multiply(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;": {go: Multiply}
+      "multiply(Ljava/math/BigDecimal;Ljava/math/MathContext;)Ljava/math/BigDecimal;": {go: MultiplyContext}
+      "divide(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;": {go: Divide}
+      "divide(Ljava/math/BigDecimal;ILjava/math/RoundingMode;)Ljava/math/BigDecimal;": {go: DivideScale}
+      "divide(Ljava/math/BigDecimal;Ljava/math/RoundingMode;)Ljava/math/BigDecimal;": {go: DivideMode}
+      "divide(Ljava/math/BigDecimal;II)Ljava/math/BigDecimal;": {go: DivideScaleInt}
+      "divide(Ljava/math/BigDecimal;I)Ljava/math/BigDecimal;": {go: DivideInt}
+      "divide(Ljava/math/BigDecimal;Ljava/math/MathContext;)Ljava/math/BigDecimal;": {go: DivideContext}
+      "divideToIntegralValue(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;": {go: DivideToIntegralValue}
+      "remainder(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;": {go: Remainder}
+      "pow(I)Ljava/math/BigDecimal;": {go: Pow}
+      "negate()Ljava/math/BigDecimal;": {go: Negate}
+      "abs()Ljava/math/BigDecimal;": {go: Abs}
+      "plus()Ljava/math/BigDecimal;": {go: Plus}
+      "signum()I": {go: Signum}
+      "scale()I": {go: Scale}
+      "precision()I": {go: Precision}
+      "unscaledValue()Ljava/math/BigInteger;": {go: UnscaledValue}
+      "setScale(I)Ljava/math/BigDecimal;": {go: SetScale}
+      "setScale(ILjava/math/RoundingMode;)Ljava/math/BigDecimal;": {go: SetScaleMode}
+      "setScale(II)Ljava/math/BigDecimal;": {go: SetScaleInt}
+      "round(Ljava/math/MathContext;)Ljava/math/BigDecimal;": {go: Round}
+      "stripTrailingZeros()Ljava/math/BigDecimal;": {go: StripTrailingZeros}
+      "movePointLeft(I)Ljava/math/BigDecimal;": {go: MovePointLeft}
+      "movePointRight(I)Ljava/math/BigDecimal;": {go: MovePointRight}
+      "scaleByPowerOfTen(I)Ljava/math/BigDecimal;": {go: ScaleByPowerOfTen}
+      "max(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;": {go: Max}
+      "min(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;": {go: Min}
+      "compareTo(Ljava/math/BigDecimal;)I": {go: "$recv.CompareTo(java.Ref($0))"}
+      "equals(Ljava/lang/Object;)Z": {go: Equals}
+      "hashCode()I": {go: HashCode}
+      "toString()Ljava/lang/String;": {go: ToString}
+      "toPlainString()Ljava/lang/String;": {go: ToPlainString}
+      "toEngineeringString()Ljava/lang/String;": {go: ToEngineeringString}
+      "toBigInteger()Ljava/math/BigInteger;": {go: ToBigInteger}
+      "intValue()I": {go: IntValue}
+      "longValue()J": {go: LongValue}
+      "doubleValue()D": {go: DoubleValue}
+      "floatValue()F": {go: FloatValue}
+      "intValueExact()I": {go: IntValueExact}
+      "longValueExact()J": {go: LongValueExact}
+
+  java/math/BigInteger:
+    go: "*java.BigInteger"
+    supers: [java/lang/Number, java/lang/Comparable]
+    members:
+      ZERO: {go: "java.BigIntegerZero"}
+      ONE: {go: "java.BigIntegerOne"}
+      TWO: {go: "java.BigIntegerTwo"}
+      TEN: {go: "java.BigIntegerTen"}
+      "<init>(Ljava/lang/String;)V": {go: "java.NewBigIntegerString($0)"}
+      "<init>(Ljava/lang/String;I)V": {go: "java.NewBigIntegerRadix($0, $1)"}
+      "valueOf(J)Ljava/math/BigInteger;": {go: "java.BigIntegerValueOf($0)"}
+      "add(Ljava/math/BigInteger;)Ljava/math/BigInteger;": {go: Add}
+      "subtract(Ljava/math/BigInteger;)Ljava/math/BigInteger;": {go: Subtract}
+      "multiply(Ljava/math/BigInteger;)Ljava/math/BigInteger;": {go: Multiply}
+      "divide(Ljava/math/BigInteger;)Ljava/math/BigInteger;": {go: Divide}
+      "remainder(Ljava/math/BigInteger;)Ljava/math/BigInteger;": {go: Remainder}
+      "mod(Ljava/math/BigInteger;)Ljava/math/BigInteger;": {go: Mod}
+      "pow(I)Ljava/math/BigInteger;": {go: Pow}
+      "negate()Ljava/math/BigInteger;": {go: Negate}
+      "abs()Ljava/math/BigInteger;": {go: Abs}
+      "signum()I": {go: Signum}
+      "gcd(Ljava/math/BigInteger;)Ljava/math/BigInteger;": {go: Gcd}
+      "max(Ljava/math/BigInteger;)Ljava/math/BigInteger;": {go: Max}
+      "min(Ljava/math/BigInteger;)Ljava/math/BigInteger;": {go: Min}
+      "compareTo(Ljava/math/BigInteger;)I": {go: "$recv.CompareTo(java.Ref($0))"}
+      "equals(Ljava/lang/Object;)Z": {go: Equals}
+      "hashCode()I": {go: HashCode}
+      "toString()Ljava/lang/String;": {go: ToString}
+      "toString(I)Ljava/lang/String;": {go: ToStringRadix}
+      "intValue()I": {go: IntValue}
+      "longValue()J": {go: LongValue}
+      "doubleValue()D": {go: DoubleValue}
+      "bitLength()I": {go: BitLength}
+      "intValueExact()I": {go: IntValueExact}
+      "longValueExact()J": {go: LongValueExact}

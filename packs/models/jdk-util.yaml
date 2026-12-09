@@ -1,0 +1,535 @@
+# Model entries for java.util: collections, Optional, Objects, Arrays,
+# Collections. The Go side is rt/java, whose collections are erased
+# (an element is `any`), as the JVM's are.
+pack: jdk-util
+imports:
+  java: rt/java
+
+x-throwable: &throwable
+  "<init>()V": {go: Init0}
+  "<init>(Ljava/lang/String;)V": {go: InitM}
+  "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+  "<init>(Ljava/lang/Throwable;)V": {go: InitC}
+
+x-throwable-msg: &throwable_msg
+  "<init>()V": {go: Init0}
+  "<init>(Ljava/lang/String;)V": {go: InitM}
+
+types:
+  java/util/Iterator:
+    go: java.Iterator
+    members:
+      "hasNext()Z": {go: HasNext}
+      "next()Ljava/lang/Object;": {go: Next}
+      "remove()V": {go: Remove}
+
+  java/util/ListIterator:
+    go: "*java.ListIterator"
+    supers: [java/util/Iterator]
+    members:
+      "hasNext()Z": {go: HasNext}
+      "next()Ljava/lang/Object;": {go: Next}
+      "remove()V": {go: Remove}
+      "hasPrevious()Z": {go: HasPrevious}
+      "previous()Ljava/lang/Object;": {go: Previous}
+      "nextIndex()I": {go: NextIndex}
+      "previousIndex()I": {go: PreviousIndex}
+      "set(Ljava/lang/Object;)V": {go: Set}
+      "add(Ljava/lang/Object;)V": {go: Add}
+
+  java/util/Collection:
+    go: java.Collection
+    is: java.Collection
+    supers: [java/lang/Iterable]
+    members:
+      "size()I": {go: Size}
+      "isEmpty()Z": {go: IsEmpty}
+      "contains(Ljava/lang/Object;)Z": {go: Contains}
+      "add(Ljava/lang/Object;)Z": {go: Add}
+      "remove(Ljava/lang/Object;)Z": {go: Remove}
+      "addAll(Ljava/util/Collection;)Z": {go: AddAll}
+      "removeAll(Ljava/util/Collection;)Z": {go: RemoveAll}
+      "retainAll(Ljava/util/Collection;)Z": {go: RetainAll}
+      "containsAll(Ljava/util/Collection;)Z": {go: ContainsAll}
+      "removeIf(Ljava/util/function/Predicate;)Z": {go: RemoveIf}
+      "clear()V": {go: Clear}
+      "iterator()Ljava/util/Iterator;": {go: Iterator}
+      "stream()Ljava/util/stream/Stream;": {go: Stream}
+      "forEach(Ljava/util/function/Consumer;)V": {go: ForEach}
+      "toArray()[Ljava/lang/Object;": {go: ToArray}
+      "toArray([Ljava/lang/Object;)[Ljava/lang/Object;": {go: "java.CollectionToArray[$R]($recv.ToArray())"}
+      "toArray(Ljava/util/function/IntFunction;)[Ljava/lang/Object;": {go: "java.CollectionToArray[$R]($recv.ToArray())"}
+      "equals(Ljava/lang/Object;)Z": {go: Equals}
+      "hashCode()I": {go: HashCode}
+      "toString()Ljava/lang/String;": {go: ToString}
+
+  java/util/List:
+    go: java.List
+    is: java.List
+    supers: [java/util/Collection]
+    members:
+      "get(I)Ljava/lang/Object;": {go: Get}
+      "set(ILjava/lang/Object;)Ljava/lang/Object;": {go: Set}
+      "add(ILjava/lang/Object;)V": {go: AddAt}
+      "addAll(ILjava/util/Collection;)Z": {go: AddAllAt}
+      "remove(I)Ljava/lang/Object;": {go: RemoveAt}
+      "indexOf(Ljava/lang/Object;)I": {go: IndexOf}
+      "lastIndexOf(Ljava/lang/Object;)I": {go: LastIndexOf}
+      "subList(II)Ljava/util/List;": {go: SubList}
+      "sort(Ljava/util/Comparator;)V": {go: Sort}
+      "replaceAll(Ljava/util/function/UnaryOperator;)V": {go: ReplaceAll}
+      "getFirst()Ljava/lang/Object;": {go: GetFirst}
+      "getLast()Ljava/lang/Object;": {go: GetLast}
+      "removeFirst()Ljava/lang/Object;": {go: RemoveFirst}
+      "removeLast()Ljava/lang/Object;": {go: RemoveLast}
+      "addFirst(Ljava/lang/Object;)V": {go: AddFirst}
+      "addLast(Ljava/lang/Object;)V": {go: AddLast}
+      "reversed()Ljava/util/List;": {go: Reversed}
+      "listIterator()Ljava/util/ListIterator;": {go: ListIterator}
+      "of()Ljava/util/List;": {go: "java.ListOf(nil)"}
+      "of(Ljava/lang/Object;)Ljava/util/List;": {go: "java.ListOf([]any{$0})"}
+      "of(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;": {go: "java.ListOf([]any{$0, $1})"}
+      "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;": {go: "java.ListOf([]any{$0, $1, $2})"}
+      "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;": {go: "java.ListOf([]any{$0, $1, $2, $3})"}
+      "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;": {go: "java.ListOf([]any{$0, $1, $2, $3, $4})"}
+      "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;": {go: "java.ListOf([]any{$0, $1, $2, $3, $4, $5})"}
+      "of([Ljava/lang/Object;)Ljava/util/List;": {go: "java.ListOf(java.ObjectArray($0raw, $0conv))"}
+      "copyOf(Ljava/util/Collection;)Ljava/util/List;": {go: "java.ListCopyOf($0)"}
+
+  java/util/SequencedCollection:
+    go: java.Collection
+    supers: [java/util/Collection]
+  java/util/AbstractList:
+    go: java.List
+    supers: [java/util/List]
+  java/util/AbstractCollection:
+    go: java.Collection
+    supers: [java/util/Collection]
+
+  java/util/ArrayList:
+    go: java.List
+    is: "*java.ArrayList"
+    supers: [java/util/List]
+    members:
+      "<init>()V": {go: "java.NewArrayList()"}
+      "<init>(I)V": {go: "java.NewArrayListCap($0)"}
+      "<init>(Ljava/util/Collection;)V": {go: "java.NewArrayListOf($0)"}
+
+  java/util/LinkedList:
+    go: "*java.LinkedList"
+    supers: [java/util/List, java/util/Deque]
+    members:
+      "<init>()V": {go: "java.NewLinkedList()"}
+      "<init>(Ljava/util/Collection;)V": {go: "java.NewLinkedListOf($0)"}
+
+  java/util/Queue:
+    go: java.Deque
+    supers: [java/util/Collection]
+    members: &queue
+      "offer(Ljava/lang/Object;)Z": {go: Offer}
+      "poll()Ljava/lang/Object;": {go: Poll}
+      "peek()Ljava/lang/Object;": {go: Peek}
+      "element()Ljava/lang/Object;": {go: Element}
+      "remove()Ljava/lang/Object;": {go: RemoveHead}
+
+  java/util/Deque:
+    go: java.Deque
+    supers: [java/util/Queue]
+    members:
+      "push(Ljava/lang/Object;)V": {go: Push}
+      "pop()Ljava/lang/Object;": {go: Pop}
+      "addFirst(Ljava/lang/Object;)V": {go: AddFirst}
+      "addLast(Ljava/lang/Object;)V": {go: AddLast}
+      "offerFirst(Ljava/lang/Object;)Z": {go: OfferFirst}
+      "offerLast(Ljava/lang/Object;)Z": {go: OfferLast}
+      "pollFirst()Ljava/lang/Object;": {go: PollFirst}
+      "pollLast()Ljava/lang/Object;": {go: PollLast}
+      "peekFirst()Ljava/lang/Object;": {go: PeekFirst}
+      "peekLast()Ljava/lang/Object;": {go: PeekLast}
+      "getFirst()Ljava/lang/Object;": {go: GetFirst}
+      "getLast()Ljava/lang/Object;": {go: GetLast}
+      "removeFirst()Ljava/lang/Object;": {go: RemoveFirst}
+      "removeLast()Ljava/lang/Object;": {go: RemoveLast}
+      "descendingIterator()Ljava/util/Iterator;": {go: DescendingIterator}
+
+  java/util/ArrayDeque:
+    go: java.Deque
+    is: "*java.ArrayDeque"
+    supers: [java/util/Deque]
+    members:
+      "<init>()V": {go: "java.NewArrayDeque()"}
+      "<init>(Ljava/util/Collection;)V": {go: "java.NewArrayDequeOf($0)"}
+
+  java/util/Set:
+    go: java.Set
+    is: java.Set
+    supers: [java/util/Collection]
+    members:
+      "of()Ljava/util/Set;": {go: "java.SetOf(nil)"}
+      "of(Ljava/lang/Object;)Ljava/util/Set;": {go: "java.SetOf([]any{$0})"}
+      "of(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Set;": {go: "java.SetOf([]any{$0, $1})"}
+      "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Set;": {go: "java.SetOf([]any{$0, $1, $2})"}
+      "of([Ljava/lang/Object;)Ljava/util/Set;": {go: "java.SetOf(java.ObjectArray($0raw, $0conv))"}
+      "copyOf(Ljava/util/Collection;)Ljava/util/Set;": {go: "java.SetCopyOf($0)"}
+
+  java/util/HashSet:
+    go: java.Set
+    is: "interface{ As_HashSet() *java.HashSet }"
+    supers: [java/util/Set]
+    members:
+      "<init>()V": {go: "java.NewHashSet()"}
+      "<init>(I)V": {go: "java.NewHashSetCap($0)"}
+      "<init>(Ljava/util/Collection;)V": {go: "java.NewHashSetOf($0)"}
+
+  java/util/LinkedHashSet:
+    go: java.Set
+    is: "*java.LinkedHashSet"
+    supers: [java/util/HashSet]
+    members:
+      "<init>()V": {go: "java.NewLinkedHashSet()"}
+      "<init>(I)V": {go: "java.NewLinkedHashSetCap($0)"}
+      "<init>(Ljava/util/Collection;)V": {go: "java.NewLinkedHashSetOf($0)"}
+
+  java/util/SortedSet:
+    go: "*java.TreeSet"
+    supers: [java/util/Set]
+    members: &sortedset
+      "first()Ljava/lang/Object;": {go: First}
+      "last()Ljava/lang/Object;": {go: Last}
+      "headSet(Ljava/lang/Object;)Ljava/util/SortedSet;": {go: "$recv.HeadSet($0).(*java.TreeSet)"}
+      "tailSet(Ljava/lang/Object;)Ljava/util/SortedSet;": {go: "$recv.TailSet($0).(*java.TreeSet)"}
+      "subSet(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/SortedSet;": {go: "$recv.SubSet($0, $1).(*java.TreeSet)"}
+  java/util/NavigableSet:
+    go: "*java.TreeSet"
+    supers: [java/util/SortedSet]
+    members: &navigableset
+      "floor(Ljava/lang/Object;)Ljava/lang/Object;": {go: Floor}
+      "ceiling(Ljava/lang/Object;)Ljava/lang/Object;": {go: Ceiling}
+      "lower(Ljava/lang/Object;)Ljava/lang/Object;": {go: Lower}
+      "higher(Ljava/lang/Object;)Ljava/lang/Object;": {go: Higher}
+      "pollFirst()Ljava/lang/Object;": {go: PollFirst}
+      "pollLast()Ljava/lang/Object;": {go: PollLast}
+      "descendingSet()Ljava/util/NavigableSet;": {go: "$recv.DescendingSet().(*java.TreeSet)"}
+      "descendingIterator()Ljava/util/Iterator;": {go: DescendingIterator}
+  java/util/TreeSet:
+    go: "*java.TreeSet"
+    supers: [java/util/NavigableSet]
+    members:
+      "<init>()V": {go: "java.NewTreeSet()"}
+      "<init>(Ljava/util/Comparator;)V": {go: "java.NewTreeSetWith($0)"}
+      "<init>(Ljava/util/Collection;)V": {go: "java.NewTreeSetOf($0)"}
+
+  java/util/Map:
+    go: java.Map
+    is: java.Map
+    members:
+      "size()I": {go: Size}
+      "isEmpty()Z": {go: IsEmpty}
+      "get(Ljava/lang/Object;)Ljava/lang/Object;": {go: Get}
+      "put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;": {go: Put}
+      "remove(Ljava/lang/Object;)Ljava/lang/Object;": {go: Remove}
+      "remove(Ljava/lang/Object;Ljava/lang/Object;)Z": {go: RemoveEntry}
+      "containsKey(Ljava/lang/Object;)Z": {go: ContainsKey}
+      "containsValue(Ljava/lang/Object;)Z": {go: ContainsValue}
+      "putAll(Ljava/util/Map;)V": {go: PutAll}
+      "clear()V": {go: Clear}
+      "keySet()Ljava/util/Set;": {go: KeySet}
+      "values()Ljava/util/Collection;": {go: Values}
+      "entrySet()Ljava/util/Set;": {go: EntrySet}
+      "getOrDefault(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;": {go: GetOrDefault}
+      "putIfAbsent(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;": {go: PutIfAbsent}
+      "computeIfAbsent(Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;": {go: ComputeIfAbsent}
+      "computeIfPresent(Ljava/lang/Object;Ljava/util/function/BiFunction;)Ljava/lang/Object;": {go: ComputeIfPresent}
+      "compute(Ljava/lang/Object;Ljava/util/function/BiFunction;)Ljava/lang/Object;": {go: Compute}
+      "merge(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/BiFunction;)Ljava/lang/Object;": {go: Merge}
+      "replace(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;": {go: Replace}
+      "forEach(Ljava/util/function/BiConsumer;)V": {go: ForEach}
+      "replaceAll(Ljava/util/function/BiFunction;)V": {go: ReplaceAll}
+      "equals(Ljava/lang/Object;)Z": {go: Equals}
+      "hashCode()I": {go: HashCode}
+      "toString()Ljava/lang/String;": {go: ToString}
+      "of()Ljava/util/Map;": {go: "java.MapOf(nil)"}
+      "of(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;": {go: "java.MapOf([]any{$0, $1})"}
+      "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;": {go: "java.MapOf([]any{$0, $1, $2, $3})"}
+      "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;": {go: "java.MapOf([]any{$0, $1, $2, $3, $4, $5})"}
+      "entry(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map$Entry;": {go: "java.MapEntry(java.MapEntryOf($0, $1))"}
+      "ofEntries([Ljava/util/Map$Entry;)Ljava/util/Map;": {go: "java.MapOfEntries(java.ObjectArray($0raw, $0conv))"}
+      "copyOf(Ljava/util/Map;)Ljava/util/Map;": {go: "java.MapCopyOf($0)"}
+
+  java/util/Map$Entry:
+    go: java.MapEntry
+    is: java.MapEntry
+    members:
+      "getKey()Ljava/lang/Object;": {go: GetKey}
+      "getValue()Ljava/lang/Object;": {go: GetValue}
+      "setValue(Ljava/lang/Object;)Ljava/lang/Object;": {go: SetValue}
+      "equals(Ljava/lang/Object;)Z": {go: Equals}
+      "hashCode()I": {go: HashCode}
+      "toString()Ljava/lang/String;": {go: ToString}
+      "comparingByKey()Ljava/util/Comparator;": {go: "java.MapEntryComparingByKey()"}
+      "comparingByValue()Ljava/util/Comparator;": {go: "java.MapEntryComparingByValue()"}
+      "comparingByKey(Ljava/util/Comparator;)Ljava/util/Comparator;": {go: "java.MapEntryComparingByKeyWith($0)"}
+      "comparingByValue(Ljava/util/Comparator;)Ljava/util/Comparator;": {go: "java.MapEntryComparingByValueWith($0)"}
+
+  java/util/AbstractMap:
+    go: java.Map
+    supers: [java/util/Map]
+  java/util/AbstractMap$SimpleEntry:
+    go: java.MapEntry
+    supers: [java/util/Map$Entry]
+    members:
+      "<init>(Ljava/lang/Object;Ljava/lang/Object;)V": {go: "java.MapEntry(java.NewMapEntry($0, $1))"}
+
+  java/util/HashMap:
+    go: java.Map
+    is: "interface{ As_HashMap() *java.HashMap }"
+    supers: [java/util/Map]
+    members:
+      "<init>()V": {go: "java.NewHashMap()"}
+      "<init>(I)V": {go: "java.NewHashMapCap($0)"}
+      "<init>(IF)V": {go: "java.NewHashMapCapLoad($0, $1)"}
+      "<init>(Ljava/util/Map;)V": {go: "java.NewHashMapOf($0)"}
+
+  java/util/LinkedHashMap:
+    go: java.Map
+    is: "*java.LinkedHashMap"
+    supers: [java/util/HashMap]
+    members:
+      "<init>()V": {go: "java.NewLinkedHashMap()"}
+      "<init>(I)V": {go: "java.NewLinkedHashMapCap($0)"}
+      "<init>(Ljava/util/Map;)V": {go: "java.NewLinkedHashMapOf($0)"}
+
+  java/util/SortedMap:
+    go: "*java.TreeMap"
+    supers: [java/util/Map]
+    members: &sortedmap
+      "firstKey()Ljava/lang/Object;": {go: FirstKey}
+      "lastKey()Ljava/lang/Object;": {go: LastKey}
+      "headMap(Ljava/lang/Object;)Ljava/util/SortedMap;": {go: HeadMap}
+      "tailMap(Ljava/lang/Object;)Ljava/util/SortedMap;": {go: TailMap}
+      "subMap(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/SortedMap;": {go: SubMap}
+  java/util/NavigableMap:
+    go: "*java.TreeMap"
+    supers: [java/util/SortedMap]
+    members: &navigablemap
+      "firstEntry()Ljava/util/Map$Entry;": {go: FirstEntry}
+      "lastEntry()Ljava/util/Map$Entry;": {go: LastEntry}
+      "pollFirstEntry()Ljava/util/Map$Entry;": {go: PollFirstEntry}
+      "pollLastEntry()Ljava/util/Map$Entry;": {go: PollLastEntry}
+      "floorKey(Ljava/lang/Object;)Ljava/lang/Object;": {go: FloorKey}
+      "ceilingKey(Ljava/lang/Object;)Ljava/lang/Object;": {go: CeilingKey}
+      "lowerKey(Ljava/lang/Object;)Ljava/lang/Object;": {go: LowerKey}
+      "higherKey(Ljava/lang/Object;)Ljava/lang/Object;": {go: HigherKey}
+      "floorEntry(Ljava/lang/Object;)Ljava/util/Map$Entry;": {go: FloorEntry}
+      "ceilingEntry(Ljava/lang/Object;)Ljava/util/Map$Entry;": {go: CeilingEntry}
+      "lowerEntry(Ljava/lang/Object;)Ljava/util/Map$Entry;": {go: LowerEntry}
+      "higherEntry(Ljava/lang/Object;)Ljava/util/Map$Entry;": {go: HigherEntry}
+      "headMap(Ljava/lang/Object;Z)Ljava/util/NavigableMap;": {go: HeadMapInclusive}
+      "tailMap(Ljava/lang/Object;Z)Ljava/util/NavigableMap;": {go: TailMapInclusive}
+      "descendingMap()Ljava/util/NavigableMap;": {go: DescendingMap}
+      "descendingKeySet()Ljava/util/NavigableSet;": {go: "$recv.DescendingKeySet().(*java.TreeSet)"}
+  java/util/TreeMap:
+    go: "*java.TreeMap"
+    supers: [java/util/NavigableMap]
+    members:
+      "<init>()V": {go: "java.NewTreeMap()"}
+      "<init>(Ljava/util/Comparator;)V": {go: "java.NewTreeMapWith($0)"}
+      "<init>(Ljava/util/Map;)V": {go: "java.NewTreeMapOf($0)"}
+
+  java/util/EnumMap:
+    go: "*java.TreeMap"
+    supers: [java/util/Map]
+    members:
+      "<init>(Ljava/lang/Class;)V": {go: "java.NewEnumMap($0)"}
+
+  java/util/EnumSet:
+    go: "*java.TreeSet"
+    supers: [java/util/Set]
+    members:
+      "noneOf(Ljava/lang/Class;)Ljava/util/EnumSet;": {go: "java.EnumSetNoneOf($0)"}
+      "allOf(Ljava/lang/Class;)Ljava/util/EnumSet;": {go: "java.EnumSetAllOf($0)"}
+      "of(Ljava/lang/Enum;)Ljava/util/EnumSet;": {go: "java.EnumSetOf([]any{$0})"}
+      "of(Ljava/lang/Enum;Ljava/lang/Enum;)Ljava/util/EnumSet;": {go: "java.EnumSetOf([]any{$0, $1})"}
+      "of(Ljava/lang/Enum;Ljava/lang/Enum;Ljava/lang/Enum;)Ljava/util/EnumSet;": {go: "java.EnumSetOf([]any{$0, $1, $2})"}
+      "copyOf(Ljava/util/Collection;)Ljava/util/EnumSet;": {go: "java.EnumSetCopyOf($0)"}
+      "range(Ljava/lang/Enum;Ljava/lang/Enum;)Ljava/util/EnumSet;": {go: "java.EnumSetRange($0, $1)"}
+
+  java/util/Optional:
+    go: "*java.Optional"
+    members:
+      "of(Ljava/lang/Object;)Ljava/util/Optional;": {go: "java.OptionalOf($0)"}
+      "ofNullable(Ljava/lang/Object;)Ljava/util/Optional;": {go: "java.OptionalOfNullable($0)"}
+      "empty()Ljava/util/Optional;": {go: "java.OptionalEmpty()"}
+      "isPresent()Z": {go: IsPresent}
+      "isEmpty()Z": {go: IsEmpty}
+      "get()Ljava/lang/Object;": {go: Get}
+      "orElse(Ljava/lang/Object;)Ljava/lang/Object;": {go: OrElse}
+      "orElseGet(Ljava/util/function/Supplier;)Ljava/lang/Object;": {go: OrElseGet}
+      "orElseThrow()Ljava/lang/Object;": {go: OrElseThrow}
+      "orElseThrow(Ljava/util/function/Supplier;)Ljava/lang/Object;": {go: OrElseThrowWith}
+      "ifPresent(Ljava/util/function/Consumer;)V": {go: IfPresent}
+      "ifPresentOrElse(Ljava/util/function/Consumer;Ljava/lang/Runnable;)V": {go: IfPresentOrElse}
+      "map(Ljava/util/function/Function;)Ljava/util/Optional;": {go: Map}
+      "flatMap(Ljava/util/function/Function;)Ljava/util/Optional;": {go: FlatMap}
+      "filter(Ljava/util/function/Predicate;)Ljava/util/Optional;": {go: Filter}
+      "or(Ljava/util/function/Supplier;)Ljava/util/Optional;": {go: Or}
+      "stream()Ljava/util/stream/Stream;": {go: Stream}
+      "equals(Ljava/lang/Object;)Z": {go: Equals}
+      "hashCode()I": {go: HashCode}
+      "toString()Ljava/lang/String;": {go: ToString}
+
+  java/util/OptionalInt:
+    go: "*java.OptionalInt"
+    members:
+      "isPresent()Z": {go: IsPresent}
+      "isEmpty()Z": {go: IsEmpty}
+      "getAsInt()I": {go: Get}
+      "orElse(I)I": {go: OrElse}
+      "toString()Ljava/lang/String;": {go: ToString}
+  java/util/OptionalLong:
+    go: "*java.OptionalLong"
+    members:
+      "isPresent()Z": {go: IsPresent}
+      "isEmpty()Z": {go: IsEmpty}
+      "getAsLong()J": {go: Get}
+      "orElse(J)J": {go: OrElse}
+      "toString()Ljava/lang/String;": {go: ToString}
+  java/util/OptionalDouble:
+    go: "*java.OptionalDouble"
+    members:
+      "isPresent()Z": {go: IsPresent}
+      "isEmpty()Z": {go: IsEmpty}
+      "getAsDouble()D": {go: Get}
+      "orElse(D)D": {go: OrElse}
+      "toString()Ljava/lang/String;": {go: ToString}
+
+  java/util/Objects:
+    members:
+      "equals(Ljava/lang/Object;Ljava/lang/Object;)Z": {go: "java.ObjectsEquals($0, $1)"}
+      "hash([Ljava/lang/Object;)I": {go: "java.ObjectsHash($0)"}
+      "hashCode(Ljava/lang/Object;)I": {go: "java.ObjectsHashCode($0)"}
+      "toString(Ljava/lang/Object;)Ljava/lang/String;": {go: "java.Str($0)"}
+      "isNull(Ljava/lang/Object;)Z": {go: "($0 == nil)"}
+      "nonNull(Ljava/lang/Object;)Z": {go: "($0 != nil)"}
+      "requireNonNull(Ljava/lang/Object;)Ljava/lang/Object;": {go: "java.RequireNonNull($0)"}
+      "requireNonNull(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;": {go: "java.RequireNonNullMsg($0, $1)"}
+
+  java/util/Arrays:
+    members:
+      "asList([Ljava/lang/Object;)Ljava/util/List;": {go: "java.ArraysAsListOf($0raw, $0conv)"}
+      "stream([Ljava/lang/Object;)Ljava/util/stream/Stream;": {go: "java.ArraysStreamOf($0raw, $0conv)"}
+      "stream([I)Ljava/util/stream/IntStream;": {go: "java.ArraysStreamInts($0)"}
+      "toString([Ljava/lang/Object;)Ljava/lang/String;": {go: "java.ArraysToStringOf($0raw, $0conv)"}
+      "toString([I)Ljava/lang/String;": {go: "java.ArraysToStringInts($0)"}
+      "toString([J)Ljava/lang/String;": {go: "java.ArraysToStringLongs($0)"}
+      "toString([D)Ljava/lang/String;": {go: "java.ArraysToStringDoubles($0)"}
+      "toString([F)Ljava/lang/String;": {go: "java.ArraysToStringFloats($0)"}
+      "toString([Z)Ljava/lang/String;": {go: "java.ArraysToStringBooleans($0)"}
+      "toString([C)Ljava/lang/String;": {go: "java.ArraysToStringChars($0)"}
+      "toString([B)Ljava/lang/String;": {go: "java.ArraysToStringBytes($0)"}
+      "toString([S)Ljava/lang/String;": {go: "java.ArraysToStringShorts($0)"}
+      "sort([I)V": {go: "java.ArraysSort($0)"}
+      "sort([J)V": {go: "java.ArraysSort($0)"}
+      "sort([C)V": {go: "java.ArraysSort($0)"}
+      "sort([D)V": {go: "java.ArraysSortDoubles($0)"}
+      "sort([Ljava/lang/Object;)V": {go: "java.ArraysSortWith($0raw, nil, $0conv)"}
+      "sort([Ljava/lang/Object;Ljava/util/Comparator;)V": {go: "java.ArraysSortWith($0raw, $1, $0conv)"}
+      "fill([II)V": {go: "java.ArraysFill($0, $1)"}
+      "fill([JJ)V": {go: "java.ArraysFill($0, $1)"}
+      "fill([ZZ)V": {go: "java.ArraysFill($0, $1)"}
+      "fill([CC)V": {go: "java.ArraysFill($0, $1)"}
+      "fill([DD)V": {go: "java.ArraysFill($0, $1)"}
+      "equals([I[I)Z": {go: "java.ArraysEquals($0, $1)"}
+      "equals([J[J)Z": {go: "java.ArraysEquals($0, $1)"}
+      "equals([C[C)Z": {go: "java.ArraysEquals($0, $1)"}
+      "equals([Ljava/lang/Object;[Ljava/lang/Object;)Z": {go: "java.ArraysEqualsOf($0raw, $1raw, $0conv)"}
+      "hashCode([I)I": {go: "java.ArraysHashCodeInts($0)"}
+      "hashCode([Ljava/lang/Object;)I": {go: "java.ArraysHashCodeOf($0raw, $0conv)"}
+      "copyOf([II)[I": {go: "java.ArraysCopyOf($0, $1, 0)"}
+      "copyOf([JI)[J": {go: "java.ArraysCopyOf($0, $1, 0)"}
+      "copyOf([CI)[C": {go: "java.ArraysCopyOf($0, $1, 0)"}
+      "copyOfRange([III)[I": {go: "java.ArraysCopyOfRange($0, $1, $2, 0)"}
+
+  java/util/Collections:
+    members:
+      "sort(Ljava/util/List;)V": {go: "java.CollectionsSort($0)"}
+      "sort(Ljava/util/List;Ljava/util/Comparator;)V": {go: "$0.Sort($1)"}
+      "reverse(Ljava/util/List;)V": {go: "java.CollectionsReverse($0)"}
+      "emptyList()Ljava/util/List;": {go: "java.CollectionsEmptyList()"}
+      "emptyMap()Ljava/util/Map;": {go: "java.CollectionsEmptyMap()"}
+      "emptySet()Ljava/util/Set;": {go: "java.CollectionsEmptySet()"}
+      "singletonList(Ljava/lang/Object;)Ljava/util/List;": {go: "java.CollectionsSingletonList($0)"}
+      "singleton(Ljava/lang/Object;)Ljava/util/Set;": {go: "java.CollectionsSingleton($0)"}
+      "singletonMap(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;": {go: "java.CollectionsSingletonMap($0, $1)"}
+      "unmodifiableList(Ljava/util/List;)Ljava/util/List;": {go: "java.CollectionsUnmodifiableList($0)"}
+      "unmodifiableSet(Ljava/util/Set;)Ljava/util/Set;": {go: "java.CollectionsUnmodifiableSet($0)"}
+      "unmodifiableMap(Ljava/util/Map;)Ljava/util/Map;": {go: "java.CollectionsUnmodifiableMap($0)"}
+      "unmodifiableCollection(Ljava/util/Collection;)Ljava/util/Collection;": {go: "java.CollectionsUnmodifiableCollection($0)"}
+      "max(Ljava/util/Collection;)Ljava/lang/Object;": {go: "java.CollectionsMax($0, nil)"}
+      "min(Ljava/util/Collection;)Ljava/lang/Object;": {go: "java.CollectionsMin($0, nil)"}
+      "max(Ljava/util/Collection;Ljava/util/Comparator;)Ljava/lang/Object;": {go: "java.CollectionsMax($0, $1)"}
+      "min(Ljava/util/Collection;Ljava/util/Comparator;)Ljava/lang/Object;": {go: "java.CollectionsMin($0, $1)"}
+      "frequency(Ljava/util/Collection;Ljava/lang/Object;)I": {go: "java.CollectionsFrequency($0, $1)"}
+      "addAll(Ljava/util/Collection;[Ljava/lang/Object;)Z": {go: "java.CollectionsAddAll($0, java.ObjectArray($1raw, $1conv))"}
+      "swap(Ljava/util/List;II)V": {go: "java.CollectionsSwap($0, $1, $2)"}
+      "nCopies(ILjava/lang/Object;)Ljava/util/List;": {go: "java.CollectionsNCopies($0, $1)"}
+      "reverseOrder()Ljava/util/Comparator;": {go: "java.ComparatorReverseOrder()"}
+      "reverseOrder(Ljava/util/Comparator;)Ljava/util/Comparator;": {go: "java.ComparatorReversed($0)"}
+
+  java/util/StringJoiner:
+    go: "*java.StringJoiner"
+    members:
+      "<init>(Ljava/lang/CharSequence;)V": {go: "java.NewStringJoiner($0)"}
+      "<init>(Ljava/lang/CharSequence;Ljava/lang/CharSequence;Ljava/lang/CharSequence;)V": {go: "java.NewStringJoinerWith($0, $1, $2)"}
+      "add(Ljava/lang/CharSequence;)Ljava/util/StringJoiner;": {go: Add}
+      "setEmptyValue(Ljava/lang/CharSequence;)Ljava/util/StringJoiner;": {go: SetEmptyValue}
+      "length()I": {go: Length}
+      "toString()Ljava/lang/String;": {go: ToString}
+
+  java/util/regex/Pattern:
+    go: "*java.Pattern"
+    members:
+      "compile(Ljava/lang/String;)Ljava/util/regex/Pattern;": {go: "java.PatternCompile($0)"}
+      "compile(Ljava/lang/String;I)Ljava/util/regex/Pattern;": {go: "java.PatternCompileFlags($0, $1)"}
+      "quote(Ljava/lang/String;)Ljava/lang/String;": {go: "java.PatternQuote($0)"}
+      "matches(Ljava/lang/String;Ljava/lang/CharSequence;)Z": {go: "java.PatternMatches($0, $1)"}
+      "matcher(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;": {go: Matcher}
+      "pattern()Ljava/lang/String;": {go: PatternString}
+      "toString()Ljava/lang/String;": {go: ToString}
+      "split(Ljava/lang/CharSequence;)[Ljava/lang/String;": {go: Split}
+      "asPredicate()Ljava/util/function/Predicate;": {go: AsPredicate}
+  java/util/regex/Matcher:
+    go: "*java.Matcher"
+    members:
+      "matches()Z": {go: Matches}
+      "find()Z": {go: Find}
+      "lookingAt()Z": {go: LookingAt}
+      "group()Ljava/lang/String;": {go: Group}
+      "group(I)Ljava/lang/String;": {go: GroupN}
+      "group(Ljava/lang/String;)Ljava/lang/String;": {go: GroupName}
+      "groupCount()I": {go: GroupCount}
+      "start()I": {go: Start}
+      "end()I": {go: End}
+      "start(I)I": {go: StartN}
+      "end(I)I": {go: EndN}
+      "replaceAll(Ljava/lang/String;)Ljava/lang/String;": {go: ReplaceAll}
+      "replaceFirst(Ljava/lang/String;)Ljava/lang/String;": {go: ReplaceFirst}
+      "reset()Ljava/util/regex/Matcher;": {go: Reset}
+      "quoteReplacement(Ljava/lang/String;)Ljava/lang/String;": {go: "java.MatcherQuoteReplacement($0)"}
+
+  java/util/NoSuchElementException: {go: java.Throwable, embed: java.NoSuchElementException, supers: [java/lang/RuntimeException], members: *throwable}
+  java/util/ConcurrentModificationException: {go: java.Throwable, embed: java.ConcurrentModificationException, supers: [java/lang/RuntimeException], members: *throwable}
+  java/util/EmptyStackException:
+    go: java.Throwable
+    embed: java.EmptyStackException
+    supers: [java/lang/RuntimeException]
+    members:
+      "<init>()V": {go: Init0}
+  java/util/concurrent/TimeoutException: {go: java.Throwable, embed: java.TimeoutException, supers: [java/lang/Exception], members: *throwable_msg}
+  java/util/concurrent/ExecutionException:
+    go: java.Throwable
+    embed: java.ExecutionException
+    supers: [java/lang/Exception]
+    members:
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+      "<init>(Ljava/lang/Throwable;)V": {go: InitC}

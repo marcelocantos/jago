@@ -1,0 +1,596 @@
+# Model entries for java.lang and java.io: the Go side is rt/java.
+# Every member listed here is checked against the JDK's own classes by
+# internal/translate's TestJDKModelNamesRealMembers; a member that is
+# not listed is a diagnostic in the translator.
+#
+# Template notes (docs/design/encoding.md, internal/translate/README.md):
+# a bare name is $recv.Name($args); a constructor of an embeddable type
+# is the name of its init method; $Nraw is argument N in its own Go
+# type and $Nconv the function that converts it (or one element of an
+# array) to an interface value.
+pack: jdk-lang
+imports:
+  java: rt/java
+
+x-throwable: &throwable
+  "<init>()V": {go: Init0}
+  "<init>(Ljava/lang/String;)V": {go: InitM}
+  "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+  "<init>(Ljava/lang/Throwable;)V": {go: InitC}
+
+x-throwable-msg: &throwable_msg
+  "<init>()V": {go: Init0}
+  "<init>(Ljava/lang/String;)V": {go: InitM}
+
+types:
+  java/lang/Object:
+    go: any
+    members:
+      "<init>()V": {go: "java.NewObject()"}
+      "toString()Ljava/lang/String;": {go: "java.ToString($recv)"}
+      "equals(Ljava/lang/Object;)Z": {go: "java.Equals($recv, $0)"}
+      "hashCode()I": {go: "java.HashCode($recv)"}
+      "getClass()Ljava/lang/Class;": {go: "java.GetClass($recv)"}
+
+  java/lang/Record:
+    go: any
+  java/io/Serializable:
+    go: any
+  java/lang/Cloneable:
+    go: any
+  java/lang/Override:
+    all_members: true
+  java/lang/FunctionalInterface:
+    all_members: true
+  java/lang/SuppressWarnings:
+    all_members: true
+  java/lang/Deprecated:
+    all_members: true
+  java/lang/SafeVarargs:
+    all_members: true
+
+  java/lang/Comparable:
+    go: any
+    is: "fn:java.IsComparable"
+    members:
+      "compareTo(Ljava/lang/Object;)I": {go: "java.CompareTo($recv, $0)"}
+
+  java/lang/CharSequence:
+    go: any
+    is: "fn:java.IsCharSequence"
+    members:
+      "length()I": {go: "java.CharSequenceLength($recv)"}
+      "charAt(I)C": {go: "java.CharSequenceCharAt($recv, $0)"}
+      "toString()Ljava/lang/String;": {go: "java.CharSequenceToString($recv)"}
+      "isEmpty()Z": {go: "java.CharSequenceIsEmpty($recv)"}
+
+  java/lang/Number:
+    go: any
+    is: "fn:java.IsNumber"
+    members:
+      "intValue()I": {go: "java.NumberInt($recv)"}
+      "longValue()J": {go: "java.NumberLong($recv)"}
+      "doubleValue()D": {go: "java.NumberDouble($recv)"}
+      "floatValue()F": {go: "java.NumberFloat($recv)"}
+
+  java/lang/Iterable:
+    go: java.Iterable
+    members:
+      "iterator()Ljava/util/Iterator;": {go: Iterator}
+      "forEach(Ljava/util/function/Consumer;)V": {go: "java.IterableForEach($recv, $0)"}
+
+  java/lang/AutoCloseable:
+    go: java.Closeable
+    members:
+      "close()V": {go: Close}
+  java/io/Closeable:
+    go: java.Closeable
+    supers: [java/lang/AutoCloseable]
+
+  java/lang/Runnable:
+    go: java.Runnable
+    members:
+      "run()V": {go: "$recv()"}
+
+  java/lang/String:
+    go: string
+    supers: [java/lang/CharSequence, java/lang/Comparable]
+    members:
+      "<init>()V": {go: '""'}
+      "<init>(Ljava/lang/String;)V": {go: 'java.NNS($0, java.NullString)'}
+      "<init>([C)V": {go: "java.StringValueOfChars($0)"}
+      "<init>([CII)V": {go: "java.StringValueOfCharsRange($0, $1, $2)"}
+      "length()I": {go: "java.StringLength($recv)"}
+      "charAt(I)C": {go: "java.StringCharAt($recv, $0)"}
+      "codePointAt(I)I": {go: "java.StringCodePointAt($recv, $0)"}
+      "isEmpty()Z": {go: "java.StringIsEmpty($recv)"}
+      "isBlank()Z": {go: "java.StringIsBlank($recv)"}
+      "substring(I)Ljava/lang/String;": {go: "java.StringSubstringFrom($recv, $0)"}
+      "substring(II)Ljava/lang/String;": {go: "java.StringSubstring($recv, $0, $1)"}
+      "indexOf(Ljava/lang/String;)I": {go: "java.StringIndexOf($recv, $0)"}
+      "indexOf(Ljava/lang/String;I)I": {go: "java.StringIndexOfFrom($recv, $0, $1)"}
+      "indexOf(I)I": {go: "java.StringIndexOfChar($recv, $0)"}
+      "indexOf(II)I": {go: "java.StringIndexOfCharFrom($recv, $0, $1)"}
+      "lastIndexOf(Ljava/lang/String;)I": {go: "java.StringLastIndexOf($recv, $0)"}
+      "lastIndexOf(Ljava/lang/String;I)I": {go: "java.StringLastIndexOfFrom($recv, $0, $1)"}
+      "lastIndexOf(I)I": {go: "java.StringLastIndexOfChar($recv, $0)"}
+      "lastIndexOf(II)I": {go: "java.StringLastIndexOfCharFrom($recv, $0, $1)"}
+      "contains(Ljava/lang/CharSequence;)Z": {go: "java.StringContains($recv, $0)"}
+      "startsWith(Ljava/lang/String;)Z": {go: "java.StringStartsWith($recv, $0)"}
+      "startsWith(Ljava/lang/String;I)Z": {go: "java.StringStartsWithAt($recv, $0, $1)"}
+      "endsWith(Ljava/lang/String;)Z": {go: "java.StringEndsWith($recv, $0)"}
+      "equals(Ljava/lang/Object;)Z": {go: "java.StringEquals($recv, $0)"}
+      "equalsIgnoreCase(Ljava/lang/String;)Z": {go: "java.StringEqualsIgnoreCase($recv, $0)"}
+      "compareTo(Ljava/lang/String;)I": {go: "java.StringCompareTo($recv, $0)"}
+      "compareToIgnoreCase(Ljava/lang/String;)I": {go: "java.StringCompareToIgnoreCase($recv, $0)"}
+      "hashCode()I": {go: "java.StringHashCode($recv)"}
+      "toString()Ljava/lang/String;": {go: "$recv"}
+      "trim()Ljava/lang/String;": {go: "java.StringTrim($recv)"}
+      "strip()Ljava/lang/String;": {go: "java.StringStrip($recv)"}
+      "stripLeading()Ljava/lang/String;": {go: "java.StringStripLeading($recv)"}
+      "stripTrailing()Ljava/lang/String;": {go: "java.StringStripTrailing($recv)"}
+      "toUpperCase()Ljava/lang/String;": {go: "java.StringToUpperCase($recv)"}
+      "toLowerCase()Ljava/lang/String;": {go: "java.StringToLowerCase($recv)"}
+      "replace(CC)Ljava/lang/String;": {go: "java.StringReplaceChar($recv, $0, $1)"}
+      "replace(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;": {go: "java.StringReplace($recv, $0, $1)"}
+      "replaceAll(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;": {go: "java.StringReplaceAll($recv, $0, $1)"}
+      "replaceFirst(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;": {go: "java.StringReplaceFirst($recv, $0, $1)"}
+      "matches(Ljava/lang/String;)Z": {go: "java.StringMatches($recv, $0)"}
+      "split(Ljava/lang/String;)[Ljava/lang/String;": {go: "java.StringSplit($recv, $0)"}
+      "split(Ljava/lang/String;I)[Ljava/lang/String;": {go: "java.StringSplitLimit($recv, $0, $1)"}
+      "toCharArray()[C": {go: "java.StringToCharArray($recv)"}
+      "chars()Ljava/util/stream/IntStream;": {go: "java.StringChars($recv)"}
+      "intern()Ljava/lang/String;": {go: "java.StringIntern($recv)"}
+      "repeat(I)Ljava/lang/String;": {go: "java.StringRepeat($recv, $0)"}
+      "concat(Ljava/lang/String;)Ljava/lang/String;": {go: "java.StringConcatMethod($recv, $0)"}
+      "formatted([Ljava/lang/Object;)Ljava/lang/String;": {go: "java.StringFormat($recv, $0)"}
+      "valueOf(Ljava/lang/Object;)Ljava/lang/String;": {go: "java.Str($0)"}
+      "valueOf(I)Ljava/lang/String;": {go: "java.IntToString($0)"}
+      "valueOf(J)Ljava/lang/String;": {go: "java.LongToString($0)"}
+      "valueOf(C)Ljava/lang/String;": {go: "java.CharToString($0)"}
+      "valueOf(Z)Ljava/lang/String;": {go: "java.BooleanToString($0)"}
+      "valueOf(D)Ljava/lang/String;": {go: "java.DoubleToString($0)"}
+      "valueOf(F)Ljava/lang/String;": {go: "java.FloatToString($0)"}
+      "valueOf([C)Ljava/lang/String;": {go: "java.StringValueOfChars($0)"}
+      "format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;": {go: "java.StringFormat($0, $1)"}
+      "join(Ljava/lang/CharSequence;[Ljava/lang/CharSequence;)Ljava/lang/String;": {go: "java.StringJoin($0, $1)"}
+      "join(Ljava/lang/CharSequence;Ljava/lang/Iterable;)Ljava/lang/String;": {go: "java.StringJoinIterable($0, $1)"}
+
+  java/lang/StringBuilder:
+    go: "*java.StringBuilder"
+    supers: [java/lang/CharSequence, java/lang/Comparable]
+    members: &stringbuilder
+      "<init>()V": {go: "java.NewStringBuilder()"}
+      "<init>(I)V": {go: "java.NewStringBuilderCap($0)"}
+      "<init>(Ljava/lang/String;)V": {go: "java.NewStringBuilderString($0)"}
+      "<init>(Ljava/lang/CharSequence;)V": {go: "java.NewStringBuilderSeq($0)"}
+      "append(Ljava/lang/String;)Ljava/lang/StringBuilder;": {go: AppendString}
+      "append(Ljava/lang/Object;)Ljava/lang/StringBuilder;": {go: AppendObject}
+      "append(Ljava/lang/CharSequence;)Ljava/lang/StringBuilder;": {go: AppendObject}
+      "append(Ljava/lang/CharSequence;II)Ljava/lang/StringBuilder;": {go: AppendRange}
+      "append(C)Ljava/lang/StringBuilder;": {go: AppendChar}
+      "append(I)Ljava/lang/StringBuilder;": {go: AppendInt}
+      "append(J)Ljava/lang/StringBuilder;": {go: AppendLong}
+      "append(Z)Ljava/lang/StringBuilder;": {go: AppendBoolean}
+      "append(D)Ljava/lang/StringBuilder;": {go: AppendDouble}
+      "append(F)Ljava/lang/StringBuilder;": {go: AppendFloat}
+      "append([C)Ljava/lang/StringBuilder;": {go: AppendChars}
+      "appendCodePoint(I)Ljava/lang/StringBuilder;": {go: AppendCodePoint}
+      "insert(ILjava/lang/String;)Ljava/lang/StringBuilder;": {go: InsertString}
+      "insert(ILjava/lang/Object;)Ljava/lang/StringBuilder;": {go: InsertObject}
+      "insert(IC)Ljava/lang/StringBuilder;": {go: InsertChar}
+      "insert(II)Ljava/lang/StringBuilder;": {go: InsertInt}
+      "insert(IJ)Ljava/lang/StringBuilder;": {go: InsertLong}
+      "insert(IZ)Ljava/lang/StringBuilder;": {go: InsertBoolean}
+      "insert(ID)Ljava/lang/StringBuilder;": {go: InsertDouble}
+      "reverse()Ljava/lang/StringBuilder;": {go: Reverse}
+      "deleteCharAt(I)Ljava/lang/StringBuilder;": {go: DeleteCharAt}
+      "delete(II)Ljava/lang/StringBuilder;": {go: Delete}
+      "replace(IILjava/lang/String;)Ljava/lang/StringBuilder;": {go: Replace}
+      "toString()Ljava/lang/String;": {go: ToString}
+      "length()I": {go: Length}
+      "isEmpty()Z": {go: IsEmpty}
+      "charAt(I)C": {go: CharAt}
+      "setCharAt(IC)V": {go: SetCharAt}
+      "setLength(I)V": {go: SetLength}
+      "substring(I)Ljava/lang/String;": {go: SubstringFrom}
+      "substring(II)Ljava/lang/String;": {go: Substring}
+      "indexOf(Ljava/lang/String;)I": {go: IndexOf}
+      "indexOf(Ljava/lang/String;I)I": {go: IndexOfFrom}
+      "lastIndexOf(Ljava/lang/String;)I": {go: LastIndexOf}
+      "compareTo(Ljava/lang/StringBuilder;)I": {go: "$recv.CompareTo(java.Ref($0))"}
+      "chars()Ljava/util/stream/IntStream;": {go: Chars}
+
+  java/lang/Integer:
+    go: "*int32"
+    supers: [java/lang/Number, java/lang/Comparable]
+    members:
+      "<init>(I)V": {go: "java.NewBox($0)"}
+      "valueOf(I)Ljava/lang/Integer;": {go: "java.BoxInt($0)"}
+      "valueOf(Ljava/lang/String;)Ljava/lang/Integer;": {go: "java.IntegerValueOf($0)"}
+      "parseInt(Ljava/lang/String;)I": {go: "java.ParseInt($0)"}
+      "parseInt(Ljava/lang/String;I)I": {go: "java.ParseIntRadix($0, $1)"}
+      "toString(I)Ljava/lang/String;": {go: "java.IntToString($0)"}
+      "toString(II)Ljava/lang/String;": {go: "java.IntToStringRadix($0, $1)"}
+      "toHexString(I)Ljava/lang/String;": {go: "java.IntToHexString($0)"}
+      "toBinaryString(I)Ljava/lang/String;": {go: "java.IntToBinaryString($0)"}
+      "toOctalString(I)Ljava/lang/String;": {go: "java.IntToOctalString($0)"}
+      "compare(II)I": {go: "java.IntCompare($0, $1)"}
+      "max(II)I": {go: "max($0, $1)"}
+      "min(II)I": {go: "min($0, $1)"}
+      "sum(II)I": {go: "($0 + $1)"}
+      "signum(I)I": {go: "java.IntSignum($0)"}
+      "bitCount(I)I": {go: "java.IntBitCount($0)"}
+      "hashCode(I)I": {go: "$0"}
+      "intValue()I": {go: "(*$recv)"}
+      "longValue()J": {go: "int64(*$recv)"}
+      "doubleValue()D": {go: "float64(*$recv)"}
+      "floatValue()F": {go: "float32(*$recv)"}
+      "shortValue()S": {go: "int16(*$recv)"}
+      "byteValue()B": {go: "int8(*$recv)"}
+      "toString()Ljava/lang/String;": {go: "java.IntToString(*$recv)"}
+      "equals(Ljava/lang/Object;)Z": {go: "java.Equals($recv, $0)"}
+      "hashCode()I": {go: "(*$recv)"}
+      "compareTo(Ljava/lang/Integer;)I": {go: "java.CompareTo($recv, java.Ref($0))"}
+
+  java/lang/Long:
+    go: "*int64"
+    supers: [java/lang/Number, java/lang/Comparable]
+    members:
+      "<init>(J)V": {go: "java.NewBox($0)"}
+      "valueOf(J)Ljava/lang/Long;": {go: "java.BoxLong($0)"}
+      "valueOf(Ljava/lang/String;)Ljava/lang/Long;": {go: "java.LongValueOf($0)"}
+      "parseLong(Ljava/lang/String;)J": {go: "java.ParseLong($0)"}
+      "parseLong(Ljava/lang/String;I)J": {go: "java.ParseLongRadix($0, $1)"}
+      "toString(J)Ljava/lang/String;": {go: "java.LongToString($0)"}
+      "toString(JI)Ljava/lang/String;": {go: "java.LongToStringRadix($0, $1)"}
+      "toHexString(J)Ljava/lang/String;": {go: "java.LongToHexString($0)"}
+      "toBinaryString(J)Ljava/lang/String;": {go: "java.LongToBinaryString($0)"}
+      "compare(JJ)I": {go: "java.LongCompare($0, $1)"}
+      "max(JJ)J": {go: "max($0, $1)"}
+      "min(JJ)J": {go: "min($0, $1)"}
+      "sum(JJ)J": {go: "($0 + $1)"}
+      "signum(J)I": {go: "java.LongSignum($0)"}
+      "bitCount(J)I": {go: "java.LongBitCount($0)"}
+      "hashCode(J)I": {go: "java.LongHashCode($0)"}
+      "intValue()I": {go: "int32(*$recv)"}
+      "longValue()J": {go: "(*$recv)"}
+      "doubleValue()D": {go: "float64(*$recv)"}
+      "floatValue()F": {go: "float32(*$recv)"}
+      "toString()Ljava/lang/String;": {go: "java.LongToString(*$recv)"}
+      "equals(Ljava/lang/Object;)Z": {go: "java.Equals($recv, $0)"}
+      "hashCode()I": {go: "java.LongHashCode(*$recv)"}
+      "compareTo(Ljava/lang/Long;)I": {go: "java.CompareTo($recv, java.Ref($0))"}
+
+  java/lang/Short:
+    go: "*int16"
+    supers: [java/lang/Number, java/lang/Comparable]
+    members:
+      "valueOf(S)Ljava/lang/Short;": {go: "java.BoxShort($0)"}
+      "parseShort(Ljava/lang/String;)S": {go: "java.ParseShort($0)"}
+      "toString(S)Ljava/lang/String;": {go: "java.IntToString(int32($0))"}
+      "shortValue()S": {go: "(*$recv)"}
+      "intValue()I": {go: "int32(*$recv)"}
+      "longValue()J": {go: "int64(*$recv)"}
+      "doubleValue()D": {go: "float64(*$recv)"}
+      "toString()Ljava/lang/String;": {go: "java.IntToString(int32(*$recv))"}
+      "equals(Ljava/lang/Object;)Z": {go: "java.Equals($recv, $0)"}
+      "hashCode()I": {go: "int32(*$recv)"}
+
+  java/lang/Byte:
+    go: "*int8"
+    supers: [java/lang/Number, java/lang/Comparable]
+    members:
+      "valueOf(B)Ljava/lang/Byte;": {go: "java.BoxByte($0)"}
+      "parseByte(Ljava/lang/String;)B": {go: "java.ParseByte($0)"}
+      "toString(B)Ljava/lang/String;": {go: "java.IntToString(int32($0))"}
+      "byteValue()B": {go: "(*$recv)"}
+      "intValue()I": {go: "int32(*$recv)"}
+      "longValue()J": {go: "int64(*$recv)"}
+      "doubleValue()D": {go: "float64(*$recv)"}
+      "toString()Ljava/lang/String;": {go: "java.IntToString(int32(*$recv))"}
+      "equals(Ljava/lang/Object;)Z": {go: "java.Equals($recv, $0)"}
+      "hashCode()I": {go: "int32(*$recv)"}
+
+  java/lang/Double:
+    go: "*float64"
+    supers: [java/lang/Number, java/lang/Comparable]
+    members:
+      "<init>(D)V": {go: "java.NewBox($0)"}
+      "valueOf(D)Ljava/lang/Double;": {go: "java.BoxDouble($0)"}
+      "valueOf(Ljava/lang/String;)Ljava/lang/Double;": {go: "java.DoubleValueOf($0)"}
+      "parseDouble(Ljava/lang/String;)D": {go: "java.ParseDouble($0)"}
+      "toString(D)Ljava/lang/String;": {go: "java.DoubleToString($0)"}
+      "compare(DD)I": {go: "java.DoubleCompare($0, $1)"}
+      "isNaN(D)Z": {go: "math.IsNaN($0)"}
+      "isInfinite(D)Z": {go: "math.IsInf($0, 0)"}
+      "isFinite(D)Z": {go: "!(math.IsNaN($0) || math.IsInf($0, 0))"}
+      "max(DD)D": {go: "java.MathMax($0, $1)"}
+      "min(DD)D": {go: "java.MathMin($0, $1)"}
+      "sum(DD)D": {go: "($0 + $1)"}
+      "hashCode(D)I": {go: "java.DoubleHashCode($0)"}
+      "doubleToLongBits(D)J": {go: "java.DoubleToLongBits($0)"}
+      "doubleToRawLongBits(D)J": {go: "java.DoubleToRawLongBits($0)"}
+      "longBitsToDouble(J)D": {go: "java.LongBitsToDouble($0)"}
+      "doubleValue()D": {go: "(*$recv)"}
+      "intValue()I": {go: "java.D2I(*$recv)"}
+      "longValue()J": {go: "java.D2L(*$recv)"}
+      "floatValue()F": {go: "float32(*$recv)"}
+      "isNaN()Z": {go: "math.IsNaN(*$recv)"}
+      "isInfinite()Z": {go: "math.IsInf(*$recv, 0)"}
+      "toString()Ljava/lang/String;": {go: "java.DoubleToString(*$recv)"}
+      "equals(Ljava/lang/Object;)Z": {go: "java.Equals($recv, $0)"}
+      "hashCode()I": {go: "java.DoubleHashCode(*$recv)"}
+      "compareTo(Ljava/lang/Double;)I": {go: "java.CompareTo($recv, java.Ref($0))"}
+
+  java/lang/Float:
+    go: "*float32"
+    supers: [java/lang/Number, java/lang/Comparable]
+    members:
+      "valueOf(F)Ljava/lang/Float;": {go: "java.BoxFloat($0)"}
+      "parseFloat(Ljava/lang/String;)F": {go: "java.ParseFloat($0)"}
+      "toString(F)Ljava/lang/String;": {go: "java.FloatToString($0)"}
+      "compare(FF)I": {go: "java.FloatCompare($0, $1)"}
+      "isNaN(F)Z": {go: "($0 != $0)"}
+      "floatToIntBits(F)I": {go: "java.FloatToIntBits($0)"}
+      "intBitsToFloat(I)F": {go: "java.IntBitsToFloat($0)"}
+      "floatValue()F": {go: "(*$recv)"}
+      "doubleValue()D": {go: "float64(*$recv)"}
+      "intValue()I": {go: "java.D2I(float64(*$recv))"}
+      "toString()Ljava/lang/String;": {go: "java.FloatToString(*$recv)"}
+      "equals(Ljava/lang/Object;)Z": {go: "java.Equals($recv, $0)"}
+      "hashCode()I": {go: "java.FloatToIntBits(*$recv)"}
+
+  java/lang/Boolean:
+    go: "*bool"
+    supers: [java/lang/Comparable]
+    members:
+      "valueOf(Z)Ljava/lang/Boolean;": {go: "java.BoxBool($0)"}
+      "valueOf(Ljava/lang/String;)Ljava/lang/Boolean;": {go: "java.BooleanValueOf($0)"}
+      "parseBoolean(Ljava/lang/String;)Z": {go: "java.ParseBoolean($0)"}
+      "toString(Z)Ljava/lang/String;": {go: "java.BooleanToString($0)"}
+      "compare(ZZ)I": {go: "java.BooleanCompare($0, $1)"}
+      "hashCode(Z)I": {go: "java.BooleanHashCode($0)"}
+      "logicalAnd(ZZ)Z": {go: "java.And($0, $1)"}
+      "logicalOr(ZZ)Z": {go: "java.Or($0, $1)"}
+      "TRUE": {go: "java.BoxBool(true)"}
+      "FALSE": {go: "java.BoxBool(false)"}
+      "booleanValue()Z": {go: "(*$recv)"}
+      "toString()Ljava/lang/String;": {go: "java.BooleanToString(*$recv)"}
+      "equals(Ljava/lang/Object;)Z": {go: "java.Equals($recv, $0)"}
+      "hashCode()I": {go: "java.BooleanHashCode(*$recv)"}
+
+  java/lang/Character:
+    go: "*uint16"
+    supers: [java/lang/Comparable]
+    members:
+      "valueOf(C)Ljava/lang/Character;": {go: "java.BoxChar($0)"}
+      "toString(C)Ljava/lang/String;": {go: "java.CharToString($0)"}
+      "compare(CC)I": {go: "java.CharCompare($0, $1)"}
+      "isDigit(C)Z": {go: "java.CharacterIsDigit($0)"}
+      "isLetter(C)Z": {go: "java.CharacterIsLetter($0)"}
+      "isLetterOrDigit(C)Z": {go: "java.CharacterIsLetterOrDigit($0)"}
+      "isAlphabetic(I)Z": {go: "java.CharacterIsAlphabetic($0)"}
+      "isUpperCase(C)Z": {go: "java.CharacterIsUpperCase($0)"}
+      "isLowerCase(C)Z": {go: "java.CharacterIsLowerCase($0)"}
+      "isWhitespace(C)Z": {go: "java.CharacterIsWhitespace($0)"}
+      "isSpaceChar(C)Z": {go: "java.CharacterIsSpaceChar($0)"}
+      "toUpperCase(C)C": {go: "java.CharacterToUpperCase($0)"}
+      "toLowerCase(C)C": {go: "java.CharacterToLowerCase($0)"}
+      "getNumericValue(C)I": {go: "java.CharacterGetNumericValue($0)"}
+      "digit(CI)I": {go: "java.CharacterDigitChar($0, $1)"}
+      "forDigit(II)C": {go: "java.CharacterForDigit($0, $1)"}
+      "hashCode(C)I": {go: "int32($0)"}
+      "charValue()C": {go: "(*$recv)"}
+      "toString()Ljava/lang/String;": {go: "java.CharToString(*$recv)"}
+      "equals(Ljava/lang/Object;)Z": {go: "java.Equals($recv, $0)"}
+      "hashCode()I": {go: "int32(*$recv)"}
+      "compareTo(Ljava/lang/Character;)I": {go: "java.CompareTo($recv, java.Ref($0))"}
+
+  java/lang/Math:
+    members:
+      "abs(I)I": {go: "java.MathAbsInt($0)"}
+      "abs(J)J": {go: "java.MathAbsLong($0)"}
+      "abs(D)D": {go: "math.Abs($0)"}
+      "abs(F)F": {go: "float32(math.Abs(float64($0)))"}
+      "max(II)I": {go: "max($0, $1)"}
+      "max(JJ)J": {go: "max($0, $1)"}
+      "max(DD)D": {go: "java.MathMax($0, $1)"}
+      "max(FF)F": {go: "float32(java.MathMax(float64($0), float64($1)))"}
+      "min(II)I": {go: "min($0, $1)"}
+      "min(JJ)J": {go: "min($0, $1)"}
+      "min(DD)D": {go: "java.MathMin($0, $1)"}
+      "min(FF)F": {go: "float32(java.MathMin(float64($0), float64($1)))"}
+      "pow(DD)D": {go: "java.MathPow($0, $1)"}
+      "sqrt(D)D": {go: "math.Sqrt($0)"}
+      "floor(D)D": {go: "math.Floor($0)"}
+      "ceil(D)D": {go: "math.Ceil($0)"}
+      "rint(D)D": {go: "java.MathRint($0)"}
+      "round(D)J": {go: "java.MathRound($0)"}
+      "round(F)I": {go: "java.MathRoundF($0)"}
+      "signum(D)D": {go: "java.MathSignum($0)"}
+      "hypot(DD)D": {go: "math.Hypot($0, $1)"}
+      "floorDiv(II)I": {go: "java.MathFloorDiv($0, $1)"}
+      "floorMod(II)I": {go: "java.MathFloorMod($0, $1)"}
+      "floorDiv(JJ)J": {go: "java.MathFloorDivLong($0, $1)"}
+      "floorMod(JJ)J": {go: "java.MathFloorModLong($0, $1)"}
+      "addExact(II)I": {go: "java.MathAddExact($0, $1)"}
+      "subtractExact(II)I": {go: "java.MathSubtractExact($0, $1)"}
+      "multiplyExact(II)I": {go: "java.MathMultiplyExact($0, $1)"}
+      "addExact(JJ)J": {go: "java.MathAddExactLong($0, $1)"}
+      "subtractExact(JJ)J": {go: "java.MathSubtractExactLong($0, $1)"}
+      "multiplyExact(JJ)J": {go: "java.MathMultiplyExactLong($0, $1)"}
+      "toIntExact(J)I": {go: "java.MathToIntExact($0)"}
+
+  java/lang/System:
+    members:
+      out: {go: "java.SystemOut"}
+      err: {go: "java.SystemErr"}
+      "currentTimeMillis()J": {go: "java.CurrentTimeMillis()"}
+      "nanoTime()J": {go: "java.NanoTime()"}
+      "lineSeparator()Ljava/lang/String;": {go: "java.LineSeparator()"}
+      "identityHashCode(Ljava/lang/Object;)I": {go: "java.IdentityHashCode($0)"}
+      "arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V": {go: "java.ArrayCopyAny($0, $1, $2, $3, $4)"}
+      "exit(I)V": {go: "java.SystemExit($0)"}
+      "getenv(Ljava/lang/String;)Ljava/lang/String;": {go: "java.SystemGetenv($0)"}
+      "getProperty(Ljava/lang/String;)Ljava/lang/String;": {go: "java.SystemGetProperty($0)"}
+      "getProperty(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;": {go: "java.SystemGetPropertyDefault($0, $1)"}
+
+  java/io/PrintStream:
+    go: "*java.PrintStream"
+    members:
+      "println()V": {go: Println}
+      "println(Ljava/lang/String;)V": {go: PrintlnString}
+      "println(Ljava/lang/Object;)V": {go: PrintlnObject}
+      "println(I)V": {go: PrintlnInt}
+      "println(J)V": {go: PrintlnLong}
+      "println(C)V": {go: PrintlnChar}
+      "println(Z)V": {go: PrintlnBoolean}
+      "println(D)V": {go: PrintlnDouble}
+      "println(F)V": {go: PrintlnFloat}
+      "println([C)V": {go: PrintlnChars}
+      "print(Ljava/lang/String;)V": {go: PrintString}
+      "print(Ljava/lang/Object;)V": {go: PrintObject}
+      "print(I)V": {go: PrintInt}
+      "print(J)V": {go: PrintLong}
+      "print(C)V": {go: PrintChar}
+      "print(Z)V": {go: PrintBoolean}
+      "print(D)V": {go: PrintDouble}
+      "print(F)V": {go: PrintFloat}
+      "print([C)V": {go: PrintChars}
+      "printf(Ljava/lang/String;[Ljava/lang/Object;)Ljava/io/PrintStream;": {go: Printf}
+      "format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/io/PrintStream;": {go: Printf}
+      "flush()V": {go: Flush}
+
+  java/lang/Class:
+    go: "*java.Class"
+    members:
+      "getName()Ljava/lang/String;": {go: GetName}
+      "getSimpleName()Ljava/lang/String;": {go: GetSimpleName}
+      "getTypeName()Ljava/lang/String;": {go: GetTypeName}
+      "getCanonicalName()Ljava/lang/String;": {go: GetCanonicalName}
+      "isInterface()Z": {go: IsInterface}
+      "isEnum()Z": {go: IsEnum}
+      "isArray()Z": {go: IsArray}
+      "isPrimitive()Z": {go: IsPrimitive}
+      "isRecord()Z": {go: IsRecord}
+      "toString()Ljava/lang/String;": {go: ToString}
+      "getEnumConstants()[Ljava/lang/Object;": {go: GetEnumConstants}
+
+  java/lang/Enum:
+    go: java.EnumValue
+    supers: [java/lang/Comparable]
+    members:
+      "name()Ljava/lang/String;": {go: Name}
+      "ordinal()I": {go: Ordinal}
+      "toString()Ljava/lang/String;": {go: ToString}
+      "compareTo(Ljava/lang/Enum;)I": {go: "$recv.CompareTo($0)"}
+      "equals(Ljava/lang/Object;)Z": {go: "java.Same($recv, $0)"}
+      "hashCode()I": {go: "java.HashCode($recv)"}
+      "getDeclaringClass()Ljava/lang/Class;": {go: GetDeclaringClass}
+      "valueOf(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Enum;": {go: 'java.CastTo[java.EnumValue](java.EnumValueOf($0, $1), "java.lang.Enum")'}
+
+  java/lang/Thread:
+    go: "*java.Thread"
+    members:
+      "currentThread()Ljava/lang/Thread;": {go: "$th", thread: true}
+      "interrupted()Z": {go: "$th.Interrupted()", thread: true}
+      "sleep(J)V": {go: "java.ThreadSleep($th, $0)", thread: true}
+      "getName()Ljava/lang/String;": {go: GetName}
+      "setName(Ljava/lang/String;)V": {go: SetName}
+      "getId()J": {go: GetId}
+      "threadId()J": {go: GetId}
+      "interrupt()V": {go: Interrupt}
+      "isInterrupted()Z": {go: IsInterrupted}
+
+  java/lang/ThreadLocal:
+    go: "*java.ThreadLocal"
+    members:
+      "<init>()V": {go: "java.NewThreadLocal()"}
+      "withInitial(Ljava/util/function/Supplier;)Ljava/lang/ThreadLocal;": {go: "java.ThreadLocalWithInitial($0)"}
+      "get()Ljava/lang/Object;": {go: "$recv.Get($th)", thread: true}
+      "set(Ljava/lang/Object;)V": {go: "$recv.Set($th, $0)", thread: true}
+      "remove()V": {go: "$recv.Remove($th)", thread: true}
+
+  java/lang/StackTraceElement:
+    go: "*java.StackTraceElement"
+
+  java/lang/Throwable:
+    go: java.Throwable
+    embed: java.ThrowableObject
+    members:
+      "<init>()V": {go: Init0}
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+      "<init>(Ljava/lang/Throwable;)V": {go: InitC}
+      "getMessage()Ljava/lang/String;": {go: GetMessage}
+      "getLocalizedMessage()Ljava/lang/String;": {go: GetLocalizedMessage}
+      "getCause()Ljava/lang/Throwable;": {go: GetCause}
+      "initCause(Ljava/lang/Throwable;)Ljava/lang/Throwable;": {go: InitCause}
+      "addSuppressed(Ljava/lang/Throwable;)V": {go: AddSuppressed}
+      "getSuppressed()[Ljava/lang/Throwable;": {go: GetSuppressed}
+      "getStackTrace()[Ljava/lang/StackTraceElement;": {go: GetStackTrace}
+      "setStackTrace([Ljava/lang/StackTraceElement;)V": {go: SetStackTrace}
+      "fillInStackTrace()Ljava/lang/Throwable;": {go: FillInStackTrace}
+      "printStackTrace()V": {go: PrintStackTrace}
+      "toString()Ljava/lang/String;": {go: ToString}
+
+  java/lang/Exception: {go: java.Throwable, embed: java.Exception, supers: [java/lang/Throwable], members: *throwable}
+  java/lang/Error: {go: java.Throwable, embed: java.Error, supers: [java/lang/Throwable], members: *throwable}
+  java/lang/RuntimeException: {go: java.Throwable, embed: java.RuntimeException, supers: [java/lang/Exception], members: *throwable}
+  java/lang/IllegalArgumentException: {go: java.Throwable, embed: java.IllegalArgumentException, supers: [java/lang/RuntimeException], members: *throwable}
+  java/lang/IllegalStateException: {go: java.Throwable, embed: java.IllegalStateException, supers: [java/lang/RuntimeException], members: *throwable}
+  java/lang/UnsupportedOperationException: {go: java.Throwable, embed: java.UnsupportedOperationException, supers: [java/lang/RuntimeException], members: *throwable}
+  java/lang/NullPointerException: {go: java.Throwable, embed: java.NullPointerException, supers: [java/lang/RuntimeException], members: *throwable_msg}
+  java/lang/ArithmeticException: {go: java.Throwable, embed: java.ArithmeticException, supers: [java/lang/RuntimeException], members: *throwable_msg}
+  java/lang/ClassCastException: {go: java.Throwable, embed: java.ClassCastException, supers: [java/lang/RuntimeException], members: *throwable_msg}
+  java/lang/NegativeArraySizeException: {go: java.Throwable, embed: java.NegativeArraySizeException, supers: [java/lang/RuntimeException], members: *throwable_msg}
+  java/lang/ArrayStoreException: {go: java.Throwable, embed: java.ArrayStoreException, supers: [java/lang/RuntimeException], members: *throwable_msg}
+  java/lang/NumberFormatException: {go: java.Throwable, embed: java.NumberFormatException, supers: [java/lang/IllegalArgumentException], members: *throwable_msg}
+  java/lang/InterruptedException: {go: java.Throwable, embed: java.InterruptedException, supers: [java/lang/Exception], members: *throwable_msg}
+  java/lang/CloneNotSupportedException: {go: java.Throwable, embed: java.CloneNotSupportedException, supers: [java/lang/Exception], members: *throwable_msg}
+  java/lang/StackOverflowError: {go: java.Throwable, embed: java.StackOverflowError, supers: [java/lang/Error], members: *throwable_msg}
+  java/lang/LinkageError: {go: java.Throwable, embed: java.LinkageError, supers: [java/lang/Error], members: *throwable}
+  java/lang/NoClassDefFoundError: {go: java.Throwable, embed: java.NoClassDefFoundError, supers: [java/lang/LinkageError], members: *throwable_msg}
+  java/lang/ExceptionInInitializerError: {go: java.Throwable, embed: java.ExceptionInInitializerError, supers: [java/lang/LinkageError]}
+  java/lang/MatchException: {go: java.Throwable, embed: java.MatchException, supers: [java/lang/RuntimeException]}
+  java/lang/IndexOutOfBoundsException:
+    go: java.Throwable
+    embed: java.IndexOutOfBoundsException
+    supers: [java/lang/RuntimeException]
+    members:
+      "<init>()V": {go: Init0}
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(I)V": {go: InitI}
+  java/lang/ArrayIndexOutOfBoundsException:
+    go: java.Throwable
+    embed: java.ArrayIndexOutOfBoundsException
+    supers: [java/lang/IndexOutOfBoundsException]
+    members:
+      "<init>()V": {go: Init0}
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(I)V": {go: InitI}
+  java/lang/StringIndexOutOfBoundsException:
+    go: java.Throwable
+    embed: java.StringIndexOutOfBoundsException
+    supers: [java/lang/IndexOutOfBoundsException]
+    members:
+      "<init>()V": {go: Init0}
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(I)V": {go: InitI}
+  java/lang/AssertionError:
+    go: java.Throwable
+    embed: java.AssertionError
+    supers: [java/lang/Error]
+    members:
+      "<init>()V": {go: Init0}
+      "<init>(Ljava/lang/Object;)V": {go: InitO}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+  java/io/IOException: {go: java.Throwable, embed: java.IOException, supers: [java/lang/Exception], members: *throwable}
+  java/io/UncheckedIOException:
+    go: java.Throwable
+    embed: java.UncheckedIOException
+    supers: [java/lang/RuntimeException]
+    members:
+      "<init>(Ljava/lang/String;Ljava/io/IOException;)V": {go: InitMC}
+      "<init>(Ljava/io/IOException;)V": {go: InitC}

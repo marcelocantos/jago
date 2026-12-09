@@ -205,9 +205,28 @@ class reached only through an annotation's class literal
 framework that a dependency jar registers through `spring.factories`
 or `*.imports` are kept and reported.
 
-**Still true and still a limit.** The primitive list is enumerated,
-so a JDK entry point it omits is not flagged by the sweep. Service
-providers that a dependency jar registers under `META-INF/services`
+**After round 2 of the T4 review (`docs/reviews/T4-review-round2.md`),
+which found ten more JDK entry points missing from the list.** Listing
+methods by name is leaky, so the JDK's reflective surface is now
+denied whole: every member of `ClassLoader` (and subclasses),
+`Module`, `ServiceLoader`, `ObjectInputStream`, the `java.beans`
+instantiation types and `Unsafe`, and of every type in
+`java.lang.reflect`, `java.lang.invoke`, `java.lang.instrument`,
+`javax.script`, `javax.naming`, `java.rmi`, `javax.tools` and
+`jdk.jshell`, is an open site unless a rule says when it is static or
+`benign_members` in `packs/catalog.yaml` lists it (reading modifiers,
+array access, obtaining a lookup). Resource lookups are static only
+with a constant class and a constant name; a lookup through a loader
+is always open; `getBundle` and `ServiceLoader.load` are static only
+in the overloads without a loader, module or control. A string
+constant in kept code that is the name of a dependency class outside
+every framework makes that class kept code (an import selector
+returns names).
+
+**Still true and still a limit.** Outside those types and packages
+the JDK is not default-denied: `java.lang.Class` is covered by its
+listed methods, and an entry point elsewhere in the JDK that the list
+omits is not flagged by the sweep. Service providers that a dependency jar registers under `META-INF/services`
 are not pulled into kept code; the `ServiceLoader` call that would run
 them is what is reported.
 

@@ -171,6 +171,8 @@ extension_points:
     - org/springframework/web/server/ResponseStatusException
 
 # JVM primitives through which code can enter or be chosen by name.
+# only limits a static rule to the listed parameter lists; other
+# overloads of the member are always open.
 # static names what must be a compile-time constant at the call for the
 # site to be resolved statically: arg0-string, arg0-class, recv-class,
 # recv-class+arg0-string, arg0-class+arg1-string, or never. Whatever
@@ -179,7 +181,7 @@ extension_points:
 # lookup whose parameter types are not tracked (getMethod,
 # getConstructor, findVirtual) is never resolved statically either.
 primitives:
-  - {owner: java/lang/Class, name: forName, category: class-load, static: arg0-string}
+  - {owner: java/lang/Class, name: forName, category: class-load, static: arg0-string, only: ["(Ljava/lang/String;)"]}
   - {owner: java/lang/ClassLoader, name: loadClass, category: class-load, static: never}
   - {owner: java/lang/invoke/MethodHandles$Lookup, name: findClass, category: class-load, static: arg0-string}
   - {owner: java/lang/ClassLoader, name: defineClass, category: class-define, static: never}
@@ -233,16 +235,16 @@ primitives:
   - {owner: java/beans/Introspector, name: getBeanInfo, category: reflection, static: arg0-class}
   - {owner: java/lang/reflect/Proxy, name: newProxyInstance, category: proxy, static: never}
   - {owner: java/lang/reflect/Proxy, name: getProxyClass, category: proxy, static: never}
-  - {owner: java/util/ServiceLoader, name: load, category: service-lookup, static: arg0-class}
-  - {owner: java/util/ServiceLoader, name: loadInstalled, category: service-lookup, static: arg0-class}
-  - {owner: java/lang/Class, name: getResource, category: resource-lookup, static: arg0-string}
-  - {owner: java/lang/Class, name: getResourceAsStream, category: resource-lookup, static: arg0-string}
-  - {owner: java/lang/ClassLoader, name: getResource, category: resource-lookup, static: arg0-string}
-  - {owner: java/lang/ClassLoader, name: getResourceAsStream, category: resource-lookup, static: arg0-string}
-  - {owner: java/lang/ClassLoader, name: getResources, category: resource-lookup, static: arg0-string}
+  - {owner: java/util/ServiceLoader, name: load, category: service-lookup, static: arg0-class, only: ["(Ljava/lang/Class;)"]}
+  - {owner: java/util/ServiceLoader, name: loadInstalled, category: service-lookup, static: arg0-class, only: ["(Ljava/lang/Class;)"]}
+  - {owner: java/lang/Class, name: getResource, category: resource-lookup, static: recv-class+arg0-string}
+  - {owner: java/lang/Class, name: getResourceAsStream, category: resource-lookup, static: recv-class+arg0-string}
+  - {owner: java/lang/ClassLoader, name: getResource, category: resource-lookup, static: never}
+  - {owner: java/lang/ClassLoader, name: getResourceAsStream, category: resource-lookup, static: never}
+  - {owner: java/lang/ClassLoader, name: getResources, category: resource-lookup, static: never}
   - {owner: java/lang/ClassLoader, name: getSystemResource, category: resource-lookup, static: arg0-string}
   - {owner: java/lang/ClassLoader, name: getSystemResourceAsStream, category: resource-lookup, static: arg0-string}
-  - {owner: java/util/ResourceBundle, name: getBundle, category: resource-lookup, static: arg0-string}
+  - {owner: java/util/ResourceBundle, name: getBundle, category: resource-lookup, static: arg0-string, only: ["(Ljava/lang/String;)", "(Ljava/lang/String;Ljava/util/Locale;)"]}
   - {owner: java/lang/System, name: loadLibrary, category: native, static: never}
   - {owner: java/lang/System, name: load, category: native, static: never}
   - {owner: java/lang/Runtime, name: loadLibrary, category: native, static: never}
@@ -255,6 +257,53 @@ primitives:
   - {owner: java/io/ObjectInputStream, name: readObject, category: deserialisation, static: never}
   - {owner: java/io/ObjectInputStream, name: readUnshared, category: deserialisation, static: never}
   - {owner: java/beans/XMLDecoder, name: <init>, category: deserialisation, static: never}
+
+# Types whose every member is a dynamic primitive unless the list above
+# gives it a rule or benign_members lists it. Listing a few methods of
+# these types by name proved leaky (two review rounds found omissions),
+# so they are denied whole: a call from kept code to any member of one
+# of these types, or of a type in one of these packages, is an open
+# site. Subclasses count for ClassLoader.
+dynamic_types:
+  - java/lang/ClassLoader
+  - java/lang/Module
+  - java/lang/ModuleLayer
+  - java/util/ServiceLoader
+  - java/io/ObjectInputStream
+  - java/beans/Beans
+  - java/beans/Introspector
+  - java/beans/XMLDecoder
+  - java/beans/Expression
+  - java/beans/Statement
+  - java/beans/EventHandler
+  - sun/misc/Unsafe
+  - jdk/internal/misc/Unsafe
+dynamic_packages:
+  - {prefix: java/lang/reflect/, category: reflection}
+  - {prefix: java/lang/invoke/, category: reflection}
+  - {prefix: java/lang/instrument/, category: class-define}
+  - {prefix: javax/script/, category: script}
+  - {prefix: javax/naming/, category: naming-lookup}
+  - {prefix: java/rmi/, category: remote-code}
+  - {prefix: javax/tools/, category: class-define}
+  - {prefix: jdk/jshell/, category: script}
+# Members of the types and packages above that neither load nor choose
+# code: reading modifiers, array access, obtaining a lookup object.
+benign_members:
+  - java/lang/reflect/Modifier.*
+  - java/lang/reflect/Array.getLength
+  - java/lang/reflect/Array.get
+  - java/lang/reflect/Array.set
+  - java/lang/reflect/Array.newInstance
+  - java/lang/reflect/InvocationTargetException.*
+  - java/lang/reflect/UndeclaredThrowableException.*
+  - java/lang/invoke/MethodHandles.lookup
+  - java/lang/invoke/MethodHandles.publicLookup
+  - java/lang/invoke/WrongMethodTypeException.*
+  - java/io/ObjectInputStream.defaultReadObject
+  - java/io/ObjectInputStream.readFields
+  - java/io/ObjectInputStream.close
+  - javax/naming/NamingException.*
 
 # invokedynamic bootstraps the faithful lanes lower directly. Any other
 # bootstrap is an open site.

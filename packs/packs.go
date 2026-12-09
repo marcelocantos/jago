@@ -31,6 +31,15 @@ type Primitive struct {
 	Name     string `yaml:"name"`
 	Category string `yaml:"category"`
 	Static   string `yaml:"static"`
+	// Only limits the static rule to these parameter lists
+	// ("(Ljava/lang/String;)"); other overloads are always open.
+	Only []string `yaml:"only"`
+}
+
+// DynamicPackage is a JDK package denied whole.
+type DynamicPackage struct {
+	Prefix   string `yaml:"prefix"`
+	Category string `yaml:"category"`
 }
 
 // Catalog is packs/catalog.yaml.
@@ -39,6 +48,12 @@ type Catalog struct {
 	ExtensionPoints map[string][]string `yaml:"extension_points"`
 	Primitives      []Primitive         `yaml:"primitives"`
 	KnownBootstraps []string            `yaml:"known_bootstraps"`
+	// DynamicTypes and DynamicPackages are denied whole: every member
+	// is a primitive unless Primitives gives it a rule or
+	// BenignMembers ("owner.name" or "owner.*") lists it.
+	DynamicTypes    []string         `yaml:"dynamic_types"`
+	DynamicPackages []DynamicPackage `yaml:"dynamic_packages"`
+	BenignMembers   []string         `yaml:"benign_members"`
 }
 
 // ModelType is the model entry for one framework type.

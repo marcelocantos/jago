@@ -1,0 +1,321 @@
+# Model entries for java.util.function, java.util.Comparator and
+# java.util.stream. A functional interface is a Go func type with the
+# erased signature; its single abstract method is the member whose
+# template calls the receiver ("$recv(...)").
+pack: jdk-stream
+imports:
+  java: rt/java
+
+types:
+  java/util/function/Function:
+    go: java.Function
+    members:
+      "apply(Ljava/lang/Object;)Ljava/lang/Object;": {go: "$recv($0)"}
+      "andThen(Ljava/util/function/Function;)Ljava/util/function/Function;": {go: "java.FunctionAndThen($recv, $0)"}
+      "compose(Ljava/util/function/Function;)Ljava/util/function/Function;": {go: "java.FunctionCompose($recv, $0)"}
+      "identity()Ljava/util/function/Function;": {go: "java.FunctionIdentity()"}
+  java/util/function/UnaryOperator:
+    go: java.UnaryOperator
+    supers: [java/util/function/Function]
+    members:
+      "identity()Ljava/util/function/UnaryOperator;": {go: "java.FunctionIdentity()"}
+  java/util/function/BiFunction:
+    go: java.BiFunction
+    members:
+      "apply(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;": {go: "$recv($0, $1)"}
+      "andThen(Ljava/util/function/Function;)Ljava/util/function/BiFunction;": {go: "java.BiFunctionAndThen($recv, $0)"}
+  java/util/function/BinaryOperator:
+    go: java.BinaryOperator
+    supers: [java/util/function/BiFunction]
+    members:
+      "minBy(Ljava/util/Comparator;)Ljava/util/function/BinaryOperator;": {go: "java.BinaryOperatorMinBy($0)"}
+      "maxBy(Ljava/util/Comparator;)Ljava/util/function/BinaryOperator;": {go: "java.BinaryOperatorMaxBy($0)"}
+  java/util/function/Supplier:
+    go: java.Supplier
+    members:
+      "get()Ljava/lang/Object;": {go: "$recv()"}
+  java/util/concurrent/Callable:
+    go: java.Callable
+    members:
+      "call()Ljava/lang/Object;": {go: "$recv()"}
+  java/util/function/Consumer:
+    go: java.Consumer
+    members:
+      "accept(Ljava/lang/Object;)V": {go: "$recv($0)"}
+      "andThen(Ljava/util/function/Consumer;)Ljava/util/function/Consumer;": {go: "java.ConsumerAndThen($recv, $0)"}
+  java/util/function/BiConsumer:
+    go: java.BiConsumer
+    members:
+      "accept(Ljava/lang/Object;Ljava/lang/Object;)V": {go: "$recv($0, $1)"}
+  java/util/function/Predicate:
+    go: java.Predicate
+    members:
+      "test(Ljava/lang/Object;)Z": {go: "$recv($0)"}
+      "and(Ljava/util/function/Predicate;)Ljava/util/function/Predicate;": {go: "java.PredicateAnd($recv, $0)"}
+      "or(Ljava/util/function/Predicate;)Ljava/util/function/Predicate;": {go: "java.PredicateOr($recv, $0)"}
+      "negate()Ljava/util/function/Predicate;": {go: "java.PredicateNegate($recv)"}
+      "not(Ljava/util/function/Predicate;)Ljava/util/function/Predicate;": {go: "java.PredicateNegate($0)"}
+      "isEqual(Ljava/lang/Object;)Ljava/util/function/Predicate;": {go: "java.PredicateIsEqual($0)"}
+  java/util/function/BiPredicate:
+    go: java.BiPredicate
+    members:
+      "test(Ljava/lang/Object;Ljava/lang/Object;)Z": {go: "$recv($0, $1)"}
+  java/util/function/ToIntFunction:
+    go: java.ToIntFunction
+    members:
+      "applyAsInt(Ljava/lang/Object;)I": {go: "$recv($0)"}
+  java/util/function/ToLongFunction:
+    go: java.ToLongFunction
+    members:
+      "applyAsLong(Ljava/lang/Object;)J": {go: "$recv($0)"}
+  java/util/function/ToDoubleFunction:
+    go: java.ToDoubleFunction
+    members:
+      "applyAsDouble(Ljava/lang/Object;)D": {go: "$recv($0)"}
+  java/util/function/ToIntBiFunction:
+    go: java.ToIntBiFunction
+    members:
+      "applyAsInt(Ljava/lang/Object;Ljava/lang/Object;)I": {go: "$recv($0, $1)"}
+  java/util/function/IntFunction:
+    go: java.IntFunction
+    members:
+      "apply(I)Ljava/lang/Object;": {go: "$recv($0)"}
+  java/util/function/IntPredicate:
+    go: java.IntPredicate
+    members:
+      "test(I)Z": {go: "$recv($0)"}
+  java/util/function/IntUnaryOperator:
+    go: java.IntUnaryOperator
+    members:
+      "applyAsInt(I)I": {go: "$recv($0)"}
+  java/util/function/IntBinaryOperator:
+    go: java.IntBinaryOperator
+    members:
+      "applyAsInt(II)I": {go: "$recv($0, $1)"}
+  java/util/function/IntConsumer:
+    go: java.IntConsumer
+    members:
+      "accept(I)V": {go: "$recv($0)"}
+  java/util/function/IntSupplier:
+    go: java.IntSupplier
+    members:
+      "getAsInt()I": {go: "$recv()"}
+  java/util/function/IntToLongFunction:
+    go: java.IntToLongFunction
+    members:
+      "applyAsLong(I)J": {go: "$recv($0)"}
+  java/util/function/IntToDoubleFunction:
+    go: java.IntToDoubleFunction
+    members:
+      "applyAsDouble(I)D": {go: "$recv($0)"}
+  java/util/function/LongFunction:
+    go: java.LongFunction
+    members:
+      "apply(J)Ljava/lang/Object;": {go: "$recv($0)"}
+  java/util/function/LongPredicate:
+    go: java.LongPredicate
+    members:
+      "test(J)Z": {go: "$recv($0)"}
+  java/util/function/LongUnaryOperator:
+    go: java.LongUnaryOperator
+    members:
+      "applyAsLong(J)J": {go: "$recv($0)"}
+  java/util/function/LongBinaryOperator:
+    go: java.LongBinaryOperator
+    members:
+      "applyAsLong(JJ)J": {go: "$recv($0, $1)"}
+  java/util/function/LongSupplier:
+    go: java.LongSupplier
+    members:
+      "getAsLong()J": {go: "$recv()"}
+  java/util/function/DoubleFunction:
+    go: java.DoubleFunction
+    members:
+      "apply(D)Ljava/lang/Object;": {go: "$recv($0)"}
+  java/util/function/DoublePredicate:
+    go: java.DoublePredicate
+    members:
+      "test(D)Z": {go: "$recv($0)"}
+  java/util/function/DoubleUnaryOperator:
+    go: java.DoubleUnaryOperator
+    members:
+      "applyAsDouble(D)D": {go: "$recv($0)"}
+  java/util/function/DoubleBinaryOperator:
+    go: java.DoubleBinaryOperator
+    members:
+      "applyAsDouble(DD)D": {go: "$recv($0, $1)"}
+  java/util/function/DoubleSupplier:
+    go: java.DoubleSupplier
+    members:
+      "getAsDouble()D": {go: "$recv()"}
+  java/util/function/BooleanSupplier:
+    go: java.BooleanSupplier
+    members:
+      "getAsBoolean()Z": {go: "$recv()"}
+
+  java/util/Comparator:
+    go: java.Comparator
+    members:
+      "compare(Ljava/lang/Object;Ljava/lang/Object;)I": {go: "$recv($0, $1)"}
+      "reversed()Ljava/util/Comparator;": {go: "java.ComparatorReversed($recv)"}
+      "thenComparing(Ljava/util/Comparator;)Ljava/util/Comparator;": {go: "java.ComparatorThenComparing($recv, $0)"}
+      "thenComparing(Ljava/util/function/Function;)Ljava/util/Comparator;": {go: "java.ComparatorThenComparingKey($recv, $0)"}
+      "thenComparing(Ljava/util/function/Function;Ljava/util/Comparator;)Ljava/util/Comparator;": {go: "java.ComparatorThenComparingKeyWith($recv, $0, $1)"}
+      "thenComparingInt(Ljava/util/function/ToIntFunction;)Ljava/util/Comparator;": {go: "java.ComparatorThenComparingInt($recv, $0)"}
+      "thenComparingLong(Ljava/util/function/ToLongFunction;)Ljava/util/Comparator;": {go: "java.ComparatorThenComparingLong($recv, $0)"}
+      "thenComparingDouble(Ljava/util/function/ToDoubleFunction;)Ljava/util/Comparator;": {go: "java.ComparatorThenComparingDouble($recv, $0)"}
+      "comparing(Ljava/util/function/Function;)Ljava/util/Comparator;": {go: "java.ComparatorComparing($0)"}
+      "comparing(Ljava/util/function/Function;Ljava/util/Comparator;)Ljava/util/Comparator;": {go: "java.ComparatorComparingWith($0, $1)"}
+      "comparingInt(Ljava/util/function/ToIntFunction;)Ljava/util/Comparator;": {go: "java.ComparatorComparingInt($0)"}
+      "comparingLong(Ljava/util/function/ToLongFunction;)Ljava/util/Comparator;": {go: "java.ComparatorComparingLong($0)"}
+      "comparingDouble(Ljava/util/function/ToDoubleFunction;)Ljava/util/Comparator;": {go: "java.ComparatorComparingDouble($0)"}
+      "naturalOrder()Ljava/util/Comparator;": {go: "java.ComparatorNaturalOrder()"}
+      "reverseOrder()Ljava/util/Comparator;": {go: "java.ComparatorReverseOrder()"}
+      "nullsFirst(Ljava/util/Comparator;)Ljava/util/Comparator;": {go: "java.ComparatorNullsFirst($0)"}
+      "nullsLast(Ljava/util/Comparator;)Ljava/util/Comparator;": {go: "java.ComparatorNullsLast($0)"}
+
+  java/util/stream/BaseStream:
+    go: "*java.Stream"
+  java/util/stream/Stream:
+    go: "*java.Stream"
+    members:
+      "filter(Ljava/util/function/Predicate;)Ljava/util/stream/Stream;": {go: Filter}
+      "map(Ljava/util/function/Function;)Ljava/util/stream/Stream;": {go: Map}
+      "mapToInt(Ljava/util/function/ToIntFunction;)Ljava/util/stream/IntStream;": {go: MapToInt}
+      "mapToLong(Ljava/util/function/ToLongFunction;)Ljava/util/stream/LongStream;": {go: MapToLong}
+      "mapToDouble(Ljava/util/function/ToDoubleFunction;)Ljava/util/stream/DoubleStream;": {go: MapToDouble}
+      "flatMap(Ljava/util/function/Function;)Ljava/util/stream/Stream;": {go: FlatMap}
+      "distinct()Ljava/util/stream/Stream;": {go: Distinct}
+      "sorted()Ljava/util/stream/Stream;": {go: Sorted}
+      "sorted(Ljava/util/Comparator;)Ljava/util/stream/Stream;": {go: SortedWith}
+      "peek(Ljava/util/function/Consumer;)Ljava/util/stream/Stream;": {go: Peek}
+      "limit(J)Ljava/util/stream/Stream;": {go: Limit}
+      "skip(J)Ljava/util/stream/Stream;": {go: Skip}
+      "takeWhile(Ljava/util/function/Predicate;)Ljava/util/stream/Stream;": {go: TakeWhile}
+      "dropWhile(Ljava/util/function/Predicate;)Ljava/util/stream/Stream;": {go: DropWhile}
+      "forEach(Ljava/util/function/Consumer;)V": {go: ForEach}
+      "forEachOrdered(Ljava/util/function/Consumer;)V": {go: ForEachOrdered}
+      "collect(Ljava/util/stream/Collector;)Ljava/lang/Object;": {go: Collect}
+      "toList()Ljava/util/List;": {go: ToList}
+      "toArray()[Ljava/lang/Object;": {go: ToArray}
+      "toArray(Ljava/util/function/IntFunction;)[Ljava/lang/Object;": {go: "java.CollectionToArray[$R]($recv.ToArray())"}
+      "reduce(Ljava/lang/Object;Ljava/util/function/BinaryOperator;)Ljava/lang/Object;": {go: Reduce}
+      "reduce(Ljava/util/function/BinaryOperator;)Ljava/util/Optional;": {go: ReduceOptional}
+      "count()J": {go: Count}
+      "anyMatch(Ljava/util/function/Predicate;)Z": {go: AnyMatch}
+      "allMatch(Ljava/util/function/Predicate;)Z": {go: AllMatch}
+      "noneMatch(Ljava/util/function/Predicate;)Z": {go: NoneMatch}
+      "findFirst()Ljava/util/Optional;": {go: FindFirst}
+      "findAny()Ljava/util/Optional;": {go: FindAny}
+      "min(Ljava/util/Comparator;)Ljava/util/Optional;": {go: Min}
+      "max(Ljava/util/Comparator;)Ljava/util/Optional;": {go: Max}
+      "iterator()Ljava/util/Iterator;": {go: Iterator}
+      "of([Ljava/lang/Object;)Ljava/util/stream/Stream;": {go: "java.StreamOf(java.ObjectArray($0raw, $0conv))"}
+      "of(Ljava/lang/Object;)Ljava/util/stream/Stream;": {go: "java.StreamOfOne($0)"}
+      "ofNullable(Ljava/lang/Object;)Ljava/util/stream/Stream;": {go: "java.StreamOfNullable($0)"}
+      "empty()Ljava/util/stream/Stream;": {go: "java.StreamEmpty()"}
+      "concat(Ljava/util/stream/Stream;Ljava/util/stream/Stream;)Ljava/util/stream/Stream;": {go: "java.StreamConcat($0, $1)"}
+      "iterate(Ljava/lang/Object;Ljava/util/function/UnaryOperator;)Ljava/util/stream/Stream;": {go: "java.StreamIterate($0, $1)"}
+      "iterate(Ljava/lang/Object;Ljava/util/function/Predicate;Ljava/util/function/UnaryOperator;)Ljava/util/stream/Stream;": {go: "java.StreamIterateWhile($0, $1, $2)"}
+      "generate(Ljava/util/function/Supplier;)Ljava/util/stream/Stream;": {go: "java.StreamGenerate($0)"}
+
+  java/util/stream/IntStream:
+    go: "*java.IntStream"
+    members:
+      "range(II)Ljava/util/stream/IntStream;": {go: "java.IntStreamRange($0, $1)"}
+      "rangeClosed(II)Ljava/util/stream/IntStream;": {go: "java.IntStreamRangeClosed($0, $1)"}
+      "of([I)Ljava/util/stream/IntStream;": {go: "java.PrimStreamOf($0)"}
+      "filter(Ljava/util/function/IntPredicate;)Ljava/util/stream/IntStream;": {go: Filter}
+      "map(Ljava/util/function/IntUnaryOperator;)Ljava/util/stream/IntStream;": {go: Map}
+      "mapToObj(Ljava/util/function/IntFunction;)Ljava/util/stream/Stream;": {go: MapToObj}
+      "mapToLong(Ljava/util/function/IntToLongFunction;)Ljava/util/stream/LongStream;": {go: MapToLong}
+      "mapToDouble(Ljava/util/function/IntToDoubleFunction;)Ljava/util/stream/DoubleStream;": {go: MapToDouble}
+      "asLongStream()Ljava/util/stream/LongStream;": {go: AsLongStream}
+      "asDoubleStream()Ljava/util/stream/DoubleStream;": {go: AsDoubleStream}
+      "boxed()Ljava/util/stream/Stream;": {go: Boxed}
+      "sum()I": {go: Sum}
+      "average()Ljava/util/OptionalDouble;": {go: Average}
+      "min()Ljava/util/OptionalInt;": {go: Min}
+      "max()Ljava/util/OptionalInt;": {go: Max}
+      "count()J": {go: Count}
+      "forEach(Ljava/util/function/IntConsumer;)V": {go: ForEach}
+      "toArray()[I": {go: ToArray}
+      "limit(J)Ljava/util/stream/IntStream;": {go: Limit}
+      "skip(J)Ljava/util/stream/IntStream;": {go: Skip}
+      "sorted()Ljava/util/stream/IntStream;": {go: Sorted}
+      "distinct()Ljava/util/stream/IntStream;": {go: Distinct}
+      "reduce(ILjava/util/function/IntBinaryOperator;)I": {go: Reduce}
+      "anyMatch(Ljava/util/function/IntPredicate;)Z": {go: AnyMatch}
+      "allMatch(Ljava/util/function/IntPredicate;)Z": {go: AllMatch}
+      "noneMatch(Ljava/util/function/IntPredicate;)Z": {go: NoneMatch}
+      "findFirst()Ljava/util/OptionalInt;": {go: FindFirst}
+
+  java/util/stream/LongStream:
+    go: "*java.LongStream"
+    members:
+      "range(JJ)Ljava/util/stream/LongStream;": {go: "java.LongStreamRange($0, $1)"}
+      "rangeClosed(JJ)Ljava/util/stream/LongStream;": {go: "java.LongStreamRangeClosed($0, $1)"}
+      "of([J)Ljava/util/stream/LongStream;": {go: "java.PrimStreamOf($0)"}
+      "filter(Ljava/util/function/LongPredicate;)Ljava/util/stream/LongStream;": {go: Filter}
+      "map(Ljava/util/function/LongUnaryOperator;)Ljava/util/stream/LongStream;": {go: Map}
+      "mapToObj(Ljava/util/function/LongFunction;)Ljava/util/stream/Stream;": {go: MapToObj}
+      "boxed()Ljava/util/stream/Stream;": {go: Boxed}
+      "sum()J": {go: Sum}
+      "average()Ljava/util/OptionalDouble;": {go: Average}
+      "min()Ljava/util/OptionalLong;": {go: Min}
+      "max()Ljava/util/OptionalLong;": {go: Max}
+      "count()J": {go: Count}
+      "toArray()[J": {go: ToArray}
+      "reduce(JLjava/util/function/LongBinaryOperator;)J": {go: Reduce}
+
+  java/util/stream/DoubleStream:
+    go: "*java.DoubleStream"
+    members:
+      "of([D)Ljava/util/stream/DoubleStream;": {go: "java.PrimStreamOf($0)"}
+      "filter(Ljava/util/function/DoublePredicate;)Ljava/util/stream/DoubleStream;": {go: Filter}
+      "map(Ljava/util/function/DoubleUnaryOperator;)Ljava/util/stream/DoubleStream;": {go: Map}
+      "mapToObj(Ljava/util/function/DoubleFunction;)Ljava/util/stream/Stream;": {go: MapToObj}
+      "boxed()Ljava/util/stream/Stream;": {go: Boxed}
+      "sum()D": {go: Sum}
+      "average()Ljava/util/OptionalDouble;": {go: Average}
+      "min()Ljava/util/OptionalDouble;": {go: Min}
+      "max()Ljava/util/OptionalDouble;": {go: Max}
+      "count()J": {go: Count}
+      "toArray()[D": {go: ToArray}
+      "reduce(DLjava/util/function/DoubleBinaryOperator;)D": {go: Reduce}
+
+  java/util/stream/Collector:
+    go: "*java.Collector"
+  java/util/stream/Collectors:
+    members:
+      "toList()Ljava/util/stream/Collector;": {go: "java.CollectorsToList()"}
+      "toUnmodifiableList()Ljava/util/stream/Collector;": {go: "java.CollectorsToUnmodifiableList()"}
+      "toSet()Ljava/util/stream/Collector;": {go: "java.CollectorsToSet()"}
+      "toUnmodifiableSet()Ljava/util/stream/Collector;": {go: "java.CollectorsToUnmodifiableSet()"}
+      "toCollection(Ljava/util/function/Supplier;)Ljava/util/stream/Collector;": {go: "java.CollectorsToCollection($0)"}
+      "toMap(Ljava/util/function/Function;Ljava/util/function/Function;)Ljava/util/stream/Collector;": {go: "java.CollectorsToMap($0, $1)"}
+      "toMap(Ljava/util/function/Function;Ljava/util/function/Function;Ljava/util/function/BinaryOperator;)Ljava/util/stream/Collector;": {go: "java.CollectorsToMapMerge($0, $1, $2)"}
+      "toMap(Ljava/util/function/Function;Ljava/util/function/Function;Ljava/util/function/BinaryOperator;Ljava/util/function/Supplier;)Ljava/util/stream/Collector;": {go: "java.CollectorsToMapMergeInto($0, $1, $2, $3)"}
+      "joining()Ljava/util/stream/Collector;": {go: "java.CollectorsJoining()"}
+      "joining(Ljava/lang/CharSequence;)Ljava/util/stream/Collector;": {go: "java.CollectorsJoiningSep($0)"}
+      "joining(Ljava/lang/CharSequence;Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/util/stream/Collector;": {go: "java.CollectorsJoiningWith($0, $1, $2)"}
+      "groupingBy(Ljava/util/function/Function;)Ljava/util/stream/Collector;": {go: "java.CollectorsGroupingBy($0)"}
+      "groupingBy(Ljava/util/function/Function;Ljava/util/stream/Collector;)Ljava/util/stream/Collector;": {go: "java.CollectorsGroupingByDown($0, $1)"}
+      "groupingBy(Ljava/util/function/Function;Ljava/util/function/Supplier;Ljava/util/stream/Collector;)Ljava/util/stream/Collector;": {go: "java.CollectorsGroupingByInto($0, $1, $2)"}
+      "partitioningBy(Ljava/util/function/Predicate;)Ljava/util/stream/Collector;": {go: "java.CollectorsPartitioningBy($0)"}
+      "partitioningBy(Ljava/util/function/Predicate;Ljava/util/stream/Collector;)Ljava/util/stream/Collector;": {go: "java.CollectorsPartitioningByDown($0, $1)"}
+      "counting()Ljava/util/stream/Collector;": {go: "java.CollectorsCounting()"}
+      "summingInt(Ljava/util/function/ToIntFunction;)Ljava/util/stream/Collector;": {go: "java.CollectorsSummingInt($0)"}
+      "summingLong(Ljava/util/function/ToLongFunction;)Ljava/util/stream/Collector;": {go: "java.CollectorsSummingLong($0)"}
+      "summingDouble(Ljava/util/function/ToDoubleFunction;)Ljava/util/stream/Collector;": {go: "java.CollectorsSummingDouble($0)"}
+      "averagingInt(Ljava/util/function/ToIntFunction;)Ljava/util/stream/Collector;": {go: "java.CollectorsAveragingInt($0)"}
+      "averagingLong(Ljava/util/function/ToLongFunction;)Ljava/util/stream/Collector;": {go: "java.CollectorsAveragingLong($0)"}
+      "averagingDouble(Ljava/util/function/ToDoubleFunction;)Ljava/util/stream/Collector;": {go: "java.CollectorsAveragingDouble($0)"}
+      "mapping(Ljava/util/function/Function;Ljava/util/stream/Collector;)Ljava/util/stream/Collector;": {go: "java.CollectorsMapping($0, $1)"}
+      "filtering(Ljava/util/function/Predicate;Ljava/util/stream/Collector;)Ljava/util/stream/Collector;": {go: "java.CollectorsFiltering($0, $1)"}
+      "flatMapping(Ljava/util/function/Function;Ljava/util/stream/Collector;)Ljava/util/stream/Collector;": {go: "java.CollectorsFlatMapping($0, $1)"}
+      "collectingAndThen(Ljava/util/stream/Collector;Ljava/util/function/Function;)Ljava/util/stream/Collector;": {go: "java.CollectorsCollectingAndThen($0, $1)"}
+      "reducing(Ljava/util/function/BinaryOperator;)Ljava/util/stream/Collector;": {go: "java.CollectorsReducing($0)"}
+      "reducing(Ljava/lang/Object;Ljava/util/function/BinaryOperator;)Ljava/util/stream/Collector;": {go: "java.CollectorsReducingIdentity($0, $1)"}
+      "minBy(Ljava/util/Comparator;)Ljava/util/stream/Collector;": {go: "java.CollectorsMinBy($0)"}
+      "maxBy(Ljava/util/Comparator;)Ljava/util/stream/Collector;": {go: "java.CollectorsMaxBy($0)"}

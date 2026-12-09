@@ -28,7 +28,7 @@ ORACLE_FIXTURE := oracle/fixture/ledger
 ORACLE_SCRATCH ?= $(shell scratch-root 2>/dev/null || echo "$${TMPDIR:-/tmp}")
 ORACLE_JAVA_HOME ?= $(or $(JAVA_HOME),$(shell /usr/libexec/java_home -v 21 2>/dev/null))
 
-.PHONY: oracle-bin oracle-fixture oracle-vet oracle-test oracle-selftest
+.PHONY: oracle-bin oracle-fixture oracle-vet oracle-test oracle-selftest oracle-selftest-full
 
 oracle-bin:
 	go build -o $(ORACLE_BIN) ./oracle/cmd/jago-oracle
@@ -47,6 +47,11 @@ oracle-test: oracle-fixture
 # replay the negative control (differences named).
 oracle-selftest: oracle-fixture oracle-bin
 	JAVA_HOME="$(ORACLE_JAVA_HOME)" ORACLE_BIN="$(ORACLE_BIN)" oracle/selftest.sh "$(ORACLE_SCRATCH)"
+
+# The self-test plus one real negative control per further channel
+# (SQL, transaction, message, outbound); about twice as long.
+oracle-selftest-full: oracle-fixture oracle-bin
+	JAVA_HOME="$(ORACLE_JAVA_HOME)" ORACLE_BIN="$(ORACLE_BIN)" ORACLE_EXTRA_NEGATIVES=1 oracle/selftest.sh "$(ORACLE_SCRATCH)"
 
 # Lombok and MapStruct for the front end's annotation-processor test.
 # They are fetched into a scratch directory, never into the repository.

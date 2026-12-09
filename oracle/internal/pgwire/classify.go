@@ -42,7 +42,7 @@ var (
 // Classify decides a statement's kind from its text and, when known, the
 // command tag the server returned.
 func Classify(sql, tag string) Kind {
-	text := strings.TrimSpace(commentRE.ReplaceAllString(sql, " "))
+	text := strings.TrimSpace(commentRE.ReplaceAllString(stripLiterals(sql), " "))
 	text = strings.TrimRight(text, "; \t\n")
 	if text == "" {
 		return KindHousekeeping
@@ -78,6 +78,29 @@ func Classify(sql, tag string) Kind {
 		return KindLock
 	}
 	return KindRead
+}
+
+// stripLiterals empties single-quoted string literals, so their contents
+// cannot look like keywords.
+func stripLiterals(sql string) string {
+	var b strings.Builder
+	in := false
+	for i := 0; i < len(sql); i++ {
+		ch := sql[i]
+		if ch == '\'' {
+			if in && i+1 < len(sql) && sql[i+1] == '\'' {
+				i++ // doubled quote inside a literal
+				continue
+			}
+			in = !in
+			b.WriteByte(ch)
+			continue
+		}
+		if !in {
+			b.WriteByte(ch)
+		}
+	}
+	return b.String()
 }
 
 // Normalize collapses runs of white space outside quoted text and strips

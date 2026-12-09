@@ -716,7 +716,7 @@ func (r *caseRun) collectSQL(ctx context.Context) error {
 			Tags: st.Tags, Rows: st.Rows, Error: st.ErrCode, ErrorMessage: st.ErrMessage,
 			Skipped: st.Skipped, Incomplete: st.Incomplete, Simple: st.Simple, Name: st.Name,
 			Interference: st.Interference,
-			Params: pgwire.CanonicalParams(&st, describe),
+			Params:       pgwire.CanonicalParams(&st, describe),
 		}
 		if ms.Kind == string(pgwire.KindHousekeeping) {
 			r.rec.Housekeeping = append(r.rec.Housekeeping, ms)

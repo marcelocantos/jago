@@ -18,6 +18,9 @@ GOWORK = off
 !oracle-selftest:
     make oracle-selftest
 
+!oracle-selftest-full:
+    make oracle-selftest-full
+
 # Web and JSON packs (rt/web, rt/json). web-record rebuilds the recorder
 # (a real Spring Boot application) and re-records every fixture from it;
 # pass bootVersion=<version> to record another Boot line.

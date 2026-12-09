@@ -1,0 +1,60 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+package pgwire
+
+import "testing"
+
+func TestClassify(t *testing.T) {
+	cases := []struct {
+		sql, tag string
+		want     Kind
+	}{
+		{"INSERT INTO t VALUES ($1)", "INSERT 0 1", KindWrite},
+		{"update t set a = 1", "UPDATE 3", KindWrite},
+		{"DELETE FROM t", "", KindWrite},
+		{"WITH x AS (DELETE FROM t RETURNING *) SELECT * FROM x", "SELECT 2", KindWrite},
+		{"SELECT * FROM t WHERE id = $1 FOR UPDATE", "SELECT 1", KindLock},
+		{"select * from t for no key update", "SELECT 1", KindLock},
+		{"SELECT * FROM t", "SELECT 4", KindRead},
+		{"SELECT 'for update' FROM t", "SELECT 1", KindRead},
+		{"BEGIN", "BEGIN", KindTx},
+		{"begin isolation level serializable", "BEGIN", KindTx},
+		{"COMMIT", "COMMIT", KindTx},
+		{"SAVEPOINT s1", "SAVEPOINT", KindTx},
+		{"SET extra_float_digits = 3", "SET", KindHousekeeping},
+		{"SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL SERIALIZABLE", "SET", KindHousekeeping},
+		{"", "", KindHousekeeping},
+		{"-- ping", "", KindHousekeeping},
+		{"SELECT 1", "SELECT 1", KindHousekeeping},
+		{"select typname from pg_catalog.pg_type where oid = $1", "SELECT 1", KindHousekeeping},
+		{"CREATE TABLE x (a int)", "CREATE TABLE", KindDDL},
+		{"CALL do_it()", "CALL", KindWrite},
+	}
+	for _, c := range cases {
+		if got := Classify(c.sql, c.tag); got != c.want {
+			t.Errorf("Classify(%q, %q) = %s, want %s", c.sql, c.tag, got, c.want)
+		}
+	}
+}
+
+func TestNormalize(t *testing.T) {
+	for in, want := range map[string]string{
+		"SELECT  a,\n\t b FROM t ;":           "SELECT a, b FROM t",
+		"SELECT 'two  spaces'  FROM t":        "SELECT 'two  spaces' FROM t",
+		"  INSERT INTO t\nVALUES ($1, $2);  ": "INSERT INTO t VALUES ($1, $2)",
+	} {
+		if got := Normalize(in); got != want {
+			t.Errorf("Normalize(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+func TestIsCommit(t *testing.T) {
+	for s, want := range map[string]bool{"COMMIT": true, "commit;": true, "END": true, "commit work": true,
+		"ROLLBACK": false, "COMMIT PREPARED 'x'": false} {
+		if got := isCommit(s); got != want {
+			t.Errorf("isCommit(%q) = %v", s, got)
+		}
+	}
+}

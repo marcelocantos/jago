@@ -352,10 +352,10 @@ type conn struct {
 	portals map[string]*portal
 	pending []pendItem
 
-	curTx      *Tx
+	curTx *Tx
 	// implicit is the transaction PostgreSQL wraps around autocommit
 	// statements up to the next Sync (or around one simple query).
-	implicit *Tx
+	implicit   *Tx
 	sessionIso string
 	sessionRO  bool
 	// dropAck: swallow the next COMMIT/ROLLBACK answer and close.

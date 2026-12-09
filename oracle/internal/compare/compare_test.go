@@ -1,0 +1,250 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+package compare
+
+import (
+	"encoding/json"
+	"strings"
+	"testing"
+
+	"github.com/marcelocantos/jago/oracle/internal/model"
+	"github.com/marcelocantos/jago/oracle/internal/project"
+	"github.com/marcelocantos/jago/oracle/internal/suite"
+)
+
+var opts = project.Options{ContractHeaders: suite.DefaultContractHeaders, OutboundHeaders: suite.DefaultOutboundHeaders}
+
+// fixture builds a recording of a create-then-read case whose generated
+// id and timestamp are id and ts.
+func fixture(id, ts string) *model.Case {
+	ptr := func(s string) *string { return &s }
+	return &model.Case{
+		Case: "create", Operation: "POST /things", SQLMode: suite.SQLWrites,
+		Steps: []model.StepInfo{{Index: 0, Kind: "request", Name: "create"}, {Index: 1, Kind: "request", Name: "read"}},
+		HTTP: []model.Exchange{
+			{Step: 0, Name: "create", Method: "POST", Path: "/things", RequestBody: model.Body{Kind: "empty"}, Status: 201,
+				Headers: map[string]string{"Location": "/things/" + id, "Content-Type": "application/json", "Date": ts},
+				Body:    model.Body{Kind: "json", Value: map[string]any{"id": id, "createdAt": ts, "amount": json.Number("30.00")}}},
+			{Step: 1, Name: "read", Method: "GET", Path: "/things/" + id, RequestBody: model.Body{Kind: "empty"}, Status: 200,
+				Body: model.Body{Kind: "json", Value: map[string]any{"id": id}}},
+		},
+		SQL: []model.Statement{
+			{Seq: 1, Step: 0, Tx: 1, Kind: "tx", SQL: "BEGIN", Tags: []string{"BEGIN"}},
+			{Seq: 2, Step: 0, Tx: 1, Kind: "write", SQL: "INSERT INTO things VALUES ($1, $2, $3)",
+				Params: []string{"uuid:" + id, "num:30", "tstz:" + ts}, Tags: []string{"INSERT 0 1"}},
+			{Seq: 3, Step: 0, Tx: 1, Kind: "tx", SQL: "COMMIT", Tags: []string{"COMMIT"}},
+			{Seq: 4, Step: 1, Tx: 2, Kind: "read", SQL: "SELECT * FROM things WHERE id = $1", Params: []string{"uuid:" + id}, Tags: []string{"SELECT 1"}},
+		},
+		Tx: []model.Tx{
+			{ID: 1, Step: 0, Outcome: "commit", Isolation: "read committed", Statements: []int{1, 2, 3}},
+			{ID: 2, Step: 1, Implicit: true, Outcome: "commit", Isolation: "read committed", Statements: []int{4}},
+		},
+		Messages: []model.Message{{Topic: "things", Partition: 1, Key: ptr(id),
+			Value: model.Body{Kind: "json", Value: map[string]any{"id": id, "amount": json.Number("30")}}}},
+		Outbound: []model.OutboundCall{{Stub: "risk", Step: 0, Method: "POST", Path: "/check",
+			Headers: map[string]string{"Content-Type": "application/json", "User-Agent": "x"},
+			Body:    model.Body{Kind: "json", Value: map[string]any{"amount": json.Number("30")}}, Status: 200}},
+		State: map[string]*model.Table{"things": {Columns: []string{"id", "amount", "created_at"}, PrimaryKey: []string{"id"},
+			Rows: []map[string]string{{"id": "uuid:" + id, "amount": "num:30", "created_at": "tstz:" + ts}}}},
+		Peer: []model.PeerObservation{{Step: 0, Name: "before", At: "before-commit", Fired: true, Rows: [][]string{{"int:0"}}}},
+	}
+}
+
+const (
+	id1, id2, id3, id4, id5 = "11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222",
+		"33333333-3333-4333-8333-333333333333", "44444444-4444-4444-8444-444444444444", "55555555-5555-4555-8555-555555555555"
+	ts1, ts2, ts3, ts4 = "2026-12-10T01:00:00.1Z", "2026-12-10T01:00:05.2Z", "2026-12-10T01:00:09.3Z", "2026-12-11T07:00:00.4Z"
+)
+
+func noise(t *testing.T) *model.CaseNoise {
+	t.Helper()
+	n := DeriveNoise(fixture(id1, ts1), []*model.Case{fixture(id2, ts2), fixture(id3, ts3)}, opts)
+	for _, e := range n.Entries {
+		if e.Kind == model.NoiseUnstable {
+			t.Fatalf("unexpected unstable entry %+v", e)
+		}
+	}
+	return n
+}
+
+func TestNoiseCorrelatesAcrossChannels(t *testing.T) {
+	n := noise(t)
+	groups := map[int]map[string]bool{}
+	for _, e := range n.Entries {
+		if e.Kind != model.NoiseCorrelate {
+			continue
+		}
+		if groups[e.Group] == nil {
+			groups[e.Group] = map[string]bool{}
+		}
+		groups[e.Group][e.Channel] = true
+	}
+	// The id appears on every channel except tx and peer; one group must
+	// span them.
+	found := false
+	for _, chans := range groups {
+		if chans[model.ChanHTTP] && chans[model.ChanSQL] && chans[model.ChanMessage] && chans[model.ChanState] {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("no correlated group spans http, sql, message and state: %+v", n.Entries)
+	}
+}
+
+func TestIdenticalImplementationPasses(t *testing.T) {
+	cand := fixture(id4, ts4)
+	cand.HTTP[0].Headers["Server"] = "something else"
+	rep := CompareCase(fixture(id1, ts1), cand, noise(t), opts)
+	if rep.Result != model.ResultPass {
+		t.Fatalf("want pass, got %s: %+v", rep.Result, rep.Differences)
+	}
+	// A header outside the contract set is information only.
+	if len(rep.Info) != 1 || rep.Info[0].Path != "/headers/Server" {
+		t.Errorf("expected the Server header as information, got %+v", rep.Info)
+	}
+}
+
+func TestBrokenCorrelationFails(t *testing.T) {
+	c := fixture(id4, ts4)
+	c.SQL[1].Params[0] = "uuid:" + id5 // the row's id is not the one returned
+	rep := CompareCase(fixture(id1, ts1), c, noise(t), opts)
+	if rep.Result != model.ResultFail || len(rep.Differences) == 0 || rep.Differences[0].Channel != model.ChanSQL {
+		t.Fatalf("want a SQL difference, got %s %+v", rep.Result, rep.Differences)
+	}
+	if !strings.Contains(rep.Differences[0].Note, "must equal") {
+		t.Errorf("note should explain the correlation: %q", rep.Differences[0].Note)
+	}
+}
+
+func TestConflatedValuesFail(t *testing.T) {
+	// The candidate uses its id where the reference had a timestamp-like
+	// generated value of another group: shape check.
+	c := fixture(id4, ts4)
+	c.HTTP[0].Body.Value.(map[string]any)["createdAt"] = id4
+	rep := CompareCase(fixture(id1, ts1), c, noise(t), opts)
+	if rep.Result != model.ResultFail {
+		t.Fatalf("want fail, got %s", rep.Result)
+	}
+}
+
+// TestEveryChannelNoticed changes one thing per channel and expects that
+// channel, with the item index, to be reported.
+func TestEveryChannelNoticed(t *testing.T) {
+	n := noise(t)
+	cases := []struct {
+		channel string
+		index   int
+		change  func(c *model.Case)
+	}{
+		{model.ChanHTTP, 0, func(c *model.Case) { c.HTTP[0].Status = 200 }},
+		{model.ChanHTTP, 1, func(c *model.Case) { c.HTTP[1].Body.Value = map[string]any{"id": id4, "extra": true} }},
+		{model.ChanHTTP, 0, func(c *model.Case) { c.HTTP[0].Headers["Content-Type"] = "text/plain" }},
+		{model.ChanSQL, 0, func(c *model.Case) { c.SQL[1].Params[1] = "num:31" }},
+		{model.ChanSQL, 2, func(c *model.Case) { c.SQL = c.SQL[:3]; c.Tx[1].Statements = nil }}, // read budget
+		{model.ChanTx, 0, func(c *model.Case) { c.Tx[0].Outcome = "rollback" }},
+		{model.ChanTx, 0, func(c *model.Case) { c.Tx[0].Implicit = true }},
+		{model.ChanMessage, 0, func(c *model.Case) { c.Messages[0].Partition = 2 }},
+		{model.ChanMessage, 1, func(c *model.Case) { c.Messages = append(c.Messages, c.Messages[0]) }},
+		{model.ChanOutbound, 0, func(c *model.Case) {
+			c.Outbound[0].Body.Value = map[string]any{"amount": json.Number("31")}
+		}},
+		{model.ChanOutbound, 0, func(c *model.Case) { c.Outbound[0].Headers["X-Tenant-Id"] = "t2" }},
+		{model.ChanState, 1, func(c *model.Case) { c.State["things"].Rows[0]["amount"] = "num:29" }},
+		{model.ChanPeer, 0, func(c *model.Case) { c.Peer[0].Rows = [][]string{{"int:1"}} }},
+		{model.ChanPeer, 0, func(c *model.Case) { c.Peer[0].Fired = false }},
+	}
+	for i, tc := range cases {
+		c := fixture(id4, ts4)
+		tc.change(c)
+		rep := CompareCase(fixture(id1, ts1), c, n, opts)
+		var got *model.Difference
+		for k := range rep.Differences {
+			if rep.Differences[k].Channel == tc.channel {
+				got = &rep.Differences[k]
+			}
+		}
+		if rep.Result != model.ResultFail || got == nil {
+			t.Errorf("change %d: want a %s difference, got %s %+v", i, tc.channel, rep.Result, rep.Differences)
+			continue
+		}
+		if got.Index != tc.index {
+			t.Errorf("change %d: %s difference at item %d, want %d (%+v)", i, tc.channel, got.Index, tc.index, *got)
+		}
+	}
+}
+
+func TestOutboundHeadersOutsideTheSetIgnored(t *testing.T) {
+	c := fixture(id4, ts4)
+	c.Outbound[0].Headers["User-Agent"] = "Go-http-client/1.1"
+	if rep := CompareCase(fixture(id1, ts1), c, noise(t), opts); rep.Result != model.ResultPass {
+		t.Fatalf("User-Agent is not compared, got %+v", rep.Differences)
+	}
+}
+
+func TestErrorsAreNotPasses(t *testing.T) {
+	c := fixture(id4, ts4)
+	c.Error = "the implementation did not start"
+	if rep := CompareCase(fixture(id1, ts1), c, noise(t), opts); rep.Result != model.ResultError {
+		t.Fatalf("want error, got %s", rep.Result)
+	}
+	ref := fixture(id1, ts1)
+	ref.Anomalies = []string{"COPY is not recorded"}
+	if rep := CompareCase(ref, fixture(id4, ts4), noise(t), opts); rep.Result != model.ResultError {
+		t.Fatalf("want error for an anomalous reference, got %s", rep.Result)
+	}
+	if rep := CompareCase(fixture(id1, ts1), nil, noise(t), opts); rep.Result != model.ResultError {
+		t.Fatalf("want error for a missing candidate case, got %s", rep.Result)
+	}
+}
+
+// twoParallel is a case whose one step ran two transfers concurrently.
+func twoParallel(firstAmount, secondAmount string) *model.Case {
+	return &model.Case{
+		Case: "pair", Operation: "POST /x", SQLMode: suite.SQLWrites,
+		Steps: []model.StepInfo{{Index: 0, Kind: "group", Name: "g", Parallel: true}},
+		SQL: []model.Statement{
+			{Seq: 1, Step: 0, Tx: 1, Kind: "write", SQL: "UPDATE a SET v = v - $1", Params: []string{"num:" + firstAmount}, Tags: []string{"UPDATE 1"}},
+			{Seq: 2, Step: 0, Tx: 2, Kind: "write", SQL: "UPDATE a SET v = v - $1", Params: []string{"num:" + secondAmount}, Tags: []string{"UPDATE 1"}},
+		},
+		Tx: []model.Tx{
+			{ID: 1, Step: 0, Outcome: "commit", Statements: []int{1}},
+			{ID: 2, Step: 0, Outcome: "commit", Statements: []int{2}},
+		},
+		State: map[string]*model.Table{},
+	}
+}
+
+func TestParallelStepsCompareAsMultisets(t *testing.T) {
+	ref := twoParallel("30", "40")
+	n := DeriveNoise(ref, []*model.Case{twoParallel("40", "30")}, opts)
+	if len(n.Entries) != 0 {
+		t.Fatalf("order within a parallel step should not be noise: %+v", n.Entries)
+	}
+	if rep := CompareCase(ref, twoParallel("40", "30"), n, opts); rep.Result != model.ResultPass {
+		t.Fatalf("swapped order should pass: %+v", rep.Differences)
+	}
+	if rep := CompareCase(ref, twoParallel("40", "40"), n, opts); rep.Result != model.ResultFail {
+		t.Fatal("a changed amount should fail")
+	}
+}
+
+func TestUnstableSubtreeIsReportedAndSkipped(t *testing.T) {
+	ref := fixture(id1, ts1)
+	ctl := fixture(id2, ts2)
+	ctl.Messages = append(ctl.Messages, ctl.Messages[0])
+	n := DeriveNoise(ref, []*model.Case{ctl}, opts)
+	unstable := 0
+	for _, e := range n.Entries {
+		if e.Kind == model.NoiseUnstable {
+			unstable++
+			if e.Channel != model.ChanMessage {
+				t.Errorf("unstable on %s", e.Channel)
+			}
+		}
+	}
+	if unstable == 0 {
+		t.Fatal("a varying message count must be marked unstable")
+	}
+}

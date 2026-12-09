@@ -1,0 +1,529 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+package java
+
+import (
+	"math"
+	"strconv"
+	"strings"
+)
+
+// The java.util.Formatter exceptions.
+
+type IllegalFormatException struct{ IllegalArgumentException }
+
+var illegalFormatExceptionClass = jdkClass("java.util.IllegalFormatException", KindClass)
+
+func (e *IllegalFormatException) As_IllegalFormatException() *IllegalFormatException { return e }
+func (e *IllegalFormatException) Class_() *Class                                     { return illegalFormatExceptionClass }
+
+type formatError struct {
+	IllegalFormatException
+	class *Class
+}
+
+func (e *formatError) Class_() *Class { return e.class }
+
+var (
+	missingFormatArgumentClass    = jdkClass("java.util.MissingFormatArgumentException", KindClass)
+	unknownFormatConversionClass  = jdkClass("java.util.UnknownFormatConversionException", KindClass)
+	illegalFormatConversionClass  = jdkClass("java.util.IllegalFormatConversionException", KindClass)
+	illegalFormatPrecisionClass   = jdkClass("java.util.IllegalFormatPrecisionException", KindClass)
+	formatFlagsMismatchClass      = jdkClass("java.util.FormatFlagsConversionMismatchException", KindClass)
+	missingFormatWidthClass       = jdkClass("java.util.MissingFormatWidthException", KindClass)
+	illegalFormatArgumentIdxClass = jdkClass("java.util.IllegalFormatArgumentIndexException", KindClass)
+)
+
+func newFormatError(class *Class, msg string) Throwable {
+	e := &formatError{class: class}
+	e.SetSelf(e)
+	e.InitM(msg)
+	return e
+}
+
+// StringFormat is String.format(format, args...) and
+// String.formatted. It supports the conversions d x X o f e E g s S c
+// b B h n and %, argument indexes (n$ and <), the flags - # + space 0
+// , ( , width and precision, in the root locale.
+//
+// Floating-point conversions follow Java, not C: the value's shortest
+// decimal digits (the ones Double.toString prints) are rounded
+// half-up to the precision.
+func StringFormat(format string, args []any) string {
+	if format == NullString {
+		panic(NewNullPointerException(NullString))
+	}
+	var b strings.Builder
+	next := 0
+	last := -1
+	for i := 0; i < len(format); {
+		c := format[i]
+		if c != '%' {
+			b.WriteByte(c)
+			i++
+			continue
+		}
+		start := i
+		var sp spec
+		j := i + 1
+		k := j
+		for k < len(format) && format[k] >= '0' && format[k] <= '9' {
+			k++
+		}
+		if k > j && k < len(format) && format[k] == '$' {
+			n, err := strconv.ParseInt(format[j:k], 10, 32)
+			if err != nil || n == 0 {
+				panic(newFormatError(illegalFormatArgumentIdxClass, "Illegal format argument index = "+format[j:k]))
+			}
+			sp.argIndex = int(n)
+			j = k + 1
+		} else if j < len(format) && format[j] == '<' {
+			sp.relative = true
+			j++
+		}
+		for j < len(format) && strings.IndexByte("-#+ 0,(", format[j]) >= 0 {
+			sp.flags += string(format[j])
+			j++
+		}
+		k = j
+		for j < len(format) && format[j] >= '0' && format[j] <= '9' {
+			j++
+		}
+		sp.width = -1
+		if j > k {
+			sp.width, _ = strconv.Atoi(format[k:j])
+		}
+		sp.prec = -1
+		if j < len(format) && format[j] == '.' {
+			j++
+			k = j
+			for j < len(format) && format[j] >= '0' && format[j] <= '9' {
+				j++
+			}
+			if j == k {
+				panic(newFormatError(unknownFormatConversionClass, "Conversion = '.'"))
+			}
+			sp.prec, _ = strconv.Atoi(format[k:j])
+		}
+		if j >= len(format) {
+			panic(newFormatError(unknownFormatConversionClass, "Conversion = '%'"))
+		}
+		sp.conv = format[j]
+		i = j + 1
+		sp.text = format[start:i]
+		switch sp.conv {
+		case '%':
+			b.WriteString(sp.justify("%"))
+			continue
+		case 'n':
+			b.WriteString("\n")
+			continue
+		}
+		if strings.IndexByte("dxXofeEgGsScCbBhH", sp.conv) < 0 {
+			panic(newFormatError(unknownFormatConversionClass, "Conversion = '"+string(sp.conv)+"'"))
+		}
+		var arg any
+		switch {
+		case sp.relative:
+			if last < 0 || last >= len(args) {
+				panic(newFormatError(missingFormatArgumentClass, "Format specifier '"+sp.text+"'"))
+			}
+			arg = args[last]
+		case sp.argIndex > 0:
+			if sp.argIndex > len(args) {
+				panic(newFormatError(missingFormatArgumentClass, "Format specifier '"+sp.text+"'"))
+			}
+			last = sp.argIndex - 1
+			arg = args[last]
+		default:
+			if next >= len(args) {
+				panic(newFormatError(missingFormatArgumentClass, "Format specifier '"+sp.text+"'"))
+			}
+			last = next
+			arg = args[next]
+			next++
+		}
+		b.WriteString(sp.format(arg))
+	}
+	return canonical(b.String())
+}
+
+type spec struct {
+	argIndex int
+	relative bool
+	flags    string
+	width    int
+	prec     int
+	conv     byte
+	text     string
+}
+
+func (sp *spec) has(f byte) bool { return strings.IndexByte(sp.flags, f) >= 0 }
+
+func (sp *spec) justify(s string) string {
+	n := int(StringLength(s))
+	if n >= sp.width {
+		return s
+	}
+	pad := strings.Repeat(" ", sp.width-n)
+	if sp.has('-') {
+		return s + pad
+	}
+	return pad + s
+}
+
+// number lays out a magnitude with its sign, grouping and zero
+// padding.
+func (sp *spec) number(neg bool, mag string, group bool) string {
+	if group && sp.has(',') {
+		intPart, frac, hasFrac := strings.Cut(mag, ".")
+		mag = groupThousands(intPart)
+		if hasFrac {
+			mag += "." + frac
+		}
+	}
+	prefix, suffix := "", ""
+	switch {
+	case neg && sp.has('('):
+		prefix, suffix = "(", ")"
+	case neg:
+		prefix = "-"
+	case sp.has('+'):
+		prefix = "+"
+	case sp.has(' '):
+		prefix = " "
+	}
+	if sp.has('0') && !sp.has('-') {
+		if n := sp.width - len(prefix) - len(mag) - len(suffix); n > 0 {
+			mag = strings.Repeat("0", n) + mag
+		}
+	}
+	return sp.justify(prefix + mag + suffix)
+}
+
+func groupThousands(digits string) string {
+	if len(digits) <= 3 {
+		return digits
+	}
+	var b strings.Builder
+	first := len(digits) % 3
+	if first > 0 {
+		b.WriteString(digits[:first])
+	}
+	for i := first; i < len(digits); i += 3 {
+		if b.Len() > 0 {
+			b.WriteByte(',')
+		}
+		b.WriteString(digits[i : i+3])
+	}
+	return b.String()
+}
+
+func (sp *spec) mismatch(arg any) Throwable {
+	return newFormatError(illegalFormatConversionClass, string(sp.conv)+" != "+GetClass(arg).GetName())
+}
+
+func (sp *spec) format(arg any) string {
+	if arg == nil {
+		switch sp.conv {
+		case 'b', 'B':
+			return sp.caseOf(sp.justify(sp.truncate("false")))
+		}
+		return sp.caseOf(sp.justify(sp.truncate("null")))
+	}
+	switch sp.conv {
+	case 'd':
+		if bi, ok := arg.(*BigInteger); ok {
+			return sp.number(bi.Signum() < 0, bi.Abs().ToString(), true)
+		}
+		v, ok := formatInt(arg)
+		if !ok {
+			panic(sp.mismatch(arg))
+		}
+		u := uint64(v)
+		if v < 0 {
+			u = uint64(-(v + 1)) + 1
+		}
+		return sp.number(v < 0, strconv.FormatUint(u, 10), true)
+	case 'x', 'X', 'o':
+		u, ok := formatUint(arg)
+		if !ok {
+			panic(sp.mismatch(arg))
+		}
+		base := 16
+		if sp.conv == 'o' {
+			base = 8
+		}
+		s := strconv.FormatUint(u, base)
+		if sp.has('#') {
+			if base == 16 {
+				s = "0x" + s
+			} else {
+				s = "0" + s
+			}
+		}
+		if sp.has('0') && !sp.has('-') && len(s) < sp.width {
+			if strings.HasPrefix(s, "0x") {
+				s = "0x" + strings.Repeat("0", sp.width-len(s)) + s[2:]
+			} else {
+				s = strings.Repeat("0", sp.width-len(s)) + s
+			}
+		}
+		return sp.caseOf(sp.justify(s))
+	case 'f', 'e', 'E', 'g', 'G':
+		if bd, ok := arg.(*BigDecimal); ok && sp.conv == 'f' {
+			prec := sp.prec
+			if prec < 0 {
+				prec = 6
+			}
+			r := bd.SetScaleMode(int32(prec), RoundingModeHalfUp)
+			return sp.number(r.Signum() < 0, r.Abs().ToPlainString(), true)
+		}
+		d, ok := formatFloat(arg)
+		if !ok {
+			panic(sp.mismatch(arg))
+		}
+		switch {
+		case d != d:
+			return sp.justify("NaN")
+		case math.IsInf(d, 0):
+			s := "Infinity"
+			switch {
+			case d < 0 && sp.has('('):
+				s = "(Infinity)"
+			case d < 0:
+				s = "-Infinity"
+			case sp.has('+'):
+				s = "+Infinity"
+			case sp.has(' '):
+				s = " Infinity"
+			}
+			return sp.justify(s)
+		}
+		prec := sp.prec
+		if prec < 0 {
+			prec = 6
+		}
+		neg := math.Signbit(d)
+		abs := math.Abs(d)
+		switch sp.conv {
+		case 'f':
+			return sp.number(neg, javaFixed(abs, prec, sp.has('#')), true)
+		case 'g', 'G':
+			if prec == 0 {
+				prec = 1
+			}
+			// %g: fixed for 10^-4 <= x < 10^precision (after
+			// rounding), scientific otherwise.
+			if abs == 0 || (roundedAtLeast(abs, prec, 1e-4) && !roundedAtLeast(abs, prec, math.Pow(10, float64(prec)))) {
+				digits, exp := shortestDigits(abs)
+				if abs == 0 {
+					digits, exp = "0", 0
+				}
+				_ = digits
+				fprec := prec - (exp + 1)
+				if r, carry := roundHalfUp(digits, prec); carry && r != "" {
+					fprec--
+				}
+				if fprec < 0 {
+					fprec = 0
+				}
+				return sp.caseOf(sp.number(neg, javaFixed(abs, fprec, false), true))
+			}
+			return sp.caseOf(sp.number(neg, javaScientific(abs, prec-1, false), false))
+		}
+		return sp.caseOf(sp.number(neg, javaScientific(abs, prec, sp.has('#')), false))
+	case 's', 'S':
+		return sp.caseOf(sp.justify(sp.truncate(Str(arg))))
+	case 'c', 'C':
+		var cp int32
+		switch v := arg.(type) {
+		case *uint16:
+			cp = int32(*v)
+		case *int32:
+			cp = *v
+		case *int8:
+			cp = int32(*v)
+		case *int16:
+			cp = int32(*v)
+		default:
+			panic(sp.mismatch(arg))
+		}
+		return sp.justify(sp.caseOf(fromCodePoint(cp)))
+	case 'b', 'B':
+		v, ok := arg.(*bool)
+		return sp.caseOf(sp.justify(sp.truncate(BooleanToString(!ok || *v))))
+	case 'h', 'H':
+		return sp.caseOf(sp.justify(sp.truncate(IntToHexString(HashCode(arg)))))
+	}
+	panic(newFormatError(unknownFormatConversionClass, "Conversion = '"+string(sp.conv)+"'"))
+}
+
+// roundedAtLeast reports whether d, rounded half-up to prec
+// significant digits, is >= bound.
+func roundedAtLeast(d float64, prec int, bound float64) bool {
+	digits, exp := shortestDigits(d)
+	r, carry := roundHalfUp(digits, prec)
+	if carry {
+		exp++
+		r = r[:len(r)-1]
+	}
+	if r == "" {
+		return d >= bound
+	}
+	v, err := strconv.ParseFloat(r[:1]+"."+r[1:]+"e"+strconv.Itoa(exp), 64)
+	if err != nil {
+		return d >= bound
+	}
+	return v >= bound
+}
+
+func (sp *spec) caseOf(s string) string {
+	switch sp.conv {
+	case 'S', 'C', 'X', 'E', 'G', 'B', 'H':
+		return StringToUpperCase(s)
+	}
+	return s
+}
+
+func (sp *spec) truncate(s string) string {
+	if sp.prec >= 0 && int(StringLength(s)) > sp.prec {
+		return StringSubstring(s, 0, int32(sp.prec))
+	}
+	return s
+}
+
+func shortestDigits(d float64) (string, int) {
+	e := shortest(d, 64)
+	mant, expS, _ := strings.Cut(e, "e")
+	exp, _ := strconv.Atoi(expS)
+	return strings.Replace(mant, ".", "", 1), exp
+}
+
+// roundHalfUp rounds a digit string to keep digits and reports a
+// carry into a new leading digit.
+func roundHalfUp(digits string, keep int) (string, bool) {
+	if keep >= len(digits) {
+		return digits + strings.Repeat("0", keep-len(digits)), false
+	}
+	if keep < 0 {
+		return "", false
+	}
+	up := digits[keep] >= '5'
+	out := []byte(digits[:keep])
+	if !up {
+		return string(out), false
+	}
+	for i := len(out) - 1; i >= 0; i-- {
+		if out[i] < '9' {
+			out[i]++
+			return string(out), false
+		}
+		out[i] = '0'
+	}
+	return "1" + string(out), true
+}
+
+// javaFixed is the %f layout of a non-negative value.
+func javaFixed(d float64, prec int, alt bool) string {
+	digits, exp := shortestDigits(d)
+	if d == 0 {
+		digits, exp = "0", 0
+	}
+	point := exp + 1
+	if point < 0 {
+		digits = strings.Repeat("0", -point) + digits
+		point = 0
+	}
+	r, carry := roundHalfUp(digits, point+prec)
+	if carry {
+		point++
+	}
+	if len(r) < point {
+		r += strings.Repeat("0", point-len(r))
+	}
+	intPart, frac := r[:point], r[point:]
+	intPart = strings.TrimLeft(intPart, "0")
+	if intPart == "" {
+		intPart = "0"
+	}
+	if prec == 0 {
+		if alt {
+			return intPart + "."
+		}
+		return intPart
+	}
+	return intPart + "." + frac
+}
+
+// javaScientific is the %e layout of a non-negative value.
+func javaScientific(d float64, prec int, alt bool) string {
+	digits, exp := shortestDigits(d)
+	if d == 0 {
+		digits, exp = "0", 0
+	}
+	r, carry := roundHalfUp(digits, prec+1)
+	if carry {
+		r = r[:prec+1]
+		exp++
+	}
+	mant := r[:1]
+	if prec > 0 {
+		mant += "." + r[1:]
+	} else if alt {
+		mant += "."
+	}
+	sign := "+"
+	if exp < 0 {
+		sign = "-"
+		exp = -exp
+	}
+	e := strconv.Itoa(exp)
+	if len(e) < 2 {
+		e = "0" + e
+	}
+	return mant + "e" + sign + e
+}
+
+func formatInt(v any) (int64, bool) {
+	switch x := v.(type) {
+	case *int32:
+		return int64(*x), true
+	case *int64:
+		return *x, true
+	case *int16:
+		return int64(*x), true
+	case *int8:
+		return int64(*x), true
+	}
+	return 0, false
+}
+
+// formatUint is the two's-complement magnitude %x and %o print, at
+// the argument's own width.
+func formatUint(v any) (uint64, bool) {
+	switch x := v.(type) {
+	case *int32:
+		return uint64(uint32(*x)), true
+	case *int64:
+		return uint64(*x), true
+	case *int16:
+		return uint64(uint16(*x)), true
+	case *int8:
+		return uint64(uint8(*x)), true
+	}
+	return 0, false
+}
+
+func formatFloat(v any) (float64, bool) {
+	switch x := v.(type) {
+	case *float64:
+		return *x, true
+	case *float32:
+		// Float.toString digits, not the widened double's.
+		f, err := strconv.ParseFloat(strconv.FormatFloat(float64(*x), 'e', -1, 32), 64)
+		return f, err == nil
+	}
+	return 0, false
+}

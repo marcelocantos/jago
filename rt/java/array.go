@@ -1,0 +1,287 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+package java
+
+import (
+	"cmp"
+	"slices"
+	"sort"
+	"strings"
+)
+
+// Idx is the address of a[i] with the JVM's bounds check and message.
+// The caller has checked a for null.
+func Idx[T any](a []T, i int32) *T {
+	if i < 0 || int(i) >= len(a) {
+		panic(New1((*ArrayIndexOutOfBoundsException).InitM, "Index "+IntToString(i)+" out of bounds for length "+IntToString(int32(len(a)))))
+	}
+	return &a[i]
+}
+
+// NewArray is `new T[n]` for an element type whose default value is
+// Go's zero value.
+func NewArray[T any](n int32) []T {
+	if n < 0 {
+		panic(NewNegativeArraySizeException(IntToString(n)))
+	}
+	return make([]T, n)
+}
+
+// NewArray2 is `new T[n][m]`. leaf builds each innermost array.
+func NewArray2[T any](n int32, leaf func() []T) [][]T {
+	if n < 0 {
+		panic(NewNegativeArraySizeException(IntToString(n)))
+	}
+	a := make([][]T, n)
+	for i := range a {
+		a[i] = leaf()
+	}
+	return a
+}
+
+// ArrayClone is array.clone().
+func ArrayClone[T any](a []T) []T {
+	out := make([]T, len(a))
+	copy(out, a)
+	return out
+}
+
+// ArrayCopy is System.arraycopy between arrays of one element type.
+func ArrayCopy[T any](src []T, srcPos int32, dst []T, dstPos, length int32) {
+	if src == nil || dst == nil {
+		panic(NewNullPointerException(NullString))
+	}
+	if srcPos < 0 || dstPos < 0 || length < 0 || int(srcPos)+int(length) > len(src) || int(dstPos)+int(length) > len(dst) {
+		var msg string
+		switch {
+		case length < 0:
+			msg = "arraycopy: length " + IntToString(length) + " is negative"
+		case srcPos < 0 || int(srcPos)+int(length) > len(src):
+			msg = "arraycopy: last source index " + IntToString(srcPos+length) + " out of bounds for length " + IntToString(int32(len(src)))
+			if srcPos < 0 {
+				msg = "arraycopy: source index " + IntToString(srcPos) + " out of bounds for length " + IntToString(int32(len(src)))
+			}
+		default:
+			msg = "arraycopy: last destination index " + IntToString(dstPos+length) + " out of bounds for length " + IntToString(int32(len(dst)))
+			if dstPos < 0 {
+				msg = "arraycopy: destination index " + IntToString(dstPos) + " out of bounds for length " + IntToString(int32(len(dst)))
+			}
+		}
+		panic(New1((*ArrayIndexOutOfBoundsException).InitM, msg))
+	}
+	copy(dst[dstPos:dstPos+length], src[srcPos:srcPos+length])
+}
+
+// ArraysCopyOf is Arrays.copyOf.
+func ArraysCopyOf[T any](a []T, n int32, fill T) []T {
+	if n < 0 {
+		panic(NewNegativeArraySizeException(IntToString(n)))
+	}
+	out := make([]T, n)
+	k := copy(out, a)
+	for i := k; i < len(out); i++ {
+		out[i] = fill
+	}
+	return out
+}
+
+// ArraysCopyOfRange is Arrays.copyOfRange.
+func ArraysCopyOfRange[T any](a []T, from, to int32, fill T) []T {
+	if from > to {
+		panic(NewIllegalArgumentException(IntToString(from) + " > " + IntToString(to)))
+	}
+	if from < 0 || int(from) > len(a) {
+		panic(New0((*ArrayIndexOutOfBoundsException).Init0))
+	}
+	out := make([]T, to-from)
+	k := 0
+	if int(from) < len(a) {
+		k = copy(out, a[from:min(int(to), len(a))])
+	}
+	for i := k; i < len(out); i++ {
+		out[i] = fill
+	}
+	return out
+}
+
+// ArraysFill is Arrays.fill.
+func ArraysFill[T any](a []T, v T) {
+	for i := range a {
+		a[i] = v
+	}
+}
+
+// ArraysSort is Arrays.sort on a primitive array.
+func ArraysSort[T cmp.Ordered](a []T) { slices.Sort(a) }
+
+// ArraysSortDoubles is Arrays.sort(double[]): Double.compare order.
+func ArraysSortDoubles(a []float64) {
+	sort.Slice(a, func(i, j int) bool { return DoubleCompare(a[i], a[j]) < 0 })
+}
+
+// ArraysSortStrings is Arrays.sort on a String[]: natural order,
+// stable.
+func ArraysSortStrings(a []string) {
+	sort.SliceStable(a, func(i, j int) bool { return StringCompareTo(NNS(a[i], NullString), a[j]) < 0 })
+}
+
+// ArraysSortObjects is Arrays.sort(Object[]) by natural order, stable.
+func ArraysSortObjects(a []any) {
+	sort.SliceStable(a, func(i, j int) bool { return CompareTo(a[i], a[j]) < 0 })
+}
+
+// ArraysSortWith is Arrays.sort(T[], Comparator) over an array of any
+// reference element type; conv turns an element into an interface
+// value.
+func ArraysSortWith[T any](a []T, c Comparator, conv func(T) any) {
+	if c == nil {
+		sort.SliceStable(a, func(i, j int) bool { return CompareTo(conv(a[i]), conv(a[j])) < 0 })
+		return
+	}
+	sort.SliceStable(a, func(i, j int) bool { return c(conv(a[i]), conv(a[j])) < 0 })
+}
+
+// ArraysEquals is Arrays.equals on primitive arrays.
+func ArraysEquals[T comparable](a, b []T) bool {
+	if a == nil || b == nil {
+		return a == nil && b == nil
+	}
+	return slices.Equal(a, b)
+}
+
+// ArraysEqualsObjects is Arrays.equals(Object[], Object[]).
+func ArraysEqualsObjects(a, b []any) bool {
+	if a == nil || b == nil {
+		return a == nil && b == nil
+	}
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if !ObjectsEquals(a[i], b[i]) {
+			return false
+		}
+	}
+	return true
+}
+
+// ArraysHashCodeInts is Arrays.hashCode(int[]).
+func ArraysHashCodeInts(a []int32) int32 {
+	if a == nil {
+		return 0
+	}
+	h := int32(1)
+	for _, v := range a {
+		h = 31*h + v
+	}
+	return h
+}
+
+// ArraysHashCodeObjects is Arrays.hashCode(Object[]).
+func ArraysHashCodeObjects(a []any) int32 { return ObjectsHash(a) }
+
+func arrayString[T any](a []T, str func(T) string) string {
+	if a == nil {
+		return "null"
+	}
+	var b strings.Builder
+	b.WriteByte('[')
+	for i, v := range a {
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		b.WriteString(str(v))
+	}
+	b.WriteByte(']')
+	return canonical(b.String())
+}
+
+// ArraysToStringInts is Arrays.toString(int[]).
+func ArraysToStringInts(a []int32) string { return arrayString(a, IntToString) }
+
+// ArraysToStringLongs is Arrays.toString(long[]).
+func ArraysToStringLongs(a []int64) string { return arrayString(a, LongToString) }
+
+// ArraysToStringDoubles is Arrays.toString(double[]).
+func ArraysToStringDoubles(a []float64) string { return arrayString(a, DoubleToString) }
+
+// ArraysToStringFloats is Arrays.toString(float[]).
+func ArraysToStringFloats(a []float32) string { return arrayString(a, FloatToString) }
+
+// ArraysToStringBooleans is Arrays.toString(boolean[]).
+func ArraysToStringBooleans(a []bool) string { return arrayString(a, BooleanToString) }
+
+// ArraysToStringChars is Arrays.toString(char[]).
+func ArraysToStringChars(a []uint16) string { return arrayString(a, CharToString) }
+
+// ArraysToStringBytes is Arrays.toString(byte[]).
+func ArraysToStringBytes(a []int8) string {
+	return arrayString(a, func(v int8) string { return IntToString(int32(v)) })
+}
+
+// ArraysToStringShorts is Arrays.toString(short[]).
+func ArraysToStringShorts(a []int16) string {
+	return arrayString(a, func(v int16) string { return IntToString(int32(v)) })
+}
+
+// ArraysToStringObjects is Arrays.toString(Object[]).
+func ArraysToStringObjects(a []any) string { return arrayString(a, Str) }
+
+// ArraysToStringStrings is Arrays.toString on a String[].
+func ArraysToStringStrings(a []string) string {
+	return arrayString(a, func(s string) string {
+		if s == NullString {
+			return "null"
+		}
+		return s
+	})
+}
+
+// ArraysAsList is Arrays.asList(T...): a fixed-size list. The JDK's is
+// a view of the array; this one copies, so a later write to the array
+// is not seen through the list.
+func ArraysAsList(a []any) List {
+	if a == nil {
+		panic(NewNullPointerException(NullString))
+	}
+	l := newArrayList(append([]any{}, a...))
+	l.fixedSize = true
+	l.class = arraysListClass
+	return l
+}
+
+// ArraysStream is Arrays.stream(T[]).
+func ArraysStream(a []any) *Stream {
+	if a == nil {
+		panic(NewNullPointerException(NullString))
+	}
+	return streamOfSlice(a)
+}
+
+// ArraysStreamInts is Arrays.stream(int[]).
+func ArraysStreamInts(a []int32) *IntStream {
+	i := 0
+	return newIntStream(func() (int32, bool) {
+		if i >= len(a) {
+			return 0, false
+		}
+		i++
+		return a[i-1], true
+	})
+}
+
+// ObjectArray converts an array of any reference element type to an
+// Object[] copy. Java arrays are covariant; Go slices are not, so the
+// translator copies where an array of a narrower type is only read as
+// Object[] (a varargs call).
+func ObjectArray[T any](a []T, conv func(T) any) []any {
+	if a == nil {
+		return nil
+	}
+	out := make([]any, len(a))
+	for i, v := range a {
+		out[i] = conv(v)
+	}
+	return out
+}

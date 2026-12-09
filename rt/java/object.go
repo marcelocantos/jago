@@ -1,0 +1,469 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+// Package java is the Java-semantics runtime that translated
+// application code runs on: object identity and virtual dispatch,
+// strings with Java's null and UTF-16 indexing, boxing, exceptions
+// with the JVM's messages, collections with Java's iteration orders
+// and hash codes, and the JDK value types service code uses.
+// docs/design/encoding.md is the contract; internal/translate/README.md
+// lists what is supported.
+//
+// Representation rules. A Java reference held in a Go `any` is one of:
+// nil (null), a string (never NullString), a boxed primitive in
+// pointer form (*int32 for Integer and so on), the most-derived
+// pointer of an application object (its self pointer), a runtime
+// object of this package, a slice (an array) or a func (a functional
+// interface). A typed nil pointer is never stored in an interface: the
+// helpers Up, Ref, SAny and their inverses guard every crossing.
+package java
+
+import (
+	"reflect"
+	"sync/atomic"
+)
+
+// Object is embedded, by value, at the root of every class. It holds
+// the self pointer: the most-derived object, set once at construction,
+// through which virtual calls, casts and identity go.
+type Object struct {
+	self any
+	hash int32
+}
+
+// SetSelf records the most-derived object. Constructors call it once,
+// before any initialiser runs.
+func (o *Object) SetSelf(self any) { o.self = self }
+
+// Self returns the most-derived object.
+func (o *Object) Self() any { return o.self }
+
+// InitObject is java.lang.Object's constructor.
+func (o *Object) InitObject() {}
+
+// As_Object lets `new Object()` be allocated like any other class.
+func (o *Object) As_Object() *Object { return o }
+
+// Equals is Object.equals: identity.
+func (o *Object) Equals(other any) bool { return o.self == other }
+
+var identitySeq atomic.Uint32
+
+// HashCode is Object.hashCode: an identity hash, stable for the
+// object's life. The JVM's value is arbitrary per run, so nothing
+// reproducible can depend on it.
+func (o *Object) HashCode() int32 {
+	if o.hash == 0 {
+		n := identitySeq.Add(1)
+		// A fixed odd multiplier spreads consecutive objects over buckets.
+		h := int32((n * 0x9E3779B1) >> 1)
+		if h == 0 {
+			h = 1
+		}
+		o.hash = h
+	}
+	return o.hash
+}
+
+// ToString is Object.toString: class name, '@', identity hash in hex.
+func (o *Object) ToString() string {
+	return GetClass(o.self).GetName() + "@" + IntToHexString(HashCode(o.self))
+}
+
+// Class_ is the class of a plain java.lang.Object.
+func (o *Object) Class_() *Class { return objectClass }
+
+// NewObject is `new Object()`.
+func NewObject() *Object {
+	o := &Object{}
+	o.self = o
+	return o
+}
+
+// Selfer is satisfied by every pointer to an application class and by
+// the runtime's own classes.
+type Selfer interface{ Self() any }
+
+// Up converts a class-typed pointer to an interface value: nil for a
+// nil pointer, otherwise the most-derived object.
+func Up[P interface {
+	comparable
+	Selfer
+}](p P) any {
+	var zero P
+	if p == zero {
+		return nil
+	}
+	return p.Self()
+}
+
+// UpTo is Up followed by the (always successful) assertion to an
+// interface the object's class implements.
+func UpTo[I any, P interface {
+	comparable
+	Selfer
+}](p P) I {
+	var zero P
+	if p == zero {
+		var z I
+		return z
+	}
+	return p.Self().(I)
+}
+
+// Ref converts a pointer that has no self pointer (a boxed primitive,
+// a runtime value type) to an interface value, keeping null as nil.
+func Ref[T any](p *T) any {
+	if p == nil {
+		return nil
+	}
+	return p
+}
+
+// RefTo is Ref followed by the assertion to interface I.
+func RefTo[I any, T any](p *T) I {
+	if p == nil {
+		var z I
+		return z
+	}
+	return any(p).(I)
+}
+
+// ArrAny converts an array to an interface value, keeping null as nil.
+func ArrAny[T any](a []T) any {
+	if a == nil {
+		return nil
+	}
+	return a
+}
+
+// FnAny converts a functional-interface value (a Go func) to an
+// interface value, keeping null as nil.
+func FnAny[F any](f F) any {
+	v := reflect.ValueOf(f)
+	if !v.IsValid() || v.IsNil() {
+		return nil
+	}
+	return f
+}
+
+// SAny converts a String to an interface value: null becomes nil.
+func SAny(s string) any {
+	if s == NullString {
+		return nil
+	}
+	return s
+}
+
+// AStr is the checkcast to String: null becomes NullString.
+func AStr(x any) string {
+	if x == nil {
+		return NullString
+	}
+	s, ok := x.(string)
+	if !ok {
+		panic(classCast(x, stringClass))
+	}
+	return s
+}
+
+// Is is instanceof for a type that is tested by a Go type assertion.
+// It is false for null.
+func Is[I any](x any) bool {
+	if x == nil {
+		return false
+	}
+	_, ok := x.(I)
+	return ok
+}
+
+// Cast is checkcast to a type whose Go spelling is T and whose
+// instanceof test is the assertion to Check. Null passes. class names
+// the target for the ClassCastException message.
+func Cast[T any, Check any](x any, class *Class) T {
+	if x == nil {
+		var z T
+		return z
+	}
+	if _, ok := x.(Check); !ok {
+		panic(classCast(x, class))
+	}
+	return x.(T)
+}
+
+// CastFail raises the ClassCastException for value x and target class.
+func CastFail(x any, class *Class) Throwable { return classCast(x, class) }
+
+// As converts a value produced by a pack, which may be typed or an
+// interface value, to the Go type R the translated code expects. It is
+// lenient where Cast is strict: it exists for pack templates whose
+// declared result is a type variable.
+func As[R any](x any) R {
+	var z R
+	if x == nil {
+		if _, ok := any(z).(string); ok {
+			return any(NullString).(R)
+		}
+		return z
+	}
+	if r, ok := x.(R); ok {
+		return r
+	}
+	panic(classCast(x, classOfGoType(reflect.TypeFor[R]())))
+}
+
+// Equals is a.equals(b). The caller has checked a for null.
+func Equals(a, b any) bool {
+	switch x := a.(type) {
+	case string:
+		y, ok := b.(string)
+		return ok && x == y
+	case *int32:
+		y, ok := b.(*int32)
+		return ok && *x == *y
+	case *int64:
+		y, ok := b.(*int64)
+		return ok && *x == *y
+	case *bool:
+		y, ok := b.(*bool)
+		return ok && *x == *y
+	case *uint16:
+		y, ok := b.(*uint16)
+		return ok && *x == *y
+	case *int8:
+		y, ok := b.(*int8)
+		return ok && *x == *y
+	case *int16:
+		y, ok := b.(*int16)
+		return ok && *x == *y
+	case *float64:
+		y, ok := b.(*float64)
+		return ok && DoubleToLongBits(*x) == DoubleToLongBits(*y)
+	case *float32:
+		y, ok := b.(*float32)
+		return ok && FloatToIntBits(*x) == FloatToIntBits(*y)
+	case interface{ Equals(any) bool }:
+		return x.Equals(b)
+	case nil:
+		panic(NewNullPointerException(NullString))
+	}
+	return Same(a, b)
+}
+
+// Same is reference equality between two interface values. Arrays and
+// funcs, which Go cannot compare with ==, compare by address.
+func Same(a, b any) bool {
+	if a == nil || b == nil {
+		return a == nil && b == nil
+	}
+	ta, tb := reflect.TypeOf(a), reflect.TypeOf(b)
+	if ta != tb {
+		return false
+	}
+	switch ta.Kind() {
+	case reflect.Slice, reflect.Func:
+		va, vb := reflect.ValueOf(a), reflect.ValueOf(b)
+		if ta.Kind() == reflect.Slice && va.Len() != vb.Len() {
+			return false
+		}
+		return va.Pointer() == vb.Pointer()
+	case reflect.String:
+		// Java compares String references; two equal strings from
+		// different expressions are different objects there. Go has no
+		// string identity, so equal contents are the same reference.
+		return a == b
+	}
+	return a == b
+}
+
+// ObjectsEquals is java.util.Objects.equals.
+func ObjectsEquals(a, b any) bool {
+	if a == nil || b == nil {
+		return a == nil && b == nil
+	}
+	return Equals(a, b)
+}
+
+// HashCode is x.hashCode(). The caller has checked x for null.
+func HashCode(x any) int32 {
+	switch v := x.(type) {
+	case string:
+		return StringHashCode(v)
+	case *int32:
+		return *v
+	case *int64:
+		return LongHashCode(*v)
+	case *bool:
+		return BooleanHashCode(*v)
+	case *uint16:
+		return int32(*v)
+	case *int8:
+		return int32(*v)
+	case *int16:
+		return int32(*v)
+	case *float64:
+		return DoubleHashCode(*v)
+	case *float32:
+		return FloatToIntBits(*v)
+	case interface{ HashCode() int32 }:
+		return v.HashCode()
+	case nil:
+		panic(NewNullPointerException(NullString))
+	}
+	return identityHash(x)
+}
+
+// ObjectsHashCode is java.util.Objects.hashCode: 0 for null.
+func ObjectsHashCode(x any) int32 {
+	if x == nil {
+		return 0
+	}
+	return HashCode(x)
+}
+
+// ObjectsHash is java.util.Objects.hash(Object...): Arrays.hashCode.
+func ObjectsHash(values []any) int32 {
+	if values == nil {
+		return 0
+	}
+	h := int32(1)
+	for _, v := range values {
+		h = 31*h + ObjectsHashCode(v)
+	}
+	return h
+}
+
+// IdentityHashCode is System.identityHashCode.
+func IdentityHashCode(x any) int32 {
+	if x == nil {
+		return 0
+	}
+	if o, ok := x.(interface{ As_Object() *Object }); ok {
+		return o.As_Object().HashCode()
+	}
+	return identityHash(x)
+}
+
+func identityHash(x any) int32 {
+	v := reflect.ValueOf(x)
+	switch v.Kind() {
+	case reflect.Pointer, reflect.Slice, reflect.Func, reflect.Map:
+		return int32(uint32(v.Pointer()>>3) & 0x7fffffff)
+	}
+	return 0
+}
+
+// ToString is x.toString(). The caller has checked x for null.
+func ToString(x any) string {
+	switch v := x.(type) {
+	case string:
+		return v
+	case *int32:
+		return IntToString(*v)
+	case *int64:
+		return LongToString(*v)
+	case *bool:
+		return BooleanToString(*v)
+	case *uint16:
+		return CharToString(*v)
+	case *int8:
+		return IntToString(int32(*v))
+	case *int16:
+		return IntToString(int32(*v))
+	case *float64:
+		return DoubleToString(*v)
+	case *float32:
+		return FloatToString(*v)
+	case interface{ ToString() string }:
+		return v.ToString()
+	case nil:
+		panic(NewNullPointerException(NullString))
+	}
+	return GetClass(x).GetName() + "@" + IntToHexString(identityHash(x))
+}
+
+// Str is String.valueOf(Object): "null" for null.
+func Str(x any) string {
+	if x == nil {
+		return "null"
+	}
+	return ToString(x)
+}
+
+// CompareTo is a.compareTo(b) on a Comparable. The caller has checked
+// a for null.
+func CompareTo(a, b any) int32 {
+	switch x := a.(type) {
+	case string:
+		return StringCompareTo(x, AStr(nonNullArg(b)))
+	case *int32:
+		return IntCompare(*x, *castBox[int32](b, integerClass))
+	case *int64:
+		return LongCompare(*x, *castBox[int64](b, longClass))
+	case *bool:
+		return BooleanCompare(*x, *castBox[bool](b, booleanClass))
+	case *uint16:
+		return int32(*x) - int32(*castBox[uint16](b, characterClass))
+	case *int8:
+		return int32(*x) - int32(*castBox[int8](b, byteClass))
+	case *int16:
+		return int32(*x) - int32(*castBox[int16](b, shortClass))
+	case *float64:
+		return DoubleCompare(*x, *castBox[float64](b, doubleClass))
+	case *float32:
+		return FloatCompare(*x, *castBox[float32](b, floatClass))
+	case interface{ CompareTo(any) int32 }:
+		return x.CompareTo(b)
+	case nil:
+		panic(NewNullPointerException(NullString))
+	}
+	panic(classCast(a, comparableClass))
+}
+
+func nonNullArg(b any) any {
+	if b == nil {
+		panic(NewNullPointerException(NullString))
+	}
+	return b
+}
+
+func castBox[T any](b any, class *Class) *T {
+	if b == nil {
+		panic(NewNullPointerException(NullString))
+	}
+	p, ok := b.(*T)
+	if !ok {
+		panic(classCast(b, class))
+	}
+	return p
+}
+
+// Ev returns its argument. Translated code wraps an operand in it when
+// a later operand of the same expression has side effects: Go orders
+// calls left to right but not plain reads, and Java orders both.
+func Ev[T any](v T) T { return v }
+
+// Tern is used for nothing: the conditional operator is lowered to a
+// closure so only one arm is evaluated.
+
+// RequireNonNull is Objects.requireNonNull(x).
+func RequireNonNull(x any) any {
+	if x == nil {
+		panic(NewNullPointerException(NullString))
+	}
+	return x
+}
+
+// RequireNonNullMsg is Objects.requireNonNull(x, message).
+func RequireNonNullMsg(x any, message string) any {
+	if x == nil {
+		panic(NewNullPointerException(message))
+	}
+	return x
+}
+
+// NotTranslated is the panic value of a method the translator did not
+// emit. It is not a Java throwable: no catch block sees it.
+type NotTranslated struct{ What string }
+
+func (n *NotTranslated) Error() string { return "jago: not translated: " + n.What }

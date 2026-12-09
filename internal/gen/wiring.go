@@ -279,14 +279,20 @@ func PlanWiring(args *PlanArgs) *WiringPlan {
 		queue = queue[1:]
 		implement(c)
 		if impl := p.Impl[c]; impl != nil {
-			for _, in := range impl.Injections {
-				if in.Kind != InjectValue {
-					need(in.Type)
-				}
-			}
+			ins := append([]Injection{}, impl.Injections...)
 			for _, f := range impl.Fields {
-				if f.Kind != InjectValue {
-					need(f.Type)
+				ins = append(ins, f.Injection)
+			}
+			for _, in := range ins {
+				if in.Kind == InjectValue {
+					continue
+				}
+				need(in.Type)
+				// A required bean that no candidate could ever provide
+				// is registered by code this reading cannot see: an
+				// import selector, a registrar, a post-processor.
+				if in.Kind == InjectBean && len(ofType(in.Type)) == 0 {
+					p.Unsupported = append(p.Unsupported, Unsupported{c.Source, "needs a bean of type " + strings.ReplaceAll(in.Type, "/", ".") + ", which no statically readable bean definition provides (it is registered programmatically)"})
 				}
 			}
 		}

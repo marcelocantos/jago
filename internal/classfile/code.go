@@ -4,6 +4,7 @@
 package classfile
 
 import (
+	"crypto/sha256"
 	"encoding/binary"
 	"fmt"
 	"sort"
@@ -15,6 +16,10 @@ type Code struct {
 	Refs     []Ref
 	Handlers []string // catch types, in table order; "" is catch-all
 	Err      error    // non-nil when the bytecode could not be decoded
+	// Digest is a hash of the instructions with every constant-pool
+	// operand replaced by what it names, so it changes when the method
+	// changes and not when the constant pool is merely renumbered.
+	Digest [32]byte
 }
 
 // Ref is one referring instruction.
@@ -158,12 +163,42 @@ func (c *Class) code(r *reader) *Code {
 		return out
 	}
 
-	// Pass 2: symbolic stack, references.
+	// Pass 2: symbolic stack, references, digest.
 	st := &symStack{}
 	u2 := func(b []byte) uint16 { return binary.BigEndian.Uint16(b) }
+	h := sha256.New()
+	for _, hc := range out.Handlers {
+		fmt.Fprintf(h, "catch %s\n", hc)
+	}
 	_ = walk(bc, func(pc int, op uint8, operand []byte, wide bool) {
 		if targets[pc] {
 			st.clear()
+		}
+		switch {
+		case op == 0x12:
+			fmt.Fprintf(h, "%02x %#v\n", op, c.constant(uint16(operand[0])))
+		case op == 0x13, op == 0x14, op >= 0xb2 && op <= 0xb8, op == 0xbb, op == 0xbd, op == 0xc0, op == 0xc1:
+			idx := u2(operand)
+			if k := c.constant(idx); k != nil {
+				fmt.Fprintf(h, "%02x %#v\n", op, k)
+			} else {
+				fmt.Fprintf(h, "%02x %s\n", op, c.memberRef(idx))
+			}
+		case op == 0xb9:
+			fmt.Fprintf(h, "%02x %s\n", op, c.memberRef(u2(operand)))
+		case op == 0xba:
+			d, _ := c.constant(u2(operand)).(Dynamic)
+			fmt.Fprintf(h, "%02x %s %s", op, d.Name, d.Descriptor)
+			if d.Bootstrap < len(c.Bootstrap) {
+				fmt.Fprintf(h, " %#v", c.Bootstrap[d.Bootstrap])
+			}
+			h.Write([]byte{'\n'})
+		case op == 0xc5:
+			fmt.Fprintf(h, "%02x %s %d\n", op, c.className(u2(operand)), operand[2])
+		default:
+			h.Write([]byte{op})
+			h.Write(operand)
+			h.Write([]byte{'\n'})
 		}
 		ref := Ref{PC: pc, Line: lineAt(pc), Op: op}
 		emit := false
@@ -366,6 +401,7 @@ func (c *Class) code(r *reader) *Code {
 			out.Refs = append(out.Refs, ref)
 		}
 	})
+	copy(out.Digest[:], h.Sum(nil))
 	return out
 }
 

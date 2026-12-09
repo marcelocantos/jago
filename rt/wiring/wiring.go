@@ -1,0 +1,291 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+// Package wiring is guarded bean wiring: an ordered list of candidate
+// bean definitions, each behind guards over configuration properties
+// and over the beans already registered. It is Spring's ahead-of-time
+// wiring with the conditions left in, evaluated when the Go binary
+// starts (docs/design/principles.md section 4).
+package wiring
+
+import (
+	"fmt"
+	"sort"
+	"strings"
+)
+
+// Guard kinds.
+const (
+	OnProperty          = "on-property"
+	OnBean              = "on-bean"
+	OnMissingBean       = "on-missing-bean"
+	OnSingleCandidate   = "on-single-candidate"
+	OnProfile           = "profile"
+	OnWebApplication    = "on-web-application"
+	OnNotWebApplication = "on-not-web-application"
+	OnThreading         = "on-threading"
+	Folded              = "folded"   // decided when the class path was fixed
+	Asserted            = "asserted" // fixed by an assertion in the decisions file
+	Custom              = "custom"   // a condition class; needs a registered implementation
+)
+
+// Guard is one condition on a candidate.
+type Guard struct {
+	Kind string
+	// Why is the condition as the application or framework wrote it,
+	// for reports and refusals.
+	Why string
+
+	// OnProperty: every name must match.
+	Prefix         string
+	Names          []string
+	HavingValue    string
+	MatchIfMissing bool
+
+	// OnBean, OnMissingBean, OnSingleCandidate: bean types (internal
+	// class names) and bean names.
+	Types     []string
+	BeanNames []string
+
+	// OnProfile: profile expressions, any of which may match.
+	Profiles []string
+
+	// OnWebApplication: "ANY", "SERVLET" or "REACTIVE". OnThreading:
+	// "PLATFORM" or "VIRTUAL".
+	Mode string
+
+	// Folded and Asserted.
+	Value bool
+
+	// Custom: the condition's class and the attributes of the
+	// annotation that carried it.
+	Class string
+	Attrs map[string]string
+}
+
+// Candidate is one bean definition that may be registered.
+type Candidate struct {
+	// Name is the bean name Spring gives the definition.
+	Name string
+	// Type is the bean's declared type; Types lists it and everything
+	// it is assignable to (internal class names).
+	Type  string
+	Types []string
+	// Source is the class, or class#method, that declares it.
+	Source  string
+	Primary bool
+	// Fallback marks a @Fallback bean.
+	Fallback bool
+	// Guards are evaluated in order; all must hold.
+	Guards []Guard
+	// Presence marks a candidate that exists only so guards on other
+	// candidates can see it; it is never instantiated by Go.
+	Presence bool
+}
+
+// Env is the configuration a guard reads.
+type Env interface {
+	// Get returns a property the way Spring's Environment does.
+	Get(key string) (string, bool)
+	// AcceptsProfiles evaluates a @Profile expression.
+	AcceptsProfiles(expr string) bool
+}
+
+// CustomCondition implements a condition class.
+type CustomCondition func(ctx *Context, g *Guard) (bool, error)
+
+// Context is what guards are evaluated against.
+type Context struct {
+	Env Env
+	// WebApplication is the application type deduced from the class
+	// path: "SERVLET", "REACTIVE" or "NONE".
+	WebApplication string
+	// Conditions are the implementations of custom condition classes,
+	// by class name.
+	Conditions map[string]CustomCondition
+
+	registered []*Candidate
+	byName     map[string]*Candidate
+}
+
+// Trace records how one candidate fared.
+type Trace struct {
+	Candidate  *Candidate
+	Registered bool
+	// Failed is the first guard that did not hold.
+	Failed *Guard
+}
+
+// OpaqueError reports a guard that cannot be evaluated: a custom
+// condition with no implementation. The pipeline turns it into a
+// question for the decisions file; the binary refuses to start.
+type OpaqueError struct {
+	Candidate string
+	Guard     Guard
+}
+
+func (e *OpaqueError) Error() string {
+	return fmt.Sprintf("wiring: candidate %s is guarded by condition %s, which has no implementation (%s)", e.Candidate, e.Guard.Class, e.Guard.Why)
+}
+
+// Evaluate walks the candidates in order and registers those whose
+// guards hold. Guards over beans see only what was registered before
+// them, as Spring's do.
+func (c *Context) Evaluate(candidates []*Candidate) ([]Trace, error) {
+	c.registered = nil
+	c.byName = map[string]*Candidate{}
+	traces := make([]Trace, 0, len(candidates))
+	for _, cand := range candidates {
+		t := Trace{Candidate: cand, Registered: true}
+		for i := range cand.Guards {
+			ok, err := c.eval(cand, &cand.Guards[i])
+			if err != nil {
+				return traces, err
+			}
+			if !ok {
+				t.Registered = false
+				t.Failed = &cand.Guards[i]
+				break
+			}
+		}
+		if t.Registered {
+			if prev, dup := c.byName[cand.Name]; dup {
+				// A later definition with the same name overrides only
+				// when overriding is allowed; Boot disables it, and the
+				// earlier definition stays.
+				_ = prev
+				t.Registered = false
+			} else {
+				c.registered = append(c.registered, cand)
+				c.byName[cand.Name] = cand
+			}
+		}
+		traces = append(traces, t)
+	}
+	return traces, nil
+}
+
+// Registered returns the names of the registered candidates, sorted.
+func (c *Context) Registered() []string {
+	out := make([]string, 0, len(c.registered))
+	for _, r := range c.registered {
+		out = append(out, r.Name)
+	}
+	sort.Strings(out)
+	return out
+}
+
+// OfType returns the registered candidates assignable to a type.
+func (c *Context) OfType(typ string) []*Candidate {
+	var out []*Candidate
+	for _, r := range c.registered {
+		for _, t := range r.Types {
+			if t == typ {
+				out = append(out, r)
+				break
+			}
+		}
+	}
+	return out
+}
+
+func (c *Context) eval(cand *Candidate, g *Guard) (bool, error) {
+	switch g.Kind {
+	case Folded, Asserted:
+		return g.Value, nil
+	case OnProperty:
+		prefix := g.Prefix
+		if prefix != "" && !strings.HasSuffix(prefix, ".") {
+			prefix += "."
+		}
+		for _, n := range g.Names {
+			v, ok := c.Env.Get(prefix + n)
+			switch {
+			case !ok:
+				if !g.MatchIfMissing {
+					return false, nil
+				}
+			case g.HavingValue == "":
+				if strings.EqualFold(v, "false") {
+					return false, nil
+				}
+			default:
+				if !strings.EqualFold(v, g.HavingValue) {
+					return false, nil
+				}
+			}
+		}
+		return true, nil
+	case OnBean:
+		for _, t := range g.Types {
+			if len(c.OfType(t)) == 0 {
+				return false, nil
+			}
+		}
+		for _, n := range g.BeanNames {
+			if c.byName[n] == nil {
+				return false, nil
+			}
+		}
+		return true, nil
+	case OnMissingBean:
+		for _, t := range g.Types {
+			if len(c.OfType(t)) > 0 {
+				return false, nil
+			}
+		}
+		for _, n := range g.BeanNames {
+			if c.byName[n] != nil {
+				return false, nil
+			}
+		}
+		return true, nil
+	case OnSingleCandidate:
+		for _, t := range g.Types {
+			found := c.OfType(t)
+			if len(found) == 1 {
+				continue
+			}
+			primaries, regular := 0, 0
+			for _, f := range found {
+				if f.Primary {
+					primaries++
+				}
+				if !f.Fallback {
+					regular++
+				}
+			}
+			if primaries != 1 && regular != 1 {
+				return false, nil
+			}
+		}
+		return true, nil
+	case OnProfile:
+		for _, p := range g.Profiles {
+			if c.Env.AcceptsProfiles(p) {
+				return true, nil
+			}
+		}
+		return false, nil
+	case OnWebApplication, OnNotWebApplication:
+		web := c.WebApplication
+		if v, ok := c.Env.Get("spring.main.web-application-type"); ok {
+			web = strings.ToUpper(v)
+		}
+		is := web != "NONE" && web != "" && (g.Mode == "" || g.Mode == "ANY" || g.Mode == web)
+		if g.Kind == OnNotWebApplication {
+			return web == "NONE" || web == "", nil
+		}
+		return is, nil
+	case OnThreading:
+		v, _ := c.Env.Get("spring.threads.virtual.enabled")
+		virtual := strings.EqualFold(v, "true")
+		return (g.Mode == "VIRTUAL") == virtual, nil
+	case Custom:
+		if f := c.Conditions[g.Class]; f != nil {
+			return f(c, g)
+		}
+		return false, &OpaqueError{Candidate: cand.Name, Guard: *g}
+	}
+	return false, fmt.Errorf("wiring: candidate %s has a guard of unknown kind %q", cand.Name, g.Kind)
+}

@@ -46,6 +46,10 @@ type ModelType struct {
 	// AllMembers models every member of the type (annotations, plain
 	// value types). Otherwise only the members listed are modelled.
 	AllMembers bool `yaml:"all_members"`
+	// Go is the Go type that stands for this type in translated code
+	// (docs/design/encoding.md), empty when the type never appears as
+	// a value (an annotation).
+	Go string `yaml:"go"`
 	// Members is keyed by name+descriptor, or by bare name to model
 	// every overload.
 	Members map[string]ModelMember `yaml:"members"`
@@ -57,6 +61,11 @@ type ModelMember struct {
 	// name, a bean name, an expression). A call whose dynamic argument
 	// is not a constant is an open site.
 	Dynamic []int `yaml:"dynamic"`
+	// Go is the template the translator emits for a use of the member.
+	Go string `yaml:"go"`
+	// Thread marks a member that reads or writes thread-bound state
+	// and so takes the logical-thread token.
+	Thread bool `yaml:"thread"`
 }
 
 // Model is the union of every pack's model file.
@@ -65,11 +74,15 @@ type Model struct {
 	Types map[string]ModelType
 	// Pack records which pack file declared each type.
 	Pack map[string]string
+	// Imports maps the Go package qualifiers that templates use to
+	// package paths under the output module ("jdbc" -> "rt/jdbc").
+	Imports map[string]string
 }
 
 type modelFile struct {
-	Pack  string               `yaml:"pack"`
-	Types map[string]ModelType `yaml:"types"`
+	Pack    string               `yaml:"pack"`
+	Imports map[string]string    `yaml:"imports"`
+	Types   map[string]ModelType `yaml:"types"`
 }
 
 // LoadCatalog returns the embedded catalogue.
@@ -87,7 +100,7 @@ func LoadCatalog() (*Catalog, error) {
 
 // LoadModel returns the union of the embedded model files.
 func LoadModel() (*Model, error) {
-	m := &Model{Types: map[string]ModelType{}, Pack: map[string]string{}}
+	m := &Model{Types: map[string]ModelType{}, Pack: map[string]string{}, Imports: map[string]string{}}
 	entries, err := fs.ReadDir(files, "models")
 	if err != nil {
 		return nil, err
@@ -104,6 +117,12 @@ func LoadModel() (*Model, error) {
 		var mf modelFile
 		if err := yaml.Unmarshal(data, &mf); err != nil {
 			return nil, fmt.Errorf("packs/models/%s: %w", e.Name(), err)
+		}
+		for q, path := range mf.Imports {
+			if prev, dup := m.Imports[q]; dup && prev != path {
+				return nil, fmt.Errorf("packs/models/%s: import qualifier %s already means %s", e.Name(), q, prev)
+			}
+			m.Imports[q] = path
 		}
 		for name, t := range mf.Types {
 			name = strings.ReplaceAll(name, ".", "/")

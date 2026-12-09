@@ -1,0 +1,8 @@
+{
+ "description": "A YAML file with a byte order mark and CRLF line ends.",
+ "queries": [
+  "a",
+  "b[1]",
+  "c"
+ ]
+}

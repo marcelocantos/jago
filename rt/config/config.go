@@ -17,6 +17,7 @@ import (
 	"io/fs"
 	"sort"
 	"strings"
+	"unicode/utf16"
 )
 
 // Args are the inputs of Load.
@@ -148,10 +149,14 @@ func (s *source) relaxed(n *propName) (string, bool) {
 		if v, ok := s.doc.values[n.canonical()]; ok {
 			return v, true
 		}
+		var matches []string
 		for i, k := range s.doc.keys {
 			if s.names[i] != nil && s.names[i].equals(n) {
-				return s.doc.values[k], true
+				matches = append(matches, k)
 			}
+		}
+		if len(matches) > 0 {
+			return s.doc.values[firstInHashOrder(matches)], true
 		}
 	case kindEnv:
 		for _, c := range n.envCandidates() {
@@ -159,13 +164,47 @@ func (s *source) relaxed(n *propName) (string, bool) {
 				return v, true
 			}
 		}
+		var matches []string
 		for i, k := range s.envKeys {
 			if s.envNames[i] != nil && s.envNames[i].equals(n) {
-				return s.env[k], true
+				matches = append(matches, k)
 			}
+		}
+		if len(matches) > 0 {
+			return s.env[firstInHashOrder(matches)], true
 		}
 	}
 	return "", false
+}
+
+// firstInHashOrder picks the spelling Boot finds first when several
+// property names of one source mean the same name: it keeps them in a
+// java.util.HashSet<String> and takes the first it iterates, which is the one
+// in the lowest bucket (insertion order within a bucket).
+func firstInHashOrder(names []string) string {
+	if len(names) == 1 {
+		return names[0]
+	}
+	capacity := 16
+	for len(names) > capacity*3/4 {
+		capacity *= 2
+	}
+	best, bestBucket := names[0], javaBucket(names[0], capacity)
+	for _, n := range names[1:] {
+		if b := javaBucket(n, capacity); b < bestBucket {
+			best, bestBucket = n, b
+		}
+	}
+	return best
+}
+
+func javaBucket(s string, capacity int) int {
+	var h uint32
+	for _, u := range utf16.Encode([]rune(s)) {
+		h = 31*h + uint32(u)
+	}
+	h ^= h >> 16
+	return int(h & uint32(capacity-1))
 }
 
 // canonical is the name's toString: elements joined by dots, indexes in brackets.

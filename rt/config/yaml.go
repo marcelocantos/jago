@@ -22,6 +22,9 @@ import (
 // 1.1 scalar rules, every document flattened to dotted names and
 // [index]es, documents with no content dropped.
 func parseYAML(data []byte) ([]*document, error) {
+	// SnakeYAML reads every document with its YAML 1.1 rules whatever
+	// version a directive names; yaml.v3 refuses the other versions.
+	data = yamlVersionDirective.ReplaceAll(data, nil)
 	dec := yaml.NewDecoder(bytes.NewReader(data))
 	var docs []*document
 	for {
@@ -39,6 +42,9 @@ func parseYAML(data []byte) ([]*document, error) {
 				continue
 			}
 			root = root.Content[0]
+		}
+		if d := nestingDepth(root); d > yamlMaxNesting {
+			return nil, fmt.Errorf("config: YAMLException: Nesting Depth exceeded max %d", yamlMaxNesting)
 		}
 		d := newDocument()
 		root = resolveAlias(root)
@@ -63,6 +69,26 @@ func parseYAML(data []byte) ([]*document, error) {
 		}
 	}
 	return docs, nil
+}
+
+// yamlMaxNesting is SnakeYAML's default limit on nested collections.
+const yamlMaxNesting = 50
+
+var yamlVersionDirective = regexp.MustCompile(`(?m)^%YAML[ \t]+[0-9]+\.[0-9]+[ \t]*(?:#.*)?\r?\n`)
+
+// nestingDepth is the depth of nested collections below n, counted on the
+// document as written (an alias is not followed).
+func nestingDepth(n *yaml.Node) int {
+	deepest := 0
+	for _, c := range n.Content {
+		if d := nestingDepth(c); d > deepest {
+			deepest = d
+		}
+	}
+	if n.Kind == yaml.MappingNode || n.Kind == yaml.SequenceNode {
+		return deepest + 1
+	}
+	return deepest
 }
 
 // checkCollectionTag refuses a tag on a mapping or sequence other than

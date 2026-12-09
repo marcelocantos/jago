@@ -1,0 +1,9 @@
+{
+ "description": "An empty YAML list for spring.profiles.active hides the lower default-property value.",
+ "queries": [
+  "k"
+ ],
+ "defaults": {
+  "spring.profiles.active": "d"
+ }
+}

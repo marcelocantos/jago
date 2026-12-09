@@ -1,0 +1,9 @@
+{
+ "description": "SPRING_CONFIG_ADDITIONAL_LOCATION (with an extra underscore) and SPRING_CONFIG_ADDITIONAL-LOCATION.",
+ "queries": [
+  "k"
+ ],
+ "environ": [
+  "SPRING_CONFIG_ADDITIONAL_LOCATION=optional:file:./more/"
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "description": "A %YAML 1.2 directive and a 1.1 one.",
+ "queries": [
+  "a",
+  "b"
+ ]
+}

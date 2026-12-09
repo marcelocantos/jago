@@ -1,0 +1,9 @@
+{
+ "description": "A null for spring.profiles.active.",
+ "queries": [
+  "k"
+ ],
+ "defaults": {
+  "spring.profiles.active": "d"
+ }
+}

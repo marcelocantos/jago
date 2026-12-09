@@ -1,0 +1,357 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "s0.EEB_C": {
+   "found": true,
+   "value": "EEB_C"
+  },
+  "s0.Eeb_C": {
+   "found": true,
+   "value": "Eeb_C"
+  },
+  "s0.eeb_c": {
+   "found": true,
+   "value": "eeb_c"
+  },
+  "s1.CAAB": {
+   "found": true,
+   "value": "CAAB"
+  },
+  "s1.CAab": {
+   "found": true,
+   "value": "CAab"
+  },
+  "s1.CaAb": {
+   "found": true,
+   "value": "CaAb"
+  },
+  "s1.cAab": {
+   "found": true,
+   "value": "cAab"
+  },
+  "s10.DCEda_d": {
+   "found": true,
+   "value": "DCEda_d"
+  },
+  "s10.DCedAd": {
+   "found": true,
+   "value": "DCedAd"
+  },
+  "s10.DcEDA_D": {
+   "found": true,
+   "value": "DcEDA_D"
+  },
+  "s10.DcEdad": {
+   "found": true,
+   "value": "DcEdad"
+  },
+  "s11.Dggb_D": {
+   "found": true,
+   "value": "Dggb_D"
+  },
+  "s11.dGgBd": {
+   "found": true,
+   "value": "dGgBd"
+  },
+  "s11.dgGb_D": {
+   "found": true,
+   "value": "dgGb_D"
+  },
+  "s12.ACD_eF": {
+   "found": true,
+   "value": "ACD_eF"
+  },
+  "s12.ACd_EF": {
+   "found": true,
+   "value": "ACd_EF"
+  },
+  "s12.AcD_EF": {
+   "found": true,
+   "value": "AcD_EF"
+  },
+  "s12.aCd_eF": {
+   "found": true,
+   "value": "aCd_eF"
+  },
+  "s13.FCf_F": {
+   "found": true,
+   "value": "FCf_F"
+  },
+  "s13.Fcf_F": {
+   "found": true,
+   "value": "Fcf_F"
+  },
+  "s13.fCF_f": {
+   "found": true,
+   "value": "fCF_f"
+  },
+  "s13.fcf_F": {
+   "found": true,
+   "value": "fcf_F"
+  },
+  "s2.G_fDAC": {
+   "found": true,
+   "value": "G_fDAC"
+  },
+  "s2.G_fdAc": {
+   "found": true,
+   "value": "G_fdAc"
+  },
+  "s2.G_fdaC": {
+   "found": true,
+   "value": "G_fdaC"
+  },
+  "s2.gfdAC": {
+   "found": true,
+   "value": "gfdAC"
+  },
+  "s3.GDD_d": {
+   "found": true,
+   "value": "GDD_d"
+  },
+  "s3.GdDD": {
+   "found": true,
+   "value": "GdDD"
+  },
+  "s3.GddD": {
+   "found": true,
+   "value": "GddD"
+  },
+  "s3.gDD_D": {
+   "found": true,
+   "value": "gDD_D"
+  },
+  "s4.aFACCF": {
+   "found": true,
+   "value": "aFACCF"
+  },
+  "s4.aFacCF": {
+   "found": true,
+   "value": "aFacCF"
+  },
+  "s4.aFac_cF": {
+   "found": true,
+   "value": "aFac_cF"
+  },
+  "s4.afAcCf": {
+   "found": true,
+   "value": "afAcCf"
+  },
+  "s5.BGAae": {
+   "found": true,
+   "value": "BGAae"
+  },
+  "s5.BG_AAe": {
+   "found": true,
+   "value": "BG_AAe"
+  },
+  "s5.bG_AAE": {
+   "found": true,
+   "value": "bG_AAE"
+  },
+  "s5.bg_AAe": {
+   "found": true,
+   "value": "bg_AAe"
+  },
+  "s6.CAgBa_A": {
+   "found": true,
+   "value": "CAgBa_A"
+  },
+  "s6.CagBa_A": {
+   "found": true,
+   "value": "CagBa_A"
+  },
+  "s6.cAgBA_A": {
+   "found": true,
+   "value": "cAgBA_A"
+  },
+  "s6.cagba_a": {
+   "found": true,
+   "value": "cagba_a"
+  },
+  "s7.D_CGG": {
+   "found": true,
+   "value": "D_CGG"
+  },
+  "s7.D_cGg": {
+   "found": true,
+   "value": "D_cGg"
+  },
+  "s7.D_cgg": {
+   "found": true,
+   "value": "D_cgg"
+  },
+  "s7.d_Cgg": {
+   "found": true,
+   "value": "d_Cgg"
+  },
+  "s8.FDgAeB": {
+   "found": true,
+   "value": "FDgAeB"
+  },
+  "s8.FDgaeB": {
+   "found": true,
+   "value": "FDgaeB"
+  },
+  "s8.fDgAEB": {
+   "found": true,
+   "value": "fDgAEB"
+  },
+  "s8.fDgAeb": {
+   "found": true,
+   "value": "fDgAeb"
+  },
+  "s9.AfceE_a": {
+   "found": true,
+   "value": "AfceE_a"
+  },
+  "s9.afcEEA": {
+   "found": true,
+   "value": "afcEEA"
+  },
+  "s9.afcEE_A": {
+   "found": true,
+   "value": "afcEE_A"
+  },
+  "s9.afcee_a": {
+   "found": true,
+   "value": "afcee_a"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "s0.eebc": {
+   "found": true,
+   "value": "EEB_C"
+  },
+  "s1.caab": {
+   "found": true,
+   "value": "CaAb"
+  },
+  "s10.dcedad": {
+   "found": true,
+   "value": "DCEda_d"
+  },
+  "s11.dggbd": {
+   "found": true,
+   "value": "dGgBd"
+  },
+  "s12.acdef": {
+   "found": true,
+   "value": "ACd_EF"
+  },
+  "s13.fcff": {
+   "found": true,
+   "value": "fCF_f"
+  },
+  "s2.gfdac": {
+   "found": true,
+   "value": "gfdAC"
+  },
+  "s3.gddd": {
+   "found": true,
+   "value": "gDD_D"
+  },
+  "s4.afaccf": {
+   "found": true,
+   "value": "aFacCF"
+  },
+  "s5.bgaae": {
+   "found": true,
+   "value": "BGAae"
+  },
+  "s6.cagbaa": {
+   "found": true,
+   "value": "cagba_a"
+  },
+  "s7.dcgg": {
+   "found": true,
+   "value": "d_Cgg"
+  },
+  "s8.fdgaeb": {
+   "found": true,
+   "value": "FDgAeB"
+  },
+  "s9.afceea": {
+   "found": true,
+   "value": "afcee_a"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'": [
+   "s0.EEB_C",
+   "s0.Eeb_C",
+   "s0.eeb_c",
+   "s1.CAAB",
+   "s1.CAab",
+   "s1.CaAb",
+   "s1.cAab",
+   "s10.DCEda_d",
+   "s10.DCedAd",
+   "s10.DcEDA_D",
+   "s10.DcEdad",
+   "s11.Dggb_D",
+   "s11.dGgBd",
+   "s11.dgGb_D",
+   "s12.ACD_eF",
+   "s12.ACd_EF",
+   "s12.AcD_EF",
+   "s12.aCd_eF",
+   "s13.FCf_F",
+   "s13.Fcf_F",
+   "s13.fCF_f",
+   "s13.fcf_F",
+   "s2.G_fDAC",
+   "s2.G_fdAc",
+   "s2.G_fdaC",
+   "s2.gfdAC",
+   "s3.GDD_d",
+   "s3.GdDD",
+   "s3.GddD",
+   "s3.gDD_D",
+   "s4.aFACCF",
+   "s4.aFacCF",
+   "s4.aFac_cF",
+   "s4.afAcCf",
+   "s5.BGAae",
+   "s5.BG_AAe",
+   "s5.bG_AAE",
+   "s5.bg_AAe",
+   "s6.CAgBa_A",
+   "s6.CagBa_A",
+   "s6.cAgBA_A",
+   "s6.cagba_a",
+   "s7.D_CGG",
+   "s7.D_cGg",
+   "s7.D_cgg",
+   "s7.d_Cgg",
+   "s8.FDgAeB",
+   "s8.FDgaeB",
+   "s8.fDgAEB",
+   "s8.fDgAeb",
+   "s9.AfceE_a",
+   "s9.afcEEA",
+   "s9.afcEE_A",
+   "s9.afcee_a"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {}
+}

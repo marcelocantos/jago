@@ -1,0 +1,9 @@
+{
+ "description": "An empty include in a file and a non-empty one in the defaults: includes combine.",
+ "queries": [
+  "k"
+ ],
+ "defaults": {
+  "spring.profiles.include": "d"
+ }
+}

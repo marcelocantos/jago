@@ -1,0 +1,19 @@
+{
+ "description": "Several non-canonical spellings of one name in one file: Boot keeps them in a HashSet and finds the first in bucket order. (Canonical spellings with dashes are left out: Spring's own cache of the last mapped name makes their answers depend on the order of earlier reads.)",
+ "queries": [
+  "s0.eebc",
+  "s1.caab",
+  "s2.gfdac",
+  "s3.gddd",
+  "s4.afaccf",
+  "s5.bgaae",
+  "s6.cagbaa",
+  "s7.dcgg",
+  "s8.fdgaeb",
+  "s9.afceea",
+  "s10.dcedad",
+  "s11.dggbd",
+  "s12.acdef",
+  "s13.fcff"
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "description": "The argument --spring.config.ADDITIONAL-LOCATION",
+ "queries": [
+  "k"
+ ],
+ "args": [
+  "--spring.config.ADDITIONAL-LOCATION=optional:file:./more/"
+ ]
+}

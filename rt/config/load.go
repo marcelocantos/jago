@@ -213,7 +213,7 @@ func checkInitialLegacy(sources []*source) error {
 }
 
 func isLegacyProfilesName(n, legacy *propName) bool {
-	return n.equals(legacy) || (n.hasPrefix(legacy) && len(n.elems) == len(legacy.elems)+1 && n.elems[len(n.elems)-1].typ.indexed())
+	return n.equals(legacy) || (n.hasPrefix(legacy) && len(n.elems) == len(legacy.elems)+1 && n.elems[len(n.elems)-1].typ == typeNumericallyIndexed)
 }
 
 func checkInitialImport(sources []*source) error {
@@ -835,8 +835,8 @@ func chooseProfiles(sources, scope []*source, docs []*configDoc) (active, defaul
 	if err := checkProfileNames(propDefaultProfiles, def); err != nil {
 		return nil, nil, err
 	}
-	if !ok || len(def) == 0 {
-		def = []string{defaultProfileName}
+	if !ok {
+		def = []string{defaultProfileName} // an empty value means no default profile
 	}
 	groups, err := profileGroups(b, sources)
 	if err != nil {

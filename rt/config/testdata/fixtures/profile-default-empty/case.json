@@ -1,0 +1,12 @@
+{
+ "description": "spring.profiles.default= (empty) leaves no default profile.",
+ "queries": [
+  "k"
+ ],
+ "args": [
+  "--spring.profiles.default="
+ ],
+ "profile_exprs": [
+  "default"
+ ]
+}

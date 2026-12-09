@@ -109,3 +109,32 @@ func TestNilArgsAndEmptyEnvironment(t *testing.T) {
 		t.Errorf("Keys = %q", got)
 	}
 }
+
+func TestBindEmptyPrefixBindsEverything(t *testing.T) {
+	env := loadMap(t, map[string]string{"application.properties": "app.k=v\nplain=1\n"}, nil)
+	got, err := env.Bind("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for k, want := range map[string]string{"app.k": "v", "plain": "1"} {
+		if got[k] != want {
+			t.Errorf("Bind(\"\")[%q] = %q, want %q", k, got[k], want)
+		}
+	}
+	if len(env.Sub("")) != len(got) {
+		t.Error("Sub(\"\") differs from Bind(\"\")")
+	}
+}
+
+func TestRandomNamesAreRefusedAtTheRead(t *testing.T) {
+	env := loadMap(t, map[string]string{"application.properties": "random.thing=ordinary\n"}, nil)
+	for _, k := range []string{"random.int", "random.uuid", "random.int(10)", "random.thing", "random."} {
+		var ue *UnsupportedError
+		if _, _, err := env.Lookup(k); !errors.As(err, &ue) {
+			t.Errorf("Lookup(%q) error = %v, want an UnsupportedError", k, err)
+		}
+	}
+	if _, ok := env.Get("RANDOM.int"); ok {
+		t.Error("RANDOM.int is not the random source")
+	}
+}

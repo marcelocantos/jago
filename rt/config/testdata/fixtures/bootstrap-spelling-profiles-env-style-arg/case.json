@@ -1,0 +1,9 @@
+{
+ "description": "The argument --SPRING_PROFILES_ACTIVE: does Boot read it as spring.profiles.active?",
+ "queries": [
+  "k"
+ ],
+ "args": [
+  "--SPRING_PROFILES_ACTIVE=a"
+ ]
+}

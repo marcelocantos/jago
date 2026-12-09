@@ -1,0 +1,6 @@
+{
+ "description": "A flow sequence nested 48 deep: SnakeYAML limits the depth.",
+ "queries": [
+  "v[0]"
+ ]
+}

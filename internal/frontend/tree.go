@@ -238,6 +238,24 @@ func (n *Node) Walk(f func(*Node) bool) {
 			for _, c := range v {
 				c.Walk(f)
 			}
+		case []any:
+			walkAny(v, f)
+		}
+	}
+}
+
+// walkAny descends into a list of lists.
+func walkAny(items []any, f func(*Node) bool) {
+	for _, it := range items {
+		switch v := it.(type) {
+		case *Node:
+			v.Walk(f)
+		case []*Node:
+			for _, c := range v {
+				c.Walk(f)
+			}
+		case []any:
+			walkAny(v, f)
 		}
 	}
 }

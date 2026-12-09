@@ -38,6 +38,31 @@ public class Shapes {
         }
     }
 
+    static final int[] SIZES;
+
+    static {
+        SIZES = new int[Math.max(1, 2)];
+    }
+
+    java.util.function.IntFunction<int[]> maker() {
+        return int[]::new;
+    }
+
+    Object locals(int a, String b) {
+        class Local {
+            final String s;
+
+            Local(int n) {
+                this.s = b + n + a;
+            }
+
+            Local(int n, String extra) {
+                this.s = extra.concat(b) + n;
+            }
+        }
+        return new Local(a).s + new Local(a, b).s;
+    }
+
     public Shapes() {
         this(3);
     }

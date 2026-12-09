@@ -166,6 +166,19 @@ file, an unreadable class file, an unmatched record method). All are
 fixed and pinned by `internal/model/model_test.go`; a captured type is
 still written as its upper bound, with the node flagged `cap`.
 
+**After round 2 of the T5 review (`docs/reviews/T5-review-round2.md`).**
+`Method.Calls()` now always reads the class file, for sourced and
+unsourced classes alike, so it means one thing: the calls of that
+compiled method, compiler-inserted ones included. A tree cannot give
+the same answer (it has no boxing calls and it holds lambda bodies
+that compile to other methods), so the model no longer pretends it
+can. What the source wrote is `SourceCalls` on a tree, used by the
+cross-check and by the translator. Also fixed: static blocks were
+filed as instance initialisers; local-class constructors that capture
+variables were unmatched; `int[]::new` failed the cross-check;
+undecodable bytecode, duplicate class files and `module-info` produced
+no diagnostic; case labels were exported twice.
+
 **Reversal cost.** None to what exists; L1 would be additive.
 
 ## J7. What the sweep treats as a framework, and as a JVM primitive

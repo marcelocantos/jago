@@ -32,10 +32,19 @@ func build(t *testing.T) (*Model, []*frontend.Unit) {
 	return Build(app, units), units
 }
 
+// calls lists what the method's source wrote: its tree and the
+// initialisers javac folds into it.
 func calls(m *Method) string {
 	var out []string
-	for _, c := range m.Calls() {
-		out = append(out, c.Owner+"."+c.Name)
+	for _, init := range m.Inits {
+		for _, c := range SourceCalls(init) {
+			out = append(out, c.Owner+"."+c.Name)
+		}
+	}
+	if m.Tree != nil {
+		for _, c := range SourceCalls(m.Tree) {
+			out = append(out, c.Owner+"."+c.Name)
+		}
 	}
 	return strings.Join(out, " ")
 }
@@ -100,10 +109,50 @@ func TestInitialisersBelongToTheirMethods(t *testing.T) {
 				t.Errorf("Shapes() delegates to this(...): initialisers do not run in it, calls %q", got)
 			}
 		case "<clinit>()V":
-			if !strings.Contains(got, "java/util/List.of") {
-				t.Errorf("<clinit> calls %q: the static initialiser's call is missing", got)
+			if !strings.Contains(got, "java/util/List.of") || !strings.Contains(got, "java/lang/Math.max") {
+				t.Errorf("<clinit> calls %q: a static field initialiser's or static block's call is missing", got)
 			}
 		}
+	}
+}
+
+// Found by round 2 of the T5 review: the constructors of a local class
+// that captures variables each get their own tree.
+func TestLocalClassConstructors(t *testing.T) {
+	m, _ := build(t)
+	c := m.Classes["demo/Shapes$1Local"]
+	if c == nil {
+		t.Fatal("local class not in the model")
+	}
+	seen := map[*frontend.Node]bool{}
+	n := 0
+	for _, meth := range c.Methods {
+		if meth.Decl.Name != "<init>" {
+			continue
+		}
+		n++
+		if meth.Tree == nil || seen[meth.Tree] {
+			t.Errorf("Local%s: no tree of its own", meth.Decl.Descriptor)
+		}
+		seen[meth.Tree] = true
+		want := "<init>"
+		if strings.Contains(meth.Decl.Descriptor, "ILjava/lang/String;Ljava/lang/String;") {
+			want = "java/lang/String.concat"
+		}
+		if got := calls(meth); !strings.Contains(got, want) {
+			t.Errorf("Local%s calls %q, want %s", meth.Decl.Descriptor, got, want)
+		}
+	}
+	if n != 2 {
+		t.Errorf("%d constructors, want 2", n)
+	}
+}
+
+// An array constructor reference compiles to an allocation, not a call.
+func TestCrossCheckAcceptsArrayConstructorReference(t *testing.T) {
+	m, _ := build(t)
+	if _, missing := m.CrossCheck(); len(missing) != 0 {
+		t.Errorf("source calls not in bytecode: %v", missing)
 	}
 }
 

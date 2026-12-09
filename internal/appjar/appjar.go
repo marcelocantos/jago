@@ -48,6 +48,12 @@ type App struct {
 	LibResources map[string]bool
 	// Skipped lists class files that could not be parsed, with the error.
 	Skipped []string
+	// Duplicates lists application class files that name a class
+	// already loaded from an earlier entry; the earlier one is used.
+	Duplicates []string
+	// ModuleInfo is set when the application has a module-info class,
+	// which is not loaded as a class.
+	ModuleInfo bool
 }
 
 // LibFile is one metadata file from a dependency jar.
@@ -203,6 +209,9 @@ func (app *App) add(name string, data []byte, origin string) {
 		return
 	}
 	if name == "module-info.class" || strings.HasSuffix(name, "/module-info.class") || strings.HasPrefix(name, "META-INF/versions/") {
+		if origin == OriginApp && name == "module-info.class" {
+			app.ModuleInfo = true
+		}
 		return
 	}
 	c, err := classfile.Parse(data)
@@ -210,7 +219,10 @@ func (app *App) add(name string, data []byte, origin string) {
 		app.Skipped = append(app.Skipped, origin+": "+name+": "+err.Error())
 		return
 	}
-	if _, dup := app.Classes[c.Name]; dup {
+	if prev, dup := app.Classes[c.Name]; dup {
+		if origin == OriginApp && prev.Origin == OriginApp {
+			app.Duplicates = append(app.Duplicates, name)
+		}
 		return
 	}
 	app.Classes[c.Name] = &Entry{Class: c, Origin: origin, Raw: data}

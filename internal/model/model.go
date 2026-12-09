@@ -124,9 +124,16 @@ func Build(app *appjar.App, units []*frontend.Unit) *Model {
 		})
 	}
 	for _, skipped := range app.Skipped {
-		if strings.HasPrefix(skipped, appjar.OriginApp+": ") {
-			m.Diagnostics = append(m.Diagnostics, Diagnostic{Severity: "error", Message: "class file could not be read: " + strings.TrimPrefix(skipped, appjar.OriginApp+": ")})
+		if rest, ok := strings.CutPrefix(skipped, appjar.OriginApp+": "); ok {
+			file, why, _ := strings.Cut(rest, ": ")
+			m.Diagnostics = append(m.Diagnostics, Diagnostic{Severity: "error", File: file, Message: "class file could not be read: " + why})
 		}
+	}
+	for _, dup := range app.Duplicates {
+		m.Diagnostics = append(m.Diagnostics, Diagnostic{Severity: "error", File: dup, Message: "class file names a class that an earlier entry already defines; the earlier one is used and this one is not in the model"})
+	}
+	if app.ModuleInfo {
+		m.Diagnostics = append(m.Diagnostics, Diagnostic{Severity: "note", File: "module-info.class", Message: "the module descriptor is not part of the model"})
 	}
 	for name, tree := range trees {
 		if _, ok := app.Classes[name]; !ok || app.Classes[name].Origin != appjar.OriginApp {
@@ -168,7 +175,7 @@ func Build(app *appjar.App, units []*frontend.Unit) *Model {
 					}
 				}
 			case "BLOCK":
-				if mem.Bool("static") {
+				if mem.Bool("isStatic") {
 					staticInits = append(staticInits, mem)
 				} else {
 					instInits = append(instInits, mem)
@@ -181,6 +188,9 @@ func Build(app *appjar.App, units []*frontend.Unit) *Model {
 		ctorTree := matchConstructors(e.Class, ctors)
 		for _, md := range e.Class.Methods {
 			meth := &Method{Class: c, Decl: md}
+			if md.Code != nil && md.Code.Err != nil {
+				m.Diagnostics = append(m.Diagnostics, Diagnostic{Severity: "error", File: classFile(e.Class), Line: line, Class: name, Message: "bytecode of " + md.Name + md.Descriptor + " could not be decoded: " + md.Code.Err.Error()})
+			}
 			switch md.Name {
 			case "<init>":
 				meth.Tree = ctorTree[md]
@@ -203,13 +213,26 @@ func Build(app *appjar.App, units []*frontend.Unit) *Model {
 		switch {
 		case units == nil || c.Tree != nil:
 		case strings.HasSuffix(name, "package-info") || name == "module-info":
-			m.Diagnostics = append(m.Diagnostics, Diagnostic{Severity: "note", Class: name, Message: "no tree is exported for " + name[strings.LastIndexByte(name, '/')+1:] + "; its annotations are in the class file"})
+			m.Diagnostics = append(m.Diagnostics, Diagnostic{Severity: "note", File: classFile(e.Class), Class: name, Message: "no tree is exported for " + name[strings.LastIndexByte(name, '/')+1:] + "; its annotations are in the class file"})
 		default:
-			m.Diagnostics = append(m.Diagnostics, Diagnostic{Severity: "error", Class: name, Message: "class has no source tree: only its class file is in the model, so its method bodies cannot take the source lane"})
+			m.Diagnostics = append(m.Diagnostics, Diagnostic{Severity: "error", File: classFile(e.Class), Class: name, Message: "class has no source tree: only its class file is in the model, so its method bodies cannot take the source lane"})
 		}
 	}
 	sort.Slice(m.Diagnostics, func(i, j int) bool { return m.Diagnostics[i].String() < m.Diagnostics[j].String() })
 	return m
+}
+
+// classFile names the source file a class file says it came from, by
+// its package path: the only location a class with no tree has. There
+// is no line to give.
+func classFile(c *classfile.Class) string {
+	if c.SourceFile == "" {
+		return c.Name + ".class"
+	}
+	if i := strings.LastIndexByte(c.Name, '/'); i >= 0 {
+		return c.Name[:i+1] + c.SourceFile
+	}
+	return c.SourceFile
 }
 
 // delegates reports whether a constructor's body starts with this(...).
@@ -281,9 +304,51 @@ func matchConstructors(c *classfile.Class, trees []*frontend.Node) map[*classfil
 	}
 	var ctors []*classfile.Member
 	for _, md := range c.Methods {
-		if md.Name == "<init>" {
+		if md.Name == "<init>" && md.Access&classfile.AccSynthetic == 0 {
 			ctors = append(ctors, md)
 		}
+	}
+	if local {
+		// Every constructor of a local class carries the same extras:
+		// an optional outer instance first and the same captured
+		// variables last. Find the one (outer, captured) shape under
+		// which each compiled constructor has exactly one tree.
+		for skip := 0; skip <= 1; skip++ {
+			for captured := 0; captured <= 64; captured++ {
+				pairing := map[*classfile.Member]*frontend.Node{}
+				used := map[*frontend.Node]bool{}
+				ok := len(ctors) > 0
+				for _, md := range ctors {
+					have, _ := classfile.SplitDescriptor(md.Descriptor)
+					var hit *frontend.Node
+					n := 0
+					for _, t := range trees {
+						want, _ := classfile.SplitDescriptor(t.Sym.Desc)
+						if len(have) != skip+len(want)+captured {
+							continue
+						}
+						same := true
+						for i, w := range want {
+							same = same && have[skip+i] == w
+						}
+						if same {
+							hit = t
+							n++
+						}
+					}
+					if n != 1 || used[hit] {
+						ok = false
+						break
+					}
+					used[hit] = true
+					pairing[md] = hit
+				}
+				if ok {
+					return pairing
+				}
+			}
+		}
+		return out
 	}
 	for _, md := range ctors {
 		var cand []*frontend.Node
@@ -327,7 +392,15 @@ func implicit(c *classfile.Class, m *classfile.Member) bool {
 			return true
 		}
 		if m.Name == "<init>" {
-			return true
+			// Only the canonical constructor: one parameter per
+			// component, in order.
+			canonical := "("
+			for _, f := range c.Fields {
+				if f.Access&classfile.AccStatic == 0 {
+					canonical += f.Descriptor
+				}
+			}
+			return m.Descriptor == canonical+")V"
 		}
 		for _, f := range c.Fields {
 			if f.Access&classfile.AccStatic == 0 && m.Name == f.Name && m.Descriptor == "()"+f.Descriptor {
@@ -338,21 +411,14 @@ func implicit(c *classfile.Class, m *classfile.Member) bool {
 	return false
 }
 
-// Calls returns the calls a method makes, from its source when the
-// class has one (the method's tree and the initialisers the compiler
-// folds into it) and from its bytecode otherwise.
+// Calls returns the calls the method's compiled body makes. It reads
+// the class file, which every class has, so the answer has the same
+// meaning with and without source: the calls of this method alone
+// (lambda bodies and nested classes are their own methods), including
+// the ones the compiler inserts (boxing, string conversion, iteration).
+// What the source wrote is SourceCalls on the method's tree.
 func (m *Method) Calls() []Call {
-	if m.Tree == nil && (m.Class.Tree == nil || m.Decl.Name != "<clinit>") {
-		return BytecodeCalls(m.Decl)
-	}
-	var out []Call
-	for _, init := range m.Inits {
-		out = append(out, SourceCalls(init)...)
-	}
-	if m.Tree != nil {
-		out = append(out, SourceCalls(m.Tree)...)
-	}
-	return out
+	return BytecodeCalls(m.Decl)
 }
 
 // SourceCalls lists the calls written in a tree, including those in
@@ -368,6 +434,12 @@ func SourceCalls(tree *frontend.Node) []Call {
 			}
 		case "NEW_CLASS", "MEMBER_REFERENCE":
 			s = n.Sym
+		}
+		// An array constructor reference (int[]::new) names no method:
+		// javac gives it a placeholder symbol and compiles an array
+		// allocation.
+		if s != nil && s.Name == "<init>" && s.Owner == "Array" {
+			s = nil
 		}
 		if s != nil && (s.Kind == "METHOD" || s.Kind == "CONSTRUCTOR") {
 			out = append(out, Call{Owner: s.Owner, Name: s.Name, Desc: s.Desc, Line: n.Line})

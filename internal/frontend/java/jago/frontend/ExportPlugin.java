@@ -240,6 +240,12 @@ public final class ExportPlugin implements Plugin {
             sb.append(",\"p\":{");
             boolean first = true;
             for (Method m : properties(tree.getKind().asInterface())) {
+                // A case's constant labels appear both as expressions
+                // and wrapped in its labels. Keep the labels only, so
+                // no node is written or counted twice.
+                if (tree.getKind() == Tree.Kind.CASE && m.getName().equals("getExpressions")) {
+                    continue;
+                }
                 Object v;
                 try {
                     v = m.invoke(tree);

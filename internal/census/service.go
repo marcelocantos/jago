@@ -226,6 +226,11 @@ func Measure(name string, app *appjar.App, cat *packs.Catalog, model *packs.Mode
 	sort.Strings(s.InjectedFrameworkTypes)
 
 	s.decisionPoints(app, ix, model)
+	for _, l := range []*[]string{&s.InjectedFrameworkTypes, &s.KeysConsulted, &s.UndocumentedKeys, &s.ExtensionTypes, &s.SeamTypes, &s.SeamMembers} {
+		if *l == nil {
+			*l = []string{}
+		}
+	}
 	sort.Strings(s.SeamTypes)
 	sort.Strings(s.SeamMembers)
 	return s

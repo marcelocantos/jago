@@ -1,0 +1,2203 @@
+{
+ "cases": [
+  {
+   "id": "temporals.txt:4",
+   "type": "recorder.json.Temporals",
+   "json": "{\"date\":\"2024-02-29\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"date\" : \"2024-02-29\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:5",
+   "type": "recorder.json.Temporals",
+   "json": "{\"date\":\"2023-02-29\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.time.LocalDate` from String \"2023-02-29\": Failed to deserialize java.time.LocalDate: (java.time.format.DateTimeParseException) Text '2023-02-29' could not be parsed: Invalid date 'February 29' as '2023' is not a leap year",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.time.LocalDate` from String \"2023-02-29\": Failed to deserialize java.time.LocalDate: (java.time.format.DateTimeParseException) Text '2023-02-29' could not be parsed: Invalid date 'February 29' as '2023' is not a leap year\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"date\"])",
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Invalid date 'February 29' as '2023' is not a leap year"
+   }
+  },
+  {
+   "id": "temporals.txt:6",
+   "type": "recorder.json.Temporals",
+   "json": "{\"date\":\"0001-01-01\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"date\" : \"0001-01-01\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:7",
+   "type": "recorder.json.Temporals",
+   "json": "{\"date\":\"9999-12-31\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"date\" : \"9999-12-31\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:8",
+   "type": "recorder.json.Temporals",
+   "json": "{\"date\":\"+10000-01-01\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"date\" : \"+10000-01-01\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:9",
+   "type": "recorder.json.Temporals",
+   "json": "{\"date\":\"10000-01-01\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.time.LocalDate` from String \"10000-01-01\": Failed to deserialize java.time.LocalDate: (java.time.format.DateTimeParseException) Text '10000-01-01' could not be parsed at index 0",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.time.LocalDate` from String \"10000-01-01\": Failed to deserialize java.time.LocalDate: (java.time.format.DateTimeParseException) Text '10000-01-01' could not be parsed at index 0\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"date\"])",
+    "root": "java.time.format.DateTimeParseException",
+    "rootMessage": "Text '10000-01-01' could not be parsed at index 0"
+   }
+  },
+  {
+   "id": "temporals.txt:10",
+   "type": "recorder.json.Temporals",
+   "json": "{\"date\":\"-0001-01-01\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"date\" : \"-0001-01-01\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:11",
+   "type": "recorder.json.Temporals",
+   "json": "{\"date\":\"0000-01-01\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"date\" : \"0000-01-01\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:12",
+   "type": "recorder.json.Temporals",
+   "json": "{\"date\":\"+999999999-12-31\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"date\" : \"+999999999-12-31\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:13",
+   "type": "recorder.json.Temporals",
+   "json": "{\"date\":\"-999999999-01-01\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"date\" : \"-999999999-01-01\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:14",
+   "type": "recorder.json.Temporals",
+   "json": "{\"date\":\"2024-2-9\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.time.LocalDate` from String \"2024-2-9\": Failed to deserialize java.time.LocalDate: (java.time.format.DateTimeParseException) Text '2024-2-9' could not be parsed at index 5",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.time.LocalDate` from String \"2024-2-9\": Failed to deserialize java.time.LocalDate: (java.time.format.DateTimeParseException) Text '2024-2-9' could not be parsed at index 5\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"date\"])",
+    "root": "java.time.format.DateTimeParseException",
+    "rootMessage": "Text '2024-2-9' could not be parsed at index 5"
+   }
+  },
+  {
+   "id": "temporals.txt:15",
+   "type": "recorder.json.Temporals",
+   "json": "{\"date\":\"2024-02-29T10:15:30\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"date\" : \"2024-02-29\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:16",
+   "type": "recorder.json.Temporals",
+   "json": "{\"date\":\"2024-02-29T10:15:30Z\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"date\" : \"2024-02-29\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:17",
+   "type": "recorder.json.Temporals",
+   "json": "{\"date\":\"2024-02-29T00:00:00.000Z\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"date\" : \"2024-02-29\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:18",
+   "type": "recorder.json.Temporals",
+   "json": "{\"date\":\"2024-02-29 \"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"date\" : \"2024-02-29\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:19",
+   "type": "recorder.json.Temporals",
+   "json": "{\"date\":\" 2024-02-29\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"date\" : \"2024-02-29\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:20",
+   "type": "recorder.json.Temporals",
+   "json": "{\"date\":\"\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{ }"
+   }
+  },
+  {
+   "id": "temporals.txt:21",
+   "type": "recorder.json.Temporals",
+   "json": "{\"date\":\" \"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{ }"
+   }
+  },
+  {
+   "id": "temporals.txt:22",
+   "type": "recorder.json.Temporals",
+   "json": "{\"date\":\"today\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.time.LocalDate` from String \"today\": Failed to deserialize java.time.LocalDate: (java.time.format.DateTimeParseException) Text 'today' could not be parsed at index 0",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.time.LocalDate` from String \"today\": Failed to deserialize java.time.LocalDate: (java.time.format.DateTimeParseException) Text 'today' could not be parsed at index 0\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"date\"])",
+    "root": "java.time.format.DateTimeParseException",
+    "rootMessage": "Text 'today' could not be parsed at index 0"
+   }
+  },
+  {
+   "id": "temporals.txt:23",
+   "type": "recorder.json.Temporals",
+   "json": "{\"date\":null}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{ }"
+   }
+  },
+  {
+   "id": "temporals.txt:24",
+   "type": "recorder.json.Temporals",
+   "json": "{\"date\":[2024,2,29]}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"date\" : \"2024-02-29\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:25",
+   "type": "recorder.json.Temporals",
+   "json": "{\"date\":[2024,2]}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected token (END_OBJECT), expected END_ARRAY: Expected array to end",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Unexpected token (END_OBJECT), expected END_ARRAY: Expected array to end\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 17] (through reference chain: recorder.json.Temporals[\"date\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Unexpected token (END_OBJECT), expected END_ARRAY: Expected array to end\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 17] (through reference chain: recorder.json.Temporals[\"date\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:26",
+   "type": "recorder.json.Temporals",
+   "json": "{\"date\":[2024,2,29,1]}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected token (VALUE_NUMBER_INT), expected END_ARRAY: Expected array to end",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Unexpected token (VALUE_NUMBER_INT), expected END_ARRAY: Expected array to end\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 20] (through reference chain: recorder.json.Temporals[\"date\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Unexpected token (VALUE_NUMBER_INT), expected END_ARRAY: Expected array to end\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 20] (through reference chain: recorder.json.Temporals[\"date\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:27",
+   "type": "recorder.json.Temporals",
+   "json": "{\"date\":[2024,13,1]}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Invalid value for MonthOfYear (valid values 1 - 12): 13",
+    "cause": "com.fasterxml.jackson.databind.JsonMappingException",
+    "causeMessage": "Invalid value for MonthOfYear (valid values 1 - 12): 13 (through reference chain: recorder.json.Temporals[\"date\"])",
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Invalid value for MonthOfYear (valid values 1 - 12): 13"
+   }
+  },
+  {
+   "id": "temporals.txt:28",
+   "type": "recorder.json.Temporals",
+   "json": "{\"date\":[]}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{ }"
+   }
+  },
+  {
+   "id": "temporals.txt:29",
+   "type": "recorder.json.Temporals",
+   "json": "{\"date\":19782}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"date\" : \"2024-02-29\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:30",
+   "type": "recorder.json.Temporals",
+   "json": "{\"date\":-1}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"date\" : \"1969-12-31\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:31",
+   "type": "recorder.json.Temporals",
+   "json": "{\"date\":1.5}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Expected array or string",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"date\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"date\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:32",
+   "type": "recorder.json.Temporals",
+   "json": "{\"date\":true}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Expected array or string",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"date\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"date\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:33",
+   "type": "recorder.json.Temporals",
+   "json": "{\"date\":{\"year\":2024}}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Expected array or string",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"date\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"date\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:34",
+   "type": "recorder.json.Temporals",
+   "json": "{\"dateTime\":\"2024-02-29T10:15:30\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:35",
+   "type": "recorder.json.Temporals",
+   "json": "{\"dateTime\":\"2024-02-29T10:15\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:36",
+   "type": "recorder.json.Temporals",
+   "json": "{\"dateTime\":\"2024-02-29T10:15:00\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:37",
+   "type": "recorder.json.Temporals",
+   "json": "{\"dateTime\":\"2024-02-29T10:15:30.1\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:38",
+   "type": "recorder.json.Temporals",
+   "json": "{\"dateTime\":\"2024-02-29T10:15:30.120\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:39",
+   "type": "recorder.json.Temporals",
+   "json": "{\"dateTime\":\"2024-02-29T10:15:30.123456\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:40",
+   "type": "recorder.json.Temporals",
+   "json": "{\"dateTime\":\"2024-02-29T10:15:30.123456789\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:41",
+   "type": "recorder.json.Temporals",
+   "json": "{\"dateTime\":\"2024-02-29T10:15:30.1234567891\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:42",
+   "type": "recorder.json.Temporals",
+   "json": "{\"dateTime\":\"2024-02-29T00:00:00\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:43",
+   "type": "recorder.json.Temporals",
+   "json": "{\"dateTime\":\"2024-02-29T24:00:00\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:44",
+   "type": "recorder.json.Temporals",
+   "json": "{\"dateTime\":\"2024-02-29T23:59:60\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:45",
+   "type": "recorder.json.Temporals",
+   "json": "{\"dateTime\":\"2024-02-29T10:15:30Z\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:46",
+   "type": "recorder.json.Temporals",
+   "json": "{\"dateTime\":\"2024-02-29T10:15:30+02:00\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:47",
+   "type": "recorder.json.Temporals",
+   "json": "{\"dateTime\":\"2024-02-29 10:15:30\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:48",
+   "type": "recorder.json.Temporals",
+   "json": "{\"dateTime\":\"2024-02-29\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:49",
+   "type": "recorder.json.Temporals",
+   "json": "{\"dateTime\":\"9999-12-31T23:59:59.999999999\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:50",
+   "type": "recorder.json.Temporals",
+   "json": "{\"dateTime\":\"+12345-01-01T00:00:00\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:51",
+   "type": "recorder.json.Temporals",
+   "json": "{\"dateTime\":\"\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:52",
+   "type": "recorder.json.Temporals",
+   "json": "{\"dateTime\":null}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 17] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 17] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:53",
+   "type": "recorder.json.Temporals",
+   "json": "{\"dateTime\":[2024,2,29,10,15]}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:54",
+   "type": "recorder.json.Temporals",
+   "json": "{\"dateTime\":[2024,2,29,10,15,30]}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:55",
+   "type": "recorder.json.Temporals",
+   "json": "{\"dateTime\":[2024,2,29,10,15,30,500]}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:56",
+   "type": "recorder.json.Temporals",
+   "json": "{\"dateTime\":[2024,2,29,10,15,30,123456789]}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:57",
+   "type": "recorder.json.Temporals",
+   "json": "{\"dateTime\":[2024,2,29]}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:58",
+   "type": "recorder.json.Temporals",
+   "json": "{\"dateTime\":1709201730}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable",
+    "cause": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 23] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized field \"dateTime\" (class recorder.json.Temporals), not marked as ignorable (9 known properties: \"instant\", \"offset\", \"duration\", \"zoned\", \"legacy\", \"uuid\", \"time\", \"date\", \"date_time\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 23] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:59",
+   "type": "recorder.json.Temporals",
+   "json": "{\"time\":\"10:15:30\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"time\" : \"10:15:30\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:60",
+   "type": "recorder.json.Temporals",
+   "json": "{\"time\":\"10:15\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"time\" : \"10:15:00\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:61",
+   "type": "recorder.json.Temporals",
+   "json": "{\"time\":\"10:15:00\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"time\" : \"10:15:00\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:62",
+   "type": "recorder.json.Temporals",
+   "json": "{\"time\":\"00:00\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"time\" : \"00:00:00\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:63",
+   "type": "recorder.json.Temporals",
+   "json": "{\"time\":\"23:59:59.999999999\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"time\" : \"23:59:59.999999999\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:64",
+   "type": "recorder.json.Temporals",
+   "json": "{\"time\":\"10:15:30.5\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"time\" : \"10:15:30.5\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:65",
+   "type": "recorder.json.Temporals",
+   "json": "{\"time\":\"24:00\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.time.LocalTime` from String \"24:00\": Failed to deserialize java.time.LocalTime: (java.time.format.DateTimeParseException) Text '24:00' could not be parsed: Invalid value for HourOfDay (valid values 0 - 23): 24",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.time.LocalTime` from String \"24:00\": Failed to deserialize java.time.LocalTime: (java.time.format.DateTimeParseException) Text '24:00' could not be parsed: Invalid value for HourOfDay (valid values 0 - 23): 24\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"time\"])",
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Invalid value for HourOfDay (valid values 0 - 23): 24"
+   }
+  },
+  {
+   "id": "temporals.txt:66",
+   "type": "recorder.json.Temporals",
+   "json": "{\"time\":\"1:15\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.time.LocalTime` from String \"1:15\": Failed to deserialize java.time.LocalTime: (java.time.format.DateTimeParseException) Text '1:15' could not be parsed at index 0",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.time.LocalTime` from String \"1:15\": Failed to deserialize java.time.LocalTime: (java.time.format.DateTimeParseException) Text '1:15' could not be parsed at index 0\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"time\"])",
+    "root": "java.time.format.DateTimeParseException",
+    "rootMessage": "Text '1:15' could not be parsed at index 0"
+   }
+  },
+  {
+   "id": "temporals.txt:67",
+   "type": "recorder.json.Temporals",
+   "json": "{\"time\":\"10:15:30Z\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.time.LocalTime` from String \"10:15:30Z\": Failed to deserialize java.time.LocalTime: (java.time.format.DateTimeParseException) Text '10:15:30Z' could not be parsed, unparsed text found at index 8",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.time.LocalTime` from String \"10:15:30Z\": Failed to deserialize java.time.LocalTime: (java.time.format.DateTimeParseException) Text '10:15:30Z' could not be parsed, unparsed text found at index 8\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"time\"])",
+    "root": "java.time.format.DateTimeParseException",
+    "rootMessage": "Text '10:15:30Z' could not be parsed, unparsed text found at index 8"
+   }
+  },
+  {
+   "id": "temporals.txt:68",
+   "type": "recorder.json.Temporals",
+   "json": "{\"time\":\"\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{ }"
+   }
+  },
+  {
+   "id": "temporals.txt:69",
+   "type": "recorder.json.Temporals",
+   "json": "{\"time\":[10,15]}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"time\" : \"10:15:00\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:70",
+   "type": "recorder.json.Temporals",
+   "json": "{\"time\":[10,15,30,5]}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"time\" : \"10:15:30.000000005\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:71",
+   "type": "recorder.json.Temporals",
+   "json": "{\"time\":3600}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: raw timestamp (3600) not allowed for `java.time.LocalTime`: need additional information such as an offset or time-zone (see class Javadocs)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "raw timestamp (3600) not allowed for `java.time.LocalTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"time\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "raw timestamp (3600) not allowed for `java.time.LocalTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"time\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:72",
+   "type": "recorder.json.Temporals",
+   "json": "{\"instant\":\"2024-02-29T10:15:30Z\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"instant\" : \"2024-02-29T10:15:30Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:73",
+   "type": "recorder.json.Temporals",
+   "json": "{\"instant\":\"2024-02-29T10:15:30.000Z\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"instant\" : \"2024-02-29T10:15:30Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:74",
+   "type": "recorder.json.Temporals",
+   "json": "{\"instant\":\"2024-02-29T10:15:30.5Z\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"instant\" : \"2024-02-29T10:15:30.500Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:75",
+   "type": "recorder.json.Temporals",
+   "json": "{\"instant\":\"2024-02-29T10:15:30.123456Z\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"instant\" : \"2024-02-29T10:15:30.123456Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:76",
+   "type": "recorder.json.Temporals",
+   "json": "{\"instant\":\"2024-02-29T10:15:30.123456789Z\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"instant\" : \"2024-02-29T10:15:30.123456789Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:77",
+   "type": "recorder.json.Temporals",
+   "json": "{\"instant\":\"2024-02-29T10:15:30+02:00\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"instant\" : \"2024-02-29T08:15:30Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:78",
+   "type": "recorder.json.Temporals",
+   "json": "{\"instant\":\"2024-02-29T10:15:30-05:30\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"instant\" : \"2024-02-29T15:45:30Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:79",
+   "type": "recorder.json.Temporals",
+   "json": "{\"instant\":\"2024-02-29T10:15:30+0200\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.time.Instant` from String \"2024-02-29T10:15:30+0200\": Failed to deserialize java.time.Instant: (java.time.format.DateTimeParseException) Text '2024-02-29T10:15:30+0200' could not be parsed at index 19",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.time.Instant` from String \"2024-02-29T10:15:30+0200\": Failed to deserialize java.time.Instant: (java.time.format.DateTimeParseException) Text '2024-02-29T10:15:30+0200' could not be parsed at index 19\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Temporals[\"instant\"])",
+    "root": "java.time.format.DateTimeParseException",
+    "rootMessage": "Text '2024-02-29T10:15:30+0200' could not be parsed at index 19"
+   }
+  },
+  {
+   "id": "temporals.txt:80",
+   "type": "recorder.json.Temporals",
+   "json": "{\"instant\":\"2024-02-29T10:15:30+02\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.time.Instant` from String \"2024-02-29T10:15:30+02\": Failed to deserialize java.time.Instant: (java.time.format.DateTimeParseException) Text '2024-02-29T10:15:30+02' could not be parsed at index 19",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.time.Instant` from String \"2024-02-29T10:15:30+02\": Failed to deserialize java.time.Instant: (java.time.format.DateTimeParseException) Text '2024-02-29T10:15:30+02' could not be parsed at index 19\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Temporals[\"instant\"])",
+    "root": "java.time.format.DateTimeParseException",
+    "rootMessage": "Text '2024-02-29T10:15:30+02' could not be parsed at index 19"
+   }
+  },
+  {
+   "id": "temporals.txt:81",
+   "type": "recorder.json.Temporals",
+   "json": "{\"instant\":\"2024-02-29T10:15:30\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.time.Instant` from String \"2024-02-29T10:15:30\": Failed to deserialize java.time.Instant: (java.time.format.DateTimeParseException) Text '2024-02-29T10:15:30' could not be parsed at index 19",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.time.Instant` from String \"2024-02-29T10:15:30\": Failed to deserialize java.time.Instant: (java.time.format.DateTimeParseException) Text '2024-02-29T10:15:30' could not be parsed at index 19\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Temporals[\"instant\"])",
+    "root": "java.time.format.DateTimeParseException",
+    "rootMessage": "Text '2024-02-29T10:15:30' could not be parsed at index 19"
+   }
+  },
+  {
+   "id": "temporals.txt:82",
+   "type": "recorder.json.Temporals",
+   "json": "{\"instant\":\"2024-02-29T10:15Z\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.time.Instant` from String \"2024-02-29T10:15Z\": Failed to deserialize java.time.Instant: (java.time.format.DateTimeParseException) Text '2024-02-29T10:15Z' could not be parsed at index 16",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.time.Instant` from String \"2024-02-29T10:15Z\": Failed to deserialize java.time.Instant: (java.time.format.DateTimeParseException) Text '2024-02-29T10:15Z' could not be parsed at index 16\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Temporals[\"instant\"])",
+    "root": "java.time.format.DateTimeParseException",
+    "rootMessage": "Text '2024-02-29T10:15Z' could not be parsed at index 16"
+   }
+  },
+  {
+   "id": "temporals.txt:83",
+   "type": "recorder.json.Temporals",
+   "json": "{\"instant\":\"2024-02-29\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.time.Instant` from String \"2024-02-29\": Failed to deserialize java.time.Instant: (java.time.format.DateTimeParseException) Text '2024-02-29' could not be parsed at index 10",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.time.Instant` from String \"2024-02-29\": Failed to deserialize java.time.Instant: (java.time.format.DateTimeParseException) Text '2024-02-29' could not be parsed at index 10\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Temporals[\"instant\"])",
+    "root": "java.time.format.DateTimeParseException",
+    "rootMessage": "Text '2024-02-29' could not be parsed at index 10"
+   }
+  },
+  {
+   "id": "temporals.txt:84",
+   "type": "recorder.json.Temporals",
+   "json": "{\"instant\":\"1970-01-01T00:00:00Z\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"instant\" : \"1970-01-01T00:00:00Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:85",
+   "type": "recorder.json.Temporals",
+   "json": "{\"instant\":\"1969-12-31T23:59:59.999Z\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"instant\" : \"1969-12-31T23:59:59.999Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:86",
+   "type": "recorder.json.Temporals",
+   "json": "{\"instant\":\"0001-01-01T00:00:00Z\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"instant\" : \"0001-01-01T00:00:00Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:87",
+   "type": "recorder.json.Temporals",
+   "json": "{\"instant\":\"9999-12-31T23:59:59Z\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"instant\" : \"9999-12-31T23:59:59Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:88",
+   "type": "recorder.json.Temporals",
+   "json": "{\"instant\":\"+10000-01-01T00:00:00Z\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"instant\" : \"+10000-01-01T00:00:00Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:89",
+   "type": "recorder.json.Temporals",
+   "json": "{\"instant\":\"-0001-01-01T00:00:00Z\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"instant\" : \"-0001-01-01T00:00:00Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:90",
+   "type": "recorder.json.Temporals",
+   "json": "{\"instant\":1709201730}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"instant\" : \"2024-02-29T10:15:30Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:91",
+   "type": "recorder.json.Temporals",
+   "json": "{\"instant\":1709201730.5}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"instant\" : \"2024-02-29T10:15:30.500Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:92",
+   "type": "recorder.json.Temporals",
+   "json": "{\"instant\":1709201730.123456789}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"instant\" : \"2024-02-29T10:15:30.123456789Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:93",
+   "type": "recorder.json.Temporals",
+   "json": "{\"instant\":-1.5}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"instant\" : \"1969-12-31T23:59:58.500Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:94",
+   "type": "recorder.json.Temporals",
+   "json": "{\"instant\":0}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"instant\" : \"1970-01-01T00:00:00Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:95",
+   "type": "recorder.json.Temporals",
+   "json": "{\"instant\":\"1709201730\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"instant\" : \"2024-02-29T10:15:30Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:96",
+   "type": "recorder.json.Temporals",
+   "json": "{\"instant\":\"1709201730.5\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"instant\" : \"2024-02-29T10:15:30.500Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:97",
+   "type": "recorder.json.Temporals",
+   "json": "{\"instant\":\"\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{ }"
+   }
+  },
+  {
+   "id": "temporals.txt:98",
+   "type": "recorder.json.Temporals",
+   "json": "{\"instant\":null}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{ }"
+   }
+  },
+  {
+   "id": "temporals.txt:99",
+   "type": "recorder.json.Temporals",
+   "json": "{\"instant\":true}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected token (VALUE_TRUE), expected one of [VALUE_STRING, VALUE_NUMBER_INT, VALUE_NUMBER_FLOAT] for java.time.Instant value",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Unexpected token (VALUE_TRUE), expected one of [VALUE_STRING, VALUE_NUMBER_INT, VALUE_NUMBER_FLOAT] for java.time.Instant value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Temporals[\"instant\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Unexpected token (VALUE_TRUE), expected one of [VALUE_STRING, VALUE_NUMBER_INT, VALUE_NUMBER_FLOAT] for java.time.Instant value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Temporals[\"instant\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:100",
+   "type": "recorder.json.Temporals",
+   "json": "{\"offset\":\"2024-02-29T10:15:30+02:00\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"offset\" : \"2024-02-29T08:15:30Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:101",
+   "type": "recorder.json.Temporals",
+   "json": "{\"offset\":\"2024-02-29T10:15:30Z\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"offset\" : \"2024-02-29T10:15:30Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:102",
+   "type": "recorder.json.Temporals",
+   "json": "{\"offset\":\"2024-02-29T10:15:30.250-08:00\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"offset\" : \"2024-02-29T18:15:30.25Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:103",
+   "type": "recorder.json.Temporals",
+   "json": "{\"offset\":\"2024-02-29T10:15+02:00\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"offset\" : \"2024-02-29T08:15:00Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:104",
+   "type": "recorder.json.Temporals",
+   "json": "{\"offset\":\"2024-02-29T10:15:30+02:00:30\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"offset\" : \"2024-02-29T08:15:00Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:105",
+   "type": "recorder.json.Temporals",
+   "json": "{\"offset\":\"2024-02-29T10:15:30+0200\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"offset\" : \"2024-02-29T08:15:30Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:106",
+   "type": "recorder.json.Temporals",
+   "json": "{\"offset\":\"2024-02-29T10:15:30\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.time.OffsetDateTime` from String \"2024-02-29T10:15:30\": Failed to deserialize java.time.OffsetDateTime: (java.time.format.DateTimeParseException) Text '2024-02-29T10:15:30' could not be parsed at index 19",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.time.OffsetDateTime` from String \"2024-02-29T10:15:30\": Failed to deserialize java.time.OffsetDateTime: (java.time.format.DateTimeParseException) Text '2024-02-29T10:15:30' could not be parsed at index 19\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"offset\"])",
+    "root": "java.time.format.DateTimeParseException",
+    "rootMessage": "Text '2024-02-29T10:15:30' could not be parsed at index 19"
+   }
+  },
+  {
+   "id": "temporals.txt:107",
+   "type": "recorder.json.Temporals",
+   "json": "{\"offset\":\"2024-02-29T10:15:30+02:00[Europe/Paris]\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.time.OffsetDateTime` from String \"2024-02-29T10:15:30+02:00[Europe/Paris]\": Failed to deserialize java.time.OffsetDateTime: (java.time.format.DateTimeParseException) Text '2024-02-29T10:15:30+02:00[Europe/Paris]' could not be parsed, unparsed text found at index 25",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.time.OffsetDateTime` from String \"2024-02-29T10:15:30+02:00[Europe/Paris]\": Failed to deserialize java.time.OffsetDateTime: (java.time.format.DateTimeParseException) Text '2024-02-29T10:15:30+02:00[Europe/Paris]' could not be parsed, unparsed text found at index 25\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"offset\"])",
+    "root": "java.time.format.DateTimeParseException",
+    "rootMessage": "Text '2024-02-29T10:15:30+02:00[Europe/Paris]' could not be parsed, unparsed text found at index 25"
+   }
+  },
+  {
+   "id": "temporals.txt:108",
+   "type": "recorder.json.Temporals",
+   "json": "{\"offset\":\"2024-12-31T23:30:00-01:00\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"offset\" : \"2025-01-01T00:30:00Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:109",
+   "type": "recorder.json.Temporals",
+   "json": "{\"offset\":1709201730}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"offset\" : \"2024-02-29T10:15:30Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:110",
+   "type": "recorder.json.Temporals",
+   "json": "{\"offset\":1709201730.25}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"offset\" : \"2024-02-29T10:15:30.25Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:111",
+   "type": "recorder.json.Temporals",
+   "json": "{\"offset\":\"\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{ }"
+   }
+  },
+  {
+   "id": "temporals.txt:112",
+   "type": "recorder.json.Temporals",
+   "json": "{\"zoned\":\"2024-02-29T10:15:30+01:00[Europe/Paris]\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"zoned\" : \"2024-02-29T09:15:30Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:113",
+   "type": "recorder.json.Temporals",
+   "json": "{\"zoned\":\"2024-07-01T10:15:30+02:00[Europe/Paris]\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"zoned\" : \"2024-07-01T08:15:30Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:114",
+   "type": "recorder.json.Temporals",
+   "json": "{\"zoned\":\"2024-02-29T10:15:30Z\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"zoned\" : \"2024-02-29T10:15:30Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:115",
+   "type": "recorder.json.Temporals",
+   "json": "{\"zoned\":\"2024-02-29T10:15:30+02:00\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"zoned\" : \"2024-02-29T08:15:30Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:116",
+   "type": "recorder.json.Temporals",
+   "json": "{\"zoned\":\"2024-02-29T10:15:30Z[UTC]\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"zoned\" : \"2024-02-29T10:15:30Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:117",
+   "type": "recorder.json.Temporals",
+   "json": "{\"zoned\":\"2024-02-29T10:15:30-05:00[America/New_York]\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"zoned\" : \"2024-02-29T15:15:30Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:118",
+   "type": "recorder.json.Temporals",
+   "json": "{\"zoned\":\"2024-02-29T10:15:30\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.time.ZonedDateTime` from String \"2024-02-29T10:15:30\": Failed to deserialize java.time.ZonedDateTime: (java.time.format.DateTimeParseException) Text '2024-02-29T10:15:30' could not be parsed at index 19",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.time.ZonedDateTime` from String \"2024-02-29T10:15:30\": Failed to deserialize java.time.ZonedDateTime: (java.time.format.DateTimeParseException) Text '2024-02-29T10:15:30' could not be parsed at index 19\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 10] (through reference chain: recorder.json.Temporals[\"zoned\"])",
+    "root": "java.time.format.DateTimeParseException",
+    "rootMessage": "Text '2024-02-29T10:15:30' could not be parsed at index 19"
+   }
+  },
+  {
+   "id": "temporals.txt:119",
+   "type": "recorder.json.Temporals",
+   "json": "{\"zoned\":1709201730}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"zoned\" : \"2024-02-29T10:15:30Z\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:120",
+   "type": "recorder.json.Temporals",
+   "json": "{\"zoned\":\"\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{ }"
+   }
+  },
+  {
+   "id": "temporals.txt:121",
+   "type": "recorder.json.Temporals",
+   "json": "{\"legacy\":\"2024-02-29T10:15:30.000+00:00\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"legacy\" : \"2024-02-29T10:15:30.000+00:00\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:122",
+   "type": "recorder.json.Temporals",
+   "json": "{\"legacy\":\"2024-02-29T10:15:30.123+02:00\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"legacy\" : \"2024-02-29T08:15:30.123+00:00\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:123",
+   "type": "recorder.json.Temporals",
+   "json": "{\"legacy\":\"2024-02-29T10:15:30Z\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"legacy\" : \"2024-02-29T10:15:30.000+00:00\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:124",
+   "type": "recorder.json.Temporals",
+   "json": "{\"legacy\":\"2024-02-29T10:15:30\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"legacy\" : \"2024-02-29T10:15:30.000+00:00\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:125",
+   "type": "recorder.json.Temporals",
+   "json": "{\"legacy\":\"2024-02-29T10:15\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"legacy\" : \"2024-02-29T10:15:00.000+00:00\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:126",
+   "type": "recorder.json.Temporals",
+   "json": "{\"legacy\":\"2024-02-29T10:15:30.5Z\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"legacy\" : \"2024-02-29T10:15:30.500+00:00\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:127",
+   "type": "recorder.json.Temporals",
+   "json": "{\"legacy\":\"2024-02-29T10:15:30.123456Z\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"legacy\" : \"2024-02-29T10:15:30.123+00:00\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:128",
+   "type": "recorder.json.Temporals",
+   "json": "{\"legacy\":\"2024-02-29T10:15:30+0200\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"legacy\" : \"2024-02-29T08:15:30.000+00:00\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:129",
+   "type": "recorder.json.Temporals",
+   "json": "{\"legacy\":\"2024-02-29T10:15:30+02\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"legacy\" : \"2024-02-29T08:15:30.000+00:00\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:130",
+   "type": "recorder.json.Temporals",
+   "json": "{\"legacy\":\"2024-02-29\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"legacy\" : \"2024-02-29T00:00:00.000+00:00\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:131",
+   "type": "recorder.json.Temporals",
+   "json": "{\"legacy\":\"2024-02-30\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"legacy\" : \"2024-03-01T00:00:00.000+00:00\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:132",
+   "type": "recorder.json.Temporals",
+   "json": "{\"legacy\":\"2024-02-29 10:15:30\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.Date` from String \"2024-02-29 10:15:30\": not a valid representation (error: Failed to parse Date value '2024-02-29 10:15:30': Cannot parse date \"2024-02-29 10:15:30\": while it seems to fit format 'yyyy-MM-dd'T'HH:mm:ss.SSSX', parsing fails (leniency? null))",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.util.Date` from String \"2024-02-29 10:15:30\": not a valid representation (error: Failed to parse Date value '2024-02-29 10:15:30': Cannot parse date \"2024-02-29 10:15:30\": while it seems to fit format 'yyyy-MM-dd'T'HH:mm:ss.SSSX', parsing fails (leniency? null))\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.util.Date` from String \"2024-02-29 10:15:30\": not a valid representation (error: Failed to parse Date value '2024-02-29 10:15:30': Cannot parse date \"2024-02-29 10:15:30\": while it seems to fit format 'yyyy-MM-dd'T'HH:mm:ss.SSSX', parsing fails (leniency? null))\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:133",
+   "type": "recorder.json.Temporals",
+   "json": "{\"legacy\":\"Thu, 29 Feb 2024 10:15:30 GMT\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"legacy\" : \"2024-02-29T10:15:30.000+00:00\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:134",
+   "type": "recorder.json.Temporals",
+   "json": "{\"legacy\":1709201730123}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"legacy\" : \"2024-02-29T10:15:30.123+00:00\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:135",
+   "type": "recorder.json.Temporals",
+   "json": "{\"legacy\":-1}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"legacy\" : \"1969-12-31T23:59:59.999+00:00\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:136",
+   "type": "recorder.json.Temporals",
+   "json": "{\"legacy\":\"1709201730123\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"legacy\" : \"2024-02-29T10:15:30.123+00:00\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:137",
+   "type": "recorder.json.Temporals",
+   "json": "{\"legacy\":1.5}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.Date` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:138",
+   "type": "recorder.json.Temporals",
+   "json": "{\"legacy\":\"\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{ }"
+   }
+  },
+  {
+   "id": "temporals.txt:139",
+   "type": "recorder.json.Temporals",
+   "json": "{\"legacy\":\"soon\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.Date` from String \"soon\": not a valid representation (error: Failed to parse Date value 'soon': Cannot parse date \"soon\": not compatible with any of standard forms (\"yyyy-MM-dd'T'HH:mm:ss.SSSX\", \"yyyy-MM-dd'T'HH:mm:ss.SSS\", \"EEE, dd MMM yyyy HH:mm:ss zzz\", \"yyyy-MM-dd\"))",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.util.Date` from String \"soon\": not a valid representation (error: Failed to parse Date value 'soon': Cannot parse date \"soon\": not compatible with any of standard forms (\"yyyy-MM-dd'T'HH:mm:ss.SSSX\", \"yyyy-MM-dd'T'HH:mm:ss.SSS\", \"EEE, dd MMM yyyy HH:mm:ss zzz\", \"yyyy-MM-dd\"))\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.util.Date` from String \"soon\": not a valid representation (error: Failed to parse Date value 'soon': Cannot parse date \"soon\": not compatible with any of standard forms (\"yyyy-MM-dd'T'HH:mm:ss.SSSX\", \"yyyy-MM-dd'T'HH:mm:ss.SSS\", \"EEE, dd MMM yyyy HH:mm:ss zzz\", \"yyyy-MM-dd\"))\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:140",
+   "type": "recorder.json.Temporals",
+   "json": "{\"legacy\":null}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{ }"
+   }
+  },
+  {
+   "id": "temporals.txt:141",
+   "type": "recorder.json.Temporals",
+   "json": "{\"duration\":\"PT1H30M\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"duration\" : \"PT1H30M\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:142",
+   "type": "recorder.json.Temporals",
+   "json": "{\"duration\":\"PT0S\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"duration\" : \"PT0S\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:143",
+   "type": "recorder.json.Temporals",
+   "json": "{\"duration\":\"PT0.5S\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"duration\" : \"PT0.5S\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:144",
+   "type": "recorder.json.Temporals",
+   "json": "{\"duration\":\"PT1.000000001S\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"duration\" : \"PT1.000000001S\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:145",
+   "type": "recorder.json.Temporals",
+   "json": "{\"duration\":\"P1D\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"duration\" : \"PT24H\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:146",
+   "type": "recorder.json.Temporals",
+   "json": "{\"duration\":\"P1DT2H3M4.5S\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"duration\" : \"PT26H3M4.5S\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:147",
+   "type": "recorder.json.Temporals",
+   "json": "{\"duration\":\"PT-1.5S\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"duration\" : \"PT-1.5S\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:148",
+   "type": "recorder.json.Temporals",
+   "json": "{\"duration\":\"-PT1H\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"duration\" : \"PT-1H\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:149",
+   "type": "recorder.json.Temporals",
+   "json": "{\"duration\":\"PT36H\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"duration\" : \"PT36H\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:150",
+   "type": "recorder.json.Temporals",
+   "json": "{\"duration\":\"PT90M\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"duration\" : \"PT1H30M\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:151",
+   "type": "recorder.json.Temporals",
+   "json": "{\"duration\":\"pt1h\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"duration\" : \"PT1H\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:152",
+   "type": "recorder.json.Temporals",
+   "json": "{\"duration\":\"P1W\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.time.Duration` from String \"P1W\": Failed to deserialize java.time.Duration: (java.time.format.DateTimeParseException) Text cannot be parsed to a Duration",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.time.Duration` from String \"P1W\": Failed to deserialize java.time.Duration: (java.time.format.DateTimeParseException) Text cannot be parsed to a Duration\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Temporals[\"duration\"])",
+    "root": "java.time.format.DateTimeParseException",
+    "rootMessage": "Text cannot be parsed to a Duration"
+   }
+  },
+  {
+   "id": "temporals.txt:153",
+   "type": "recorder.json.Temporals",
+   "json": "{\"duration\":\"P1M\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.time.Duration` from String \"P1M\": Failed to deserialize java.time.Duration: (java.time.format.DateTimeParseException) Text cannot be parsed to a Duration",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.time.Duration` from String \"P1M\": Failed to deserialize java.time.Duration: (java.time.format.DateTimeParseException) Text cannot be parsed to a Duration\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Temporals[\"duration\"])",
+    "root": "java.time.format.DateTimeParseException",
+    "rootMessage": "Text cannot be parsed to a Duration"
+   }
+  },
+  {
+   "id": "temporals.txt:154",
+   "type": "recorder.json.Temporals",
+   "json": "{\"duration\":\"1h\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.time.Duration` from String \"1h\": Failed to deserialize java.time.Duration: (java.time.format.DateTimeParseException) Text cannot be parsed to a Duration",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.time.Duration` from String \"1h\": Failed to deserialize java.time.Duration: (java.time.format.DateTimeParseException) Text cannot be parsed to a Duration\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Temporals[\"duration\"])",
+    "root": "java.time.format.DateTimeParseException",
+    "rootMessage": "Text cannot be parsed to a Duration"
+   }
+  },
+  {
+   "id": "temporals.txt:155",
+   "type": "recorder.json.Temporals",
+   "json": "{\"duration\":90}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"duration\" : \"PT1M30S\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:156",
+   "type": "recorder.json.Temporals",
+   "json": "{\"duration\":90.5}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"duration\" : \"PT1M30.5S\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:157",
+   "type": "recorder.json.Temporals",
+   "json": "{\"duration\":-0.000000001}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"duration\" : \"PT-0.000000001S\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:158",
+   "type": "recorder.json.Temporals",
+   "json": "{\"duration\":\"\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{ }"
+   }
+  },
+  {
+   "id": "temporals.txt:159",
+   "type": "recorder.json.Temporals",
+   "json": "{\"duration\":null}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{ }"
+   }
+  },
+  {
+   "id": "temporals.txt:160",
+   "type": "recorder.json.Temporals",
+   "json": "{\"uuid\":\"123e4567-e89b-12d3-a456-426614174000\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"uuid\" : \"123e4567-e89b-12d3-a456-426614174000\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:161",
+   "type": "recorder.json.Temporals",
+   "json": "{\"uuid\":\"123E4567-E89B-12D3-A456-426614174000\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"uuid\" : \"123e4567-e89b-12d3-a456-426614174000\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:162",
+   "type": "recorder.json.Temporals",
+   "json": "{\"uuid\":\"00000000-0000-0000-0000-000000000000\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"uuid\" : \"00000000-0000-0000-0000-000000000000\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:163",
+   "type": "recorder.json.Temporals",
+   "json": "{\"uuid\":\"123e4567e89b12d3a456426614174000\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.UUID` from String \"123e4567e89b12d3a456426614174000\": UUID has to be represented by standard 36-char representation",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.util.UUID` from String \"123e4567e89b12d3a456426614174000\": UUID has to be represented by standard 36-char representation\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"uuid\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.util.UUID` from String \"123e4567e89b12d3a456426614174000\": UUID has to be represented by standard 36-char representation\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"uuid\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:164",
+   "type": "recorder.json.Temporals",
+   "json": "{\"uuid\":\"1-2-3-4-5\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.UUID` from String \"1-2-3-4-5\": UUID has to be represented by standard 36-char representation",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.util.UUID` from String \"1-2-3-4-5\": UUID has to be represented by standard 36-char representation\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"uuid\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.util.UUID` from String \"1-2-3-4-5\": UUID has to be represented by standard 36-char representation\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"uuid\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:165",
+   "type": "recorder.json.Temporals",
+   "json": "{\"uuid\":\"not-a-uuid\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.UUID` from String \"not-a-uuid\": UUID has to be represented by standard 36-char representation",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.util.UUID` from String \"not-a-uuid\": UUID has to be represented by standard 36-char representation\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"uuid\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.util.UUID` from String \"not-a-uuid\": UUID has to be represented by standard 36-char representation\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"uuid\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:166",
+   "type": "recorder.json.Temporals",
+   "json": "{\"uuid\":\"EjRWeBI0VngSNFZ4EjRWeA==\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"uuid\" : \"12345678-1234-5678-1234-567812345678\"\n}"
+   }
+  },
+  {
+   "id": "temporals.txt:167",
+   "type": "recorder.json.Temporals",
+   "json": "{\"uuid\":\"\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{ }"
+   }
+  },
+  {
+   "id": "temporals.txt:168",
+   "type": "recorder.json.Temporals",
+   "json": "{\"uuid\":123}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.UUID` from String \"123\": UUID has to be represented by standard 36-char representation",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.util.UUID` from String \"123\": UUID has to be represented by standard 36-char representation\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"uuid\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.util.UUID` from String \"123\": UUID has to be represented by standard 36-char representation\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"uuid\"])"
+   }
+  },
+  {
+   "id": "temporals.txt:169",
+   "type": "recorder.json.Temporals",
+   "json": "{\"uuid\":null}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{ }"
+   }
+  },
+  {
+   "id": "temporals.txt:171",
+   "type": "java.time.LocalDate",
+   "json": "\"2024-02-29\"",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"2024-02-29\""
+   }
+  },
+  {
+   "id": "temporals.txt:172",
+   "type": "java.time.LocalDate",
+   "json": "null",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": false,
+    "exception": "java.lang.NullPointerException",
+    "message": "Cannot invoke \"Object.getClass()\" because \"object\" is null",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.lang.NullPointerException",
+    "rootMessage": "Cannot invoke \"Object.getClass()\" because \"object\" is null"
+   }
+  },
+  {
+   "id": "temporals.txt:173",
+   "type": "java.time.LocalDate",
+   "json": "\"x\"",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.time.LocalDate` from String \"x\": Failed to deserialize java.time.LocalDate: (java.time.format.DateTimeParseException) Text 'x' could not be parsed at index 0",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.time.LocalDate` from String \"x\": Failed to deserialize java.time.LocalDate: (java.time.format.DateTimeParseException) Text 'x' could not be parsed at index 0\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "java.time.format.DateTimeParseException",
+    "rootMessage": "Text 'x' could not be parsed at index 0"
+   }
+  },
+  {
+   "id": "temporals.txt:175",
+   "type": "java.time.Instant",
+   "json": "\"2024-02-29T10:15:30Z\"",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"2024-02-29T10:15:30Z\""
+   }
+  },
+  {
+   "id": "temporals.txt:177",
+   "type": "java.util.List<java.time.LocalDate>",
+   "json": "[\"2024-02-29\",\"2025-01-01\",null]",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "[ \"2024-02-29\", \"2025-01-01\", null ]"
+   }
+  },
+  {
+   "id": "temporals.txt:179",
+   "type": "java.util.Map<java.time.LocalDate,java.lang.String>",
+   "json": "{\"2024-02-29\":\"leap\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"2024-02-29\" : \"leap\"\n}"
+   }
+  }
+ ],
+ "recorded": {
+  "boot": "3.5.16",
+  "jackson": "2.21.4",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "jackson-a",
+  "profiles": "jackson-a",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "6.2.19",
+  "timezone": "UTC",
+  "validator": "8.0.3.Final"
+ }
+}

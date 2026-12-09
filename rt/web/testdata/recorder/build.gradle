@@ -1,0 +1,39 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+// The recorder: a real Spring Boot application whose behaviour is the
+// ground truth for rt/web and rt/json. It deliberately avoids the Spring
+// Boot Gradle plugin so that one build file works for every Boot line:
+// only the BOM version changes.
+plugins {
+    id 'java'
+    id 'application'
+}
+
+def bootVersion = providers.gradleProperty('bootVersion').get()
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation platform("org.springframework.boot:spring-boot-dependencies:${bootVersion}")
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs << '-parameters'
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+application {
+    mainClass = 'recorder.App'
+}
+
+// Build output goes outside the repository when asked (scratch-root).
+def out = providers.gradleProperty('recorderBuildDir')
+if (out.present) {
+    layout.buildDirectory = file(out.get())
+}

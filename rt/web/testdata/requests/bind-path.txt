@@ -1,0 +1,148 @@
+# @PathVariable conversion.
+@@ profiles=default,errors,problem
+
+GET /bind/path/string/abc
+
+GET /bind/path/string/a%20b%2Bc
+
+GET /bind/path/string/%E2%82%AC
+
+GET /bind/path/string/%20lead
+
+GET /bind/path/int/42
+
+GET /bind/path/int/-7
+
+GET /bind/path/int/+7
+
+GET /bind/path/int/007
+
+GET /bind/path/int/0x1F
+
+GET /bind/path/int/%2310
+
+GET /bind/path/int/%2042%20
+
+GET /bind/path/int/2147483647
+
+GET /bind/path/int/2147483648
+
+GET /bind/path/int/abc
+
+GET /bind/path/int/1.5
+
+GET /bind/path/int/1e3
+
+GET /bind/path/int/1_000
+
+GET /bind/path/int/
+
+GET /bind/path/long/9223372036854775807
+
+GET /bind/path/long/9223372036854775808
+
+GET /bind/path/long/12L
+
+GET /bind/path/long/-0
+
+GET /bind/path/integer/5
+
+GET /bind/path/integer/x
+
+GET /bind/path/short/32767
+
+GET /bind/path/short/32768
+
+GET /bind/path/bool/true
+
+GET /bind/path/bool/TRUE
+
+GET /bind/path/bool/on
+
+GET /bind/path/bool/yes
+
+GET /bind/path/bool/1
+
+GET /bind/path/bool/false
+
+GET /bind/path/bool/off
+
+GET /bind/path/bool/no
+
+GET /bind/path/bool/0
+
+GET /bind/path/bool/maybe
+
+GET /bind/path/bool/2
+
+GET /bind/path/bool/%20true
+
+GET /bind/path/double/1.5
+
+GET /bind/path/double/1
+
+GET /bind/path/double/1e3
+
+GET /bind/path/double/-0.0
+
+GET /bind/path/double/NaN
+
+GET /bind/path/double/Infinity
+
+GET /bind/path/double/1.0E-5
+
+GET /bind/path/double/123456789.123
+
+GET /bind/path/double/0.1f
+
+GET /bind/path/double/1,5
+
+GET /bind/path/double/abc
+
+GET /bind/path/decimal/1.50
+
+GET /bind/path/decimal/1E+3
+
+GET /bind/path/decimal/-0.000
+
+GET /bind/path/decimal/abc
+
+GET /bind/path/uuid/123e4567-e89b-12d3-a456-426614174000
+
+GET /bind/path/uuid/123E4567-E89B-12D3-A456-426614174000
+
+GET /bind/path/uuid/1-2-3-4-5
+
+GET /bind/path/uuid/not-a-uuid
+
+GET /bind/path/uuid/123e4567e89b12d3a456426614174000
+
+GET /bind/path/enum/RED
+
+GET /bind/path/enum/red
+
+GET /bind/path/enum/PURPLE
+
+GET /bind/path/enum/%20GREEN%20
+
+GET /bind/path/date/2024-02-29
+
+GET /bind/path/date/2023-02-29
+
+GET /bind/path/date/2024-2-9
+
+GET /bind/path/date/20240229
+
+GET /bind/path/date/tomorrow
+
+GET /bind/path/named/77
+
+GET /bind/path/named/x
+
+GET /bind/path/optional
+
+GET /bind/path/optional/3
+
+GET /bind/path/optional/x
+
+GET /bind/path/missing

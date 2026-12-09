@@ -60,3 +60,11 @@ apt-libs:
 
 frontend-apt-test: apt-libs
 	JAGO_APT_LIBS=$(APT_LIBS) go test ./internal/frontend/
+
+# --- web and JSON packs (rt/web, rt/json) ------------------------------
+# Re-recording their fixtures from real Spring is the cvfile target
+# web-record (it boots a JVM per profile); see rt/web/README.md.
+.PHONY: web-test
+web-test:
+	go vet ./rt/web/... ./rt/json/...
+	go test ./rt/web/... ./rt/json/...

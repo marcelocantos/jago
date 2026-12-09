@@ -1,0 +1,126 @@
+# Path patterns and best-match ordering.
+@@ profiles=default
+
+GET /routing
+
+GET /routing/
+
+GET /routing/literal
+
+GET /routing/literal/
+
+GET /routing/LITERAL
+
+GET /routing/literal?x=1
+
+GET /routing/nope
+
+GET /routing/slash
+
+GET /routing/slash/
+
+GET /routing/items/42
+
+GET /routing/items/special
+
+GET /routing/items/a%20b
+
+GET /routing/items/a+b
+
+GET /routing/items/caf%C3%A9
+
+GET /routing/items/abc;x=1
+
+GET /routing/items/a.b.json
+
+GET /routing/items/
+
+GET /routing/items
+
+GET /routing/items/1/2
+
+GET /routing/items/7/parts/9
+
+GET /routing/items/7/parts/
+
+GET /routing/regex/12
+
+GET /routing/regex/ab
+
+GET /routing/regex/A1
+
+GET /routing/regex/12ab
+
+GET /routing/version/1.2
+
+GET /routing/version/1.x
+
+GET /routing/version/10.20
+
+GET /routing/wild
+
+GET /routing/wild/
+
+GET /routing/wild/exact
+
+GET /routing/wild/x
+
+GET /routing/wild/x/y
+
+GET /routing/wild/x/y/z
+
+GET /routing/wild/x/leaf
+
+GET /routing/wild/x/twig
+
+GET /routing/wild/x/leaf/more
+
+GET /routing/files
+
+GET /routing/files/
+
+GET /routing/files/a
+
+GET /routing/files/a/b/c.txt
+
+GET /routing/files/a%2Fb
+
+GET /routing/ext/a.b
+
+GET /routing/ext/a.b.c
+
+GET /routing/ext/abc
+
+GET /routing/ext/.b
+
+GET /routing/glob/abzz
+
+GET /routing/glob/ab
+
+GET /routing/glob/abc
+
+GET /routing/glob/axc
+
+GET /routing/glob/q
+
+GET /routing/alias1
+
+GET /routing/alias2
+
+GET /routing/alias3
+
+GET /routing/ambiguous/1
+
+GET /routing//literal
+
+GET /routing/./literal
+
+GET /routing/x/../literal
+
+GET /
+
+GET /error
+
+GET /favicon.ico
+
+GET /index.html

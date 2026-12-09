@@ -1,0 +1,18 @@
+# What the web tests need the witness to describe.
+json recorder.web.Person
+json java.util.List<recorder.web.Person>
+json java.util.Map<java.lang.String,java.lang.Object>
+json java.util.Optional<recorder.web.Person>
+json java.util.List<java.lang.String>
+json java.lang.Integer
+json java.math.BigDecimal
+json recorder.web.Color
+json recorder.web.ValidatedOrder
+json recorder.web.ValidatedOrder$Line
+json recorder.web.ValidatedMisc
+json int
+json boolean
+json double
+validate recorder.web.ValidatedOrder
+validate recorder.web.ValidatedOrder$Line
+validate recorder.web.ValidatedMisc

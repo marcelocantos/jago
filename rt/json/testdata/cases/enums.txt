@@ -1,0 +1,73 @@
+# Enums: names, @JsonValue, @JsonProperty, @JsonCreator, map keys.
+@@ profiles=default,jackson-a,jackson-b,jackson-c
+= recorder.json.Enums
+{}
+{"color":"RED","level":5,"status":"in-progress","suit":"H"}
+{"color":"GREEN","colors":["RED",null,"BLUE"],"colorArray":["BLUE"]}
+{"color":"red"}
+{"color":"Red"}
+{"color":" RED "}
+{"color":""}
+{"color":" "}
+{"color":null}
+{"color":0}
+{"color":2}
+{"color":3}
+{"color":-1}
+{"color":1.0}
+{"color":"1"}
+{"color":true}
+{"color":["RED"]}
+{"color":{}}
+{"color":"PURPLE"}
+{"level":1}
+{"level":10}
+{"level":2}
+{"level":0}
+{"level":"1"}
+{"level":"LOW"}
+{"level":"5"}
+{"level":null}
+{"level":5.0}
+{"status":"open"}
+{"status":"OPEN"}
+{"status":"Done"}
+{"status":"closed"}
+{"status":""}
+{"status":1}
+{"status":null}
+{"suit":"H"}
+{"suit":"S"}
+{"suit":"HEARTS"}
+{"suit":"hearts"}
+{"suit":"spade"}
+{"suit":"pik"}
+{"suit":"CLUBS"}
+{"suit":"clubs"}
+{"suit":2}
+{"bySuit":{"H":1,"S":2,"CLUBS":3}}
+{"bySuit":{"HEARTS":1}}
+{"bySuit":{"spade":1}}
+{"bySuit":{"clubs":1}}
+{"byLevel":{"1":"low","10":"high"}}
+{"byLevel":{"LOW":"low"}}
+{"byLevel":{"2":"x"}}
+{"colors":["RED","PURPLE"]}
+{"colors":[0,1]}
+{"colors":"RED"}
+= recorder.web.Color
+"BLUE"
+"blue"
+1
+null
+= recorder.json.Status
+"done"
+"nope"
+= recorder.json.Level
+5
+"5"
+7
+= java.util.List<recorder.json.Suit>
+["H","S","CLUBS"]
+= java.util.Map<recorder.web.Color,java.lang.String>
+{"GREEN":"g","RED":"r"}

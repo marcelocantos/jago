@@ -1,0 +1,191 @@
+# Return values, ResponseEntity, status and content negotiation of the response.
+@@ profiles=default,jackson-a
+
+GET /resp/string
+
+GET /resp/string
+Accept: text/plain
+
+GET /resp/string
+Accept: application/json
+
+GET /resp/string
+Accept: text/html
+
+GET /resp/string
+Accept: application/xml
+
+GET /resp/string
+Accept: text/plain;charset=ISO-8859-1
+
+GET /resp/string
+Accept: image/png
+
+HEAD /resp/string
+
+OPTIONS /resp/string
+
+GET /resp/string-unicode
+
+GET /resp/string-null
+
+GET /resp/string-empty
+
+GET /resp/void
+
+DELETE /resp/void-status
+
+POST /resp/created
+Content-Type: application/json
+> {"name":"new"}
+
+GET /resp/status-reason
+
+GET /resp/status-accepted
+
+GET /resp/person
+
+GET /resp/person
+Accept: application/json
+
+GET /resp/person
+Accept: application/*
+
+GET /resp/person
+Accept: application/*+json
+
+GET /resp/person
+Accept: application/vnd.acme+json
+
+GET /resp/person
+Accept: text/plain
+
+GET /resp/person
+Accept: text/html
+
+GET /resp/person
+Accept: application/xml, application/json;q=0.5
+
+GET /resp/person
+Accept: application/json;charset=UTF-8
+
+GET /resp/person
+Accept: */*;q=0.1
+
+GET /resp/person
+Accept: application/json;q=0
+
+HEAD /resp/person
+
+GET /resp/person-null
+
+GET /resp/list
+
+GET /resp/list-empty
+
+GET /resp/map
+
+GET /resp/int
+
+GET /resp/integer-null
+
+GET /resp/bool
+
+GET /resp/double
+
+GET /resp/decimal
+
+GET /resp/enum
+
+GET /resp/optional-empty
+
+GET /resp/optional-present
+
+GET /resp/bytes
+
+GET /resp/bytes
+Accept: application/json
+
+GET /resp/produces-text
+
+GET /resp/produces-text
+Accept: application/json
+
+GET /resp/produces-json-string
+
+GET /resp/produces-json-string
+Accept: text/plain
+
+GET /resp/produces-charset
+
+GET /resp/produces-two
+
+GET /resp/produces-two
+Accept: application/vnd.acme+json
+
+GET /resp/produces-two
+Accept: application/vnd.other+json
+
+GET /resp/entity/ok
+
+POST /resp/entity/created
+Content-Type: application/json
+> {"name":"made"}
+
+POST /resp/entity/created-builder
+
+GET /resp/entity/no-content
+
+GET /resp/entity/not-found
+
+GET /resp/entity/status?code=201
+
+GET /resp/entity/status?code=404
+
+GET /resp/entity/status?code=500
+
+GET /resp/entity/status?code=204
+
+GET /resp/entity/status?code=304
+
+GET /resp/entity/status?code=999
+
+GET /resp/entity/status?code=42
+
+GET /resp/entity/status-empty?code=404
+
+GET /resp/entity/status-empty?code=503
+
+GET /resp/entity/headers
+
+GET /resp/entity/no-cache
+
+GET /resp/entity/content-type
+
+GET /resp/entity/content-type
+Accept: application/json
+
+GET /resp/entity/string
+
+GET /resp/entity/string
+Accept: application/json
+
+GET /resp/entity/bad-request
+
+GET /resp/entity/accepted
+
+GET /resp/entity/of-empty
+
+GET /resp/entity/of-present
+
+GET /resp/entity/constructor
+
+GET /resp/entity/constructor-headers
+
+GET /resp/entity/null
+
+GET /resp/entity/wildcard
+
+GET /resp/entity/wildcard?fail=true
+
+GET /resp/entity/unknown-status

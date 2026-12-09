@@ -1,0 +1,117 @@
+# Bean validation of @Valid request bodies with Boot's default error handling.
+@@ profiles=default,errors,problem
+
+POST /val/order
+Content-Type: application/json
+@ unordered=errors
+> {"customer":"c","email":"a@b.co","quantity":1,"priority":1,"total":1.00,"tags":["t"],"first":{"sku":"s","count":1},"accepted":true}
+
+POST /val/order
+Content-Type: application/json
+@ unordered=errors
+> {}
+
+POST /val/order
+Content-Type: application/json
+@ unordered=errors
+> {"customer":"c","email":"a@b.co","quantity":1,"priority":1,"total":1.00,"tags":["t"],"first":{"sku":"s","count":1},"accepted":false}
+
+POST /val/order
+Content-Type: application/json
+@ unordered=errors
+> {"customer":"  ","email":"a@b.co","quantity":1,"priority":1,"total":1.00,"tags":["t"],"first":{"sku":"s","count":1},"accepted":true}
+
+POST /val/order
+Content-Type: application/json
+@ unordered=errors
+> {"customer":"c","email":"bad@","quantity":1,"priority":1,"total":1.00,"tags":["t"],"first":{"sku":"s","count":1},"accepted":true}
+
+POST /val/order
+Content-Type: application/json
+@ unordered=errors
+> {"customer":"c","email":"a@b.co","code":"x","quantity":1,"priority":1,"total":1.00,"tags":["t"],"first":{"sku":"s","count":1},"accepted":true}
+
+POST /val/order
+Content-Type: application/json
+@ unordered=errors
+> {"customer":"c","email":"a@b.co","code":"123456789","reference":"ab-123","quantity":1,"priority":1,"total":1.00,"tags":["t"],"first":{"sku":"s","count":1},"accepted":true}
+
+POST /val/order
+Content-Type: application/json
+@ unordered=errors
+> {"customer":"c","email":"a@b.co","reference":"AB-123","quantity":0,"priority":0,"discount":-1,"total":0.001,"tags":["t"],"first":{"sku":"s","count":1},"accepted":true}
+
+POST /val/order
+Content-Type: application/json
+@ unordered=errors
+> {"customer":"c","email":"a@b.co","quantity":100,"priority":2147483647,"total":10000.00,"tags":[],"first":{"sku":"s","count":1},"accepted":true}
+
+POST /val/order
+Content-Type: application/json
+@ unordered=errors
+> {"customer":"c","email":"a@b.co","quantity":1,"priority":1,"total":99999,"tags":["a","","  ","d"],"first":{"sku":"s","count":1},"accepted":true}
+
+POST /val/order
+Content-Type: application/json
+@ unordered=errors
+> {"customer":"c","email":"a@b.co","quantity":1,"priority":1,"total":1.00,"tags":["t"],"first":{"sku":" ","count":0},"lines":[{"sku":"a","count":1},{"count":0},{"sku":""}],"accepted":true}
+
+POST /val/order
+Content-Type: application/json
+@ unordered=errors
+> {"customer":"c","email":"a@b.co","quantity":1,"priority":1,"total":1.00,"tags":["t"],"first":{"sku":"s","count":1},"accepted":true,"note":null}
+
+POST /val/order
+Content-Type: application/json
+@ unordered=errors
+> {"customer":"c","email":"a@b.co","quantity":1,"priority":1,"total":1.00,"tags":["t"],"first":{"sku":"s","count":1},"accepted":true,"note":"too long a note"}
+
+POST /val/order
+Content-Type: application/json
+@ unordered=errors
+> {"customer":null,"email":"","quantity":-5,"priority":null,"total":null,"tags":null,"first":null,"lines":null}
+
+POST /val/order
+Content-Type: application/json
+> {"quantity":"x"}
+
+POST /val/order
+Content-Type: application/json
+
+POST /val/order-validated
+Content-Type: application/json
+@ unordered=errors
+> {"customer":""}
+
+POST /val/order-unchecked
+Content-Type: application/json
+> {"customer":""}
+
+POST /val/line
+Content-Type: application/json
+@ unordered=errors
+> {"sku":"","count":0}
+
+POST /val/line
+Content-Type: application/json
+> {"sku":"a","count":1}
+
+POST /val/misc
+Content-Type: application/json
+@ unordered=errors
+> {}
+
+POST /val/misc
+Content-Type: application/json
+@ unordered=errors
+> {"negative":-1,"negativeOrZero":0,"past":"2000-01-01","pastOrPresent":"2000-01-01T00:00:00","future":"2999-01-01T00:00:00Z","futureOrPresent":"2999-01-01","mustBeFalse":false,"attributes":{"a":"b"},"sized":{"a":"b"},"text":"t","above":10.01,"decimalMin":5,"longMax":5,"array":["a","b"]}
+
+POST /val/misc
+Content-Type: application/json
+@ unordered=errors
+> {"negative":0,"negativeOrZero":0.5,"past":"2999-01-01","pastOrPresent":"2999-01-01T00:00:00","future":"2000-01-01T00:00:00Z","futureOrPresent":"2000-01-01","mustBeFalse":true,"mustBeNull":"x","attributes":{},"sized":{"a":"1","b":"2","c":"3"},"text":"","above":10,"decimalMin":4.99,"longMax":6,"array":["a"]}
+
+POST /val/misc
+Content-Type: application/json
+@ unordered=errors
+> {"negative":1,"negativeOrZero":-0.0,"attributes":{"k":"v"},"sized":{},"text":" ","above":10.0,"decimalMin":5.00,"longMax":-9223372036854775808,"array":[]}

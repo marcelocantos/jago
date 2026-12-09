@@ -1,0 +1,106 @@
+# Beans: annotations, creators, records, inheritance, generics, recursion.
+@@ profiles=default,jackson-a,jackson-b,jackson-c
+= recorder.json.Annotated
+{}
+{"alpha":"a","zeta":"z","renamed":"r","aliased":"x","nonNull":"n","always":"y"}
+{"original":"ignored name","renamed":"kept"}
+{"secret":"new secret","dropped":"d","alsoDropped":1}
+{"readOnly":"attempt","writeOnly":"w"}
+{"aka":"one"}
+{"alias":"two"}
+{"aliased":"three","aka":"four"}
+{"nonEmptyString":"","nonEmptyList":[],"nonEmptyMap":{}}
+{"nonEmptyString":"x","nonEmptyList":["a"],"nonEmptyMap":{"k":"v"}}
+{"nonEmptyList":[null],"nonEmptyMap":{"k":null}}
+{"nonAbsent":null}
+{"nonAbsent":"present"}
+{"nonAbsent":""}
+{"nonDefaultInt":0,"nonDefaultBool":false}
+{"nonDefaultInt":5,"nonDefaultBool":true}
+{"nonDefaultBool":null}
+{"noNullValues":{"a":"1","b":null,"c":"3"}}
+{"computed":"cannot set"}
+{"ingest":"value"}
+{"alpha":"a","ingest":"b","zeta":"z"}
+{"unknownProperty":true}
+{"alpha":1,"zeta":true}
+{"alpha":{"x":1}}
+= recorder.json.NonNullBean
+{}
+{"a":"x","b":1,"c":["y"],"d":2}
+{"a":null,"b":null,"c":null}
+{"c":[]}
+{"c":[null]}
+= recorder.json.Money
+{"amount":12.50,"currency":"AUD","minorUnits":2}
+{"amount":1}
+{"currency":"AUD"}
+{}
+{"amount":null}
+{"amount":"x"}
+{"amount":1,"minorUnits":null}
+{"amount":1,"minorUnits":"2","memo":"m"}
+{"amount":1,"memo":"first","currency":"EUR"}
+{"memo":"only memo"}
+{"amount":1,"extra":true}
+{"amount":1,"amount":2}
+[]
+"12.50"
+12.50
+null
+= recorder.json.Point
+{"x":1,"y":2,"label":"p","z-index":3}
+{"x":1}
+{}
+{"x":"1","y":null}
+{"x":1,"z":5}
+{"label":5}
+{"x":1.5}
+[1,2]
+= recorder.json.Derived
+{"id":1,"createdBy":"me","extra":"e","flagged":true}
+{}
+{"flagged":"true","id":"5"}
+= recorder.json.Base
+{"id":2,"extra":"not here"}
+= recorder.json.Naming
+{}
+{"url":"u","enabled":true,"verified":false,"xCoord":"x","count":3,"publicField":"q"}
+{"URL":"u","xcoord":"y","transientField":"x","staticField":"y","packagePrivate":"z"}
+{"notBoolean":false,"string":"x"}
+= recorder.json.Node
+{"name":"root","next":{"name":"n1","next":{"name":"n2"}},"children":[{"name":"c1","children":[]},{"name":"c2","children":[{"name":"g"}]}]}
+{"name":"r","next":null,"children":null}
+{"next":{"next":{"next":{"name":5,"children":[{"children":"x"}]}}}}
+{"children":[{"name":"a"},{"next":[]}]}
+= recorder.json.Page<recorder.web.Person>
+{"content":[{"name":"a"},{"name":"b","age":3}],"total":2,"first":{"name":"a"}}
+{"content":[],"total":0}
+{"content":[{"age":"x"}]}
+{"first":{"address":{"city":5}}}
+= recorder.json.Page<java.lang.String>
+{"content":["a"],"first":"f","total":1}
+= recorder.json.Page<java.lang.Integer>
+{"content":[1,"2"],"first":"x"}
+= recorder.web.Person
+{"id":1,"name":"Ada","age":36,"active":true,"balance":12.50,"born":"1815-12-10","favourite":"GREEN","address":{"street":"1 Main St","city":"London","postcode":"N1"},"tags":["a","b"]}
+{}
+{"name":"a","name":"b"}
+null
+[]
+[{"name":"in array"}]
+""
+" "
+"text"
+5
+true
+{"address":""}
+{"address":null,"tags":null}
+= java.util.List<recorder.web.Person>
+[{"name":"a"},null,{}]
+[{"address":{"street":["x"]}}]
+{"name":"a"}
+= recorder.json.Scalars
+[]
+[{}]
+""

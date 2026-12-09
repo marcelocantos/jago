@@ -1,0 +1,1583 @@
+{
+ "recorded": {
+  "boot": "3.5.16",
+  "jackson": "2.21.4",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "catchall",
+  "profiles": "catchall",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "6.2.19",
+  "timezone": "UTC",
+  "validator": "8.0.3.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "conditions.txt:4",
+    "method": "GET",
+    "path": "/routing/method"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "get"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:6",
+    "method": "POST",
+    "path": "/routing/method"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "post"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:8",
+    "method": "PUT",
+    "path": "/routing/method"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "12"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "put-or-patch"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:10",
+    "method": "PATCH",
+    "path": "/routing/method"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "12"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "put-or-patch"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:12",
+    "method": "DELETE",
+    "path": "/routing/method"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"org.springframework.web.HttpRequestMethodNotSupportedException\",\"message\":\"Request method 'DELETE' is not supported\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:14",
+    "method": "HEAD",
+    "path": "/routing/method"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:16",
+    "method": "OPTIONS",
+    "path": "/routing/method"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Allow": [
+      "PUT,PATCH,POST,GET,HEAD,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:18",
+    "method": "TRACE",
+    "path": "/routing/method"
+   },
+   "response": {
+    "status": 405,
+    "headers": {
+     "Allow": [
+      "HEAD, DELETE, POST, GET, OPTIONS, PUT"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:20",
+    "method": "GET",
+    "path": "/routing/any"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "any"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:22",
+    "method": "POST",
+    "path": "/routing/any"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "any"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:24",
+    "method": "DELETE",
+    "path": "/routing/any"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "any"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:26",
+    "method": "HEAD",
+    "path": "/routing/any"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:28",
+    "method": "OPTIONS",
+    "path": "/routing/any"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Allow": [
+      "GET,HEAD,POST,PUT,PATCH,DELETE,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:30",
+    "method": "HEAD",
+    "path": "/routing/headonly"
+   },
+   "response": {
+    "status": 200,
+    "headers": {},
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:32",
+    "method": "GET",
+    "path": "/routing/headonly"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "16"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "get-for-headonly"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:34",
+    "method": "POST",
+    "path": "/routing/headonly"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"org.springframework.web.HttpRequestMethodNotSupportedException\",\"message\":\"Request method 'POST' is not supported\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:36",
+    "method": "OPTIONS",
+    "path": "/routing/headonly"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Allow": [
+      "GET,HEAD,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:38",
+    "method": "HEAD",
+    "path": "/routing/literal"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:40",
+    "method": "OPTIONS",
+    "path": "/routing/literal"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Allow": [
+      "GET,HEAD,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:42",
+    "method": "POST",
+    "path": "/routing/literal"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"org.springframework.web.HttpRequestMethodNotSupportedException\",\"message\":\"Request method 'POST' is not supported\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:44",
+    "method": "PUT",
+    "path": "/routing/items/5"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"org.springframework.web.HttpRequestMethodNotSupportedException\",\"message\":\"Request method 'PUT' is not supported\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:46",
+    "method": "OPTIONS",
+    "path": "/routing/nope"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"handledBy\":\"CatchAllAdvice.onNoResource\",\"message\":\"No static resource routing/nope.\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:48",
+    "method": "OPTIONS",
+    "path": "/routing/items/5"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Allow": [
+      "GET,HEAD,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:50",
+    "method": "GET",
+    "path": "/routing/params"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "no-mode"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:52",
+    "method": "GET",
+    "path": "/routing/params?mode=a"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "a"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:54",
+    "method": "GET",
+    "path": "/routing/params?mode=b"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "b"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:56",
+    "method": "GET",
+    "path": "/routing/params?mode=b\u0026extra=1"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "b-extra"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:58",
+    "method": "GET",
+    "path": "/routing/params?mode=b\u0026extra"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "b-extra"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:60",
+    "method": "GET",
+    "path": "/routing/params?mode=c"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"org.springframework.web.bind.UnsatisfiedServletRequestParameterException\",\"message\":\"Parameter conditions \\\"!mode\\\" OR \\\"mode=b\\\" OR \\\"mode=b, extra\\\" OR \\\"mode=a\\\" not met for actual request parameters: mode={c}\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:62",
+    "method": "GET",
+    "path": "/routing/params?mode="
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"org.springframework.web.bind.UnsatisfiedServletRequestParameterException\",\"message\":\"Parameter conditions \\\"!mode\\\" OR \\\"mode=b\\\" OR \\\"mode=b, extra\\\" OR \\\"mode=a\\\" not met for actual request parameters: mode={}\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:64",
+    "method": "GET",
+    "path": "/routing/params?mode=a\u0026mode=b"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "a"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:66",
+    "method": "GET",
+    "path": "/routing/params?MODE=a"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "no-mode"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:68",
+    "method": "POST",
+    "path": "/routing/params?mode=a"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"org.springframework.web.HttpRequestMethodNotSupportedException\",\"message\":\"Request method 'POST' is not supported\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:70",
+    "method": "GET",
+    "path": "/routing/params2"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "not-x"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:72",
+    "method": "GET",
+    "path": "/routing/params2?kind=y"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "not-x"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:74",
+    "method": "GET",
+    "path": "/routing/params2?kind=x"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"org.springframework.web.bind.UnsatisfiedServletRequestParameterException\",\"message\":\"Parameter conditions \\\"kind!=x\\\" not met for actual request parameters: kind={x}\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:76",
+    "method": "GET",
+    "path": "/routing/headers"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"handledBy\":\"CatchAllAdvice.onNoResource\",\"message\":\"No static resource routing/headers.\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:78",
+    "method": "GET",
+    "path": "/routing/headers",
+    "headers": [
+     [
+      "X-Api",
+      "1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "v1"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:81",
+    "method": "GET",
+    "path": "/routing/headers",
+    "headers": [
+     [
+      "X-Api",
+      "2"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "v2"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:84",
+    "method": "GET",
+    "path": "/routing/headers",
+    "headers": [
+     [
+      "X-Api",
+      "3"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"handledBy\":\"CatchAllAdvice.onNoResource\",\"message\":\"No static resource routing/headers.\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:87",
+    "method": "GET",
+    "path": "/routing/headers",
+    "headers": [
+     [
+      "x-api",
+      "1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "v1"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:90",
+    "method": "GET",
+    "path": "/routing/headers",
+    "headers": [
+     [
+      "X-Api",
+      "3"
+     ],
+     [
+      "X-Extra",
+      "yes"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "13"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "api-and-extra"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:94",
+    "method": "GET",
+    "path": "/routing/headers",
+    "headers": [
+     [
+      "X-Api",
+      "1"
+     ],
+     [
+      "X-Extra",
+      "yes"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "13"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "api-and-extra"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:98",
+    "method": "GET",
+    "path": "/routing/headers2"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "11"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "not-blocked"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:100",
+    "method": "GET",
+    "path": "/routing/headers2",
+    "headers": [
+     [
+      "X-Block",
+      "1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"handledBy\":\"CatchAllAdvice.onNoResource\",\"message\":\"No static resource routing/headers2.\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:103",
+    "method": "POST",
+    "path": "/routing/consumes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "json:2"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:107",
+    "method": "POST",
+    "path": "/routing/consumes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json;charset=UTF-8"
+     ]
+    ],
+    "body": "{}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "json:2"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:111",
+    "method": "POST",
+    "path": "/routing/consumes",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ]
+    ],
+    "body": "hello"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "text:5"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:115",
+    "method": "POST",
+    "path": "/routing/consumes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/xml"
+     ]
+    ],
+    "body": "\u003ca/\u003e"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'application/xml' is not supported\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:119",
+    "method": "POST",
+    "path": "/routing/consumes",
+    "body": "no content type"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type is not supported\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:122",
+    "method": "POST",
+    "path": "/routing/consumes"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type is not supported\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:124",
+    "method": "POST",
+    "path": "/routing/consumes",
+    "headers": [
+     [
+      "Content-Type",
+      "garbage"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Invalid mime type \\\"garbage\\\": does not contain '/'\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:128",
+    "method": "POST",
+    "path": "/routing/consumes",
+    "headers": [
+     [
+      "Content-Type",
+      "APPLICATION/JSON"
+     ]
+    ],
+    "body": "{}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "json:2"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:132",
+    "method": "POST",
+    "path": "/routing/consumes-any-text",
+    "headers": [
+     [
+      "Content-Type",
+      "text/csv"
+     ]
+    ],
+    "body": "a,b"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "9"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "anytext:3"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:136",
+    "method": "POST",
+    "path": "/routing/consumes-any-text",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{}"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'application/json' is not supported\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:140",
+    "method": "POST",
+    "path": "/routing/consumes-not",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "8"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "not-text"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:144",
+    "method": "POST",
+    "path": "/routing/consumes-not",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'text/plain' is not supported\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:148",
+    "method": "POST",
+    "path": "/routing/consumes-not"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "8"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "not-text"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:150",
+    "method": "GET",
+    "path": "/routing/produces"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"kind\":\"json\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:152",
+    "method": "GET",
+    "path": "/routing/produces",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"kind\":\"json\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:155",
+    "method": "GET",
+    "path": "/routing/produces",
+    "headers": [
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "text"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:158",
+    "method": "GET",
+    "path": "/routing/produces",
+    "headers": [
+     [
+      "Accept",
+      "text/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "text"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:161",
+    "method": "GET",
+    "path": "/routing/produces",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"kind\":\"json\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:164",
+    "method": "GET",
+    "path": "/routing/produces",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "text/plain, application/json"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:167",
+    "method": "GET",
+    "path": "/routing/produces",
+    "headers": [
+     [
+      "Accept",
+      "text/plain;q=0.5, application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"kind\":\"json\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:170",
+    "method": "GET",
+    "path": "/routing/produces",
+    "headers": [
+     [
+      "Accept",
+      "text/plain, application/json;q=0.9"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "text"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:173",
+    "method": "GET",
+    "path": "/routing/produces",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.5, text/plain;q=0.5"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"kind\":\"json\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:176",
+    "method": "GET",
+    "path": "/routing/produces",
+    "headers": [
+     [
+      "Accept",
+      "text/html, */*;q=0.1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"kind\":\"json\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:179",
+    "method": "GET",
+    "path": "/routing/produces",
+    "headers": [
+     [
+      "Accept",
+      "garbage"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:182",
+    "method": "GET",
+    "path": "/routing/produces",
+    "headers": [
+     [
+      "Accept",
+      "application/xml, text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "text/plain, application/json"
+     ],
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "280"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ]
+    },
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eWed Dec 09 22:23:06 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:185",
+    "method": "GET",
+    "path": "/routing/produces-csv"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "8"
+     ],
+     "Content-Type": [
+      "text/csv;charset=UTF-8"
+     ]
+    },
+    "body": "a,b\n1,2\n"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:187",
+    "method": "GET",
+    "path": "/routing/produces-csv",
+    "headers": [
+     [
+      "Accept",
+      "text/csv"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "8"
+     ],
+     "Content-Type": [
+      "text/csv;charset=UTF-8"
+     ]
+    },
+    "body": "a,b\n1,2\n"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:190",
+    "method": "GET",
+    "path": "/routing/produces-csv",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"org.springframework.web.HttpMediaTypeNotAcceptableException\",\"message\":\"No acceptable representation\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "conditions.txt:193",
+    "method": "GET",
+    "path": "/routing/produces-csv",
+    "headers": [
+     [
+      "Accept",
+      "text/*;q=0.2"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "8"
+     ],
+     "Content-Type": [
+      "text/csv;charset=UTF-8"
+     ]
+    },
+    "body": "a,b\n1,2\n"
+   }
+  }
+ ]
+}

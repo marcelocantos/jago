@@ -1,0 +1,194 @@
+# Request conditions: method, params, headers, consumes, produces.
+@@ profiles=default,errors,problem,catchall
+
+GET /routing/method
+
+POST /routing/method
+
+PUT /routing/method
+
+PATCH /routing/method
+
+DELETE /routing/method
+
+HEAD /routing/method
+
+OPTIONS /routing/method
+
+TRACE /routing/method
+
+GET /routing/any
+
+POST /routing/any
+
+DELETE /routing/any
+
+HEAD /routing/any
+
+OPTIONS /routing/any
+
+HEAD /routing/headonly
+
+GET /routing/headonly
+
+POST /routing/headonly
+
+OPTIONS /routing/headonly
+
+HEAD /routing/literal
+
+OPTIONS /routing/literal
+
+POST /routing/literal
+
+PUT /routing/items/5
+
+OPTIONS /routing/nope
+
+OPTIONS /routing/items/5
+
+GET /routing/params
+
+GET /routing/params?mode=a
+
+GET /routing/params?mode=b
+
+GET /routing/params?mode=b&extra=1
+
+GET /routing/params?mode=b&extra
+
+GET /routing/params?mode=c
+
+GET /routing/params?mode=
+
+GET /routing/params?mode=a&mode=b
+
+GET /routing/params?MODE=a
+
+POST /routing/params?mode=a
+
+GET /routing/params2
+
+GET /routing/params2?kind=y
+
+GET /routing/params2?kind=x
+
+GET /routing/headers
+
+GET /routing/headers
+X-Api: 1
+
+GET /routing/headers
+X-Api: 2
+
+GET /routing/headers
+X-Api: 3
+
+GET /routing/headers
+x-api: 1
+
+GET /routing/headers
+X-Api: 3
+X-Extra: yes
+
+GET /routing/headers
+X-Api: 1
+X-Extra: yes
+
+GET /routing/headers2
+
+GET /routing/headers2
+X-Block: 1
+
+POST /routing/consumes
+Content-Type: application/json
+> {}
+
+POST /routing/consumes
+Content-Type: application/json;charset=UTF-8
+> {}
+
+POST /routing/consumes
+Content-Type: text/plain
+> hello
+
+POST /routing/consumes
+Content-Type: application/xml
+> <a/>
+
+POST /routing/consumes
+> no content type
+
+POST /routing/consumes
+
+POST /routing/consumes
+Content-Type: garbage
+> x
+
+POST /routing/consumes
+Content-Type: APPLICATION/JSON
+> {}
+
+POST /routing/consumes-any-text
+Content-Type: text/csv
+> a,b
+
+POST /routing/consumes-any-text
+Content-Type: application/json
+> {}
+
+POST /routing/consumes-not
+Content-Type: application/json
+> {}
+
+POST /routing/consumes-not
+Content-Type: text/plain
+> x
+
+POST /routing/consumes-not
+
+GET /routing/produces
+
+GET /routing/produces
+Accept: application/json
+
+GET /routing/produces
+Accept: text/plain
+
+GET /routing/produces
+Accept: text/*
+
+GET /routing/produces
+Accept: */*
+
+GET /routing/produces
+Accept: application/xml
+
+GET /routing/produces
+Accept: text/plain;q=0.5, application/json
+
+GET /routing/produces
+Accept: text/plain, application/json;q=0.9
+
+GET /routing/produces
+Accept: application/json;q=0.5, text/plain;q=0.5
+
+GET /routing/produces
+Accept: text/html, */*;q=0.1
+
+GET /routing/produces
+Accept: garbage
+
+GET /routing/produces
+Accept: application/xml, text/html
+
+GET /routing/produces-csv
+
+GET /routing/produces-csv
+Accept: text/csv
+
+GET /routing/produces-csv
+Accept: application/json
+
+GET /routing/produces-csv
+Accept: text/*;q=0.2

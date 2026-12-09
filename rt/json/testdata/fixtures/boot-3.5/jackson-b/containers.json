@@ -1,0 +1,1768 @@
+{
+ "cases": [
+  {
+   "id": "containers.txt:4",
+   "type": "recorder.json.Containers",
+   "json": "{}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:5",
+   "type": "recorder.json.Containers",
+   "json": "{\"strings\":[\"a\",\"b\"]}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":[\"a\",\"b\"],\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:6",
+   "type": "recorder.json.Containers",
+   "json": "{\"strings\":[]}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":[],\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:7",
+   "type": "recorder.json.Containers",
+   "json": "{\"strings\":null}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:8",
+   "type": "recorder.json.Containers",
+   "json": "{\"strings\":[null,\"x\",null]}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":[null,\"x\",null],\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:9",
+   "type": "recorder.json.Containers",
+   "json": "{\"strings\":\"single\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot construct instance of `java.util.ArrayList` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('single')",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot construct instance of `java.util.ArrayList` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('single')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Containers[\"strings\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot construct instance of `java.util.ArrayList` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('single')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Containers[\"strings\"])"
+   }
+  },
+  {
+   "id": "containers.txt:10",
+   "type": "recorder.json.Containers",
+   "json": "{\"strings\":[1,2.5,true]}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":[\"1\",\"2.5\",\"true\"],\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:11",
+   "type": "recorder.json.Containers",
+   "json": "{\"strings\":[[\"nested\"]]}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Containers[\"strings\"]->java.util.ArrayList[0])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Containers[\"strings\"]->java.util.ArrayList[0])"
+   }
+  },
+  {
+   "id": "containers.txt:12",
+   "type": "recorder.json.Containers",
+   "json": "{\"strings\":[{\"a\":1}]}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Containers[\"strings\"]->java.util.ArrayList[0])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Containers[\"strings\"]->java.util.ArrayList[0])"
+   }
+  },
+  {
+   "id": "containers.txt:13",
+   "type": "recorder.json.Containers",
+   "json": "{\"strings\":{\"a\":1}}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.ArrayList<java.lang.String>` from Object value (token `JsonToken.START_OBJECT`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.ArrayList<java.lang.String>` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Containers[\"strings\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.ArrayList<java.lang.String>` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Containers[\"strings\"])"
+   }
+  },
+  {
+   "id": "containers.txt:14",
+   "type": "recorder.json.Containers",
+   "json": "{\"strings\":\"\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot coerce empty String (\"\") to element of `java.util.ArrayList` (but could if coercion was enabled using `CoercionConfig`)",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot coerce empty String (\"\") to element of `java.util.ArrayList` (but could if coercion was enabled using `CoercionConfig`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Containers[\"strings\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot coerce empty String (\"\") to element of `java.util.ArrayList` (but could if coercion was enabled using `CoercionConfig`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Containers[\"strings\"])"
+   }
+  },
+  {
+   "id": "containers.txt:15",
+   "type": "recorder.json.Containers",
+   "json": "{\"strings\":5}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.ArrayList<java.lang.String>` from Integer value (token `JsonToken.VALUE_NUMBER_INT`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.ArrayList<java.lang.String>` from Integer value (token `JsonToken.VALUE_NUMBER_INT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Containers[\"strings\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.ArrayList<java.lang.String>` from Integer value (token `JsonToken.VALUE_NUMBER_INT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Containers[\"strings\"])"
+   }
+  },
+  {
+   "id": "containers.txt:16",
+   "type": "recorder.json.Containers",
+   "json": "{\"ints\":[1,2,3]}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":[1,2,3],\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:17",
+   "type": "recorder.json.Containers",
+   "json": "{\"ints\":[1,\"2\",null,3.0]}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":[1,2,null,3],\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:18",
+   "type": "recorder.json.Containers",
+   "json": "{\"ints\":[1,\"x\"]}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Containers[\"ints\"]->java.util.ArrayList[1])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Containers[\"ints\"]->java.util.ArrayList[1])"
+   }
+  },
+  {
+   "id": "containers.txt:19",
+   "type": "recorder.json.Containers",
+   "json": "{\"ints\":[1.5]}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":[1],\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:20",
+   "type": "recorder.json.Containers",
+   "json": "{\"ints\":[true]}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.Integer` from Boolean value (token `JsonToken.VALUE_TRUE`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.Integer` from Boolean value (token `JsonToken.VALUE_TRUE`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 10] (through reference chain: recorder.json.Containers[\"ints\"]->java.util.ArrayList[0])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.Integer` from Boolean value (token `JsonToken.VALUE_TRUE`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 10] (through reference chain: recorder.json.Containers[\"ints\"]->java.util.ArrayList[0])"
+   }
+  },
+  {
+   "id": "containers.txt:21",
+   "type": "recorder.json.Containers",
+   "json": "{\"ints\":7}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.ArrayList<java.lang.Integer>` from Integer value (token `JsonToken.VALUE_NUMBER_INT`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.ArrayList<java.lang.Integer>` from Integer value (token `JsonToken.VALUE_NUMBER_INT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Containers[\"ints\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.ArrayList<java.lang.Integer>` from Integer value (token `JsonToken.VALUE_NUMBER_INT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Containers[\"ints\"])"
+   }
+  },
+  {
+   "id": "containers.txt:22",
+   "type": "recorder.json.Containers",
+   "json": "{\"stringSet\":[\"b\",\"a\",\"b\",\"c\",\"a\"]}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":[\"a\",\"b\",\"c\"],\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:23",
+   "type": "recorder.json.Containers",
+   "json": "{\"stringSet\":[\"zeta\",\"alpha\",\"Beta\",\"10\",\"9\",\"\"]}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":[\"zeta\",\"\",\"alpha\",\"9\",\"Beta\",\"10\"],\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:24",
+   "type": "recorder.json.Containers",
+   "json": "{\"hashSet\":[5,3,1,100,-1,65536,17,33]}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":[-1,1,65536,17,33,3,100,5],\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:25",
+   "type": "recorder.json.Containers",
+   "json": "{\"hashSet\":[3,3,3]}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":[3],\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:26",
+   "type": "recorder.json.Containers",
+   "json": "{\"linked\":[3,2,1]}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":[3,2,1],\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:27",
+   "type": "recorder.json.Containers",
+   "json": "{\"doubles\":[1,2.5,1e10,\"3.5\",null]}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":[1.0,2.5,1.0E10,3.5,null],\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:28",
+   "type": "recorder.json.Containers",
+   "json": "{\"counts\":{\"a\":1,\"b\":2}}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":{\"a\":1,\"b\":2},\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:29",
+   "type": "recorder.json.Containers",
+   "json": "{\"counts\":{\"b\":2,\"a\":1,\"b\":3}}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":{\"b\":3,\"a\":1},\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:30",
+   "type": "recorder.json.Containers",
+   "json": "{\"counts\":{}}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":{},\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:31",
+   "type": "recorder.json.Containers",
+   "json": "{\"counts\":null}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:32",
+   "type": "recorder.json.Containers",
+   "json": "{\"counts\":{\"a\":null}}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":{\"a\":null},\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:33",
+   "type": "recorder.json.Containers",
+   "json": "{\"counts\":{\"a\":\"5\"}}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":{\"a\":5},\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:34",
+   "type": "recorder.json.Containers",
+   "json": "{\"counts\":{\"a\":\"x\"}}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 16] (through reference chain: recorder.json.Containers[\"counts\"]->java.util.LinkedHashMap[\"a\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 16] (through reference chain: recorder.json.Containers[\"counts\"]->java.util.LinkedHashMap[\"a\"])"
+   }
+  },
+  {
+   "id": "containers.txt:35",
+   "type": "recorder.json.Containers",
+   "json": "{\"counts\":[]}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.LinkedHashMap<java.lang.String,java.lang.Integer>` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.LinkedHashMap<java.lang.String,java.lang.Integer>` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Containers[\"counts\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.LinkedHashMap<java.lang.String,java.lang.Integer>` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Containers[\"counts\"])"
+   }
+  },
+  {
+   "id": "containers.txt:36",
+   "type": "recorder.json.Containers",
+   "json": "{\"counts\":\"x\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot construct instance of `java.util.LinkedHashMap` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('x')",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot construct instance of `java.util.LinkedHashMap` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('x')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Containers[\"counts\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot construct instance of `java.util.LinkedHashMap` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('x')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Containers[\"counts\"])"
+   }
+  },
+  {
+   "id": "containers.txt:37",
+   "type": "recorder.json.Containers",
+   "json": "{\"counts\":{\"\":1,\"key with \\\"quotes\\\"\":2,\"uni\\u00e9\":3}}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":{\"\":1,\"key with \\\"quotes\\\"\":2,\"unié\":3},\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:38",
+   "type": "recorder.json.Containers",
+   "json": "{\"anything\":{\"s\":\"x\",\"i\":1,\"l\":5000000000,\"big\":123456789012345678901234567890,\"d\":1.5,\"e\":1e2,\"z\":1.0,\"neg\":-0.0,\"b\":true,\"n\":null,\"a\":[1,[2,[3]],{\"k\":\"v\"}],\"o\":{\"z\":1,\"a\":2}}}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":{\"s\":\"x\",\"i\":1,\"l\":5000000000,\"big\":123456789012345678901234567890,\"d\":1.5,\"e\":100,\"z\":1.0,\"neg\":0.0,\"b\":true,\"n\":null,\"a\":[1,[2,[3]],{\"k\":\"v\"}],\"o\":{\"z\":1,\"a\":2}},\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:39",
+   "type": "recorder.json.Containers",
+   "json": "{\"anything\":{\"dec\":0.10,\"tiny\":1e-10,\"huge\":1e400,\"long\":9223372036854775807,\"over\":9223372036854775808}}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":{\"dec\":0.10,\"tiny\":0.0000000001,\"huge\":10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,\"long\":9223372036854775807,\"over\":9223372036854775808},\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:40",
+   "type": "recorder.json.Containers",
+   "json": "{\"hashMap\":{\"zeta\":\"1\",\"alpha\":\"2\",\"Beta\":\"3\",\"b\":\"4\",\"a\":\"5\",\"aa\":\"6\",\"Aa\":\"7\",\"BB\":\"8\"}}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":{\"zeta\":\"1\",\"aa\":\"6\",\"Aa\":\"7\",\"BB\":\"8\",\"a\":\"5\",\"b\":\"4\",\"alpha\":\"2\",\"Beta\":\"3\"},\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:41",
+   "type": "recorder.json.Containers",
+   "json": "{\"hashMap\":{\"10\":\"a\",\"9\":\"b\",\"1\":\"c\",\"100\":\"d\",\"key\":\"e\",\"yek\":\"f\",\"\":\"g\"}}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":{\"\":\"g\",\"1\":\"c\",\"100\":\"d\",\"9\":\"b\",\"key\":\"e\",\"yek\":\"f\",\"10\":\"a\"},\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:42",
+   "type": "recorder.json.Containers",
+   "json": "{\"treeMap\":{\"b\":true,\"a\":false,\"C\":true,\"10\":false,\"9\":true}}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":{\"10\":false,\"9\":true,\"C\":true,\"a\":false,\"b\":true},\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:43",
+   "type": "recorder.json.Containers",
+   "json": "{\"byInt\":{\"1\":\"a\",\"10\":\"b\",\"2\":\"c\",\"-5\":\"d\"}}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":{\"1\":\"a\",\"10\":\"b\",\"2\":\"c\",\"-5\":\"d\"},\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:44",
+   "type": "recorder.json.Containers",
+   "json": "{\"byInt\":{\"x\":\"a\"}}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize Map key of type `java.lang.Integer` from String \"x\": not a valid representation, problem: (java.lang.NumberFormatException) For input string: \"x\"",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize Map key of type `java.lang.Integer` from String \"x\": not a valid representation, problem: (java.lang.NumberFormatException) For input string: \"x\"\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Containers[\"byInt\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize Map key of type `java.lang.Integer` from String \"x\": not a valid representation, problem: (java.lang.NumberFormatException) For input string: \"x\"\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Containers[\"byInt\"])"
+   }
+  },
+  {
+   "id": "containers.txt:45",
+   "type": "recorder.json.Containers",
+   "json": "{\"byInt\":{\"1.5\":\"a\"}}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize Map key of type `java.lang.Integer` from String \"1.5\": not a valid representation, problem: (java.lang.NumberFormatException) For input string: \"1.5\"",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize Map key of type `java.lang.Integer` from String \"1.5\": not a valid representation, problem: (java.lang.NumberFormatException) For input string: \"1.5\"\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Containers[\"byInt\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize Map key of type `java.lang.Integer` from String \"1.5\": not a valid representation, problem: (java.lang.NumberFormatException) For input string: \"1.5\"\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Containers[\"byInt\"])"
+   }
+  },
+  {
+   "id": "containers.txt:46",
+   "type": "recorder.json.Containers",
+   "json": "{\"byInt\":{\"\":\"a\"}}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize Map key of type `java.lang.Integer` from String \"\": not a valid representation, problem: (java.lang.StringIndexOutOfBoundsException) Index 0 out of bounds for length 0",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize Map key of type `java.lang.Integer` from String \"\": not a valid representation, problem: (java.lang.StringIndexOutOfBoundsException) Index 0 out of bounds for length 0\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Containers[\"byInt\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize Map key of type `java.lang.Integer` from String \"\": not a valid representation, problem: (java.lang.StringIndexOutOfBoundsException) Index 0 out of bounds for length 0\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Containers[\"byInt\"])"
+   }
+  },
+  {
+   "id": "containers.txt:47",
+   "type": "recorder.json.Containers",
+   "json": "{\"byColor\":{\"RED\":1,\"BLUE\":2}}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":{\"RED\":1,\"BLUE\":2},\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:48",
+   "type": "recorder.json.Containers",
+   "json": "{\"byColor\":{\"PURPLE\":1}}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize Map key of type `recorder.web.Color` from String \"PURPLE\": not a valid representation, problem: (com.fasterxml.jackson.databind.exc.InvalidFormatException) Cannot deserialize Map key of type `recorder.web.Color` from String \"PURPLE\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize Map key of type `recorder.web.Color` from String \"PURPLE\": not a valid representation, problem: (com.fasterxml.jackson.databind.exc.InvalidFormatException) Cannot deserialize Map key of type `recorder.web.Color` from String \"PURPLE\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Containers[\"byColor\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize Map key of type `recorder.web.Color` from String \"PURPLE\": not a valid representation, problem: (com.fasterxml.jackson.databind.exc.InvalidFormatException) Cannot deserialize Map key of type `recorder.web.Color` from String \"PURPLE\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Containers[\"byColor\"])"
+   }
+  },
+  {
+   "id": "containers.txt:49",
+   "type": "recorder.json.Containers",
+   "json": "{\"byColor\":{\"red\":1}}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize Map key of type `recorder.web.Color` from String \"red\": not a valid representation, problem: (com.fasterxml.jackson.databind.exc.InvalidFormatException) Cannot deserialize Map key of type `recorder.web.Color` from String \"red\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize Map key of type `recorder.web.Color` from String \"red\": not a valid representation, problem: (com.fasterxml.jackson.databind.exc.InvalidFormatException) Cannot deserialize Map key of type `recorder.web.Color` from String \"red\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Containers[\"byColor\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize Map key of type `recorder.web.Color` from String \"red\": not a valid representation, problem: (com.fasterxml.jackson.databind.exc.InvalidFormatException) Cannot deserialize Map key of type `recorder.web.Color` from String \"red\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Containers[\"byColor\"])"
+   }
+  },
+  {
+   "id": "containers.txt:50",
+   "type": "recorder.json.Containers",
+   "json": "{\"stringArray\":[\"x\",\"y\",null]}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":[\"x\",\"y\",null],\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:51",
+   "type": "recorder.json.Containers",
+   "json": "{\"stringArray\":[]}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":[],\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:52",
+   "type": "recorder.json.Containers",
+   "json": "{\"stringArray\":\"x\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageConversionException",
+    "message": "Type definition error: [array type, component type: [simple type, class java.lang.String]]",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidDefinitionException",
+    "causeMessage": "Cannot construct instance of `java.lang.String[]`: no String-argument constructor/factory method to deserialize from String value ('x')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 16] (through reference chain: recorder.json.Containers[\"stringArray\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidDefinitionException",
+    "rootMessage": "Cannot construct instance of `java.lang.String[]`: no String-argument constructor/factory method to deserialize from String value ('x')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 16] (through reference chain: recorder.json.Containers[\"stringArray\"])"
+   }
+  },
+  {
+   "id": "containers.txt:53",
+   "type": "recorder.json.Containers",
+   "json": "{\"intArray\":[1,2,3]}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":[1,2,3],\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:54",
+   "type": "recorder.json.Containers",
+   "json": "{\"intArray\":[1,null]}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot coerce `null` to element of `int[]` (disable `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to allow)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot coerce `null` to element of `int[]` (disable `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 16] (through reference chain: recorder.json.Containers[\"intArray\"]->int[][1])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot coerce `null` to element of `int[]` (disable `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 16] (through reference chain: recorder.json.Containers[\"intArray\"]->int[][1])"
+   }
+  },
+  {
+   "id": "containers.txt:55",
+   "type": "recorder.json.Containers",
+   "json": "{\"intArray\":[1,\"2\"]}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":[1,2],\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:56",
+   "type": "recorder.json.Containers",
+   "json": "{\"intArray\":[]}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":[],\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:57",
+   "type": "recorder.json.Containers",
+   "json": "{\"bytes\":\"AAEC/0E=\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":\"AAEC/0E=\",\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:58",
+   "type": "recorder.json.Containers",
+   "json": "{\"bytes\":\"\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":\"\",\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:59",
+   "type": "recorder.json.Containers",
+   "json": "{\"bytes\":\"not base64!\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `byte[]` from String \"base64!\": Failed to decode VALUE_STRING as base64 (MIME-NO-LINEFEEDS): Illegal white space character (code 0x20) as character #4 of 4-char base64 unit: can only used between units",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `byte[]` from String \"base64!\": Failed to decode VALUE_STRING as base64 (MIME-NO-LINEFEEDS): Illegal white space character (code 0x20) as character #4 of 4-char base64 unit: can only used between units\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 10] (through reference chain: recorder.json.Containers[\"bytes\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `byte[]` from String \"base64!\": Failed to decode VALUE_STRING as base64 (MIME-NO-LINEFEEDS): Illegal white space character (code 0x20) as character #4 of 4-char base64 unit: can only used between units\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 10] (through reference chain: recorder.json.Containers[\"bytes\"])"
+   }
+  },
+  {
+   "id": "containers.txt:60",
+   "type": "recorder.json.Containers",
+   "json": "{\"bytes\":\"AAEC_0E\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `byte[]` from String \"0E\": Failed to decode VALUE_STRING as base64 (MIME-NO-LINEFEEDS): Illegal character '_' (code 0x5f) in base64 content",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `byte[]` from String \"0E\": Failed to decode VALUE_STRING as base64 (MIME-NO-LINEFEEDS): Illegal character '_' (code 0x5f) in base64 content\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 10] (through reference chain: recorder.json.Containers[\"bytes\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `byte[]` from String \"0E\": Failed to decode VALUE_STRING as base64 (MIME-NO-LINEFEEDS): Illegal character '_' (code 0x5f) in base64 content\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 10] (through reference chain: recorder.json.Containers[\"bytes\"])"
+   }
+  },
+  {
+   "id": "containers.txt:61",
+   "type": "recorder.json.Containers",
+   "json": "{\"bytes\":\"QQ\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `byte[]` from String \"\": Unexpected end of base64-encoded String: base64 variant 'MIME-NO-LINEFEEDS' expects padding (one or more '=' characters) at the end. This Base64Variant might have been incorrectly configured",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `byte[]` from String \"\": Unexpected end of base64-encoded String: base64 variant 'MIME-NO-LINEFEEDS' expects padding (one or more '=' characters) at the end. This Base64Variant might have been incorrectly configured\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 10] (through reference chain: recorder.json.Containers[\"bytes\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `byte[]` from String \"\": Unexpected end of base64-encoded String: base64 variant 'MIME-NO-LINEFEEDS' expects padding (one or more '=' characters) at the end. This Base64Variant might have been incorrectly configured\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 10] (through reference chain: recorder.json.Containers[\"bytes\"])"
+   }
+  },
+  {
+   "id": "containers.txt:62",
+   "type": "recorder.json.Containers",
+   "json": "{\"bytes\":[1,2,255]}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":\"AQL/\",\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:63",
+   "type": "recorder.json.Containers",
+   "json": "{\"bytes\":[1,256]}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Numeric value (256) out of range of Java byte",
+    "cause": "com.fasterxml.jackson.databind.JsonMappingException",
+    "causeMessage": "Numeric value (256) out of range of Java byte\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 16] (through reference chain: recorder.json.Containers[\"bytes\"]->byte[][1])",
+    "root": "com.fasterxml.jackson.core.exc.InputCoercionException",
+    "rootMessage": "Numeric value (256) out of range of Java byte\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 16]"
+   }
+  },
+  {
+   "id": "containers.txt:64",
+   "type": "recorder.json.Containers",
+   "json": "{\"bytes\":null}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:65",
+   "type": "recorder.json.Containers",
+   "json": "{\"chars\":\"hello\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":\"hello\",\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:66",
+   "type": "recorder.json.Containers",
+   "json": "{\"chars\":\"\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":\"\",\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:67",
+   "type": "recorder.json.Containers",
+   "json": "{\"chars\":[\"a\",\"b\"]}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":\"ab\",\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:68",
+   "type": "recorder.json.Containers",
+   "json": "{\"chars\":[\"ab\"]}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot convert a JSON String of length 2 into a char element of char array",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot convert a JSON String of length 2 into a char element of char array\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Containers[\"chars\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot convert a JSON String of length 2 into a char element of char array\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Containers[\"chars\"])"
+   }
+  },
+  {
+   "id": "containers.txt:69",
+   "type": "recorder.json.Containers",
+   "json": "{\"addresses\":[{\"street\":\"s\",\"city\":\"c\",\"postcode\":\"p\"},null,{}]}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":[{\"street\":\"s\",\"city\":\"c\",\"postcode\":\"p\"},null,{\"street\":null,\"city\":null,\"postcode\":null}],\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:70",
+   "type": "recorder.json.Containers",
+   "json": "{\"addresses\":[{\"city\":1}]}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":[{\"street\":null,\"city\":\"1\",\"postcode\":null}],\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:71",
+   "type": "recorder.json.Containers",
+   "json": "{\"addresses\":[1]}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot construct instance of `recorder.web.Address` (although at least one Creator exists): no int/Int-argument constructor/factory method to deserialize from Number value (1)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot construct instance of `recorder.web.Address` (although at least one Creator exists): no int/Int-argument constructor/factory method to deserialize from Number value (1)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Containers[\"addresses\"]->java.util.ArrayList[0])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot construct instance of `recorder.web.Address` (although at least one Creator exists): no int/Int-argument constructor/factory method to deserialize from Number value (1)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Containers[\"addresses\"]->java.util.ArrayList[0])"
+   }
+  },
+  {
+   "id": "containers.txt:72",
+   "type": "recorder.json.Containers",
+   "json": "{\"addresses\":{\"city\":\"c\"}}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.ArrayList<recorder.web.Address>` from Object value (token `JsonToken.START_OBJECT`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.ArrayList<recorder.web.Address>` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Containers[\"addresses\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.ArrayList<recorder.web.Address>` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14] (through reference chain: recorder.json.Containers[\"addresses\"])"
+   }
+  },
+  {
+   "id": "containers.txt:73",
+   "type": "recorder.json.Containers",
+   "json": "{\"addressBook\":{\"home\":{\"city\":\"h\"},\"work\":null}}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":{\"home\":{\"street\":null,\"city\":\"h\",\"postcode\":null},\"work\":null},\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:74",
+   "type": "recorder.json.Containers",
+   "json": "{\"addressBook\":{\"home\":\"x\"}}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot construct instance of `recorder.web.Address` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('x')",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot construct instance of `recorder.web.Address` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('x')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 24] (through reference chain: recorder.json.Containers[\"addressBook\"]->java.util.LinkedHashMap[\"home\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot construct instance of `recorder.web.Address` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('x')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 24] (through reference chain: recorder.json.Containers[\"addressBook\"]->java.util.LinkedHashMap[\"home\"])"
+   }
+  },
+  {
+   "id": "containers.txt:75",
+   "type": "recorder.json.Containers",
+   "json": "{\"matrix\":[[1,2],[],[3]]}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":[[1,2],[],[3]],\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:76",
+   "type": "recorder.json.Containers",
+   "json": "{\"matrix\":[[1,\"x\"]]}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Containers[\"matrix\"]->java.util.ArrayList[0]->java.util.ArrayList[1])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Containers[\"matrix\"]->java.util.ArrayList[0]->java.util.ArrayList[1])"
+   }
+  },
+  {
+   "id": "containers.txt:77",
+   "type": "recorder.json.Containers",
+   "json": "{\"matrix\":[1]}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.ArrayList<java.lang.Integer>` from Integer value (token `JsonToken.VALUE_NUMBER_INT`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.ArrayList<java.lang.Integer>` from Integer value (token `JsonToken.VALUE_NUMBER_INT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Containers[\"matrix\"]->java.util.ArrayList[0])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.ArrayList<java.lang.Integer>` from Integer value (token `JsonToken.VALUE_NUMBER_INT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Containers[\"matrix\"]->java.util.ArrayList[0])"
+   }
+  },
+  {
+   "id": "containers.txt:78",
+   "type": "recorder.json.Containers",
+   "json": "{\"matrix\":[[[1]]]}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.Integer` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.Integer` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Containers[\"matrix\"]->java.util.ArrayList[0]->java.util.ArrayList[0])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.Integer` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Containers[\"matrix\"]->java.util.ArrayList[0]->java.util.ArrayList[0])"
+   }
+  },
+  {
+   "id": "containers.txt:79",
+   "type": "recorder.json.Containers",
+   "json": "{\"maybe\":\"here\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":\"here\",\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:80",
+   "type": "recorder.json.Containers",
+   "json": "{\"maybe\":null}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:81",
+   "type": "recorder.json.Containers",
+   "json": "{\"maybe\":\"\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":\"\",\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:82",
+   "type": "recorder.json.Containers",
+   "json": "{\"maybe\":5}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":\"5\",\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:83",
+   "type": "recorder.json.Containers",
+   "json": "{\"maybe\":[\"x\"]}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 10] (through reference chain: recorder.json.Containers[\"maybe\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 10] (through reference chain: recorder.json.Containers[\"maybe\"])"
+   }
+  },
+  {
+   "id": "containers.txt:84",
+   "type": "recorder.json.Containers",
+   "json": "{\"any\":\"text\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":\"text\",\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:85",
+   "type": "recorder.json.Containers",
+   "json": "{\"any\":5}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":5,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:86",
+   "type": "recorder.json.Containers",
+   "json": "{\"any\":5.5}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":5.5,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:87",
+   "type": "recorder.json.Containers",
+   "json": "{\"any\":true}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":true,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:88",
+   "type": "recorder.json.Containers",
+   "json": "{\"any\":null}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:89",
+   "type": "recorder.json.Containers",
+   "json": "{\"any\":[1,\"a\"]}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":[1,\"a\"],\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:90",
+   "type": "recorder.json.Containers",
+   "json": "{\"any\":{\"k\":{\"n\":[]}}}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":{\"k\":{\"n\":[]}},\"anys\":null,\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:91",
+   "type": "recorder.json.Containers",
+   "json": "{\"anys\":[1,\"a\",null,2.5,{\"x\":[true]},[]]}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":[1,\"a\",null,2.5,{\"x\":[true]},[]],\"addressArray\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:92",
+   "type": "recorder.json.Containers",
+   "json": "{\"addressArray\":[{\"city\":\"a\"},null]}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"strings\":null,\"ints\":null,\"stringSet\":null,\"hashSet\":null,\"linked\":null,\"doubles\":null,\"counts\":null,\"anything\":null,\"hashMap\":null,\"treeMap\":null,\"byInt\":null,\"byColor\":null,\"stringArray\":null,\"intArray\":null,\"bytes\":null,\"chars\":null,\"addresses\":null,\"addressBook\":null,\"matrix\":null,\"maybe\":null,\"any\":null,\"anys\":null,\"addressArray\":[{\"street\":null,\"city\":\"a\",\"postcode\":null},null]}"
+   }
+  },
+  {
+   "id": "containers.txt:93",
+   "type": "recorder.json.Containers",
+   "json": "{\"addressArray\":{\"city\":\"a\"}}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.web.Address[]` from Object value (token `JsonToken.START_OBJECT`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `recorder.web.Address[]` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 17] (through reference chain: recorder.json.Containers[\"addressArray\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `recorder.web.Address[]` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 17] (through reference chain: recorder.json.Containers[\"addressArray\"])"
+   }
+  },
+  {
+   "id": "containers.txt:95",
+   "type": "java.util.List<java.lang.String>",
+   "json": "[\"a\",\"b\"]",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "[\"a\",\"b\"]"
+   }
+  },
+  {
+   "id": "containers.txt:96",
+   "type": "java.util.List<java.lang.String>",
+   "json": "[]",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "[]"
+   }
+  },
+  {
+   "id": "containers.txt:97",
+   "type": "java.util.List<java.lang.String>",
+   "json": "null",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": false,
+    "exception": "java.lang.NullPointerException",
+    "message": "Cannot invoke \"Object.getClass()\" because \"object\" is null",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.lang.NullPointerException",
+    "rootMessage": "Cannot invoke \"Object.getClass()\" because \"object\" is null"
+   }
+  },
+  {
+   "id": "containers.txt:98",
+   "type": "java.util.List<java.lang.String>",
+   "json": "\"a\"",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot construct instance of `java.util.ArrayList` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('a')",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot construct instance of `java.util.ArrayList` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('a')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot construct instance of `java.util.ArrayList` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('a')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "containers.txt:99",
+   "type": "java.util.List<java.lang.String>",
+   "json": "{\"a\":1}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.ArrayList<java.lang.String>` from Object value (token `JsonToken.START_OBJECT`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.ArrayList<java.lang.String>` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.ArrayList<java.lang.String>` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "containers.txt:100",
+   "type": "java.util.List<java.lang.String>",
+   "json": "[1,[2]]",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 4] (through reference chain: java.util.ArrayList[1])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 4] (through reference chain: java.util.ArrayList[1])"
+   }
+  },
+  {
+   "id": "containers.txt:101",
+   "type": "java.util.List<java.lang.String>",
+   "json": "[\"a\",",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected end-of-input within/between Array entries",
+    "cause": "com.fasterxml.jackson.databind.JsonMappingException",
+    "causeMessage": "Unexpected end-of-input within/between Array entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 6] (through reference chain: java.util.ArrayList[1])",
+    "root": "com.fasterxml.jackson.core.JsonParseException",
+    "rootMessage": "Unexpected end-of-input within/between Array entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 6]"
+   }
+  },
+  {
+   "id": "containers.txt:102",
+   "type": "java.util.List<java.lang.String>",
+   "json": "[\"a\" \"b\"]",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('\"' (code 34)): was expecting comma to separate Array entries",
+    "cause": "com.fasterxml.jackson.databind.JsonMappingException",
+    "causeMessage": "Unexpected character ('\"' (code 34)): was expecting comma to separate Array entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 6] (through reference chain: java.util.ArrayList[1])",
+    "root": "com.fasterxml.jackson.core.JsonParseException",
+    "rootMessage": "Unexpected character ('\"' (code 34)): was expecting comma to separate Array entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 6]"
+   }
+  },
+  {
+   "id": "containers.txt:104",
+   "type": "java.util.List<java.lang.Integer>",
+   "json": "[1,2,null]",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "[1,2,null]"
+   }
+  },
+  {
+   "id": "containers.txt:105",
+   "type": "java.util.List<java.lang.Integer>",
+   "json": "[1,\"x\",3]",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 4] (through reference chain: java.util.ArrayList[1])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 4] (through reference chain: java.util.ArrayList[1])"
+   }
+  },
+  {
+   "id": "containers.txt:107",
+   "type": "java.util.Map<java.lang.String,java.lang.Object>",
+   "json": "{\"a\":1,\"b\":[true,null],\"c\":{\"d\":\"e\"}}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"a\":1,\"b\":[true,null],\"c\":{\"d\":\"e\"}}"
+   }
+  },
+  {
+   "id": "containers.txt:108",
+   "type": "java.util.Map<java.lang.String,java.lang.Object>",
+   "json": "{}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{}"
+   }
+  },
+  {
+   "id": "containers.txt:109",
+   "type": "java.util.Map<java.lang.String,java.lang.Object>",
+   "json": "[]",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.LinkedHashMap<java.lang.String,java.lang.Object>` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.LinkedHashMap<java.lang.String,java.lang.Object>` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.LinkedHashMap<java.lang.String,java.lang.Object>` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "containers.txt:110",
+   "type": "java.util.Map<java.lang.String,java.lang.Object>",
+   "json": "null",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": false,
+    "exception": "java.lang.NullPointerException",
+    "message": "Cannot invoke \"Object.getClass()\" because \"object\" is null",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.lang.NullPointerException",
+    "rootMessage": "Cannot invoke \"Object.getClass()\" because \"object\" is null"
+   }
+  },
+  {
+   "id": "containers.txt:111",
+   "type": "java.util.Map<java.lang.String,java.lang.Object>",
+   "json": "\"x\"",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot construct instance of `java.util.LinkedHashMap` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('x')",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot construct instance of `java.util.LinkedHashMap` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('x')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot construct instance of `java.util.LinkedHashMap` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('x')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "containers.txt:112",
+   "type": "java.util.Map<java.lang.String,java.lang.Object>",
+   "json": "{\"a\":1,\"a\":2}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"a\":2}"
+   }
+  },
+  {
+   "id": "containers.txt:114",
+   "type": "java.util.Map<java.lang.String,java.util.List<java.lang.Integer>>",
+   "json": "{\"a\":[1,2],\"b\":[],\"c\":null}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"a\":[1,2],\"b\":[],\"c\":null}"
+   }
+  },
+  {
+   "id": "containers.txt:115",
+   "type": "java.util.Map<java.lang.String,java.util.List<java.lang.Integer>>",
+   "json": "{\"a\":[1,\"x\"]}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: java.util.LinkedHashMap[\"a\"]->java.util.ArrayList[1])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: java.util.LinkedHashMap[\"a\"]->java.util.ArrayList[1])"
+   }
+  },
+  {
+   "id": "containers.txt:117",
+   "type": "java.lang.Object",
+   "json": "{\"a\":[1,2.0,\"s\",null,true]}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"a\":[1,2.0,\"s\",null,true]}"
+   }
+  },
+  {
+   "id": "containers.txt:118",
+   "type": "java.lang.Object",
+   "json": "[1]",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "[1]"
+   }
+  },
+  {
+   "id": "containers.txt:119",
+   "type": "java.lang.Object",
+   "json": "\"s\"",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"s\""
+   }
+  },
+  {
+   "id": "containers.txt:120",
+   "type": "java.lang.Object",
+   "json": "1",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "1"
+   }
+  },
+  {
+   "id": "containers.txt:121",
+   "type": "java.lang.Object",
+   "json": "1.5",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "1.5"
+   }
+  },
+  {
+   "id": "containers.txt:122",
+   "type": "java.lang.Object",
+   "json": "null",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": false,
+    "exception": "java.lang.NullPointerException",
+    "message": "Cannot invoke \"Object.getClass()\" because \"object\" is null",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.lang.NullPointerException",
+    "rootMessage": "Cannot invoke \"Object.getClass()\" because \"object\" is null"
+   }
+  },
+  {
+   "id": "containers.txt:123",
+   "type": "java.lang.Object",
+   "json": "true",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "true"
+   }
+  },
+  {
+   "id": "containers.txt:124",
+   "type": "java.lang.Object",
+   "json": "123456789012345678901234567890",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "123456789012345678901234567890"
+   }
+  },
+  {
+   "id": "containers.txt:126",
+   "type": "java.util.Optional<java.lang.String>",
+   "json": "\"x\"",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"x\""
+   }
+  },
+  {
+   "id": "containers.txt:127",
+   "type": "java.util.Optional<java.lang.String>",
+   "json": "null",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "null"
+   }
+  },
+  {
+   "id": "containers.txt:129",
+   "type": "java.util.Optional<java.lang.Integer>",
+   "json": "5",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "5"
+   }
+  },
+  {
+   "id": "containers.txt:130",
+   "type": "java.util.Optional<java.lang.Integer>",
+   "json": "\"x\"",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"x\""
+   }
+  },
+  {
+   "id": "containers.txt:132",
+   "type": "java.lang.String",
+   "json": "\"root string\"",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"root string\""
+   }
+  },
+  {
+   "id": "containers.txt:133",
+   "type": "java.lang.String",
+   "json": "123",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"123\""
+   }
+  },
+  {
+   "id": "containers.txt:134",
+   "type": "java.lang.String",
+   "json": "null",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": false,
+    "exception": "java.lang.NullPointerException",
+    "message": "Cannot invoke \"Object.getClass()\" because \"object\" is null",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.lang.NullPointerException",
+    "rootMessage": "Cannot invoke \"Object.getClass()\" because \"object\" is null"
+   }
+  },
+  {
+   "id": "containers.txt:135",
+   "type": "java.lang.String",
+   "json": "{\"a\":1}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "containers.txt:137",
+   "type": "int",
+   "json": "5",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "5"
+   }
+  },
+  {
+   "id": "containers.txt:138",
+   "type": "int",
+   "json": "\"5\"",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "5"
+   }
+  },
+  {
+   "id": "containers.txt:139",
+   "type": "int",
+   "json": "null",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "containers.txt:140",
+   "type": "int",
+   "json": "[5]",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `int` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `int` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `int` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "containers.txt:142",
+   "type": "java.lang.Integer",
+   "json": "5",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "5"
+   }
+  },
+  {
+   "id": "containers.txt:143",
+   "type": "java.lang.Integer",
+   "json": "null",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": false,
+    "exception": "java.lang.NullPointerException",
+    "message": "Cannot invoke \"Object.getClass()\" because \"object\" is null",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.lang.NullPointerException",
+    "rootMessage": "Cannot invoke \"Object.getClass()\" because \"object\" is null"
+   }
+  },
+  {
+   "id": "containers.txt:144",
+   "type": "java.lang.Integer",
+   "json": "\"\"",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": false,
+    "exception": "java.lang.NullPointerException",
+    "message": "Cannot invoke \"Object.getClass()\" because \"object\" is null",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.lang.NullPointerException",
+    "rootMessage": "Cannot invoke \"Object.getClass()\" because \"object\" is null"
+   }
+  },
+  {
+   "id": "containers.txt:146",
+   "type": "boolean",
+   "json": "true",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "true"
+   }
+  },
+  {
+   "id": "containers.txt:147",
+   "type": "boolean",
+   "json": "\"true\"",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "true"
+   }
+  },
+  {
+   "id": "containers.txt:148",
+   "type": "boolean",
+   "json": "null",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `boolean` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `boolean` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `boolean` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "containers.txt:150",
+   "type": "java.util.Set<java.lang.String>",
+   "json": "[\"b\",\"a\",\"b\"]",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "[\"a\",\"b\"]"
+   }
+  },
+  {
+   "id": "containers.txt:152",
+   "type": "java.util.List<java.util.Map<java.lang.String,java.lang.Integer>>",
+   "json": "[{\"a\":1},{},null]",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "[{\"a\":1},{},null]"
+   }
+  }
+ ],
+ "recorded": {
+  "boot": "3.5.16",
+  "jackson": "2.21.4",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "jackson-b",
+  "profiles": "jackson-b",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "6.2.19",
+  "timezone": "UTC",
+  "validator": "8.0.3.Final"
+ }
+}

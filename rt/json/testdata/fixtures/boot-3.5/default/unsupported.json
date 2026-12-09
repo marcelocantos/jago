@@ -1,0 +1,119 @@
+{
+ "cases": [
+  {
+   "id": "unsupported.txt:4",
+   "type": "recorder.json.Unsupported$Shape",
+   "json": "{\"type\":\"circle\",\"label\":\"c\",\"radius\":1.5}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"type\":\"circle\",\"label\":\"c\",\"radius\":1.5}"
+   }
+  },
+  {
+   "id": "unsupported.txt:6",
+   "type": "recorder.json.Unsupported$Unwrapping",
+   "json": "{\"name\":\"n\",\"street\":\"s\",\"city\":\"c\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"name\":\"n\",\"street\":\"s\",\"city\":\"c\",\"postcode\":null}"
+   }
+  },
+  {
+   "id": "unsupported.txt:8",
+   "type": "recorder.json.Unsupported$AnyProps",
+   "json": "{\"fixed\":\"f\",\"other\":1,\"more\":[1,2]}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"fixed\":\"f\",\"other\":1,\"more\":[1,2]}"
+   }
+  },
+  {
+   "id": "unsupported.txt:10",
+   "type": "recorder.json.Unsupported$CustomSer",
+   "json": "{\"shout\":\"quiet\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"shout\":\"QUIET\"}"
+   }
+  },
+  {
+   "id": "unsupported.txt:12",
+   "type": "recorder.json.Unsupported$Abstract",
+   "json": "{\"name\":\"x\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageConversionException",
+    "message": "Type definition error: [simple type, class recorder.json.Unsupported$Abstract]",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidDefinitionException",
+    "causeMessage": "Cannot construct instance of `recorder.json.Unsupported$Abstract` (no Creators, like default constructor, exist): abstract types either need to be mapped to concrete types, have custom deserializer, or contain additional type information\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidDefinitionException",
+    "rootMessage": "Cannot construct instance of `recorder.json.Unsupported$Abstract` (no Creators, like default constructor, exist): abstract types either need to be mapped to concrete types, have custom deserializer, or contain additional type information\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 1]"
+   }
+  },
+  {
+   "id": "unsupported.txt:14",
+   "type": "recorder.json.Unsupported$NoCreator",
+   "json": "{\"v\":\"x\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"v\":\"x\"}"
+   }
+  },
+  {
+   "id": "unsupported.txt:16",
+   "type": "recorder.json.Unsupported$Empty",
+   "json": "{}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageConversionException",
+    "message": "Type definition error: [simple type, class recorder.json.Unsupported$Empty]",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidDefinitionException",
+    "causeMessage": "No serializer found for class recorder.json.Unsupported$Empty and no properties discovered to create BeanSerializer (to avoid exception, disable SerializationFeature.FAIL_ON_EMPTY_BEANS)",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidDefinitionException",
+    "rootMessage": "No serializer found for class recorder.json.Unsupported$Empty and no properties discovered to create BeanSerializer (to avoid exception, disable SerializationFeature.FAIL_ON_EMPTY_BEANS)"
+   }
+  },
+  {
+   "id": "unsupported.txt:18",
+   "type": "recorder.json.Unsupported$GetterOnlyList",
+   "json": "{\"items\":[\"a\",\"b\"]}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"items\":[\"a\",\"b\"]}"
+   }
+  }
+ ],
+ "recorded": {
+  "boot": "3.5.16",
+  "jackson": "2.21.4",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "default",
+  "profiles": "",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "6.2.19",
+  "timezone": "UTC",
+  "validator": "8.0.3.Final"
+ }
+}

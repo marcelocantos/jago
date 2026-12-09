@@ -1,0 +1,18 @@
+# Shapes rt/json refuses by name. Recorded so the refusal can be checked against what Jackson does.
+@@ profiles=default
+= recorder.json.Unsupported$Shape
+{"type":"circle","label":"c","radius":1.5}
+= recorder.json.Unsupported$Unwrapping
+{"name":"n","street":"s","city":"c"}
+= recorder.json.Unsupported$AnyProps
+{"fixed":"f","other":1,"more":[1,2]}
+= recorder.json.Unsupported$CustomSer
+{"shout":"quiet"}
+= recorder.json.Unsupported$Abstract
+{"name":"x"}
+= recorder.json.Unsupported$NoCreator
+{"v":"x"}
+= recorder.json.Unsupported$Empty
+{}
+= recorder.json.Unsupported$GetterOnlyList
+{"items":["a","b"]}

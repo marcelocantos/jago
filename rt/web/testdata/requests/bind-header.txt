@@ -1,0 +1,63 @@
+# @RequestHeader and @CookieValue.
+@@ profiles=default,errors,problem
+
+GET /bind/header/required
+X-Token: abc
+
+GET /bind/header/required
+x-token: lower
+
+GET /bind/header/required
+
+GET /bind/header/required
+X-Token: 
+
+GET /bind/header/required
+X-Token: a
+X-Token: b
+
+GET /bind/header/optional
+
+GET /bind/header/optional
+X-Token: t
+
+GET /bind/header/default
+
+GET /bind/header/default
+X-Level: 9
+
+GET /bind/header/default
+X-Level: high
+
+GET /bind/header/int
+X-Count: 12
+
+GET /bind/header/int
+X-Count: twelve
+
+GET /bind/header/int
+
+GET /bind/header/list
+X-Tags: a, b,c
+
+GET /bind/header/list
+X-Tags: a
+X-Tags: b
+
+GET /bind/header/implicit-name
+Accept: text/plain
+
+GET /bind/header/implicit-name
+
+GET /bind/cookie
+
+GET /bind/cookie
+Cookie: sid=abc; n=3
+
+GET /bind/cookie
+Cookie: n=x
+
+GET /bind/cookie/required
+
+GET /bind/cookie/required
+Cookie: sid=s1

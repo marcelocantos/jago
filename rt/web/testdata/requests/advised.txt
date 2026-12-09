@@ -1,0 +1,125 @@
+# @ExceptionHandler resolution: the controller first, then ordered advice.
+@@ profiles=default,errors,problem,catchall
+
+GET /adv/domain
+
+GET /adv/sub-domain
+
+GET /adv/illegal-arg
+
+GET /adv/illegal-state
+
+GET /adv/runtime
+
+GET /adv/checked
+
+GET /adv/wrapped-domain
+
+GET /adv/wrapped-state
+
+GET /adv/annotated
+
+GET /adv/teapot
+
+GET /adv/rse
+
+GET /adv/number-format
+
+GET /adv/handler-throws
+
+GET /adv/void-status
+
+GET /adv/string-handler
+
+GET /adv/string-handler
+Accept: application/json
+
+GET /adv/domain
+Accept: text/plain
+
+GET /adv/domain
+Accept: application/xml
+
+GET /adv/item/5?qty=2
+
+GET /adv/item/x?qty=2
+
+GET /adv/item/5
+
+GET /adv/item/5?qty=
+
+GET /adv/item/5?qty=many
+
+POST /adv/item/5?qty=1
+
+GET /adv/nope
+
+POST /adv/person
+Content-Type: application/json
+> {"name":"ok"}
+
+POST /adv/person
+Content-Type: application/json
+> {"age":"x"}
+
+POST /adv/person
+Content-Type: application/json
+> {"name":
+
+POST /adv/person
+Content-Type: application/json
+
+POST /adv/person
+Content-Type: text/plain
+> x
+
+POST /adv/person
+Content-Type: application/json
+> {"born":"soon"}
+
+POST /adv/person
+Content-Type: application/json
+> {"favourite":"PURPLE"}
+
+POST /adv/person
+Content-Type: application/json
+> {"address":{"city":[1]}}
+
+POST /adv/person
+Content-Type: application/json
+> {"tags":[{"a":1}]}
+
+POST /adv/person
+Content-Type: application/json
+> [1,2]
+
+POST /adv/person
+Content-Type: application/json
+> {"name":"x"} extra
+
+POST /adv/person
+Content-Type: application/json
+> {"balance":"1,5"}
+
+POST /adv/person
+Content-Type: application/json
+> {"id":99999999999999999999}
+
+POST /adv/person
+Content-Type: application/json
+> {"active":"maybe"}
+
+POST /adv/order
+Content-Type: application/json
+@ unordered=errors
+> {"customer":"","quantity":0}
+
+POST /adv/order
+Content-Type: application/json
+@ unordered=errors
+> {"customer":"c","email":"a@b.co","quantity":1,"priority":1,"total":1.00,"tags":["t"],"first":{"sku":"s","count":1},"accepted":true}
+
+POST /adv/order
+Content-Type: application/json
+@ unordered=errors
+> {"customer":"c","email":"not-an-email","code":"x","reference":"bad","quantity":101,"priority":-1,"discount":-5,"total":12345.678,"tags":["a","b","c","d"],"first":{"sku":"","count":0},"lines":[{"sku":"ok","count":1},{"sku":null,"count":-1}],"accepted":false,"note":""}

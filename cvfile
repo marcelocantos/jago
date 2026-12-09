@@ -17,3 +17,21 @@ GOWORK = off
 
 !oracle-selftest:
     make oracle-selftest
+
+# Web and JSON packs (rt/web, rt/json). web-record rebuilds the recorder
+# (a real Spring Boot application) and re-records every fixture from it;
+# pass bootVersion=<version> to record another Boot line.
+bootVersion ?= 3.5.16
+
+!web-recorder [pool: default]:
+    scratch="$$(scratch-root)/jago-web-build" && mkdir -p "$$scratch" && \
+    gradle -q -p rt/web/testdata/recorder installDist -PbootVersion=$bootVersion \
+        -PrecorderBuildDir="$$scratch/recorder" --project-cache-dir "$$scratch/gradle-cache"
+
+!web-record [pool: default]: web-recorder
+    scratch="$$(scratch-root)/jago-web-build" && \
+    go run ./rt/web/internal/record -lib "$$scratch/recorder/install/recorder/lib" -log "$$scratch"
+
+!web-test:
+    go vet ./rt/web/... ./rt/json/...
+    go test ./rt/web/... ./rt/json/...

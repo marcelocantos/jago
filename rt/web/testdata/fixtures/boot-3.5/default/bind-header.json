@@ -1,0 +1,511 @@
+{
+ "recorded": {
+  "boot": "3.5.16",
+  "jackson": "2.21.4",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "default",
+  "profiles": "",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "6.2.19",
+  "timezone": "UTC",
+  "validator": "8.0.3.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "bind-header.txt:4",
+    "method": "GET",
+    "path": "/bind/header/required",
+    "headers": [
+     [
+      "X-Token",
+      "abc"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "[abc]"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-header.txt:7",
+    "method": "GET",
+    "path": "/bind/header/required",
+    "headers": [
+     [
+      "x-token",
+      "lower"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "[lower]"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-header.txt:10",
+    "method": "GET",
+    "path": "/bind/header/required"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-09T22:23:08.357+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/header/required\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-header.txt:12",
+    "method": "GET",
+    "path": "/bind/header/required",
+    "headers": [
+     [
+      "X-Token",
+      ""
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "[]"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-header.txt:15",
+    "method": "GET",
+    "path": "/bind/header/required",
+    "headers": [
+     [
+      "X-Token",
+      "a"
+     ],
+     [
+      "X-Token",
+      "b"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "[a,b]"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-header.txt:19",
+    "method": "GET",
+    "path": "/bind/header/optional"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "null"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-header.txt:21",
+    "method": "GET",
+    "path": "/bind/header/optional",
+    "headers": [
+     [
+      "X-Token",
+      "t"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "t"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-header.txt:24",
+    "method": "GET",
+    "path": "/bind/header/default"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "3"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-header.txt:26",
+    "method": "GET",
+    "path": "/bind/header/default",
+    "headers": [
+     [
+      "X-Level",
+      "9"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "9"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-header.txt:29",
+    "method": "GET",
+    "path": "/bind/header/default",
+    "headers": [
+     [
+      "X-Level",
+      "high"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-09T22:23:08.362+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/header/default\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-header.txt:32",
+    "method": "GET",
+    "path": "/bind/header/int",
+    "headers": [
+     [
+      "X-Count",
+      "12"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "12"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-header.txt:35",
+    "method": "GET",
+    "path": "/bind/header/int",
+    "headers": [
+     [
+      "X-Count",
+      "twelve"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-09T22:23:08.363+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/header/int\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-header.txt:38",
+    "method": "GET",
+    "path": "/bind/header/int"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-09T22:23:08.364+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/header/int\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-header.txt:40",
+    "method": "GET",
+    "path": "/bind/header/list",
+    "headers": [
+     [
+      "X-Tags",
+      "a, b,c"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "3:a|b|c"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-header.txt:43",
+    "method": "GET",
+    "path": "/bind/header/list",
+    "headers": [
+     [
+      "X-Tags",
+      "a"
+     ],
+     [
+      "X-Tags",
+      "b"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "2:a|b"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-header.txt:47",
+    "method": "GET",
+    "path": "/bind/header/implicit-name",
+    "headers": [
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "10"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "text/plain"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-header.txt:50",
+    "method": "GET",
+    "path": "/bind/header/implicit-name"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-09T22:23:08.367+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/header/implicit-name\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-header.txt:52",
+    "method": "GET",
+    "path": "/bind/cookie"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "null/7"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-header.txt:54",
+    "method": "GET",
+    "path": "/bind/cookie",
+    "headers": [
+     [
+      "Cookie",
+      "sid=abc; n=3"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "abc/3"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-header.txt:57",
+    "method": "GET",
+    "path": "/bind/cookie",
+    "headers": [
+     [
+      "Cookie",
+      "n=x"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-09T22:23:08.372+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/cookie\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-header.txt:60",
+    "method": "GET",
+    "path": "/bind/cookie/required"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-09T22:23:08.373+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/cookie/required\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-header.txt:62",
+    "method": "GET",
+    "path": "/bind/cookie/required",
+    "headers": [
+     [
+      "Cookie",
+      "sid=s1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "s1"
+   }
+  }
+ ]
+}

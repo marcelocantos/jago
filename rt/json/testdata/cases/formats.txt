@@ -1,0 +1,35 @@
+# @JsonFormat at the property.
+@@ profiles=default,jackson-b
+= recorder.json.Formats
+{}
+{"slashDate":"29/02/2024"}
+{"slashDate":"2024-02-29"}
+{"slashDate":"1/2/2024"}
+{"slashDate":"31/02/2024"}
+{"slashDate":""}
+{"slashDate":[2024,2,29]}
+{"spaceDateTime":"2024-02-29 10:15:30"}
+{"spaceDateTime":"2024-02-29T10:15:30"}
+{"spaceDateTime":"2024-02-29 10:15"}
+{"shortTime":"10:15"}
+{"shortTime":"10:15:30"}
+{"millisOffset":"2024-02-29T10:15:30.123+02:00"}
+{"millisOffset":"2024-02-29T10:15:30.123Z"}
+{"millisOffset":"2024-02-29T10:15:30+02:00"}
+{"legacyDay":"2024-02-29"}
+{"legacyDay":"2024-02-29T10:00:00Z"}
+{"legacyDay":"29/02/2024"}
+{"legacyDay":1709201730123}
+{"legacyTokyo":"2024-02-29 10:15"}
+{"legacyTokyo":"2024-02-29"}
+{"numericInstant":1709201730.5}
+{"numericInstant":"2024-02-29T10:15:30Z"}
+{"stringInt":5}
+{"stringInt":"5"}
+{"stringDecimal":1.50}
+{"stringDecimal":"1.50"}
+{"stringDecimal":1e3}
+{"numericDate":[2024,2,29]}
+{"numericDate":"2024-02-29"}
+{"utcInstant":"2024-02-29T10:15:30Z"}
+{"utcInstant":1709201730}

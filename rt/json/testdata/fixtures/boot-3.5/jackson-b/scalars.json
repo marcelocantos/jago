@@ -1,0 +1,1812 @@
+{
+ "cases": [
+  {
+   "id": "scalars.txt:4",
+   "type": "recorder.json.Scalars",
+   "json": "{}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:5",
+   "type": "recorder.json.Scalars",
+   "json": "{\"str\":\"plain\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":\"plain\",\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:6",
+   "type": "recorder.json.Scalars",
+   "json": "{\"str\":\"\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":\"\",\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:7",
+   "type": "recorder.json.Scalars",
+   "json": "{\"str\":null}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:8",
+   "type": "recorder.json.Scalars",
+   "json": "{\"str\":\"quote \\\" backslash \\\\ slash \\/ tab \\t newline \\n return \\r feed \\f back \\b\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":\"quote \\\" backslash \\\\ slash / tab \\t newline \\n return \\r feed \\f back \\b\",\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:9",
+   "type": "recorder.json.Scalars",
+   "json": "{\"str\":\"\\u0000\\u0001\\u001f\\u007f\\u0080\\u009f\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":\"\\u0000\\u0001\\u001F\",\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:10",
+   "type": "recorder.json.Scalars",
+   "json": "{\"str\":\"é ü ß 世界 😀 😀\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":\"é ü ß 世界 \\uD83D\\uDE00 \\uD83D\\uDE00\",\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:11",
+   "type": "recorder.json.Scalars",
+   "json": "{\"str\":\"\u2028\u2029 <script>&amp;</script>\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":\"\u2028\u2029 <script>&amp;</script>\",\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:12",
+   "type": "recorder.json.Scalars",
+   "json": "{\"str\":\"\\ud83d\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":\"\\uD83D\",\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:13",
+   "type": "recorder.json.Scalars",
+   "json": "{\"str\":\"\\ude00 lone low\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":\"\\uDE00 lone low\",\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:14",
+   "type": "recorder.json.Scalars",
+   "json": "{\"str\":123}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":\"123\",\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:15",
+   "type": "recorder.json.Scalars",
+   "json": "{\"str\":1.50}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":\"1.50\",\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:16",
+   "type": "recorder.json.Scalars",
+   "json": "{\"str\":1e5}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":\"1e5\",\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:17",
+   "type": "recorder.json.Scalars",
+   "json": "{\"str\":true}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":\"true\",\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:18",
+   "type": "recorder.json.Scalars",
+   "json": "{\"str\":false}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":\"false\",\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:19",
+   "type": "recorder.json.Scalars",
+   "json": "{\"str\":[\"a\"]}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 8] (through reference chain: recorder.json.Scalars[\"str\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 8] (through reference chain: recorder.json.Scalars[\"str\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:20",
+   "type": "recorder.json.Scalars",
+   "json": "{\"str\":[]}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 8] (through reference chain: recorder.json.Scalars[\"str\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 8] (through reference chain: recorder.json.Scalars[\"str\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:21",
+   "type": "recorder.json.Scalars",
+   "json": "{\"str\":{\"a\":1}}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 8] (through reference chain: recorder.json.Scalars[\"str\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 8] (through reference chain: recorder.json.Scalars[\"str\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:22",
+   "type": "recorder.json.Scalars",
+   "json": "{\"str\":{}}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 8] (through reference chain: recorder.json.Scalars[\"str\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 8] (through reference chain: recorder.json.Scalars[\"str\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:23",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":0}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:24",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":-0}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:25",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":2147483647}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":2147483647,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:26",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":-2147483648}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":-2147483648,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:27",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":2147483648}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Numeric value (2147483648) out of range of int (-2147483648 - 2147483647)",
+    "cause": "com.fasterxml.jackson.databind.JsonMappingException",
+    "causeMessage": "Numeric value (2147483648) out of range of int (-2147483648 - 2147483647)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 21] (through reference chain: recorder.json.Scalars[\"intVal\"])",
+    "root": "com.fasterxml.jackson.core.exc.InputCoercionException",
+    "rootMessage": "Numeric value (2147483648) out of range of int (-2147483648 - 2147483647)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 21]"
+   }
+  },
+  {
+   "id": "scalars.txt:28",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":-2147483649}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Numeric value (-2147483649) out of range of int (-2147483648 - 2147483647)",
+    "cause": "com.fasterxml.jackson.databind.JsonMappingException",
+    "causeMessage": "Numeric value (-2147483649) out of range of int (-2147483648 - 2147483647)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 22] (through reference chain: recorder.json.Scalars[\"intVal\"])",
+    "root": "com.fasterxml.jackson.core.exc.InputCoercionException",
+    "rootMessage": "Numeric value (-2147483649) out of range of int (-2147483648 - 2147483647)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 22]"
+   }
+  },
+  {
+   "id": "scalars.txt:29",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":99999999999999999999}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Numeric value (99999999999999999999) out of range of int (-2147483648 - 2147483647)",
+    "cause": "com.fasterxml.jackson.databind.JsonMappingException",
+    "causeMessage": "Numeric value (99999999999999999999) out of range of int (-2147483648 - 2147483647)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 31] (through reference chain: recorder.json.Scalars[\"intVal\"])",
+    "root": "com.fasterxml.jackson.core.exc.InputCoercionException",
+    "rootMessage": "Numeric value (99999999999999999999) out of range of int (-2147483648 - 2147483647)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 31]"
+   }
+  },
+  {
+   "id": "scalars.txt:30",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":1.0}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":1,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:31",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":1.9}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":1,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:32",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":-1.9}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":-1,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:33",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":1e2}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":100,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:34",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":1e-2}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:35",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":\"12\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":12,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:36",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":\" 12 \"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":12,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:37",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":\"+12\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":12,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:38",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":\"-12\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":-12,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:39",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":\"012\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":12,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:40",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":\"1.0\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `int` from String \"1.0\": not a valid `int` value",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `int` from String \"1.0\": not a valid `int` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Scalars[\"intVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `int` from String \"1.0\": not a valid `int` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Scalars[\"intVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:41",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":\"1e2\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `int` from String \"1e2\": not a valid `int` value",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `int` from String \"1e2\": not a valid `int` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Scalars[\"intVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `int` from String \"1e2\": not a valid `int` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Scalars[\"intVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:42",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":\"\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot coerce `null` to `int` value (disable `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to allow)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot coerce `null` to `int` value (disable `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Scalars[\"intVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot coerce `null` to `int` value (disable `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Scalars[\"intVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:43",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":\" \"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot coerce `null` to `int` value (disable `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to allow)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot coerce `null` to `int` value (disable `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Scalars[\"intVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot coerce `null` to `int` value (disable `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Scalars[\"intVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:44",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":\"abc\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `int` from String \"abc\": not a valid `int` value",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `int` from String \"abc\": not a valid `int` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Scalars[\"intVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `int` from String \"abc\": not a valid `int` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Scalars[\"intVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:45",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":\"0x10\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `int` from String \"0x10\": not a valid `int` value",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `int` from String \"0x10\": not a valid `int` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Scalars[\"intVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `int` from String \"0x10\": not a valid `int` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Scalars[\"intVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:46",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":\"2147483648\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `int` from String \"2147483648\": Overflow: numeric value (2147483648) out of range of int (-2147483648 -2147483647)",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `int` from String \"2147483648\": Overflow: numeric value (2147483648) out of range of int (-2147483648 -2147483647)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Scalars[\"intVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `int` from String \"2147483648\": Overflow: numeric value (2147483648) out of range of int (-2147483648 -2147483647)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Scalars[\"intVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:47",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":null}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Scalars[\"intVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Scalars[\"intVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:48",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":true}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `int` from Boolean value (token `JsonToken.VALUE_TRUE`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `int` from Boolean value (token `JsonToken.VALUE_TRUE`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Scalars[\"intVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `int` from Boolean value (token `JsonToken.VALUE_TRUE`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Scalars[\"intVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:49",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":false}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `int` from Boolean value (token `JsonToken.VALUE_FALSE`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `int` from Boolean value (token `JsonToken.VALUE_FALSE`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Scalars[\"intVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `int` from Boolean value (token `JsonToken.VALUE_FALSE`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Scalars[\"intVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:50",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":[1]}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `int` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `int` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Scalars[\"intVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `int` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Scalars[\"intVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:51",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":[]}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `int` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `int` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Scalars[\"intVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `int` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Scalars[\"intVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:52",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":[1,2]}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `int` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `int` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Scalars[\"intVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `int` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Scalars[\"intVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:53",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":{}}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `int` from Object value (token `JsonToken.START_OBJECT`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `int` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Scalars[\"intVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `int` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Scalars[\"intVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:54",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":01}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Invalid numeric value: Leading zeroes not allowed",
+    "cause": "com.fasterxml.jackson.core.JsonParseException",
+    "causeMessage": "Invalid numeric value: Leading zeroes not allowed\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12]",
+    "root": "com.fasterxml.jackson.core.JsonParseException",
+    "rootMessage": "Invalid numeric value: Leading zeroes not allowed\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12]"
+   }
+  },
+  {
+   "id": "scalars.txt:55",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":+1}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('+' (code 43)) in numeric value: JSON spec does not allow numbers to have plus signs: enable `JsonReadFeature.ALLOW_LEADING_PLUS_SIGN_FOR_NUMBERS` to allow",
+    "cause": "com.fasterxml.jackson.core.JsonParseException",
+    "causeMessage": "Unexpected character ('+' (code 43)) in numeric value: JSON spec does not allow numbers to have plus signs: enable `JsonReadFeature.ALLOW_LEADING_PLUS_SIGN_FOR_NUMBERS` to allow\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12]",
+    "root": "com.fasterxml.jackson.core.JsonParseException",
+    "rootMessage": "Unexpected character ('+' (code 43)) in numeric value: JSON spec does not allow numbers to have plus signs: enable `JsonReadFeature.ALLOW_LEADING_PLUS_SIGN_FOR_NUMBERS` to allow\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12]"
+   }
+  },
+  {
+   "id": "scalars.txt:56",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":.5}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('.' (code 46)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')",
+    "cause": "com.fasterxml.jackson.core.JsonParseException",
+    "causeMessage": "Unexpected character ('.' (code 46)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11]",
+    "root": "com.fasterxml.jackson.core.JsonParseException",
+    "rootMessage": "Unexpected character ('.' (code 46)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11]"
+   }
+  },
+  {
+   "id": "scalars.txt:57",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":1.}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('}' (code 125)) in numeric value: Decimal point not followed by a digit",
+    "cause": "com.fasterxml.jackson.core.JsonParseException",
+    "causeMessage": "Unexpected character ('}' (code 125)) in numeric value: Decimal point not followed by a digit\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13]",
+    "root": "com.fasterxml.jackson.core.JsonParseException",
+    "rootMessage": "Unexpected character ('}' (code 125)) in numeric value: Decimal point not followed by a digit\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13]"
+   }
+  },
+  {
+   "id": "scalars.txt:58",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":0x10}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('x' (code 120)): was expecting comma to separate Object entries",
+    "cause": "com.fasterxml.jackson.core.JsonParseException",
+    "causeMessage": "Unexpected character ('x' (code 120)): was expecting comma to separate Object entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12]",
+    "root": "com.fasterxml.jackson.core.JsonParseException",
+    "rootMessage": "Unexpected character ('x' (code 120)): was expecting comma to separate Object entries\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12]"
+   }
+  },
+  {
+   "id": "scalars.txt:59",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":NaN}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Non-standard token 'NaN': enable `JsonReadFeature.ALLOW_NON_NUMERIC_NUMBERS` to allow",
+    "cause": "com.fasterxml.jackson.core.JsonParseException",
+    "causeMessage": "Non-standard token 'NaN': enable `JsonReadFeature.ALLOW_NON_NUMERIC_NUMBERS` to allow\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14]",
+    "root": "com.fasterxml.jackson.core.JsonParseException",
+    "rootMessage": "Non-standard token 'NaN': enable `JsonReadFeature.ALLOW_NON_NUMERIC_NUMBERS` to allow\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14]"
+   }
+  },
+  {
+   "id": "scalars.txt:60",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intVal\":- 1}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character (' ' (code 32)) in numeric value: expected digit (0-9) to follow minus sign, for valid numeric value",
+    "cause": "com.fasterxml.jackson.core.JsonParseException",
+    "causeMessage": "Unexpected character (' ' (code 32)) in numeric value: expected digit (0-9) to follow minus sign, for valid numeric value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12]",
+    "root": "com.fasterxml.jackson.core.JsonParseException",
+    "rootMessage": "Unexpected character (' ' (code 32)) in numeric value: expected digit (0-9) to follow minus sign, for valid numeric value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12]"
+   }
+  },
+  {
+   "id": "scalars.txt:61",
+   "type": "recorder.json.Scalars",
+   "json": "{\"longVal\":9223372036854775807}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":9223372036854775807,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:62",
+   "type": "recorder.json.Scalars",
+   "json": "{\"longVal\":-9223372036854775808}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":-9223372036854775808,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:63",
+   "type": "recorder.json.Scalars",
+   "json": "{\"longVal\":9223372036854775808}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Numeric value (9223372036854775808) out of range of long (-9223372036854775808 - 9223372036854775807)",
+    "cause": "com.fasterxml.jackson.databind.JsonMappingException",
+    "causeMessage": "Numeric value (9223372036854775808) out of range of long (-9223372036854775808 - 9223372036854775807)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 31] (through reference chain: recorder.json.Scalars[\"longVal\"])",
+    "root": "com.fasterxml.jackson.core.exc.InputCoercionException",
+    "rootMessage": "Numeric value (9223372036854775808) out of range of long (-9223372036854775808 - 9223372036854775807)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 31]"
+   }
+  },
+  {
+   "id": "scalars.txt:64",
+   "type": "recorder.json.Scalars",
+   "json": "{\"longVal\":\"9223372036854775807\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":9223372036854775807,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:65",
+   "type": "recorder.json.Scalars",
+   "json": "{\"longVal\":1.5}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":1,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:66",
+   "type": "recorder.json.Scalars",
+   "json": "{\"longVal\":1e18}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":1000000000000000000,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:67",
+   "type": "recorder.json.Scalars",
+   "json": "{\"longVal\":1e19}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Numeric value (1e19) out of range of long (-9223372036854775808 - 9223372036854775807)",
+    "cause": "com.fasterxml.jackson.databind.JsonMappingException",
+    "causeMessage": "Numeric value (1e19) out of range of long (-9223372036854775808 - 9223372036854775807)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 16] (through reference chain: recorder.json.Scalars[\"longVal\"])",
+    "root": "com.fasterxml.jackson.core.exc.InputCoercionException",
+    "rootMessage": "Numeric value (1e19) out of range of long (-9223372036854775808 - 9223372036854775807)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 16]"
+   }
+  },
+  {
+   "id": "scalars.txt:68",
+   "type": "recorder.json.Scalars",
+   "json": "{\"longVal\":\"x\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `long` from String \"x\": not a valid `long` value",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `long` from String \"x\": not a valid `long` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"longVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `long` from String \"x\": not a valid `long` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"longVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:69",
+   "type": "recorder.json.Scalars",
+   "json": "{\"longVal\":null}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `long` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `long` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"longVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `long` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"longVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:70",
+   "type": "recorder.json.Scalars",
+   "json": "{\"shortVal\":32767}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":32767,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:71",
+   "type": "recorder.json.Scalars",
+   "json": "{\"shortVal\":32768}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Numeric value (32768) out of range of Java short",
+    "cause": "com.fasterxml.jackson.databind.JsonMappingException",
+    "causeMessage": "Numeric value (32768) out of range of Java short\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 18] (through reference chain: recorder.json.Scalars[\"shortVal\"])",
+    "root": "com.fasterxml.jackson.core.exc.InputCoercionException",
+    "rootMessage": "Numeric value (32768) out of range of Java short\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 18]"
+   }
+  },
+  {
+   "id": "scalars.txt:72",
+   "type": "recorder.json.Scalars",
+   "json": "{\"shortVal\":-32769}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Numeric value (-32769) out of range of Java short",
+    "cause": "com.fasterxml.jackson.databind.JsonMappingException",
+    "causeMessage": "Numeric value (-32769) out of range of Java short\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 19] (through reference chain: recorder.json.Scalars[\"shortVal\"])",
+    "root": "com.fasterxml.jackson.core.exc.InputCoercionException",
+    "rootMessage": "Numeric value (-32769) out of range of Java short\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 19]"
+   }
+  },
+  {
+   "id": "scalars.txt:73",
+   "type": "recorder.json.Scalars",
+   "json": "{\"shortVal\":\"7\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":7,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:74",
+   "type": "recorder.json.Scalars",
+   "json": "{\"shortVal\":1.2}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":1,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:75",
+   "type": "recorder.json.Scalars",
+   "json": "{\"byteVal\":127}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":127,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:76",
+   "type": "recorder.json.Scalars",
+   "json": "{\"byteVal\":128}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":-128,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:77",
+   "type": "recorder.json.Scalars",
+   "json": "{\"byteVal\":255}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":-1,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:78",
+   "type": "recorder.json.Scalars",
+   "json": "{\"byteVal\":256}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Numeric value (256) out of range of Java byte",
+    "cause": "com.fasterxml.jackson.databind.JsonMappingException",
+    "causeMessage": "Numeric value (256) out of range of Java byte\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"byteVal\"])",
+    "root": "com.fasterxml.jackson.core.exc.InputCoercionException",
+    "rootMessage": "Numeric value (256) out of range of Java byte\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15]"
+   }
+  },
+  {
+   "id": "scalars.txt:79",
+   "type": "recorder.json.Scalars",
+   "json": "{\"byteVal\":-128}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":-128,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:80",
+   "type": "recorder.json.Scalars",
+   "json": "{\"byteVal\":-129}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Numeric value (-129) out of range of Java byte",
+    "cause": "com.fasterxml.jackson.databind.JsonMappingException",
+    "causeMessage": "Numeric value (-129) out of range of Java byte\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 16] (through reference chain: recorder.json.Scalars[\"byteVal\"])",
+    "root": "com.fasterxml.jackson.core.exc.InputCoercionException",
+    "rootMessage": "Numeric value (-129) out of range of Java byte\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 16]"
+   }
+  },
+  {
+   "id": "scalars.txt:81",
+   "type": "recorder.json.Scalars",
+   "json": "{\"byteVal\":\"5\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":5,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:82",
+   "type": "recorder.json.Scalars",
+   "json": "{\"charVal\":\"a\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"a\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:83",
+   "type": "recorder.json.Scalars",
+   "json": "{\"charVal\":\"ab\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `char` from String \"ab\": Expected either Integer value code or 1-character String",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `char` from String \"ab\": Expected either Integer value code or 1-character String\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"charVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `char` from String \"ab\": Expected either Integer value code or 1-character String\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"charVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:84",
+   "type": "recorder.json.Scalars",
+   "json": "{\"charVal\":\"\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `char` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `char` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"charVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `char` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"charVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:85",
+   "type": "recorder.json.Scalars",
+   "json": "{\"charVal\":\"é\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"é\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:86",
+   "type": "recorder.json.Scalars",
+   "json": "{\"charVal\":\"😀\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `char` from String \"😀\": Expected either Integer value code or 1-character String",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `char` from String \"😀\": Expected either Integer value code or 1-character String\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"charVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `char` from String \"😀\": Expected either Integer value code or 1-character String\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"charVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:87",
+   "type": "recorder.json.Scalars",
+   "json": "{\"charVal\":65}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"A\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:88",
+   "type": "recorder.json.Scalars",
+   "json": "{\"charVal\":65536}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `char` from number 65536: value outside valid Character range (0x0000 - 0xFFFF)",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `char` from number 65536: value outside valid Character range (0x0000 - 0xFFFF)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"charVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `char` from number 65536: value outside valid Character range (0x0000 - 0xFFFF)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"charVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:89",
+   "type": "recorder.json.Scalars",
+   "json": "{\"charVal\":-1}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `char` from number -1: value outside valid Character range (0x0000 - 0xFFFF)",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `char` from number -1: value outside valid Character range (0x0000 - 0xFFFF)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"charVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `char` from number -1: value outside valid Character range (0x0000 - 0xFFFF)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"charVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:90",
+   "type": "recorder.json.Scalars",
+   "json": "{\"charVal\":null}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `char` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `char` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"charVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `char` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"charVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:91",
+   "type": "recorder.json.Scalars",
+   "json": "{\"charVal\":true}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `char` from Boolean value (token `JsonToken.VALUE_TRUE`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `char` from Boolean value (token `JsonToken.VALUE_TRUE`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"charVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `char` from Boolean value (token `JsonToken.VALUE_TRUE`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"charVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:92",
+   "type": "recorder.json.Scalars",
+   "json": "{\"charVal\":\"\\u0000\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:93",
+   "type": "recorder.json.Scalars",
+   "json": "{\"boolVal\":true}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":true,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:94",
+   "type": "recorder.json.Scalars",
+   "json": "{\"boolVal\":false}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:95",
+   "type": "recorder.json.Scalars",
+   "json": "{\"boolVal\":null}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `boolean` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `boolean` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"boolVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `boolean` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"boolVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:96",
+   "type": "recorder.json.Scalars",
+   "json": "{\"boolVal\":1}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":true,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:97",
+   "type": "recorder.json.Scalars",
+   "json": "{\"boolVal\":0}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:98",
+   "type": "recorder.json.Scalars",
+   "json": "{\"boolVal\":2}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":true,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:99",
+   "type": "recorder.json.Scalars",
+   "json": "{\"boolVal\":-1}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":true,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:100",
+   "type": "recorder.json.Scalars",
+   "json": "{\"boolVal\":1.0}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `boolean` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `boolean` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"boolVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `boolean` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"boolVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:101",
+   "type": "recorder.json.Scalars",
+   "json": "{\"boolVal\":\"true\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":true,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:102",
+   "type": "recorder.json.Scalars",
+   "json": "{\"boolVal\":\"false\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:103",
+   "type": "recorder.json.Scalars",
+   "json": "{\"boolVal\":\"TRUE\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":true,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:104",
+   "type": "recorder.json.Scalars",
+   "json": "{\"boolVal\":\"True\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":true,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:105",
+   "type": "recorder.json.Scalars",
+   "json": "{\"boolVal\":\"tRuE\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `boolean` from String \"tRuE\": only \"true\"/\"True\"/\"TRUE\" or \"false\"/\"False\"/\"FALSE\" recognized",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `boolean` from String \"tRuE\": only \"true\"/\"True\"/\"TRUE\" or \"false\"/\"False\"/\"FALSE\" recognized\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"boolVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `boolean` from String \"tRuE\": only \"true\"/\"True\"/\"TRUE\" or \"false\"/\"False\"/\"FALSE\" recognized\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"boolVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:106",
+   "type": "recorder.json.Scalars",
+   "json": "{\"boolVal\":\" true \"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":true,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:107",
+   "type": "recorder.json.Scalars",
+   "json": "{\"boolVal\":\"yes\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `boolean` from String \"yes\": only \"true\"/\"True\"/\"TRUE\" or \"false\"/\"False\"/\"FALSE\" recognized",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `boolean` from String \"yes\": only \"true\"/\"True\"/\"TRUE\" or \"false\"/\"False\"/\"FALSE\" recognized\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"boolVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `boolean` from String \"yes\": only \"true\"/\"True\"/\"TRUE\" or \"false\"/\"False\"/\"FALSE\" recognized\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"boolVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:108",
+   "type": "recorder.json.Scalars",
+   "json": "{\"boolVal\":\"1\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `boolean` from String \"1\": only \"true\"/\"True\"/\"TRUE\" or \"false\"/\"False\"/\"FALSE\" recognized",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `boolean` from String \"1\": only \"true\"/\"True\"/\"TRUE\" or \"false\"/\"False\"/\"FALSE\" recognized\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"boolVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `boolean` from String \"1\": only \"true\"/\"True\"/\"TRUE\" or \"false\"/\"False\"/\"FALSE\" recognized\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"boolVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:109",
+   "type": "recorder.json.Scalars",
+   "json": "{\"boolVal\":\"\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot coerce `null` to `boolean` value (disable `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to allow)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot coerce `null` to `boolean` value (disable `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"boolVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot coerce `null` to `boolean` value (disable `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"boolVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:110",
+   "type": "recorder.json.Scalars",
+   "json": "{\"boolVal\":[true]}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `boolean` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `boolean` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"boolVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `boolean` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"boolVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:111",
+   "type": "recorder.json.Scalars",
+   "json": "{\"boolVal\":{}}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `boolean` from Object value (token `JsonToken.START_OBJECT`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `boolean` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"boolVal\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `boolean` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"boolVal\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:112",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intBox\":5}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":5,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:113",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intBox\":null}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:114",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intBox\":\"\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:115",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intBox\":\"x\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Scalars[\"intBox\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Scalars[\"intBox\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:116",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intBox\":\"null\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:117",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intBox\":1.5}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":1,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:118",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intBox\":3000000000}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Numeric value (3000000000) out of range of int (-2147483648 - 2147483647)",
+    "cause": "com.fasterxml.jackson.databind.JsonMappingException",
+    "causeMessage": "Numeric value (3000000000) out of range of int (-2147483648 - 2147483647)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 21] (through reference chain: recorder.json.Scalars[\"intBox\"])",
+    "root": "com.fasterxml.jackson.core.exc.InputCoercionException",
+    "rootMessage": "Numeric value (3000000000) out of range of int (-2147483648 - 2147483647)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 21]"
+   }
+  },
+  {
+   "id": "scalars.txt:119",
+   "type": "recorder.json.Scalars",
+   "json": "{\"intBox\":true}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.Integer` from Boolean value (token `JsonToken.VALUE_TRUE`)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.Integer` from Boolean value (token `JsonToken.VALUE_TRUE`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Scalars[\"intBox\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.Integer` from Boolean value (token `JsonToken.VALUE_TRUE`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Scalars[\"intBox\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:120",
+   "type": "recorder.json.Scalars",
+   "json": "{\"longBox\":5}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":5,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:121",
+   "type": "recorder.json.Scalars",
+   "json": "{\"longBox\":\"5\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":5,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:122",
+   "type": "recorder.json.Scalars",
+   "json": "{\"longBox\":\"\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:123",
+   "type": "recorder.json.Scalars",
+   "json": "{\"longBox\":5.0}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":5,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:124",
+   "type": "recorder.json.Scalars",
+   "json": "{\"shortBox\":1}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":1,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:125",
+   "type": "recorder.json.Scalars",
+   "json": "{\"shortBox\":70000}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Numeric value (70000) out of range of Java short",
+    "cause": "com.fasterxml.jackson.databind.JsonMappingException",
+    "causeMessage": "Numeric value (70000) out of range of Java short\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 18] (through reference chain: recorder.json.Scalars[\"shortBox\"])",
+    "root": "com.fasterxml.jackson.core.exc.InputCoercionException",
+    "rootMessage": "Numeric value (70000) out of range of Java short\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 18]"
+   }
+  },
+  {
+   "id": "scalars.txt:126",
+   "type": "recorder.json.Scalars",
+   "json": "{\"byteBox\":1}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":1,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:127",
+   "type": "recorder.json.Scalars",
+   "json": "{\"byteBox\":200}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":-56,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:128",
+   "type": "recorder.json.Scalars",
+   "json": "{\"byteBox\":300}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Numeric value (300) out of range of Java byte",
+    "cause": "com.fasterxml.jackson.databind.JsonMappingException",
+    "causeMessage": "Numeric value (300) out of range of Java byte\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15] (through reference chain: recorder.json.Scalars[\"byteBox\"])",
+    "root": "com.fasterxml.jackson.core.exc.InputCoercionException",
+    "rootMessage": "Numeric value (300) out of range of Java byte\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15]"
+   }
+  },
+  {
+   "id": "scalars.txt:129",
+   "type": "recorder.json.Scalars",
+   "json": "{\"charBox\":\"z\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":\"z\",\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:130",
+   "type": "recorder.json.Scalars",
+   "json": "{\"charBox\":\"\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:131",
+   "type": "recorder.json.Scalars",
+   "json": "{\"charBox\":\"zz\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.Character` from String \"zz\": Expected either Integer value code or 1-character String",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.Character` from String \"zz\": Expected either Integer value code or 1-character String\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"charBox\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.Character` from String \"zz\": Expected either Integer value code or 1-character String\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"charBox\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:132",
+   "type": "recorder.json.Scalars",
+   "json": "{\"charBox\":null}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:133",
+   "type": "recorder.json.Scalars",
+   "json": "{\"boolBox\":true}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":true,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:134",
+   "type": "recorder.json.Scalars",
+   "json": "{\"boolBox\":null}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:135",
+   "type": "recorder.json.Scalars",
+   "json": "{\"boolBox\":\"\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:136",
+   "type": "recorder.json.Scalars",
+   "json": "{\"boolBox\":\"false\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":false,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:137",
+   "type": "recorder.json.Scalars",
+   "json": "{\"boolBox\":\"x\"}",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.Boolean` from String \"x\": only \"true\" or \"false\" recognized",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.Boolean` from String \"x\": only \"true\" or \"false\" recognized\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"boolBox\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.Boolean` from String \"x\": only \"true\" or \"false\" recognized\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12] (through reference chain: recorder.json.Scalars[\"boolBox\"])"
+   }
+  },
+  {
+   "id": "scalars.txt:138",
+   "type": "recorder.json.Scalars",
+   "json": "{\"boolBox\":0}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":false,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:139",
+   "type": "recorder.json.Scalars",
+   "json": "{\"STR\":\"case\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:140",
+   "type": "recorder.json.Scalars",
+   "json": "{\"Str\":\"case\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:141",
+   "type": "recorder.json.Scalars",
+   "json": "{\"str\":\"a\",\"str\":\"b\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":\"b\",\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:142",
+   "type": "recorder.json.Scalars",
+   "json": "{\"unknown\":1}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  },
+  {
+   "id": "scalars.txt:143",
+   "type": "recorder.json.Scalars",
+   "json": "{\"unknown\":{\"deep\":[1,{\"x\":null}]},\"str\":\"after\"}",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":\"after\",\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  }
+ ],
+ "recorded": {
+  "boot": "3.5.16",
+  "jackson": "2.21.4",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "jackson-b",
+  "profiles": "jackson-b",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "6.2.19",
+  "timezone": "UTC",
+  "validator": "8.0.3.Final"
+ }
+}

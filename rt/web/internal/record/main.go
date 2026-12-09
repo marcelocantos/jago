@@ -1,0 +1,453 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+// Command record drives the recorder application (a real Spring Boot
+// service, rt/web/testdata/recorder) and writes the fixtures rt/web and
+// rt/json are held to. It boots the application once per profile, sends
+// the committed request lists and JSON cases, and records what came
+// back. It never edits a recording.
+//
+// Run it through the cvfile target web-record; rt/web/README.md has the
+// commands.
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"sort"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/marcelocantos/jago/rt/web/internal/fixture"
+)
+
+type args struct {
+	lib      string // directory of jars: the recorder and its dependencies
+	webDir   string // rt/web/testdata
+	jsonDir  string // rt/json/testdata
+	profiles string // comma-separated filter, empty for all
+	logDir   string
+}
+
+func main() {
+	a := &args{}
+	flag.StringVar(&a.lib, "lib", "", "directory holding recorder.jar and its dependencies (gradle installDist output, install/recorder/lib)")
+	flag.StringVar(&a.webDir, "web", "rt/web/testdata", "rt/web testdata directory: requests/, witness.txt, fixtures/")
+	flag.StringVar(&a.jsonDir, "json", "rt/json/testdata", "rt/json testdata directory: cases/, fixtures/")
+	flag.StringVar(&a.profiles, "profiles", "", "record only these profiles (comma-separated)")
+	flag.StringVar(&a.logDir, "log", "", "directory for the application's logs (default: a temporary directory)")
+	flag.Parse()
+	if a.lib == "" {
+		fmt.Fprintln(os.Stderr, "record: -lib is required")
+		os.Exit(2)
+	}
+	if err := run(a); err != nil {
+		fmt.Fprintln(os.Stderr, "record:", err)
+		os.Exit(1)
+	}
+}
+
+// jsonCases is one parsed JSON case list.
+type jsonCases struct {
+	name     string
+	profiles []string
+	cases    []jsonCase
+}
+
+type jsonCase struct {
+	ID   string `json:"id"`
+	Type string `json:"type"`
+	JSON string `json:"json"`
+}
+
+type recordedCase struct {
+	jsonCase
+	Read  json.RawMessage `json:"read"`
+	Write json.RawMessage `json:"write,omitempty"`
+}
+
+func run(a *args) error {
+	lists, err := readLists(filepath.Join(a.webDir, "requests"))
+	if err != nil {
+		return err
+	}
+	cases, err := readCases(filepath.Join(a.jsonDir, "cases"))
+	if err != nil {
+		return err
+	}
+	witness, err := readWitnessList(filepath.Join(a.webDir, "witness.txt"))
+	if err != nil {
+		return err
+	}
+
+	profiles := map[string]bool{}
+	for _, l := range lists {
+		for _, p := range l.list.Profiles {
+			profiles[p] = true
+		}
+	}
+	for _, c := range cases {
+		for _, p := range c.profiles {
+			profiles[p] = true
+		}
+	}
+	var order []string
+	for p := range profiles {
+		order = append(order, p)
+	}
+	sort.Strings(order)
+	if a.profiles != "" {
+		order = strings.Split(a.profiles, ",")
+	}
+
+	total := 0
+	for _, profile := range order {
+		n, err := recordProfile(a, profile, lists, cases, witness)
+		if err != nil {
+			return fmt.Errorf("profile %s: %w", profile, err)
+		}
+		total += n
+	}
+	fmt.Printf("recorded %d exchanges and cases over %d profiles\n", total, len(order))
+	return nil
+}
+
+type namedList struct {
+	name string
+	list *fixture.List
+}
+
+func readLists(dir string) ([]namedList, error) {
+	paths, err := filepath.Glob(filepath.Join(dir, "*.txt"))
+	if err != nil {
+		return nil, err
+	}
+	sort.Strings(paths)
+	var out []namedList
+	for _, p := range paths {
+		l, err := fixture.ReadList(p)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, namedList{strings.TrimSuffix(filepath.Base(p), ".txt"), l})
+	}
+	return out, nil
+}
+
+// readCases reads the JSON case lists:
+//
+//	@@ profiles=default,jackson-a
+//	= recorder.json.Scalars       (the type the following inputs are read as)
+//	{"str":"x"}                   (one input per line)
+//	>> "\u0001 Go-quoted input"
+func readCases(dir string) ([]jsonCases, error) {
+	paths, err := filepath.Glob(filepath.Join(dir, "*.txt"))
+	if err != nil {
+		return nil, err
+	}
+	sort.Strings(paths)
+	var out []jsonCases
+	for _, p := range paths {
+		data, err := os.ReadFile(p)
+		if err != nil {
+			return nil, err
+		}
+		jc := jsonCases{name: strings.TrimSuffix(filepath.Base(p), ".txt"), profiles: []string{"default"}}
+		typ := ""
+		for i, line := range strings.Split(string(data), "\n") {
+			line = strings.TrimRight(line, "\r")
+			where := fmt.Sprintf("%s:%d", filepath.Base(p), i+1)
+			switch {
+			case strings.TrimSpace(line) == "", strings.HasPrefix(line, "#"):
+			case strings.HasPrefix(line, "@@ profiles="):
+				jc.profiles = strings.Split(strings.TrimPrefix(line, "@@ profiles="), ",")
+			case strings.HasPrefix(line, "= "):
+				typ = strings.TrimSpace(line[2:])
+			default:
+				if typ == "" {
+					return nil, fmt.Errorf("%s: input before any \"= type\" line", where)
+				}
+				text := line
+				if strings.HasPrefix(line, ">> ") {
+					text, err = strconv.Unquote(strings.TrimSpace(line[3:]))
+					if err != nil {
+						return nil, fmt.Errorf("%s: %v", where, err)
+					}
+				}
+				jc.cases = append(jc.cases, jsonCase{ID: where, Type: typ, JSON: text})
+			}
+		}
+		out = append(out, jc)
+	}
+	return out, nil
+}
+
+// witnessList is rt/web/testdata/witness.txt: "json <type>" and
+// "validate <class>" lines naming what the web tests need described.
+type witnessList struct {
+	json     []string
+	validate []string
+}
+
+func readWitnessList(path string) (*witnessList, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	w := &witnessList{}
+	for i, line := range strings.Split(string(data), "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		kind, rest, _ := strings.Cut(line, " ")
+		switch kind {
+		case "json":
+			w.json = append(w.json, strings.TrimSpace(rest))
+		case "validate":
+			w.validate = append(w.validate, strings.TrimSpace(rest))
+		default:
+			return nil, fmt.Errorf("%s:%d: want \"json <type>\" or \"validate <class>\"", path, i+1)
+		}
+	}
+	return w, nil
+}
+
+func has(list []string, s string) bool {
+	for _, x := range list {
+		if x == s {
+			return true
+		}
+	}
+	return false
+}
+
+func recordProfile(a *args, profile string, lists []namedList, cases []jsonCases, witness *witnessList) (int, error) {
+	app, err := start(a, profile)
+	if err != nil {
+		return 0, err
+	}
+	defer app.stop()
+
+	var info map[string]string
+	if err := app.getJSON("/__rec/info", &info); err != nil {
+		return 0, err
+	}
+	info["profile"] = profile
+	info["recorder"] = "rt/web/testdata/recorder, driven by rt/web/internal/record"
+	version := strings.Split(info["boot"], ".")
+	if len(version) < 2 {
+		return 0, fmt.Errorf("unexpected Boot version %q", info["boot"])
+	}
+	line := "boot-" + version[0] + "." + version[1]
+
+	count := 0
+	webOut := filepath.Join(a.webDir, "fixtures", line, profile)
+	if err := os.MkdirAll(webOut, 0o755); err != nil {
+		return 0, err
+	}
+	for _, l := range lists {
+		if !has(l.list.Profiles, profile) {
+			continue
+		}
+		f := &fixture.File{Recorded: info}
+		for i := range l.list.Requests {
+			req := l.list.Requests[i]
+			resp, err := fixture.Send(app.addr, &req)
+			if err != nil {
+				return 0, err
+			}
+			f.Exchange = append(f.Exchange, fixture.Exchange{Request: req, Response: *resp})
+		}
+		if err := fixture.Save(filepath.Join(webOut, l.name+".json"), f); err != nil {
+			return 0, err
+		}
+		count += len(f.Exchange)
+	}
+	// The witness dumps the web tests build their routes' codecs and validators from.
+	if err := app.postTo("/__rec/json/describe", witness.json, filepath.Join(webOut, "witness-json.json")); err != nil {
+		return 0, err
+	}
+	if err := app.postTo("/__rec/validation/describe", witness.validate, filepath.Join(webOut, "witness-validation.json")); err != nil {
+		return 0, err
+	}
+	if err := app.saveGet("/__rec/mvc/describe", filepath.Join(webOut, "witness-mvc.json")); err != nil {
+		return 0, err
+	}
+
+	jsonOut := filepath.Join(a.jsonDir, "fixtures", line, profile)
+	types := map[string]bool{}
+	wrote := false
+	for _, c := range cases {
+		if !has(c.profiles, profile) {
+			continue
+		}
+		if !wrote {
+			if err := os.MkdirAll(jsonOut, 0o755); err != nil {
+				return 0, err
+			}
+			wrote = true
+		}
+		var recorded []recordedCase
+		for _, jc := range c.cases {
+			types[jc.Type] = true
+			body, _ := json.Marshal(map[string]string{"type": jc.Type, "json": jc.JSON})
+			var res struct {
+				Read  json.RawMessage `json:"read"`
+				Write json.RawMessage `json:"write"`
+			}
+			if err := app.post("/__rec/json/roundtrip", body, &res); err != nil {
+				return 0, fmt.Errorf("%s: %w", jc.ID, err)
+			}
+			recorded = append(recorded, recordedCase{jc, res.Read, res.Write})
+		}
+		out := map[string]any{"recorded": info, "cases": recorded}
+		if err := fixture.SaveJSON(filepath.Join(jsonOut, c.name+".json"), out); err != nil {
+			return 0, err
+		}
+		count += len(recorded)
+	}
+	if wrote {
+		var names []string
+		for t := range types {
+			names = append(names, t)
+		}
+		sort.Strings(names)
+		if err := app.postTo("/__rec/json/describe", names, filepath.Join(jsonOut, "witness-json.json")); err != nil {
+			return 0, err
+		}
+	}
+	fmt.Printf("%s %s: %d\n", line, profile, count)
+	return count, nil
+}
+
+// app is one running recorder.
+type app struct {
+	cmd  *exec.Cmd
+	addr string
+	log  *os.File
+}
+
+func start(a *args, profile string) (*app, error) {
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		return nil, err
+	}
+	port := l.Addr().(*net.TCPAddr).Port
+	l.Close()
+
+	logDir := a.logDir
+	if logDir == "" {
+		logDir = os.TempDir()
+	}
+	logFile, err := os.Create(filepath.Join(logDir, "recorder-"+profile+".log"))
+	if err != nil {
+		return nil, err
+	}
+	argv := []string{
+		// The JVM's own defaults leak into a few behaviours (message
+		// language, Date.toString); pin them so a recording does not
+		// depend on the machine.
+		"-Duser.timezone=UTC", "-Duser.language=en", "-Duser.country=US",
+		"-cp", filepath.Join(a.lib, "*"), "recorder.App",
+		"--server.address=127.0.0.1", "--server.port=" + strconv.Itoa(port),
+	}
+	if profile != "default" {
+		argv = append(argv, "--spring.profiles.active="+profile)
+	}
+	cmd := exec.Command("java", argv...)
+	cmd.Stdout = logFile
+	cmd.Stderr = logFile
+	if err := cmd.Start(); err != nil {
+		return nil, err
+	}
+	ap := &app{cmd: cmd, addr: "127.0.0.1:" + strconv.Itoa(port), log: logFile}
+	deadline := time.Now().Add(60 * time.Second)
+	for {
+		resp, err := http.Get("http://" + ap.addr + "/__rec/info")
+		if err == nil {
+			resp.Body.Close()
+			if resp.StatusCode == 200 {
+				return ap, nil
+			}
+		}
+		if time.Now().After(deadline) {
+			ap.stop()
+			return nil, fmt.Errorf("the recorder did not start; see %s", logFile.Name())
+		}
+		time.Sleep(200 * time.Millisecond)
+	}
+}
+
+func (a *app) stop() {
+	_ = a.cmd.Process.Kill()
+	_, _ = a.cmd.Process.Wait()
+	a.log.Close()
+}
+
+func (a *app) getJSON(path string, v any) error {
+	resp, err := http.Get("http://" + a.addr + path)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	return json.NewDecoder(resp.Body).Decode(v)
+}
+
+func (a *app) post(path string, body []byte, v any) error {
+	resp, err := http.Post("http://"+a.addr+path, "text/plain", bytes.NewReader(body))
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	data, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return err
+	}
+	if resp.StatusCode != 200 {
+		return fmt.Errorf("%s: %s: %s", path, resp.Status, data)
+	}
+	return json.Unmarshal(data, v)
+}
+
+// postTo posts list as JSON and saves the response body verbatim.
+func (a *app) postTo(path string, list []string, file string) error {
+	if list == nil {
+		list = []string{}
+	}
+	body, _ := json.Marshal(list)
+	resp, err := http.Post("http://"+a.addr+path, "text/plain", bytes.NewReader(body))
+	if err != nil {
+		return err
+	}
+	return save(path, resp, file)
+}
+
+func (a *app) saveGet(path, file string) error {
+	resp, err := http.Get("http://" + a.addr + path)
+	if err != nil {
+		return err
+	}
+	return save(path, resp, file)
+}
+
+func save(path string, resp *http.Response, file string) error {
+	defer resp.Body.Close()
+	data, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return err
+	}
+	if resp.StatusCode != 200 {
+		return fmt.Errorf("%s: %s: %s", path, resp.Status, data)
+	}
+	return os.WriteFile(file, append(data, '\n'), 0o644)
+}

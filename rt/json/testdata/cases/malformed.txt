@@ -1,0 +1,151 @@
+# Malformed JSON at different positions, and the message Spring surfaces for each.
+@@ profiles=default,jackson-a
+= recorder.web.Person
+>> ""
+>> " "
+>> "\n\n"
+{
+{"
+{"name
+{"name"
+{"name":
+{"name":"
+{"name":"x
+{"name":"x"
+{"name":"x",
+{"name":"x",}
+{"name":"x"]
+{"name":"x"}}
+{"name":"x"}]
+{"name":"x"} {"name":"y"}
+{"name":"x"} x
+{"name":"x"},
+{"name" "x"}
+{"name"="x"}
+{"name":"x" "age":1}
+{"name":"x";"age":1}
+{name:"x"}
+{'name':'x'}
+{"name":'x'}
+{"name":x}
+{"name":tru}
+{"name":truex}
+{"name":True}
+{"name":nul}
+{"name":nulll}
+{"name":NULL}
+{"name":undefined}
+{"age":1a}
+{"age":1 2}
+{"age":00}
+{"age":01}
+{"age":-}
+{"age":-a}
+{"age":+1}
+{"age":1.}
+{"age":.1}
+{"age":1e}
+{"age":1e+}
+{"age":1E-x}
+{"age":0x1}
+{"age":1_0}
+{"age":--1}
+{"age":- 1}
+{"age":NaN}
+{"age":Infinity}
+{"age":-Infinity}
+{"tags":[}
+{"tags":[,]}
+{"tags":["a",]}
+{"tags":["a" "b"]}
+{"tags":["a";"b"]}
+{"tags":["a"}
+{"tags":["a"
+{"tags":[
+{"address":{
+{"address":{"city"
+{"address":{"city":"c"
+{"address":{"city":"c"}
+{"address":{"city":"c"}]
+{,"name":"x"}
+{:"x"}
+{"":}
+{"name":"x",,"age":1}
+[
+]
+}
+,
+:
+x
+nul
+tru
+fals
+-
+"unterminated
+'single'
+/* comment */ {"name":"x"}
+// comment
+{"name":"x" /* c */}
+{"name":"x"} // trailing
+>> "# hash"
+>> "{\"name\":\"a\tb\"}"
+>> "{\"name\":\"a\nb\"}"
+>> "{\"name\":\"a\rb\"}"
+>> "{\"name\":\"a\x00b\"}"
+>> "{\"name\":\"a\x1fb\"}"
+>> "{\"name\":\"a\x7fb\"}"
+>> "{\"name\":\"\\x41\"}"
+>> "{\"name\":\"\\u12\"}"
+>> "{\"name\":\"\\u12G4\"}"
+>> "{\"name\":\"\\uD83D\"}"
+>> "{\"name\":\"\\q\"}"
+>> "{\"name\":\"\\"
+>> "{\"name\":\"\\'\"}"
+>> "{\"name\":\"\xff\"}"
+>> "{\"name\":\"\xc3\"}"
+>> "{\"name\":\"\xc3\x28\"}"
+>> "{\"name\":\"\xe2\x82\"}"
+>> "{\"name\":\"\xf0\x9f\x98\"}"
+>> "{\"name\":\"\xed\xa0\x80\"}"
+>> "{\"name\":\"\xc0\x80\"}"
+>> "{\"name\":\"\xf8\x88\x80\x80\x80\"}"
+>> "\xef\xbb\xbf{\"name\":\"bom\"}"
+>> "\xef\xbb{\"name\":\"half bom\"}"
+>> "\xff\xfe{\x00\"\x00n\x00\"\x00:\x001\x00}\x00"
+>> "{\n  \"name\": \"x\",\n  \"age\": \"bad\"\n}"
+>> "{\r\n  \"name\": \"x\",\r\n  \"age\": tru\r\n}"
+>> "{\n\t\"address\": {\n\t\t\"city\": [1]\n\t}\n}"
+>> "{\"name\":\"x\"}\n\n\n"
+>> "{\"name\":\"x\"}\n\n\nx"
+>> "\t\r\n {\"name\":\"ws\"}"
+>> "\u00a0{\"name\":\"nbsp\"}"
+>> "{\"na\\u006de\":\"escaped key\"}"
+>> "{\"name\"\n:\n\"x\"\n,\n\"age\"\n:\n1\n}"
+= java.util.Map<java.lang.String,java.lang.Object>
+{"a":1,
+{"a":[1,2
+{"a":{"b":{"c":
+{"a":1}x
+{"a":tru}
+{"a":"\ud83d\ude00"}
+{"a":123456789012345678901234567890123456789012345678901234567890}
+{"a":1.5e}
+{a:1}
+= java.util.List<java.lang.Integer>
+[1,2
+[1,,2]
+[1 2]
+[1,2]]
+[01]
+[1.5.2]
+[-]
+= int
+>> ""
+5 5
+5x
+05
+- 5
+= java.lang.String
+"a" "b"
+"\z"
+abc

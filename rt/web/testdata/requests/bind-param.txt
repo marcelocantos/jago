@@ -1,0 +1,274 @@
+# @RequestParam: required, default, conversion.
+@@ profiles=default,errors,problem
+
+GET /bind/param/required?name=bob
+
+GET /bind/param/required?name=
+
+GET /bind/param/required?name
+
+GET /bind/param/required
+
+GET /bind/param/required?name=a&name=b
+
+GET /bind/param/required?name=a%20b+c%2Bd
+
+GET /bind/param/required?name=%E4%B8%96%E7%95%8C
+
+GET /bind/param/required?Name=bob
+
+GET /bind/param/required?name=%zz
+
+GET /bind/param/optional
+
+GET /bind/param/optional?name=x
+
+GET /bind/param/optional?name=
+
+GET /bind/param/default
+
+GET /bind/param/default?size=5
+
+GET /bind/param/default?size=
+
+GET /bind/param/default?size=abc
+
+GET /bind/param/default-string
+
+GET /bind/param/default-string?name=
+
+GET /bind/param/default-string?name=z
+
+GET /bind/param/named?q=find
+
+GET /bind/param/named?q=find&p=3
+
+GET /bind/param/named?query=find
+
+GET /bind/param/named?q=find&p=x
+
+GET /bind/param/int?n=12
+
+GET /bind/param/int?n=-12
+
+GET /bind/param/int?n=%2B12
+
+GET /bind/param/int?n=+12
+
+GET /bind/param/int?n=
+
+GET /bind/param/int
+
+GET /bind/param/int?n=abc
+
+GET /bind/param/int?n=1&n=2
+
+GET /bind/param/int?n=99999999999
+
+GET /bind/param/int?n=0x10
+
+GET /bind/param/int?n=1.0
+
+GET /bind/param/integer
+
+GET /bind/param/integer?n=
+
+GET /bind/param/integer?n=8
+
+GET /bind/param/integer?n=eight
+
+GET /bind/param/integer-required
+
+GET /bind/param/integer-required?n=
+
+GET /bind/param/integer-required?n=3
+
+GET /bind/param/primitive-optional
+
+GET /bind/param/primitive-optional?n=4
+
+GET /bind/param/primitive-optional?n=
+
+GET /bind/param/long?n=5000000000
+
+GET /bind/param/long?n=5000000000L
+
+GET /bind/param/double?n=2.50
+
+GET /bind/param/double?n=1e400
+
+GET /bind/param/double?n=.5
+
+GET /bind/param/double?n=5.
+
+GET /bind/param/double?n=0x1p3
+
+GET /bind/param/double?n=x
+
+GET /bind/param/bool?flag=true
+
+GET /bind/param/bool?flag=False
+
+GET /bind/param/bool?flag=ON
+
+GET /bind/param/bool?flag=
+
+GET /bind/param/bool?flag=nope
+
+GET /bind/param/bool
+
+GET /bind/param/boolean-box
+
+GET /bind/param/boolean-box?flag=
+
+GET /bind/param/boolean-box?flag=yes
+
+GET /bind/param/boolean-box?flag=y
+
+GET /bind/param/decimal?amount=10.00
+
+GET /bind/param/decimal?amount=1e2
+
+GET /bind/param/decimal?amount=
+
+GET /bind/param/decimal?amount=ten
+
+GET /bind/param/uuid?id=123e4567-e89b-12d3-a456-426614174000
+
+GET /bind/param/uuid?id=xyz
+
+GET /bind/param/enum?color=BLUE
+
+GET /bind/param/enum?color=blue
+
+GET /bind/param/enum?color=
+
+GET /bind/param/enum
+
+GET /bind/param/enum-optional
+
+GET /bind/param/enum-optional?color=
+
+GET /bind/param/enum-optional?color=MAUVE
+
+GET /bind/param/date?day=2024-12-31
+
+GET /bind/param/date?day=2024-13-01
+
+GET /bind/param/date?day=31/12/2024
+
+GET /bind/param/date?day=
+
+GET /bind/param/datetime?at=2024-12-31T23:59:59
+
+GET /bind/param/datetime?at=2024-12-31T23:59
+
+GET /bind/param/datetime?at=2024-12-31T23:59:59.123456789
+
+GET /bind/param/datetime?at=2024-12-31T23:59:59Z
+
+GET /bind/param/datetime?at=2024-12-31
+
+GET /bind/param/date-pattern?day=31/12/2024
+
+GET /bind/param/date-pattern?day=2024-12-31
+
+GET /bind/param/date-pattern?day=1/2/2024
+
+GET /bind/param/date-plain?day=2024-12-31
+
+GET /bind/param/date-plain?day=12/31/24
+
+GET /bind/param/instant?at=2024-12-31T23:59:59Z
+
+GET /bind/param/instant?at=2024-12-31T23:59:59.5%2B02:00
+
+GET /bind/param/instant?at=1700000000
+
+GET /bind/param/instant?at=yesterday
+
+GET /bind/param/list?tag=a&tag=b
+
+GET /bind/param/list?tag=a,b,c
+
+GET /bind/param/list?tag=a,b&tag=c
+
+GET /bind/param/list?tag=
+
+GET /bind/param/list?tag=a,,b
+
+GET /bind/param/list?tag=%20a%20,b
+
+GET /bind/param/list
+
+GET /bind/param/list-optional
+
+GET /bind/param/list-optional?tag=x
+
+GET /bind/param/intlist?id=1&id=2&id=3
+
+GET /bind/param/intlist?id=1,2,3
+
+GET /bind/param/intlist?id=1,x
+
+GET /bind/param/intlist?id=
+
+GET /bind/param/array?tag=a&tag=b
+
+GET /bind/param/array?tag=a,b
+
+GET /bind/param/array
+
+GET /bind/param/intarray?id=4,5
+
+GET /bind/param/intarray?id=4&id=x
+
+GET /bind/param/optional-type
+
+GET /bind/param/optional-type?n=9
+
+GET /bind/param/optional-type?n=
+
+GET /bind/param/optional-type?n=x
+
+GET /bind/param/map
+
+GET /bind/param/map?a=1&b=2&a=3
+
+GET /bind/param/map?z=&y
+
+GET /bind/param/multi?q=x
+
+GET /bind/param/multi?q=x&page=2&size=50&desc=true
+
+GET /bind/param/multi?page=2
+
+GET /bind/param/multi?q=x&page=two
+
+GET /bind/param/multi?q=x&size=big&page=two
+
+POST /bind/param/form
+Content-Type: application/x-www-form-urlencoded
+> name=widget&qty=3
+
+POST /bind/param/form
+Content-Type: application/x-www-form-urlencoded
+> name=a+b%21
+
+POST /bind/param/form?name=fromquery
+Content-Type: application/x-www-form-urlencoded
+> qty=2
+
+POST /bind/param/form?name=q
+Content-Type: application/x-www-form-urlencoded
+> name=body
+
+POST /bind/param/form
+Content-Type: application/x-www-form-urlencoded
+> qty=2
+
+POST /bind/param/form
+Content-Type: application/json
+> {"name":"x"}
+
+POST /bind/param/form?name=noct

@@ -1,0 +1,152 @@
+# Collections, maps, arrays, Optional and Object-typed values.
+@@ profiles=default,jackson-a,jackson-b,jackson-c
+= recorder.json.Containers
+{}
+{"strings":["a","b"]}
+{"strings":[]}
+{"strings":null}
+{"strings":[null,"x",null]}
+{"strings":"single"}
+{"strings":[1,2.5,true]}
+{"strings":[["nested"]]}
+{"strings":[{"a":1}]}
+{"strings":{"a":1}}
+{"strings":""}
+{"strings":5}
+{"ints":[1,2,3]}
+{"ints":[1,"2",null,3.0]}
+{"ints":[1,"x"]}
+{"ints":[1.5]}
+{"ints":[true]}
+{"ints":7}
+{"stringSet":["b","a","b","c","a"]}
+{"stringSet":["zeta","alpha","Beta","10","9",""]}
+{"hashSet":[5,3,1,100,-1,65536,17,33]}
+{"hashSet":[3,3,3]}
+{"linked":[3,2,1]}
+{"doubles":[1,2.5,1e10,"3.5",null]}
+{"counts":{"a":1,"b":2}}
+{"counts":{"b":2,"a":1,"b":3}}
+{"counts":{}}
+{"counts":null}
+{"counts":{"a":null}}
+{"counts":{"a":"5"}}
+{"counts":{"a":"x"}}
+{"counts":[]}
+{"counts":"x"}
+{"counts":{"":1,"key with \"quotes\"":2,"uni\u00e9":3}}
+{"anything":{"s":"x","i":1,"l":5000000000,"big":123456789012345678901234567890,"d":1.5,"e":1e2,"z":1.0,"neg":-0.0,"b":true,"n":null,"a":[1,[2,[3]],{"k":"v"}],"o":{"z":1,"a":2}}}
+{"anything":{"dec":0.10,"tiny":1e-10,"huge":1e400,"long":9223372036854775807,"over":9223372036854775808}}
+{"hashMap":{"zeta":"1","alpha":"2","Beta":"3","b":"4","a":"5","aa":"6","Aa":"7","BB":"8"}}
+{"hashMap":{"10":"a","9":"b","1":"c","100":"d","key":"e","yek":"f","":"g"}}
+{"treeMap":{"b":true,"a":false,"C":true,"10":false,"9":true}}
+{"byInt":{"1":"a","10":"b","2":"c","-5":"d"}}
+{"byInt":{"x":"a"}}
+{"byInt":{"1.5":"a"}}
+{"byInt":{"":"a"}}
+{"byColor":{"RED":1,"BLUE":2}}
+{"byColor":{"PURPLE":1}}
+{"byColor":{"red":1}}
+{"stringArray":["x","y",null]}
+{"stringArray":[]}
+{"stringArray":"x"}
+{"intArray":[1,2,3]}
+{"intArray":[1,null]}
+{"intArray":[1,"2"]}
+{"intArray":[]}
+{"bytes":"AAEC/0E="}
+{"bytes":""}
+{"bytes":"not base64!"}
+{"bytes":"AAEC_0E"}
+{"bytes":"QQ"}
+{"bytes":[1,2,255]}
+{"bytes":[1,256]}
+{"bytes":null}
+{"chars":"hello"}
+{"chars":""}
+{"chars":["a","b"]}
+{"chars":["ab"]}
+{"addresses":[{"street":"s","city":"c","postcode":"p"},null,{}]}
+{"addresses":[{"city":1}]}
+{"addresses":[1]}
+{"addresses":{"city":"c"}}
+{"addressBook":{"home":{"city":"h"},"work":null}}
+{"addressBook":{"home":"x"}}
+{"matrix":[[1,2],[],[3]]}
+{"matrix":[[1,"x"]]}
+{"matrix":[1]}
+{"matrix":[[[1]]]}
+{"maybe":"here"}
+{"maybe":null}
+{"maybe":""}
+{"maybe":5}
+{"maybe":["x"]}
+{"any":"text"}
+{"any":5}
+{"any":5.5}
+{"any":true}
+{"any":null}
+{"any":[1,"a"]}
+{"any":{"k":{"n":[]}}}
+{"anys":[1,"a",null,2.5,{"x":[true]},[]]}
+{"addressArray":[{"city":"a"},null]}
+{"addressArray":{"city":"a"}}
+= java.util.List<java.lang.String>
+["a","b"]
+[]
+null
+"a"
+{"a":1}
+[1,[2]]
+["a",
+["a" "b"]
+= java.util.List<java.lang.Integer>
+[1,2,null]
+[1,"x",3]
+= java.util.Map<java.lang.String,java.lang.Object>
+{"a":1,"b":[true,null],"c":{"d":"e"}}
+{}
+[]
+null
+"x"
+{"a":1,"a":2}
+= java.util.Map<java.lang.String,java.util.List<java.lang.Integer>>
+{"a":[1,2],"b":[],"c":null}
+{"a":[1,"x"]}
+= java.lang.Object
+{"a":[1,2.0,"s",null,true]}
+[1]
+"s"
+1
+1.5
+null
+true
+123456789012345678901234567890
+= java.util.Optional<java.lang.String>
+"x"
+null
+= java.util.Optional<java.lang.Integer>
+5
+"x"
+= java.lang.String
+"root string"
+123
+null
+{"a":1}
+= int
+5
+"5"
+null
+[5]
+= java.lang.Integer
+5
+null
+""
+= boolean
+true
+"true"
+null
+= java.util.Set<java.lang.String>
+["b","a","b"]
+= java.util.List<java.util.Map<java.lang.String,java.lang.Integer>>
+[{"a":1},{},null]

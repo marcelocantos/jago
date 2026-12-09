@@ -1,0 +1,361 @@
+# @RequestBody: reading JSON and text, and what happens when it cannot be read.
+@@ profiles=default,errors,problem
+
+POST /bind/body/person
+Content-Type: application/json
+> {"id":1,"name":"Ada","age":36,"active":true,"balance":12.50,"born":"1815-12-10","favourite":"GREEN","address":{"street":"1 Main St","city":"London","postcode":"N1"},"tags":["a","b"]}
+
+POST /bind/body/person
+Content-Type: application/json
+> {}
+
+POST /bind/body/person
+Content-Type: application/json
+> {"name":null,"age":0,"tags":[],"address":{}}
+
+POST /bind/body/person
+Content-Type: application/json
+> {"name":"x","unknown":1,"nested":{"a":[1,2,{"b":null}]}}
+
+POST /bind/body/person
+Content-Type: application/json;charset=UTF-8
+> {"name":"Zoë"}
+
+POST /bind/body/person
+Content-Type: application/json; charset=utf-8
+> {"name":"spaced"}
+
+POST /bind/body/person
+Content-Type: application/vnd.acme+json
+> {"name":"vendor"}
+
+POST /bind/body/person
+Content-Type: application/*+json
+> {"name":"wild"}
+
+POST /bind/body/person
+Content-Type: APPLICATION/JSON
+> {"name":"upper"}
+
+POST /bind/body/person
+Content-Type: application/json
+
+POST /bind/body/person
+
+POST /bind/body/person
+Content-Type: application/json
+>> ""
+
+POST /bind/body/person
+Content-Type: application/json
+>> "   "
+
+POST /bind/body/person
+Content-Type: application/json
+> null
+
+POST /bind/body/person
+Content-Type: text/plain
+> {"name":"x"}
+
+POST /bind/body/person
+Content-Type: application/xml
+> <person/>
+
+POST /bind/body/person
+Content-Type: application/x-www-form-urlencoded
+> name=x
+
+POST /bind/body/person
+> {"name":"no content type"}
+
+POST /bind/body/person
+Content-Type: nonsense
+> {}
+
+POST /bind/body/person
+Content-Type: application/json
+> {"name":
+
+POST /bind/body/person
+Content-Type: application/json
+> {"name":"x",}
+
+POST /bind/body/person
+Content-Type: application/json
+> {name:"x"}
+
+POST /bind/body/person
+Content-Type: application/json
+> {'name':'x'}
+
+POST /bind/body/person
+Content-Type: application/json
+> {"name":"x"} trailing
+
+POST /bind/body/person
+Content-Type: application/json
+> {"name":"x"}{"name":"y"}
+
+POST /bind/body/person
+Content-Type: application/json
+> [{"name":"x"}]
+
+POST /bind/body/person
+Content-Type: application/json
+> "just a string"
+
+POST /bind/body/person
+Content-Type: application/json
+> 42
+
+POST /bind/body/person
+Content-Type: application/json
+> true
+
+POST /bind/body/person
+Content-Type: application/json
+> {"age":"x"}
+
+POST /bind/body/person
+Content-Type: application/json
+> {"age":"12"}
+
+POST /bind/body/person
+Content-Type: application/json
+> {"age":1.5}
+
+POST /bind/body/person
+Content-Type: application/json
+> {"age":null}
+
+POST /bind/body/person
+Content-Type: application/json
+> {"age":2147483648}
+
+POST /bind/body/person
+Content-Type: application/json
+> {"id":"7","active":"true","balance":"3.10"}
+
+POST /bind/body/person
+Content-Type: application/json
+> {"active":1}
+
+POST /bind/body/person
+Content-Type: application/json
+> {"active":"yes"}
+
+POST /bind/body/person
+Content-Type: application/json
+> {"born":"2024-02-30"}
+
+POST /bind/body/person
+Content-Type: application/json
+> {"born":"10/12/1815"}
+
+POST /bind/body/person
+Content-Type: application/json
+> {"born":[1815,12,10]}
+
+POST /bind/body/person
+Content-Type: application/json
+> {"born":20000}
+
+POST /bind/body/person
+Content-Type: application/json
+> {"favourite":"PURPLE"}
+
+POST /bind/body/person
+Content-Type: application/json
+> {"favourite":1}
+
+POST /bind/body/person
+Content-Type: application/json
+> {"favourite":""}
+
+POST /bind/body/person
+Content-Type: application/json
+> {"address":"nowhere"}
+
+POST /bind/body/person
+Content-Type: application/json
+> {"address":[]}
+
+POST /bind/body/person
+Content-Type: application/json
+> {"address":{"city":{"name":"x"}}}
+
+POST /bind/body/person
+Content-Type: application/json
+> {"tags":"single"}
+
+POST /bind/body/person
+Content-Type: application/json
+> {"tags":[1,true,null,"s"]}
+
+POST /bind/body/person
+Content-Type: application/json
+> {"tags":[["nested"]]}
+
+POST /bind/body/person
+Content-Type: application/json
+> {"tags":{"a":1}}
+
+POST /bind/body/person
+Content-Type: application/json
+> {"name":{"first":"x"}}
+
+POST /bind/body/person
+Content-Type: application/json
+> {"name":["x"]}
+
+POST /bind/body/person
+Content-Type: application/json
+> {"name":123,"balance":1e3}
+
+POST /bind/body/person
+Content-Type: application/json
+> {
+>   "name": "multi",
+>   "age": "bad"
+> }
+
+POST /bind/body/person
+Content-Type: application/json
+>> "{\"name\":\"tab\there\"}"
+
+POST /bind/body/person
+Content-Type: application/json
+>> "{\"name\":\"bad \\q escape\"}"
+
+POST /bind/body/person
+Content-Type: application/json
+>> "{\"name\":\"\\ud83d\\ude00 \\u00e9\"}"
+
+POST /bind/body/person
+Content-Type: application/json
+>> "\ufeff{\"name\":\"bom\"}"
+
+POST /bind/body/person
+Content-Type: application/json
+>> "{\"name\":\"\xff\xfe\"}"
+
+PUT /bind/body/person/5
+Content-Type: application/json
+> {"name":"put"}
+
+PUT /bind/body/person/x
+Content-Type: application/json
+> {"name":"put"}
+
+PUT /bind/body/person/5
+Content-Type: application/json
+> {"name":
+
+POST /bind/body/list
+Content-Type: application/json
+> [{"name":"a"},{"name":"b","age":2}]
+
+POST /bind/body/list
+Content-Type: application/json
+> []
+
+POST /bind/body/list
+Content-Type: application/json
+> [null]
+
+POST /bind/body/list
+Content-Type: application/json
+> {"name":"not a list"}
+
+POST /bind/body/list
+Content-Type: application/json
+> [{"name":"a"},{"age":"x"}]
+
+POST /bind/body/map
+Content-Type: application/json
+> {"s":"x","i":1,"l":5000000000,"d":1.5,"e":1e2,"b":true,"n":null,"a":[1,[2],{"k":"v"}],"o":{"z":1,"a":2},"big":123456789012345678901234567890,"dec":0.10}
+
+POST /bind/body/map
+Content-Type: application/json
+> {"dup":1,"dup":2}
+
+POST /bind/body/map
+Content-Type: application/json
+> []
+
+POST /bind/body/map
+Content-Type: application/json
+> {"":"empty key","a b":"space","é":"accent"}
+
+POST /bind/body/string
+Content-Type: text/plain
+> plain text
+
+POST /bind/body/string
+Content-Type: application/json
+> {"kept":"as text"}
+
+POST /bind/body/string
+Content-Type: text/plain;charset=ISO-8859-1
+>> "caf\xe9"
+
+POST /bind/body/string
+> no content type
+
+POST /bind/body/string
+
+POST /bind/body/string
+Content-Type: text/plain
+>> ""
+
+POST /bind/body/optional
+
+POST /bind/body/optional
+Content-Type: application/json
+
+POST /bind/body/optional
+Content-Type: application/json
+> {"name":"present"}
+
+POST /bind/body/optional
+Content-Type: application/json
+> null
+
+POST /bind/body/optional
+Content-Type: text/plain
+> x
+
+POST /bind/body/optional-type
+
+POST /bind/body/optional-type
+Content-Type: application/json
+> {"name":"opt"}
+
+POST /bind/body/int
+Content-Type: application/json
+> 5
+
+POST /bind/body/int
+Content-Type: application/json
+> "5"
+
+POST /bind/body/int
+Content-Type: application/json
+> five
+
+POST /bind/body/int
+Content-Type: application/json
+> 5.0
+
+POST /bind/body/int
+Content-Type: application/json
+> 5.5
+
+POST /bind/body/strings
+Content-Type: application/json
+> ["a",1,null,true]
+
+POST /bind/body/strings
+Content-Type: application/json
+> "a"

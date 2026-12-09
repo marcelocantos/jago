@@ -1,0 +1,95 @@
+# Exceptions with Boot's default handling, and the error body.
+@@ profiles=default,errors,problem,catchall
+
+GET /err/runtime
+
+GET /err/runtime
+Accept: application/json
+
+GET /err/runtime
+Accept: text/plain
+
+GET /err/runtime
+Accept: text/html
+
+GET /err/runtime
+Accept: text/html, application/json
+
+GET /err/runtime
+Accept: application/xml
+
+GET /err/runtime
+Accept: */*
+
+GET /err/runtime?debug=1&trace=true
+
+GET /err/runtime-no-message
+
+GET /err/checked
+
+GET /err/npe
+
+GET /err/arith
+
+GET /err/arith?d=3
+
+GET /err/arith?d=x
+
+GET /err/illegal-state
+
+GET /err/unsupported
+
+GET /err/not-found
+
+GET /err/duplicate
+
+GET /err/wrapped-not-found
+
+GET /err/rse?code=404
+
+GET /err/rse?code=404&reason=gone+away
+
+GET /err/rse?code=400&reason=
+
+GET /err/rse?code=418&reason=tea%20%22time%22
+
+GET /err/rse?code=503&reason=down
+
+GET /err/rse?code=200&reason=fine
+
+GET /err/rse?code=204
+
+GET /err/rse?code=302&reason=moved
+
+GET /err/rse?code=999
+
+GET /err/rse
+
+GET /err/rse-plain
+
+GET /err/rse-cause
+
+GET /err/error-response
+
+GET /err/problem-return
+
+GET /err/problem-return
+Accept: application/json
+
+GET /err/problem-return
+Accept: application/problem+json
+
+GET /err/problem-return
+Accept: text/plain
+
+GET /err/problem-entity
+
+GET /err/nothing-here
+
+POST /err/runtime
+
+GET /err/not-found
+Accept: text/html
+
+GET /err/rse?code=404&reason=gone
+Accept: text/html

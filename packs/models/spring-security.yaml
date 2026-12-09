@@ -1,0 +1,727 @@
+# Model entries for Spring Security's servlet support (spring-security-core,
+# -web, -config, -crypto). The Go side is rt/security; rt/security/README.md
+# says what is implemented, what is refused by name, and how it is held to
+# fixtures recorded from real Spring Security.
+#
+# The rule of this file is the rule of the pack: a member that is not listed
+# is not modelled, so a configuration that calls it does not convert. Nothing
+# here maps a Spring member to weaker Go behaviour. Members that exist in Go
+# only to refuse (formLogin, the session options) are listed so the refusal
+# names them.
+#
+# Conventions this file relies on (rt/security/README.md, "For the generator"):
+#  - Customizer<T> is a Go func(T); Customizer.withDefaults() is
+#    security.WithDefaults[T]().
+#  - An interface the application implements with a class is the Go interface
+#    of the same name; a lambda for it is wrapped in the XxxFunc adapter.
+#  - Every member that can reach the SecurityContextHolder takes the logical
+#    thread (thread: true).
+#  - HttpMethod, HttpStatus and the header-value enums are passed as the web
+#    pack represents them; the Go side reads their name or value.
+pack: spring-security
+imports:
+  java: rt/java
+  security: rt/security
+
+x-throwable: &throwable
+  "<init>(Ljava/lang/String;)V": {go: InitM}
+  "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+
+x-encoder: &encoder
+  "encode(Ljava/lang/CharSequence;)Ljava/lang/String;": {go: Encode}
+  "matches(Ljava/lang/CharSequence;Ljava/lang/String;)Z": {go: Matches}
+  "upgradeEncoding(Ljava/lang/String;)Z": {go: UpgradeEncoding}
+
+x-authentication: &authentication
+  "getName()Ljava/lang/String;": {go: GetName}
+  "getAuthorities()Ljava/util/Collection;": {go: GetAuthorities}
+  "getCredentials()Ljava/lang/Object;": {go: GetCredentials}
+  "getDetails()Ljava/lang/Object;": {go: GetDetails}
+  "getPrincipal()Ljava/lang/Object;": {go: GetPrincipal}
+  "isAuthenticated()Z": {go: IsAuthenticated}
+  "setAuthenticated(Z)V": {go: SetAuthenticated}
+
+x-token: &token
+  "getName()Ljava/lang/String;": {go: GetName}
+  "getAuthorities()Ljava/util/Collection;": {go: GetAuthorities}
+  "getCredentials()Ljava/lang/Object;": {go: GetCredentials}
+  "getDetails()Ljava/lang/Object;": {go: GetDetails}
+  "getPrincipal()Ljava/lang/Object;": {go: GetPrincipal}
+  "isAuthenticated()Z": {go: IsAuthenticated}
+  "setAuthenticated(Z)V": {go: SetAuthenticated}
+  "setDetails(Ljava/lang/Object;)V": {go: SetDetails}
+  "eraseCredentials()V": {go: EraseCredentials}
+
+types:
+  # --- annotations the generators consume ---------------------------------
+  org/springframework/security/config/annotation/web/configuration/EnableWebSecurity: {all_members: true}
+  org/springframework/security/config/annotation/method/configuration/EnableMethodSecurity: {all_members: true}
+  org/springframework/security/access/prepost/PreAuthorize: {all_members: true}
+  org/springframework/security/access/prepost/PostAuthorize: {all_members: true}
+  # Present so the generator sees them; security.NewMethodRule refuses both.
+  org/springframework/security/access/prepost/PreFilter: {all_members: true}
+  org/springframework/security/access/prepost/PostFilter: {all_members: true}
+  org/springframework/security/access/annotation/Secured: {all_members: true}
+  jakarta/annotation/security/RolesAllowed: {all_members: true}
+  jakarta/annotation/security/PermitAll: {all_members: true}
+  jakarta/annotation/security/DenyAll: {all_members: true}
+  # A handler parameter: security.AuthenticationPrincipal(th), cast by the adapter.
+  org/springframework/security/core/annotation/AuthenticationPrincipal: {all_members: true}
+
+  # --- the security context ------------------------------------------------
+  org/springframework/security/core/context/SecurityContextHolder:
+    members:
+      "getContext()Lorg/springframework/security/core/context/SecurityContext;": {go: "security.GetContext($th)", thread: true}
+      "setContext(Lorg/springframework/security/core/context/SecurityContext;)V": {go: "security.SetContext($th, $0)", thread: true}
+      "clearContext()V": {go: "security.ClearContext($th)", thread: true}
+      "createEmptyContext()Lorg/springframework/security/core/context/SecurityContext;": {go: "security.CreateEmptyContext()"}
+  org/springframework/security/core/context/SecurityContext:
+    go: "security.SecurityContext"
+    members:
+      "getAuthentication()Lorg/springframework/security/core/Authentication;": {go: GetAuthentication}
+      "setAuthentication(Lorg/springframework/security/core/Authentication;)V": {go: SetAuthentication}
+  org/springframework/security/core/context/SecurityContextImpl:
+    go: "*security.SecurityContextImpl"
+    members:
+      "<init>()V": {go: "security.NewSecurityContext()"}
+      "<init>(Lorg/springframework/security/core/Authentication;)V": {go: "security.NewSecurityContextOf($0)"}
+      "getAuthentication()Lorg/springframework/security/core/Authentication;": {go: GetAuthentication}
+      "setAuthentication(Lorg/springframework/security/core/Authentication;)V": {go: SetAuthentication}
+
+  # --- authentication ------------------------------------------------------
+  org/springframework/security/core/Authentication:
+    go: "security.Authentication"
+    members: *authentication
+  org/springframework/security/authentication/AbstractAuthenticationToken:
+    go: "*security.AbstractAuthenticationToken"
+    members:
+      "<init>(Ljava/util/Collection;)V": {go: InitAuthorities}
+      "getName()Ljava/lang/String;": {go: GetName}
+      "getAuthorities()Ljava/util/Collection;": {go: GetAuthorities}
+      "getDetails()Ljava/lang/Object;": {go: GetDetails}
+      "setDetails(Ljava/lang/Object;)V": {go: SetDetails}
+      "isAuthenticated()Z": {go: IsAuthenticated}
+      "setAuthenticated(Z)V": {go: SetAuthenticated}
+      "eraseCredentials()V": {go: EraseCredentials}
+  org/springframework/security/authentication/UsernamePasswordAuthenticationToken:
+    go: "*security.UsernamePasswordAuthenticationToken"
+    members:
+      <<: *token
+      "<init>(Ljava/lang/Object;Ljava/lang/Object;)V": {go: "security.NewUsernamePasswordAuthenticationToken($0, $1)"}
+      "<init>(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/Collection;)V": {go: "security.NewAuthenticatedToken($0, $1, $2)"}
+      "unauthenticated(Ljava/lang/Object;Ljava/lang/Object;)Lorg/springframework/security/authentication/UsernamePasswordAuthenticationToken;": {go: "security.NewUsernamePasswordAuthenticationToken($0, $1)"}
+      "authenticated(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/Collection;)Lorg/springframework/security/authentication/UsernamePasswordAuthenticationToken;": {go: "security.NewAuthenticatedToken($0, $1, $2)"}
+  org/springframework/security/authentication/AnonymousAuthenticationToken:
+    go: "*security.AnonymousAuthenticationToken"
+    members:
+      <<: *token
+      "<init>(Ljava/lang/String;Ljava/lang/Object;Ljava/util/Collection;)V": {go: "security.NewAnonymousAuthenticationToken($0, $1, $2)"}
+  org/springframework/security/core/GrantedAuthority:
+    go: "security.GrantedAuthority"
+    members:
+      "getAuthority()Ljava/lang/String;": {go: GetAuthority}
+  org/springframework/security/core/authority/SimpleGrantedAuthority:
+    go: "*security.SimpleGrantedAuthority"
+    members:
+      "<init>(Ljava/lang/String;)V": {go: "security.NewSimpleGrantedAuthority($0)"}
+      "getAuthority()Ljava/lang/String;": {go: GetAuthority}
+  org/springframework/security/core/authority/AuthorityUtils:
+    members:
+      "createAuthorityList([Ljava/lang/String;)Ljava/util/List;": {go: "security.AuthorityList($0)"}
+      "commaSeparatedStringToAuthorityList(Ljava/lang/String;)Ljava/util/List;": {go: "security.CommaSeparatedStringToAuthorityList($0)"}
+  org/springframework/security/web/authentication/WebAuthenticationDetailsSource:
+    go: "*security.WebAuthenticationDetailsSource"
+    members:
+      "<init>()V": {go: "security.NewWebAuthenticationDetailsSource()"}
+      buildDetails: {go: "security.BuildDetails($0)"}
+  org/springframework/security/web/authentication/WebAuthenticationDetails:
+    go: "*security.WebAuthenticationDetails"
+    members:
+      "getRemoteAddress()Ljava/lang/String;": {go: GetRemoteAddress}
+      "getSessionId()Ljava/lang/String;": {go: GetSessionId}
+
+  org/springframework/security/authentication/AuthenticationManager:
+    go: "security.AuthenticationManager"
+    members:
+      "authenticate(Lorg/springframework/security/core/Authentication;)Lorg/springframework/security/core/Authentication;": {go: Authenticate, thread: true}
+  org/springframework/security/authentication/AuthenticationProvider:
+    go: "security.AuthenticationProvider"
+    members:
+      "authenticate(Lorg/springframework/security/core/Authentication;)Lorg/springframework/security/core/Authentication;": {go: Authenticate, thread: true}
+      "supports(Ljava/lang/Class;)Z": {go: Supports}
+  org/springframework/security/authentication/ProviderManager:
+    go: "*security.ProviderManager"
+    members:
+      "<init>([Lorg/springframework/security/authentication/AuthenticationProvider;)V": {go: "security.NewProviderManager($0, nil)"}
+      "authenticate(Lorg/springframework/security/core/Authentication;)Lorg/springframework/security/core/Authentication;": {go: Authenticate, thread: true}
+      "setEraseCredentialsAfterAuthentication(Z)V": {go: SetEraseCredentialsAfterAuthentication}
+  org/springframework/security/authentication/dao/DaoAuthenticationProvider:
+    go: "*security.DaoAuthenticationProvider"
+    members:
+      "<init>()V": {go: "security.NewDaoAuthenticationProvider(nil)"}
+      "<init>(Lorg/springframework/security/core/userdetails/UserDetailsService;)V": {go: "security.NewDaoAuthenticationProvider($0)"}
+      "setUserDetailsService(Lorg/springframework/security/core/userdetails/UserDetailsService;)V": {go: SetUserDetailsService}
+      "setPasswordEncoder(Lorg/springframework/security/crypto/password/PasswordEncoder;)V": {go: SetPasswordEncoder}
+      "setHideUserNotFoundExceptions(Z)V": {go: SetHideUserNotFoundExceptions}
+      "authenticate(Lorg/springframework/security/core/Authentication;)Lorg/springframework/security/core/Authentication;": {go: Authenticate, thread: true}
+      "supports(Ljava/lang/Class;)Z": {go: Supports}
+  # The bean applications inject to reach the global AuthenticationManager.
+  org/springframework/security/config/annotation/authentication/configuration/AuthenticationConfiguration:
+    go: "*security.Configuration"
+    members:
+      "getAuthenticationManager()Lorg/springframework/security/authentication/AuthenticationManager;": {go: GetAuthenticationManager}
+
+  # --- users ---------------------------------------------------------------
+  org/springframework/security/core/userdetails/UserDetails:
+    go: "security.UserDetails"
+    members:
+      "getAuthorities()Ljava/util/Collection;": {go: GetAuthorities}
+      "getPassword()Ljava/lang/String;": {go: GetPassword}
+      "getUsername()Ljava/lang/String;": {go: GetUsername}
+      # Default methods in Java: read through functions, so a class that
+      # does not declare them answers true.
+      "isAccountNonExpired()Z": {go: "security.UserIsAccountNonExpired($recv)"}
+      "isAccountNonLocked()Z": {go: "security.UserIsAccountNonLocked($recv)"}
+      "isCredentialsNonExpired()Z": {go: "security.UserIsCredentialsNonExpired($recv)"}
+      "isEnabled()Z": {go: "security.UserIsEnabled($recv)"}
+  org/springframework/security/core/userdetails/UserDetailsService:
+    go: "security.UserDetailsService"
+    members:
+      "loadUserByUsername(Ljava/lang/String;)Lorg/springframework/security/core/userdetails/UserDetails;": {go: LoadUserByUsername, thread: true}
+  org/springframework/security/core/userdetails/User:
+    go: "*security.User"
+    members:
+      "<init>(Ljava/lang/String;Ljava/lang/String;Ljava/util/Collection;)V": {go: "security.NewUser($0, $1, $2)"}
+      "<init>(Ljava/lang/String;Ljava/lang/String;ZZZZLjava/util/Collection;)V": {go: "security.NewUserFull($args)"}
+      "builder()Lorg/springframework/security/core/userdetails/User$UserBuilder;": {go: "security.UserBuilderNew()"}
+      "withUsername(Ljava/lang/String;)Lorg/springframework/security/core/userdetails/User$UserBuilder;": {go: "security.UserWithUsername($0)"}
+      "withUserDetails(Lorg/springframework/security/core/userdetails/UserDetails;)Lorg/springframework/security/core/userdetails/User$UserBuilder;": {go: "security.UserWithUserDetails($0)"}
+      "getAuthorities()Ljava/util/Collection;": {go: GetAuthorities}
+      "getPassword()Ljava/lang/String;": {go: GetPassword}
+      "getUsername()Ljava/lang/String;": {go: GetUsername}
+      "isAccountNonExpired()Z": {go: IsAccountNonExpired}
+      "isAccountNonLocked()Z": {go: IsAccountNonLocked}
+      "isCredentialsNonExpired()Z": {go: IsCredentialsNonExpired}
+      "isEnabled()Z": {go: IsEnabled}
+  org/springframework/security/core/userdetails/User$UserBuilder:
+    go: "*security.UserBuilder"
+    members:
+      "username(Ljava/lang/String;)Lorg/springframework/security/core/userdetails/User$UserBuilder;": {go: Username}
+      "password(Ljava/lang/String;)Lorg/springframework/security/core/userdetails/User$UserBuilder;": {go: Password}
+      "roles([Ljava/lang/String;)Lorg/springframework/security/core/userdetails/User$UserBuilder;": {go: Roles}
+      "authorities([Ljava/lang/String;)Lorg/springframework/security/core/userdetails/User$UserBuilder;": {go: Authorities}
+      "authorities(Ljava/util/Collection;)Lorg/springframework/security/core/userdetails/User$UserBuilder;": {go: AuthoritiesOf}
+      "accountExpired(Z)Lorg/springframework/security/core/userdetails/User$UserBuilder;": {go: AccountExpired}
+      "accountLocked(Z)Lorg/springframework/security/core/userdetails/User$UserBuilder;": {go: AccountLocked}
+      "credentialsExpired(Z)Lorg/springframework/security/core/userdetails/User$UserBuilder;": {go: CredentialsExpired}
+      "disabled(Z)Lorg/springframework/security/core/userdetails/User$UserBuilder;": {go: Disabled}
+      "build()Lorg/springframework/security/core/userdetails/UserDetails;": {go: Build}
+  org/springframework/security/provisioning/InMemoryUserDetailsManager:
+    go: "*security.InMemoryUserDetailsManager"
+    members:
+      "<init>([Lorg/springframework/security/core/userdetails/UserDetails;)V": {go: "security.NewInMemoryUserDetailsManager($0)"}
+      "createUser(Lorg/springframework/security/core/userdetails/UserDetails;)V": {go: CreateUser}
+      "userExists(Ljava/lang/String;)Z": {go: UserExists}
+      "loadUserByUsername(Ljava/lang/String;)Lorg/springframework/security/core/userdetails/UserDetails;": {go: LoadUserByUsername, thread: true}
+
+  # --- password encoders ---------------------------------------------------
+  org/springframework/security/crypto/password/PasswordEncoder:
+    go: "security.PasswordEncoder"
+    members: *encoder
+  org/springframework/security/crypto/bcrypt/BCryptPasswordEncoder:
+    go: "*security.BCryptPasswordEncoder"
+    members:
+      <<: *encoder
+      "<init>()V": {go: "security.NewBCryptPasswordEncoder(nil)"}
+      "<init>(I)V": {go: "security.NewBCryptPasswordEncoder(&security.BCryptPasswordEncoderArgs{Strength: $0})"}
+  org/springframework/security/crypto/password/DelegatingPasswordEncoder:
+    go: "*security.DelegatingPasswordEncoder"
+    members: *encoder
+  org/springframework/security/crypto/factory/PasswordEncoderFactories:
+    members:
+      "createDelegatingPasswordEncoder()Lorg/springframework/security/crypto/password/PasswordEncoder;": {go: "security.CreateDelegatingPasswordEncoder()"}
+  org/springframework/security/crypto/password/NoOpPasswordEncoder:
+    go: "*security.NoOpPasswordEncoder"
+    members:
+      <<: *encoder
+      "getInstance()Lorg/springframework/security/crypto/password/PasswordEncoder;": {go: "security.NoOpPasswordEncoderInstance()"}
+  org/springframework/security/crypto/password/Pbkdf2PasswordEncoder:
+    go: "*security.Pbkdf2PasswordEncoder"
+    members:
+      <<: *encoder
+      defaultsForSpringSecurity_v5_8: {go: "security.Pbkdf2DefaultsForSpringSecurity_v5_8()"}
+      defaultsForSpringSecurity_v5_5: {go: "security.Pbkdf2DefaultsForSpringSecurity_v5_5()"}
+  org/springframework/security/crypto/scrypt/SCryptPasswordEncoder:
+    go: "*security.SCryptPasswordEncoder"
+    members:
+      <<: *encoder
+      defaultsForSpringSecurity_v5_8: {go: "security.SCryptDefaultsForSpringSecurity_v5_8()"}
+      defaultsForSpringSecurity_v4_1: {go: "security.SCryptDefaultsForSpringSecurity_v4_1()"}
+  org/springframework/security/crypto/argon2/Argon2PasswordEncoder:
+    go: "*security.Argon2PasswordEncoder"
+    members:
+      <<: *encoder
+      defaultsForSpringSecurity_v5_8: {go: "security.Argon2DefaultsForSpringSecurity_v5_8()"}
+      defaultsForSpringSecurity_v5_2: {go: "security.Argon2DefaultsForSpringSecurity_v5_2()"}
+  org/springframework/security/crypto/bcrypt/BCrypt:
+    members:
+      "hashpw(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;": {go: "security.BCryptHashpw($0, $1)"}
+      "checkpw(Ljava/lang/String;Ljava/lang/String;)Z": {go: "security.BCryptCheckpw($0, $1)"}
+      "gensalt(Ljava/lang/String;I)Ljava/lang/String;": {go: "security.BCryptGensalt($0, $1)"}
+      "gensalt(I)Ljava/lang/String;": {go: "security.BCryptGensalt(\"$2a\", $0)"}
+      "gensalt()Ljava/lang/String;": {go: "security.BCryptGensalt(\"$2a\", 10)"}
+
+  # --- exceptions ----------------------------------------------------------
+  org/springframework/security/core/AuthenticationException: {go: "*security.AuthenticationException", members: *throwable}
+  org/springframework/security/authentication/BadCredentialsException: {go: "*security.BadCredentialsException", members: *throwable}
+  org/springframework/security/core/userdetails/UsernameNotFoundException: {go: "*security.UsernameNotFoundException", members: *throwable}
+  org/springframework/security/authentication/AccountStatusException: {go: "*security.AccountStatusException", members: *throwable}
+  org/springframework/security/authentication/LockedException: {go: "*security.LockedException", members: *throwable}
+  org/springframework/security/authentication/DisabledException: {go: "*security.DisabledException", members: *throwable}
+  org/springframework/security/authentication/AccountExpiredException: {go: "*security.AccountExpiredException", members: *throwable}
+  org/springframework/security/authentication/CredentialsExpiredException: {go: "*security.CredentialsExpiredException", members: *throwable}
+  org/springframework/security/authentication/InsufficientAuthenticationException: {go: "*security.InsufficientAuthenticationException", members: *throwable}
+  org/springframework/security/authentication/AuthenticationCredentialsNotFoundException: {go: "*security.AuthenticationCredentialsNotFoundException", members: *throwable}
+  org/springframework/security/authentication/AuthenticationServiceException: {go: "*security.AuthenticationServiceException", members: *throwable}
+  org/springframework/security/authentication/InternalAuthenticationServiceException: {go: "*security.InternalAuthenticationServiceException", members: *throwable}
+  org/springframework/security/access/AccessDeniedException: {go: "*security.AccessDeniedException", members: *throwable}
+  org/springframework/security/authorization/AuthorizationDeniedException: {go: "*security.AuthorizationDeniedException"}
+  org/springframework/security/web/csrf/CsrfException: {go: "*security.CsrfException"}
+  org/springframework/security/web/csrf/InvalidCsrfTokenException: {go: "*security.InvalidCsrfTokenException"}
+  org/springframework/security/web/csrf/MissingCsrfTokenException: {go: "*security.MissingCsrfTokenException"}
+  org/springframework/security/web/firewall/RequestRejectedException: {go: "*security.RequestRejectedException", members: *throwable}
+
+  # --- entry points and handlers the application implements or names -------
+  org/springframework/security/web/AuthenticationEntryPoint:
+    go: "security.AuthenticationEntryPoint"
+    members:
+      commence: {go: Commence, thread: true}
+  org/springframework/security/web/access/AccessDeniedHandler:
+    go: "security.AccessDeniedHandler"
+    members:
+      handle: {go: Handle, thread: true}
+  org/springframework/security/web/authentication/HttpStatusEntryPoint:
+    go: "*security.HttpStatusEntryPoint"
+    members:
+      "<init>(Lorg/springframework/http/HttpStatus;)V": {go: "security.NewHttpStatusEntryPoint($0)"}
+      commence: {go: Commence, thread: true}
+  org/springframework/security/web/authentication/Http403ForbiddenEntryPoint:
+    go: "*security.Http403ForbiddenEntryPoint"
+    members:
+      "<init>()V": {go: "security.NewHttp403ForbiddenEntryPoint()"}
+      commence: {go: Commence, thread: true}
+  org/springframework/security/web/authentication/www/BasicAuthenticationEntryPoint:
+    go: "*security.BasicAuthenticationEntryPoint"
+    members:
+      "<init>()V": {go: "security.NewBasicAuthenticationEntryPoint()"}
+      "setRealmName(Ljava/lang/String;)V": {go: SetRealmName}
+      "getRealmName()Ljava/lang/String;": {go: GetRealmName}
+      "afterPropertiesSet()V": {go: AfterPropertiesSet}
+      commence: {go: Commence, thread: true}
+  org/springframework/security/web/access/AccessDeniedHandlerImpl:
+    go: "*security.AccessDeniedHandlerImpl"
+    members:
+      "<init>()V": {go: "security.NewAccessDeniedHandlerImpl()"}
+      handle: {go: Handle, thread: true}
+  org/springframework/security/web/authentication/logout/LogoutHandler:
+    go: "security.LogoutHandler"
+    members:
+      logout: {go: Logout, thread: true}
+  org/springframework/security/web/authentication/logout/LogoutSuccessHandler:
+    go: "security.LogoutSuccessHandler"
+    members:
+      onLogoutSuccess: {go: OnLogoutSuccess, thread: true}
+
+  # --- application filters ---------------------------------------------------
+  # The servlet types themselves (HttpServletRequest, HttpServletResponse,
+  # Filter, FilterChain, HttpSession) are the web pack's to model; their Go
+  # types must be the interfaces of rt/security/servlet.go (README).
+  org/springframework/web/filter/GenericFilterBean:
+    go: "*security.GenericFilterBean"
+    members:
+      "<init>()V": {go: Init0}
+  org/springframework/web/filter/OncePerRequestFilter:
+    go: "*security.OncePerRequestFilter"
+    members:
+      "<init>()V": {go: Init0}
+      doFilterInternal: {go: DoFilterInternal, thread: true}
+      "shouldNotFilter(Ljakarta/servlet/http/HttpServletRequest;)Z": {go: ShouldNotFilter}
+      "shouldNotFilterAsyncDispatch()Z": {go: ShouldNotFilterAsyncDispatch}
+      "shouldNotFilterErrorDispatch()Z": {go: ShouldNotFilterErrorDispatch}
+  # Named as positions in addFilterBefore / addFilterAfter / addFilterAt:
+  # only their class literals are used (java.JDKClass of the name).
+  org/springframework/security/web/authentication/UsernamePasswordAuthenticationFilter: {}
+  org/springframework/security/web/authentication/www/BasicAuthenticationFilter: {}
+  org/springframework/security/web/access/intercept/AuthorizationFilter: {}
+  org/springframework/security/web/access/ExceptionTranslationFilter: {}
+  org/springframework/security/web/context/SecurityContextHolderFilter: {}
+  org/springframework/security/web/header/HeaderWriterFilter: {}
+  org/springframework/security/web/csrf/CsrfFilter: {}
+  org/springframework/security/web/authentication/logout/LogoutFilter: {}
+  org/springframework/security/web/authentication/AnonymousAuthenticationFilter: {}
+  org/springframework/security/web/session/SessionManagementFilter: {}
+  org/springframework/web/filter/CorsFilter: {}
+
+  # --- request matchers and authorization ------------------------------------
+  org/springframework/security/web/util/matcher/RequestMatcher:
+    go: "security.RequestMatcher"
+    members:
+      "matches(Ljakarta/servlet/http/HttpServletRequest;)Z": {go: Matches}
+  org/springframework/security/web/util/matcher/AnyRequestMatcher:
+    members:
+      INSTANCE: {go: "security.AnyRequest()"}
+  org/springframework/security/web/util/matcher/OrRequestMatcher:
+    go: "security.RequestMatcher"
+    members:
+      "<init>([Lorg/springframework/security/web/util/matcher/RequestMatcher;)V": {go: "security.OrMatcher($0)"}
+  org/springframework/security/web/util/matcher/AndRequestMatcher:
+    go: "security.RequestMatcher"
+    members:
+      "<init>([Lorg/springframework/security/web/util/matcher/RequestMatcher;)V": {go: "security.AndMatcher($0)"}
+  org/springframework/security/web/util/matcher/NegatedRequestMatcher:
+    go: "security.RequestMatcher"
+    members:
+      "<init>(Lorg/springframework/security/web/util/matcher/RequestMatcher;)V": {go: "security.NotMatcher($0)"}
+  org/springframework/security/authorization/AuthorizationManager:
+    go: "security.AuthorizationManager"
+    members:
+      check: {go: Check, thread: true}
+  org/springframework/security/authorization/AuthorizationDecision:
+    go: "*security.AuthorizationDecision"
+    members:
+      "<init>(Z)V": {go: "security.NewAuthorizationDecision($0)"}
+      "isGranted()Z": {go: IsGranted}
+  org/springframework/security/web/access/intercept/RequestAuthorizationContext:
+    go: "*security.RequestAuthorizationContext"
+    members:
+      "getRequest()Ljakarta/servlet/http/HttpServletRequest;": {go: GetRequest}
+      # Refuses by name: path variables of a rule are not extracted.
+      "getVariables()Ljava/util/Map;": {go: GetVariables}
+  org/springframework/security/web/access/expression/WebExpressionAuthorizationManager:
+    go: "security.AuthorizationManager"
+    members:
+      "<init>(Ljava/lang/String;)V": {go: "security.NewWebExpressionAuthorizationManager($0)", dynamic: [0]}
+
+  # --- the chain and the DSL -------------------------------------------------
+  org/springframework/security/web/SecurityFilterChain:
+    go: "security.SecurityFilterChain"
+  org/springframework/security/web/DefaultSecurityFilterChain:
+    go: "*security.DefaultSecurityFilterChain"
+  org/springframework/security/config/Customizer:
+    go: "func($T0)"
+    members:
+      withDefaults: {go: "security.WithDefaults[$T0]()"}
+  org/springframework/security/config/http/SessionCreationPolicy:
+    go: "*security.SessionCreationPolicy"
+    members:
+      ALWAYS: {go: "security.SessionAlways"}
+      NEVER: {go: "security.SessionNever"}
+      IF_REQUIRED: {go: "security.SessionIfRequired"}
+      STATELESS: {go: "security.SessionStateless"}
+  org/springframework/security/config/annotation/web/builders/HttpSecurity:
+    go: "*security.HttpSecurity"
+    members:
+      "build()Ljava/lang/Object;": {go: Build}
+      "securityMatcher([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: SecurityMatcher}
+      "securityMatcher(Lorg/springframework/security/web/util/matcher/RequestMatcher;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: SecurityMatcherOf}
+      "securityMatchers(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: SecurityMatchers}
+      "authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: AuthorizeHttpRequests}
+      "authorizeHttpRequests()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;": {go: AuthorizeHttpRequestsChained}
+      "authorizeRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: AuthorizeRequests}
+      "authorizeRequests()Lorg/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$ExpressionInterceptUrlRegistry;": {go: AuthorizeRequestsChained}
+      "csrf(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: Csrf}
+      "csrf()Lorg/springframework/security/config/annotation/web/configurers/CsrfConfigurer;": {go: CsrfChained}
+      "cors(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: Cors}
+      "cors()Lorg/springframework/security/config/annotation/web/configurers/CorsConfigurer;": {go: CorsChained}
+      "httpBasic(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: HttpBasic}
+      "httpBasic()Lorg/springframework/security/config/annotation/web/configurers/HttpBasicConfigurer;": {go: HttpBasicChained}
+      "sessionManagement(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: SessionManagement}
+      "sessionManagement()Lorg/springframework/security/config/annotation/web/configurers/SessionManagementConfigurer;": {go: SessionManagementChained}
+      "exceptionHandling(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: ExceptionHandling}
+      "exceptionHandling()Lorg/springframework/security/config/annotation/web/configurers/ExceptionHandlingConfigurer;": {go: ExceptionHandlingChained}
+      "headers(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: Headers}
+      "headers()Lorg/springframework/security/config/annotation/web/configurers/HeadersConfigurer;": {go: HeadersChained}
+      "anonymous(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: Anonymous}
+      "logout(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: Logout}
+      # Refused by name.
+      "formLogin(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: FormLogin}
+      "authenticationProvider(Lorg/springframework/security/authentication/AuthenticationProvider;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: AuthenticationProvider}
+      "userDetailsService(Lorg/springframework/security/core/userdetails/UserDetailsService;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: UserDetailsService}
+      "authenticationManager(Lorg/springframework/security/authentication/AuthenticationManager;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: AuthenticationManager}
+      "addFilterBefore(Ljakarta/servlet/Filter;Ljava/lang/Class;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: AddFilterBefore}
+      "addFilterAfter(Ljakarta/servlet/Filter;Ljava/lang/Class;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: AddFilterAfter}
+      "addFilterAt(Ljakarta/servlet/Filter;Ljava/lang/Class;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: AddFilterAt}
+      "and()Lorg/springframework/security/config/annotation/SecurityBuilder;": {go: And}
+
+  org/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry: &registry
+    go: "*security.AuthorizeHttpRequestsConfigurer"
+    members:
+      "requestMatchers([Ljava/lang/String;)Ljava/lang/Object;": {go: RequestMatchers}
+      "requestMatchers(Lorg/springframework/http/HttpMethod;[Ljava/lang/String;)Ljava/lang/Object;": {go: RequestMatchersMethod}
+      "requestMatchers(Lorg/springframework/http/HttpMethod;)Ljava/lang/Object;": {go: "$recv.RequestMatchersMethod($0, nil)"}
+      "requestMatchers([Lorg/springframework/security/web/util/matcher/RequestMatcher;)Ljava/lang/Object;": {go: RequestMatchersOf}
+      "anyRequest()Ljava/lang/Object;": {go: AnyRequest}
+      and: {go: And}
+  org/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizedUrl: &authorizedUrl
+    go: "*security.AuthorizedUrl"
+    members:
+      permitAll: {go: PermitAll}
+      denyAll: {go: DenyAll}
+      authenticated: {go: Authenticated}
+      fullyAuthenticated: {go: FullyAuthenticated}
+      rememberMe: {go: RememberMe}
+      anonymous: {go: Anonymous}
+      not: {go: Not}
+      hasRole: {go: HasRole}
+      hasAnyRole: {go: HasAnyRole}
+      hasAuthority: {go: HasAuthority}
+      hasAnyAuthority: {go: HasAnyAuthority}
+      "access(Lorg/springframework/security/authorization/AuthorizationManager;)Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;": {go: Access}
+  # The deprecated authorizeRequests(): the same Go types; access takes an expression.
+  org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$ExpressionInterceptUrlRegistry: *registry
+  org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$AuthorizedUrl:
+    go: "*security.AuthorizedUrl"
+    members:
+      permitAll: {go: PermitAll}
+      denyAll: {go: DenyAll}
+      authenticated: {go: Authenticated}
+      fullyAuthenticated: {go: FullyAuthenticated}
+      rememberMe: {go: RememberMe}
+      anonymous: {go: Anonymous}
+      hasRole: {go: HasRole}
+      hasAnyRole: {go: HasAnyRole}
+      hasAuthority: {go: HasAuthority}
+      hasAnyAuthority: {go: HasAnyAuthority}
+      "access(Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$ExpressionInterceptUrlRegistry;": {go: AccessExpression, dynamic: [0]}
+  org/springframework/security/config/annotation/web/builders/HttpSecurity$RequestMatcherConfigurer:
+    go: "*security.RequestMatcherConfigurer"
+    members:
+      "requestMatchers([Ljava/lang/String;)Ljava/lang/Object;": {go: RequestMatchers}
+      "requestMatchers(Lorg/springframework/http/HttpMethod;[Ljava/lang/String;)Ljava/lang/Object;": {go: RequestMatchersMethod}
+      "requestMatchers([Lorg/springframework/security/web/util/matcher/RequestMatcher;)Ljava/lang/Object;": {go: RequestMatchersOf}
+      "anyRequest()Ljava/lang/Object;": {go: AnyRequest}
+      and: {go: And}
+
+  org/springframework/security/config/annotation/web/configurers/CsrfConfigurer:
+    go: "*security.CsrfConfigurer"
+    members:
+      disable: {go: Disable}
+      and: {go: And}
+      csrfTokenRepository: {go: CsrfTokenRepository}
+      csrfTokenRequestHandler: {go: CsrfTokenRequestHandler}
+      "ignoringRequestMatchers([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/configurers/CsrfConfigurer;": {go: IgnoringRequestMatchers}
+      "ignoringRequestMatchers([Lorg/springframework/security/web/util/matcher/RequestMatcher;)Lorg/springframework/security/config/annotation/web/configurers/CsrfConfigurer;": {go: IgnoringRequestMatchersOf}
+      requireCsrfProtectionMatcher: {go: RequireCsrfProtectionMatcher}
+  org/springframework/security/web/csrf/CsrfToken:
+    go: "security.CsrfToken"
+    members:
+      "getHeaderName()Ljava/lang/String;": {go: GetHeaderName}
+      "getParameterName()Ljava/lang/String;": {go: GetParameterName}
+      "getToken()Ljava/lang/String;": {go: GetToken}
+  org/springframework/security/web/csrf/CsrfTokenRepository:
+    go: "security.CsrfTokenRepository"
+  org/springframework/security/web/csrf/CsrfTokenRequestHandler:
+    go: "security.CsrfTokenRequestHandler"
+  org/springframework/security/web/csrf/CookieCsrfTokenRepository:
+    go: "*security.CookieCsrfTokenRepository"
+    members:
+      "<init>()V": {go: "security.NewCookieCsrfTokenRepository()"}
+      withHttpOnlyFalse: {go: "security.CookieCsrfTokenRepositoryWithHttpOnlyFalse()"}
+      setCookieName: {go: SetCookieName}
+      setHeaderName: {go: SetHeaderName}
+      setParameterName: {go: SetParameterName}
+      setCookiePath: {go: SetCookiePath}
+      setCookieDomain: {go: SetCookieDomain}
+      setSecure: {go: "$recv.SetSecure(*$0)"}
+  org/springframework/security/web/csrf/HttpSessionCsrfTokenRepository:
+    go: "*security.HttpSessionCsrfTokenRepository"
+    members:
+      "<init>()V": {go: "security.NewHttpSessionCsrfTokenRepository()"}
+      setHeaderName: {go: SetHeaderName}
+      setParameterName: {go: SetParameterName}
+      setSessionAttributeName: {go: SetSessionAttributeName}
+  org/springframework/security/web/csrf/CsrfTokenRequestAttributeHandler:
+    go: "*security.CsrfTokenRequestAttributeHandler"
+    members:
+      "<init>()V": {go: "security.NewCsrfTokenRequestAttributeHandler()"}
+      setCsrfRequestAttributeName: {go: SetCsrfRequestAttributeName}
+      handle: {go: Handle}
+      resolveCsrfTokenValue: {go: ResolveCsrfTokenValue}
+  org/springframework/security/web/csrf/XorCsrfTokenRequestAttributeHandler:
+    go: "*security.XorCsrfTokenRequestAttributeHandler"
+    members:
+      "<init>()V": {go: "security.NewXorCsrfTokenRequestAttributeHandler()"}
+      handle: {go: Handle}
+      resolveCsrfTokenValue: {go: ResolveCsrfTokenValue}
+
+  org/springframework/security/config/annotation/web/configurers/HttpBasicConfigurer:
+    go: "*security.HttpBasicConfigurer"
+    members:
+      disable: {go: Disable}
+      and: {go: And}
+      realmName: {go: RealmName}
+      authenticationEntryPoint: {go: AuthenticationEntryPoint}
+  org/springframework/security/config/annotation/web/configurers/SessionManagementConfigurer:
+    go: "*security.SessionManagementConfigurer"
+    members:
+      disable: {go: Disable}
+      and: {go: And}
+      sessionCreationPolicy: {go: SessionCreationPolicy}
+      requireExplicitAuthenticationStrategy: {go: RequireExplicitAuthenticationStrategy}
+      # Refused by name when the chain is built.
+      "maximumSessions(I)Lorg/springframework/security/config/annotation/web/configurers/SessionManagementConfigurer$ConcurrencyControlConfigurer;": {go: "$recv.Refuse(\"maximumSessions\")"}
+      invalidSessionUrl: {go: "$recv.Refuse(\"invalidSessionUrl\")"}
+      sessionAuthenticationStrategy: {go: "$recv.Refuse(\"sessionAuthenticationStrategy\")"}
+      enableSessionUrlRewriting: {go: "$recv.Refuse(\"enableSessionUrlRewriting\")"}
+  org/springframework/security/config/annotation/web/configurers/ExceptionHandlingConfigurer:
+    go: "*security.ExceptionHandlingConfigurer"
+    members:
+      disable: {go: Disable}
+      and: {go: And}
+      authenticationEntryPoint: {go: AuthenticationEntryPoint}
+      accessDeniedHandler: {go: AccessDeniedHandler}
+      defaultAuthenticationEntryPointFor: {go: DefaultAuthenticationEntryPointFor}
+  org/springframework/security/config/annotation/web/configurers/AnonymousConfigurer:
+    go: "*security.AnonymousConfigurer"
+    members:
+      disable: {go: Disable}
+      and: {go: And}
+      key: {go: Key}
+      principal: {go: Principal}
+      "authorities([Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/configurers/AnonymousConfigurer;": {go: Authorities}
+  org/springframework/security/config/annotation/web/configurers/CorsConfigurer:
+    go: "*security.CorsConfigurer"
+    members:
+      disable: {go: Disable}
+      and: {go: And}
+      configurationSource: {go: ConfigurationSource}
+  org/springframework/security/config/annotation/web/configurers/LogoutConfigurer:
+    go: "*security.LogoutConfigurer"
+    members:
+      disable: {go: Disable}
+      and: {go: And}
+      logoutUrl: {go: LogoutUrl}
+      logoutRequestMatcher: {go: LogoutRequestMatcher}
+      logoutSuccessUrl: {go: LogoutSuccessUrl}
+      logoutSuccessHandler: {go: LogoutSuccessHandler}
+      addLogoutHandler: {go: AddLogoutHandler}
+      invalidateHttpSession: {go: InvalidateHttpSession}
+      clearAuthentication: {go: ClearAuthentication}
+      "permitAll()Lorg/springframework/security/config/annotation/web/configurers/LogoutConfigurer;": {go: PermitAll}
+      deleteCookies: {go: "$recv.Refuse(\"deleteCookies\")"}
+  org/springframework/security/config/annotation/web/configurers/FormLoginConfigurer:
+    go: "*security.FormLoginConfigurer"
+
+  org/springframework/security/config/annotation/web/configurers/HeadersConfigurer:
+    go: "*security.HeadersConfigurer"
+    members:
+      disable: {go: Disable}
+      and: {go: And}
+      defaultsDisabled: {go: DefaultsDisabled}
+      "contentTypeOptions(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/configurers/HeadersConfigurer;": {go: ContentTypeOptions}
+      "xssProtection(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/configurers/HeadersConfigurer;": {go: XssProtection}
+      "cacheControl(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/configurers/HeadersConfigurer;": {go: CacheControl}
+      "httpStrictTransportSecurity(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/configurers/HeadersConfigurer;": {go: HttpStrictTransportSecurity}
+      "frameOptions(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/configurers/HeadersConfigurer;": {go: FrameOptions}
+      "contentSecurityPolicy(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/configurers/HeadersConfigurer;": {go: ContentSecurityPolicy}
+      "referrerPolicy(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/configurers/HeadersConfigurer;": {go: ReferrerPolicy}
+      "permissionsPolicyHeader(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/configurers/HeadersConfigurer;": {go: PermissionsPolicyHeader}
+      "crossOriginOpenerPolicy(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/configurers/HeadersConfigurer;": {go: CrossOriginOpenerPolicy}
+      "crossOriginEmbedderPolicy(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/configurers/HeadersConfigurer;": {go: CrossOriginEmbedderPolicy}
+      "crossOriginResourcePolicy(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/configurers/HeadersConfigurer;": {go: CrossOriginResourcePolicy}
+  org/springframework/security/config/annotation/web/configurers/HeadersConfigurer$ContentTypeOptionsConfig:
+    go: "*security.ContentTypeOptionsConfig"
+    members: {disable: {go: Disable}}
+  org/springframework/security/config/annotation/web/configurers/HeadersConfigurer$XXssConfig:
+    go: "*security.XXssConfig"
+    members: {disable: {go: Disable}, headerValue: {go: HeaderValue}}
+  org/springframework/security/config/annotation/web/configurers/HeadersConfigurer$CacheControlConfig:
+    go: "*security.CacheControlConfig"
+    members: {disable: {go: Disable}}
+  org/springframework/security/config/annotation/web/configurers/HeadersConfigurer$HstsConfig:
+    go: "*security.HstsConfig"
+    members: {disable: {go: Disable}, maxAgeInSeconds: {go: MaxAgeInSeconds}, includeSubDomains: {go: IncludeSubDomains}, preload: {go: Preload}}
+  org/springframework/security/config/annotation/web/configurers/HeadersConfigurer$FrameOptionsConfig:
+    go: "*security.FrameOptionsConfig"
+    members: {disable: {go: Disable}, deny: {go: Deny}, sameOrigin: {go: SameOrigin}}
+  org/springframework/security/config/annotation/web/configurers/HeadersConfigurer$ContentSecurityPolicyConfig:
+    go: "*security.ContentSecurityPolicyConfig"
+    members: {policyDirectives: {go: PolicyDirectives}, reportOnly: {go: ReportOnly}}
+  org/springframework/security/config/annotation/web/configurers/HeadersConfigurer$ReferrerPolicyConfig:
+    go: "*security.ReferrerPolicyConfig"
+    members: {policy: {go: Policy}}
+  org/springframework/security/config/annotation/web/configurers/HeadersConfigurer$PermissionsPolicyConfig:
+    go: "*security.PermissionsPolicyConfig"
+    members: {policy: {go: Policy}}
+  # Header-value enums: passed by constant name.
+  org/springframework/security/web/header/writers/ReferrerPolicyHeaderWriter$ReferrerPolicy: {all_members: true, go: "string"}
+  org/springframework/security/web/header/writers/XXssProtectionHeaderWriter$HeaderValue: {all_members: true, go: "string"}
+
+  # --- CORS (Spring Web's types, used through http.cors()) -------------------
+  org/springframework/web/cors/CorsConfiguration:
+    go: "*security.CorsConfiguration"
+    members:
+      "<init>()V": {go: "security.NewCorsConfiguration()"}
+      setAllowedOrigins: {go: "$recv.SetAllowedOrigins(security.StringList($0))"}
+      addAllowedOrigin: {go: AddAllowedOrigin}
+      setAllowedOriginPatterns: {go: "$recv.SetAllowedOriginPatterns(security.StringList($0))"}
+      addAllowedOriginPattern: {go: AddAllowedOriginPattern}
+      setAllowedMethods: {go: "$recv.SetAllowedMethods(security.StringList($0))"}
+      addAllowedMethod: {go: "$recv.AddAllowedMethod(security.HttpMethodName($0))"}
+      setAllowedHeaders: {go: "$recv.SetAllowedHeaders(security.StringList($0))"}
+      addAllowedHeader: {go: AddAllowedHeader}
+      setExposedHeaders: {go: "$recv.SetExposedHeaders(security.StringList($0))"}
+      addExposedHeader: {go: AddExposedHeader}
+      setAllowCredentials: {go: SetAllowCredentials}
+      setAllowPrivateNetwork: {go: SetAllowPrivateNetwork}
+      "setMaxAge(Ljava/lang/Long;)V": {go: SetMaxAge}
+      applyPermitDefaultValues: {go: ApplyPermitDefaultValues}
+  org/springframework/web/cors/CorsConfigurationSource:
+    go: "security.CorsConfigurationSource"
+    members:
+      getCorsConfiguration: {go: GetCorsConfiguration}
+  org/springframework/web/cors/UrlBasedCorsConfigurationSource:
+    go: "*security.UrlBasedCorsConfigurationSource"
+    members:
+      "<init>()V": {go: "security.NewUrlBasedCorsConfigurationSource()"}
+      registerCorsConfiguration: {go: RegisterCorsConfiguration}
+      getCorsConfiguration: {go: GetCorsConfiguration}
+
+# The framework beans Spring Boot's security auto-configuration and
+# @EnableWebSecurity register that Go can build.
+#
+# HttpSecurity is a PROTOTYPE bean in Spring: every injection point gets a new
+# instance. The generator must call the expression once per injection, not
+# cache it; rt/security refuses a second chain built from one instance.
+#
+# springSecurityFilterChain (declared type jakarta.servlet.Filter) has no entry:
+# the generator builds it with security.NewFilterChainProxy from the
+# SecurityFilterChain beans, in bean order (README, "For the generator").
+beans:
+  - type: org/springframework/security/config/annotation/authentication/configuration/AuthenticationConfiguration
+    go_type: "*security.Configuration"
+    # ConfigurationArgs is filled by the generator from the registered beans
+    # (README): the fields are bean lookups Spring itself does by type.
+    go: "security.NewConfiguration(security.ConfigurationFromBeans($env, $opt(org/springframework/security/core/userdetails/UserDetailsService), $opt(org/springframework/security/crypto/password/PasswordEncoder), $opt(org/springframework/security/authentication/AuthenticationProvider), $opt(org/springframework/web/cors/CorsConfigurationSource)))"
+    fallible: true
+  - type: org/springframework/security/config/annotation/web/builders/HttpSecurity
+    go_type: "*security.HttpSecurity"
+    go: "$dep(org/springframework/security/config/annotation/authentication/configuration/AuthenticationConfiguration).HttpSecurity()"
+  # UserDetailsServiceAutoConfiguration: the user of spring.security.user.*.
+  - type: org/springframework/security/provisioning/InMemoryUserDetailsManager
+    go_type: "*security.InMemoryUserDetailsManager"
+    go: "security.DefaultUserDetailsManagerFromBeans($env, $opt(org/springframework/security/crypto/password/PasswordEncoder))"
+  # SpringBootWebSecurityConfiguration: the chain of an application that
+  # declares none. It has form login, which is refused by name: the
+  # constructor returns that error and the binary does not start.
+  - type: org/springframework/security/web/SecurityFilterChain
+    go_type: "*security.DefaultSecurityFilterChain"
+    go: "security.BootDefaultSecurityFilterChain($dep(org/springframework/security/config/annotation/web/builders/HttpSecurity))"
+    fallible: true
+
+# Spring Boot 3's condition classes (Boot 2.7 has the first under the same
+# name; Boot 4 moved both and is not listed because Spring Security 7 is not
+# implemented).
+conditions:
+  "org/springframework/boot/autoconfigure/security/DefaultWebSecurityCondition": "security.DefaultWebSecurityCondition"
+  "org/springframework/boot/autoconfigure/security/servlet/UserDetailsServiceAutoConfiguration$MissingAlternativeOrUserPropertiesConfigured": "security.MissingAlternativeOrUserPropertiesConfigured"

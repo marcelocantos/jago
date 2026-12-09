@@ -1,0 +1,6 @@
+{
+ "description": "The five default locations each set 'layer' and one key of their own; the last location wins.",
+ "queries": [
+  "layer"
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "description": "A ${random.*} placeholder: the value changes per run, so only the error is checked.",
+ "unsupported": "random",
+ "queries": [
+  "fine"
+ ]
+}

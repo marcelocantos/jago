@@ -1,0 +1,9 @@
+{
+ "description": "File beats default properties for spring.profiles.active.",
+ "defaults": {
+  "spring.profiles.active": "d"
+ },
+ "queries": [
+  "k"
+ ]
+}

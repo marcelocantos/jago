@@ -1,0 +1,15 @@
+# working directory: <fixture>/work (empty if there is no work/)
+# classpath:         <fixture>/classpath (empty if there is no classpath/)
+# process environment is exactly the environ list in case.json
+env -i 'APP_ENV_ONLY=e' 'APP_FOO_BAR_BAZ=envbaz' 'APP_LIST_2=z' java -cp '<fixture>/classpath:<BOOT-INF/lib>/*' rt/config/testdata/recorder/Recorder.java <input.txt> <output.json>
+# input.txt, one directive per line:
+query	app.foo.bar-baz
+query	app.list[2]
+sub	app
+sub	app.foo
+sub	app.list
+sub	app.nested
+sub	app.yml
+sub	app.none
+sub	other
+sub	app.yml.b

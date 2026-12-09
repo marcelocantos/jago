@@ -1,0 +1,2 @@
+spring.config.activate.on-profile: a & b | c
+k: x

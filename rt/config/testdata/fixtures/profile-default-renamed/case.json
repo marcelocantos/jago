@@ -1,0 +1,13 @@
+{
+ "description": "spring.profiles.default=other makes application-other.properties the fallback.",
+ "args": [
+  "--spring.profiles.default=other"
+ ],
+ "queries": [
+  "k"
+ ],
+ "profile_exprs": [
+  "default",
+  "other"
+ ]
+}

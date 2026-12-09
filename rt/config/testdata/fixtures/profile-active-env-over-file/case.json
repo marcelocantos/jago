@@ -1,0 +1,9 @@
+{
+ "description": "Environment variable beats the file for spring.profiles.active.",
+ "environ": [
+  "SPRING_PROFILES_ACTIVE=e"
+ ],
+ "queries": [
+  "k"
+ ]
+}

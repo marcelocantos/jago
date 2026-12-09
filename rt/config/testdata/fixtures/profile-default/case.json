@@ -1,0 +1,11 @@
+{
+ "description": "With no active profile, application-default.properties is read; spring.profiles.default renames it.",
+ "queries": [
+  "k"
+ ],
+ "profile_exprs": [
+  "default",
+  "!default",
+  "other"
+ ]
+}

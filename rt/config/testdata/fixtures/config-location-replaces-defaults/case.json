@@ -1,0 +1,9 @@
+{
+ "description": "spring.config.location replaces the default locations; classpath and ./ files are no longer read.",
+ "args": [
+  "--spring.config.location=file:./conf/"
+ ],
+ "queries": [
+  "k"
+ ]
+}

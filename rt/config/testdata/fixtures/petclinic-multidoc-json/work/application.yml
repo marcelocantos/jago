@@ -1,0 +1,7 @@
+from-yml: y
+---
+spring.config.activate.on-profile: foo
+from-yml: foo
+---
+spring.config.activate.on-profile: baz
+from-yml: baz

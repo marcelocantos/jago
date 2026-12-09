@@ -1,0 +1,10 @@
+{
+ "description": "SPRING_CONFIG_LOCATION and SPRING_CONFIG_ADDITIONALLOCATION from the environment.",
+ "environ": [
+  "SPRING_CONFIG_LOCATION=optional:file:./conf/",
+  "SPRING_CONFIG_ADDITIONALLOCATION=optional:file:./more/"
+ ],
+ "queries": [
+  "k"
+ ]
+}

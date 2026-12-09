@@ -1,0 +1,11 @@
+{
+ "description": "'#---' document separators: spacing variants, comments between, empty documents.",
+ "queries": [
+  "a",
+  "b",
+  "c",
+  "d",
+  "e",
+  "f"
+ ]
+}

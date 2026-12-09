@@ -1,0 +1,6 @@
+{
+ "description": "spring.profiles.active in application.properties selects application-dev.properties.",
+ "queries": [
+  "k"
+ ]
+}

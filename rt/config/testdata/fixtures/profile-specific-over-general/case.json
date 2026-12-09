@@ -1,0 +1,11 @@
+{
+ "description": "Profile-specific files beat general files at every location.",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "a",
+  "b",
+  "c"
+ ]
+}

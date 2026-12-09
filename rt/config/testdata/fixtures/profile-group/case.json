@@ -1,0 +1,9 @@
+{
+ "description": "spring.profiles.group expands one profile into several, group members after it.",
+ "args": [
+  "--spring.profiles.active=prod"
+ ],
+ "queries": [
+  "k"
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "description": "Nulls and empty values at several depths.",
+ "queries": [
+  "a",
+  "b",
+  "c.d",
+  "c.e",
+  "f",
+  "g[0]",
+  "g[1]"
+ ]
+}

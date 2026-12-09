@@ -1,0 +1,12 @@
+{
+ "description": "A placeholder inside a placeholder name, inside a default, and defaults with ':' in them.",
+ "queries": [
+  "by.key",
+  "def.nested",
+  "def.deep",
+  "url",
+  "def.url",
+  "keyed",
+  "esc"
+ ]
+}

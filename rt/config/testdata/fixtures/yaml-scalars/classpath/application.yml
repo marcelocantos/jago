@@ -1,0 +1,38 @@
+s:
+  t: true
+  f: False
+  'yes': yes
+  'no': no
+  'on': on
+  'off': OFF
+  'y': y
+  'n': n
+  i: 42
+  neg: -7
+  plus: +3
+  hex: 0x1F
+  oct: 010
+  bin: 0b101
+  under: 1_000
+  fl: 1.50
+  exp: 1e3
+  dot: .5
+  nul: ~
+  nul2: null
+  empty:
+  qempty: ''
+  qnum: '42'
+  qtrue: 'true'
+  str: hello world
+  colon: 'a: b'
+  big: 12345678901234567890
+  ver: 1.2.3
+  lead0: 007
+  float0: 0.10
+  sci: 1.5E-3
+  sci2: 1.5e+3
+  bigfloat: 1.0e21
+  tiny: 0.0001
+  small: 0.00001
+  million: 10000000.0
+  mil: 1000000.0

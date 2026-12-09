@@ -1,0 +1,9 @@
+{
+ "description": "A SPRING_APPLICATION_JSON that is not JSON.",
+ "environ": [
+  "SPRING_APPLICATION_JSON={not json"
+ ],
+ "queries": [
+  "k"
+ ]
+}

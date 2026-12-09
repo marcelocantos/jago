@@ -1,0 +1,10 @@
+{
+ "description": "A multi-document application.properties ('#---') with on-profile.",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "k",
+  "z"
+ ]
+}

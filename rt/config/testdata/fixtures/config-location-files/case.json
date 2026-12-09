@@ -1,0 +1,10 @@
+{
+ "description": "spring.config.location naming files, with profile-specific variants and a different extension.",
+ "args": [
+  "--spring.config.location=optional:file:./one.properties,optional:file:./two.yml",
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "k"
+ ]
+}

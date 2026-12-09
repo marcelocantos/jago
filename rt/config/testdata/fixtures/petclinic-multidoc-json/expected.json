@@ -1,0 +1,105 @@
+{
+ "active_profiles": [
+  "foo",
+  "bar"
+ ],
+ "properties": {
+  "added": {
+   "found": true,
+   "value": "json"
+  },
+  "database": {
+   "found": true,
+   "value": "h2"
+  },
+  "from-more": {
+   "found": true,
+   "value": "1"
+  },
+  "from-yml": {
+   "found": true,
+   "value": "foo"
+  },
+  "logging.level.org.springframework": {
+   "found": true,
+   "value": "INFO"
+  },
+  "management.endpoints.web.exposure.include": {
+   "found": true,
+   "value": "*"
+  },
+  "server.port": {
+   "found": true,
+   "value": "0"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.config.activate.on-profile": {
+   "found": true,
+   "value": "foo"
+  },
+  "spring.config.additional-location": {
+   "found": true,
+   "value": "optional:file:./more/"
+  },
+  "spring.jpa.hibernate.ddl-auto": {
+   "found": true,
+   "value": "none"
+  },
+  "spring.jpa.hibernate.naming.physical-strategy": {
+   "found": true,
+   "value": "org.hibernate.boot.model.naming.PhysicalNamingStrategySnakeCaseImpl"
+  },
+  "spring.jpa.open-in-view": {
+   "found": true,
+   "value": "false"
+  },
+  "spring.jpa.properties.hibernate.default_batch_fetch_size": {
+   "found": true,
+   "value": "16"
+  },
+  "spring.messages.basename": {
+   "found": true,
+   "value": "messages/messages"
+  },
+  "spring.profiles.active": {
+   "found": true,
+   "value": "foo,bar"
+  },
+  "spring.sql.init.data-locations": {
+   "found": true,
+   "value": "classpath*:db/h2/data.sql"
+  },
+  "spring.sql.init.mode": {
+   "found": true,
+   "value": "never"
+  },
+  "spring.sql.init.schema-locations": {
+   "found": true,
+   "value": "classpath*:db/h2/schema.sql"
+  },
+  "spring.thymeleaf.mode": {
+   "found": true,
+   "value": "HTML"
+  },
+  "spring.web.resources.cache.cachecontrol.max-age": {
+   "found": true,
+   "value": "12h"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "spring.application.json",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'file [more/application.properties]' via location 'optional:file:./more/'",
+  "Config resource 'file [application.yml]' via location 'optional:file:./' (document #1)",
+  "Config resource 'file [application.yml]' via location 'optional:file:./' (document #0)",
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ]
+}

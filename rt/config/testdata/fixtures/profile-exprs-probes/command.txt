@@ -1,0 +1,45 @@
+# working directory: <fixture>/work (empty if there is no work/)
+# classpath:         <fixture>/classpath (empty if there is no classpath/)
+# process environment is exactly the environ list in case.json
+env -i  java -cp '<fixture>/classpath:<BOOT-INF/lib>/*' rt/config/testdata/recorder/Recorder.java <input.txt> <output.json>
+# input.txt, one directive per line:
+arg	--spring.profiles.active=a,b
+profile	a & b & c
+profile	a | b | c
+profile	a b
+profile	a && b
+profile	a || b
+profile	|a
+profile	a | | b
+profile	!&a
+profile	a ! b
+profile	!a b
+profile	(a)
+profile	((a))
+profile	a & (b | c)
+profile	(a & b) | c
+profile	a & ! b
+profile	a&!b
+profile	!(a)
+profile	!(a & b)
+profile	!(!a)
+profile	()
+profile	( )
+profile	a (b)
+profile	(a) b
+profile	(a) (b)
+profile	a & (b)
+profile	a-b
+profile	a_b
+profile	a.b
+profile	a:b
+profile	!a | !b
+profile	!a | b
+profile	a | !b & c
+profile	a & b)
+profile	(a & b
+profile	((a & b)
+profile	a,b
+profile	a;b
+profile	a/b
+profile	a b | c

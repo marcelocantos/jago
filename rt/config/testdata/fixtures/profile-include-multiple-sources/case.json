@@ -1,0 +1,16 @@
+{
+ "description": "spring.profiles.include set in a file, an argument, the environment, JSON and default properties; the order of the result.",
+ "args": [
+  "--spring.profiles.include=a1"
+ ],
+ "environ": [
+  "SPRING_PROFILES_INCLUDE=e1",
+  "SPRING_APPLICATION_JSON={\"spring.profiles.include\":\"j1\"}"
+ ],
+ "defaults": {
+  "spring.profiles.include": "d1"
+ },
+ "queries": [
+  "k"
+ ]
+}

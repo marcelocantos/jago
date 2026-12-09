@@ -1,0 +1,103 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "a.date": {
+   "found": true,
+   "value": "2001-12-14"
+  },
+  "a.eq": {
+   "found": true,
+   "value": "="
+  },
+  "a.inf": {
+   "found": true,
+   "value": "Infinity"
+  },
+  "a.nan": {
+   "found": true,
+   "value": "NaN"
+  },
+  "a.ninf": {
+   "found": true,
+   "value": "-Infinity"
+  },
+  "a.sexa": {
+   "found": true,
+   "value": "685230"
+  },
+  "a.sexaf": {
+   "found": true,
+   "value": "685230.15"
+  },
+  "a.ts": {
+   "found": true,
+   "value": "2001-12-14t21:59:43.10-05:00"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "a.date": {
+   "found": true,
+   "value": "2001-12-14"
+  },
+  "a.eq": {
+   "found": true,
+   "value": "="
+  },
+  "a.inf": {
+   "found": true,
+   "value": "Infinity"
+  },
+  "a.nan": {
+   "found": true,
+   "value": "NaN"
+  },
+  "a.ninf": {
+   "found": true,
+   "value": "-Infinity"
+  },
+  "a.sexa": {
+   "found": true,
+   "value": "685230"
+  },
+  "a.sexaf": {
+   "found": true,
+   "value": "685230.15"
+  },
+  "a.ts": {
+   "found": true,
+   "value": "2001-12-14t21:59:43.10-05:00"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'": [
+   "a.date",
+   "a.eq",
+   "a.inf",
+   "a.nan",
+   "a.ninf",
+   "a.sexa",
+   "a.sexaf",
+   "a.ts"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {}
+}

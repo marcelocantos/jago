@@ -1,0 +1,9 @@
+{
+ "description": "Locations separated by ';' as well as ','.",
+ "args": [
+  "--spring.config.location=optional:file:./a/;optional:file:./b/"
+ ],
+ "queries": [
+  "k"
+ ]
+}

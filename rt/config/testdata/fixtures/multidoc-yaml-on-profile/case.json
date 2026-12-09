@@ -1,0 +1,10 @@
+{
+ "description": "A multi-document application.yml with spring.config.activate.on-profile; profile dev active.",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "k",
+  "k2"
+ ]
+}

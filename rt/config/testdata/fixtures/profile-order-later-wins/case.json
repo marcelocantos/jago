@@ -1,0 +1,10 @@
+{
+ "description": "Two active profiles set the same keys; the order in the list decides.",
+ "args": [
+  "--spring.profiles.active=b,a"
+ ],
+ "queries": [
+  "k",
+  "j"
+ ]
+}

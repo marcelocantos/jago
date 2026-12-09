@@ -1,0 +1,6 @@
+{
+ "description": "spring.profiles.active inside an on-profile document is read even though the document is not active, when no higher source sets it.",
+ "queries": [
+  "k"
+ ]
+}

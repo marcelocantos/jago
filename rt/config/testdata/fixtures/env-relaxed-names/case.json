@@ -1,0 +1,51 @@
+{
+ "description": "Environment variables read under dotted, kebab-case and indexed property names.",
+ "environ": [
+  "SERVER_PORT=9090",
+  "MY_APP_FOO_BAR=1",
+  "MY_APP_FOOBAR=2",
+  "MY_LIST_0=a",
+  "MY_LIST_1=b",
+  "MY_MAP_KEY_X=v",
+  "my_lower=low",
+  "MY_DOTTED.NAME=dotted",
+  "UPPER_ONLY=u",
+  "MY_OBJ_0_NAME=n0",
+  "MY_OBJ_1_NAME=n1",
+  "A__B=double"
+ ],
+ "queries": [
+  "server.port",
+  "SERVER_PORT",
+  "server_port",
+  "my.app.foo-bar",
+  "my.app.fooBar",
+  "my.app.foobar",
+  "MY_APP_FOO_BAR",
+  "my.list[0]",
+  "my.list[1]",
+  "my.list[2]",
+  "my.list",
+  "my.list.0",
+  "my.map.key-x",
+  "my.map.key.x",
+  "my.map.keyx",
+  "my.lower",
+  "MY_LOWER",
+  "my_lower",
+  "my.dotted.name",
+  "upper.only",
+  "UPPER.ONLY",
+  "my.obj[0].name",
+  "my.obj[1].name",
+  "a.b",
+  "a..b"
+ ],
+ "subs": [
+  "my.list",
+  "my.map",
+  "my.obj",
+  "my",
+  "server"
+ ]
+}

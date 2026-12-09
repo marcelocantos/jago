@@ -1,0 +1,16 @@
+{
+ "description": "Binder map binding: a leaf, an invalid prefix, a prefix that is also a value, a descendant of a value.",
+ "queries": [
+  "app.foo"
+ ],
+ "subs": [
+  "app.foo",
+  "app",
+  "leaf",
+  "App",
+  "x",
+  "x.y",
+  "upper",
+  "a b"
+ ]
+}

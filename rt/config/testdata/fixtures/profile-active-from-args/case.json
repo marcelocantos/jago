@@ -1,0 +1,9 @@
+{
+ "description": "--spring.profiles.active with whitespace and a repeated profile.",
+ "args": [
+  "--spring.profiles.active= b , a,b"
+ ],
+ "queries": [
+  "k"
+ ]
+}

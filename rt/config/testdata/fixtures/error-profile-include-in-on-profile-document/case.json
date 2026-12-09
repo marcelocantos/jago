@@ -1,0 +1,9 @@
+{
+ "description": "spring.profiles.include inside a document that is not active when profiles are chosen stops the application.",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "k"
+ ]
+}

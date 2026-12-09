@@ -1,0 +1,10 @@
+{
+ "description": "--spring.profiles.active given twice: the values are joined.",
+ "args": [
+  "--spring.profiles.active=a",
+  "--spring.profiles.active=b"
+ ],
+ "queries": [
+  "k"
+ ]
+}

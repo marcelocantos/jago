@@ -1,0 +1,10 @@
+{
+ "description": "YAML document separators, an empty document, a comment-only document, an end marker; one key per document.",
+ "queries": [
+  "k0",
+  "k2",
+  "k3",
+  "k5",
+  "k6"
+ ]
+}

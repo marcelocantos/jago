@@ -1,0 +1,79 @@
+{
+ "active_profiles": [],
+ "properties": {
+  "database": {
+   "found": true,
+   "value": "envdb"
+  },
+  "extra.key": {
+   "found": true,
+   "value": "envdb-extra"
+  },
+  "logging.level.org.springframework": {
+   "found": true,
+   "value": "INFO"
+  },
+  "management.endpoints.web.exposure.include": {
+   "found": true,
+   "value": "*"
+  },
+  "server.port": {
+   "found": true,
+   "value": "0"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.jpa.hibernate.ddl-auto": {
+   "found": true,
+   "value": "none"
+  },
+  "spring.jpa.hibernate.naming.physical-strategy": {
+   "found": true,
+   "value": "org.hibernate.boot.model.naming.PhysicalNamingStrategySnakeCaseImpl"
+  },
+  "spring.jpa.open-in-view": {
+   "found": true,
+   "value": "true"
+  },
+  "spring.jpa.properties.hibernate.default_batch_fetch_size": {
+   "found": true,
+   "value": "16"
+  },
+  "spring.messages.basename": {
+   "found": true,
+   "value": "messages/messages"
+  },
+  "spring.messages.fallback-to-system-locale": {
+   "found": true,
+   "value": "false"
+  },
+  "spring.sql.init.data-locations": {
+   "found": true,
+   "value": "classpath*:db/envdb/data.sql"
+  },
+  "spring.sql.init.schema-locations": {
+   "found": true,
+   "value": "classpath*:db/envdb/schema.sql"
+  },
+  "spring.thymeleaf.mode": {
+   "found": true,
+   "value": "XML"
+  },
+  "spring.web.resources.cache.cachecontrol.max-age": {
+   "found": true,
+   "value": "12h"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'file [config/application.properties]' via location 'optional:file:./config/'",
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ]
+}

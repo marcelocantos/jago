@@ -1,0 +1,9 @@
+{
+ "description": "petclinic with a profile argument and an application-foo.yml next to the process.",
+ "kind": "witness",
+ "args": [
+  "--server.port=0",
+  "--spring.profiles.active=foo",
+  "--logging.level.org.springframework=WARN"
+ ]
+}

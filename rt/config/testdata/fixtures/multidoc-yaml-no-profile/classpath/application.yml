@@ -1,0 +1,9 @@
+k: base
+---
+spring.config.activate.on-profile: dev
+k: dev
+---
+spring.config.activate.on-profile: "!dev"
+k: not-dev
+---
+k3: x

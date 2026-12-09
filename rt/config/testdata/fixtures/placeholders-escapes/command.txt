@@ -1,0 +1,17 @@
+# working directory: <fixture>/work (empty if there is no work/)
+# classpath:         <fixture>/classpath (empty if there is no classpath/)
+# process environment is exactly the environ list in case.json
+env -i  java -cp '<fixture>/classpath:<BOOT-INF/lib>/*' rt/config/testdata/recorder/Recorder.java <input.txt> <output.json>
+# input.txt, one directive per line:
+query	esc1
+query	esc2
+query	esc3
+query	esc4
+query	esc5
+query	esc6
+query	esc7
+query	esc8
+query	esc9
+query	esc10
+query	esc11
+query	esc12

@@ -1,0 +1,10 @@
+{
+ "description": "Two sibling directories under ./config/ (the 'config/*/' default location) and ./config/ itself.",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "layer",
+  "shared"
+ ]
+}

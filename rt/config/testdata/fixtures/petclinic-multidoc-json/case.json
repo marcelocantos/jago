@@ -1,0 +1,12 @@
+{
+ "description": "petclinic with a multi-document ./application.yml, SPRING_APPLICATION_JSON and an additional location.",
+ "kind": "witness",
+ "args": [
+  "--server.port=0",
+  "--spring.profiles.active=foo,bar",
+  "--spring.config.additional-location=optional:file:./more/"
+ ],
+ "environ": [
+  "SPRING_APPLICATION_JSON={\"spring\":{\"jpa\":{\"open-in-view\":\"false\"}},\"added\":\"json\"}"
+ ]
+}

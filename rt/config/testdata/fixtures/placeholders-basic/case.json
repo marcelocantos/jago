@@ -1,0 +1,15 @@
+{
+ "description": "${key}, ${key:default}, empty default, several in a value, a placeholder to a missing key with and without default.",
+ "queries": [
+  "greeting",
+  "def",
+  "empty",
+  "two",
+  "after",
+  "none",
+  "lonely",
+  "brace",
+  "colon",
+  "chain"
+ ]
+}

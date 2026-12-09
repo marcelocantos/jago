@@ -1,0 +1,13 @@
+{
+ "description": "SpringApplication default properties lose to every other source.",
+ "defaults": {
+  "x.y": "default",
+  "only.default": "d",
+  "only.file": "default"
+ },
+ "queries": [
+  "x.y",
+  "only.file",
+  "only.default"
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "description": "spring.profiles.include from an argument with an active profile from the environment.",
+ "args": [
+  "--spring.profiles.include=common"
+ ],
+ "environ": [
+  "SPRING_PROFILES_ACTIVE=dev"
+ ],
+ "queries": [
+  "k"
+ ]
+}

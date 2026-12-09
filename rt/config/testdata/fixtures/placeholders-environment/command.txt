@@ -1,0 +1,10 @@
+# working directory: <fixture>/work (empty if there is no work/)
+# classpath:         <fixture>/classpath (empty if there is no classpath/)
+# process environment is exactly the environ list in case.json
+env -i 'HOME=/home/test' 'APP_USER_NAME=ada' 'MY_VAR=exact' java -cp '<fixture>/classpath:<BOOT-INF/lib>/*' rt/config/testdata/recorder/Recorder.java <input.txt> <output.json>
+# input.txt, one directive per line:
+query	home
+query	user
+query	exact
+query	lower
+query	missing

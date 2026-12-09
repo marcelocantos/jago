@@ -1,0 +1,36 @@
+{
+ "description": "Environment.acceptsProfiles(Profiles.of(...)) with profiles dev and test active.",
+ "args": [
+  "--spring.profiles.active=dev,test"
+ ],
+ "profile_exprs": [
+  "dev",
+  "test",
+  "prod",
+  "!dev",
+  "!prod",
+  "dev & test",
+  "dev & prod",
+  "dev | prod",
+  "prod | other",
+  "(dev | prod) & test",
+  "!(dev | test)",
+  "!dev & !test",
+  "dev|test",
+  "dev&test",
+  "!!dev",
+  "( dev )",
+  "a & b | c",
+  "a | b & c",
+  "&dev",
+  "dev &",
+  "",
+  "dev,prod",
+  "dev test",
+  "(dev",
+  "dev)",
+  "!",
+  "Dev",
+  "default"
+ ]
+}

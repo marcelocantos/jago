@@ -1,0 +1,10 @@
+{
+ "description": "spring.config.import on the command line.",
+ "unsupported": "spring.config.import",
+ "args": [
+  "--spring.config.import=optional:file:./extra.properties"
+ ],
+ "queries": [
+  "k"
+ ]
+}

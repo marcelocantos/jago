@@ -1,0 +1,13 @@
+{
+ "description": "SPRING_APPLICATION_JSON beats the OS environment and files; it is itself an environment variable.",
+ "environ": [
+  "SPRING_APPLICATION_JSON={\"x\":{\"y\":\"json\"},\"j\":{\"z\":1}}",
+  "X_Y=env",
+  "J_Z=envz"
+ ],
+ "queries": [
+  "x.y",
+  "j.z",
+  "spring.application.json"
+ ]
+}

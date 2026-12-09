@@ -1,0 +1,9 @@
+{
+ "description": "One application.properties on the classpath; a placeholder; a missing key.",
+ "queries": [
+  "app.greeting",
+  "app.name",
+  "missing.key",
+  "server.port"
+ ]
+}

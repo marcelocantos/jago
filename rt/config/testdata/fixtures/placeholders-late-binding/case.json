@@ -1,0 +1,13 @@
+{
+ "description": "A placeholder resolves against the final value of its target after profile and environment overrides.",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "environ": [
+  "PORT=8081"
+ ],
+ "queries": [
+  "greeting",
+  "url"
+ ]
+}

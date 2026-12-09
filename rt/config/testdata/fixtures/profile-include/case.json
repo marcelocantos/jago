@@ -1,0 +1,9 @@
+{
+ "description": "spring.profiles.include adds profiles unconditionally; order in the active list.",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "k"
+ ]
+}

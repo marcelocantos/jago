@@ -1,0 +1,13 @@
+{
+ "description": "YAML scalars that other tools read differently: infinity, NaN, timestamps, sexagesimal, '=', merge-looking text.",
+ "queries": [
+  "a.inf",
+  "a.ninf",
+  "a.nan",
+  "a.date",
+  "a.ts",
+  "a.sexa",
+  "a.sexaf",
+  "a.eq"
+ ]
+}

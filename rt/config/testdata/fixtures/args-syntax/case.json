@@ -1,0 +1,24 @@
+{
+ "description": "Command-line argument forms: --k=v, --k, --k=, repeated, with '=' in the value, non-option words.",
+ "args": [
+  "--k=v",
+  "--flag",
+  "--empty=",
+  "--rep=1",
+  "--rep=2",
+  "--eq=a=b",
+  "plain",
+  "-x=y",
+  "--spaced=a b"
+ ],
+ "queries": [
+  "k",
+  "flag",
+  "empty",
+  "rep",
+  "eq",
+  "plain",
+  "-x",
+  "spaced"
+ ]
+}

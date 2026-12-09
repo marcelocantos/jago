@@ -1,0 +1,21 @@
+{
+ "description": "SPRING_APPLICATION_JSON: nested objects, arrays, numbers, booleans, null, unicode, an empty object.",
+ "environ": [
+  "SPRING_APPLICATION_JSON={\"a\":{\"b\":\"s\",\"n\":12,\"f\":1.5,\"t\":true,\"nil\":null,\"u\":\"\\u00e9é\",\"dots.in.key\":\"d\",\"e\":{}},\"list\":[1,\"two\",{\"x\":3}],\"top\":\"t\",\"arr0\":[],\"big\":123456789012345678}"
+ ],
+ "queries": [
+  "a.b",
+  "a.n",
+  "a.f",
+  "a.t",
+  "a.nil",
+  "a.u",
+  "a.dots.in.key",
+  "list[0]",
+  "list[1]",
+  "list[2].x",
+  "top",
+  "arr0",
+  "big"
+ ]
+}

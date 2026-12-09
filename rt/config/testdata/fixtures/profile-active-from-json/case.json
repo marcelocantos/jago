@@ -1,0 +1,9 @@
+{
+ "description": "spring.profiles.active inside SPRING_APPLICATION_JSON, as a string and as a JSON array.",
+ "environ": [
+  "SPRING_APPLICATION_JSON={\"spring\":{\"profiles\":{\"active\":[\"j\",\"k\"]}}}"
+ ],
+ "queries": [
+  "k"
+ ]
+}

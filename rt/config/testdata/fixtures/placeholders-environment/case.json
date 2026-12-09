@@ -1,0 +1,15 @@
+{
+ "description": "Placeholders that read OS environment variables with dots, dashes and mixed case.",
+ "environ": [
+  "HOME=/home/test",
+  "APP_USER_NAME=ada",
+  "MY_VAR=exact"
+ ],
+ "queries": [
+  "home",
+  "user",
+  "exact",
+  "lower",
+  "missing"
+ ]
+}

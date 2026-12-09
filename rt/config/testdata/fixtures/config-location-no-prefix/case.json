@@ -1,0 +1,9 @@
+{
+ "description": "A location with no file: or classpath: prefix.",
+ "args": [
+  "--spring.config.location=optional:conf/"
+ ],
+ "queries": [
+  "k"
+ ]
+}

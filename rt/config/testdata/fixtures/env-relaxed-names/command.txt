@@ -1,0 +1,35 @@
+# working directory: <fixture>/work (empty if there is no work/)
+# classpath:         <fixture>/classpath (empty if there is no classpath/)
+# process environment is exactly the environ list in case.json
+env -i 'SERVER_PORT=9090' 'MY_APP_FOO_BAR=1' 'MY_APP_FOOBAR=2' 'MY_LIST_0=a' 'MY_LIST_1=b' 'MY_MAP_KEY_X=v' 'my_lower=low' 'MY_DOTTED.NAME=dotted' 'UPPER_ONLY=u' 'MY_OBJ_0_NAME=n0' 'MY_OBJ_1_NAME=n1' 'A__B=double' java -cp '<fixture>/classpath:<BOOT-INF/lib>/*' rt/config/testdata/recorder/Recorder.java <input.txt> <output.json>
+# input.txt, one directive per line:
+query	server.port
+query	SERVER_PORT
+query	server_port
+query	my.app.foo-bar
+query	my.app.fooBar
+query	my.app.foobar
+query	MY_APP_FOO_BAR
+query	my.list[0]
+query	my.list[1]
+query	my.list[2]
+query	my.list
+query	my.list.0
+query	my.map.key-x
+query	my.map.key.x
+query	my.map.keyx
+query	my.lower
+query	MY_LOWER
+query	my_lower
+query	my.dotted.name
+query	upper.only
+query	UPPER.ONLY
+query	my.obj[0].name
+query	my.obj[1].name
+query	a.b
+query	a..b
+sub	my.list
+sub	my.map
+sub	my.obj
+sub	my
+sub	server

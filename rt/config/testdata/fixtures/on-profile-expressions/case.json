@@ -1,0 +1,15 @@
+{
+ "description": "on-profile with expressions: a & b, a | b, !a, parentheses, and a comma list.",
+ "args": [
+  "--spring.profiles.active=a,b"
+ ],
+ "queries": [
+  "r",
+  "r1",
+  "r2",
+  "r3",
+  "r4",
+  "r5",
+  "r6"
+ ]
+}

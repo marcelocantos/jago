@@ -1,0 +1,4 @@
+# working directory of the application: a copy of <fixture>/work
+# the extra fields of the witness facts (beans, mappings, ...) are dropped; so are the
+# sources and keys that exist only because the application serves HTTP
+env -i  bin/jago witness -work <copy of work/> -o <facts.json> <spring-petclinic jar> '--server.port=0' '--spring.profiles.active=foo' '--logging.level.org.springframework=WARN'

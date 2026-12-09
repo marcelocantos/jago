@@ -1,0 +1,107 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "app.foo": {
+   "found": true,
+   "value": "scalar"
+  },
+  "app.foo.bar": {
+   "found": true,
+   "value": "1"
+  },
+  "leaf": {
+   "found": true,
+   "value": "1"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "upper.CASE": {
+   "found": true,
+   "value": "4"
+  },
+  "x.y": {
+   "found": true,
+   "value": "3"
+  },
+  "x.y.z": {
+   "found": true,
+   "value": "2"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "app.foo": {
+   "found": true,
+   "value": "scalar"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'": [
+   "app.foo",
+   "app.foo.bar",
+   "leaf",
+   "upper.CASE",
+   "x.y",
+   "x.y.z"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {
+  "App": {
+   "error": "org.springframework.boot.context.properties.source.InvalidConfigurationPropertyNameException: Configuration property name 'App' is not valid"
+  },
+  "a b": {
+   "error": "org.springframework.boot.context.properties.source.InvalidConfigurationPropertyNameException: Configuration property name 'a b' is not valid"
+  },
+  "app": {
+   "bound": true,
+   "map": {
+    "foo": "scalar",
+    "foo.bar": "1"
+   }
+  },
+  "app.foo": {
+   "bound": true,
+   "map": {
+    "bar": "1"
+   }
+  },
+  "leaf": {
+   "error": "org.springframework.boot.context.properties.bind.BindException: Failed to bind properties under 'leaf' to java.util.Map\u003cjava.lang.String, java.lang.String\u003e"
+  },
+  "upper": {
+   "bound": true,
+   "map": {
+    "CASE": "4"
+   }
+  },
+  "x": {
+   "bound": true,
+   "map": {
+    "y": "3",
+    "y.z": "2"
+   }
+  },
+  "x.y": {
+   "bound": true,
+   "map": {
+    "z": "2"
+   }
+  }
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "description": "An additional location is also searched for profile-specific files, which beat all general files.",
+ "args": [
+  "--spring.config.additional-location=optional:file:./extra/",
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "k"
+ ]
+}

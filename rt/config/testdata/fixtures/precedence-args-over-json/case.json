@@ -1,0 +1,15 @@
+{
+ "description": "Command-line arguments beat SPRING_APPLICATION_JSON.",
+ "args": [
+  "--x.y=arg",
+  "--only.arg=1"
+ ],
+ "environ": [
+  "SPRING_APPLICATION_JSON={\"x\":{\"y\":\"json\"},\"only\":{\"arg\":\"json\"}}",
+  "X_Y=env"
+ ],
+ "queries": [
+  "x.y",
+  "only.arg"
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "description": "acceptsProfiles with no profile active: 'default' is the active one.",
+ "profile_exprs": [
+  "default",
+  "!default",
+  "dev",
+  "!dev",
+  "default | dev",
+  "default & dev"
+ ]
+}

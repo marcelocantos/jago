@@ -1,0 +1,9 @@
+{
+ "description": "classpath: without the leading slash.",
+ "args": [
+  "--spring.config.location=optional:classpath:conf/"
+ ],
+ "queries": [
+  "k"
+ ]
+}

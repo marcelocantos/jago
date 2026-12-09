@@ -1,0 +1,6 @@
+{
+ "description": "spring.config.name in a config file has no effect: files are already being read.",
+ "queries": [
+  "k"
+ ]
+}

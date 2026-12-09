@@ -1,0 +1,14 @@
+{
+ "description": "OS environment (relaxed names) beats every config file.",
+ "environ": [
+  "X_Y=env",
+  "DB_URL=envdb",
+  "MY_KEBAB_KEY=envkebab"
+ ],
+ "queries": [
+  "x.y",
+  "db.url",
+  "my.kebab-key",
+  "only.file"
+ ]
+}

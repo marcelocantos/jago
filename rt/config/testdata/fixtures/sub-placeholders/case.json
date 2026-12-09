@@ -1,0 +1,9 @@
+{
+ "description": "Placeholders in values bound through the binder: unresolvable ones are left as they are.",
+ "queries": [
+  "app.a"
+ ],
+ "subs": [
+  "app"
+ ]
+}

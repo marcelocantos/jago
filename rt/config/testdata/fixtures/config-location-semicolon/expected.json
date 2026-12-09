@@ -1,0 +1,57 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "k": {
+   "found": true,
+   "value": "b"
+  },
+  "only.b": {
+   "found": true,
+   "value": "1"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.config.location": {
+   "found": true,
+   "value": "optional:file:./a/;optional:file:./b/"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'file [b/application.properties]' via location 'optional:file:./b/'",
+  "Config resource 'file [a/application.properties]' via location 'optional:file:./a/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "k": {
+   "found": true,
+   "value": "b"
+  }
+ },
+ "source_keys": {
+  "Config resource 'file [a/application.properties]' via location 'optional:file:./a/'": [
+   "k"
+  ],
+  "Config resource 'file [b/application.properties]' via location 'optional:file:./b/'": [
+   "k",
+   "only.b"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.config.location"
+  ]
+ },
+ "subs": {}
+}

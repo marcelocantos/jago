@@ -1,0 +1,9 @@
+{
+ "description": "A lower-case environment variable name for the active profiles.",
+ "environ": [
+  "spring_profiles_active=e"
+ ],
+ "queries": [
+  "k"
+ ]
+}

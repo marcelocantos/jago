@@ -1,0 +1,17 @@
+{
+ "description": "Two sources define the same names; the binder takes the higher value, keys come from both spellings.",
+ "args": [
+  "--m.foo_bar=high"
+ ],
+ "environ": [
+  "M_ENV_ONLY=1"
+ ],
+ "queries": [
+  "m.foo-bar",
+  "m.fooBar",
+  "m.foo_bar"
+ ],
+ "subs": [
+  "m"
+ ]
+}

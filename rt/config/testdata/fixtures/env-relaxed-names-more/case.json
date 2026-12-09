@@ -1,0 +1,48 @@
+{
+ "description": "More environment spellings: leading/trailing/double underscores, lower case, digits, a name with a dash.",
+ "environ": [
+  "_LEAD_X=1",
+  "TRAIL_Y_=2",
+  "MID__Z=3",
+  "a_b_c=4",
+  "N1_X2=5",
+  "LIST_0=zero",
+  "LIST_1=one",
+  "M_0_N=6",
+  "M_1_=7",
+  "K_0__1=8",
+  "ODD-NAME=9",
+  "OPT_EMPTY="
+ ],
+ "queries": [
+  "lead.x",
+  "trail.y",
+  "mid.z",
+  "a.b.c",
+  "a_b_c",
+  "n1.x2",
+  "list[0]",
+  "list[1]",
+  "list.0",
+  "list.1",
+  "m[0].n",
+  "m[1]",
+  "k[0][1]",
+  "k[0].1",
+  "odd-name",
+  "ODD-NAME",
+  "odd.name",
+  "opt.empty"
+ ],
+ "subs": [
+  "lead",
+  "trail",
+  "mid",
+  "a",
+  "n1",
+  "list",
+  "m",
+  "k",
+  "opt"
+ ]
+}

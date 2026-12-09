@@ -1,0 +1,14 @@
+a: A
+esc1: '\${a}'
+esc2: '\\${a}'
+esc3: '${missing:\${a}}'
+esc4: 'a\:b'
+esc5: '${x\:y:dflt}'
+esc6: 'cost \$5'
+esc7: '${a}\${a}${a}'
+x:y: colon-key
+esc8: '${x:y}'
+esc9: '${missing:a\:b}'
+esc10: '\\\${a}'
+esc11: '${${a}:z}'
+esc12: '${a:}${a}'

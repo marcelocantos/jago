@@ -1,0 +1,10 @@
+{
+ "description": "A wildcard directory in spring.config.location other than the default config/*/.",
+ "unsupported": "wildcard",
+ "args": [
+  "--spring.config.location=optional:file:./a/*/"
+ ],
+ "queries": [
+  "k"
+ ]
+}

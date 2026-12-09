@@ -1,0 +1,119 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "a:b": {
+   "found": true,
+   "value": "colon-key"
+  },
+  "by.key": {
+   "found": true,
+   "value": "World"
+  },
+  "def.deep": {
+   "found": true,
+   "value": "World!"
+  },
+  "def.nested": {
+   "found": true,
+   "value": "World"
+  },
+  "def.url": {
+   "found": true,
+   "value": "http://localhost:8080/x"
+  },
+  "esc": {
+   "found": true,
+   "value": "b:esc-default"
+  },
+  "key.name": {
+   "found": true,
+   "value": "K"
+  },
+  "keyed": {
+   "found": true,
+   "value": "K"
+  },
+  "keyed.name": {
+   "found": true,
+   "value": "K"
+  },
+  "name": {
+   "found": true,
+   "value": "World"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "url": {
+   "found": true,
+   "value": "http://localhost:8080/x"
+  },
+  "which": {
+   "found": true,
+   "value": "name"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "by.key": {
+   "found": true,
+   "value": "World"
+  },
+  "def.deep": {
+   "found": true,
+   "value": "World!"
+  },
+  "def.nested": {
+   "found": true,
+   "value": "World"
+  },
+  "def.url": {
+   "found": true,
+   "value": "http://localhost:8080/x"
+  },
+  "esc": {
+   "found": true,
+   "value": "b:esc-default"
+  },
+  "keyed": {
+   "found": true,
+   "value": "K"
+  },
+  "url": {
+   "found": true,
+   "value": "http://localhost:8080/x"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'": [
+   "a:b",
+   "by.key",
+   "def.deep",
+   "def.nested",
+   "def.url",
+   "esc",
+   "key.name",
+   "keyed",
+   "keyed.name",
+   "name",
+   "url",
+   "which"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {}
+}

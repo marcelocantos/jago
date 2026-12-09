@@ -1,0 +1,12 @@
+{
+ "description": "petclinic with a ./config/application.properties and relaxed environment variables over the packaged file.",
+ "kind": "witness",
+ "args": [
+  "--server.port=0"
+ ],
+ "environ": [
+  "SPRING_JPA_OPEN_IN_VIEW=true",
+  "SPRING_THYMELEAF_MODE=XML",
+  "DATABASE=envdb"
+ ]
+}

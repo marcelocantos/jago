@@ -1,0 +1,6 @@
+{
+ "description": "A duplicate key in one YAML mapping.",
+ "queries": [
+  "a"
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "description": "SPRING_PROFILES_ACTIVE with two profiles; the later one wins.",
+ "environ": [
+  "SPRING_PROFILES_ACTIVE=a,b"
+ ],
+ "queries": [
+  "k",
+  "both"
+ ]
+}

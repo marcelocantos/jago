@@ -1,0 +1,4 @@
+{
+ "error": "java.lang.IllegalArgumentException: Malformed profile expression [a \u0026 b | c]",
+ "root_error": "java.lang.IllegalArgumentException: Malformed profile expression [a \u0026 b | c]"
+}

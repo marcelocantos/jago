@@ -1,0 +1,6 @@
+{
+ "description": "The pre-2.4 key spring.profiles in a document stops the application.",
+ "queries": [
+  "k"
+ ]
+}

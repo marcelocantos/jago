@@ -1,0 +1,9 @@
+{
+ "description": "A location without optional: that does not exist stops the application.",
+ "args": [
+  "--spring.config.location=file:./nope/,optional:file:./a/"
+ ],
+ "queries": [
+  "k"
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "description": "Binder-style map binding of a prefix across files and the environment.",
+ "environ": [
+  "APP_ENV_ONLY=e",
+  "APP_FOO_BAR_BAZ=envbaz",
+  "APP_LIST_2=z"
+ ],
+ "queries": [
+  "app.foo.bar-baz",
+  "app.list[2]"
+ ],
+ "subs": [
+  "app",
+  "app.foo",
+  "app.list",
+  "app.nested",
+  "app.yml",
+  "app.none",
+  "other",
+  "app.yml.b"
+ ]
+}

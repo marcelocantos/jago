@@ -1,0 +1,9 @@
+{
+ "description": "An optional: location that does not exist is skipped.",
+ "args": [
+  "--spring.config.location=optional:file:./nope/,optional:file:./a/"
+ ],
+ "queries": [
+  "k"
+ ]
+}

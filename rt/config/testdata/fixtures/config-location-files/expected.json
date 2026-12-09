@@ -1,0 +1,81 @@
+{
+ "active_profiles": [
+  "dev"
+ ],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "k": {
+   "found": true,
+   "value": "two"
+  },
+  "only.one": {
+   "found": true,
+   "value": "1"
+  },
+  "only.two": {
+   "found": true,
+   "value": "1"
+  },
+  "only.two.dev": {
+   "found": true,
+   "value": "1"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.config.location": {
+   "found": true,
+   "value": "optional:file:./one.properties,optional:file:./two.yml"
+  },
+  "spring.profiles.active": {
+   "found": true,
+   "value": "dev"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'file [two-dev.yml]' via location 'optional:file:./two.yml'",
+  "Config resource 'file [two.yml]' via location 'optional:file:./two.yml'",
+  "Config resource 'file [one-dev.properties]' via location 'optional:file:./one.properties'",
+  "Config resource 'file [one.properties]' via location 'optional:file:./one.properties'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "k": {
+   "found": true,
+   "value": "two"
+  }
+ },
+ "source_keys": {
+  "Config resource 'file [one-dev.properties]' via location 'optional:file:./one.properties'": [
+   "k"
+  ],
+  "Config resource 'file [one.properties]' via location 'optional:file:./one.properties'": [
+   "k",
+   "only.one"
+  ],
+  "Config resource 'file [two-dev.yml]' via location 'optional:file:./two.yml'": [
+   "only.two.dev"
+  ],
+  "Config resource 'file [two.yml]' via location 'optional:file:./two.yml'": [
+   "k",
+   "only.two"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.config.location",
+   "spring.profiles.active"
+  ]
+ },
+ "subs": {}
+}

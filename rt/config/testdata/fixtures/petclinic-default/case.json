@@ -1,0 +1,7 @@
+{
+ "description": "The packaged petclinic application.properties, no overrides.",
+ "kind": "witness",
+ "args": [
+  "--server.port=0"
+ ]
+}

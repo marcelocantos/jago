@@ -1,0 +1,364 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "s.big": {
+   "found": true,
+   "value": "12345678901234567890"
+  },
+  "s.bigfloat": {
+   "found": true,
+   "value": "1.0E21"
+  },
+  "s.bin": {
+   "found": true,
+   "value": "5"
+  },
+  "s.colon": {
+   "found": true,
+   "value": "a: b"
+  },
+  "s.dot": {
+   "found": true,
+   "value": "0.5"
+  },
+  "s.empty": {
+   "found": true,
+   "value": ""
+  },
+  "s.exp": {
+   "found": true,
+   "value": "1000.0"
+  },
+  "s.f": {
+   "found": true,
+   "value": "false"
+  },
+  "s.fl": {
+   "found": true,
+   "value": "1.5"
+  },
+  "s.float0": {
+   "found": true,
+   "value": "0.1"
+  },
+  "s.hex": {
+   "found": true,
+   "value": "31"
+  },
+  "s.i": {
+   "found": true,
+   "value": "42"
+  },
+  "s.lead0": {
+   "found": true,
+   "value": "7"
+  },
+  "s.mil": {
+   "found": true,
+   "value": "1000000.0"
+  },
+  "s.million": {
+   "found": true,
+   "value": "1.0E7"
+  },
+  "s.n": {
+   "found": true,
+   "value": "n"
+  },
+  "s.neg": {
+   "found": true,
+   "value": "-7"
+  },
+  "s.no": {
+   "found": true,
+   "value": "false"
+  },
+  "s.nul": {
+   "found": true,
+   "value": ""
+  },
+  "s.nul2": {
+   "found": true,
+   "value": ""
+  },
+  "s.oct": {
+   "found": true,
+   "value": "8"
+  },
+  "s.off": {
+   "found": true,
+   "value": "false"
+  },
+  "s.on": {
+   "found": true,
+   "value": "true"
+  },
+  "s.plus": {
+   "found": true,
+   "value": "3"
+  },
+  "s.qempty": {
+   "found": true,
+   "value": ""
+  },
+  "s.qnum": {
+   "found": true,
+   "value": "42"
+  },
+  "s.qtrue": {
+   "found": true,
+   "value": "true"
+  },
+  "s.sci": {
+   "found": true,
+   "value": "0.0015"
+  },
+  "s.sci2": {
+   "found": true,
+   "value": "1500.0"
+  },
+  "s.small": {
+   "found": true,
+   "value": "1.0E-5"
+  },
+  "s.str": {
+   "found": true,
+   "value": "hello world"
+  },
+  "s.t": {
+   "found": true,
+   "value": "true"
+  },
+  "s.tiny": {
+   "found": true,
+   "value": "1.0E-4"
+  },
+  "s.under": {
+   "found": true,
+   "value": "1000"
+  },
+  "s.ver": {
+   "found": true,
+   "value": "1.2.3"
+  },
+  "s.y": {
+   "found": true,
+   "value": "y"
+  },
+  "s.yes": {
+   "found": true,
+   "value": "true"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "s.big": {
+   "found": true,
+   "value": "12345678901234567890"
+  },
+  "s.bigfloat": {
+   "found": true,
+   "value": "1.0E21"
+  },
+  "s.bin": {
+   "found": true,
+   "value": "5"
+  },
+  "s.colon": {
+   "found": true,
+   "value": "a: b"
+  },
+  "s.dot": {
+   "found": true,
+   "value": "0.5"
+  },
+  "s.empty": {
+   "found": true,
+   "value": ""
+  },
+  "s.exp": {
+   "found": true,
+   "value": "1000.0"
+  },
+  "s.f": {
+   "found": true,
+   "value": "false"
+  },
+  "s.fl": {
+   "found": true,
+   "value": "1.5"
+  },
+  "s.float0": {
+   "found": true,
+   "value": "0.1"
+  },
+  "s.hex": {
+   "found": true,
+   "value": "31"
+  },
+  "s.i": {
+   "found": true,
+   "value": "42"
+  },
+  "s.lead0": {
+   "found": true,
+   "value": "7"
+  },
+  "s.mil": {
+   "found": true,
+   "value": "1000000.0"
+  },
+  "s.million": {
+   "found": true,
+   "value": "1.0E7"
+  },
+  "s.n": {
+   "found": true,
+   "value": "n"
+  },
+  "s.neg": {
+   "found": true,
+   "value": "-7"
+  },
+  "s.no": {
+   "found": true,
+   "value": "false"
+  },
+  "s.nul": {
+   "found": true,
+   "value": ""
+  },
+  "s.nul2": {
+   "found": true,
+   "value": ""
+  },
+  "s.oct": {
+   "found": true,
+   "value": "8"
+  },
+  "s.off": {
+   "found": true,
+   "value": "false"
+  },
+  "s.on": {
+   "found": true,
+   "value": "true"
+  },
+  "s.plus": {
+   "found": true,
+   "value": "3"
+  },
+  "s.qempty": {
+   "found": true,
+   "value": ""
+  },
+  "s.qnum": {
+   "found": true,
+   "value": "42"
+  },
+  "s.qtrue": {
+   "found": true,
+   "value": "true"
+  },
+  "s.sci": {
+   "found": true,
+   "value": "0.0015"
+  },
+  "s.sci2": {
+   "found": true,
+   "value": "1500.0"
+  },
+  "s.small": {
+   "found": true,
+   "value": "1.0E-5"
+  },
+  "s.str": {
+   "found": true,
+   "value": "hello world"
+  },
+  "s.t": {
+   "found": true,
+   "value": "true"
+  },
+  "s.tiny": {
+   "found": true,
+   "value": "1.0E-4"
+  },
+  "s.under": {
+   "found": true,
+   "value": "1000"
+  },
+  "s.ver": {
+   "found": true,
+   "value": "1.2.3"
+  },
+  "s.y": {
+   "found": true,
+   "value": "y"
+  },
+  "s.yes": {
+   "found": true,
+   "value": "true"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'": [
+   "s.big",
+   "s.bigfloat",
+   "s.bin",
+   "s.colon",
+   "s.dot",
+   "s.empty",
+   "s.exp",
+   "s.f",
+   "s.fl",
+   "s.float0",
+   "s.hex",
+   "s.i",
+   "s.lead0",
+   "s.mil",
+   "s.million",
+   "s.n",
+   "s.neg",
+   "s.no",
+   "s.nul",
+   "s.nul2",
+   "s.oct",
+   "s.off",
+   "s.on",
+   "s.plus",
+   "s.qempty",
+   "s.qnum",
+   "s.qtrue",
+   "s.sci",
+   "s.sci2",
+   "s.small",
+   "s.str",
+   "s.t",
+   "s.tiny",
+   "s.under",
+   "s.ver",
+   "s.y",
+   "s.yes"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {}
+}

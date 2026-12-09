@@ -1,0 +1,9 @@
+# working directory: <fixture>/work (empty if there is no work/)
+# classpath:         <fixture>/classpath (empty if there is no classpath/)
+# process environment is exactly the environ list in case.json
+env -i 'X_Y=env' 'DB_URL=envdb' 'MY_KEBAB_KEY=envkebab' java -cp '<fixture>/classpath:<BOOT-INF/lib>/*' rt/config/testdata/recorder/Recorder.java <input.txt> <output.json>
+# input.txt, one directive per line:
+query	x.y
+query	db.url
+query	my.kebab-key
+query	only.file

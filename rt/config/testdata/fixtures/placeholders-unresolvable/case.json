@@ -1,0 +1,9 @@
+{
+ "description": "A placeholder with no value and no default fails when the value is read, not at startup.",
+ "queries": [
+  "good",
+  "bad",
+  "bad2",
+  "ok"
+ ]
+}

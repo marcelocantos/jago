@@ -1,0 +1,14 @@
+{
+ "description": "spring.application.json as an argument and in a file (not honoured), alongside the environment variable.",
+ "args": [
+  "--spring.application.json={\"from\":\"arg\",\"k\":\"arg-json\"}"
+ ],
+ "environ": [
+  "SPRING_APPLICATION_JSON={\"from\":\"env\",\"k\":\"env-json\",\"only.env\":\"1\"}"
+ ],
+ "queries": [
+  "from",
+  "k",
+  "only.env"
+ ]
+}

@@ -1,0 +1,48 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "db.password": {
+   "found": true,
+   "value": "secret"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.config.additional-location": {
+   "found": true,
+   "value": "optional:configtree:./tree/"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config tree '/Users/marcelo/work/github.com/marcelocantos/jago/rt/config/testdata/fixtures/unsupported-config-tree/work/./tree'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "db.password": {
+   "found": true,
+   "value": "secret"
+  }
+ },
+ "source_keys": {
+  "Config tree '/Users/marcelo/work/github.com/marcelocantos/jago/rt/config/testdata/fixtures/unsupported-config-tree/work/./tree'": [
+   "db.password"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.config.additional-location"
+  ]
+ },
+ "subs": {}
+}

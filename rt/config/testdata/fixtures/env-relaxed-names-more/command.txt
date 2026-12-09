@@ -1,0 +1,32 @@
+# working directory: <fixture>/work (empty if there is no work/)
+# classpath:         <fixture>/classpath (empty if there is no classpath/)
+# process environment is exactly the environ list in case.json
+env -i '_LEAD_X=1' 'TRAIL_Y_=2' 'MID__Z=3' 'a_b_c=4' 'N1_X2=5' 'LIST_0=zero' 'LIST_1=one' 'M_0_N=6' 'M_1_=7' 'K_0__1=8' 'ODD-NAME=9' 'OPT_EMPTY=' java -cp '<fixture>/classpath:<BOOT-INF/lib>/*' rt/config/testdata/recorder/Recorder.java <input.txt> <output.json>
+# input.txt, one directive per line:
+query	lead.x
+query	trail.y
+query	mid.z
+query	a.b.c
+query	a_b_c
+query	n1.x2
+query	list[0]
+query	list[1]
+query	list.0
+query	list.1
+query	m[0].n
+query	m[1]
+query	k[0][1]
+query	k[0].1
+query	odd-name
+query	ODD-NAME
+query	odd.name
+query	opt.empty
+sub	lead
+sub	trail
+sub	mid
+sub	a
+sub	n1
+sub	list
+sub	m
+sub	k
+sub	opt

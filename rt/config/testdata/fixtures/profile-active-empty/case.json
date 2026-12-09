@@ -1,0 +1,9 @@
+{
+ "description": "An empty spring.profiles.active argument leaves the lower sources in charge.",
+ "args": [
+  "--spring.profiles.active="
+ ],
+ "queries": [
+  "k"
+ ]
+}

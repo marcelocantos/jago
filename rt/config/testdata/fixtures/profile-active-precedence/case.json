@@ -1,0 +1,12 @@
+{
+ "description": "spring.profiles.active set in a file, the environment and an argument: the highest source decides, nothing merges.",
+ "args": [
+  "--spring.profiles.active=a"
+ ],
+ "environ": [
+  "SPRING_PROFILES_ACTIVE=e"
+ ],
+ "queries": [
+  "k"
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "description": "spring.profiles.active inside a profile-specific file stops the application.",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "k"
+ ]
+}

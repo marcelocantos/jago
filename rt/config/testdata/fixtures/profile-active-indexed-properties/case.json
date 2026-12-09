@@ -1,0 +1,6 @@
+{
+ "description": "spring.profiles.active[0] and [1] in a properties file.",
+ "queries": [
+  "k"
+ ]
+}

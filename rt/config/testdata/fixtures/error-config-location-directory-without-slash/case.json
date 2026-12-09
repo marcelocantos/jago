@@ -1,0 +1,9 @@
+{
+ "description": "A directory location that does not end with '/'.",
+ "args": [
+  "--spring.config.location=optional:file:./conf"
+ ],
+ "queries": [
+  "k"
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "description": "SPRING_CONFIG_NAME from the environment.",
+ "environ": [
+  "SPRING_CONFIG_NAME=myapp"
+ ],
+ "queries": [
+  "k"
+ ]
+}

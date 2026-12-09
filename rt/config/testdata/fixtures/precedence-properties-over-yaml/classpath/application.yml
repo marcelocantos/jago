@@ -1,0 +1,5 @@
+a: yml
+b: yml
+c: yml
+only:
+  yml: 1

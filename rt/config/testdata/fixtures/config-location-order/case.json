@@ -1,0 +1,9 @@
+{
+ "description": "Several locations: later locations override earlier ones; a classpath: location.",
+ "args": [
+  "--spring.config.location=optional:file:./b/,optional:file:./a/,optional:classpath:/conf/"
+ ],
+ "queries": [
+  "k"
+ ]
+}

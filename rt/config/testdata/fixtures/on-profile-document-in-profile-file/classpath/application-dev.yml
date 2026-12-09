@@ -1,0 +1,8 @@
+k: dev
+---
+spring.config.activate.on-profile: b
+k: dev-b
+only.b: 1
+---
+spring.config.activate.on-profile: nope
+k: nope

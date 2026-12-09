@@ -1,0 +1,11 @@
+{
+ "description": "Groups of groups, a member listed twice, and a group member that is also active.",
+ "args": [
+  "--spring.profiles.active=top,other",
+  "--spring.profiles.group.top=mid,other",
+  "--spring.profiles.group.mid=leaf,other"
+ ],
+ "queries": [
+  "k"
+ ]
+}

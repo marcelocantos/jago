@@ -1,0 +1,9 @@
+{
+ "description": "A multi-document application-dev.yml: the second document needs profile b as well.",
+ "args": [
+  "--spring.profiles.active=dev,b"
+ ],
+ "queries": [
+  "k"
+ ]
+}

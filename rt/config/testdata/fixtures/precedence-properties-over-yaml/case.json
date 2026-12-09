@@ -1,0 +1,9 @@
+{
+ "description": "application.properties, .yml and .yaml in one location: which wins and the order of the sources.",
+ "queries": [
+  "a",
+  "b",
+  "c",
+  "d"
+ ]
+}

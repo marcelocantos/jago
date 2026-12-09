@@ -1,0 +1,19 @@
+r: base
+---
+spring.config.activate.on-profile: a & b
+r1: a&b
+---
+spring.config.activate.on-profile: a | z
+r2: a|z
+---
+spring.config.activate.on-profile: "!a"
+r3: not-a
+---
+spring.config.activate.on-profile: (a | z) & !c
+r4: paren
+---
+spring.config.activate.on-profile: a,z
+r5: list
+---
+spring.config.activate.on-profile: z,y
+r6: list-no

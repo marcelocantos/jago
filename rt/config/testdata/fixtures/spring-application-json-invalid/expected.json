@@ -1,0 +1,4 @@
+{
+ "error": "org.springframework.boot.json.JsonParseException: Cannot parse JSON",
+ "root_error": "tools.jackson.core.exc.StreamReadException: Unexpected character ('n' (code 110)): was expecting double-quote to start property name"
+}

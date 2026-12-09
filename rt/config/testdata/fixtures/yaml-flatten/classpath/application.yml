@@ -1,0 +1,31 @@
+top:
+  inner:
+    leaf: v
+  list:
+    - a
+    - b
+  objs:
+    - name: n0
+      tags: [t1, t2]
+    - name: n1
+  empty-list: []
+  empty-map: {}
+  flow: {x: 1, y: [2, 3]}
+dotted.key: dk
+'quoted.key': qk
+m:
+  'a.b': ab
+  '[c.d]': cd
+base: &b
+  x: 1
+  y: 2
+derived:
+  <<: *b
+  y: 3
+alias: *b
+ml: |
+  line1
+  line2
+folded: >
+  a
+  b

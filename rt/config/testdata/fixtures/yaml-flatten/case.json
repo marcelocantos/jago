@@ -1,0 +1,25 @@
+{
+ "description": "YAML nesting: maps, lists of scalars, lists of maps, empty collections, keys containing dots, quoted keys, anchors.",
+ "queries": [
+  "top.inner.leaf",
+  "top.list[0]",
+  "top.list[1]",
+  "top.list",
+  "top.objs[0].name",
+  "top.objs[0].tags[1]",
+  "top.objs[1].name",
+  "top.empty-list",
+  "top.empty-map",
+  "top.flow.y[1]",
+  "dotted.key",
+  "quoted.key",
+  "m.a.b",
+  "m[a.b]",
+  "m[c.d]",
+  "derived.x",
+  "derived.y",
+  "alias.x",
+  "ml",
+  "folded"
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "description": "spring.profiles.active inside an on-profile document is not read when a higher source already sets it.",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "k"
+ ]
+}

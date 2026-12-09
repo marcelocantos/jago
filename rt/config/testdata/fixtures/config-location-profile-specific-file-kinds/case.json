@@ -1,0 +1,10 @@
+{
+ "description": "An explicit location of a file with a profile that has no file for it.",
+ "args": [
+  "--spring.config.location=optional:file:./one.properties",
+  "--spring.profiles.active=nofile"
+ ],
+ "queries": [
+  "k"
+ ]
+}

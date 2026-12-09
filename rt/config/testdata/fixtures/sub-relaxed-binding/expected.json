@@ -1,0 +1,156 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "app.foo.bar-baz": {
+   "found": true,
+   "value": "envbaz"
+  },
+  "app.fooBar": {
+   "found": true,
+   "value": "2"
+  },
+  "app.list[0]": {
+   "found": true,
+   "value": "x"
+  },
+  "app.list[1]": {
+   "found": true,
+   "value": "y"
+  },
+  "app.nested.deep.k": {
+   "found": true,
+   "value": "3"
+  },
+  "app.under_score": {
+   "found": true,
+   "value": "4"
+  },
+  "app.yml.a": {
+   "found": true,
+   "value": "1"
+  },
+  "app.yml.b[0]": {
+   "found": true,
+   "value": "p"
+  },
+  "app.yml.b[1]": {
+   "found": true,
+   "value": "q"
+  },
+  "other.x": {
+   "found": true,
+   "value": "9"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'file [application.yml]' via location 'optional:file:./'",
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "app.foo.bar-baz": {
+   "found": true,
+   "value": "envbaz"
+  },
+  "app.list[2]": {
+   "found": true,
+   "value": "z"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'": [
+   "app.foo.bar-baz",
+   "app.fooBar",
+   "app.list[0]",
+   "app.list[1]",
+   "app.nested.deep.k",
+   "app.under_score",
+   "other.x"
+  ],
+  "Config resource 'file [application.yml]' via location 'optional:file:./'": [
+   "app.foo.bar-baz",
+   "app.yml.a",
+   "app.yml.b[0]",
+   "app.yml.b[1]"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {
+  "app": {
+   "bound": true,
+   "map": {
+    "env.only": "e",
+    "foo.bar-baz": "envbaz",
+    "foo.bar.baz": "envbaz",
+    "fooBar": "2",
+    "list.0": "x",
+    "list.1": "y",
+    "list.2": "z",
+    "nested.deep.k": "3",
+    "under_score": "4",
+    "yml.a": "1",
+    "yml.b.0": "p",
+    "yml.b.1": "q"
+   }
+  },
+  "app.foo": {
+   "bound": true,
+   "map": {
+    "bar-baz": "envbaz",
+    "bar.baz": "envbaz"
+   }
+  },
+  "app.list": {
+   "bound": true,
+   "map": {
+    "0": "x",
+    "1": "y",
+    "2": "z"
+   }
+  },
+  "app.nested": {
+   "bound": true,
+   "map": {
+    "deep.k": "3"
+   }
+  },
+  "app.none": {
+   "bound": false
+  },
+  "app.yml": {
+   "bound": true,
+   "map": {
+    "a": "1",
+    "b.0": "p",
+    "b.1": "q"
+   }
+  },
+  "app.yml.b": {
+   "bound": true,
+   "map": {
+    "0": "p",
+    "1": "q"
+   }
+  },
+  "other": {
+   "bound": true,
+   "map": {
+    "x": "9"
+   }
+  }
+ }
+}

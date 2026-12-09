@@ -1,0 +1,99 @@
+{
+ "active_profiles": [
+  "dev"
+ ],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "k.a": {
+   "found": true,
+   "value": "1"
+  },
+  "k.b": {
+   "found": true,
+   "value": "1"
+  },
+  "k.config": {
+   "found": true,
+   "value": "1"
+  },
+  "layer": {
+   "found": true,
+   "value": "b"
+  },
+  "profile.a": {
+   "found": true,
+   "value": "1"
+  },
+  "profile.b": {
+   "found": true,
+   "value": "1"
+  },
+  "shared": {
+   "found": true,
+   "value": "b"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.profiles.active": {
+   "found": true,
+   "value": "dev"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'file [config/b/application-dev.properties]' via location 'optional:file:./config/*/'",
+  "Config resource 'file [config/a/application-dev.properties]' via location 'optional:file:./config/*/'",
+  "Config resource 'file [config/b/application.properties]' via location 'optional:file:./config/*/'",
+  "Config resource 'file [config/a/application.properties]' via location 'optional:file:./config/*/'",
+  "Config resource 'file [config/application.properties]' via location 'optional:file:./config/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "layer": {
+   "found": true,
+   "value": "b"
+  },
+  "shared": {
+   "found": true,
+   "value": "b"
+  }
+ },
+ "source_keys": {
+  "Config resource 'file [config/a/application-dev.properties]' via location 'optional:file:./config/*/'": [
+   "profile.a"
+  ],
+  "Config resource 'file [config/a/application.properties]' via location 'optional:file:./config/*/'": [
+   "k.a",
+   "layer",
+   "shared"
+  ],
+  "Config resource 'file [config/application.properties]' via location 'optional:file:./config/'": [
+   "k.config",
+   "layer"
+  ],
+  "Config resource 'file [config/b/application-dev.properties]' via location 'optional:file:./config/*/'": [
+   "profile.b"
+  ],
+  "Config resource 'file [config/b/application.properties]' via location 'optional:file:./config/*/'": [
+   "k.b",
+   "layer",
+   "shared"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.profiles.active"
+  ]
+ },
+ "subs": {}
+}

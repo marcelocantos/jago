@@ -1,0 +1,202 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "a": {
+   "found": true,
+   "value": "1"
+  },
+  "b": {
+   "found": true,
+   "value": "2"
+  },
+  "c": {
+   "found": true,
+   "value": "3"
+  },
+  "d": {
+   "found": true,
+   "value": "4 "
+  },
+  "e": {
+   "found": true,
+   "value": "5continued"
+  },
+  "f": {
+   "found": true,
+   "value": "tab\there\nnewline"
+  },
+  "g": {
+   "found": true,
+   "value": "é and Ã©"
+  },
+  "h": {
+   "found": true,
+   "value": ""
+  },
+  "i": {
+   "found": true,
+   "value": "indented key"
+  },
+  "j": {
+   "found": true,
+   "value": ""
+  },
+  "k": {
+   "found": true,
+   "value": "dup2"
+  },
+  "l": {
+   "found": true,
+   "value": "a#b !c"
+  },
+  "m": {
+   "found": true,
+   "value": "trailing  "
+  },
+  "n": {
+   "found": true,
+   "value": "\\back\\slash"
+  },
+  "o": {
+   "found": true,
+   "value": "12"
+  },
+  "p": {
+   "found": true,
+   "value": "semi;colon"
+  },
+  "q": {
+   "found": true,
+   "value": "a=b=c"
+  },
+  "r": {
+   "found": true,
+   "value": " leading"
+  },
+  "space key": {
+   "found": true,
+   "value": "escaped space"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "a": {
+   "found": true,
+   "value": "1"
+  },
+  "b": {
+   "found": true,
+   "value": "2"
+  },
+  "c": {
+   "found": true,
+   "value": "3"
+  },
+  "d": {
+   "found": true,
+   "value": "4 "
+  },
+  "e": {
+   "found": true,
+   "value": "5continued"
+  },
+  "f": {
+   "found": true,
+   "value": "tab\there\nnewline"
+  },
+  "g": {
+   "found": true,
+   "value": "é and Ã©"
+  },
+  "h": {
+   "found": true,
+   "value": ""
+  },
+  "i": {
+   "found": true,
+   "value": "indented key"
+  },
+  "j": {
+   "found": true,
+   "value": ""
+  },
+  "k": {
+   "found": true,
+   "value": "dup2"
+  },
+  "l": {
+   "found": true,
+   "value": "a#b !c"
+  },
+  "m": {
+   "found": true,
+   "value": "trailing  "
+  },
+  "n": {
+   "found": true,
+   "value": "\\back\\slash"
+  },
+  "o": {
+   "found": true,
+   "value": "12"
+  },
+  "p": {
+   "found": true,
+   "value": "semi;colon"
+  },
+  "q": {
+   "found": true,
+   "value": "a=b=c"
+  },
+  "r": {
+   "found": true,
+   "value": " leading"
+  },
+  "space key": {
+   "found": true,
+   "value": "escaped space"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'": [
+   "a",
+   "b",
+   "c",
+   "d",
+   "e",
+   "f",
+   "g",
+   "h",
+   "i",
+   "j",
+   "k",
+   "l",
+   "m",
+   "n",
+   "o",
+   "p",
+   "q",
+   "r",
+   "space key"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {}
+}

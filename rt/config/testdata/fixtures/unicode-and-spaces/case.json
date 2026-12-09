@@ -1,0 +1,9 @@
+{
+ "description": "Non-ASCII values in properties and YAML, and spaces inside names and values.",
+ "queries": [
+  "greet",
+  "spaced",
+  "y",
+  "z"
+ ]
+}

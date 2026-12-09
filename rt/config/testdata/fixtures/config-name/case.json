@@ -1,0 +1,10 @@
+{
+ "description": "spring.config.name replaces 'application'; a list of names.",
+ "args": [
+  "--spring.config.name=myapp,other",
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "k"
+ ]
+}

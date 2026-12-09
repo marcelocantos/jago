@@ -1,0 +1,7 @@
+{
+ "description": "The same kind of file with no profile active: on-profile documents stay out.",
+ "queries": [
+  "k",
+  "k3"
+ ]
+}

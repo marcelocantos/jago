@@ -1,0 +1,8 @@
+database: h2
+spring:
+  messages:
+    basename: messages/messages
+    cache-duration: 10s
+list:
+  - a
+  - b

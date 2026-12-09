@@ -1,0 +1,9 @@
+{
+ "description": "spring.profiles.active in the SpringApplication default properties.",
+ "defaults": {
+  "spring.profiles.active": "d"
+ },
+ "queries": [
+  "k"
+ ]
+}

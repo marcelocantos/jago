@@ -1,0 +1,10 @@
+{
+ "description": "spring.config.location and spring.config.name in the default properties.",
+ "defaults": {
+  "spring.config.location": "optional:file:./conf/",
+  "spring.config.name": "myapp"
+ },
+ "queries": [
+  "k"
+ ]
+}

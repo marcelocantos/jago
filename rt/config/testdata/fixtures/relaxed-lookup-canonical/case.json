@@ -1,0 +1,21 @@
+{
+ "description": "Environment.getProperty with a canonical (lower-case kebab) name also finds camelCase, underscore and upper-case spellings in files.",
+ "queries": [
+  "demo.item-price",
+  "demo.itemPrice",
+  "demo.itemprice",
+  "demo.item-other",
+  "demo.item_other",
+  "demo.upper",
+  "Demo.Upper",
+  "demo.kebab-case",
+  "demo.kebabCase",
+  "demo.kebabcase",
+  "num.1.x",
+  "list.items[0]",
+  "list.items.0",
+  "mixed.a-b-c-d",
+  "mixed.abcd",
+  "mixed.aB-c_d"
+ ]
+}

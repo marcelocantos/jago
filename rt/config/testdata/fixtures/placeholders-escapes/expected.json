@@ -1,0 +1,149 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "a": {
+   "found": true,
+   "value": "A"
+  },
+  "esc1": {
+   "found": true,
+   "value": "${a}"
+  },
+  "esc10": {
+   "found": true,
+   "value": "\\\\${a}"
+  },
+  "esc11": {
+   "found": true,
+   "value": "z"
+  },
+  "esc12": {
+   "found": true,
+   "value": "AA"
+  },
+  "esc2": {
+   "found": true,
+   "value": "\\${a}"
+  },
+  "esc3": {
+   "found": true,
+   "value": "${a}"
+  },
+  "esc4": {
+   "found": true,
+   "value": "a\\:b"
+  },
+  "esc5": {
+   "found": true,
+   "value": "colon-key"
+  },
+  "esc6": {
+   "found": true,
+   "value": "cost \\$5"
+  },
+  "esc7": {
+   "found": true,
+   "value": "A${a}A"
+  },
+  "esc8": {
+   "found": true,
+   "value": "colon-key"
+  },
+  "esc9": {
+   "found": true,
+   "value": "a\\:b"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "x:y": {
+   "found": true,
+   "value": "colon-key"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "esc1": {
+   "found": true,
+   "value": "${a}"
+  },
+  "esc10": {
+   "found": true,
+   "value": "\\\\${a}"
+  },
+  "esc11": {
+   "found": true,
+   "value": "z"
+  },
+  "esc12": {
+   "found": true,
+   "value": "AA"
+  },
+  "esc2": {
+   "found": true,
+   "value": "\\${a}"
+  },
+  "esc3": {
+   "found": true,
+   "value": "${a}"
+  },
+  "esc4": {
+   "found": true,
+   "value": "a\\:b"
+  },
+  "esc5": {
+   "found": true,
+   "value": "colon-key"
+  },
+  "esc6": {
+   "found": true,
+   "value": "cost \\$5"
+  },
+  "esc7": {
+   "found": true,
+   "value": "A${a}A"
+  },
+  "esc8": {
+   "found": true,
+   "value": "colon-key"
+  },
+  "esc9": {
+   "found": true,
+   "value": "a\\:b"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'": [
+   "a",
+   "esc1",
+   "esc10",
+   "esc11",
+   "esc12",
+   "esc2",
+   "esc3",
+   "esc4",
+   "esc5",
+   "esc6",
+   "esc7",
+   "esc8",
+   "esc9",
+   "x:y"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {}
+}

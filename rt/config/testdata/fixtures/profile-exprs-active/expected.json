@@ -1,0 +1,123 @@
+{
+ "active_profiles": [
+  "dev",
+  "test"
+ ],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {
+  "": {
+   "error": "java.lang.IllegalArgumentException: Invalid profile expression []: must contain text"
+  },
+  "!": {
+   "error": "java.lang.IllegalArgumentException: Malformed profile expression [!]"
+  },
+  "!!dev": {
+   "result": true
+  },
+  "!(dev | test)": {
+   "result": false
+  },
+  "!dev": {
+   "result": false
+  },
+  "!dev \u0026 !test": {
+   "result": false
+  },
+  "!prod": {
+   "result": true
+  },
+  "\u0026dev": {
+   "error": "java.lang.IllegalArgumentException: Malformed profile expression [\u0026dev]"
+  },
+  "( dev )": {
+   "result": true
+  },
+  "(dev": {
+   "error": "java.lang.IllegalArgumentException: Malformed profile expression [(dev]"
+  },
+  "(dev | prod) \u0026 test": {
+   "result": true
+  },
+  "Dev": {
+   "result": false
+  },
+  "a \u0026 b | c": {
+   "error": "java.lang.IllegalArgumentException: Malformed profile expression [a \u0026 b | c]"
+  },
+  "a | b \u0026 c": {
+   "error": "java.lang.IllegalArgumentException: Malformed profile expression [a | b \u0026 c]"
+  },
+  "default": {
+   "result": false
+  },
+  "dev": {
+   "result": true
+  },
+  "dev \u0026": {
+   "error": "java.lang.IllegalArgumentException: Malformed profile expression [dev \u0026]"
+  },
+  "dev \u0026 prod": {
+   "result": false
+  },
+  "dev \u0026 test": {
+   "result": true
+  },
+  "dev test": {
+   "error": "java.lang.IllegalArgumentException: Malformed profile expression [dev test]"
+  },
+  "dev | prod": {
+   "result": true
+  },
+  "dev\u0026test": {
+   "result": true
+  },
+  "dev)": {
+   "error": "java.lang.IllegalArgumentException: Malformed profile expression [dev)]"
+  },
+  "dev,prod": {
+   "result": false
+  },
+  "dev|test": {
+   "result": true
+  },
+  "prod": {
+   "result": false
+  },
+  "prod | other": {
+   "result": false
+  },
+  "test": {
+   "result": true
+  }
+ },
+ "properties": {
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.profiles.active": {
+   "found": true,
+   "value": "dev,test"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "applicationInfo"
+ ],
+ "queries": {},
+ "source_keys": {
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.profiles.active"
+  ]
+ },
+ "subs": {}
+}

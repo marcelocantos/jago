@@ -1,0 +1,20 @@
+k: base
+only:
+  base: 1
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+k: dev
+only:
+  dev: 1
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+k: prod
+---
+k2: second-base
+k: late-base

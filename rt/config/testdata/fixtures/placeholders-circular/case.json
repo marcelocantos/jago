@@ -1,0 +1,9 @@
+{
+ "description": "Placeholders that refer to each other fail when read.",
+ "queries": [
+  "a",
+  "b",
+  "self",
+  "fine"
+ ]
+}

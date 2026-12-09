@@ -1,0 +1,24 @@
+{
+ "description": "java.util.Properties syntax as Boot reads it: separators, continuation lines, escapes, comments, whitespace, UTF-8.",
+ "queries": [
+  "a",
+  "b",
+  "c",
+  "d",
+  "e",
+  "f",
+  "g",
+  "h",
+  "i",
+  "space key",
+  "j",
+  "k",
+  "l",
+  "m",
+  "n",
+  "o",
+  "p",
+  "q",
+  "r"
+ ]
+}

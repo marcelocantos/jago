@@ -1,0 +1,16 @@
+{
+ "description": "Placeholders in default properties and in command-line values.",
+ "args": [
+  "--arg=${base}-arg",
+  "--literal=\\${base}"
+ ],
+ "defaults": {
+  "d": "${base}-d",
+  "base": "B"
+ },
+ "queries": [
+  "d",
+  "arg",
+  "literal"
+ ]
+}

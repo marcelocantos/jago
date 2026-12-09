@@ -1,0 +1,229 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "alias.x": {
+   "found": true,
+   "value": "1"
+  },
+  "alias.y": {
+   "found": true,
+   "value": "2"
+  },
+  "base.x": {
+   "found": true,
+   "value": "1"
+  },
+  "base.y": {
+   "found": true,
+   "value": "2"
+  },
+  "derived.x": {
+   "found": true,
+   "value": "1"
+  },
+  "derived.y": {
+   "found": true,
+   "value": "3"
+  },
+  "dotted.key": {
+   "found": true,
+   "value": "dk"
+  },
+  "folded": {
+   "found": true,
+   "value": "a b\n"
+  },
+  "m.a.b": {
+   "found": true,
+   "value": "ab"
+  },
+  "m[c.d]": {
+   "found": true,
+   "value": "cd"
+  },
+  "ml": {
+   "found": true,
+   "value": "line1\nline2\n"
+  },
+  "quoted.key": {
+   "found": true,
+   "value": "qk"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "top.empty-list": {
+   "found": true,
+   "value": ""
+  },
+  "top.empty-map": {
+   "found": true,
+   "value": ""
+  },
+  "top.flow.x": {
+   "found": true,
+   "value": "1"
+  },
+  "top.flow.y[0]": {
+   "found": true,
+   "value": "2"
+  },
+  "top.flow.y[1]": {
+   "found": true,
+   "value": "3"
+  },
+  "top.inner.leaf": {
+   "found": true,
+   "value": "v"
+  },
+  "top.list[0]": {
+   "found": true,
+   "value": "a"
+  },
+  "top.list[1]": {
+   "found": true,
+   "value": "b"
+  },
+  "top.objs[0].name": {
+   "found": true,
+   "value": "n0"
+  },
+  "top.objs[0].tags[0]": {
+   "found": true,
+   "value": "t1"
+  },
+  "top.objs[0].tags[1]": {
+   "found": true,
+   "value": "t2"
+  },
+  "top.objs[1].name": {
+   "found": true,
+   "value": "n1"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "alias.x": {
+   "found": true,
+   "value": "1"
+  },
+  "derived.x": {
+   "found": true,
+   "value": "1"
+  },
+  "derived.y": {
+   "found": true,
+   "value": "3"
+  },
+  "dotted.key": {
+   "found": true,
+   "value": "dk"
+  },
+  "folded": {
+   "found": true,
+   "value": "a b\n"
+  },
+  "m.a.b": {
+   "found": true,
+   "value": "ab"
+  },
+  "m[a.b]": {
+   "found": false
+  },
+  "m[c.d]": {
+   "found": true,
+   "value": "cd"
+  },
+  "ml": {
+   "found": true,
+   "value": "line1\nline2\n"
+  },
+  "quoted.key": {
+   "found": true,
+   "value": "qk"
+  },
+  "top.empty-list": {
+   "found": true,
+   "value": ""
+  },
+  "top.empty-map": {
+   "found": true,
+   "value": ""
+  },
+  "top.flow.y[1]": {
+   "found": true,
+   "value": "3"
+  },
+  "top.inner.leaf": {
+   "found": true,
+   "value": "v"
+  },
+  "top.list": {
+   "found": false
+  },
+  "top.list[0]": {
+   "found": true,
+   "value": "a"
+  },
+  "top.list[1]": {
+   "found": true,
+   "value": "b"
+  },
+  "top.objs[0].name": {
+   "found": true,
+   "value": "n0"
+  },
+  "top.objs[0].tags[1]": {
+   "found": true,
+   "value": "t2"
+  },
+  "top.objs[1].name": {
+   "found": true,
+   "value": "n1"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'": [
+   "alias.x",
+   "alias.y",
+   "base.x",
+   "base.y",
+   "derived.x",
+   "derived.y",
+   "dotted.key",
+   "folded",
+   "m.a.b",
+   "m[c.d]",
+   "ml",
+   "quoted.key",
+   "top.empty-list",
+   "top.empty-map",
+   "top.flow.x",
+   "top.flow.y[0]",
+   "top.flow.y[1]",
+   "top.inner.leaf",
+   "top.list[0]",
+   "top.list[1]",
+   "top.objs[0].name",
+   "top.objs[0].tags[0]",
+   "top.objs[0].tags[1]",
+   "top.objs[1].name"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {}
+}

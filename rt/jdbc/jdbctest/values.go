@@ -13,10 +13,11 @@ import (
 )
 
 // JavaValue stands in, in the tests, for a JDK value type that rt/java
-// does not have yet (java.time, java.util.UUID, java.util.Date): its
-// class and the text Java's toString prints. The packs only ever use
-// those two things of such a value, and build one through the
-// constructors registered below.
+// does not have yet (OffsetDateTime, ZonedDateTime, java.util.UUID,
+// java.util.Date): its class and the text Java's toString prints. The
+// packs only ever use those two things of such a value, and build one
+// through the constructors registered below. LocalDate, LocalTime,
+// LocalDateTime and Instant are rt/java's own.
 type JavaValue struct {
 	class *java.Class
 	text  string
@@ -65,30 +66,23 @@ func parse(layouts []string, text string) time.Time {
 }
 
 // LocalDate is LocalDate.parse(text).
-func LocalDate(text string) *JavaValue { return value("java.time.LocalDate", text) }
+func LocalDate(text string) any { return java.LocalDateParse(text) }
 
 // LocalTime is LocalTime.parse(text).
-func LocalTime(text string) *JavaValue {
-	t := parse([]string{"15:04:05.999999999", "15:04"}, text)
-	return value("java.time.LocalTime", javaTime(t.Hour(), t.Minute(), t.Second(), t.Nanosecond(), false))
-}
+func LocalTime(text string) any { return java.LocalTimeParse(text) }
 
 // LocalDateTime is LocalDateTime.parse(text).
-func LocalDateTime(text string) *JavaValue {
-	date, clock, _ := strings.Cut(text, "T")
-	return value("java.time.LocalDateTime", date+"T"+LocalTime(clock).text)
-}
+func LocalDateTime(text string) any { return java.LocalDateTimeParse(text) }
+
+// Instant is Instant.parse(text).
+func Instant(text string) any { return java.InstantParse(text) }
 
 // OffsetDateTime is OffsetDateTime.parse(text).
 func OffsetDateTime(text string) *JavaValue {
 	i := strings.LastIndexAny(text, "Z+-")
-	return value("java.time.OffsetDateTime", LocalDateTime(text[:i]).text+text[i:])
-}
-
-// Instant is Instant.parse(text).
-func Instant(text string) *JavaValue {
-	t := parse([]string{time.RFC3339Nano}, text).UTC()
-	return value("java.time.Instant", t.Format("2006-01-02")+"T"+javaTime(t.Hour(), t.Minute(), t.Second(), t.Nanosecond(), true)+"Z")
+	date, clock, _ := strings.Cut(text[:i], "T")
+	t := parse([]string{"15:04:05.999999999", "15:04"}, clock)
+	return value("java.time.OffsetDateTime", date+"T"+javaTime(t.Hour(), t.Minute(), t.Second(), t.Nanosecond(), false)+text[i:])
 }
 
 // ZonedDateTime carries only its class and text.
@@ -128,10 +122,6 @@ func newColour(name string, ordinal int32) *Colour {
 }
 
 func init() {
-	jdbc.RegisterValueType("java.time.LocalDate", func(s string) any { return LocalDate(s) })
-	jdbc.RegisterValueType("java.time.LocalTime", func(s string) any { return LocalTime(s) })
-	jdbc.RegisterValueType("java.time.LocalDateTime", func(s string) any { return LocalDateTime(s) })
 	jdbc.RegisterValueType("java.time.OffsetDateTime", func(s string) any { return OffsetDateTime(s) })
-	jdbc.RegisterValueType("java.time.Instant", func(s string) any { return Instant(s) })
 	jdbc.RegisterValueType("java.util.UUID", func(s string) any { return UUID(s) })
 }

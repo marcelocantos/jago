@@ -1,0 +1,174 @@
+# CORS through the security chain.
+
+GET /api/hello
+Authorization: ${basic:user:password}
+
+GET /api/hello
+Origin: https://app.example
+Authorization: ${basic:user:password}
+
+GET /api/hello
+Origin: https://app.example
+
+GET /api/hello
+Origin: https://other.example
+Authorization: ${basic:user:password}
+
+GET /api/hello
+Origin: https://evil.example
+Authorization: ${basic:user:password}
+
+GET /api/hello
+Origin: https://evil.example
+
+GET /api/hello
+Origin: https://APP.example
+Authorization: ${basic:user:password}
+
+GET /api/hello
+Origin: https://app.example/
+Authorization: ${basic:user:password}
+
+GET /api/hello
+Origin: https://app.example:443
+Authorization: ${basic:user:password}
+
+GET /api/hello
+Origin: http://app.example
+Authorization: ${basic:user:password}
+
+GET /api/hello
+Origin: null
+Authorization: ${basic:user:password}
+
+GET /api/hello
+Origin: http://recorder.test
+Authorization: ${basic:user:password}
+
+GET /api/hello
+Origin: http://recorder.test:80
+Authorization: ${basic:user:password}
+
+GET /api/hello
+Origin: https://recorder.test
+Authorization: ${basic:user:password}
+
+POST /api/hello
+Origin: https://app.example
+Authorization: ${basic:user:password}
+
+DELETE /api/hello
+Origin: https://app.example
+Authorization: ${basic:user:password}
+
+PUT /api/hello
+Origin: https://app.example
+Authorization: ${basic:user:password}
+
+HEAD /api/hello
+Origin: https://app.example
+Authorization: ${basic:user:password}
+
+# Preflight.
+OPTIONS /api/hello
+Origin: https://app.example
+Access-Control-Request-Method: GET
+
+OPTIONS /api/hello
+Origin: https://app.example
+Access-Control-Request-Method: POST
+Access-Control-Request-Headers: content-type, authorization
+
+OPTIONS /api/hello
+Origin: https://app.example
+Access-Control-Request-Method: POST
+Access-Control-Request-Headers: Content-Type,X-Other
+
+OPTIONS /api/hello
+Origin: https://app.example
+Access-Control-Request-Method: DELETE
+
+OPTIONS /api/hello
+Origin: https://app.example
+Access-Control-Request-Method: HEAD
+
+OPTIONS /api/hello
+Origin: https://evil.example
+Access-Control-Request-Method: GET
+
+OPTIONS /api/hello
+Origin: https://app.example
+
+OPTIONS /api/hello
+Access-Control-Request-Method: GET
+
+OPTIONS /api/hello
+Origin: https://app.example
+Access-Control-Request-Method: NOPE
+
+OPTIONS /api/hello
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Access-Control-Request-Headers: 
+
+OPTIONS /api/hello
+Origin: http://recorder.test
+Access-Control-Request-Method: GET
+
+# Origin patterns and permit defaults.
+GET /public/hello
+Origin: https://a.example.org
+
+GET /public/hello
+Origin: https://a.b.example.org
+
+GET /public/hello
+Origin: https://example.org
+
+GET /public/hello
+Origin: https://a.example.org.evil.example
+
+POST /public/hello
+Origin: https://a.example.org
+
+PUT /public/hello
+Origin: https://a.example.org
+
+OPTIONS /public/hello
+Origin: https://a.example.org
+Access-Control-Request-Method: POST
+Access-Control-Request-Headers: X-Anything
+
+OPTIONS /public/hello
+Origin: https://a.example.org
+Access-Control-Request-Method: PUT
+
+# Wildcards.
+GET /a/x
+Origin: https://anyone.example
+Authorization: ${basic:user:password}
+
+GET /a/x
+Origin: https://anyone.example
+
+OPTIONS /a/x
+Origin: https://anyone.example
+Access-Control-Request-Method: DELETE
+Access-Control-Request-Headers: X-One, X-Two
+
+# No CORS configuration for the path.
+GET /b/x
+Origin: https://app.example
+Authorization: ${basic:user:password}
+
+OPTIONS /b/x
+Origin: https://app.example
+Access-Control-Request-Method: GET
+
+OPTIONS /b/x
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Authorization: ${basic:user:password}
+
+GET /missing/closed
+Origin: https://app.example

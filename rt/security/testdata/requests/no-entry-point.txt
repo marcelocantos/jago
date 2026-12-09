@@ -1,0 +1,16 @@
+# No authentication mechanism configured: the default entry point.
+
+GET /public/hello
+
+GET /api/hello
+
+POST /api/hello
+
+GET /api/hello
+Authorization: ${basic:user:password}
+
+GET /missing/closed
+
+GET /public/throw/denied
+
+GET /public/throw/auth

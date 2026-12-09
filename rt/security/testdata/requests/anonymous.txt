@@ -1,0 +1,41 @@
+# Anonymous authentication: /a off, /b a custom principal and authority, /c off with Basic.
+
+GET /a/x
+
+GET /a/open/x
+
+GET /a/anon/x
+
+POST /a/x
+
+GET /b/x
+
+GET /b/guest/x
+
+GET /b/anon/x
+
+GET /b/open/x
+
+GET /b/guest/x
+Authorization: ${basic:user:password}
+
+GET /b/anon/x
+Authorization: ${basic:user:password}
+
+GET /b/x
+Authorization: ${basic:user:password}
+
+GET /c/x
+
+GET /c/open/x
+
+GET /c/x
+Authorization: ${basic:user:password}
+
+GET /c/admin/x
+Authorization: ${basic:user:password}
+
+GET /c/admin/x
+
+GET /c/x
+Authorization: ${basic:user:wrong}

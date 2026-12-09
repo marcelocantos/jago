@@ -1,0 +1,61 @@
+# Security response headers: /a defaults, /b disabled, /c customised, /d writers switched
+# off, /e defaults disabled then some added, /f report-only CSP and COOP.
+
+GET /a/x
+
+GET /a/secret/x
+
+GET /a/secret/x
+Authorization: ${basic:user:password}
+
+GET /a/x
+X-Forwarded-Proto: https
+
+GET /a/cached
+
+POST /a/x
+
+HEAD /a/x
+
+OPTIONS /a/x
+
+GET /a//x
+
+GET /b/x
+
+GET /b/secret/x
+
+GET /b/x
+X-Forwarded-Proto: https
+
+GET /c/x
+
+GET /c/x
+X-Forwarded-Proto: https
+
+GET /c/secret/x
+
+GET /c/cached
+
+GET /d/x
+
+GET /d/x
+X-Forwarded-Proto: https
+
+GET /d/secret/x
+
+GET /e/x
+
+GET /e/x
+X-Forwarded-Proto: https
+
+GET /e/cached
+
+GET /e/secret/x
+
+GET /f/x
+
+GET /f/x
+X-Forwarded-Proto: https
+
+GET /nothing/here

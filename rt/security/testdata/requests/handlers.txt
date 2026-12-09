@@ -1,0 +1,102 @@
+# Entry points and denied handlers: /a custom through exceptionHandling (Basic keeps its own),
+# /b custom given to httpBasic, /c a realm name, /d a bare 401 and a lambda 403 with a token
+# filter, /e a BasicAuthenticationEntryPoint the application built.
+
+GET /a/x
+
+GET /a/x
+Authorization: ${basic:user:wrong}
+
+GET /a/x
+Authorization: ${basic:user:password}
+
+GET /a/admin/x
+Authorization: ${basic:user:password}
+
+GET /a/admin/x
+
+GET /a/x
+Authorization: ${basic:locked:locked}
+
+GET /a/x
+Authorization: Basic !!!
+
+GET /b/x
+
+GET /b/x
+Authorization: ${basic:user:wrong}
+
+GET /b/x
+Authorization: ${basic:nobody:x}
+
+GET /b/x
+Authorization: ${basic:locked:locked}
+
+GET /b/x
+Authorization: ${basic:disabled:disabled}
+
+GET /b/x
+Authorization: ${basic:expired:expired}
+
+GET /b/x
+Authorization: ${basic:stale:stale}
+
+GET /b/x
+Authorization: Basic !!!
+
+GET /b/x
+Authorization: Basic ${b64:nocolon}
+
+GET /b/x
+Authorization: ${basic:user:password}
+
+GET /b/admin/x
+Authorization: ${basic:user:password}
+
+GET /c/x
+
+GET /c/x
+Authorization: ${basic:user:wrong}
+
+GET /d/x
+
+GET /d/x
+Authorization: Bearer user|ROLE_USER
+
+GET /d/admin/x
+Authorization: Bearer user|ROLE_USER
+
+GET /d/admin/x
+Authorization: Bearer root|ROLE_ADMIN
+
+GET /d/admin/x
+
+GET /d/x
+Authorization: Bearer bad
+
+GET /d/x
+Authorization: Bearer written
+
+GET /d/x
+Authorization: Bearer throw
+
+GET /d/x
+Authorization: Bearer u:admin
+
+GET /d/x
+Authorization: Bearer u:nobody
+
+GET /d/x
+Authorization: ${basic:user:password}
+
+GET /e/x
+
+GET /e/x
+Authorization: ${basic:user:wrong}
+
+GET /e/admin/x
+Authorization: ${basic:user:password}
+
+HEAD /a/x
+
+HEAD /d/x

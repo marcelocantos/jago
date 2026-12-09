@@ -1,0 +1,15 @@
+# The application's chain with the user Boot makes from spring.security.user.*.
+
+GET /api/hello
+
+GET /api/hello
+Authorization: ${basic:boot:bootpw}
+
+GET /admin/hello
+Authorization: ${basic:boot:bootpw}
+
+GET /api/hello
+Authorization: ${basic:boot:wrong}
+
+GET /api/hello
+Authorization: ${basic:user:password}

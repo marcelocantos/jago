@@ -1,0 +1,52 @@
+# The application's own UserDetailsService, BCrypt encoder, DaoAuthenticationProvider and
+# ProviderManager; a JSON entry point that shows the exception.
+
+GET /api/hello
+
+GET /api/hello
+Authorization: ${basic:admin:admin}
+
+GET /api/hello
+Authorization: ${basic:ops:S3cret!}
+
+GET /api/hello
+Authorization: ${basic:ops:wrong}
+
+GET /api/hello
+Authorization: ${basic:nobody:x}
+
+GET /api/hello
+Authorization: ${basic:gone:S3cret!}
+
+GET /api/hello
+Authorization: ${basic:shut:S3cret!}
+
+GET /api/hello
+Authorization: ${basic:shut:wrong}
+
+GET /api/hello
+Authorization: ${basic:raw:not-a-bcrypt-hash}
+
+GET /api/hello
+Authorization: ${basic:OPS:S3cret!}
+
+GET /api/hello
+Authorization: ${basic:ops:}
+
+GET /admin/hello
+Authorization: ${basic:ops:S3cret!}
+
+GET /admin/hello
+Authorization: ${basic:admin:admin}
+
+POST /public/login?u=ops&p=S3cret!
+
+POST /public/login?u=ops&p=wrong
+
+POST /public/login?u=nobody&p=x
+
+POST /public/login?u=gone&p=S3cret!
+
+POST /public/login?u=shut&p=S3cret!
+
+POST /public/login?u=raw&p=x

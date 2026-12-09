@@ -1,0 +1,63 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+// The recorder: a real Spring Boot application whose behaviour is the
+// ground truth for rt/security. It avoids the Spring Boot Gradle plugin
+// so one build file works for every Boot line: only the BOM version
+// changes, and the source tree that holds the version-specific security
+// configuration (javax or jakarta servlet API, the DSL of that
+// Spring Security line).
+plugins {
+    id 'java'
+    id 'application'
+}
+
+def bootVersion = providers.gradleProperty('bootVersion').get()
+def bootMajor = bootVersion.tokenize('.')[0]
+
+repositories {
+    mavenCentral()
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src/shared/java', "src/boot${bootMajor}/java"]
+            // Boot 4 (Spring Security 7) shares the Boot 3 sources except
+            // for the files that use what Security 7 removed.
+            if (bootMajor == '4') {
+                srcDirs = ['src/shared/java', 'src/boot3/java', 'src/boot4/java']
+                exclude '**/only3/**'
+            }
+        }
+    }
+}
+
+dependencies {
+    implementation platform("org.springframework.boot:spring-boot-dependencies:${bootVersion}")
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    if (bootMajor == '2') {
+        implementation 'javax.annotation:javax.annotation-api'
+    } else {
+        implementation 'jakarta.annotation:jakarta.annotation-api'
+    }
+    // The other password encoders need Bouncy Castle (scrypt, argon2).
+    implementation 'org.bouncycastle:bcprov-jdk18on:1.80'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs << '-parameters'
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+application {
+    mainClass = 'recorder.App'
+}
+
+// Build output goes outside the repository when asked (scratch-root).
+def out = providers.gradleProperty('recorderBuildDir')
+if (out.present) {
+    layout.buildDirectory = file(out.get())
+}

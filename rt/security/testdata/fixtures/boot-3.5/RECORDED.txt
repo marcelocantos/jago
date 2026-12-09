@@ -1,0 +1,31 @@
+Recorded from real Spring by rt/security/testdata/recorder. Do not edit; re-record.
+
+command: GOWORK=off go run ./rt/security/testdata/recorder/driver -boot 3.5.16
+spring-boot: 3.5.16
+spring-security-config: 6.5.11
+spring-security-crypto: 6.5.11
+spring-security-web: 6.5.11
+spring-webmvc: 6.2.19
+tomcat-embed-core: 10.1.55
+jvm: openjdk version "21.0.13.1" 2026-11-17 LTS
+exchanges: 849 over 19 configurations
+  anonymous        17
+  basic-noerror    20
+  basic            155
+  chains-default   27
+  chains           27
+  cors             44
+  csrf-cookie      40
+  csrf-session     44
+  default-user     5
+  default          9
+  handlers         36
+  headers          26
+  legacy           25
+  method           248
+  no-entry-point   7
+  sessions         43
+  stateless        16
+  token            41
+  userdetails      19
+encoder results: 5190

@@ -1,0 +1,67 @@
+# Several chains, the last of which matches everything and permits it.
+
+GET /api/hello
+
+GET /api/hello
+Authorization: ${basic:user:password}
+
+GET /api/special/x
+
+GET /api/special/x
+Authorization: ${basic:user:password}
+
+GET /admin/hello
+
+GET /admin/hello
+Authorization: ${basic:user:password}
+
+GET /admin/hello
+Authorization: ${basic:admin:admin}
+
+GET /user/hello
+
+GET /user/hello
+Authorization: ${basic:user:password}
+
+GET /a/x
+
+GET /a/x
+Authorization: ${basic:user:password}
+
+GET /b/x
+
+GET /c/x
+
+DELETE /c/x
+
+DELETE /c/x
+Authorization: ${basic:user:password}
+
+POST /c/x
+
+# No chain: no filters, no headers, no authentication.
+GET /public/hello
+
+GET /public/hello
+Authorization: ${basic:user:password}
+
+GET /public/hello
+Authorization: ${basic:user:wrong}
+
+POST /public/hello
+
+GET /d/x
+
+GET /nothing/here
+
+GET /error
+
+# The firewall applies before a chain is chosen.
+GET /public//hello
+
+GET /d/a;b
+
+GET /api//hello
+Authorization: ${basic:user:password}
+
+FOO /public/hello

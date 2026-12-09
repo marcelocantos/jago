@@ -1,0 +1,118 @@
+# One chain per session creation policy: /a ALWAYS, /b IF_REQUIRED, /c NEVER, /d STATELESS.
+# No chain matches /error or anything else.
+
+GET /a/x
+
+GET /b/x
+
+GET /c/x
+
+GET /d/x
+
+GET /a/open/x
+
+GET /b/open/x
+
+GET /c/open/x
+
+GET /d/open/x
+
+GET /a/x
+Authorization: ${basic:user:wrong}
+
+GET /b/x
+Authorization: ${basic:user:wrong}
+
+== always
+GET /a/x
+Authorization: ${basic:user:password}
+
+GET /a/x
+
+GET /a/x
+Authorization: ${basic:admin:admin}
+
+GET /a/x
+
+GET /b/x
+
+GET /d/x
+
+== if-required
+GET /b/x
+Authorization: ${basic:user:password}
+
+GET /b/x
+
+GET /b/x
+Authorization: ${basic:user:wrong}
+
+GET /b/x
+
+== if-required-denied-first
+GET /b/x
+
+GET /b/x
+Authorization: ${basic:user:password}
+
+GET /b/x
+
+== if-required-app-session
+GET /b/session/create
+Authorization: ${basic:user:password}
+
+GET /b/x
+
+GET /b/x
+Authorization: ${basic:admin:admin}
+
+GET /b/x
+
+== never
+GET /c/x
+Authorization: ${basic:user:password}
+
+GET /c/x
+
+== never-app-session
+GET /c/session/create
+Authorization: ${basic:user:password}
+
+GET /c/x
+
+GET /c/x
+Authorization: ${basic:admin:admin}
+
+GET /c/x
+
+== stateless
+GET /d/x
+Authorization: ${basic:user:password}
+
+GET /d/x
+
+== stateless-app-session
+GET /d/session/create
+Authorization: ${basic:user:password}
+
+GET /d/x
+
+==
+GET /b/x
+Cookie: JSESSIONID=0123456789ABCDEF0123456789ABCDEF
+
+GET /b/x
+Cookie: JSESSIONID=0123456789ABCDEF0123456789ABCDEF
+Authorization: ${basic:user:password}
+
+GET /a/x
+Cookie: JSESSIONID=0123456789ABCDEF0123456789ABCDEF
+Authorization: ${basic:user:password}
+==
+
+GET /public/hello
+
+GET /nothing/here
+
+POST /b/x
+Authorization: ${basic:user:password}

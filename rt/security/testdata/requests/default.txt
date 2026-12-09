@@ -1,0 +1,25 @@
+# No SecurityFilterChain bean: the chain Boot's auto-configuration makes.
+
+GET /api/hello
+
+GET /api/hello
+Accept: text/html
+
+GET /api/hello
+Accept: application/json
+
+GET /api/hello
+X-Requested-With: XMLHttpRequest
+
+GET /api/hello
+Authorization: ${basic:boot:bootpw}
+
+GET /api/hello
+Authorization: ${basic:boot:wrong}
+
+POST /api/hello
+Authorization: ${basic:boot:bootpw}
+
+GET /public/hello
+
+GET /error

@@ -1,0 +1,47 @@
+# HTTP Basic, STATELESS, CSRF off, /error open.
+
+GET /public/hello
+
+GET /api/hello
+
+GET /api/hello
+Authorization: ${basic:user:password}
+
+GET /api/hello
+Authorization: ${basic:user:wrong}
+
+GET /admin/hello
+Authorization: ${basic:user:password}
+
+GET /admin/hello
+Authorization: ${basic:admin:admin}
+
+POST /api/hello
+Authorization: ${basic:user:password}
+
+GET /missing/closed
+
+GET /public/throw/denied
+
+GET /public/throw/denied
+Authorization: ${basic:user:password}
+
+== app-session
+GET /session/create
+Authorization: ${basic:user:password}
+
+GET /api/hello
+
+GET /api/hello
+Authorization: ${basic:admin:admin}
+
+GET /session/create
+
+==
+GET /api/hello
+Cookie: JSESSIONID=0123456789ABCDEF0123456789ABCDEF
+Authorization: ${basic:user:password}
+
+GET /api/hello
+Cookie: JSESSIONID=0123456789ABCDEF0123456789ABCDEF
+==

@@ -1,0 +1,153 @@
+# CSRF left on with the defaults: the token lives in the session.
+
+GET /public/hello
+
+GET /api/hello
+Authorization: ${basic:user:password}
+
+POST /api/items
+Authorization: ${basic:user:password}
+
+POST /api/items
+
+POST /public/items
+
+PUT /api/items
+Authorization: ${basic:user:password}
+
+PATCH /api/items
+Authorization: ${basic:user:password}
+
+DELETE /api/items
+Authorization: ${basic:user:password}
+
+HEAD /api/items
+Authorization: ${basic:user:password}
+
+OPTIONS /api/items
+Authorization: ${basic:user:password}
+
+TRACE /api/items
+Authorization: ${basic:user:password}
+
+POST /api/items
+Authorization: ${basic:user:password}
+X-CSRF-TOKEN: made-up
+
+POST /api/items?_csrf=made-up
+Authorization: ${basic:user:password}
+
+== header-token
+GET /csrf
+@ capture csrf=json:token
+
+POST /api/items
+Authorization: ${basic:user:password}
+X-CSRF-TOKEN: ${csrf}
+
+PUT /api/items
+Authorization: ${basic:user:password}
+X-CSRF-TOKEN: ${csrf}
+
+DELETE /api/items
+Authorization: ${basic:user:password}
+X-CSRF-TOKEN: ${csrf}
+
+PATCH /api/items
+Authorization: ${basic:user:password}
+X-CSRF-TOKEN: ${csrf}
+
+POST /public/items
+X-CSRF-TOKEN: ${csrf}
+
+POST /api/items
+X-CSRF-TOKEN: ${csrf}
+
+POST /api/items
+Authorization: ${basic:user:password}
+X-CSRF-TOKEN: ${csrf}x
+
+POST /api/items
+Authorization: ${basic:user:password}
+X-Csrf-Token: ${csrf}
+
+POST /api/items
+Authorization: ${basic:user:password}
+X-XSRF-TOKEN: ${csrf}
+
+POST /api/items
+Authorization: ${basic:user:password}
+X-CSRF-TOKEN: ${csrf}
+@ nocookies
+
+GET /csrf
+
+== parameter-token
+GET /csrf
+@ capture csrf=json:token
+
+POST /api/items?_csrf=${csrf}
+Authorization: ${basic:user:password}
+
+POST /api/items
+Authorization: ${basic:user:password}
+Content-Type: application/x-www-form-urlencoded
+> _csrf=${csrf}&name=x
+
+POST /api/items
+Authorization: ${basic:user:password}
+Content-Type: application/json
+> {"_csrf":"${csrf}"}
+
+POST /api/items?_csrf=wrong
+Authorization: ${basic:user:password}
+X-CSRF-TOKEN: ${csrf}
+
+POST /api/items?_csrf=${csrf}
+Authorization: ${basic:user:password}
+X-CSRF-TOKEN: wrong
+
+== token-of-another-session-a
+GET /csrf
+@ capture csrf=json:token
+
+== token-of-another-session-b
+GET /csrf
+
+POST /api/items
+Authorization: ${basic:user:password}
+X-CSRF-TOKEN: made-up
+
+== session-without-token
+GET /session/create
+Authorization: ${basic:user:password}
+
+POST /api/items
+Authorization: ${basic:user:password}
+
+POST /api/items
+Authorization: ${basic:user:password}
+X-CSRF-TOKEN: made-up
+
+== token-survives-authentication
+GET /csrf
+@ capture csrf=json:token
+
+GET /api/hello
+Authorization: ${basic:user:password}
+
+POST /api/items
+Authorization: ${basic:user:password}
+X-CSRF-TOKEN: ${csrf}
+
+GET /csrf
+@ capture csrf2=json:token
+
+POST /api/items
+Authorization: ${basic:user:password}
+X-CSRF-TOKEN: ${csrf2}
+==
+
+POST /missing/closed
+
+POST /public//hello

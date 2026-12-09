@@ -1,0 +1,683 @@
+# Method security: every expression as anonymous and as each kind of user.
+# The web layer permits everything; the secured service decides.
+
+GET /m/role
+
+GET /m/role
+Authorization: ${basic:user:password}
+
+GET /m/role
+Authorization: ${basic:admin:admin}
+
+GET /m/role
+Authorization: ${basic:staff:staff}
+
+GET /m/role
+Authorization: ${basic:writer:writer}
+
+GET /m/rolePrefixed
+
+GET /m/rolePrefixed
+Authorization: ${basic:user:password}
+
+GET /m/rolePrefixed
+Authorization: ${basic:admin:admin}
+
+GET /m/rolePrefixed
+Authorization: ${basic:staff:staff}
+
+GET /m/rolePrefixed
+Authorization: ${basic:writer:writer}
+
+GET /m/anyRole
+
+GET /m/anyRole
+Authorization: ${basic:user:password}
+
+GET /m/anyRole
+Authorization: ${basic:admin:admin}
+
+GET /m/anyRole
+Authorization: ${basic:staff:staff}
+
+GET /m/anyRole
+Authorization: ${basic:writer:writer}
+
+GET /m/authority
+
+GET /m/authority
+Authorization: ${basic:user:password}
+
+GET /m/authority
+Authorization: ${basic:admin:admin}
+
+GET /m/authority
+Authorization: ${basic:staff:staff}
+
+GET /m/authority
+Authorization: ${basic:writer:writer}
+
+GET /m/authorityRole
+
+GET /m/authorityRole
+Authorization: ${basic:user:password}
+
+GET /m/authorityRole
+Authorization: ${basic:admin:admin}
+
+GET /m/authorityRole
+Authorization: ${basic:staff:staff}
+
+GET /m/authorityRole
+Authorization: ${basic:writer:writer}
+
+GET /m/anyAuthority
+
+GET /m/anyAuthority
+Authorization: ${basic:user:password}
+
+GET /m/anyAuthority
+Authorization: ${basic:admin:admin}
+
+GET /m/anyAuthority
+Authorization: ${basic:staff:staff}
+
+GET /m/anyAuthority
+Authorization: ${basic:writer:writer}
+
+GET /m/authenticated
+
+GET /m/authenticated
+Authorization: ${basic:user:password}
+
+GET /m/authenticated
+Authorization: ${basic:admin:admin}
+
+GET /m/authenticated
+Authorization: ${basic:staff:staff}
+
+GET /m/authenticated
+Authorization: ${basic:writer:writer}
+
+GET /m/anonymous
+
+GET /m/anonymous
+Authorization: ${basic:user:password}
+
+GET /m/anonymous
+Authorization: ${basic:admin:admin}
+
+GET /m/anonymous
+Authorization: ${basic:staff:staff}
+
+GET /m/anonymous
+Authorization: ${basic:writer:writer}
+
+GET /m/fully
+
+GET /m/fully
+Authorization: ${basic:user:password}
+
+GET /m/fully
+Authorization: ${basic:admin:admin}
+
+GET /m/fully
+Authorization: ${basic:staff:staff}
+
+GET /m/fully
+Authorization: ${basic:writer:writer}
+
+GET /m/rememberMe
+
+GET /m/rememberMe
+Authorization: ${basic:user:password}
+
+GET /m/rememberMe
+Authorization: ${basic:admin:admin}
+
+GET /m/rememberMe
+Authorization: ${basic:staff:staff}
+
+GET /m/rememberMe
+Authorization: ${basic:writer:writer}
+
+GET /m/permit
+
+GET /m/permit
+Authorization: ${basic:user:password}
+
+GET /m/permit
+Authorization: ${basic:admin:admin}
+
+GET /m/permit
+Authorization: ${basic:staff:staff}
+
+GET /m/permit
+Authorization: ${basic:writer:writer}
+
+GET /m/permitCall
+
+GET /m/permitCall
+Authorization: ${basic:user:password}
+
+GET /m/permitCall
+Authorization: ${basic:admin:admin}
+
+GET /m/permitCall
+Authorization: ${basic:staff:staff}
+
+GET /m/permitCall
+Authorization: ${basic:writer:writer}
+
+GET /m/deny
+
+GET /m/deny
+Authorization: ${basic:user:password}
+
+GET /m/deny
+Authorization: ${basic:admin:admin}
+
+GET /m/deny
+Authorization: ${basic:staff:staff}
+
+GET /m/deny
+Authorization: ${basic:writer:writer}
+
+GET /m/denyCall
+
+GET /m/denyCall
+Authorization: ${basic:user:password}
+
+GET /m/denyCall
+Authorization: ${basic:admin:admin}
+
+GET /m/denyCall
+Authorization: ${basic:staff:staff}
+
+GET /m/denyCall
+Authorization: ${basic:writer:writer}
+
+GET /m/and
+
+GET /m/and
+Authorization: ${basic:user:password}
+
+GET /m/and
+Authorization: ${basic:admin:admin}
+
+GET /m/and
+Authorization: ${basic:staff:staff}
+
+GET /m/and
+Authorization: ${basic:writer:writer}
+
+GET /m/or
+
+GET /m/or
+Authorization: ${basic:user:password}
+
+GET /m/or
+Authorization: ${basic:admin:admin}
+
+GET /m/or
+Authorization: ${basic:staff:staff}
+
+GET /m/or
+Authorization: ${basic:writer:writer}
+
+GET /m/not
+
+GET /m/not
+Authorization: ${basic:user:password}
+
+GET /m/not
+Authorization: ${basic:admin:admin}
+
+GET /m/not
+Authorization: ${basic:staff:staff}
+
+GET /m/not
+Authorization: ${basic:writer:writer}
+
+GET /m/notWord
+
+GET /m/notWord
+Authorization: ${basic:user:password}
+
+GET /m/notWord
+Authorization: ${basic:admin:admin}
+
+GET /m/notWord
+Authorization: ${basic:staff:staff}
+
+GET /m/notWord
+Authorization: ${basic:writer:writer}
+
+GET /m/andSym
+
+GET /m/andSym
+Authorization: ${basic:user:password}
+
+GET /m/andSym
+Authorization: ${basic:admin:admin}
+
+GET /m/andSym
+Authorization: ${basic:staff:staff}
+
+GET /m/andSym
+Authorization: ${basic:writer:writer}
+
+GET /m/orSym
+
+GET /m/orSym
+Authorization: ${basic:user:password}
+
+GET /m/orSym
+Authorization: ${basic:admin:admin}
+
+GET /m/orSym
+Authorization: ${basic:staff:staff}
+
+GET /m/orSym
+Authorization: ${basic:writer:writer}
+
+GET /m/paren
+
+GET /m/paren
+Authorization: ${basic:user:password}
+
+GET /m/paren
+Authorization: ${basic:admin:admin}
+
+GET /m/paren
+Authorization: ${basic:staff:staff}
+
+GET /m/paren
+Authorization: ${basic:writer:writer}
+
+GET /m/precedence
+
+GET /m/precedence
+Authorization: ${basic:user:password}
+
+GET /m/precedence
+Authorization: ${basic:admin:admin}
+
+GET /m/precedence
+Authorization: ${basic:staff:staff}
+
+GET /m/precedence
+Authorization: ${basic:writer:writer}
+
+GET /m/literalName
+
+GET /m/literalName
+Authorization: ${basic:user:password}
+
+GET /m/literalName
+Authorization: ${basic:admin:admin}
+
+GET /m/literalName
+Authorization: ${basic:staff:staff}
+
+GET /m/literalName
+Authorization: ${basic:writer:writer}
+
+GET /m/trueLiteral
+
+GET /m/trueLiteral
+Authorization: ${basic:user:password}
+
+GET /m/trueLiteral
+Authorization: ${basic:admin:admin}
+
+GET /m/trueLiteral
+Authorization: ${basic:staff:staff}
+
+GET /m/trueLiteral
+Authorization: ${basic:writer:writer}
+
+GET /m/falseLiteral
+
+GET /m/falseLiteral
+Authorization: ${basic:user:password}
+
+GET /m/falseLiteral
+Authorization: ${basic:admin:admin}
+
+GET /m/falseLiteral
+Authorization: ${basic:staff:staff}
+
+GET /m/falseLiteral
+Authorization: ${basic:writer:writer}
+
+GET /m/secured
+
+GET /m/secured
+Authorization: ${basic:user:password}
+
+GET /m/secured
+Authorization: ${basic:admin:admin}
+
+GET /m/secured
+Authorization: ${basic:staff:staff}
+
+GET /m/secured
+Authorization: ${basic:writer:writer}
+
+GET /m/securedAny
+
+GET /m/securedAny
+Authorization: ${basic:user:password}
+
+GET /m/securedAny
+Authorization: ${basic:admin:admin}
+
+GET /m/securedAny
+Authorization: ${basic:staff:staff}
+
+GET /m/securedAny
+Authorization: ${basic:writer:writer}
+
+GET /m/self
+
+GET /m/self
+Authorization: ${basic:user:password}
+
+GET /m/self
+Authorization: ${basic:admin:admin}
+
+GET /m/self
+Authorization: ${basic:staff:staff}
+
+GET /m/self
+Authorization: ${basic:writer:writer}
+
+GET /m/classDefault
+
+GET /m/classDefault
+Authorization: ${basic:user:password}
+
+GET /m/classDefault
+Authorization: ${basic:admin:admin}
+
+GET /m/classDefault
+Authorization: ${basic:staff:staff}
+
+GET /m/classDefault
+Authorization: ${basic:writer:writer}
+
+GET /m/classOverride
+
+GET /m/classOverride
+Authorization: ${basic:user:password}
+
+GET /m/classOverride
+Authorization: ${basic:admin:admin}
+
+GET /m/classOverride
+Authorization: ${basic:staff:staff}
+
+GET /m/classOverride
+Authorization: ${basic:writer:writer}
+
+GET /m/rolesAllowed
+
+GET /m/rolesAllowed
+Authorization: ${basic:user:password}
+
+GET /m/rolesAllowed
+Authorization: ${basic:admin:admin}
+
+GET /m/rolesAllowed
+Authorization: ${basic:staff:staff}
+
+GET /m/rolesAllowed
+Authorization: ${basic:writer:writer}
+
+GET /m/rolesAllowedAny
+
+GET /m/rolesAllowedAny
+Authorization: ${basic:user:password}
+
+GET /m/rolesAllowedAny
+Authorization: ${basic:admin:admin}
+
+GET /m/rolesAllowedAny
+Authorization: ${basic:staff:staff}
+
+GET /m/rolesAllowedAny
+Authorization: ${basic:writer:writer}
+
+GET /m/jsrPermitAll
+
+GET /m/jsrPermitAll
+Authorization: ${basic:user:password}
+
+GET /m/jsrPermitAll
+Authorization: ${basic:admin:admin}
+
+GET /m/jsrPermitAll
+Authorization: ${basic:staff:staff}
+
+GET /m/jsrPermitAll
+Authorization: ${basic:writer:writer}
+
+GET /m/jsrDenyAll
+
+GET /m/jsrDenyAll
+Authorization: ${basic:user:password}
+
+GET /m/jsrDenyAll
+Authorization: ${basic:admin:admin}
+
+GET /m/jsrDenyAll
+Authorization: ${basic:staff:staff}
+
+GET /m/jsrDenyAll
+Authorization: ${basic:writer:writer}
+
+GET /m/nameEq?a=user
+
+GET /m/nameEq?a=user
+Authorization: ${basic:user:password}
+
+GET /m/nameEq?a=user
+Authorization: ${basic:admin:admin}
+
+GET /m/nameEq?a=user
+Authorization: ${basic:staff:staff}
+
+GET /m/nameEqRev?a=user
+
+GET /m/nameEqRev?a=user
+Authorization: ${basic:user:password}
+
+GET /m/nameEqRev?a=user
+Authorization: ${basic:admin:admin}
+
+GET /m/nameEqRev?a=user
+Authorization: ${basic:staff:staff}
+
+GET /m/principalUsername?a=user
+
+GET /m/principalUsername?a=user
+Authorization: ${basic:user:password}
+
+GET /m/principalUsername?a=user
+Authorization: ${basic:admin:admin}
+
+GET /m/principalUsername?a=user
+Authorization: ${basic:staff:staff}
+
+GET /m/authPrincipalUsername?a=user
+
+GET /m/authPrincipalUsername?a=user
+Authorization: ${basic:user:password}
+
+GET /m/authPrincipalUsername?a=user
+Authorization: ${basic:admin:admin}
+
+GET /m/authPrincipalUsername?a=user
+Authorization: ${basic:staff:staff}
+
+GET /m/nameNe?a=user
+
+GET /m/nameNe?a=user
+Authorization: ${basic:user:password}
+
+GET /m/nameNe?a=user
+Authorization: ${basic:admin:admin}
+
+GET /m/nameNe?a=user
+Authorization: ${basic:staff:staff}
+
+GET /m/ownerOrAdmin?a=user
+
+GET /m/ownerOrAdmin?a=user
+Authorization: ${basic:user:password}
+
+GET /m/ownerOrAdmin?a=user
+Authorization: ${basic:admin:admin}
+
+GET /m/ownerOrAdmin?a=user
+Authorization: ${basic:staff:staff}
+
+GET /m/docOwner?a=user
+
+GET /m/docOwner?a=user
+Authorization: ${basic:user:password}
+
+GET /m/docOwner?a=user
+Authorization: ${basic:admin:admin}
+
+GET /m/docOwner?a=user
+Authorization: ${basic:staff:staff}
+
+GET /m/beanOwns?a=user
+
+GET /m/beanOwns?a=user
+Authorization: ${basic:user:password}
+
+GET /m/beanOwns?a=user
+Authorization: ${basic:admin:admin}
+
+GET /m/beanOwns?a=user
+Authorization: ${basic:staff:staff}
+
+GET /m/postOwner?a=user
+
+GET /m/postOwner?a=user
+Authorization: ${basic:user:password}
+
+GET /m/postOwner?a=user
+Authorization: ${basic:admin:admin}
+
+GET /m/postOwner?a=user
+Authorization: ${basic:staff:staff}
+
+GET /m/docSize?a=user&n=4
+
+GET /m/docSize?a=user&n=4
+Authorization: ${basic:user:password}
+
+GET /m/docSize?a=user&n=3
+
+GET /m/docSize?a=user&n=3
+Authorization: ${basic:user:password}
+
+GET /m/docSize?a=admin&n=9
+
+GET /m/docSize?a=admin&n=9
+Authorization: ${basic:user:password}
+
+GET /m/numEq?n=5
+
+GET /m/numEq?n=5
+Authorization: ${basic:user:password}
+
+GET /m/numEq?n=6
+
+GET /m/numEq?n=6
+Authorization: ${basic:user:password}
+
+GET /m/numGt?n=5
+
+GET /m/numGt?n=5
+Authorization: ${basic:user:password}
+
+GET /m/numGt?n=6
+
+GET /m/numGt?n=6
+Authorization: ${basic:user:password}
+
+GET /m/numLe?n=5
+
+GET /m/numLe?n=5
+Authorization: ${basic:user:password}
+
+GET /m/numLe?n=6
+
+GET /m/numLe?n=6
+Authorization: ${basic:user:password}
+
+GET /m/numLe?n=-1
+
+GET /m/numLe?n=-1
+Authorization: ${basic:user:password}
+
+GET /m/notNull?a=x
+
+GET /m/notNull?a=x
+Authorization: ${basic:user:password}
+
+GET /m/notNull
+
+GET /m/notNull
+Authorization: ${basic:user:password}
+
+GET /m/isNull?a=x
+
+GET /m/isNull?a=x
+Authorization: ${basic:user:password}
+
+GET /m/isNull
+
+GET /m/isNull
+Authorization: ${basic:user:password}
+
+GET /m/beanLong?a=abc
+
+GET /m/beanLong?a=abc
+Authorization: ${basic:user:password}
+
+GET /m/beanLong?a=abcde
+
+GET /m/beanLong?a=abcde
+Authorization: ${basic:user:password}
+
+GET /m/nameEq?a=
+
+GET /m/nameEq?a=
+Authorization: ${basic:user:password}
+
+GET /m/nameEq?a=USER
+
+GET /m/nameEq?a=USER
+Authorization: ${basic:user:password}
+
+GET /m/nameEq?a=anonymousUser
+
+GET /m/nameEq?a=anonymousUser
+Authorization: ${basic:user:password}
+
+GET /m/principalUsername?a=anonymousUser
+
+GET /m/principalUsername?a=anonymousUser
+Authorization: ${basic:user:password}
+
+GET /m/role
+Authorization: ${basic:user:wrong}
+
+GET /m/permit
+Authorization: ${basic:user:wrong}

@@ -1,0 +1,66 @@
+# The deprecated chained DSL and authorizeRequests (Spring Security 6 only).
+@@ boot=3
+
+GET /public/hello
+
+GET /api/hello
+
+GET /api/hello
+Authorization: ${basic:user:password}
+
+GET /api/hello
+Authorization: ${basic:user:wrong}
+
+DELETE /api/items/1
+Authorization: ${basic:user:password}
+
+DELETE /api/items/1
+Authorization: ${basic:admin:admin}
+
+GET /admin/hello
+Authorization: ${basic:user:password}
+
+GET /admin/hello
+Authorization: ${basic:admin:admin}
+
+GET /admin/hello
+
+GET /admin
+
+GET /admin/
+
+GET /user/hello
+Authorization: ${basic:staff:staff}
+
+GET /user/hello
+Authorization: ${basic:writer:writer}
+
+GET /a/expr/x
+Authorization: ${basic:staff:staff}
+
+GET /a/expr/x
+Authorization: ${basic:user:password}
+
+GET /a/expr/x
+
+GET /a/anon
+
+GET /a/anon
+Authorization: ${basic:user:password}
+
+GET /a/deny/x
+Authorization: ${basic:admin:admin}
+
+GET /a/deny/x
+
+POST /api/items
+Authorization: ${basic:user:password}
+
+GET /missing/closed
+
+GET /public/throw/denied
+
+GET /public/throw/denied
+Authorization: ${basic:user:password}
+
+GET /public//hello

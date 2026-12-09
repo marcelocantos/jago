@@ -1,0 +1,386 @@
+# HTTP Basic with authorization rules; CSRF off; /error open; error messages shown.
+
+GET /public/hello
+
+GET /
+
+GET /api/hello
+
+GET /api/hello
+Authorization: ${basic:user:password}
+
+GET /api/hello
+Authorization: ${basic:admin:admin}
+
+GET /api/hello
+Authorization: ${basic:user:wrong}
+
+GET /api/hello
+Authorization: ${basic:nobody:password}
+
+GET /api/hello
+Authorization: ${basic:admin:}
+
+GET /api/hello
+Authorization: ${basic::password}
+
+# Credentials on a path that needs none: still checked.
+GET /public/hello
+Authorization: ${basic:user:wrong}
+
+GET /public/hello
+Authorization: ${basic:user:password}
+
+# Malformed Authorization headers.
+GET /api/hello
+Authorization: Basic !!!notbase64!!!
+
+GET /api/hello
+Authorization: Basic ${b64:nocolon}
+
+GET /api/hello
+Authorization: basic ${b64:user:password}
+
+GET /api/hello
+Authorization: BASIC ${b64:user:password}
+
+GET /api/hello
+Authorization: Basic
+
+GET /api/hello
+Authorization: Basic 
+
+GET /api/hello
+Authorization: Basic   ${b64:user:password}
+
+GET /api/hello
+Authorization: Basic ${b64:user:password} trailing
+
+GET /api/hello
+Authorization: Bearer abc
+
+GET /api/hello
+Authorization: Basicx ${b64:user:password}
+
+GET /api/hello
+Authorization: ${basic:colon:pa:ss}
+
+GET /api/hello
+Authorization: ${basic:jürgen:päss}
+
+# Account state.
+GET /api/hello
+Authorization: ${basic:locked:locked}
+
+GET /api/hello
+Authorization: ${basic:disabled:disabled}
+
+GET /api/hello
+Authorization: ${basic:expired:expired}
+
+GET /api/hello
+Authorization: ${basic:stale:stale}
+
+GET /api/hello
+Authorization: ${basic:locked:wrong}
+
+# A stored password with no {id}.
+GET /api/hello
+Authorization: ${basic:nohash:plain}
+
+# Roles and authorities.
+GET /admin/hello
+
+GET /admin/hello
+Authorization: ${basic:user:password}
+
+GET /admin/hello
+Authorization: ${basic:admin:admin}
+
+GET /admin/hello
+Authorization: ${basic:staff:staff}
+
+GET /user/hello
+Authorization: ${basic:user:password}
+
+GET /user/hello
+Authorization: ${basic:staff:staff}
+
+GET /user/hello
+Authorization: ${basic:writer:writer}
+
+GET /a/authority
+Authorization: ${basic:staff:staff}
+
+GET /a/authority
+Authorization: ${basic:writer:writer}
+
+GET /a/authority
+Authorization: ${basic:user:password}
+
+GET /a/deny/x
+
+GET /a/deny/x
+Authorization: ${basic:admin:admin}
+
+GET /a/full/x
+Authorization: ${basic:user:password}
+
+GET /a/full/x
+
+GET /a/anon
+
+GET /a/anon
+Authorization: ${basic:user:password}
+
+GET /a/expr/x
+Authorization: ${basic:staff:staff}
+
+GET /a/expr/x
+Authorization: ${basic:admin:admin}
+
+GET /a/expr/x
+Authorization: ${basic:user:password}
+
+GET /a/expr/x
+
+# Rules by method.
+DELETE /api/items/1
+Authorization: ${basic:user:password}
+
+DELETE /api/items/1
+Authorization: ${basic:admin:admin}
+
+DELETE /api/items/1
+
+POST /api/items
+Authorization: ${basic:user:password}
+Content-Type: application/json
+> {"name":"x"}
+
+POST /api/items
+Authorization: ${basic:writer:writer}
+Content-Type: application/json
+> {"name":"x"}
+
+POST /api/items/other
+Authorization: ${basic:user:password}
+
+PUT /api/items
+Authorization: ${basic:user:password}
+
+PATCH /api/items
+Authorization: ${basic:user:password}
+
+OPTIONS /api/items
+
+OPTIONS /admin/hello
+
+HEAD /api/hello
+
+HEAD /api/hello
+Authorization: ${basic:user:password}
+
+HEAD /public/hello
+
+# Pattern matching.
+GET /admin
+
+GET /admin/
+
+GET /admin/a/b/c
+
+GET /ADMIN/hello
+Authorization: ${basic:user:password}
+
+GET /Admin/hello
+
+GET /adminx
+Authorization: ${basic:user:password}
+
+GET /public
+
+GET /public/
+
+GET /publicx
+
+GET /a/exact
+Authorization: ${basic:user:password}
+
+GET /a/exact/
+Authorization: ${basic:user:password}
+
+GET /a/exact.json
+Authorization: ${basic:user:password}
+
+GET /a/exact/more
+Authorization: ${basic:user:password}
+
+GET /a/exact?x=/admin/
+Authorization: ${basic:user:password}
+
+GET /a/files/report.json
+
+GET /a/files/report.xml
+
+GET /a/files/sub/report.json
+
+GET /a/files/.json
+
+GET /a/item/5
+
+GET /a/item/5/
+
+GET /a/item/5/more
+
+GET /a/item/
+
+GET /a/item
+
+GET /a/Case
+
+GET /a/case
+
+GET /a/one/x/end
+
+GET /a/one/x/y/end
+
+GET /a/one//end
+
+GET /a/one/%20/end
+
+GET /a/files/re%70ort.json
+
+GET /public/%68ello
+
+GET /%70ublic/hello
+
+GET /a/files/r%C3%A9sum%C3%A9.json
+
+# Paths with no handler.
+GET /missing/open/x
+
+GET /missing/closed
+
+GET /missing/closed
+Authorization: ${basic:user:password}
+
+POST /missing/open/x
+
+# The application throws from a handler.
+GET /public/throw/denied
+
+GET /public/throw/denied
+Authorization: ${basic:user:password}
+
+GET /public/throw/auth
+
+GET /public/throw/auth
+Authorization: ${basic:user:password}
+
+# Requests the firewall rejects, and near misses.
+GET /public//hello
+
+GET //public/hello
+
+GET /public/hello//
+
+GET /public/./hello
+
+GET /public/../admin/hello
+
+GET /public/..
+
+GET /public/hello/.
+
+GET /public/%2e/hello
+
+GET /public/%2E%2E/admin/hello
+
+GET /public/.hidden
+
+GET /public/a..b
+
+GET /public/...
+
+GET /public;x=1/hello
+
+GET /public/hello;jsessionid=ABC
+
+GET /public/hello%3Bx
+
+GET /public/hello%3bx
+
+GET /public/a%2Fb
+
+GET /public/a%2fb
+
+GET /public/a%5Cb
+
+GET /public/a%5cb
+
+GET /public/a\b
+
+GET /public/a%25b
+
+GET /public/a%2525b
+
+GET /public/a%00b
+
+GET /public/a%0Ab
+
+GET /public/a%0ab
+
+GET /public/a%0Db
+
+GET /public/a%09b
+
+GET /public/a%7Fb
+
+GET /public/a%E2%80%A8b
+
+GET /public/a%E2%80%A9b
+
+GET /public/a%20b
+
+GET /public/a+b
+
+GET /public/a%2Bb
+
+GET /public/a%3Fb
+
+GET /public/a%23b
+
+GET /public/a%26b
+
+GET /public/a%3Db
+
+GET /public/a%7Bb%7D
+
+GET /public/caf%C3%A9
+
+GET /public/a%FFb
+
+GET /public/a%b
+
+GET /public/a%zzb
+
+GET /public/hello?x=%2F..%2F&y=;;//
+
+GET /public/hello?x=%0a
+
+GET /public/hello#fragment
+
+FOO /public/hello
+
+TRACE /public/hello
+
+CONNECT /public/hello
+
+get /public/hello
+
+GET /public/hello
+X-Forwarded-Prefix: /x
+
+GET /public/hello
+Header-With-Newline: a%0d%0ab

@@ -1,0 +1,113 @@
+# A token service: stateless, the application's filter before the standard ones,
+# trace filters placed around them, JSON entry point and denied handler.
+
+GET /public/hello
+
+GET /api/hello
+
+GET /api/hello
+Authorization: Bearer alice|ROLE_USER
+
+GET /api/hello
+Authorization: Bearer alice
+
+GET /api/hello
+Authorization: Bearer alice|ROLE_USER,perm:read
+
+GET /api/hello
+Authorization: Bearer u:admin
+
+GET /api/hello
+Authorization: Bearer u:locked
+
+GET /api/hello
+Authorization: Bearer u:nobody
+
+GET /admin/hello
+Authorization: Bearer alice|ROLE_USER
+
+GET /admin/hello
+Authorization: Bearer root|ROLE_ADMIN
+
+GET /admin/hello
+Authorization: Bearer u:admin
+
+GET /admin/hello
+
+GET /api/hello
+Authorization: Bearer bad
+
+GET /api/hello
+Authorization: Bearer written
+
+GET /api/hello
+Authorization: Bearer throw
+
+GET /public/hello
+Authorization: Bearer bad
+
+GET /public/hello
+Authorization: Bearer alice|ROLE_USER
+
+GET /api/hello
+Authorization: ${basic:user:password}
+
+GET /api/hello
+Authorization: bearer alice|ROLE_USER
+
+# The context is cleared after the token filter set it.
+GET /api/hello
+Authorization: Bearer alice|ROLE_USER
+X-Clear: 1
+
+GET /public/hello
+Authorization: Bearer alice|ROLE_USER
+X-Clear: 1
+
+POST /api/items
+Authorization: Bearer alice|ROLE_USER
+
+# The login endpoint: the AuthenticationManager bean called by the application.
+POST /public/login?u=user&p=password
+
+POST /public/login?u=admin&p=admin
+
+POST /public/login?u=user&p=wrong
+
+POST /public/login?u=nobody&p=x
+
+POST /public/login?u=locked&p=locked
+
+POST /public/login?u=disabled&p=disabled
+
+POST /public/login?u=expired&p=expired
+
+POST /public/login?u=stale&p=stale
+
+POST /public/login?u=locked&p=wrong
+
+POST /public/login?u=&p=
+
+POST /public/login?u=nohash&p=plain
+
+POST /public/login?u=staff&p=staff
+
+GET /public/throw/denied
+
+GET /public/throw/denied
+Authorization: Bearer alice|ROLE_USER
+
+GET /public/throw/auth
+Authorization: Bearer alice|ROLE_USER
+
+GET /missing/closed
+
+GET /missing/closed
+Authorization: Bearer alice|ROLE_USER
+
+== no-session
+GET /session/create
+Authorization: Bearer alice|ROLE_USER
+
+GET /api/hello
+==

@@ -1,0 +1,130 @@
+# The cookie token repository: /a with the default request handler, /b with the plain
+# attribute handler, /c ignoring some paths (session repository), /d HttpOnly cookie.
+
+GET /a/open/x
+
+GET /a/x
+Authorization: ${basic:user:password}
+
+POST /a/x
+Authorization: ${basic:user:password}
+
+POST /a/open/x
+
+== a-raw-cookie-value
+GET /a/csrf
+@ capture masked=json:token
+@ capture raw=cookie:XSRF-TOKEN
+
+POST /a/open/x
+X-XSRF-TOKEN: ${raw}
+
+POST /a/open/x
+X-XSRF-TOKEN: ${masked}
+
+POST /a/open/x?_csrf=${masked}
+
+POST /a/open/x
+X-CSRF-TOKEN: ${masked}
+
+POST /a/open/x
+X-XSRF-TOKEN: ${masked}
+@ nocookies
+
+GET /a/open/x
+
+GET /a/csrf
+
+==
+POST /a/open/x
+Cookie: XSRF-TOKEN=11111111-2222-3333-4444-555555555555
+X-XSRF-TOKEN: 11111111-2222-3333-4444-555555555555
+
+POST /a/open/x
+Cookie: XSRF-TOKEN=11111111-2222-3333-4444-555555555555
+
+GET /a/csrf
+Cookie: XSRF-TOKEN=11111111-2222-3333-4444-555555555555
+
+== a-authenticate
+GET /a/csrf
+@ capture masked=json:token
+
+POST /a/x
+Authorization: ${basic:user:password}
+X-XSRF-TOKEN: ${masked}
+
+POST /a/x
+Authorization: ${basic:user:password}
+X-XSRF-TOKEN: ${masked}
+==
+
+GET /b/open/x
+
+POST /b/open/x
+
+== b-raw-cookie-value
+GET /b/csrf
+@ capture token=json:token
+@ capture raw=cookie:XSRF-TOKEN
+
+POST /b/open/x
+X-XSRF-TOKEN: ${raw}
+
+POST /b/open/x
+X-XSRF-TOKEN: ${token}
+
+POST /b/open/x?_csrf=${raw}
+
+POST /b/open/x
+X-XSRF-TOKEN: ${raw}x
+
+POST /b/x
+Authorization: ${basic:user:password}
+X-XSRF-TOKEN: ${raw}
+
+==
+POST /b/open/x
+Cookie: XSRF-TOKEN=11111111-2222-3333-4444-555555555555
+X-XSRF-TOKEN: 11111111-2222-3333-4444-555555555555
+
+POST /b/open/x
+Cookie: XSRF-TOKEN=anything
+X-XSRF-TOKEN: anything
+
+POST /b/open/x
+Cookie: XSRF-TOKEN=
+X-XSRF-TOKEN: 
+
+POST /b/open/x
+Cookie: XSRF-TOKEN=11111111-2222-3333-4444-555555555555
+X-XSRF-TOKEN: 11111111-2222-3333-4444-555555555556
+==
+
+POST /c/hook/x
+
+POST /c/hook
+
+POST /c/open/x
+
+DELETE /c/hook/x
+
+== c-token
+GET /c/csrf
+@ capture masked=json:token
+
+POST /c/open/x
+X-CSRF-TOKEN: ${masked}
+==
+
+GET /d/x
+
+POST /d/x
+
+== d-cookie
+GET /d/csrf
+@ capture masked=json:token
+
+POST /d/x
+X-XSRF-TOKEN: ${masked}
+==

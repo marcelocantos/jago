@@ -1,0 +1,53 @@
+# HTTP Basic; /error is NOT open, so the error dispatch is itself subject to the rules;
+# Boot's default error body (no message).
+
+GET /public/hello
+
+GET /api/hello
+
+GET /api/hello
+Authorization: ${basic:user:password}
+
+GET /api/hello
+Authorization: ${basic:user:wrong}
+
+GET /admin/hello
+Authorization: ${basic:user:password}
+
+GET /admin/hello
+Authorization: ${basic:admin:admin}
+
+GET /admin/hello
+
+POST /api/hello
+
+GET /missing/open/x
+
+GET /missing/open/x
+Authorization: ${basic:user:password}
+
+GET /missing/closed
+
+GET /missing/closed
+Authorization: ${basic:user:password}
+
+GET /public//hello
+
+GET /public//hello
+Authorization: ${basic:user:password}
+
+GET /public/throw/denied
+
+GET /public/throw/denied
+Authorization: ${basic:user:password}
+
+GET /public/throw/auth
+Authorization: ${basic:user:password}
+
+GET /error
+
+GET /error
+Authorization: ${basic:user:password}
+
+GET /api/hello
+Authorization: ${basic:nohash:plain}

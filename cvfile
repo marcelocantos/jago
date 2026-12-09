@@ -1,6 +1,9 @@
 # Shared by several roles: add targets, do not rewrite others'.
 # Long runs go through here: cv -d -pool default -label <name> <target>
 
+# A go.work in the parent directory does not list this module.
+GOWORK = off
+
 !build:
     go build ./...
 

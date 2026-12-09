@@ -1,0 +1,513 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+package classfile
+
+import (
+	"encoding/binary"
+	"fmt"
+	"sort"
+)
+
+// Code is a method body reduced to what refers outside the method: the
+// instructions that name a class, a member, a constant or a call site.
+type Code struct {
+	Refs     []Ref
+	Handlers []string // catch types, in table order; "" is catch-all
+	Err      error    // non-nil when the bytecode could not be decoded
+}
+
+// Ref is one referring instruction.
+type Ref struct {
+	PC   int
+	Line int // source line, 0 if unknown
+	Op   uint8
+	// Member is set for field and method instructions.
+	Member MemberRef
+	// Class is set for new, anewarray, checkcast, instanceof and
+	// multianewarray.
+	Class string
+	// Const is set for ldc of a string, class, method handle or method
+	// type (numeric constants are not recorded).
+	Const any
+	// Dynamic is set for invokedynamic.
+	Dynamic *Dynamic
+	// Recv and Args are what is statically known about the receiver and
+	// each argument of an invoke: a string, a ClassConst, an int32, Null,
+	// or nil when unknown.
+	Recv any
+	Args []any
+}
+
+// Null is the known value of aconst_null.
+type Null struct{}
+
+// Opcodes that appear in Ref.Op.
+const (
+	OpLdc             = 0x12
+	OpGetstatic       = 0xb2
+	OpPutstatic       = 0xb3
+	OpGetfield        = 0xb4
+	OpPutfield        = 0xb5
+	OpInvokevirtual   = 0xb6
+	OpInvokespecial   = 0xb7
+	OpInvokestatic    = 0xb8
+	OpInvokeinterface = 0xb9
+	OpInvokedynamic   = 0xba
+	OpNew             = 0xbb
+	OpAnewarray       = 0xbd
+	OpCheckcast       = 0xc0
+	OpInstanceof      = 0xc1
+	OpMultianewarray  = 0xc5
+)
+
+// IsInvoke reports whether the reference is a method call.
+func (r *Ref) IsInvoke() bool { return r.Op >= OpInvokevirtual && r.Op <= OpInvokedynamic }
+
+type sval struct {
+	c    any
+	wide bool
+}
+
+type symStack struct{ s []sval }
+
+func (st *symStack) push(v sval) { st.s = append(st.s, v) }
+
+// pop returns an unknown narrow value when the tracked stack is empty:
+// knowledge is dropped at every join point, so the true stack may be
+// deeper than the tracked one.
+func (st *symStack) pop() sval {
+	if len(st.s) == 0 {
+		return sval{}
+	}
+	v := st.s[len(st.s)-1]
+	st.s = st.s[:len(st.s)-1]
+	return v
+}
+
+func (st *symStack) popN(n int) {
+	for i := 0; i < n; i++ {
+		st.pop()
+	}
+}
+
+func (st *symStack) clear() { st.s = st.s[:0] }
+
+func (c *Class) code(r *reader) *Code {
+	r.u2() // max_stack
+	r.u2() // max_locals
+	bc := r.bytes(int(r.u4()))
+	out := &Code{}
+	targets := map[int]bool{}
+	for i, n := 0, int(r.u2()); i < n; i++ {
+		r.u2()
+		r.u2()
+		targets[int(r.u2())] = true
+		out.Handlers = append(out.Handlers, c.className(r.u2()))
+	}
+	type lineEntry struct{ pc, line int }
+	var lines []lineEntry
+	for i, n := 0, int(r.u2()); i < n; i++ {
+		name := c.utf8(r.u2())
+		body := &reader{b: r.bytes(int(r.u4()))}
+		if name == "LineNumberTable" {
+			for j, m := 0, int(body.u2()); j < m; j++ {
+				lines = append(lines, lineEntry{int(body.u2()), int(body.u2())})
+			}
+		}
+	}
+	if r.err != nil {
+		out.Err = r.err
+		return out
+	}
+	sort.Slice(lines, func(i, j int) bool { return lines[i].pc < lines[j].pc })
+	lineAt := func(pc int) int {
+		i := sort.Search(len(lines), func(i int) bool { return lines[i].pc > pc })
+		if i == 0 {
+			return 0
+		}
+		return lines[i-1].line
+	}
+
+	// Pass 1: branch targets.
+	if err := walk(bc, func(pc int, op uint8, operand []byte, wide bool) {
+		switch {
+		case op >= 0x99 && op <= 0xa8, op == 0xc6, op == 0xc7:
+			targets[pc+int(int16(binary.BigEndian.Uint16(operand)))] = true
+		case op == 0xc8, op == 0xc9:
+			targets[pc+int(int32(binary.BigEndian.Uint32(operand)))] = true
+		case op == 0xaa, op == 0xab:
+			pad := (4 - (pc+1)%4) % 4
+			p := operand[pad:]
+			targets[pc+int(int32(binary.BigEndian.Uint32(p)))] = true
+			if op == 0xaa {
+				lo := int32(binary.BigEndian.Uint32(p[4:]))
+				hi := int32(binary.BigEndian.Uint32(p[8:]))
+				for k := 0; k <= int(hi-lo); k++ {
+					targets[pc+int(int32(binary.BigEndian.Uint32(p[12+4*k:])))] = true
+				}
+			} else {
+				n := int(binary.BigEndian.Uint32(p[4:]))
+				for k := 0; k < n; k++ {
+					targets[pc+int(int32(binary.BigEndian.Uint32(p[8+8*k+4:])))] = true
+				}
+			}
+		}
+	}); err != nil {
+		out.Err = err
+		return out
+	}
+
+	// Pass 2: symbolic stack, references.
+	st := &symStack{}
+	u2 := func(b []byte) uint16 { return binary.BigEndian.Uint16(b) }
+	_ = walk(bc, func(pc int, op uint8, operand []byte, wide bool) {
+		if targets[pc] {
+			st.clear()
+		}
+		ref := Ref{PC: pc, Line: lineAt(pc), Op: op}
+		emit := false
+		switch {
+		case op == 0x00: // nop
+		case op == 0x01:
+			st.push(sval{c: Null{}})
+		case op >= 0x02 && op <= 0x08:
+			st.push(sval{c: int32(op) - 3})
+		case op == 0x09, op == 0x0a, op == 0x0e, op == 0x0f:
+			st.push(sval{wide: true})
+		case op >= 0x0b && op <= 0x0d:
+			st.push(sval{})
+		case op == 0x10:
+			st.push(sval{c: int32(int8(operand[0]))})
+		case op == 0x11:
+			st.push(sval{c: int32(int16(u2(operand)))})
+		case op == 0x12, op == 0x13:
+			var idx uint16
+			if op == 0x12 {
+				idx = uint16(operand[0])
+			} else {
+				idx = u2(operand)
+			}
+			k := c.constant(idx)
+			switch k.(type) {
+			case string, ClassConst, MethodHandle, MethodType, Dynamic:
+				ref.Op = OpLdc
+				ref.Const = k
+				emit = true
+				st.push(sval{c: k})
+			case int32:
+				st.push(sval{c: k})
+			default:
+				st.push(sval{})
+			}
+		case op == 0x14:
+			st.push(sval{wide: true})
+		case op == 0x15, op == 0x17, op == 0x19:
+			st.push(sval{})
+		case op == 0x16, op == 0x18:
+			st.push(sval{wide: true})
+		case op >= 0x1a && op <= 0x2d:
+			k := (op - 0x1a) / 4 // 0 i, 1 l, 2 f, 3 d, 4 a
+			st.push(sval{wide: k == 1 || k == 3})
+		case op >= 0x2e && op <= 0x35:
+			st.popN(2)
+			st.push(sval{wide: op == 0x2f || op == 0x31})
+		case op >= 0x36 && op <= 0x4e:
+			st.pop()
+		case op >= 0x4f && op <= 0x56:
+			st.popN(3)
+		case op == 0x57:
+			st.pop()
+		case op == 0x58:
+			if v := st.pop(); !v.wide {
+				st.pop()
+			}
+		case op == 0x59:
+			v := st.pop()
+			st.push(v)
+			st.push(v)
+		case op == 0x5a:
+			a, b := st.pop(), st.pop()
+			st.push(a)
+			st.push(b)
+			st.push(a)
+		case op == 0x5b:
+			a, b := st.pop(), st.pop()
+			if b.wide {
+				st.push(a)
+				st.push(b)
+				st.push(a)
+			} else {
+				d := st.pop()
+				st.push(a)
+				st.push(d)
+				st.push(b)
+				st.push(a)
+			}
+		case op == 0x5c:
+			a := st.pop()
+			if a.wide {
+				st.push(a)
+				st.push(a)
+			} else {
+				b := st.pop()
+				st.push(b)
+				st.push(a)
+				st.push(b)
+				st.push(a)
+			}
+		case op == 0x5d, op == 0x5e:
+			// Rare in javac output; give up on what is known here.
+			st.clear()
+		case op == 0x5f:
+			a, b := st.pop(), st.pop()
+			st.push(a)
+			st.push(b)
+		case op >= 0x60 && op <= 0x73:
+			st.popN(2)
+			st.push(sval{wide: op&1 == 1})
+		case op >= 0x74 && op <= 0x77:
+			st.pop()
+			st.push(sval{wide: op&1 == 1})
+		case op >= 0x78 && op <= 0x83:
+			st.popN(2)
+			st.push(sval{wide: op&1 == 1})
+		case op == 0x84: // iinc
+		case op >= 0x85 && op <= 0x93:
+			st.pop()
+			st.push(sval{wide: op == 0x85 || op == 0x87 || op == 0x8a || op == 0x8c || op == 0x8d || op == 0x8f})
+		case op >= 0x94 && op <= 0x98:
+			st.popN(2)
+			st.push(sval{})
+		case op >= 0x99 && op <= 0x9e, op == 0xc6, op == 0xc7:
+			st.pop()
+		case op >= 0x9f && op <= 0xa6:
+			st.popN(2)
+		case op == 0xa7, op == 0xc8:
+			st.clear()
+		case op == 0xa8, op == 0xc9:
+			st.push(sval{})
+		case op == 0xa9:
+			st.clear()
+		case op == 0xaa, op == 0xab:
+			st.clear()
+		case op >= 0xac && op <= 0xb1, op == 0xbf:
+			st.clear()
+		case op >= 0xb2 && op <= 0xb5:
+			ref.Member = c.memberRef(u2(operand))
+			emit = true
+			w := len(ref.Member.Descriptor) > 0 && (ref.Member.Descriptor[0] == 'J' || ref.Member.Descriptor[0] == 'D')
+			switch op {
+			case 0xb2:
+				st.push(sval{wide: w})
+			case 0xb3:
+				st.pop()
+			case 0xb4:
+				st.pop()
+				st.push(sval{wide: w})
+			case 0xb5:
+				st.popN(2)
+			}
+		case op >= 0xb6 && op <= 0xba:
+			emit = true
+			var desc string
+			if op == 0xba {
+				d, _ := c.constant(u2(operand)).(Dynamic)
+				ref.Dynamic = &d
+				desc = d.Descriptor
+			} else {
+				ref.Member = c.memberRef(u2(operand))
+				desc = ref.Member.Descriptor
+			}
+			params, ret := SplitDescriptor(desc)
+			ref.Args = make([]any, len(params))
+			for i := len(params) - 1; i >= 0; i-- {
+				ref.Args[i] = st.pop().c
+			}
+			if op != 0xb8 && op != 0xba {
+				ref.Recv = st.pop().c
+			}
+			if ret != "V" {
+				st.push(sval{wide: ret == "J" || ret == "D"})
+			}
+		case op == 0xbb:
+			ref.Class = c.className(u2(operand))
+			emit = true
+			st.push(sval{})
+		case op == 0xbc:
+			st.pop()
+			st.push(sval{})
+		case op == 0xbd:
+			ref.Class = c.className(u2(operand))
+			emit = true
+			st.pop()
+			st.push(sval{})
+		case op == 0xbe:
+			st.pop()
+			st.push(sval{})
+		case op == 0xc0:
+			ref.Class = c.className(u2(operand))
+			emit = true
+			// The value is unchanged by a cast.
+		case op == 0xc1:
+			ref.Class = c.className(u2(operand))
+			emit = true
+			st.pop()
+			st.push(sval{})
+		case op == 0xc2, op == 0xc3:
+			st.pop()
+		case op == 0xc5:
+			ref.Class = c.className(u2(operand))
+			emit = true
+			st.popN(int(operand[2]))
+			st.push(sval{})
+		}
+		if emit {
+			out.Refs = append(out.Refs, ref)
+		}
+	})
+	return out
+}
+
+// walk decodes instruction boundaries and calls f for each instruction
+// with its operand bytes (for the switches, including padding).
+func walk(bc []byte, f func(pc int, op uint8, operand []byte, wide bool)) error {
+	for pc := 0; pc < len(bc); {
+		op := bc[pc]
+		n := 0
+		wide := false
+		switch {
+		case op == 0xc4: // wide
+			if pc+1 >= len(bc) {
+				return fmt.Errorf("classfile: truncated wide at %d", pc)
+			}
+			wide = true
+			sub := bc[pc+1]
+			size := 4
+			if sub == 0x84 {
+				size = 6
+			}
+			if pc+size > len(bc) {
+				return fmt.Errorf("classfile: truncated wide at %d", pc)
+			}
+			f(pc, sub, bc[pc+2:pc+size], true)
+			pc += size
+			continue
+		case op == 0xaa:
+			pad := (4 - (pc+1)%4) % 4
+			base := pc + 1 + pad
+			if base+12 > len(bc) {
+				return fmt.Errorf("classfile: truncated tableswitch at %d", pc)
+			}
+			lo := int32(binary.BigEndian.Uint32(bc[base+4:]))
+			hi := int32(binary.BigEndian.Uint32(bc[base+8:]))
+			if hi < lo {
+				return fmt.Errorf("classfile: bad tableswitch at %d", pc)
+			}
+			n = pad + 12 + 4*int(hi-lo+1)
+		case op == 0xab:
+			pad := (4 - (pc+1)%4) % 4
+			base := pc + 1 + pad
+			if base+8 > len(bc) {
+				return fmt.Errorf("classfile: truncated lookupswitch at %d", pc)
+			}
+			np := int(binary.BigEndian.Uint32(bc[base+4:]))
+			n = pad + 8 + 8*np
+		default:
+			n = operandLen[op]
+			if n < 0 {
+				return fmt.Errorf("classfile: unknown opcode 0x%02x at %d", op, pc)
+			}
+		}
+		if pc+1+n > len(bc) {
+			return fmt.Errorf("classfile: truncated instruction 0x%02x at %d", op, pc)
+		}
+		f(pc, op, bc[pc+1:pc+1+n], wide)
+		pc += 1 + n
+	}
+	return nil
+}
+
+// operandLen is the operand byte count per opcode; -1 for opcodes that
+// do not exist. Switches and wide are handled by walk.
+var operandLen = func() [256]int {
+	var t [256]int
+	for i := range t {
+		t[i] = -1
+	}
+	for i := 0x00; i <= 0xc9; i++ {
+		t[i] = 0
+	}
+	for _, op := range []int{0x10, 0x12, 0x15, 0x16, 0x17, 0x18, 0x19, 0x36, 0x37, 0x38, 0x39, 0x3a, 0xa9, 0xbc} {
+		t[op] = 1
+	}
+	for _, op := range []int{0x11, 0x13, 0x14, 0x84, 0xb2, 0xb3, 0xb4, 0xb5, 0xb6, 0xb7, 0xb8, 0xbb, 0xbd, 0xc0, 0xc1, 0xc6, 0xc7} {
+		t[op] = 2
+	}
+	for op := 0x99; op <= 0xa8; op++ {
+		t[op] = 2
+	}
+	t[0xc5] = 3
+	for _, op := range []int{0xb9, 0xba, 0xc8, 0xc9} {
+		t[op] = 4
+	}
+	return t
+}()
+
+// SplitDescriptor splits a method descriptor into parameter descriptors
+// and the return descriptor.
+func SplitDescriptor(desc string) (params []string, ret string) {
+	if len(desc) == 0 || desc[0] != '(' {
+		return nil, desc
+	}
+	i := 1
+	for i < len(desc) && desc[i] != ')' {
+		start := i
+		for i < len(desc) && desc[i] == '[' {
+			i++
+		}
+		if i < len(desc) && desc[i] == 'L' {
+			for i < len(desc) && desc[i] != ';' {
+				i++
+			}
+		}
+		i++
+		if i > len(desc) {
+			i = len(desc)
+		}
+		params = append(params, desc[start:i])
+	}
+	if i < len(desc) {
+		ret = desc[i+1:]
+	}
+	return params, ret
+}
+
+// DescriptorClasses returns the class names (internal form) that a
+// field or method descriptor, or a generic signature, mentions.
+func DescriptorClasses(desc string) []string {
+	var out []string
+	for i := 0; i < len(desc); i++ {
+		if desc[i] != 'L' {
+			continue
+		}
+		// In a generic signature 'L' may also appear inside identifiers;
+		// a class type always follows one of these positions.
+		if i > 0 {
+			switch desc[i-1] {
+			case '(', ')', ';', '[', '<', ':', '+', '-', '*', '^', '>', 'V', 'Z', 'B', 'C', 'S', 'I', 'J', 'F', 'D':
+			default:
+				continue
+			}
+		}
+		j := i + 1
+		for j < len(desc) && desc[j] != ';' && desc[j] != '<' {
+			j++
+		}
+		if j > i+1 && j < len(desc) {
+			out = append(out, desc[i+1:j])
+		}
+		i = j - 1
+	}
+	return out
+}

@@ -517,6 +517,7 @@ types:
       "reset()Ljava/util/regex/Matcher;": {go: Reset}
       "quoteReplacement(Ljava/lang/String;)Ljava/lang/String;": {go: "java.MatcherQuoteReplacement($0)"}
 
+  java/util/IllegalFormatException: {go: java.Throwable, embed: java.IllegalFormatException, supers: [java/lang/IllegalArgumentException]}
   java/util/NoSuchElementException: {go: java.Throwable, embed: java.NoSuchElementException, supers: [java/lang/RuntimeException], members: *throwable}
   java/util/ConcurrentModificationException: {go: java.Throwable, embed: java.ConcurrentModificationException, supers: [java/lang/RuntimeException], members: *throwable}
   java/util/EmptyStackException:

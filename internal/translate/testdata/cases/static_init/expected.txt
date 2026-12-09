@@ -1,0 +1,31 @@
+const
+42
+5
+6
+main.start
+after const
+A.first
+A.static-block
+B.init sees A.counter=0
+A.second
+A.touch
+A.inst-field
+A.inst-block
+A.ctor
+A.inst-field
+A.inst-block
+A.ctor
+Parent.static
+Child.static
+Parent.field
+Parent.ctor
+Child.field
+Child.ctor
+Parent.field
+Parent.ctor
+Child.field
+Child.ctor
+after compile-time constant
+Lazy.init
+init failed: java.lang.NumberFormatException: For input string: "not a number"
+Could not initialize class cases.static_init.Main$Failing

@@ -484,6 +484,9 @@ func (f *fn) neverNull(n *frontend.Node) bool {
 	case "NEW_CLASS", "NEW_ARRAY", "STRING_LITERAL", "LAMBDA_EXPRESSION", "MEMBER_REFERENCE":
 		return true
 	case "IDENTIFIER":
+		if n.Sym != nil && n.Sym.Kind == "EXCEPTION_PARAMETER" && !f.mutated[n.Sym.ID] {
+			return true
+		}
 		return n.Str("name") == "this" || n.Str("name") == "super"
 	case "PLUS":
 		return parseType(n.Type).isString()

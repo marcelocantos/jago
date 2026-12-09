@@ -538,6 +538,16 @@ func stmtCompletes(n *frontend.Node) bool {
 	return true
 }
 
+// isStatement reports whether a rule case's body is a statement (an
+// expression statement or a throw), not a value.
+func isStatement(n *frontend.Node) bool {
+	switch n.Kind {
+	case "EXPRESSION_STATEMENT", "THROW", "RETURN", "BLOCK", "IF", "FOR_LOOP", "WHILE_LOOP", "TRY", "SWITCH", "YIELD":
+		return true
+	}
+	return false
+}
+
 // switchSelector translates the selector of a constant switch and
 // returns the type its cases are compared at.
 func (f *fn) switchSelector(n *frontend.Node) (code string, t *jtype, enum *classInfo) {
@@ -617,7 +627,7 @@ func (f *fn) switchBody(n *frontend.Node, cases []*switchCase, exprBody func(*fr
 			case body == nil:
 			case body.Kind == "BLOCK":
 				b.WriteString(f.blockBody(body))
-			case body.Kind == "THROW" || body.Kind == "RETURN":
+			case isStatement(body):
 				b.WriteString(f.stmt(body))
 			default:
 				b.WriteString(f.hoist(body) + exprBody(body) + "\n")
@@ -738,7 +748,7 @@ func (f *fn) patternSwitch(n *frontend.Node, cases []*switchCase, isExpr bool) s
 			case body == nil:
 			case body.Kind == "BLOCK":
 				out = f.blockBody(body)
-			case body.Kind == "THROW" || body.Kind == "RETURN":
+			case isStatement(body):
 				out = f.stmt(body)
 			case isExpr:
 				out = f.hoist(body) + "return " + f.exprAs(body, result) + "\n"

@@ -1,0 +1,27 @@
+Shape(rect) describes as rect with area 0.0
+Shape(square) describes as square(null) square with area 0.0
+Shape[rect with area 6.0]
+Shape[square(initialised) square with area 16.0]
+2
+derived
+hello from derived
+base secret
+Base.kind Derived.kind
+base+derived
+hello from more/derived
+true
+true
+false
+base+more/derived
+class cases.inheritance.Main$Derived cannot be cast to class cases.inheritance.Main$MoreDerived (cases.inheritance.Main$Derived and cases.inheritance.Main$MoreDerived are in unnamed module of loader 'app')
+cases.inheritance.Main$Derived
+Derived
+true
+false
+child field / parent field / parent field / parent field
+parent field
+true false
+true
+base
+derived
+more/derived

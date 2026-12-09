@@ -1,0 +1,24 @@
+Point[x=3, y=4]
+3 4 5.0
+true
+false
+true
+97
+Point[x=5, y=5]
+Point[x=9, y=4]
+Point[x=0, y=0]
+negative: -1,2
+Named[name=n, tags=[a, b], weight=1.5, active=true, grade=A, id=99]
+-1197442939
+true
+Named[name=null, tags=null, weight=0.0, active=false, grade=z, id=0]
+1192539
+2..9 2 9
+v true false Wrapper[value=v] Wrapper[value=null]
+2
+3.141592653589793
+Circle[r=1.0]
+false
+true
+matched 4
+Point true

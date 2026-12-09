@@ -1,0 +1,56 @@
+true
+false
+true
+true
+false
+false
+true
+false
+true
+true
+true
+true
+false
+true
+true
+false
+false
+true
+255
+16
+7
+Cannot invoke "java.lang.Integer.intValue()" because "x" is null
+Cannot invoke "java.lang.Integer.intValue()" because "nothing" is null
+Cannot invoke "java.lang.Integer.intValue()" because the return value of "java.util.Map.get(Object)" is null
+Cannot invoke "java.lang.Boolean.booleanValue()" because "flag" is null
+3
+true
+false
+java.lang.Integer
+43
+false
+42 42
+Character x
+false
+1
+[300]
+300
+300 300.0
+300
+1.0
+1
+NPE in conditional
+-34
+9000000000
+1000.0
+true
+For input string: "12x"
+For input string: ""
+For input string: "99999999999"
+ff ffffffff 101
+2147483647 -1 5
+true X 7
+1 true
+13
+A
+66

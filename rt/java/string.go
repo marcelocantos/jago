@@ -166,31 +166,30 @@ func StringCodePointAt(s string, i int32) int32 {
 	return int32(c)
 }
 
+func rangeMessage(begin, end, length int32) string {
+	return "Range [" + IntToString(begin) + ", " + IntToString(end) + ") out of bounds for length " + IntToString(length)
+}
+
 // StringSubstring is String.substring(begin, end).
 func StringSubstring(s string, begin, end int32) string {
 	if isASCII(s) {
 		n := int32(len(s))
 		if begin < 0 || end > n || begin > end {
-			panic(newStringIndexOutOfBounds("begin " + IntToString(begin) + ", end " + IntToString(end) + ", length " + IntToString(n)))
+			panic(newStringIndexOutOfBounds(rangeMessage(begin, end, n)))
 		}
 		return s[begin:end]
 	}
 	u := units(s)
 	n := int32(len(u))
 	if begin < 0 || end > n || begin > end {
-		panic(newStringIndexOutOfBounds("begin " + IntToString(begin) + ", end " + IntToString(end) + ", length " + IntToString(n)))
+		panic(newStringIndexOutOfBounds(rangeMessage(begin, end, n)))
 	}
 	return fromUnits(u[begin:end])
 }
 
 // StringSubstringFrom is String.substring(begin).
 func StringSubstringFrom(s string, begin int32) string {
-	n := StringLength(s)
-	if begin < 0 || begin > n {
-		// The JDK reports this form through the two-argument check.
-		panic(newStringIndexOutOfBounds("begin " + IntToString(begin) + ", end " + IntToString(n) + ", length " + IntToString(n)))
-	}
-	return StringSubstring(s, begin, n)
+	return StringSubstring(s, begin, StringLength(s))
 }
 
 func argString(s string) string {

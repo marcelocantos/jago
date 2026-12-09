@@ -152,6 +152,8 @@ types:
       "valueOf(D)Ljava/lang/String;": {go: "java.DoubleToString($0)"}
       "valueOf(F)Ljava/lang/String;": {go: "java.FloatToString($0)"}
       "valueOf([C)Ljava/lang/String;": {go: "java.StringValueOfChars($0)"}
+      "valueOf([CII)Ljava/lang/String;": {go: "java.StringValueOfCharsRange($0, $1, $2)"}
+      "copyValueOf([C)Ljava/lang/String;": {go: "java.StringValueOfChars($0)"}
       "format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;": {go: "java.StringFormat($0, $1)"}
       "join(Ljava/lang/CharSequence;[Ljava/lang/CharSequence;)Ljava/lang/String;": {go: "java.StringJoin($0, $1)"}
       "join(Ljava/lang/CharSequence;Ljava/lang/Iterable;)Ljava/lang/String;": {go: "java.StringJoinIterable($0, $1)"}

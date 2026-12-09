@@ -1,0 +1,26 @@
+RED
+RED 0
+GREEN RED
+GREEN
+3
+true
+false
+-2
+warmneutralcool
+RED GREEN BLUE 
+MERCURY 3.70
+EARTH 9.80
+7 12
+ADD times MUL *
+false
+true
+Op
+HIGH null
+{RED=red, BLUE=blue}
+r
+No enum constant cases.enums.Main.Color.PURPLE
+Cannot invoke "cases.enums.Main$Color.ordinal()" because "c" is null
+true
+true
+GREEN
+color: BLUE

@@ -1,0 +1,19 @@
+Hello, Ann!
+Hello, Bob, pleased to meet you. (student)
+Hello, Zed!
+true
+false
+100
+1
+60
+true
+false
+, pleased to meet you.
+class cases.interfaces.Main$Person cannot be cast to class cases.interfaces.Main$Scored (cases.interfaces.Main$Person and cases.interfaces.Main$Scored are in unnamed module of loader 'app')
+Animal Rex: Hello, Rex woof
+Rex
+Ann -> !
+Bob -> , pleased to meet you.
+Rex ->  woof
+Zed -> !
+Cannot invoke "cases.interfaces.Main$Named.name()" because "nothing" is null

@@ -330,7 +330,9 @@ func (tr *translator) build() error {
 		acc := mc.Decl.Access
 		c.isInterface = acc&classfile.AccInterface != 0
 		c.isAnnotation = acc&classfile.AccAnnotation != 0
-		c.isEnum = mc.Tree.Kind == "ENUM"
+		// The class of an enum constant's body is an ENUM tree too; it
+		// extends the enum, not java.lang.Enum.
+		c.isEnum = mc.Tree.Kind == "ENUM" && mc.Decl.Super == "java/lang/Enum"
 		c.isRecord = mc.Tree.Kind == "RECORD"
 		c.isAbstract = acc&classfile.AccAbstract != 0
 		c.isFinal = acc&classfile.AccFinal != 0

@@ -14,4 +14,5 @@ Who made and who checked each piece. Updated as pieces land.
 
 | Target | Made by | Checked by | Result |
 |---|---|---|---|
-| `rt/config` pack | Claude Sonnet 5.5 delegate | Gemini 4 Neon delegate (a trial model; review running) | 169 fixtures recorded from Spring Boot 4.2; maker's tests pass when re-run by the orchestrator |
+| `rt/config` pack | Claude Sonnet 5.5 delegate | Gemini 4 Neon delegate (a trial model) | Round 1: REJECTED (`docs/reviews/rt-config-review.md`): 23 of the reviewer's 53 new Spring-recorded cases fail, including a panic and silently ignored `spring.config.import` forms. Back with the maker |
+| Sweep (🎯T4) | Claude Fable 5.2 (orchestrator) | Grok 4.7 delegate | Round 1: NOT ACHIEVED (`docs/reviews/T4-review.md`), eleven findings; fixed by the maker; round 2 running |

@@ -1,0 +1,146 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"strings"
+
+	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/frontend"
+	"github.com/marcelocantos/jago/internal/model"
+)
+
+func main() {
+	app, err := appjar.Load(os.Args[1], nil)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("SKIPPED %d\n", len(app.Skipped))
+	for _, s := range app.Skipped {
+		fmt.Println("  SKIP", s)
+	}
+	var units []*frontend.Unit
+	if len(os.Args) > 2 && os.Args[2] != "-" {
+		units, err = frontend.Load(os.Args[2])
+		if err != nil {
+			panic(err)
+		}
+	}
+	m := model.Build(app, units)
+	fmt.Printf("DIAGS %d\n", len(m.Diagnostics))
+	for _, d := range m.Diagnostics {
+		fmt.Printf("  DIAG file=%q line=%d class=%s msg=%s\n", d.File, d.Line, d.Class, d.Message)
+	}
+	for _, n := range m.Names {
+		c := m.Classes[n]
+		fmt.Printf("CLASS %s tree=%v ann=%d\n", n, c.Tree != nil, len(c.Decl.Annotations))
+		for _, a := range c.Decl.Annotations {
+			fmt.Printf("  ANN %s vis=%v elems=%d\n", a.Type, a.Visible, len(a.Elements))
+			for _, el := range a.Elements {
+				fmt.Printf("    %s tag=%c const=%#v enum=%s/%s class=%s array=%d nested=%v\n",
+					el.Name, el.Value.Tag, el.Value.Const, el.Value.EnumType, el.Value.EnumName, el.Value.Class, len(el.Value.Array), el.Value.Annotation != nil)
+			}
+		}
+		for _, meth := range c.Methods {
+			tree := "nil"
+			line := 0
+			stmts := -1
+			params := ""
+			if meth.Tree != nil {
+				if meth.Tree.Sym != nil {
+					tree = meth.Tree.Sym.Name + meth.Tree.Sym.Desc
+				} else {
+					tree = meth.Tree.Kind
+				}
+				line = meth.Tree.Line
+				if b := meth.Tree.Child("body"); b != nil {
+					stmts = len(b.Children("statements"))
+				}
+				for _, p := range meth.Tree.Children("parameters") {
+					nm := ""
+					if p.Sym != nil {
+						nm = p.Sym.Name
+					}
+					params += fmt.Sprintf("%s:%s,", nm, p.Type)
+				}
+			}
+			errS := false
+			if meth.Decl.Code != nil && meth.Decl.Code.Err != nil {
+				errS = true
+			}
+			fmt.Printf("  M %s%s tree=%s implicit=%v line=%d stmts=%d params=[%s] codeErr=%v\n",
+				meth.Decl.Name, meth.Decl.Descriptor, tree, meth.Implicit, line, stmts, params, errS)
+		}
+	}
+	if units != nil {
+		checked, missing := m.CrossCheck()
+		fmt.Printf("CROSS checked=%d missing=%d\n", checked, len(missing))
+		for _, s := range missing {
+			fmt.Println("  MISSING", s)
+		}
+		for _, n := range m.Names {
+			c := m.Classes[n]
+			for _, meth := range c.Methods {
+				if meth.Decl.Name != "<init>" && meth.Decl.Name != "<clinit>" && meth.Decl.Name != "makeInner" && meth.Decl.Name != "inference" {
+					continue
+				}
+				fmt.Printf("CALLS %s %s%s\n", n, meth.Decl.Name, meth.Decl.Descriptor)
+				if meth.Tree != nil {
+					for _, call := range model.SourceCalls(meth.Tree) {
+						fmt.Printf("  src %s.%s%s L%d\n", call.Owner, call.Name, call.Desc, call.Line)
+					}
+				} else {
+					fmt.Printf("  src <no tree>\n")
+				}
+				for _, call := range model.BytecodeCalls(meth.Decl) {
+					fmt.Printf("  bc  %s.%s%s L%d\n", call.Owner, call.Name, call.Desc, call.Line)
+				}
+			}
+		}
+	}
+	for _, u := range units {
+		if u.Class != "stress/Stress" && u.Class != "stress/Constants" && u.Class != "stress/Deep" {
+			continue
+		}
+		u.Tree.Walk(func(n *frontend.Node) bool {
+			if n.Kind == "NEW_ARRAY" {
+				v := n.Props["dimAnnotations"]
+				fmt.Printf("LOAD %s NEW_ARRAY L%d dim=%s ann=%s\n", u.Class, n.Line, sum(v), sum(n.Props["annotations"]))
+			}
+			if n.Kind == "VARIABLE" && n.Sym != nil && n.Sym.Const != nil {
+				lit, err := frontend.DecodeLiteral(n.Sym.Const)
+				fmt.Printf("LOAD CONST %s.%s raw=%s lit=%+v err=%v\n", u.Class, n.Sym.Name, string(n.Sym.Const), lit, err)
+			}
+			switch n.Kind {
+			case "LONG_LITERAL", "DOUBLE_LITERAL", "FLOAT_LITERAL", "CHAR_LITERAL", "STRING_LITERAL", "INT_LITERAL", "BOOLEAN_LITERAL":
+				fmt.Printf("LOAD LIT %s %s L%d %#v t=%s\n", u.Class, n.Kind, n.Line, n.Props["value"], n.Type)
+			}
+			if n.Kind == "VARIABLE" && n.Sym != nil && n.Sym.ID != 0 && (n.Sym.Name == "x" || n.Sym.Name == "r" || n.Sym.Name == "w" || n.Sym.Name == "a" || n.Sym.Name == "b") {
+				fmt.Printf("LOAD LOCAL %s %s id=%d kind=%s line=%d type=%s\n", u.Class, n.Sym.Name, n.Sym.ID, n.Sym.Kind, n.Line, n.Type)
+			}
+			return true
+		})
+	}
+	_ = strings.TrimSpace
+}
+
+func sum(v any) string {
+	switch v := v.(type) {
+	case nil:
+		return "nil"
+	case []*frontend.Node:
+		kinds := ""
+		for _, n := range v {
+			if n == nil {
+				kinds += "nil,"
+				continue
+			}
+			kinds += n.Kind + ","
+		}
+		return fmt.Sprintf("nodes(%d)[%s]", len(v), kinds)
+	case []string:
+		return fmt.Sprintf("strings%v", v)
+	default:
+		return fmt.Sprintf("%T", v)
+	}
+}

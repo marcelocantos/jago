@@ -60,3 +60,8 @@ jdbcBoot ?= 3.5.16
 
 !security-record:
     make security-record
+
+# The census of the corpus (target T7). Builds every service that is
+# not held out; tens of minutes the first time.
+!census:
+    make census

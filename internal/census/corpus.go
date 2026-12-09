@@ -40,9 +40,12 @@ type CorpusService struct {
 
 // Recipe says how to build and boot a service that is not held out.
 type Recipe struct {
-	Subdir      string   `yaml:"subdir"`
-	Build       []string `yaml:"build"`
-	BuildImage  string   `yaml:"build_image"`
+	Subdir string `yaml:"subdir"`
+	// Build is the shell script that builds the service, run in the
+	// module directory with JAGO_CACHE naming a private build cache.
+	// A recipe that needs another JDK runs Docker itself.
+	Build      Script `yaml:"build"`
+	BuildImage string `yaml:"build_image"`
 	Jar         string   `yaml:"jar"`
 	SourceRoots []string `yaml:"source_roots"`
 	// The remaining fields (dependencies, boot, ready,
@@ -51,6 +54,24 @@ type Recipe struct {
 	ReferenceConfigs []struct {
 		Name string `yaml:"name"`
 	} `yaml:"reference_configs"`
+}
+
+// Script is a shell script given as one string or a list of lines.
+type Script string
+
+// UnmarshalYAML accepts a string or a sequence of strings.
+func (s *Script) UnmarshalYAML(n *yaml.Node) error {
+	var one string
+	if n.Decode(&one) == nil {
+		*s = Script(one)
+		return nil
+	}
+	var many []string
+	if err := n.Decode(&many); err != nil {
+		return err
+	}
+	*s = Script(strings.Join(many, "\n"))
+	return nil
 }
 
 // LoadCorpus reads the corpus file.
@@ -110,22 +131,14 @@ func Fetch(s *CorpusService, work string, log *os.File) (string, error) {
 	if err := os.MkdirAll(cache, 0o755); err != nil {
 		return "", err
 	}
-	for _, line := range s.Recipe.Build {
-		var err error
-		if s.Recipe.BuildImage != "" {
-			sub := s.Recipe.Subdir
-			if sub == "" {
-				sub = "."
-			}
-			err = run(src, nil, "docker", "run", "--rm", "--label", "jago-census=1",
-				"-v", src+":/src", "-v", cache+":/cache", "-e", "JAGO_CACHE=/cache", "-w", filepath.Join("/src", sub),
-				s.Recipe.BuildImage, "sh", "-c", line)
-		} else {
-			err = run(module, []string{"JAGO_CACHE=" + cache}, "sh", "-c", line)
+	env := []string{"JAGO_CACHE=" + cache}
+	if os.Getenv("JAVA_HOME") == "" {
+		if out, err := exec.Command("/usr/libexec/java_home", "-v", "21").Output(); err == nil {
+			env = append(env, "JAVA_HOME="+strings.TrimSpace(string(out)))
 		}
-		if err != nil {
-			return "", fmt.Errorf("%s: build step failed: %s", s.Name, line)
-		}
+	}
+	if err := run(module, env, "sh", "-ec", string(s.Recipe.Build)); err != nil {
+		return "", fmt.Errorf("%s: the build failed (see the log)", s.Name)
 	}
 	matches, _ := filepath.Glob(jar)
 	if len(matches) == 0 {

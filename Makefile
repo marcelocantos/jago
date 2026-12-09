@@ -94,3 +94,13 @@ security-test:
 
 security-record:
 	go run ./rt/security/testdata/recorder/driver -boot $(SECURITY_BOOT)
+
+# --- census (target T7) --------------------------------------------------
+# Fetches and builds every corpus service that is not held out, under
+# scratch, and writes docs/census. Long: run it detached
+# (cv -d -label census census).
+CENSUS_WORK := $(shell scratch-root)/jago-census
+.PHONY: census
+census:
+	go build -o bin/jago ./cmd/jago
+	bin/jago census -corpus corpus/corpus.yaml -work $(CENSUS_WORK) -o docs/census

@@ -495,15 +495,31 @@ types:
       "matches(Ljava/lang/String;Ljava/lang/CharSequence;)Z": {go: "java.PatternMatches($0, $1)"}
       "matcher(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;": {go: Matcher}
       "pattern()Ljava/lang/String;": {go: PatternString}
+      "flags()I": {go: Flags}
       "toString()Ljava/lang/String;": {go: ToString}
       "split(Ljava/lang/CharSequence;)[Ljava/lang/String;": {go: Split}
+      "split(Ljava/lang/CharSequence;I)[Ljava/lang/String;": {go: SplitLimit}
       "asPredicate()Ljava/util/function/Predicate;": {go: AsPredicate}
+      "asMatchPredicate()Ljava/util/function/Predicate;": {go: AsMatchPredicate}
+  java/util/regex/MatchResult:
+    go: "*java.Matcher"
+    members:
+      "group()Ljava/lang/String;": {go: Group}
+      "group(I)Ljava/lang/String;": {go: GroupN}
+      "groupCount()I": {go: GroupCount}
+      "start()I": {go: Start}
+      "end()I": {go: End}
+      "start(I)I": {go: StartN}
+      "end(I)I": {go: EndN}
   java/util/regex/Matcher:
     go: "*java.Matcher"
+    supers: [java/util/regex/MatchResult]
     members:
       "matches()Z": {go: Matches}
       "find()Z": {go: Find}
+      "find(I)Z": {go: FindFrom}
       "lookingAt()Z": {go: LookingAt}
+      "hitEnd()Z": {go: HitEnd}
       "group()Ljava/lang/String;": {go: Group}
       "group(I)Ljava/lang/String;": {go: GroupN}
       "group(Ljava/lang/String;)Ljava/lang/String;": {go: GroupName}
@@ -512,10 +528,25 @@ types:
       "end()I": {go: End}
       "start(I)I": {go: StartN}
       "end(I)I": {go: EndN}
+      "start(Ljava/lang/String;)I": {go: StartName}
+      "end(Ljava/lang/String;)I": {go: EndName}
       "replaceAll(Ljava/lang/String;)Ljava/lang/String;": {go: ReplaceAll}
       "replaceFirst(Ljava/lang/String;)Ljava/lang/String;": {go: ReplaceFirst}
+      "replaceAll(Ljava/util/function/Function;)Ljava/lang/String;": {go: ReplaceAllWith}
+      "appendReplacement(Ljava/lang/StringBuilder;Ljava/lang/String;)Ljava/util/regex/Matcher;": {go: AppendReplacement}
+      "appendTail(Ljava/lang/StringBuilder;)Ljava/lang/StringBuilder;": {go: AppendTail}
       "reset()Ljava/util/regex/Matcher;": {go: Reset}
+      "reset(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;": {go: ResetInput}
+      "region(II)Ljava/util/regex/Matcher;": {go: Region}
       "quoteReplacement(Ljava/lang/String;)Ljava/lang/String;": {go: "java.MatcherQuoteReplacement($0)"}
+  java/util/regex/PatternSyntaxException:
+    go: java.PatternSyntaxError
+    embed: java.PatternSyntaxException
+    supers: [java/lang/IllegalArgumentException]
+    members:
+      "getDescription()Ljava/lang/String;": {go: GetDescription}
+      "getPattern()Ljava/lang/String;": {go: GetPattern}
+      "getIndex()I": {go: GetIndex}
 
   java/util/IllegalFormatException: {go: java.Throwable, embed: java.IllegalFormatException, supers: [java/lang/IllegalArgumentException]}
   java/util/NoSuchElementException: {go: java.Throwable, embed: java.NoSuchElementException, supers: [java/lang/RuntimeException], members: *throwable}

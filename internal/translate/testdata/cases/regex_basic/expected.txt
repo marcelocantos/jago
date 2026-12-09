@@ -1,0 +1,74 @@
+[1-2:1, 3-5:22, 6-9:333]
+[0-0:, 1-4:aaa, 4-4:, 5-5:]
+[0-1:a, 2-3:a]
+[0-4:abcd]
+[0-3:xxy, 3-5:xy]
+[0-3:foo, 11-14:foo]
+[0-1:a, 2-4:ca, 5-6:c]
+[0-2:ab, 3-6:mno]
+[0-5:Hello, 6-11:HELLO, 12-17:hELLo]
+[0-3:one]
+[0-3:one, 4-7:two, 9-14:three]
+[0-5:line1, 6-11:line2]
+[0-11:line1
+line2]
+[]
+[0-3:aaa]
+[0-4:aaab]
+[0-3:foo]
+[7-10:foo]
+[1-3:10, 8-10:30]
+[4-6:20]
+[0-2:aa, 2-4:bb]
+[4-8:'hi', 13-18:"bye"]
+[0-5:Hello, 6-11:World]
+[0-5:héllo, 6-11:wörld]
+[3-4:,, 5-6:!]
+[1-3:  , 4-6:	
+]
+[0-3:aaa, 3-6:aaa]
+[0-2:aa, 2-4:aa, 4-6:aa]
+[0-4:abab, 4-4:, 5-5:]
+[0-3:a.b]
+[0-2:ab, 6-8:cd]
+[]
+[0-5:color, 6-12:colour]
+[0-0:, 1-1:, 2-2:]
+[2-2:, 3-3:]
+[3-3:]
+[2-2:, 3-3:]
+[0-3:a b]
+[1-5:😀😀]
+[2024-03-15@3][2024@3][03@8][15@11]
+[b@0][null@-1][b@0]
+[aba@0][a@2][b@1]
+[2024@0][2024@0][null@-1]
+[abc123@0][abc@0][123@3]
+[abc123@0][abc12@0][3@5]
+a->1@2 bb->22@7 c->@12 
+true false true false true
+a#b#c a#b22c Smith, John $ XX -a-b-c-
+15/03/2024 \$1\\ \Qa.b\E true
+[a, b, c, d][a, b, c][a, b2c3][a, b, c, ][a, b, c][, a, , b][, a, b][][][a, b][][b, , :and:f][b, , :and:f, , ]
+[camel, Case, String][a, b,c]
+true [0-4:ÉLAN, 5-9:Élan] [5-9:élan] 66 straße|élan
+<1>a<32> true 1 true 23 false
+true 345 false true
+xA1x
+No match found
+No group 2
+No group with name <nope>
+Unclosed group @1 | Unclosed group near index 1\n(
+Unclosed character class @1 | Unclosed character class near index 1\n[a\n ^
+Dangling meta character '*' @0 | Dangling meta character '*' near index 0\n*a\n^
+Unclosed counted closure @3 | Unclosed counted closure near index 3\na{2
+Dangling meta character '*' @2 | Dangling meta character '*' near index 2\na**\n  ^
+Named capturing group <n> is already defined @11 | Named capturing group <n> is already defined near index 11\n(?<n>a)(?<n>b)\n           ^
+Unescaped trailing backslash @1 | Unescaped trailing backslash near index 1\n\
+compiled (?<=a+)b
+Unknown character property name {Foo} @6 | Unknown character property name {Foo} near index 6\n\p{Foo}\n      ^
+Unmatched closing ')' @0 | Unmatched closing ')' near index 0\na)\n^
+Illegal character range @3 | Illegal character range near index 3\n[z-a]\n   ^
+named capturing group <x> does not exist @4 | named capturing group <x> does not exist near index 4\n\k<x>\n    ^
+No group 2
+[][0-27:user.name+tag@example.co.uk][0-7:the the, 8-19:quick quick]

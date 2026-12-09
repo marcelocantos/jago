@@ -608,83 +608,10 @@ func StringIntern(s string) string { return s }
 // StringSplit is String.split(regex).
 func StringSplit(s, regex string) []string { return StringSplitLimit(s, regex, 0) }
 
-// StringSplitLimit is String.split(regex, limit). Only regexes that
-// are a literal (after Java's fast path: one char that is not a regex
-// metacharacter, or an escaped char) and those the pattern engine
-// supports are handled.
+// StringSplitLimit is String.split(regex, limit).
 func StringSplitLimit(s, regex string, limit int32) []string {
 	argNamed(regex, "Cannot invoke \"String.length()\" because \"regex\" is null")
-	lit, ok := literalRegex(regex)
-	var parts []string
-	if ok {
-		if lit == "" {
-			// Split between every code unit.
-			for _, c := range units(s) {
-				parts = append(parts, fromUnits([]uint16{c}))
-			}
-			if len(parts) == 0 {
-				parts = []string{""}
-			}
-			if limit > 0 && int(limit) < len(parts) {
-				rest := strings.Join(parts[limit-1:], "")
-				parts = append(parts[:limit-1:limit-1], rest)
-			}
-			return parts
-		}
-		rest := s
-		for limit <= 0 || int32(len(parts)) < limit-1 {
-			i := strings.Index(rest, lit)
-			if i < 0 {
-				break
-			}
-			parts = append(parts, rest[:i])
-			rest = rest[i+len(lit):]
-		}
-		parts = append(parts, rest)
-	} else {
-		p := PatternCompile(regex)
-		parts = p.split(s, limit)
-	}
-	if len(parts) == 1 {
-		return parts
-	}
-	if limit == 0 {
-		for len(parts) > 0 && parts[len(parts)-1] == "" {
-			parts = parts[:len(parts)-1]
-		}
-	}
-	if len(parts) == 0 {
-		// Every piece was empty: Java returns an empty array unless
-		// there was no match at all.
-		return []string{}
-	}
-	return parts
-}
-
-// literalRegex reports whether regex matches exactly one literal
-// string, and returns it.
-func literalRegex(regex string) (string, bool) {
-	var b strings.Builder
-	for i := 0; i < len(regex); i++ {
-		c := regex[i]
-		switch {
-		case c == '\\':
-			if i+1 >= len(regex) {
-				return "", false
-			}
-			n := regex[i+1]
-			if (n >= '0' && n <= '9') || (n >= 'a' && n <= 'z') || (n >= 'A' && n <= 'Z') {
-				return "", false
-			}
-			b.WriteByte(n)
-			i++
-		case strings.IndexByte(".$|()[{^?*+", c) >= 0:
-			return "", false
-		default:
-			b.WriteByte(c)
-		}
-	}
-	return b.String(), true
+	return PatternCompile(regex).split(s, limit)
 }
 
 // StringMatches is String.matches(regex).

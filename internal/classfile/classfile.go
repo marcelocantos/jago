@@ -57,7 +57,10 @@ type Member struct {
 	Signature   string
 	Annotations []*Annotation
 	// ParamAnnotations is indexed by declared parameter (methods only).
-	ParamAnnotations  [][]*Annotation
+	ParamAnnotations [][]*Annotation
+	// ParamNames are the declared parameter names when the class was
+	// compiled with -parameters (Spring Boot builds are); else nil.
+	ParamNames        []string
 	Exceptions        []string
 	ConstantValue     any   // fields: int32, int64, float32, float64 or string
 	Code              *Code // nil for abstract and native methods
@@ -342,6 +345,11 @@ func (c *Class) member(r *reader, method bool) *Member {
 			}
 			for p := 0; p < np; p++ {
 				m.ParamAnnotations[p] = append(m.ParamAnnotations[p], c.annotations(body, name[7] == 'V')...)
+			}
+		case "MethodParameters":
+			for j, k := 0, int(body.u1()); j < k; j++ {
+				m.ParamNames = append(m.ParamNames, c.utf8(body.u2()))
+				body.u2()
 			}
 		case "Exceptions":
 			for j, k := 0, int(body.u2()); j < k; j++ {

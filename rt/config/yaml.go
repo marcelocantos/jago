@@ -1,0 +1,374 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+package config
+
+import (
+	"bytes"
+	"errors"
+	"fmt"
+	"io"
+	"math"
+	"math/big"
+	"regexp"
+	"strconv"
+	"strings"
+
+	"gopkg.in/yaml.v3"
+)
+
+// parseYAML reads a .yml or .yaml file as Boot does: SnakeYAML's YAML
+// 1.1 scalar rules, every document flattened to dotted names and
+// [index]es, documents with no content dropped.
+func parseYAML(data []byte) ([]*document, error) {
+	dec := yaml.NewDecoder(bytes.NewReader(data))
+	var docs []*document
+	for {
+		var n yaml.Node
+		err := dec.Decode(&n)
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return nil, fmt.Errorf("config: reading YAML: %w", err)
+		}
+		root := &n
+		if root.Kind == yaml.DocumentNode {
+			if len(root.Content) == 0 {
+				continue
+			}
+			root = root.Content[0]
+		}
+		d := newDocument()
+		root = resolveAlias(root)
+		if root.Kind == yaml.MappingNode {
+			if err := flattenMapping(d, root, ""); err != nil {
+				return nil, err
+			}
+		} else {
+			// Boot wraps a document that is not a map under "document".
+			if err := flattenValue(d, "document", root); err != nil {
+				return nil, err
+			}
+		}
+		if len(d.keys) > 0 {
+			docs = append(docs, d)
+		}
+	}
+	return docs, nil
+}
+
+func resolveAlias(n *yaml.Node) *yaml.Node {
+	for n.Kind == yaml.AliasNode {
+		n = n.Alias
+	}
+	return n
+}
+
+type pair struct{ key, value *yaml.Node }
+
+// mappingPairs lists the key/value pairs of a mapping with merge keys
+// ("<<") applied: explicit keys win over merged ones.
+func mappingPairs(m *yaml.Node) ([]pair, error) {
+	var explicit, merged []pair
+	for i := 0; i+1 < len(m.Content); i += 2 {
+		k, v := resolveAlias(m.Content[i]), m.Content[i+1]
+		if k.Kind == yaml.ScalarNode && k.Tag == "!!merge" {
+			v = resolveAlias(v)
+			switch v.Kind {
+			case yaml.MappingNode:
+				p, err := mappingPairs(v)
+				if err != nil {
+					return nil, err
+				}
+				merged = append(merged, p...)
+			case yaml.SequenceNode:
+				for _, item := range v.Content {
+					item = resolveAlias(item)
+					if item.Kind != yaml.MappingNode {
+						return nil, fmt.Errorf("config: YAML merge key needs a mapping")
+					}
+					p, err := mappingPairs(item)
+					if err != nil {
+						return nil, err
+					}
+					merged = append(merged, p...)
+				}
+			default:
+				return nil, fmt.Errorf("config: YAML merge key needs a mapping")
+			}
+			continue
+		}
+		explicit = append(explicit, pair{k, v})
+	}
+	seen := map[string]bool{}
+	out := make([]pair, 0, len(explicit)+len(merged))
+	for _, p := range explicit {
+		name, err := keyName(p.key)
+		if err != nil {
+			return nil, err
+		}
+		if seen[name] {
+			return nil, fmt.Errorf("config: duplicate key %q in a YAML mapping (DuplicateKeyException)", name)
+		}
+		seen[name] = true
+		out = append(out, p)
+	}
+	for _, p := range merged {
+		name, err := keyName(p.key)
+		if err != nil {
+			return nil, err
+		}
+		if !seen[name] {
+			seen[name] = true
+			out = append(out, p)
+		}
+	}
+	return out, nil
+}
+
+// keyName is how Boot names a map key: strings as they are, any other
+// scalar in brackets.
+func keyName(k *yaml.Node) (string, error) {
+	if k.Kind != yaml.ScalarNode {
+		return "", fmt.Errorf("config: unsupported YAML feature: a collection used as a mapping key")
+	}
+	s, isString, err := scalarString(k)
+	if err != nil {
+		return "", err
+	}
+	if isString {
+		return s, nil
+	}
+	return "[" + s + "]", nil
+}
+
+func flattenMapping(d *document, m *yaml.Node, path string) error {
+	pairs, err := mappingPairs(m)
+	if err != nil {
+		return err
+	}
+	for _, p := range pairs {
+		key, err := keyName(p.key)
+		if err != nil {
+			return err
+		}
+		switch {
+		case path == "":
+		case strings.HasPrefix(key, "["):
+			key = path + key
+		default:
+			key = path + "." + key
+		}
+		if err := flattenValue(d, key, p.value); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func flattenValue(d *document, key string, v *yaml.Node) error {
+	v = resolveAlias(v)
+	switch v.Kind {
+	case yaml.MappingNode:
+		if len(v.Content) == 0 {
+			d.put(key, "")
+			return nil
+		}
+		pairs, err := mappingPairs(v)
+		if err != nil {
+			return err
+		}
+		if len(pairs) == 0 {
+			d.put(key, "")
+			return nil
+		}
+		return flattenMapping(d, v, key)
+	case yaml.SequenceNode:
+		if len(v.Content) == 0 {
+			d.put(key, "")
+			return nil
+		}
+		for i, item := range v.Content {
+			if err := flattenValue(d, key+"["+strconv.Itoa(i)+"]", item); err != nil {
+				return err
+			}
+		}
+		return nil
+	case yaml.ScalarNode:
+		s, _, err := scalarString(v)
+		if err != nil {
+			return err
+		}
+		d.put(key, s)
+		return nil
+	}
+	return fmt.Errorf("config: unsupported YAML node")
+}
+
+var (
+	yamlBool = regexp.MustCompile(`^(?:yes|Yes|YES|no|No|NO|true|True|TRUE|false|False|FALSE|on|On|ON|off|Off|OFF)$`)
+	yamlInt  = regexp.MustCompile(`^(?:[-+]?0b[0-1_]+|[-+]?0[0-7_]+|[-+]?(?:0|[1-9][0-9_]*)|[-+]?0x[0-9a-fA-F_]+|[-+]?[1-9][0-9_]*(?::[0-5]?[0-9])+)$`)
+	yamlFlt  = regexp.MustCompile(`^(?:[-+]?(?:\.[0-9]+|[0-9_]+(?:\.[0-9_]*)?)(?:[eE][-+]?[0-9]+)?|[-+]?[0-9][0-9_]*(?::[0-5]?[0-9])+\.[0-9_]*|[-+]?\.(?:inf|Inf|INF)|\.(?:nan|NaN|NAN))$`)
+	yamlNull = regexp.MustCompile(`^(?:~|null|Null|NULL)?$`)
+)
+
+// scalarString converts a YAML scalar to the string Environment.getProperty
+// returns for it. isString reports whether the scalar is a string
+// rather than a number, boolean or null (it matters for keys).
+func scalarString(n *yaml.Node) (s string, isString bool, err error) {
+	if n.Style&yaml.TaggedStyle != 0 {
+		switch n.Tag {
+		case "!!str":
+			return n.Value, true, nil
+		case "!!int", "!!float", "!!bool", "!!null", "!!timestamp":
+		default:
+			return "", false, fmt.Errorf("config: unsupported YAML feature: the tag %s", n.Tag)
+		}
+	}
+	if n.Style&(yaml.DoubleQuotedStyle|yaml.SingleQuotedStyle|yaml.LiteralStyle|yaml.FoldedStyle) != 0 {
+		return n.Value, true, nil
+	}
+	v := n.Value
+	switch {
+	case yamlNull.MatchString(v):
+		return "", false, nil
+	case yamlBool.MatchString(v):
+		switch v[0] {
+		case 't', 'T', 'y', 'Y':
+			return "true", false, nil
+		case 'o', 'O':
+			if len(v) > 1 && (v[1] == 'n' || v[1] == 'N') {
+				return "true", false, nil
+			}
+		}
+		return "false", false, nil
+	case yamlInt.MatchString(v):
+		return yamlIntString(v), false, nil
+	case yamlFlt.MatchString(v):
+		f, err := yamlFloat(v)
+		if err != nil {
+			return "", false, err
+		}
+		return javaDouble(f), false, nil
+	}
+	// Timestamps, "=" and everything else stay text.
+	return v, true, nil
+}
+
+func yamlIntString(v string) string {
+	v = strings.ReplaceAll(v, "_", "")
+	sign := ""
+	if v[0] == '-' || v[0] == '+' {
+		if v[0] == '-' {
+			sign = "-"
+		}
+		v = v[1:]
+	}
+	n := new(big.Int)
+	switch {
+	case strings.HasPrefix(v, "0b"):
+		n.SetString(v[2:], 2)
+	case strings.HasPrefix(v, "0x"):
+		n.SetString(v[2:], 16)
+	case strings.Contains(v, ":"):
+		for _, part := range strings.Split(v, ":") {
+			p, _ := new(big.Int).SetString(part, 10)
+			n.Mul(n, big.NewInt(60)).Add(n, p)
+		}
+	case len(v) > 1 && v[0] == '0':
+		n.SetString(v[1:], 8)
+	default:
+		n.SetString(v, 10)
+	}
+	if sign == "-" {
+		n.Neg(n)
+	}
+	return n.String()
+}
+
+func yamlFloat(v string) (float64, error) {
+	v = strings.ReplaceAll(v, "_", "")
+	sign := 1.0
+	if v[0] == '-' || v[0] == '+' {
+		if v[0] == '-' {
+			sign = -1
+		}
+		v = v[1:]
+	}
+	switch strings.ToLower(v) {
+	case ".inf":
+		return sign * math.Inf(1), nil
+	case ".nan":
+		return math.NaN(), nil
+	}
+	if strings.Contains(v, ":") {
+		parts := strings.Split(v, ":")
+		total := 0.0
+		for i, p := range parts {
+			f, err := strconv.ParseFloat(p, 64)
+			if err != nil {
+				return 0, err
+			}
+			if i == 0 {
+				total = f
+			} else {
+				total = total*60 + f
+			}
+		}
+		return sign * total, nil
+	}
+	f, err := strconv.ParseFloat(v, 64)
+	if err != nil && !errors.Is(err, strconv.ErrRange) {
+		return 0, err
+	}
+	return sign * f, nil
+}
+
+// javaDouble formats f as Java's Double.toString does.
+func javaDouble(f float64) string {
+	switch {
+	case math.IsNaN(f):
+		return "NaN"
+	case math.IsInf(f, 1):
+		return "Infinity"
+	case math.IsInf(f, -1):
+		return "-Infinity"
+	case f == 0:
+		if math.Signbit(f) {
+			return "-0.0"
+		}
+		return "0.0"
+	}
+	// Shortest digits that round-trip, as Java 19 and later print them.
+	e := strconv.FormatFloat(math.Abs(f), 'e', -1, 64)
+	mant, expStr, _ := strings.Cut(e, "e")
+	exp, _ := strconv.Atoi(expStr)
+	digits := strings.Replace(mant, ".", "", 1)
+	sign := ""
+	if f < 0 {
+		sign = "-"
+	}
+	abs := math.Abs(f)
+	if abs >= 1e-3 && abs < 1e7 {
+		switch {
+		case exp >= 0:
+			intLen := exp + 1
+			for len(digits) < intLen {
+				digits += "0"
+			}
+			frac := digits[intLen:]
+			if frac == "" {
+				frac = "0"
+			}
+			return sign + digits[:intLen] + "." + frac
+		default:
+			return sign + "0." + strings.Repeat("0", -exp-1) + digits
+		}
+	}
+	frac := digits[1:]
+	if frac == "" {
+		frac = "0"
+	}
+	return sign + digits[:1] + "." + frac + "E" + strconv.Itoa(exp)
+}

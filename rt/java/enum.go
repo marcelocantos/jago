@@ -18,6 +18,7 @@ type EnumValue interface {
 	Name() string
 	Ordinal() int32
 	ToString() string
+	CompareTo(other any) int32
 	Class_() *Class
 	GetDeclaringClass() *Class
 }

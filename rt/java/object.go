@@ -178,17 +178,78 @@ func Is[I any](x any) bool {
 }
 
 // Cast is checkcast to a type whose Go spelling is T and whose
-// instanceof test is the assertion to Check. Null passes. class names
-// the target for the ClassCastException message.
-func Cast[T any, Check any](x any, class *Class) T {
+// instanceof test is the assertion to Check. Null passes. class is
+// the target's binary name, for the ClassCastException message.
+func Cast[T any, Check any](x any, class string) T {
 	if x == nil {
 		var z T
 		return z
 	}
 	if _, ok := x.(Check); !ok {
-		panic(classCast(x, class))
+		panic(classCast(x, JDKClass(class)))
 	}
 	return x.(T)
+}
+
+// CastTo is checkcast to a type that is tested by asserting its own
+// Go type T: an interface, a boxed primitive, an array, a func.
+func CastTo[T any](x any, class string) T {
+	if x == nil {
+		var z T
+		return z
+	}
+	v, ok := x.(T)
+	if !ok {
+		panic(classCast(x, JDKClass(class)))
+	}
+	return v
+}
+
+// CastIf is checkcast to a type tested by a predicate (Number,
+// Comparable, CharSequence: sets of unrelated Go types).
+func CastIf(x any, is func(any) bool, class string) any {
+	if x != nil && !is(x) {
+		panic(classCast(x, JDKClass(class)))
+	}
+	return x
+}
+
+// IsNumber is `instanceof Number`.
+func IsNumber(x any) bool {
+	switch x.(type) {
+	case *int32, *int64, *float64, *float32, *int16, *int8, *BigDecimal, *BigInteger:
+		return true
+	}
+	return false
+}
+
+// IsComparable is `instanceof Comparable`.
+func IsComparable(x any) bool {
+	switch x.(type) {
+	case string, *int32, *int64, *bool, *uint16, *int8, *int16, *float64, *float32, interface{ CompareTo(any) int32 }:
+		return true
+	}
+	return false
+}
+
+// IsCharSequence is `instanceof CharSequence`.
+func IsCharSequence(x any) bool {
+	switch x.(type) {
+	case string, *StringBuilder:
+		return true
+	case interface {
+		CharAt(int32) uint16
+		Length() int32
+	}:
+		return true
+	}
+	return false
+}
+
+// IsIterable is `instanceof Iterable`.
+func IsIterable(x any) bool {
+	_, ok := x.(Iterable)
+	return ok
 }
 
 // CastFail raises the ClassCastException for value x and target class.
@@ -196,8 +257,10 @@ func CastFail(x any, class *Class) Throwable { return classCast(x, class) }
 
 // As converts a value produced by a pack, which may be typed or an
 // interface value, to the Go type R the translated code expects. It is
-// lenient where Cast is strict: it exists for pack templates whose
-// declared result is a type variable.
+// lenient where the casts are strict: it exists for pack templates
+// whose declared result is a type variable and for element-wise array
+// conversion. An application object held as its most-derived pointer
+// is narrowed to R through its As_ method.
 func As[R any](x any) R {
 	var z R
 	if x == nil {
@@ -209,7 +272,15 @@ func As[R any](x any) R {
 	if r, ok := x.(R); ok {
 		return r
 	}
-	panic(classCast(x, classOfGoType(reflect.TypeFor[R]())))
+	rt := reflect.TypeFor[R]()
+	if rt.Kind() == reflect.Pointer && rt.Elem().Kind() == reflect.Struct {
+		if m := reflect.ValueOf(x).MethodByName("As_" + rt.Elem().Name()); m.IsValid() && m.Type().NumIn() == 0 && m.Type().NumOut() == 1 {
+			if r, ok := m.Call(nil)[0].Interface().(R); ok {
+				return r
+			}
+		}
+	}
+	panic(classCast(x, classOfGoType(rt)))
 }
 
 // Equals is a.equals(b). The caller has checked a for null.
@@ -442,9 +513,6 @@ func castBox[T any](b any, class *Class) *T {
 // a later operand of the same expression has side effects: Go orders
 // calls left to right but not plain reads, and Java orders both.
 func Ev[T any](v T) T { return v }
-
-// Tern is used for nothing: the conditional operator is lowered to a
-// closure so only one arm is evaluated.
 
 // RequireNonNull is Objects.requireNonNull(x).
 func RequireNonNull(x any) any {

@@ -265,6 +265,25 @@ func (t *Thread) IsInterrupted() bool { return t.interrupted.Load() }
 // Interrupted is the static Thread.interrupted: reads and clears.
 func (t *Thread) Interrupted() bool { return t.interrupted.Swap(false) }
 
+// ThreadSleep is Thread.sleep: it ends early with an
+// InterruptedException when the thread is interrupted or its context
+// is cancelled.
+func ThreadSleep(t *Thread, millis int64) {
+	if millis < 0 {
+		panic(NewIllegalArgumentException("timeout value is negative"))
+	}
+	if t.interrupted.Swap(false) {
+		panic(New1((*InterruptedException).InitM, "sleep interrupted"))
+	}
+	timer := time.NewTimer(time.Duration(millis) * time.Millisecond)
+	defer timer.Stop()
+	select {
+	case <-timer.C:
+	case <-t.ctx.Done():
+		panic(New1((*InterruptedException).InitM, "sleep interrupted"))
+	}
+}
+
 // ThreadLocal is java.lang.ThreadLocal: a key into the token's slots.
 type ThreadLocal struct {
 	Object

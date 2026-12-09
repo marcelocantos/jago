@@ -5,6 +5,7 @@ package java
 
 import (
 	"cmp"
+	"reflect"
 	"slices"
 	"sort"
 	"strings"
@@ -284,4 +285,123 @@ func ObjectArray[T any](a []T, conv func(T) any) []any {
 		out[i] = conv(v)
 	}
 	return out
+}
+
+// ArrayCopyAny is System.arraycopy: the arrays arrive as Object.
+func ArrayCopyAny(src any, srcPos int32, dst any, dstPos, length int32) {
+	if src == nil || dst == nil {
+		panic(NewNullPointerException(NullString))
+	}
+	sv, dv := reflect.ValueOf(src), reflect.ValueOf(dst)
+	if sv.Kind() != reflect.Slice || dv.Kind() != reflect.Slice || sv.Type() != dv.Type() {
+		panic(New1((*ArrayStoreException).InitM, "arraycopy: type mismatch: can not copy "+GetClass(src).GetTypeName()+" into "+GetClass(dst).GetTypeName()))
+	}
+	sl, dl := int32(sv.Len()), int32(dv.Len())
+	var msg string
+	switch {
+	case length < 0:
+		msg = "arraycopy: length " + IntToString(length) + " is negative"
+	case srcPos < 0:
+		msg = "arraycopy: source index " + IntToString(srcPos) + " out of bounds for " + arrayNoun(src) + "[" + IntToString(sl) + "]"
+	case dstPos < 0:
+		msg = "arraycopy: destination index " + IntToString(dstPos) + " out of bounds for " + arrayNoun(dst) + "[" + IntToString(dl) + "]"
+	case int64(srcPos)+int64(length) > int64(sl):
+		msg = "arraycopy: last source index " + LongToString(int64(srcPos)+int64(length)) + " out of bounds for " + arrayNoun(src) + "[" + IntToString(sl) + "]"
+	case int64(dstPos)+int64(length) > int64(dl):
+		msg = "arraycopy: last destination index " + LongToString(int64(dstPos)+int64(length)) + " out of bounds for " + arrayNoun(dst) + "[" + IntToString(dl) + "]"
+	}
+	if msg != "" {
+		panic(New1((*ArrayIndexOutOfBoundsException).InitM, msg))
+	}
+	reflect.Copy(dv.Slice(int(dstPos), int(dstPos+length)), sv.Slice(int(srcPos), int(srcPos+length)))
+}
+
+// arrayNoun is how the JVM names an array's element kind in an
+// arraycopy message ("int", "object array").
+func arrayNoun(a any) string {
+	switch a.(type) {
+	case []int32:
+		return "int"
+	case []int64:
+		return "long"
+	case []bool:
+		return "boolean"
+	case []uint16:
+		return "char"
+	case []int8:
+		return "byte"
+	case []int16:
+		return "short"
+	case []float64:
+		return "double"
+	case []float32:
+		return "float"
+	}
+	return "object array"
+}
+
+// ArraysAsListOf is Arrays.asList on an array of any reference
+// element type.
+func ArraysAsListOf[T any](a []T, conv func(T) any) List {
+	return ArraysAsList(ObjectArray(a, conv))
+}
+
+// ArraysStreamOf is Arrays.stream on an array of any reference
+// element type.
+func ArraysStreamOf[T any](a []T, conv func(T) any) *Stream {
+	return ArraysStream(ObjectArray(a, conv))
+}
+
+// ArraysToStringOf is Arrays.toString on an array of any reference
+// element type.
+func ArraysToStringOf[T any](a []T, conv func(T) any) string {
+	if a == nil {
+		return "null"
+	}
+	return arrayString(a, func(v T) string { return Str(conv(v)) })
+}
+
+// ArraysEqualsOf is Arrays.equals on two arrays of one reference
+// element type.
+func ArraysEqualsOf[T any](a, b []T, conv func(T) any) bool {
+	if a == nil || b == nil {
+		return a == nil && b == nil
+	}
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if !ObjectsEquals(conv(a[i]), conv(b[i])) {
+			return false
+		}
+	}
+	return true
+}
+
+// ArraysHashCodeOf is Arrays.hashCode on an array of any reference
+// element type.
+func ArraysHashCodeOf[T any](a []T, conv func(T) any) int32 {
+	if a == nil {
+		return 0
+	}
+	h := int32(1)
+	for _, v := range a {
+		h = 31*h + ObjectsHashCode(conv(v))
+	}
+	return h
+}
+
+// CollectionToArray is Collection.toArray(T[]) and Stream.toArray: a
+// new array of element type E holding the elements.
+func CollectionToArray[S ~[]E, E any](elems []any) S {
+	out := make(S, len(elems))
+	for i, e := range elems {
+		out[i] = As[E](e)
+	}
+	return out
+}
+
+// Closeable is java.lang.AutoCloseable and java.io.Closeable.
+type Closeable interface {
+	Close()
 }

@@ -1,0 +1,25 @@
+ok 5
+app: empty 400
+not found: missing not found 404
+runtime: java.lang.IllegalArgumentException: null input
+4
+try;finally;
+4
+42
+24
+caught inner
+inner finally
+outer caused by inner
+true
+java.lang.IllegalStateException: outer
+NPE: Cannot invoke "Object.toString()" because "o" is null
+java.lang.ArithmeticException: / by zero
+Index 2 out of bounds for length 2
+class java.lang.String cannot be cast to class java.lang.Integer (java.lang.String and java.lang.Integer are in module java.base of loader 'bootstrap')
+java.lang.Exception: checked
+true
+true
+false
+thing not found
+null
+java.lang.IllegalStateException: x

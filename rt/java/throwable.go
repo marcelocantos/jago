@@ -682,6 +682,37 @@ func boundsMessage(msg string) string {
 	return out + "?"
 }
 
+// Close is the deferred close of a try-with-resources resource. It
+// must be the deferred function itself. When the body is unwinding
+// with an exception, an exception from close is added to it as
+// suppressed; otherwise close's own exception propagates.
+func Close(closeFn func()) {
+	p := recover()
+	if p == nil {
+		closeFn()
+		return
+	}
+	primary := Caught(p)
+	func() {
+		defer func() {
+			x := recover()
+			if x == nil {
+				return
+			}
+			if s := Caught(x); s != nil && primary != nil {
+				primary.AddSuppressed(s)
+				return
+			}
+			panic(x)
+		}()
+		closeFn()
+	}()
+	if primary != nil {
+		panic(primary.Self())
+	}
+	panic(p)
+}
+
 // RunMain runs a translated main method the way the java launcher
 // does: an uncaught throwable is reported on standard error and the
 // process exits with status 1.

@@ -302,7 +302,7 @@ func (tr *translator) tainted() []string {
 }
 
 func (tr *translator) wanted(m *methodInfo) bool {
-	if tr.want == nil || m.class.isLocal || m.bridge || m.implicit {
+	if tr.want == nil || m.class.isLocal || m.bridge || m.implicit != "" || m.defaultOf != nil {
 		return true
 	}
 	if m.name == "<clinit>" {

@@ -1,0 +1,410 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+package translate
+
+import (
+	"bytes"
+	"fmt"
+	"io/fs"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strings"
+	"testing"
+
+	"gopkg.in/yaml.v3"
+
+	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/frontend"
+	"github.com/marcelocantos/jago/internal/jdk"
+	"github.com/marcelocantos/jago/internal/model"
+	"github.com/marcelocantos/jago/packs"
+)
+
+// The differential corpus. Each directory under testdata/cases holds
+// a plain Java program in package <directory name> whose Main.main
+// prints its results, and expected.txt: what the real JVM printed
+// (written by ./record, never by hand). The test translates every
+// case, builds the Go, runs it and compares standard output byte for
+// byte and the exit status.
+//
+// The test needs a JDK for javac, which the front end runs to get
+// attributed trees; it does not run the cases on the JVM.
+//
+//	JAGO_CASE=regex   run only the matching cases
+//	JAGO_KEEP=dir     write the generated module to dir and keep it
+
+const testModule = "jagotest"
+
+type corpus struct {
+	model *model.Model
+	packs *packs.Model
+	cases []string
+	root  string // the generated module
+}
+
+func repoRoot(t testing.TB) string {
+	t.Helper()
+	wd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return filepath.Join(wd, "..", "..")
+}
+
+// loadTestPack merges the fake pack used to test the generic pack
+// mechanism into the model.
+func loadTestPack(t testing.TB, m *packs.Model) {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join("testdata", "fakepack", "model.yaml"))
+	if os.IsNotExist(err) {
+		return
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	var mf struct {
+		Imports map[string]string          `yaml:"imports"`
+		Types   map[string]packs.ModelType `yaml:"types"`
+	}
+	if err := yaml.Unmarshal(data, &mf); err != nil {
+		t.Fatalf("testdata/fakepack/model.yaml: %v", err)
+	}
+	for q, p := range mf.Imports {
+		m.Imports[q] = p
+	}
+	for name, mt := range mf.Types {
+		m.Types[name] = mt
+		m.Pack[name] = "fakepack"
+	}
+}
+
+func caseNames(t testing.TB) []string {
+	t.Helper()
+	entries, err := os.ReadDir(filepath.Join("testdata", "cases"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var filter *regexp.Regexp
+	if f := os.Getenv("JAGO_CASE"); f != "" {
+		filter = regexp.MustCompile(f)
+	}
+	var names []string
+	for _, e := range entries {
+		if !e.IsDir() || (filter != nil && !filter.MatchString(e.Name())) {
+			continue
+		}
+		names = append(names, e.Name())
+	}
+	sort.Strings(names)
+	return names
+}
+
+// exportCorpus runs javac with the export plugin over the cases and
+// builds the model.
+func exportCorpus(t testing.TB, work string, names []string) *model.Model {
+	t.Helper()
+	if _, err := jdk.Home(); err != nil {
+		t.Skipf("the translator's front end needs a JDK for javac: %v", err)
+	}
+	// Only the selected cases are compiled.
+	src := filepath.Join(work, "src")
+	for _, n := range names {
+		copyTree(t, filepath.Join("testdata", "cases", n), filepath.Join(src, "cases", n), ".java")
+	}
+	if _, err := os.Stat(filepath.Join("testdata", "fakepack", "java")); err == nil {
+		copyTree(t, filepath.Join("testdata", "fakepack", "java"), filepath.Join(src, "fakepack"), ".java")
+	}
+	out := filepath.Join(work, "trees")
+	sum, err := frontend.Export(&frontend.Args{SourceRoots: []string{src}, OutDir: out, WorkDir: filepath.Join(work, "javac")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(sum.Unresolved) > 0 {
+		t.Fatalf("javac left %d expressions unresolved: %v", len(sum.Unresolved), sum.Unresolved)
+	}
+	units, err := frontend.Load(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	app, err := appjar.Load(filepath.Join(work, "javac", "classes"), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return model.Build(app, units)
+}
+
+func copyTree(t testing.TB, from, to, suffix string) {
+	t.Helper()
+	err := filepath.WalkDir(from, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() || !strings.HasSuffix(p, suffix) || strings.HasSuffix(p, "_test.go") {
+			return err
+		}
+		rel, _ := filepath.Rel(from, p)
+		data, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		dst := filepath.Join(to, rel)
+		if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+			return err
+		}
+		return os.WriteFile(dst, data, 0o644)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+// classesOf lists the model classes of one case's package.
+func classesOf(m *model.Model, pkg string) []string {
+	var out []string
+	for _, n := range m.Names {
+		if strings.HasPrefix(n, pkg+"/") && m.Classes[n].Tree != nil {
+			out = append(out, n)
+		}
+	}
+	return out
+}
+
+func writeModule(t testing.TB, root string) {
+	t.Helper()
+	if err := os.MkdirAll(root, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte("module "+testModule+"\n\ngo 1.24\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	repo := repoRoot(t)
+	copyTree(t, filepath.Join(repo, "rt", "java"), filepath.Join(root, "rt", "java"), ".go")
+	if _, err := os.Stat(filepath.Join("testdata", "fakepack", "go")); err == nil {
+		copyTree(t, filepath.Join("testdata", "fakepack", "go"), filepath.Join(root, "rt", "fakepack"), ".go")
+		// The fake pack imports the runtime by this repository's module
+		// path; the generated module has its own.
+		rewriteImports(t, filepath.Join(root, "rt", "fakepack"))
+	}
+}
+
+func rewriteImports(t testing.TB, dir string) {
+	t.Helper()
+	entries, _ := os.ReadDir(dir)
+	for _, e := range entries {
+		p := filepath.Join(dir, e.Name())
+		data, err := os.ReadFile(p)
+		if err != nil {
+			continue
+		}
+		data = bytes.ReplaceAll(data, []byte("github.com/marcelocantos/jago/rt/"), []byte(testModule+"/rt/"))
+		_ = os.WriteFile(p, data, 0o644)
+	}
+}
+
+// emitCase translates one case into the module and returns the
+// diagnostics.
+func emitCase(t testing.TB, m *model.Model, pm *packs.Model, root, name string) *Result {
+	t.Helper()
+	pkg := "cases/" + name
+	res, err := Translate(&Args{Model: m, Packs: pm, Module: testModule, Classes: classesOf(m, pkg)})
+	if err != nil {
+		t.Fatalf("%s: %v", name, err)
+	}
+	dir := filepath.Join(root, "cases", name)
+	if err := os.MkdirAll(filepath.Join(dir, "app"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for file, src := range res.Files {
+		if err := os.WriteFile(filepath.Join(dir, "app", file), src, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	mainKey := pkg + "/Main.main([Ljava/lang/String;)V"
+	sym, ok := res.Symbols.Methods[mainKey]
+	if !ok {
+		t.Fatalf("%s: no %s among the emitted methods", name, mainKey)
+	}
+	args := "[]string{}"
+	if sym.Thread {
+		args = `java.NewThread(nil, "main"), ` + args
+	}
+	// Java names are kept, so the translated main is not exported from
+	// the app package: the entry point is a file in that package, as
+	// the generators' glue is.
+	entry := "package app\n\nimport \"" + testModule + "/rt/java\"\n\n" +
+		"// JagoMain runs the translated main method as the java launcher would.\nfunc JagoMain() {\n\tjava.RunMain(func() { " + sym.GoName + "(" + args + ") })\n}\n"
+	if err := os.WriteFile(filepath.Join(dir, "app", "zz_entry.go"), []byte(entry), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	main := "package main\n\nimport app \"" + testModule + "/cases/" + name + "/app\"\n\nfunc main() { app.JagoMain() }\n"
+	if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(main), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return res
+}
+
+func goCmd(dir string, args ...string) *exec.Cmd {
+	cmd := exec.Command("go", args...)
+	cmd.Dir = dir
+	cmd.Env = append(os.Environ(), "GOWORK=off", "GOFLAGS=-mod=mod")
+	return cmd
+}
+
+func TestDifferential(t *testing.T) {
+	names := caseNames(t)
+	if len(names) == 0 {
+		t.Skip("no cases selected")
+	}
+	work := t.TempDir()
+	root := filepath.Join(work, "mod")
+	if keep := os.Getenv("JAGO_KEEP"); keep != "" {
+		root = keep
+		if err := os.RemoveAll(root); err != nil {
+			t.Fatal(err)
+		}
+	}
+	m := exportCorpus(t, work, names)
+	pm, err := packs.LoadModel()
+	if err != nil {
+		t.Fatal(err)
+	}
+	loadTestPack(t, pm)
+	writeModule(t, root)
+
+	results := map[string]*Result{}
+	for _, name := range names {
+		results[name] = emitCase(t, m, pm, root, name)
+	}
+	// One build for every case; on failure, build case by case to say
+	// which ones do not compile.
+	bin := filepath.Join(work, "bin")
+	if err := os.MkdirAll(bin, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	buildErr := map[string]string{}
+	if out, err := goCmd(root, "build", "-o", bin+string(os.PathSeparator), "./cases/...").CombinedOutput(); err != nil {
+		for _, name := range names {
+			if out2, err2 := goCmd(root, "build", "-o", filepath.Join(bin, name), "./cases/"+name).CombinedOutput(); err2 != nil {
+				buildErr[name] = string(out2)
+			}
+		}
+		if len(buildErr) == 0 {
+			t.Fatalf("go build failed for the corpus but for no single case: %v\n%s", err, out)
+		}
+	}
+	for _, name := range names {
+		name := name
+		t.Run(name, func(t *testing.T) {
+			res := results[name]
+			wantDiags, _ := os.ReadFile(filepath.Join("testdata", "cases", name, "diagnostics.txt"))
+			var got strings.Builder
+			for _, d := range res.Diagnostics {
+				fmt.Fprintf(&got, "%d: %s: %s\n", d.Line, d.Kind, d.Message)
+			}
+			if got.String() != string(wantDiags) {
+				t.Fatalf("diagnostics differ.\ngot:\n%swant:\n%s", got.String(), wantDiags)
+			}
+			if msg, bad := buildErr[name]; bad {
+				t.Fatalf("the generated Go does not build:\n%s", msg)
+			}
+			want, err := os.ReadFile(filepath.Join("testdata", "cases", name, "expected.txt"))
+			if err != nil {
+				t.Fatalf("no recorded JVM output (run `go run ./internal/translate/record`): %v", err)
+			}
+			wantExit := 0
+			if data, err := os.ReadFile(filepath.Join("testdata", "cases", name, "expected.exit")); err == nil {
+				fmt.Sscan(string(data), &wantExit)
+			}
+			cmd := exec.Command(filepath.Join(bin, name))
+			var stdout, stderr bytes.Buffer
+			cmd.Stdout, cmd.Stderr = &stdout, &stderr
+			runErr := cmd.Run()
+			exit := 0
+			if ee, ok := runErr.(*exec.ExitError); ok {
+				exit = ee.ExitCode()
+			} else if runErr != nil {
+				t.Fatal(runErr)
+			}
+			if !bytes.Equal(stdout.Bytes(), want) {
+				t.Errorf("standard output differs from the JVM's.\n%s\nstderr:\n%s", diffText(string(want), stdout.String()), tail(stderr.String()))
+			}
+			if exit != wantExit {
+				t.Errorf("exit status %d, the JVM's was %d\nstderr:\n%s", exit, wantExit, tail(stderr.String()))
+			}
+		})
+	}
+}
+
+func tail(s string) string {
+	lines := strings.Split(s, "\n")
+	if len(lines) > 30 {
+		lines = lines[:30]
+	}
+	return strings.Join(lines, "\n")
+}
+
+// diffText shows the first lines where two outputs differ.
+func diffText(want, got string) string {
+	w, g := strings.Split(want, "\n"), strings.Split(got, "\n")
+	var b strings.Builder
+	shown := 0
+	for i := 0; i < len(w) || i < len(g); i++ {
+		var a, c string
+		if i < len(w) {
+			a = w[i]
+		}
+		if i < len(g) {
+			c = g[i]
+		}
+		if a == c {
+			continue
+		}
+		fmt.Fprintf(&b, "line %d:\n  jvm: %q\n  go:  %q\n", i+1, a, c)
+		if shown++; shown >= 8 {
+			b.WriteString("  ...\n")
+			break
+		}
+	}
+	return b.String()
+}
+
+// TestDeterministic translates the corpus twice and requires the same
+// bytes.
+func TestDeterministic(t *testing.T) {
+	names := caseNames(t)
+	if len(names) > 12 {
+		names = names[:12]
+	}
+	if len(names) == 0 {
+		t.Skip("no cases selected")
+	}
+	work := t.TempDir()
+	m := exportCorpus(t, work, names)
+	pm, err := packs.LoadModel()
+	if err != nil {
+		t.Fatal(err)
+	}
+	loadTestPack(t, pm)
+	for _, name := range names {
+		args := &Args{Model: m, Packs: pm, Module: testModule, Classes: classesOf(m, "cases/"+name)}
+		a, err := Translate(args)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i := 0; i < 3; i++ {
+			b, err := Translate(args)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for file, src := range a.Files {
+				if !bytes.Equal(src, b.Files[file]) {
+					t.Fatalf("%s: %s differs between runs", name, file)
+				}
+			}
+			if fmt.Sprint(a.Diagnostics) != fmt.Sprint(b.Diagnostics) {
+				t.Fatalf("%s: diagnostics differ between runs", name)
+			}
+		}
+	}
+}

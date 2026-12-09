@@ -328,6 +328,8 @@ public final class Describe {
             d.put("caseInsensitive", field(deser, "_caseInsensitive"));
             d.put("fromIntValue", field(deser, "_isFromIntValue"));
         }
+        d.put("accept", probeEnum(t, false));
+        d.put("keyAccept", probeEnum(t, true));
         Object factory = field(deser, "_factory");
         if (factory != null) {
             d.put("factory", String.valueOf(factory));
@@ -345,6 +347,55 @@ public final class Describe {
         } catch (Exception e) {
             d.put("keyDeserializerError", e.getMessage());
         }
+    }
+
+    /**
+     * The texts the mapper accepts for the enum, as [text, constant name]
+     * pairs in the order its error message lists them. Found by asking:
+     * a text that is no constant makes Jackson list what it accepts, and
+     * reading each listed text says which constant it means. Null when
+     * the mapper does not answer that way (a factory, or unknown values
+     * allowed).
+     */
+    private Object probeEnum(JavaType t, boolean asKey) {
+        JavaType mapType = mapper.getTypeFactory().constructMapType(LinkedHashMap.class, t, mapper.constructType(Integer.class));
+        String bogus = "\u0001jago-not-a-constant\u0001";
+        String listed;
+        try {
+            readEnum(t, mapType, bogus, asKey);
+            return null;
+        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+            String msg = e.getOriginalMessage();
+            int i = msg == null ? -1 : msg.lastIndexOf("Enum class: [");
+            if (i < 0) {
+                return null;
+            }
+            listed = msg.substring(i + "Enum class: [".length(), msg.lastIndexOf(']'));
+        } catch (Exception e) {
+            return null;
+        }
+        List<Object> out = new ArrayList<>();
+        if (listed.isEmpty()) {
+            return out;
+        }
+        for (String text : listed.split(", ")) {
+            try {
+                Object v = readEnum(t, mapType, text, asKey);
+                out.add(java.util.Arrays.asList(text, v == null ? null : ((Enum<?>) v).name()));
+            } catch (Exception e) {
+                return null;
+            }
+        }
+        return out;
+    }
+
+    private Object readEnum(JavaType t, JavaType mapType, String text, boolean asKey) throws Exception {
+        String quoted = "\"" + new String(com.fasterxml.jackson.core.io.JsonStringEncoder.getInstance().quoteAsString(text)) + "\"";
+        if (asKey) {
+            Map<?, ?> m = mapper.readerFor(mapType).readValue("{" + quoted + ":0}");
+            return m.keySet().iterator().next();
+        }
+        return mapper.readerFor(t).readValue(quoted);
     }
 
     private String keyText(JavaType t, Enum<?> e) throws Exception {

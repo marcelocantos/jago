@@ -800,6 +800,8 @@
       "defaultValue" : null,
       "caseInsensitive" : false,
       "fromIntValue" : false,
+      "accept" : [ [ "RED", "RED" ], [ "BLUE", "BLUE" ], [ "GREEN", "GREEN" ] ],
+      "keyAccept" : [ [ "RED", "RED" ], [ "BLUE", "BLUE" ], [ "GREEN", "GREEN" ] ],
       "keyDeserializer" : "com.fasterxml.jackson.databind.deser.std.StdKeyDeserializer$EnumKD",
       "keyLookupByName" : [ [ "RED", "RED" ], [ "BLUE", "BLUE" ], [ "GREEN", "GREEN" ] ],
       "keyLookupByToString" : [ [ "RED", "RED" ], [ "BLUE", "BLUE" ], [ "GREEN", "GREEN" ] ],

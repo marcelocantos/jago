@@ -66,7 +66,10 @@ type Type struct {
 	// it names the concrete class Jackson instantiates.
 	Java string
 	// Class is the raw class in the same position: "java.util.ArrayList".
-	Class string
+	// Declared is the raw class as declared ("java.util.List"), which
+	// differs from Class only for collections and maps.
+	Class    string
+	Declared string
 	// Elem is the element type of a collection, array or Optional and
 	// the value type of a map; Key is a map's key type.
 	Elem, Key *Type

@@ -44,7 +44,7 @@ func formatOffset(off int) string {
 func formatStdDate(millis int64, loc *time.Location) string {
 	sec := floorDiv(millis, 1000)
 	ms := int(floorMod(millis, 1000))
-	off := zoneOffsetAt(loc, sec)
+	off := legacyOffsetAt(loc, sec)
 	dt := calendarDateTime(sec, 0, off)
 	var b strings.Builder
 	y := dt.Year
@@ -113,6 +113,24 @@ func calendarEpochDay(year, month, day int64) int64 {
 		days = julianEpochDay(year, month, 1) + day - 1
 	}
 	return days
+}
+
+// legacyOffsetAt is java.util.TimeZone.getOffset: like the zone rules,
+// except that before the zone's first transition (the period of local
+// mean time) it reports the zone's present standard offset.
+func legacyOffsetAt(loc *time.Location, sec int64) int {
+	name, off := time.Unix(sec, 0).In(loc).Zone()
+	if name != "LMT" {
+		return off
+	}
+	jan := time.Date(2024, 1, 1, 0, 0, 0, 0, loc)
+	jul := time.Date(2024, 7, 1, 0, 0, 0, 0, loc)
+	_, o1 := jan.Zone()
+	_, o2 := jul.Zone()
+	if jan.IsDST() {
+		return o2
+	}
+	return o1
 }
 
 // formatDuration is Duration.toString.
@@ -305,15 +323,15 @@ func boolInt(b bool) int64 {
 	return 0
 }
 
-// decimalSeconds is DecimalUtils.toBigDecimal(seconds, nanos) as text.
-func decimalSeconds(sec int64, nanos int) string {
-	if nanos == 0 {
-		if sec == 0 {
-			return "0.0"
-		}
-		return strconv.FormatInt(sec, 10) + ".000000000"
+// decimalSeconds is DecimalUtils.toBigDecimal(seconds, nanos): the
+// exact value seconds + nanos/10^9 at scale 9 (0.0 for zero).
+func decimalSeconds(sec int64, nanos int) Decimal {
+	if sec == 0 && nanos == 0 {
+		return Decimal{Unscaled: new(big.Int), Scale: 1}
 	}
-	return fmt.Sprintf("%d.%09d", sec, nanos)
+	total := new(big.Int).Mul(big.NewInt(sec), big.NewInt(1e9))
+	total.Add(total, big.NewInt(int64(nanos)))
+	return Decimal{Unscaled: total, Scale: 9}
 }
 
 // secondsAndNanos is DecimalUtils.extractSecondsAndNanos: the integral
@@ -466,7 +484,7 @@ func (w *writer) temporal(t *Type, v any, f *Format) error {
 		in := jdk.Instant.Parts(v)
 		switch {
 		case timestamps:
-			w.str(decimalSeconds(in.Seconds, in.Nanos))
+			return w.decimal(decimalSeconds(in.Seconds, in.Nanos))
 		case formatter != nil:
 			zone, explicit := zoneOf()
 			val := &temporalValue{instant: in, hasInst: true}
@@ -485,8 +503,7 @@ func (w *writer) temporal(t *Type, v any, f *Format) error {
 		o := adapter.Parts(v)
 		sec := o.EpochSecond(o.Offset)
 		if timestamps {
-			w.str(decimalSeconds(sec, o.Nano))
-			return nil
+			return w.decimal(decimalSeconds(sec, o.Nano))
 		}
 		val := &temporalValue{date: o.DateParts, time: o.TimeParts, hasDate: true, hasTime: true, offset: o.Offset, hasOffset: true,
 			zone: o.Zone, instant: InstantParts{Seconds: sec, Nanos: o.Nano}, hasInst: true}
@@ -514,8 +531,7 @@ func (w *writer) temporal(t *Type, v any, f *Format) error {
 	case KindDuration:
 		d := jdk.Duration.Parts(v)
 		if timestamps {
-			w.str(decimalSeconds(d.Seconds, d.Nanos))
-			return nil
+			return w.decimal(decimalSeconds(d.Seconds, d.Nanos))
 		}
 		w.quoted(formatDuration(d))
 	}
@@ -526,7 +542,7 @@ func (w *writer) temporal(t *Type, v any, f *Format) error {
 func formatSimpleDate(f *Formatter, millis int64, loc *time.Location) (string, *DateTimeError) {
 	sec := floorDiv(millis, 1000)
 	ms := int(floorMod(millis, 1000))
-	off := zoneOffsetAt(loc, sec)
+	off := legacyOffsetAt(loc, sec)
 	dt := calendarDateTime(sec, ms*1e6, off)
 	return f.format(&temporalValue{date: dt.DateParts, time: dt.TimeParts, hasDate: true, hasTime: true, offset: off, hasOffset: true, zone: loc.String()})
 }

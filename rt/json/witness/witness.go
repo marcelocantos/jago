@@ -99,7 +99,11 @@ type TypeInfo struct {
 	LookupByToString    [][2]string `json:"lookupByToString"`
 	KeyLookupByName     [][2]string `json:"keyLookupByName"`
 	KeyLookupByToString [][2]string `json:"keyLookupByToString"`
-	CaseInsensitive     *bool       `json:"caseInsensitive"`
+	// Accept and KeyAccept are the same as observed by asking the mapper
+	// (see Describe.probeEnum); they take precedence when present.
+	Accept          [][2]string `json:"accept"`
+	KeyAccept       [][2]string `json:"keyAccept"`
+	CaseInsensitive *bool       `json:"caseInsensitive"`
 	// Factory is the @JsonCreator factory of a FactoryBasedEnumDeserializer
 	// as Jackson prints it, and FactoryInput the type it takes.
 	Factory      *string `json:"factory"`
@@ -564,6 +568,7 @@ func (b *builder) build(key string) {
 	t := b.types[key]
 	t.Java = strip(info.Java)
 	t.Class = className(info.Raw)
+	t.Declared = t.Class
 	both := func(err error) {
 		if t.Unreadable == nil {
 			t.Unreadable = err
@@ -839,6 +844,8 @@ func (b *builder) enum(key string, info *TypeInfo, t *rt.Type) {
 		return out
 	}
 	switch {
+	case info.Accept != nil:
+		e.Accept = names(info.Accept)
 	case toString && info.LookupByToString != nil:
 		e.Accept = names(info.LookupByToString)
 	case toString:
@@ -847,6 +854,8 @@ func (b *builder) enum(key string, info *TypeInfo, t *rt.Type) {
 		e.Accept = names(info.LookupByName)
 	}
 	switch {
+	case info.KeyAccept != nil:
+		e.KeyAccept = names(info.KeyAccept)
 	case toString && info.KeyLookupByToString != nil:
 		e.KeyAccept = names(info.KeyLookupByToString)
 	case toString:

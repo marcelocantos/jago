@@ -210,8 +210,13 @@ func (w *writer) value(t *Type, v any, f *Format) error {
 	case KindBigDecimal:
 		d := m.jdk.BigDecimal.Parts(v)
 		if asString {
-			// NumberSerializer with Shape.STRING is ToStringSerializer.
-			w.quoted(d.String())
+			// Shape.STRING writes toString, or toPlainString under
+			// WRITE_BIGDECIMAL_AS_PLAIN.
+			if m.cfg.WriteBigDecimalAsPlain {
+				w.quoted(d.PlainString())
+			} else {
+				w.quoted(d.String())
+			}
 			return nil
 		}
 		return w.decimal(d)
@@ -457,6 +462,9 @@ func (w *writer) empty(t *Type, v any, absentOnly bool) (bool, error) {
 	switch t.Kind {
 	case KindString:
 		return v.(string) == "", nil
+	case KindUUID:
+		// UUIDSerializer: the nil UUID is empty.
+		return m.jdk.UUID.Parts(v) == [16]byte{}, nil
 	case KindCollection:
 		return len(m.jdk.Elements(v)) == 0, nil
 	case KindArray:

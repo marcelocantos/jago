@@ -358,6 +358,8 @@
       "defaultValue" : null,
       "caseInsensitive" : false,
       "fromIntValue" : false,
+      "accept" : [ [ "H", "HEARTS" ], [ "pik", "SPADES" ], [ "S", "SPADES" ], [ "clubs", "CLUBS" ], [ "spade", "SPADES" ] ],
+      "keyAccept" : [ [ "S", "SPADES" ], [ "pik", "SPADES" ], [ "clubs", "CLUBS" ], [ "H", "HEARTS" ], [ "spade", "SPADES" ] ],
       "keyDeserializer" : "com.fasterxml.jackson.databind.deser.std.StdKeyDeserializer$EnumKD",
       "keyLookupByName" : [ [ "S", "SPADES" ], [ "pik", "SPADES" ], [ "H", "HEARTS" ], [ "spade", "SPADES" ], [ "CLUBS", "CLUBS" ] ],
       "keyLookupByToString" : [ [ "S", "SPADES" ], [ "pik", "SPADES" ], [ "clubs", "CLUBS" ], [ "H", "HEARTS" ], [ "spade", "SPADES" ] ],
@@ -977,6 +979,8 @@
       "defaultValue" : null,
       "caseInsensitive" : false,
       "fromIntValue" : false,
+      "accept" : [ [ "RED", "RED" ], [ "BLUE", "BLUE" ], [ "GREEN", "GREEN" ] ],
+      "keyAccept" : [ [ "RED", "RED" ], [ "BLUE", "BLUE" ], [ "GREEN", "GREEN" ] ],
       "keyDeserializer" : "com.fasterxml.jackson.databind.deser.std.StdKeyDeserializer$EnumKD",
       "keyLookupByName" : [ [ "RED", "RED" ], [ "BLUE", "BLUE" ], [ "GREEN", "GREEN" ] ],
       "keyLookupByToString" : [ [ "RED", "RED" ], [ "BLUE", "BLUE" ], [ "GREEN", "GREEN" ] ],
@@ -4710,6 +4714,8 @@
       "defaultValue" : null,
       "caseInsensitive" : false,
       "fromIntValue" : true,
+      "accept" : [ [ "1", "LOW" ], [ "5", "MID" ], [ "10", "HIGH" ] ],
+      "keyAccept" : [ [ "1", "LOW" ], [ "5", "MID" ], [ "10", "HIGH" ] ],
       "keyDeserializer" : "com.fasterxml.jackson.databind.deser.std.StdKeyDeserializer$EnumKD",
       "keyLookupByName" : [ [ "1", "LOW" ], [ "5", "MID" ], [ "10", "HIGH" ] ],
       "keyLookupByToString" : [ [ "HIGH", "HIGH" ], [ "LOW", "LOW" ], [ "MID", "MID" ] ],
@@ -4742,6 +4748,8 @@
         "json" : "\"done\"",
         "key" : "done"
       } ],
+      "accept" : null,
+      "keyAccept" : null,
       "factory" : "[method recorder.json.Status#fromLabel(java.lang.String)]",
       "factoryInput" : null,
       "keyDeserializer" : "com.fasterxml.jackson.databind.deser.std.StdKeyDeserializer$EnumKD",
@@ -5378,19 +5386,19 @@
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
-          "name" : "ter",
+          "name" : "notBoolean",
           "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
-          "type" : "java.lang.String",
+          "type" : "boolean",
           "member" : {
             "kind" : "method",
             "params" : [ ],
             "class" : "recorder.json.Naming",
-            "name" : "getter",
+            "name" : "isNotBoolean",
             "static" : false
           },
           "suppressNulls" : true,
           "suppress" : "empty",
-          "serializer" : "com.fasterxml.jackson.databind.ser.std.StringSerializer",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.BooleanSerializer",
           "format" : {
             "shape" : "ANY",
             "pattern" : null,
@@ -5406,19 +5414,19 @@
           "typeInfo" : false,
           "nullSerializer" : false
         }, {
-          "name" : "notBoolean",
+          "name" : "ter",
           "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
-          "type" : "boolean",
+          "type" : "java.lang.String",
           "member" : {
             "kind" : "method",
             "params" : [ ],
             "class" : "recorder.json.Naming",
-            "name" : "isNotBoolean",
+            "name" : "getter",
             "static" : false
           },
           "suppressNulls" : true,
           "suppress" : "empty",
-          "serializer" : "com.fasterxml.jackson.databind.ser.std.BooleanSerializer",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.StringSerializer",
           "format" : {
             "shape" : "ANY",
             "pattern" : null,

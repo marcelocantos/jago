@@ -173,10 +173,23 @@ func (r *reader) nullValue(t *Type) (any, *Error) {
 	return nil, nil
 }
 
+// emptyNull is what an empty or blank String becomes for a scalar: null,
+// which a primitive refuses under FAIL_ON_NULL_FOR_PRIMITIVES
+// (_verifyNullForPrimitive).
+func (r *reader) emptyNull(t *Type) (any, *Error) {
+	if t.primitive() && r.m.cfg.FailOnNullForPrimitives && t.Kind != KindChar {
+		return nil, r.mismatchMsg(t, fmt.Sprintf("Cannot coerce `null` to `%s` value (disable `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to allow)", t.Java))
+	}
+	return r.nullValue(t)
+}
+
 // textualNull is the "null" String for a primitive (_verifyNullForPrimitiveCoercion).
 func (r *reader) textualNull(t *Type, text string) (any, *Error) {
 	if t.primitive() && r.m.cfg.FailOnNullForPrimitives {
-		return nil, r.mismatchMsg(t, fmt.Sprintf("Cannot coerce String \"null\" to `%s` (enable `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to allow)", t.Java))
+		if t.Kind == KindChar {
+			return r.nullValue(t)
+		}
+		return nil, r.mismatchMsg(t, fmt.Sprintf("Cannot coerce String \"null\" to Null value as `%s` value (disable `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to allow)", t.Java))
 	}
 	if t.primitive() {
 		return zero(t), nil
@@ -292,7 +305,7 @@ func (r *reader) readBool(t *Type) (any, *Error) {
 		return nil, r.unexpectedToken(t)
 	}
 	if isBlank(text) {
-		return r.nullValue(t)
+		return r.emptyNull(t)
 	}
 	text = javaTrim(text)
 	switch text {
@@ -361,7 +374,7 @@ func (r *reader) readInteger(t *Type) (any, *Error) {
 		return nil, r.unexpectedToken(t)
 	}
 	if isBlank(text) {
-		return r.nullValue(t)
+		return r.emptyNull(t)
 	}
 	text = javaTrim(text)
 	if text == "null" {
@@ -445,7 +458,7 @@ func (r *reader) readChar(t *Type) (any, *Error) {
 		return box(u[0], t.Boxed), nil
 	}
 	if isBlank(text) {
-		return r.nullValue(t)
+		return r.emptyNull(t)
 	}
 	text = javaTrim(text)
 	if text == "null" {
@@ -524,7 +537,7 @@ func (r *reader) readFloating(t *Type) (any, *Error) {
 		return result(math.NaN()), nil
 	}
 	if isBlank(text) {
-		return r.nullValue(t)
+		return r.emptyNull(t)
 	}
 	text = javaTrim(text)
 	if text == "null" {
@@ -1081,6 +1094,7 @@ func (r *reader) readWithCreator(t *Type) (any, *Error) {
 		v any
 	}
 	var pending []buffered
+	unknown := ""
 	build := func() (any, *Error) {
 		for i, s := range b.Params {
 			if seen[i] {
@@ -1091,15 +1105,28 @@ func (r *reader) readWithCreator(t *Type) (any, *Error) {
 				e.Path = []Ref{{From: b.Class, Field: s.Name}}
 				return nil, e
 			}
-			args[i] = zero(s.Type)
-			if s.Type.primitive() {
-				continue
+			absent, err := r.nullValue(s.Type)
+			if err != nil {
+				err.Path = []Ref{{From: b.Class, Field: s.Name}}
+				return nil, err
 			}
-			args[i] = nil
+			if s.Type.Kind == KindOptional {
+				// An absent Optional parameter is null, not empty.
+				absent = nil
+			}
+			args[i] = absent
 		}
 		bean, err := r.call(t, func() any { return b.Creator(args) })
 		if err != nil {
 			return nil, err
+		}
+		if unknown != "" {
+			// Properties seen before the instance existed were buffered;
+			// they are reported once it does, at the parser's position then.
+			e := r.p.errCur(ClassUnrecognized, fmt.Sprintf("Unrecognized field \"%s\" (class %s), not marked as ignorable", unknown, b.Class))
+			e.Suffix = r.knownProperties(t)
+			e.Path = []Ref{{From: b.Class, Field: unknown}}
+			return nil, e
 		}
 		for _, pv := range pending {
 			if err := r.set(t, pv.s, bean, pv.v); err != nil {
@@ -1142,8 +1169,15 @@ func (r *reader) readWithCreator(t *Type) (any, *Error) {
 				return nil, err
 			}
 			pending = append(pending, buffered{s, v})
+		case b.ignored(name) || b.IgnoreUnknown || !r.m.cfg.FailOnUnknownProperties:
+			if err := p.skipChildren(); err != nil {
+				return nil, err
+			}
 		default:
-			if err := r.unknownProperty(t, name); err != nil {
+			if unknown == "" {
+				unknown = name
+			}
+			if err := p.skipChildren(); err != nil {
 				return nil, err
 			}
 		}
@@ -1219,7 +1253,12 @@ func (r *reader) collectionFromNonArray(t *Type) (any, *Error) {
 	coll := jdk.NewCollection(t.Class)
 	v, err := r.readOrNull(t.Elem, nil)
 	if err != nil {
-		from := "java.lang.Object"
+		// The path element names the collection for a collection of
+		// Strings and the element's declared class otherwise.
+		from := t.Elem.Declared
+		if from == "" {
+			from = t.Elem.Class
+		}
 		if t.StringElements {
 			from = t.Class
 		}
@@ -1232,6 +1271,15 @@ func (r *reader) collectionFromNonArray(t *Type) (any, *Error) {
 func (r *reader) readArray(t *Type) (any, *Error) {
 	p := r.p
 	if p.cur != tkStartArray {
+		if r.m.cfg.AcceptSingleValueAsArray {
+			// The single value is the array's only element; no path
+			// element is added for it.
+			v, err := r.readOrNull(t.Elem, nil)
+			if err != nil {
+				return nil, err
+			}
+			return t.Array.Make([]any{v}), nil
+		}
 		if p.cur == tkString {
 			text, err := p.text()
 			if err != nil {
@@ -1259,7 +1307,12 @@ func (r *reader) readArray(t *Type) (any, *Error) {
 		if tok == tkEndArray {
 			return t.Array.Make(elems), nil
 		}
-		v, err := r.readOrNull(t.Elem, nil)
+		var v any
+		if tok == tkNull && t.Elem.primitive() && r.m.cfg.FailOnNullForPrimitives {
+			err = r.mismatchMsg(t, fmt.Sprintf("Cannot coerce `null` to element of `%s` (disable `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to allow)", t.Class))
+		} else {
+			v, err = r.readOrNull(t.Elem, nil)
+		}
 		if err != nil {
 			return nil, err.wrap(Ref{From: from, Index: len(elems), IsIndex: true})
 		}
@@ -1299,8 +1352,7 @@ func (r *reader) readCharArray(t *Type) (any, *Error) {
 				u = utf16Units(text)
 			case tkNull:
 				if r.m.cfg.FailOnNullForPrimitives {
-					_, err := r.nullValue(&Type{Kind: KindChar, Java: "char"})
-					return nil, err
+					return nil, r.mismatchMsg(t, "Cannot coerce `null` to element of `char[]` (disable `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to allow)")
 				}
 				u = []uint16{0}
 			default:
@@ -1343,12 +1395,27 @@ func (r *reader) readByteArray(t *Type) (any, *Error) {
 			if tok == tkEndArray {
 				return out, nil
 			}
-			v, err := r.readOrNull(byteElem, nil)
+			var v any
+			if tok == tkNull && r.m.cfg.FailOnNullForPrimitives {
+				err = r.mismatchMsg(t, "Cannot coerce `null` to element of `byte[]` (disable `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to allow)")
+			} else {
+				v, err = r.readOrNull(byteElem, nil)
+			}
 			if err != nil {
 				return nil, err.wrap(Ref{From: "byte[]", Index: len(out), IsIndex: true})
 			}
 			out = append(out, v.(int8))
 		}
+	}
+	if r.m.cfg.AcceptSingleValueAsArray {
+		if p.cur != tkInt {
+			return nil, r.unexpectedToken(byteElem)
+		}
+		v, err := r.read(byteElem, nil)
+		if err != nil {
+			return nil, err
+		}
+		return []int8{v.(int8)}, nil
 	}
 	return nil, r.unexpectedToken(t)
 }

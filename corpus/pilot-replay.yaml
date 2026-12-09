@@ -1,0 +1,153 @@
+# Twenty feature and bug-fix commits of the pilot, oldest first.
+# The corpus is not frozen. The pinned revision is not one of the twenty:
+# it is a merge commit, and merges are skipped.
+pilot: fineract
+pinned: 98fa00773b22bec7c7373e7de1b0eec542d888bf
+walk: >
+  develop's first-parent history at the pin is GitHub merge commits.
+  Those were skipped. The walk is git log --no-merges from the pin,
+  keeping a commit only when it changes Java under src/main and the
+  message is a feature or a bug fix. QueryDSL migrations, Javadoc-only
+  edits, formatting, renames, and dependency bumps were skipped.
+oldest_recipe: same
+oldest_boot: passed, same recipe, health 200 status UP
+commits:
+  - sha: 74ff8f19bd3b94e67242b8b3f4a356e05e143853
+    date: 2026-11-16
+    subject: "FINERACT-2971: Foreclose progressive loans by accelerating the maturity"
+    kind: feature
+  - sha: cacfdcac6f596e1522bd9d4740caefa7898e2916
+    date: 2026-11-24
+    subject: "FINERACT-3328: Prorate the early-termination interest without rounding the daily rate"
+    kind: feature
+  - sha: 777b144813f4132b490da3fdc35206532a30b438
+    date: 2026-11-25
+    subject: "FINERACT-3030: Fix duplicate journal entry on deposit premature closure"
+    kind: bug-fix
+  - sha: 5dddb441d86b87d2e0702fa26bfeb07cfd3dc735
+    date: 2026-11-25
+    subject: "FINERACT-2740: Make loan loss provisioning job posting configurable"
+    kind: feature
+  - sha: 20614aa1f27225a895ebd657d96d4958bd8f6042
+    date: 2026-11-30
+    subject: "FINERACT-1957: Order a withdrawal before its automatic withdrawal fee"
+    kind: feature
+  - sha: 3deaddd87925d5141192d9bfae10a123b16bfc17
+    date: 2026-12-01
+    subject: "FINERACT-3352: Prorate cumulative accrual interest with BigDecimal instead of double"
+    kind: bug-fix
+  - sha: c26978aee06fd374a66e27838ac32289663cc4ba
+    date: 2026-12-05
+    subject: "FINERACT-3391: Judge a calendar start date on the business date"
+    kind: feature
+  - sha: a3e60e0bfbacda99bbc6f98f10f93d0a3ccff93d
+    date: 2026-12-05
+    subject: "FINERACT-3389: Carry the whole context into the SMS gateway task"
+    kind: feature
+  - sha: 0634f2b3b3f07dd0b3556af6febd689c196cf80f
+    date: 2026-12-05
+    subject: "FINERACT-3388: Refuse to adjust a transaction on a blocked account"
+    kind: bug-fix
+  - sha: 52950f004fbbf4efe4bc90e44c5f243e7332bef6
+    date: 2026-12-05
+    subject: "FINERACT-3321: Keep other transactions when undoing the last tranche"
+    kind: feature
+  - sha: 4649b0a702233e5c7629c3f711facbd0c4de6f4d
+    date: 2026-12-05
+    subject: "FINERACT-3395: Reuse the standing instruction when disbursing a later tranche"
+    kind: feature
+  - sha: 99af8b0837459369c9c3289c13f2a16566bf9ae0
+    date: 2026-12-06
+    subject: "FINERACT-3394: Share redemption lock-in check must subtract all prior redemptions"
+    kind: bug-fix
+  - sha: c1b36d598fd005979d3a0d0f90ff13a1d6596d99
+    date: 2026-12-06
+    subject: "FINERACT-3404: Fix NullPointerException in DelinquencyWritePlatformServiceImpl#isOverlapped for open-ended ranges"
+    kind: bug-fix
+  - sha: cc44972962c91f7f4ff03352697aa4e1db702960
+    date: 2026-12-06
+    subject: "FINERACT-3242: Check bulk import permissions for groups and centers"
+    kind: feature
+  - sha: ac943fb3637655efbeeefb13fb0a84d1738f4617
+    date: 2026-12-06
+    subject: "FINERACT-3377: Use the tenant's time for NOW() in report SQL"
+    kind: feature
+  - sha: 69c2926721cc17d2b0eb2c95c7570f451a2d33ba
+    date: 2026-12-07
+    subject: "FINERACT-2455: Chargeback on working capital loans"
+    kind: feature
+  - sha: e9c2adf2543913cf0ba1bc5390614428920ec6c5
+    date: 2026-12-07
+    subject: "FINERACT-3183: Return typed CommandProcessingResult from updateDatatable and updateReport"
+    kind: feature
+  - sha: 6b2bbed1fe6d99d099f43fccbba33fd67d9fd42c
+    date: 2026-12-07
+    subject: "FINERACT-3406: Correct the incorporation validity date error message"
+    kind: bug-fix
+  - sha: a81887d8d6a563ef82e929fd31332c63c99ddfa1
+    date: 2026-12-08
+    subject: "FINERACT-2968: Validate client scope when creating scorecards"
+    kind: feature
+  - sha: 2e555b37ca49529b323ab2665fc2d02c1eaccf1e
+    date: 2026-12-09
+    subject: "FINERACT-3413: Fix currency check of product charges on product update"
+    kind: bug-fix
+skips:
+  - reason: merge
+    note: >
+      Every first-parent commit on develop in this range is a GitHub
+      merge. They were skipped as a class, not listed one by one.
+  - sha: bc10b4a8d0820c3f2099bd60b613abec34595b13
+    reason: querydsl migration
+    subject: "FINERACT-3244: Migrate retrieveGLJournalEntryById to QueryDSL"
+  - sha: a1f597c24ae76136c787a957425740d89b6c222a
+    reason: querydsl migration
+    subject: "FINERACT-3075: Migrate save custom job parameters to QueryDSL"
+  - sha: 0fcea57e2e378803815fb49cdbf4775fce501b4f
+    reason: querydsl migration
+    subject: "FINERACT-3280: Type safe query SQL 088"
+  - sha: 433d19a58ea48c38c55c9344da6164d24b9a7748
+    reason: querydsl migration
+    subject: "FINERACT-3083: Type safe query SQL 042"
+  - sha: e828c7c5ff26c3553802c916b3b8beebdc8e27fe
+    reason: querydsl migration
+    subject: "FINERACT-3245: Migrate retrieveJournalEntriesByEntityId to QueryDSL"
+  - sha: edb14832a4a94f05319ee3ca857701a1cb9d0873
+    reason: querydsl migration
+    subject: "FINERACT-3279: Type safe query SQL 087"
+  - sha: 74304fa40cecb652123e04ab4a0b0e92ec8000d9
+    reason: documentation
+    subject: "FINERACT-3113: Remove empty Javadoc block tags in non-provider modules"
+  - sha: 69b58d021e9dea54d80e827a6c43be0adde90ae7
+    reason: documentation
+    subject: "FINERACT-3112: Remove Javadoc tags that only repeat the name"
+  - sha: 19235e5c0757a6cfab78fb43066c9742d3a13671
+    reason: documentation
+    subject: "FINERACT-3112: Remove empty Javadoc block tags"
+  - sha: 134817dd3c43c6633f9ebe70cd90801f6a17944b
+    reason: documentation
+    subject: "FINERACT-3114: Add Javadoc summaries"
+  - sha: 67911fca17e9a513cfdff38d6b03d4ab24a18a23
+    reason: documentation
+    subject: "FINERACT-3114: Fix inaccurate MathUtil Javadoc descriptions"
+  - sha: ee5772d3e814680907e310ed13274712506dd532
+    reason: documentation
+    subject: "FINERACT-3316: Document how to keep the stored SMTP password"
+  - sha: 67661bd596bc0f78869760d9d8715ddaf2858437
+    reason: formatting
+    subject: "FINERACT-2930: Fix comment wrapping that fails spotlessCheck on develop"
+  - sha: 448001afa9d0d0af093317a7db5a0b41d6f1b271
+    reason: refactor
+    subject: "FINERACT-3103: Replace unnecessary StringBuilders in fineract-accounting"
+  - sha: 254a0f87a1148c8df32827982debd85f0feb1416
+    reason: static-analysis cleanup
+    subject: "FINERACT-3104: Fix NonApiType, IntLiteralCast, MockNotUsedInProduction"
+  - sha: 359a77ddcdb3a9959927468e9d3e2101b4360e4d
+    reason: refactor
+    subject: "FINERACT-3173: Extract prorated interest calculation"
+  - sha: 2a042cac813fd98943e05d3b16641c6d2f118057
+    reason: documentation
+    subject: "FINERACT-3183: Annotate report read methods individually"
+  - sha: 6ec1add5a28cfe651c39e7aaa80d48e4d873f4d8
+    reason: refactor
+    subject: "FINERACT-3171: Move ClientNonPerson creation validation"

@@ -1,0 +1,122 @@
+# Not frozen. This file records the pilot only. The rest of the corpus
+# is still being selected. The freeze commit replaces this note.
+services:
+  - name: fineract
+    family: fineract
+    repo: https://github.com/apache/fineract
+    rev: 98fa00773b22bec7c7373e7de1b0eec542d888bf
+    boot_major: 4
+    features:
+      mvc: true
+      jdbc: true
+      jpa_writes: true
+      security: true
+      messaging: true
+    build_tool: gradle
+    jdk: 25
+    held_out: false
+    pilot: true
+    recipe:
+      subdir: .
+      # The host JDK is 21. This revision's toolchain is 25, and QueryDSL
+      # codegen starts PostgreSQL with Testcontainers, so the build runs on
+      # the host (Gradle workers need a PATH, and Testcontainers needs the
+      # host Docker socket). A JDK 25 container build failed for that reason.
+      build_image: ""
+      build: |
+        test -n "$JAGO_CACHE"
+        jdk_ok=0
+        if [ -n "${JAVA_HOME:-}" ] && "$JAVA_HOME/bin/java" -version 2>&1 | grep -q 'version "25'; then
+          jdk_ok=1
+        fi
+        if [ "$jdk_ok" != 1 ]; then
+          mkdir -p "$JAGO_CACHE/jdk-dl"
+          curl -fL --retry 3 -o "$JAGO_CACHE/jdk-dl/jdk25.tar.gz" \
+            "https://api.adoptium.net/v3/binary/latest/25/ga/mac/aarch64/jdk/hotspot/normal/eclipse?project=jdk"
+          rm -rf "$JAGO_CACHE/jdk-25" "$JAGO_CACHE/jdk-dl/unpack"
+          mkdir -p "$JAGO_CACHE/jdk-dl/unpack"
+          tar -C "$JAGO_CACHE/jdk-dl/unpack" -xzf "$JAGO_CACHE/jdk-dl/jdk25.tar.gz"
+          mv "$JAGO_CACHE/jdk-dl/unpack"/* "$JAGO_CACHE/jdk-25"
+          export JAVA_HOME="$JAGO_CACHE/jdk-25/Contents/Home"
+        fi
+        export PATH="$JAVA_HOME/bin:$PATH"
+        export GRADLE_USER_HOME="$JAGO_CACHE/gradle"
+        ./gradlew :fineract-provider:bootJar -x test --no-daemon \
+          -Dorg.gradle.jvmargs="-Xmx8g -XX:MaxMetaspaceSize=1g"
+      jar: fineract-provider/build/libs/fineract-provider-1.17.0-SNAPSHOT.jar
+      source_roots:
+        - fineract-provider/src/main/java
+        - fineract-core/src/main/java
+        - fineract-cob/src/main/java
+        - fineract-command/src/main/java
+        - fineract-command-audit/src/main/java
+        - fineract-command-jdbc/src/main/java
+        - fineract-command-idempotency/src/main/java
+        - fineract-validation/src/main/java
+        - fineract-accounting/src/main/java
+        - fineract-investor/src/main/java
+        - fineract-rates/src/main/java
+        - fineract-fund/src/main/java
+        - fineract-charge/src/main/java
+        - fineract-loan/src/main/java
+        - fineract-savings/src/main/java
+        - fineract-shares/src/main/java
+        - fineract-account-transfer/src/main/java
+        - fineract-branch/src/main/java
+        - fineract-document/src/main/java
+        - fineract-progressive-loan/src/main/java
+        - fineract-report/src/main/java
+        - fineract-tax/src/main/java
+        - fineract-loan-origination/src/main/java
+        - fineract-security/src/main/java
+        - fineract-working-capital-loan/src/main/java
+        - fineract-querydsl/src/main/java
+      dependencies:
+        - name: postgres
+          image: postgres:18.3
+          port: "15432:5432"
+          init: config/docker/postgresql/docker-entrypoint-initdb.d/01-init.sh
+          env:
+            POSTGRES_USER: root
+            POSTGRES_PASSWORD: skdcnwauicn2ucnaecasdsajdnizucawencascdca
+            FINERACT_DB_USER: postgres
+            FINERACT_DB_PASS: skdcnwauicn2ucnaecasdsajdnizucawencascdca
+            FINERACT_TENANTS_DB_NAME: fineract_tenants
+            FINERACT_TENANT_DEFAULT_DB_NAME: fineract_default
+      boot:
+        env:
+          FINERACT_SERVER_SSL_ENABLED: "false"
+          FINERACT_SERVER_PORT: "18443"
+          FINERACT_HIKARI_DRIVER_SOURCE_CLASS_NAME: org.postgresql.Driver
+          FINERACT_HIKARI_JDBC_URL: jdbc:postgresql://127.0.0.1:15432/fineract_tenants
+          FINERACT_HIKARI_USERNAME: postgres
+          FINERACT_HIKARI_PASSWORD: skdcnwauicn2ucnaecasdsajdnizucawencascdca
+          FINERACT_DEFAULT_TENANTDB_HOSTNAME: 127.0.0.1
+          FINERACT_DEFAULT_TENANTDB_PORT: "15432"
+          FINERACT_DEFAULT_TENANTDB_UID: postgres
+          FINERACT_DEFAULT_TENANTDB_PWD: skdcnwauicn2ucnaecasdsajdnizucawencascdca
+          FINERACT_DEFAULT_TENANTDB_NAME: fineract_default
+          FINERACT_DEFAULT_MASTER_PASSWORD: fineract
+          FINERACT_REMOTE_JOB_MESSAGE_HANDLER_SPRING_EVENTS_ENABLED: "true"
+        command: java -Xmx2g -jar fineract-provider/build/libs/fineract-provider-1.17.0-SNAPSHOT.jar
+      ready:
+        url: http://127.0.0.1:18443/fineract-provider/actuator/health
+        status: 200
+      reference_configs:
+        - name: postgresql
+          files:
+            - config/docker/env/fineract-postgresql.env
+            - config/docker/env/postgresql.env
+            - docker-compose-postgresql.yml
+          note: The configuration this recipe boots. Defaults in application.properties are also PostgreSQL.
+        - name: mysql
+          files:
+            - config/docker/env/fineract-mysql.env
+            - config/docker/env/mysql.env
+            - docker-compose-mysql.yml
+          note: Documented alternative. The database choice is configuration only.
+        - name: mariadb
+          files:
+            - config/docker/env/fineract-mariadb.env
+            - config/docker/env/mariadb.env
+            - docker-compose-mariadb.yml

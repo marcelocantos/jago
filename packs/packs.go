@@ -102,7 +102,7 @@ type Model struct {
 }
 
 type modelFile struct {
-	Pack    string               `yaml:"pack"`
+	Pack       string               `yaml:"pack"`
 	Imports    map[string]string    `yaml:"imports"`
 	Types      map[string]ModelType `yaml:"types"`
 	Beans      []ModelBean          `yaml:"beans"`

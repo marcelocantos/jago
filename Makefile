@@ -82,3 +82,15 @@ web-test:
 jdbc-test:
 	go vet ./rt/jdbc/... ./rt/tx/...
 	go test -count=1 ./rt/jdbc/... ./rt/tx/...
+
+# --- rt/security (owned by the security pack maker; see rt/security/README.md) ---
+# security-record re-records the fixtures from real Spring (JDK 21, gradle);
+# pass SECURITY_BOOT=4.2.0 for another Boot line.
+SECURITY_BOOT ?= 3.5.16
+.PHONY: security-test security-record
+security-test:
+	go vet ./rt/security/...
+	go test ./rt/security/...
+
+security-record:
+	go run ./rt/security/testdata/recorder/driver -boot $(SECURITY_BOOT)

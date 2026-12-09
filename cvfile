@@ -52,3 +52,11 @@ jdbcBoot ?= 3.5.16
 !jdbc-test:
     go vet ./rt/jdbc/... ./rt/tx/...
     go test -count=1 ./rt/jdbc/... ./rt/tx/...
+
+# rt/security (owned by the security pack maker). security-record boots
+# real Spring once per configuration: about two minutes.
+!security-test:
+    make security-test
+
+!security-record:
+    make security-record

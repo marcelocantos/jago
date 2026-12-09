@@ -1,0 +1,709 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+// Package sweep finds every point in a built application where code
+// can enter or be chosen by name (docs/design/principles.md section 6).
+// It is default-deny: a reference from kept code into a replaced
+// framework that no pack models is reported, never assumed harmless.
+package sweep
+
+import (
+	"fmt"
+	"sort"
+	"strings"
+
+	"github.com/marcelocantos/jago/internal/appjar"
+	"github.com/marcelocantos/jago/internal/classfile"
+	"github.com/marcelocantos/jago/packs"
+)
+
+// Site statuses.
+const (
+	StatusStatic = "static" // resolved statically: the deciding argument is a constant
+	StatusPack   = "pack"   // resolved by a pack: a model entry covers the reference
+	StatusOpen   = "open"   // needs a decision
+)
+
+// Report is the sweep's output. Every list is sorted, so two runs on
+// the same input give the same bytes.
+type Report struct {
+	Summary      Summary       `json:"summary"`
+	Primitives   []Primitive   `json:"primitives"`
+	SeamTypes    []SeamType    `json:"seam_types"`
+	SeamMembers  []SeamMember  `json:"seam_members"`
+	Participants []Participant `json:"participants"`
+	KeptLibrary  []string      `json:"kept_library_classes"`
+	Missing      []string      `json:"missing_classes"`
+	Skipped      []string      `json:"unparsed_class_files"`
+}
+
+// Summary counts the report.
+type Summary struct {
+	AppClasses         int            `json:"app_classes"`
+	KeptLibraryClasses int            `json:"kept_library_classes"`
+	DependencyJars     int            `json:"dependency_jars"`
+	Primitives         map[string]int `json:"primitives_by_status"`
+	SeamTypes          map[string]int `json:"seam_types_by_status"`
+	SeamMembers        map[string]int `json:"seam_members_by_status"`
+	SeamByFramework    map[string]int `json:"seam_types_by_framework"`
+	Participants       map[string]int `json:"participants_by_kind"`
+	OpenSites          int            `json:"open_sites"`
+}
+
+// Where names a place in kept code.
+type Where struct {
+	Class  string `json:"class"`
+	Member string `json:"member,omitempty"` // name+descriptor; empty for class-level
+	Line   int    `json:"line,omitempty"`
+	PC     int    `json:"pc,omitempty"`
+}
+
+func (w Where) key() string { return fmt.Sprintf("%s\x00%s\x00%08d", w.Class, w.Member, w.PC) }
+
+// Primitive is one call to a JVM dynamic primitive in kept code.
+type Primitive struct {
+	Where
+	Primitive string `json:"primitive"`
+	Category  string `json:"category"`
+	Status    string `json:"status"`
+	// Value is the constant that resolved the site, when static.
+	Value string `json:"value,omitempty"`
+}
+
+// SeamType is one framework type that kept code refers to.
+type SeamType struct {
+	Type      string `json:"type"`
+	Framework string `json:"framework"`
+	Status    string `json:"status"`
+	Pack      string `json:"pack,omitempty"`
+	// Uses lists how the type is used: annotation, supertype, signature,
+	// code, constant.
+	Uses []string `json:"uses"`
+	// ReferencedBy lists the kept classes that refer to it.
+	ReferencedBy []string `json:"referenced_by"`
+}
+
+// SeamMember is one framework field or method that kept code uses.
+type SeamMember struct {
+	Member    string  `json:"member"` // owner.name+descriptor
+	Framework string  `json:"framework"`
+	Status    string  `json:"status"`
+	Pack      string  `json:"pack,omitempty"`
+	Sites     []Where `json:"sites"`
+	// OpenReason says why a modelled member is still open.
+	OpenReason string `json:"open_reason,omitempty"`
+}
+
+// Participant is a kept class that takes part in the framework's
+// definition phase or extends the framework.
+type Participant struct {
+	Class string `json:"class"`
+	Kind  string `json:"kind"`
+	// Via lists the framework types or registration files that make it
+	// a participant.
+	Via []string `json:"via"`
+}
+
+type sweeper struct {
+	app     *appjar.App
+	cat     *packs.Catalog
+	model   *packs.Model
+	kept    map[string]bool
+	missing map[string]bool
+}
+
+// Run sweeps a loaded application.
+func Run(app *appjar.App, cat *packs.Catalog, model *packs.Model) *Report {
+	s := &sweeper{app: app, cat: cat, model: model, kept: map[string]bool{}, missing: map[string]bool{}}
+	s.closeKept()
+
+	rep := &Report{Skipped: app.Skipped}
+	prims := map[string]*packs.Primitive{}
+	for i := range cat.Primitives {
+		p := &cat.Primitives[i]
+		prims[p.Owner+"."+p.Name] = p
+	}
+	knownBoot := map[string]bool{}
+	for _, b := range cat.KnownBootstraps {
+		knownBoot[b] = true
+	}
+	extKind := map[string]string{}
+	for kind, types := range cat.ExtensionPoints {
+		for _, t := range types {
+			extKind[t] = kind
+		}
+	}
+
+	types := map[string]*SeamType{}
+	typeUses := map[string]map[string]bool{}
+	typeBy := map[string]map[string]bool{}
+	members := map[string]*SeamMember{}
+	noteType := func(from, name, use string) {
+		name = elementClass(name)
+		if name == "" {
+			return
+		}
+		fw := s.frameworkOf(name)
+		if fw == "" {
+			return
+		}
+		if types[name] == nil {
+			types[name] = &SeamType{Type: name, Framework: fw}
+			typeUses[name] = map[string]bool{}
+			typeBy[name] = map[string]bool{}
+		}
+		typeUses[name][use] = true
+		typeBy[name][from] = true
+	}
+
+	for _, name := range s.keptNames() {
+		e := app.Classes[name]
+		c := e.Class
+		noteType(name, c.Super, "supertype")
+		for _, i := range c.Interfaces {
+			noteType(name, i, "supertype")
+		}
+		for _, t := range classfile.DescriptorClasses(c.Signature) {
+			noteType(name, t, "signature")
+		}
+		s.noteAnnotations(name, c.Annotations, noteType)
+		for _, k := range c.ConstantClasses() {
+			noteType(name, k, "constant")
+		}
+		for _, list := range [][]*classfile.Member{c.Fields, c.Methods} {
+			for _, m := range list {
+				for _, t := range classfile.DescriptorClasses(m.Descriptor) {
+					noteType(name, t, "signature")
+				}
+				for _, t := range classfile.DescriptorClasses(m.Signature) {
+					noteType(name, t, "signature")
+				}
+				for _, t := range m.Exceptions {
+					noteType(name, t, "signature")
+				}
+				s.noteAnnotations(name, m.Annotations, noteType)
+				for _, pa := range m.ParamAnnotations {
+					s.noteAnnotations(name, pa, noteType)
+				}
+				if m.AnnotationDefault != nil {
+					s.noteElement(name, *m.AnnotationDefault, noteType)
+				}
+				if m.Code == nil {
+					continue
+				}
+				if m.Code.Err != nil {
+					rep.Skipped = append(rep.Skipped, fmt.Sprintf("%s: %s.%s%s: %v", e.Origin, name, m.Name, m.Descriptor, m.Code.Err))
+					continue
+				}
+				for _, h := range m.Code.Handlers {
+					noteType(name, h, "code")
+				}
+				for i := range m.Code.Refs {
+					r := &m.Code.Refs[i]
+					w := Where{Class: name, Member: m.Name + m.Descriptor, Line: r.Line, PC: r.PC}
+					s.sweepRef(c, r, w, prims, knownBoot, rep, members, func(t, use string) { noteType(name, t, use) })
+				}
+			}
+		}
+		// A kept class that is itself a class loader defines classes.
+		if s.hasSuper(name, "java/lang/ClassLoader") {
+			rep.Primitives = append(rep.Primitives, Primitive{Where: Where{Class: name}, Primitive: "extends java/lang/ClassLoader", Category: "class-define", Status: StatusOpen})
+		}
+		if p := s.participant(name, extKind); p != nil {
+			rep.Participants = append(rep.Participants, *p)
+		}
+	}
+	s.registered(rep)
+
+	for name, t := range types {
+		if _, ok := model.Types[name]; ok {
+			t.Status = StatusPack
+			t.Pack = model.Pack[name]
+		} else {
+			t.Status = StatusOpen
+		}
+		t.Uses = sortedKeys(typeUses[name])
+		t.ReferencedBy = sortedKeys(typeBy[name])
+		rep.SeamTypes = append(rep.SeamTypes, *t)
+	}
+	for _, m := range members {
+		sort.Slice(m.Sites, func(i, j int) bool { return m.Sites[i].key() < m.Sites[j].key() })
+		rep.SeamMembers = append(rep.SeamMembers, *m)
+	}
+	sort.Slice(rep.SeamTypes, func(i, j int) bool { return rep.SeamTypes[i].Type < rep.SeamTypes[j].Type })
+	sort.Slice(rep.SeamMembers, func(i, j int) bool { return rep.SeamMembers[i].Member < rep.SeamMembers[j].Member })
+	sort.Slice(rep.Primitives, func(i, j int) bool {
+		a, b := rep.Primitives[i], rep.Primitives[j]
+		if a.key() != b.key() {
+			return a.key() < b.key()
+		}
+		return a.Primitive < b.Primitive
+	})
+	sort.Slice(rep.Participants, func(i, j int) bool {
+		a, b := rep.Participants[i], rep.Participants[j]
+		if a.Class != b.Class {
+			return a.Class < b.Class
+		}
+		return a.Kind < b.Kind
+	})
+	for name := range s.kept {
+		if app.Classes[name].Origin != appjar.OriginApp {
+			rep.KeptLibrary = append(rep.KeptLibrary, name)
+		}
+	}
+	sort.Strings(rep.KeptLibrary)
+	rep.Missing = sortedKeys(s.missing)
+	sort.Strings(rep.Skipped)
+	s.summarise(rep)
+	return rep
+}
+
+func (s *sweeper) sweepRef(c *classfile.Class, r *classfile.Ref, w Where, prims map[string]*packs.Primitive, knownBoot map[string]bool, rep *Report, members map[string]*SeamMember, noteType func(t, use string)) {
+	switch {
+	case r.Class != "":
+		noteType(r.Class, "code")
+	case r.Op == classfile.OpLdc:
+		switch k := r.Const.(type) {
+		case classfile.ClassConst:
+			noteType(k.Name, "constant")
+		case classfile.MethodHandle:
+			noteType(k.Ref.Owner, "code")
+		case classfile.MethodType:
+			for _, t := range classfile.DescriptorClasses(k.Descriptor) {
+				noteType(t, "signature")
+			}
+		case classfile.Dynamic:
+			rep.Primitives = append(rep.Primitives, Primitive{Where: w, Primitive: "constant-dynamic " + k.Name, Category: "dynamic-constant", Status: StatusOpen})
+		}
+	case r.Dynamic != nil:
+		for _, t := range classfile.DescriptorClasses(r.Dynamic.Descriptor) {
+			noteType(t, "signature")
+		}
+		if r.Dynamic.Bootstrap < len(c.Bootstrap) {
+			bm := c.Bootstrap[r.Dynamic.Bootstrap]
+			if !knownBoot[bm.Handle.Ref.Owner] {
+				rep.Primitives = append(rep.Primitives, Primitive{Where: w, Primitive: "invokedynamic " + bm.Handle.Ref.Owner + "." + bm.Handle.Ref.Name, Category: "invokedynamic", Status: StatusOpen})
+			}
+			for _, a := range bm.Args {
+				switch k := a.(type) {
+				case classfile.MethodHandle:
+					// The target of a lambda or method reference.
+					s.memberRef(k.Ref, w, members, noteType, nil)
+				case classfile.MethodType:
+					for _, t := range classfile.DescriptorClasses(k.Descriptor) {
+						noteType(t, "signature")
+					}
+				case classfile.ClassConst:
+					noteType(k.Name, "constant")
+				}
+			}
+		} else {
+			rep.Primitives = append(rep.Primitives, Primitive{Where: w, Primitive: "invokedynamic (bootstrap missing)", Category: "invokedynamic", Status: StatusOpen})
+		}
+	case r.Member.Owner != "":
+		if r.IsInvoke() {
+			if p := s.primitiveFor(r.Member, prims); p != nil {
+				rep.Primitives = append(rep.Primitives, discharge(p, r, w))
+			}
+		}
+		s.memberRef(r.Member, w, members, noteType, r)
+	}
+}
+
+// primitiveFor matches a call against the primitive list, by the owner
+// named at the call and by that owner's supertypes (a call to
+// MyLoader.loadClass is a call to ClassLoader.loadClass).
+func (s *sweeper) primitiveFor(m classfile.MemberRef, prims map[string]*packs.Primitive) *packs.Primitive {
+	if p := prims[m.Owner+"."+m.Name]; p != nil {
+		return p
+	}
+	if strings.HasPrefix(m.Owner, "java/") || strings.HasPrefix(m.Owner, "[") {
+		return nil
+	}
+	for _, sup := range s.supers(m.Owner) {
+		if p := prims[sup+"."+m.Name]; p != nil {
+			return p
+		}
+	}
+	return nil
+}
+
+func discharge(p *packs.Primitive, r *classfile.Ref, w Where) Primitive {
+	out := Primitive{Where: w, Primitive: p.Owner + "." + p.Name, Category: p.Category, Status: StatusOpen}
+	str := func(v any) (string, bool) { s, ok := v.(string); return s, ok }
+	cls := func(v any) (string, bool) {
+		k, ok := v.(classfile.ClassConst)
+		return k.Name, ok
+	}
+	arg0 := func() any {
+		if len(r.Args) > 0 {
+			return r.Args[0]
+		}
+		return nil
+	}
+	switch p.Static {
+	case "arg0-string":
+		if v, ok := str(arg0()); ok {
+			out.Status, out.Value = StatusStatic, v
+		}
+	case "arg0-class":
+		if v, ok := cls(arg0()); ok {
+			out.Status, out.Value = StatusStatic, v
+		}
+	case "recv-class":
+		if v, ok := cls(r.Recv); ok {
+			out.Status, out.Value = StatusStatic, v
+		}
+	case "recv-class+arg0-string":
+		v, ok1 := cls(r.Recv)
+		n, ok2 := str(arg0())
+		if ok1 && ok2 {
+			out.Status, out.Value = StatusStatic, v+"#"+n
+		}
+	}
+	return out
+}
+
+func (s *sweeper) memberRef(m classfile.MemberRef, w Where, members map[string]*SeamMember, noteType func(t, use string), r *classfile.Ref) {
+	owner := elementClass(m.Owner)
+	noteType(m.Owner, "code")
+	for _, t := range classfile.DescriptorClasses(m.Descriptor) {
+		noteType(t, "signature")
+	}
+	fw := s.frameworkOf(owner)
+	if fw == "" {
+		return
+	}
+	key := m.String()
+	sm := members[key]
+	if sm == nil {
+		sm = &SeamMember{Member: key, Framework: fw, Status: StatusOpen}
+		if mt, ok := s.model.Types[owner]; ok {
+			mm, listed := mt.Members[m.Name+m.Descriptor]
+			if !listed {
+				mm, listed = mt.Members[m.Name]
+			}
+			if listed || mt.AllMembers {
+				sm.Status = StatusPack
+				sm.Pack = s.model.Pack[owner]
+			}
+			_ = mm
+		}
+		members[key] = sm
+	}
+	sm.Sites = append(sm.Sites, w)
+	// A modelled member with a dynamic argument is resolved only when
+	// that argument is a constant at every site.
+	if sm.Status == StatusPack && r != nil {
+		mt := s.model.Types[owner]
+		mm, ok := mt.Members[m.Name+m.Descriptor]
+		if !ok {
+			mm = mt.Members[m.Name]
+		}
+		for _, i := range mm.Dynamic {
+			if i >= len(r.Args) || r.Args[i] == nil {
+				sm.Status = StatusOpen
+				sm.OpenReason = fmt.Sprintf("argument %d can name code and is not a constant at %s line %d", i, w.Class, w.Line)
+			}
+		}
+	}
+}
+
+func (s *sweeper) noteAnnotations(from string, as []*classfile.Annotation, noteType func(from, name, use string)) {
+	for _, a := range as {
+		noteType(from, a.TypeName(), "annotation")
+		for _, el := range a.Elements {
+			s.noteElement(from, el.Value, noteType)
+		}
+	}
+}
+
+func (s *sweeper) noteElement(from string, v classfile.ElementValue, noteType func(from, name, use string)) {
+	switch v.Tag {
+	case 'e':
+		for _, t := range classfile.DescriptorClasses(v.EnumType) {
+			noteType(from, t, "annotation")
+		}
+	case 'c':
+		for _, t := range classfile.DescriptorClasses(v.Class) {
+			noteType(from, t, "annotation")
+		}
+	case '@':
+		s.noteAnnotations(from, []*classfile.Annotation{v.Annotation}, noteType)
+	case '[':
+		for _, x := range v.Array {
+			s.noteElement(from, x, noteType)
+		}
+	}
+}
+
+// participant reports a kept class with a framework supertype.
+func (s *sweeper) participant(name string, extKind map[string]string) *Participant {
+	rank := map[string]int{"definition-phase": 0, "container-access": 1, "runtime-extension": 2, "data-repository": 3, "lifecycle": 4, "exception": 5, "unclassified": 6}
+	kind := ""
+	via := map[string]bool{}
+	any := false
+	for _, sup := range s.supers(name) {
+		if s.frameworkOf(sup) == "" {
+			continue
+		}
+		any = true
+		k, ok := extKind[sup]
+		if !ok {
+			continue
+		}
+		via[sup] = true
+		if kind == "" || rank[k] < rank[kind] {
+			kind = k
+		}
+	}
+	if !any {
+		return nil
+	}
+	if kind == "" {
+		kind = "unclassified"
+		// Name the nearest framework supertypes.
+		c := s.app.Classes[name].Class
+		for _, d := range append([]string{c.Super}, c.Interfaces...) {
+			if d != "" && s.frameworkOf(d) != "" {
+				via[d] = true
+			}
+		}
+		if len(via) == 0 {
+			for _, sup := range s.supers(name) {
+				if s.frameworkOf(sup) != "" {
+					via[sup] = true
+				}
+			}
+		}
+	}
+	return &Participant{Class: name, Kind: kind, Via: sortedKeys(via)}
+}
+
+// registered reports kept classes named by the registration files the
+// framework reads at the definition phase.
+func (s *sweeper) registered(rep *Report) {
+	var files []string
+	for path := range s.app.Resources {
+		if path == "META-INF/spring.factories" || (strings.HasPrefix(path, "META-INF/spring/") && strings.HasSuffix(path, ".imports")) || strings.HasPrefix(path, "META-INF/services/") {
+			files = append(files, path)
+		}
+	}
+	sort.Strings(files)
+	for _, path := range files {
+		text := strings.ReplaceAll(string(s.app.Resources[path]), "\\\n", "")
+		for _, line := range strings.Split(text, "\n") {
+			if i := strings.IndexByte(line, '#'); i >= 0 {
+				line = line[:i]
+			}
+			if i := strings.IndexByte(line, '='); i >= 0 {
+				line = line[i+1:]
+			}
+			for _, n := range strings.Split(line, ",") {
+				n = strings.TrimSpace(n)
+				if n == "" {
+					continue
+				}
+				rep.Participants = append(rep.Participants, Participant{Class: strings.ReplaceAll(n, ".", "/"), Kind: "registered", Via: []string{path}})
+			}
+		}
+	}
+}
+
+// closeKept computes kept code: the application's classes and every
+// dependency class outside the replaced frameworks that they reach.
+func (s *sweeper) closeKept() {
+	var work []string
+	for name, e := range s.app.Classes {
+		if e.Origin == appjar.OriginApp {
+			s.kept[name] = true
+			work = append(work, name)
+		}
+	}
+	sort.Strings(work)
+	for len(work) > 0 {
+		name := work[len(work)-1]
+		work = work[:len(work)-1]
+		for _, ref := range classRefs(s.app.Classes[name].Class) {
+			ref = elementClass(ref)
+			if ref == "" || s.kept[ref] {
+				continue
+			}
+			e, ok := s.app.Classes[ref]
+			if !ok {
+				if !isJDK(ref) {
+					s.missing[ref] = true
+				}
+				continue
+			}
+			if e.Origin == appjar.OriginApp || s.cat.FrameworkOf(ref) != "" {
+				continue
+			}
+			s.kept[ref] = true
+			work = append(work, ref)
+		}
+	}
+}
+
+func (s *sweeper) keptNames() []string {
+	out := make([]string, 0, len(s.kept))
+	for n := range s.kept {
+		out = append(out, n)
+	}
+	sort.Strings(out)
+	return out
+}
+
+// frameworkOf returns the framework of a class that kept code refers
+// to: "" for kept code and for the JDK.
+func (s *sweeper) frameworkOf(name string) string {
+	if s.kept[name] {
+		return ""
+	}
+	if _, ok := s.app.Classes[name]; !ok {
+		if isJDK(name) {
+			return ""
+		}
+		// Not on the class path (an optional dependency, a provided
+		// annotation). Classify by name so it is still reported.
+		if fw := s.cat.FrameworkOf(name); fw != "" {
+			return fw
+		}
+		return ""
+	}
+	return s.cat.FrameworkOf(name)
+}
+
+// supers returns every supertype of a class, transitively, in a
+// deterministic order. Types not on the class path end the walk.
+func (s *sweeper) supers(name string) []string {
+	seen := map[string]bool{}
+	var out []string
+	var visit func(n string)
+	visit = func(n string) {
+		e, ok := s.app.Classes[n]
+		if !ok {
+			return
+		}
+		for _, d := range append([]string{e.Class.Super}, e.Class.Interfaces...) {
+			if d == "" || seen[d] {
+				continue
+			}
+			seen[d] = true
+			out = append(out, d)
+			visit(d)
+		}
+	}
+	visit(name)
+	return out
+}
+
+func (s *sweeper) hasSuper(name, super string) bool {
+	e, ok := s.app.Classes[name]
+	for ok {
+		if e.Class.Super == super {
+			return true
+		}
+		e, ok = s.app.Classes[e.Class.Super]
+	}
+	return false
+}
+
+func (s *sweeper) summarise(rep *Report) {
+	sum := Summary{
+		AppClasses:      len(s.app.AppClasses()),
+		DependencyJars:  len(s.app.Jars),
+		Primitives:      map[string]int{},
+		SeamTypes:       map[string]int{},
+		SeamMembers:     map[string]int{},
+		SeamByFramework: map[string]int{},
+		Participants:    map[string]int{},
+	}
+	sum.KeptLibraryClasses = len(rep.KeptLibrary)
+	for _, p := range rep.Primitives {
+		sum.Primitives[p.Status]++
+		if p.Status == StatusOpen {
+			sum.OpenSites++
+		}
+	}
+	for _, t := range rep.SeamTypes {
+		sum.SeamTypes[t.Status]++
+		sum.SeamByFramework[t.Framework]++
+	}
+	for _, m := range rep.SeamMembers {
+		sum.SeamMembers[m.Status]++
+		if m.Status == StatusOpen {
+			sum.OpenSites += len(m.Sites)
+		}
+	}
+	for _, p := range rep.Participants {
+		sum.Participants[p.Kind]++
+	}
+	rep.Summary = sum
+}
+
+// classRefs lists every class a class file refers to.
+func classRefs(c *classfile.Class) []string {
+	out := append([]string{c.Super}, c.Interfaces...)
+	out = append(out, c.ConstantClasses()...)
+	out = append(out, classfile.DescriptorClasses(c.Signature)...)
+	for _, list := range [][]*classfile.Member{c.Fields, c.Methods} {
+		for _, m := range list {
+			out = append(out, classfile.DescriptorClasses(m.Descriptor)...)
+			out = append(out, classfile.DescriptorClasses(m.Signature)...)
+			out = append(out, m.Exceptions...)
+			if m.Code != nil {
+				for i := range m.Code.Refs {
+					r := &m.Code.Refs[i]
+					out = append(out, classfile.DescriptorClasses(r.Member.Descriptor)...)
+					if r.Dynamic != nil {
+						out = append(out, classfile.DescriptorClasses(r.Dynamic.Descriptor)...)
+					}
+				}
+			}
+		}
+	}
+	return out
+}
+
+// elementClass strips array dimensions from a class constant and
+// returns "" for primitives.
+func elementClass(name string) string {
+	if !strings.HasPrefix(name, "[") {
+		return name
+	}
+	name = strings.TrimLeft(name, "[")
+	if strings.HasPrefix(name, "L") && strings.HasSuffix(name, ";") {
+		return name[1 : len(name)-1]
+	}
+	return ""
+}
+
+// jdkJavax lists the javax packages that belong to the JDK; every other
+// javax package is Java EE and comes from a dependency jar.
+var jdkJavax = []string{"accessibility", "annotation/processing", "crypto", "imageio", "lang/model", "management", "naming", "net", "print", "rmi", "script", "security", "smartcardio", "sound", "sql", "swing", "tools", "transaction/xa", "xml"}
+
+func isJDK(name string) bool {
+	for _, p := range []string{"java/", "jdk/", "sun/", "com/sun/", "org/w3c/", "org/xml/", "org/ietf/"} {
+		if strings.HasPrefix(name, p) {
+			return true
+		}
+	}
+	if rest, ok := strings.CutPrefix(name, "javax/"); ok {
+		for _, p := range jdkJavax {
+			if strings.HasPrefix(rest, p+"/") {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func sortedKeys(m map[string]bool) []string {
+	out := make([]string, 0, len(m))
+	for k := range m {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
+}

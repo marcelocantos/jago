@@ -1,0 +1,250 @@
+# Frameworks that jago replaces with Go runtime packs, not translates.
+# A class found in a dependency jar belongs to the framework with the
+# longest matching prefix; a dependency class that matches none is kept
+# code and takes a faithful lane. A reference from kept code to a
+# framework type needs a model entry (packs/models) or it is reported.
+frameworks:
+  - {name: spring-boot, prefixes: [org/springframework/boot/]}
+  - {name: spring-web, prefixes: [org/springframework/web/, org/springframework/http/, org/springframework/ui/]}
+  - {name: spring-jdbc, prefixes: [org/springframework/jdbc/, org/springframework/dao/]}
+  - {name: spring-tx, prefixes: [org/springframework/transaction/]}
+  - {name: spring-security, prefixes: [org/springframework/security/]}
+  - {name: spring-data, prefixes: [org/springframework/data/]}
+  - {name: spring-messaging, prefixes: [org/springframework/kafka/, org/springframework/amqp/, org/springframework/jms/, org/springframework/messaging/]}
+  - {name: spring-cloud, prefixes: [org/springframework/cloud/]}
+  - {name: spring-framework, prefixes: [org/springframework/, org/aopalliance/]}
+  - {name: jakarta-ee, prefixes: [jakarta/, javax/]}
+  - {name: hibernate, prefixes: [org/hibernate/]}
+  - {name: jackson, prefixes: [com/fasterxml/jackson/, tools/jackson/]}
+  - {name: servlet-container, prefixes: [org/apache/catalina/, org/apache/tomcat/, org/apache/coyote/, org/eclipse/jetty/, io/undertow/]}
+  - {name: logging, prefixes: [org/slf4j/, ch/qos/logback/, org/apache/logging/, org/apache/commons/logging/]}
+  - {name: connection-pool, prefixes: [com/zaxxer/hikari/]}
+  - {name: jdbc-driver, prefixes: [org/postgresql/, com/mysql/, org/h2/, org/mariadb/, oracle/jdbc/, com/microsoft/sqlserver/, org/hsqldb/]}
+  - {name: thymeleaf, prefixes: [org/thymeleaf/]}
+  - {name: micrometer, prefixes: [io/micrometer/]}
+  - {name: lombok, prefixes: [lombok/]}
+  - {name: kafka-client, prefixes: [org/apache/kafka/]}
+  - {name: rabbit-client, prefixes: [com/rabbitmq/]}
+  - {name: openapi, prefixes: [io/swagger/, org/springdoc/, springfox/]}
+  - {name: mybatis, prefixes: [org/apache/ibatis/, org/mybatis/]}
+  - {name: cache, prefixes: [com/github/benmanes/caffeine/]}
+  - {name: reactor, prefixes: [reactor/, org/reactivestreams/]}
+  - {name: jwt, prefixes: [io/jsonwebtoken/, com/auth0/]}
+  - {name: migration, prefixes: [org/flywaydb/, liquibase/]}
+  - {name: netty, prefixes: [io/netty/]}
+  - {name: aspectj, prefixes: [org/aspectj/]}
+  - {name: mapstruct, prefixes: [org/mapstruct/]}
+  - {name: codegen, prefixes: [net/bytebuddy/, org/objenesis/, javassist/, net/sf/cglib/]}
+  - {name: yaml, prefixes: [org/yaml/snakeyaml/]}
+  - {name: nullness, prefixes: [org/jspecify/]}
+
+# Framework types that kept code extends or implements, by what that
+# makes the kept class. A kept class with a framework supertype not
+# listed here is still reported, as "unclassified".
+extension_points:
+  definition-phase:
+    - org/springframework/context/annotation/Condition
+    - org/springframework/context/annotation/ConfigurationCondition
+    - org/springframework/boot/autoconfigure/condition/SpringBootCondition
+    - org/springframework/context/annotation/ImportSelector
+    - org/springframework/context/annotation/DeferredImportSelector
+    - org/springframework/context/annotation/ImportBeanDefinitionRegistrar
+    - org/springframework/context/annotation/ImportAware
+    - org/springframework/beans/factory/config/BeanFactoryPostProcessor
+    - org/springframework/beans/factory/support/BeanDefinitionRegistryPostProcessor
+    - org/springframework/beans/factory/config/BeanPostProcessor
+    - org/springframework/beans/factory/config/InstantiationAwareBeanPostProcessor
+    - org/springframework/beans/factory/config/SmartInstantiationAwareBeanPostProcessor
+    - org/springframework/beans/factory/config/DestructionAwareBeanPostProcessor
+    - org/springframework/beans/factory/support/MergedBeanDefinitionPostProcessor
+    - org/springframework/beans/factory/FactoryBean
+    - org/springframework/context/ApplicationContextInitializer
+    - org/springframework/boot/env/EnvironmentPostProcessor
+    - org/springframework/boot/EnvironmentPostProcessor
+    - org/springframework/boot/SpringApplicationRunListener
+    - org/springframework/boot/BootstrapRegistryInitializer
+    - org/springframework/core/env/PropertySource
+    - org/springframework/core/io/support/PropertySourceFactory
+    - org/springframework/aot/hint/RuntimeHintsRegistrar
+    - org/springframework/beans/factory/aot/BeanRegistrationAotProcessor
+    - org/springframework/beans/factory/aot/BeanFactoryInitializationAotProcessor
+    - org/springframework/boot/autoconfigure/AutoConfigurationImportFilter
+    - org/springframework/boot/diagnostics/FailureAnalyzer
+  container-access:
+    - org/springframework/beans/factory/BeanFactoryAware
+    - org/springframework/context/ApplicationContextAware
+    - org/springframework/context/EnvironmentAware
+    - org/springframework/context/ResourceLoaderAware
+    - org/springframework/beans/factory/BeanNameAware
+    - org/springframework/beans/factory/BeanClassLoaderAware
+    - org/springframework/context/ApplicationEventPublisherAware
+    - org/springframework/context/MessageSourceAware
+  lifecycle:
+    - org/springframework/context/ApplicationListener
+    - org/springframework/beans/factory/InitializingBean
+    - org/springframework/beans/factory/DisposableBean
+    - org/springframework/beans/factory/SmartInitializingSingleton
+    - org/springframework/context/Lifecycle
+    - org/springframework/context/SmartLifecycle
+    - org/springframework/boot/CommandLineRunner
+    - org/springframework/boot/ApplicationRunner
+  runtime-extension:
+    - org/springframework/web/servlet/HandlerInterceptor
+    - org/springframework/web/servlet/AsyncHandlerInterceptor
+    - org/springframework/web/method/support/HandlerMethodArgumentResolver
+    - org/springframework/web/method/support/HandlerMethodReturnValueHandler
+    - org/springframework/web/servlet/HandlerExceptionResolver
+    - org/springframework/web/servlet/config/annotation/WebMvcConfigurer
+    - org/springframework/web/servlet/mvc/method/annotation/ResponseBodyAdvice
+    - org/springframework/web/servlet/mvc/method/annotation/RequestBodyAdvice
+    - org/springframework/web/servlet/mvc/method/annotation/ResponseEntityExceptionHandler
+    - org/springframework/web/filter/OncePerRequestFilter
+    - org/springframework/web/filter/GenericFilterBean
+    - org/springframework/web/client/ResponseErrorHandler
+    - org/springframework/http/client/ClientHttpRequestInterceptor
+    - org/springframework/http/converter/HttpMessageConverter
+    - org/springframework/core/convert/converter/Converter
+    - org/springframework/core/convert/converter/ConverterFactory
+    - org/springframework/core/convert/converter/GenericConverter
+    - org/springframework/format/Formatter
+    - org/springframework/validation/Validator
+    - org/springframework/boot/web/servlet/error/ErrorController
+    - org/springframework/boot/webmvc/error/ErrorController
+    - org/springframework/boot/actuate/health/HealthIndicator
+    - org/springframework/boot/health/contributor/HealthIndicator
+    - org/springframework/boot/actuate/info/InfoContributor
+    - org/springframework/cache/CacheManager
+    - org/springframework/cache/interceptor/KeyGenerator
+    - org/springframework/cache/annotation/CachingConfigurer
+    - org/springframework/scheduling/annotation/AsyncConfigurer
+    - org/springframework/scheduling/annotation/SchedulingConfigurer
+    - org/springframework/jdbc/core/RowMapper
+    - org/springframework/jdbc/core/ResultSetExtractor
+    - org/springframework/jdbc/core/RowCallbackHandler
+    - org/springframework/jdbc/core/PreparedStatementSetter
+    - org/springframework/jdbc/core/PreparedStatementCreator
+    - org/springframework/jdbc/core/BatchPreparedStatementSetter
+    - org/springframework/security/core/userdetails/UserDetailsService
+    - org/springframework/security/core/userdetails/UserDetails
+    - org/springframework/security/core/GrantedAuthority
+    - org/springframework/security/core/Authentication
+    - org/springframework/security/authentication/AuthenticationProvider
+    - org/springframework/security/authentication/AuthenticationManager
+    - org/springframework/security/crypto/password/PasswordEncoder
+    - org/springframework/security/web/AuthenticationEntryPoint
+    - org/springframework/security/web/access/AccessDeniedHandler
+    - org/springframework/security/web/authentication/AuthenticationSuccessHandler
+    - org/springframework/security/web/authentication/AuthenticationFailureHandler
+    - org/springframework/security/web/authentication/logout/LogoutSuccessHandler
+    - org/springframework/security/access/PermissionEvaluator
+    - org/springframework/security/config/annotation/web/configuration/WebSecurityConfigurerAdapter
+    - org/springframework/security/config/annotation/web/configurers/AbstractHttpConfigurer
+    - org/springframework/data/domain/AuditorAware
+    - org/aopalliance/intercept/MethodInterceptor
+    - org/springframework/aop/Advisor
+    - jakarta/servlet/Filter
+    - jakarta/servlet/Servlet
+    - jakarta/servlet/http/HttpServlet
+    - jakarta/servlet/ServletContextListener
+    - jakarta/validation/ConstraintValidator
+    - jakarta/persistence/AttributeConverter
+    - javax/servlet/Filter
+    - javax/servlet/Servlet
+    - javax/servlet/http/HttpServlet
+    - javax/servlet/ServletContextListener
+    - javax/validation/ConstraintValidator
+    - javax/persistence/AttributeConverter
+    - com/fasterxml/jackson/databind/JsonSerializer
+    - com/fasterxml/jackson/databind/JsonDeserializer
+    - com/fasterxml/jackson/databind/Module
+    - tools/jackson/databind/ValueSerializer
+    - tools/jackson/databind/ValueDeserializer
+    - tools/jackson/databind/JacksonModule
+    - org/apache/ibatis/type/TypeHandler
+    - org/apache/ibatis/plugin/Interceptor
+  data-repository:
+    - org/springframework/data/repository/Repository
+  exception:
+    - org/springframework/core/NestedRuntimeException
+    - org/springframework/security/core/AuthenticationException
+    - org/springframework/security/access/AccessDeniedException
+    - org/springframework/web/server/ResponseStatusException
+
+# JVM primitives through which code can enter or be chosen by name.
+# static names what must be a compile-time constant at the call for the
+# site to be resolved statically: arg0-string, arg0-class, recv-class,
+# recv-class+arg0-string, or never.
+primitives:
+  - {owner: java/lang/Class, name: forName, category: class-load, static: arg0-string}
+  - {owner: java/lang/ClassLoader, name: loadClass, category: class-load, static: arg0-string}
+  - {owner: java/lang/invoke/MethodHandles$Lookup, name: findClass, category: class-load, static: arg0-string}
+  - {owner: java/lang/ClassLoader, name: defineClass, category: class-define, static: never}
+  - {owner: java/security/SecureClassLoader, name: defineClass, category: class-define, static: never}
+  - {owner: java/net/URLClassLoader, name: <init>, category: class-define, static: never}
+  - {owner: java/net/URLClassLoader, name: newInstance, category: class-define, static: never}
+  - {owner: java/lang/invoke/MethodHandles$Lookup, name: defineClass, category: class-define, static: never}
+  - {owner: java/lang/invoke/MethodHandles$Lookup, name: defineHiddenClass, category: class-define, static: never}
+  - {owner: sun/misc/Unsafe, name: defineClass, category: class-define, static: never}
+  - {owner: sun/misc/Unsafe, name: allocateInstance, category: reflection, static: never}
+  - {owner: java/lang/Class, name: getMethod, category: reflection, static: recv-class+arg0-string}
+  - {owner: java/lang/Class, name: getDeclaredMethod, category: reflection, static: recv-class+arg0-string}
+  - {owner: java/lang/Class, name: getField, category: reflection, static: recv-class+arg0-string}
+  - {owner: java/lang/Class, name: getDeclaredField, category: reflection, static: recv-class+arg0-string}
+  - {owner: java/lang/Class, name: getMethods, category: reflection, static: recv-class}
+  - {owner: java/lang/Class, name: getDeclaredMethods, category: reflection, static: recv-class}
+  - {owner: java/lang/Class, name: getFields, category: reflection, static: recv-class}
+  - {owner: java/lang/Class, name: getDeclaredFields, category: reflection, static: recv-class}
+  - {owner: java/lang/Class, name: getConstructor, category: reflection, static: recv-class}
+  - {owner: java/lang/Class, name: getDeclaredConstructor, category: reflection, static: recv-class}
+  - {owner: java/lang/Class, name: getConstructors, category: reflection, static: recv-class}
+  - {owner: java/lang/Class, name: getDeclaredConstructors, category: reflection, static: recv-class}
+  - {owner: java/lang/Class, name: getRecordComponents, category: reflection, static: recv-class}
+  - {owner: java/lang/Class, name: newInstance, category: reflection, static: recv-class}
+  - {owner: java/lang/reflect/Method, name: invoke, category: reflection, static: never}
+  - {owner: java/lang/reflect/Constructor, name: newInstance, category: reflection, static: never}
+  - {owner: java/lang/reflect/Field, name: get, category: reflection, static: never}
+  - {owner: java/lang/reflect/Field, name: set, category: reflection, static: never}
+  - {owner: java/lang/reflect/AccessibleObject, name: setAccessible, category: reflection, static: never}
+  - {owner: java/lang/reflect/Field, name: setAccessible, category: reflection, static: never}
+  - {owner: java/lang/reflect/Method, name: setAccessible, category: reflection, static: never}
+  - {owner: java/lang/reflect/Constructor, name: setAccessible, category: reflection, static: never}
+  - {owner: java/lang/invoke/MethodHandles$Lookup, name: findVirtual, category: reflection, static: arg0-class}
+  - {owner: java/lang/invoke/MethodHandles$Lookup, name: findStatic, category: reflection, static: arg0-class}
+  - {owner: java/lang/invoke/MethodHandles$Lookup, name: findConstructor, category: reflection, static: arg0-class}
+  - {owner: java/lang/invoke/MethodHandles$Lookup, name: findGetter, category: reflection, static: arg0-class}
+  - {owner: java/lang/invoke/MethodHandles$Lookup, name: findSetter, category: reflection, static: arg0-class}
+  - {owner: java/lang/invoke/MethodHandles$Lookup, name: findVarHandle, category: reflection, static: arg0-class}
+  - {owner: java/lang/invoke/MethodHandles$Lookup, name: unreflect, category: reflection, static: never}
+  - {owner: java/beans/Introspector, name: getBeanInfo, category: reflection, static: arg0-class}
+  - {owner: java/lang/reflect/Proxy, name: newProxyInstance, category: proxy, static: never}
+  - {owner: java/lang/reflect/Proxy, name: getProxyClass, category: proxy, static: never}
+  - {owner: java/util/ServiceLoader, name: load, category: service-lookup, static: arg0-class}
+  - {owner: java/util/ServiceLoader, name: loadInstalled, category: service-lookup, static: arg0-class}
+  - {owner: java/lang/Class, name: getResource, category: resource-lookup, static: arg0-string}
+  - {owner: java/lang/Class, name: getResourceAsStream, category: resource-lookup, static: arg0-string}
+  - {owner: java/lang/ClassLoader, name: getResource, category: resource-lookup, static: arg0-string}
+  - {owner: java/lang/ClassLoader, name: getResourceAsStream, category: resource-lookup, static: arg0-string}
+  - {owner: java/lang/ClassLoader, name: getResources, category: resource-lookup, static: arg0-string}
+  - {owner: java/lang/ClassLoader, name: getSystemResource, category: resource-lookup, static: arg0-string}
+  - {owner: java/lang/ClassLoader, name: getSystemResourceAsStream, category: resource-lookup, static: arg0-string}
+  - {owner: java/util/ResourceBundle, name: getBundle, category: resource-lookup, static: arg0-string}
+  - {owner: java/lang/System, name: loadLibrary, category: native, static: never}
+  - {owner: java/lang/System, name: load, category: native, static: never}
+  - {owner: java/lang/Runtime, name: loadLibrary, category: native, static: never}
+  - {owner: java/lang/Runtime, name: load, category: native, static: never}
+  - {owner: java/lang/Runtime, name: exec, category: process, static: never}
+  - {owner: java/lang/ProcessBuilder, name: <init>, category: process, static: never}
+  - {owner: javax/script/ScriptEngineManager, name: <init>, category: script, static: never}
+  - {owner: javax/script/ScriptEngine, name: eval, category: script, static: never}
+  - {owner: java/io/ObjectInputStream, name: <init>, category: deserialisation, static: never}
+  - {owner: java/io/ObjectInputStream, name: readObject, category: deserialisation, static: never}
+  - {owner: java/io/ObjectInputStream, name: readUnshared, category: deserialisation, static: never}
+  - {owner: java/beans/XMLDecoder, name: <init>, category: deserialisation, static: never}
+
+# invokedynamic bootstraps the faithful lanes lower directly. Any other
+# bootstrap is an open site.
+known_bootstraps:
+  - java/lang/invoke/LambdaMetafactory
+  - java/lang/invoke/StringConcatFactory
+  - java/lang/runtime/ObjectMethods
+  - java/lang/runtime/SwitchBootstraps

@@ -1,0 +1,4 @@
+# Model entries no pack owns yet. Empty: with no packs, every framework
+# reference is unmodelled.
+pack: none
+types: {}

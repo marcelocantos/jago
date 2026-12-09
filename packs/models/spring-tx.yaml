@@ -1,0 +1,182 @@
+# Model entries for Spring's transaction abstraction (spring-tx,
+# org.springframework.transaction). The Go side is rt/tx; rt/tx/README.md
+# says what is implemented and how it is held to fixtures recorded from
+# real Spring.
+#
+# @Transactional is consumed by the generator, which emits a proxy that
+# calls tx.Run with the method's attributes. Everything that reads or
+# changes the transaction bound to the thread takes the logical thread
+# (thread: true). A member that is not listed is not modelled.
+pack: spring-tx
+imports:
+  java: rt/java
+  tx: rt/tx
+
+x-throwable: &throwable
+  "<init>(Ljava/lang/String;)V": {go: InitM}
+  "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+
+x-manager: &manager
+  "getTransaction(Lorg/springframework/transaction/TransactionDefinition;)Lorg/springframework/transaction/TransactionStatus;": {go: GetTransaction, thread: true}
+  "commit(Lorg/springframework/transaction/TransactionStatus;)V": {go: Commit, thread: true}
+  "rollback(Lorg/springframework/transaction/TransactionStatus;)V": {go: Rollback, thread: true}
+
+x-definition: &definition
+  "PROPAGATION_REQUIRED": {go: "tx.PropagationRequired"}
+  "PROPAGATION_SUPPORTS": {go: "tx.PropagationSupports"}
+  "PROPAGATION_MANDATORY": {go: "tx.PropagationMandatory"}
+  "PROPAGATION_REQUIRES_NEW": {go: "tx.PropagationRequiresNew"}
+  "PROPAGATION_NOT_SUPPORTED": {go: "tx.PropagationNotSupported"}
+  "PROPAGATION_NEVER": {go: "tx.PropagationNever"}
+  "PROPAGATION_NESTED": {go: "tx.PropagationNested"}
+  "ISOLATION_DEFAULT": {go: "tx.IsolationDefault"}
+  "ISOLATION_READ_UNCOMMITTED": {go: "tx.IsolationReadUncommitted"}
+  "ISOLATION_READ_COMMITTED": {go: "tx.IsolationReadCommitted"}
+  "ISOLATION_REPEATABLE_READ": {go: "tx.IsolationRepeatableRead"}
+  "ISOLATION_SERIALIZABLE": {go: "tx.IsolationSerializable"}
+  "TIMEOUT_DEFAULT": {go: "tx.TimeoutDefault"}
+  "getPropagationBehavior()I": {go: GetPropagationBehavior}
+  "getIsolationLevel()I": {go: GetIsolationLevel}
+  "getTimeout()I": {go: GetTimeout}
+  "isReadOnly()Z": {go: IsReadOnly}
+  "getName()Ljava/lang/String;": {go: GetName}
+  "setPropagationBehavior(I)V": {go: SetPropagationBehavior}
+  "setIsolationLevel(I)V": {go: SetIsolationLevel}
+  "setTimeout(I)V": {go: SetTimeout}
+  "setReadOnly(Z)V": {go: SetReadOnly}
+  "setName(Ljava/lang/String;)V": {go: SetName}
+
+types:
+  # Annotations and their enums: read by the generator, never values in
+  # translated code.
+  org/springframework/transaction/annotation/Transactional:
+    all_members: true
+  org/springframework/transaction/annotation/Propagation:
+    all_members: true
+  org/springframework/transaction/annotation/Isolation:
+    all_members: true
+  org/springframework/transaction/annotation/EnableTransactionManagement:
+    all_members: true
+
+  # Every transaction manager a JDBC service sees is the same Go type.
+  org/springframework/transaction/TransactionManager:
+    go: "*tx.Manager"
+  org/springframework/transaction/PlatformTransactionManager:
+    go: "*tx.Manager"
+    supers: [org/springframework/transaction/TransactionManager]
+    members: *manager
+  org/springframework/jdbc/datasource/DataSourceTransactionManager:
+    go: "*tx.Manager"
+    supers: [org/springframework/transaction/PlatformTransactionManager]
+    members: *manager
+  org/springframework/jdbc/support/JdbcTransactionManager:
+    go: "*tx.Manager"
+    supers: [org/springframework/jdbc/datasource/DataSourceTransactionManager]
+    members: *manager
+
+  org/springframework/transaction/TransactionDefinition:
+    go: "*tx.Definition"
+    members: *definition
+  org/springframework/transaction/support/DefaultTransactionDefinition:
+    go: "*tx.Definition"
+    supers: [org/springframework/transaction/TransactionDefinition]
+    members:
+      <<: *definition
+      "<init>()V": {go: "tx.NewDefinition()"}
+      "<init>(I)V": {go: "tx.NewDefinitionWithPropagation($0)"}
+      "<init>(Lorg/springframework/transaction/TransactionDefinition;)V": {go: "tx.NewDefinitionCopy($0)"}
+
+  org/springframework/transaction/TransactionStatus:
+    go: "*tx.Status"
+    members:
+      "isNewTransaction()Z": {go: IsNewTransaction}
+      "hasTransaction()Z": {go: HasTransaction}
+      "hasSavepoint()Z": {go: HasSavepoint}
+      "isNested()Z": {go: IsNested}
+      "isReadOnly()Z": {go: IsReadOnly}
+      "getTransactionName()Ljava/lang/String;": {go: GetTransactionName}
+      "setRollbackOnly()V": {go: SetRollbackOnly}
+      "isRollbackOnly()Z": {go: IsRollbackOnly}
+      "isCompleted()Z": {go: IsCompleted}
+      "flush()V": {go: Flush, thread: true}
+      "createSavepoint()Ljava/lang/Object;": {go: CreateSavepoint, thread: true}
+      "rollbackToSavepoint(Ljava/lang/Object;)V": {go: RollbackToSavepoint, thread: true}
+      "releaseSavepoint(Ljava/lang/Object;)V": {go: ReleaseSavepoint, thread: true}
+
+  # TransactionTemplate is a definition plus a manager. Its definition
+  # setters are those of DefaultTransactionDefinition.
+  org/springframework/transaction/support/TransactionTemplate:
+    go: "*tx.Template"
+    members:
+      <<: *definition
+      "<init>(Lorg/springframework/transaction/PlatformTransactionManager;)V": {go: "tx.NewTemplate($0)"}
+      "<init>(Lorg/springframework/transaction/PlatformTransactionManager;Lorg/springframework/transaction/TransactionDefinition;)V": {go: "tx.NewTemplateWithDefinition($0, $1)"}
+      "getTransactionManager()Lorg/springframework/transaction/PlatformTransactionManager;": {go: GetTransactionManager}
+      "setTransactionManager(Lorg/springframework/transaction/PlatformTransactionManager;)V": {go: SetTransactionManager}
+      "execute(Lorg/springframework/transaction/support/TransactionCallback;)Ljava/lang/Object;": {go: Execute, thread: true}
+      # The argument is a java.util.function.Consumer, which has no
+      # thread parameter of its own.
+      "executeWithoutResult(Ljava/util/function/Consumer;)V": {go: "$recv.ExecuteWithoutResult($th, func(_ *java.Thread, status *tx.Status) { $0(status) })", thread: true}
+  org/springframework/transaction/support/TransactionOperations:
+    go: "*tx.Template"
+    members:
+      "execute(Lorg/springframework/transaction/support/TransactionCallback;)Ljava/lang/Object;": {go: Execute, thread: true}
+      "executeWithoutResult(Ljava/util/function/Consumer;)V": {go: "$recv.ExecuteWithoutResult($th, func(_ *java.Thread, status *tx.Status) { $0(status) })", thread: true}
+  org/springframework/transaction/support/TransactionCallback:
+    go: tx.Callback
+    members:
+      "doInTransaction(Lorg/springframework/transaction/TransactionStatus;)Ljava/lang/Object;": {go: "$recv($th, $args)", thread: true}
+
+  org/springframework/transaction/support/TransactionSynchronizationManager:
+    members:
+      "isActualTransactionActive()Z": {go: "tx.IsActualTransactionActive($th)", thread: true}
+      "isSynchronizationActive()Z": {go: "tx.IsSynchronizationActive($th)", thread: true}
+      "isCurrentTransactionReadOnly()Z": {go: "tx.IsCurrentTransactionReadOnly($th)", thread: true}
+      "getCurrentTransactionName()Ljava/lang/String;": {go: "tx.GetCurrentTransactionName($th)", thread: true}
+      "getCurrentTransactionIsolationLevel()Ljava/lang/Integer;": {go: "tx.GetCurrentTransactionIsolationLevel($th)", thread: true}
+      "registerSynchronization(Lorg/springframework/transaction/support/TransactionSynchronization;)V": {go: "tx.RegisterSynchronization($th, $0)", thread: true}
+      "getSynchronizations()Ljava/util/List;": {go: "tx.GetSynchronizations($th)", thread: true}
+  # Implemented by application classes; every callback is optional, as
+  # Java's are default methods.
+  org/springframework/transaction/support/TransactionSynchronization:
+    go: tx.Synchronization
+    members:
+      "STATUS_COMMITTED": {go: "tx.StatusCommitted"}
+      "STATUS_ROLLED_BACK": {go: "tx.StatusRolledBack"}
+      "STATUS_UNKNOWN": {go: "tx.StatusUnknown"}
+      "getOrder()I": {go: GetOrder}
+      "suspend()V": {go: Suspend, thread: true}
+      "resume()V": {go: Resume, thread: true}
+      "flush()V": {go: Flush, thread: true}
+      "beforeCommit(Z)V": {go: BeforeCommit, thread: true}
+      "beforeCompletion()V": {go: BeforeCompletion, thread: true}
+      "afterCommit()V": {go: AfterCommit, thread: true}
+      "afterCompletion(I)V": {go: AfterCompletion, thread: true}
+  org/springframework/transaction/interceptor/TransactionAspectSupport:
+    members:
+      "currentTransactionStatus()Lorg/springframework/transaction/TransactionStatus;": {go: "tx.CurrentTransactionStatus($th)", thread: true}
+
+  # Transaction exceptions.
+  org/springframework/transaction/TransactionException: {go: java.Throwable, embed: tx.TransactionException, supers: [org/springframework/core/NestedRuntimeException], members: *throwable}
+  org/springframework/transaction/CannotCreateTransactionException: {go: java.Throwable, embed: tx.CannotCreateTransactionException, supers: [org/springframework/transaction/TransactionException], members: *throwable}
+  org/springframework/transaction/TransactionUsageException: {go: java.Throwable, embed: tx.TransactionUsageException, supers: [org/springframework/transaction/TransactionException], members: *throwable}
+  org/springframework/transaction/IllegalTransactionStateException: {go: java.Throwable, embed: tx.IllegalTransactionStateException, supers: [org/springframework/transaction/TransactionUsageException], members: *throwable}
+  org/springframework/transaction/NoTransactionException: {go: java.Throwable, embed: tx.NoTransactionException, supers: [org/springframework/transaction/TransactionUsageException], members: *throwable}
+  org/springframework/transaction/InvalidTimeoutException: {go: java.Throwable, embed: tx.InvalidTimeoutException, supers: [org/springframework/transaction/TransactionUsageException]}
+  org/springframework/transaction/InvalidIsolationLevelException: {go: java.Throwable, embed: tx.InvalidIsolationLevelException, supers: [org/springframework/transaction/TransactionUsageException]}
+  org/springframework/transaction/NestedTransactionNotSupportedException: {go: java.Throwable, embed: tx.NestedTransactionNotSupportedException, supers: [org/springframework/transaction/CannotCreateTransactionException], members: *throwable}
+  org/springframework/transaction/UnexpectedRollbackException: {go: java.Throwable, embed: tx.UnexpectedRollbackException, supers: [org/springframework/transaction/TransactionException], members: *throwable}
+  org/springframework/transaction/TransactionTimedOutException: {go: java.Throwable, embed: tx.TransactionTimedOutException, supers: [org/springframework/transaction/TransactionException], members: *throwable}
+  org/springframework/transaction/TransactionSystemException:
+    go: java.Throwable
+    embed: tx.TransactionSystemException
+    supers: [org/springframework/transaction/TransactionException]
+    members:
+      <<: *throwable
+      "getApplicationException()Ljava/lang/Throwable;": {go: "$recv.As_TransactionSystemException().GetApplicationException()"}
+      "getOriginalException()Ljava/lang/Throwable;": {go: "$recv.As_TransactionSystemException().GetOriginalException()"}
+
+beans:
+  - type: org/springframework/transaction/support/TransactionTemplate
+    go_type: "*tx.Template"
+    go: "tx.NewTemplate($dep(org/springframework/transaction/PlatformTransactionManager))"

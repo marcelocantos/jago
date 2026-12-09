@@ -6,6 +6,7 @@ package jdbc
 import (
 	"math"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/marcelocantos/jago/rt/java"
@@ -413,11 +414,22 @@ func NewTransactionManager(ds *DataSource, env Properties) (*tx.Manager, error) 
 
 // NewTransactionManagerArgs is NewTransactionManager with options.
 func NewTransactionManagerArgs(args *TransactionManagerArgs) (*tx.Manager, error) {
-	margs := &tx.ManagerArgs{
-		Resources:                &resourceManager{ds: args.DataSource, translating: !args.Plain},
-		NestedTransactionAllowed: true,
-	}
+	rm := &resourceManager{ds: args.DataSource, translating: !args.Plain}
+	margs := &tx.ManagerArgs{Resources: rm, NestedTransactionAllowed: true}
 	if args.Env != nil {
+		// Boot creates a JdbcTransactionManager unless exception
+		// translation is switched off.
+		for _, key := range []string{"spring.dao.exceptiontranslation.enabled", "spring.dao.exceptiontranslation.enable"} {
+			if v, ok := args.Env.Get(key); ok && v != "" {
+				switch strings.ToLower(strings.TrimSpace(v)) {
+				case "false":
+					rm.translating = false
+				case "true":
+				default:
+					return nil, fmtError("%s=%s is not a boolean", key, v)
+				}
+			}
+		}
 		for _, key := range []string{"default-timeout", "defaultTimeout"} {
 			if v, ok := args.Env.Get("spring.transaction." + key); ok && v != "" {
 				secs, err := springSeconds(v)

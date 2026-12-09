@@ -370,6 +370,36 @@ func NewCause[T any, P interface {
 	return e
 }
 
+// InitSize is IncorrectResultSizeDataAccessException(int expectedSize).
+func (e *IncorrectResultSizeDataAccessException) InitSize(expected int32) {
+	e.InitM("Incorrect result size: expected " + java.IntToString(expected))
+	e.expected, e.actual = expected, -1
+}
+
+// InitSizes is IncorrectResultSizeDataAccessException(int expectedSize,
+// int actualSize).
+func (e *IncorrectResultSizeDataAccessException) InitSizes(expected, actual int32) {
+	e.InitM(incorrectSize(expected, actual))
+	e.expected, e.actual = expected, actual
+}
+
+// InitMessageSize is IncorrectResultSizeDataAccessException(String
+// msg, int expectedSize).
+func (e *IncorrectResultSizeDataAccessException) InitMessageSize(message string, expected int32) {
+	e.InitM(message)
+	e.expected, e.actual = expected, -1
+}
+
+// InitExpected is EmptyResultDataAccessException(int expectedSize).
+func (e *EmptyResultDataAccessException) InitExpected(expected int32) { e.InitSizes(expected, 0) }
+
+// InitMessageExpected is EmptyResultDataAccessException(String msg, int
+// expectedSize).
+func (e *EmptyResultDataAccessException) InitMessageExpected(message string, expected int32) {
+	e.InitM(message)
+	e.expected, e.actual = expected, 0
+}
+
 // NewIncorrectResultSize is new
 // IncorrectResultSizeDataAccessException(expectedSize, actualSize).
 func NewIncorrectResultSize(expected, actual int32) *IncorrectResultSizeDataAccessException {

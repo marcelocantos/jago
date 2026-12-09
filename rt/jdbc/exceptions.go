@@ -29,7 +29,29 @@ func (e *SQLException) As_SQLException() *SQLException { return e }
 func (e *SQLException) Class_() *java.Class            { return sqlExceptionClass }
 
 // GetSQLState is getSQLState; java.NullString when there is none.
-func (e *SQLException) GetSQLState() string { return e.sqlState }
+func (e *SQLException) GetSQLState() string {
+	if e.sqlState == "" {
+		return java.NullString
+	}
+	return e.sqlState
+}
+
+// InitState is SQLException(String reason, String SQLState).
+func (e *SQLException) InitState(reason, sqlState string) {
+	e.InitM(reason)
+	if sqlState != java.NullString {
+		e.sqlState = sqlState
+	}
+}
+
+// InitStateCause is SQLException(String reason, String SQLState,
+// Throwable cause).
+func (e *SQLException) InitStateCause(reason, sqlState string, cause java.Throwable) {
+	e.InitMC(reason, cause)
+	if sqlState != java.NullString {
+		e.sqlState = sqlState
+	}
+}
 
 // GetErrorCode is getErrorCode. pgjdbc never sets a vendor code.
 func (e *SQLException) GetErrorCode() int32 { return 0 }
@@ -42,16 +64,12 @@ func (e *SQLException) SetNextException(next SQLThrowable) { e.next = next }
 
 // NewSQLException is new SQLException(reason).
 func NewSQLException(reason string) *SQLException {
-	e := java.New1((*SQLException).InitM, reason)
-	e.sqlState = java.NullString
-	return e
+	return java.New1((*SQLException).InitM, reason)
 }
 
 // NewSQLExceptionState is new SQLException(reason, sqlState).
 func NewSQLExceptionState(reason, sqlState string) *SQLException {
-	e := java.New1((*SQLException).InitM, reason)
-	e.sqlState = sqlState
-	return e
+	return java.New2((*SQLException).InitState, reason, sqlState)
 }
 
 // PSQLException is org.postgresql.util.PSQLException: what pgjdbc
@@ -152,9 +170,6 @@ func javaError(e *pgwire.SQLError) java.Throwable {
 		}
 	}
 	state := e.SQLState
-	if state == "" {
-		state = java.NullString
-	}
 	var out SQLThrowable
 	switch e.Class {
 	case pgwire.ClassPSQLException:
@@ -230,6 +245,13 @@ var badSqlGrammarExceptionClass = java.JDKClass("org.springframework.jdbc.BadSql
 func (e *BadSqlGrammarException) As_BadSqlGrammarException() *BadSqlGrammarException { return e }
 func (e *BadSqlGrammarException) Class_() *java.Class                                { return badSqlGrammarExceptionClass }
 
+// InitTask is BadSqlGrammarException(String task, String sql,
+// SQLException ex).
+func (e *BadSqlGrammarException) InitTask(task, sql string, ex java.Throwable) {
+	e.InitMC(task+"; bad SQL grammar ["+sql+"]", ex)
+	e.sql = sql
+}
+
 // GetSql is getSql.
 func (e *BadSqlGrammarException) GetSql() string { return e.sql }
 
@@ -285,6 +307,13 @@ func (e *IncorrectResultSetColumnCountException) Class_() *java.Class {
 	return incorrectResultSetColumnCountExceptionClass
 }
 
+// InitCounts is IncorrectResultSetColumnCountException(int
+// expectedCount, int actualCount).
+func (e *IncorrectResultSetColumnCountException) InitCounts(expected, actual int32) {
+	e.InitM("Incorrect column count: expected " + java.IntToString(expected) + ", actual " + java.IntToString(actual))
+	e.expected, e.actual = expected, actual
+}
+
 // GetExpectedCount is getExpectedCount.
 func (e *IncorrectResultSetColumnCountException) GetExpectedCount() int32 { return e.expected }
 
@@ -319,7 +348,7 @@ func translate(task, sql string, ex java.Throwable) java.Throwable {
 		message += " for SQL [" + sql + "]"
 	}
 	state := "null"
-	if sq, ok := ex.(SQLThrowable); ok && sq.As_SQLException().sqlState != java.NullString {
+	if sq, ok := ex.(SQLThrowable); ok && sq.As_SQLException().sqlState != "" {
 		state = sq.As_SQLException().sqlState
 	}
 	message += "; SQL state [" + state + "]; error code [0]; " + nullText(ex.GetMessage())
@@ -381,19 +410,19 @@ func translateOrNil(task, sql string, ex java.Throwable) java.Throwable {
 	if _, batch := stateEx.(interface {
 		As_BatchUpdateException() *BatchUpdateException
 	}); batch {
-		if next := stateEx.As_SQLException().next; next != nil && next.As_SQLException().sqlState != java.NullString {
+		if next := stateEx.As_SQLException().next; next != nil && next.As_SQLException().sqlState != "" {
 			stateEx = next
 		}
 		state = stateEx.As_SQLException().sqlState
 	} else {
 		state = stateEx.As_SQLException().sqlState
-		if state == java.NullString {
+		if state == "" {
 			if next := stateEx.As_SQLException().next; next != nil {
 				state = next.As_SQLException().sqlState
 			}
 		}
 	}
-	if state != java.NullString && len(state) >= 2 {
+	if len(state) >= 2 {
 		switch state[:2] {
 		case "07", "21", "2A", "37", "42", "65":
 			return badGrammar(task, sql, ex)

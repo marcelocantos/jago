@@ -101,8 +101,22 @@ func Export(args *Args) (*Summary, error) {
 		"-proc:full", "-parameters", "-encoding", "UTF-8", "-nowarn", "-Xmaxerrs", "200",
 		"-d", classes,
 		"-cp", strings.Join(cp, string(os.PathListSeparator)),
-		"-Xplugin:JagoExport " + args.OutDir,
+		// MapStruct stamps the time and its version into what it
+		// generates; without these the export differs between runs.
+		"-Amapstruct.suppressGeneratorTimestamp=true", "-Amapstruct.suppressGeneratorVersionInfoComment=true",
 	}
+	plugin := "-Xplugin:JagoExport " + args.OutDir
+	for _, root := range args.SourceRoots {
+		abs, err := filepath.Abs(root)
+		if err != nil {
+			return nil, err
+		}
+		if strings.ContainsAny(abs, " \t") {
+			return nil, fmt.Errorf("frontend: source root %q contains whitespace, which javac's plugin arguments cannot carry", abs)
+		}
+		plugin += " " + abs
+	}
+	argv = append(argv, plugin)
 	if args.Release != "" {
 		argv = append(argv, "--release", args.Release)
 	}

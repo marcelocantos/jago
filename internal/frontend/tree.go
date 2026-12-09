@@ -24,8 +24,13 @@ type Node struct {
 	// that have none (statements).
 	Type string
 	Sym  *Symbol
+	// Captured is set when Type contains a captured wildcard, which is
+	// written as the capture's upper bound: javac's own type has no
+	// name that could be written.
+	Captured bool
 	// Props holds the tree's properties by name: *Node, []*Node,
-	// string, bool, float64 (small integers), *Literal, or []string.
+	// string, bool, float64 (small integers), *Literal, []string, or
+	// []any for a list of lists.
 	Props map[string]any
 }
 
@@ -69,6 +74,7 @@ type rawNode struct {
 	L int                        `json:"l"`
 	T string                     `json:"t"`
 	S *Symbol                    `json:"s"`
+	C bool                       `json:"cap"`
 	P map[string]json.RawMessage `json:"p"`
 }
 
@@ -77,7 +83,7 @@ func (n *Node) UnmarshalJSON(data []byte) error {
 	if err := json.Unmarshal(data, &r); err != nil {
 		return err
 	}
-	n.Kind, n.Line, n.Type, n.Sym = r.K, r.L, r.T, r.S
+	n.Kind, n.Line, n.Type, n.Sym, n.Captured = r.K, r.L, r.T, r.S, r.C
 	n.Props = make(map[string]any, len(r.P))
 	for k, v := range r.P {
 		x, err := decodeValue(v)
@@ -104,17 +110,27 @@ func decodeValue(v json.RawMessage) (any, error) {
 		}
 		nodes := make([]*Node, 0, len(items))
 		var strs []string
+		var mixed []any
+		plain := true
 		for _, it := range items {
 			x, err := decodeValue(it)
 			if err != nil {
 				return nil, err
 			}
+			mixed = append(mixed, x)
 			switch x := x.(type) {
 			case *Node:
 				nodes = append(nodes, x)
 			case string:
 				strs = append(strs, x)
+			default:
+				plain = false
 			}
+		}
+		// A list of lists (the annotations on each array dimension) or
+		// of other values is kept as it is.
+		if !plain || (len(nodes) > 0 && len(strs) > 0) {
+			return mixed, nil
 		}
 		if strs != nil {
 			return strs, nil
@@ -150,6 +166,21 @@ func DecodeLiteral(v json.RawMessage) (*Literal, error) {
 		lit.Int = n
 	}
 	return lit, nil
+}
+
+// Constant returns a symbol's compile-time constant: nil when it has
+// none, else a bool, a float64 holding a byte, short or int, a string,
+// or a *Literal for long, float, double and char.
+func (s *Symbol) Constant() (any, error) {
+	if s == nil || len(s.Const) == 0 {
+		return nil, nil
+	}
+	if strings.HasPrefix(strings.TrimSpace(string(s.Const)), `{"lit"`) {
+		return DecodeLiteral(s.Const)
+	}
+	var v any
+	err := json.Unmarshal(s.Const, &v)
+	return v, err
 }
 
 // Child returns the node-valued property, or nil.

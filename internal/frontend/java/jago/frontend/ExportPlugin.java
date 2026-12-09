@@ -72,11 +72,15 @@ public final class ExportPlugin implements Plugin {
 
     @Override
     public void init(JavacTask task, String... args) {
-        if (args.length != 1) {
-            throw new IllegalArgumentException("JagoExport: expected one argument, the output directory");
+        if (args.length < 1) {
+            throw new IllegalArgumentException("JagoExport: expected the output directory, then the source roots");
         }
         Path out = Path.of(args[0]);
-        Exporter exporter = new Exporter(task, out);
+        List<Path> roots = new ArrayList<>();
+        for (int i = 1; i < args.length; i++) {
+            roots.add(Path.of(args[i]).toAbsolutePath().normalize());
+        }
+        Exporter exporter = new Exporter(task, out, roots);
         task.addTaskListener(new TaskListener() {
             @Override
             public void finished(TaskEvent e) {
@@ -110,7 +114,26 @@ public final class ExportPlugin implements Plugin {
         private int units;
         private boolean finished;
 
-        Exporter(JavacTask task, Path out) {
+        private final List<Path> roots;
+        private boolean captureSeen;
+        private final Set<TypeVariable> capturesOpen = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+
+        // sourceName names a source file without machine paths: relative
+        // to the source root that holds it, or, for a file an annotation
+        // processor generated, by its package path under "<generated>".
+        private String sourceName(CompilationUnitTree cu) {
+            Path p = Path.of(cu.getSourceFile().toUri()).toAbsolutePath().normalize();
+            for (Path root : roots) {
+                if (p.startsWith(root)) {
+                    return root.relativize(p).toString().replace('\\', '/');
+                }
+            }
+            String pkg = cu.getPackageName() == null ? "" : cu.getPackageName().toString().replace('.', '/') + "/";
+            return "<generated>/" + pkg + p.getFileName();
+        }
+
+        Exporter(JavacTask task, Path out, List<Path> roots) {
+            this.roots = roots;
             this.trees = Trees.instance(task);
             this.types = task.getTypes();
             this.elements = task.getElements();
@@ -127,12 +150,12 @@ public final class ExportPlugin implements Plugin {
             }
             Tree tree = trees.getTree(type);
             if (tree == null) {
-                unresolved.add(cu.getSourceFile().toUri().getPath() + ":0: no tree for class " + binary);
+                unresolved.add(sourceName(cu) + ":0: no tree for class " + binary);
                 return;
             }
             try {
                 Files.createDirectories(out);
-                String source = cu.getSourceFile().toUri().getPath();
+                String source = sourceName(cu);
                 StringBuilder sb = new StringBuilder(1 << 16);
                 sb.append("{\"file\":");
                 quote(sb, source);
@@ -199,6 +222,11 @@ public final class ExportPlugin implements Plugin {
             if (type != null) {
                 sb.append(",\"t\":");
                 quote(sb, encode(type));
+                if (captureSeen) {
+                    // The type contains a captured wildcard, written
+                    // as the capture's upper bound.
+                    sb.append(",\"cap\":true");
+                }
             }
             if (sym != null) {
                 sb.append(",\"s\":");
@@ -266,7 +294,7 @@ public final class ExportPlugin implements Plugin {
             if (type != null && type.getKind() != TypeKind.ERROR && type.getKind() != TypeKind.OTHER) {
                 expressionsTyped++;
             } else {
-                unresolved.add(cu.getSourceFile().toUri().getPath() + ":" + line + ": no type for " + tree.getKind());
+                unresolved.add(sourceName(cu) + ":" + line + ": no type for " + tree.getKind());
             }
             Element target = null;
             boolean isCall = false;
@@ -285,7 +313,7 @@ public final class ExportPlugin implements Plugin {
                 if (target instanceof ExecutableElement) {
                     callsResolved++;
                 } else {
-                    unresolved.add(cu.getSourceFile().toUri().getPath() + ":" + line + ": no target for " + tree.getKind());
+                    unresolved.add(sourceName(cu) + ":" + line + ": no target for " + tree.getKind());
                 }
             }
         }
@@ -348,6 +376,9 @@ public final class ExportPlugin implements Plugin {
                     }
                     String n = m.getName();
                     if (!(n.startsWith("get") || n.startsWith("is") || n.startsWith("has"))) {
+                        continue;
+                    }
+                    if (m.isAnnotationPresent(Deprecated.class)) {
                         continue;
                     }
                     if (n.equals("getKind") || n.equals("getClass") || n.equals("getLineMap")
@@ -502,12 +533,14 @@ public final class ExportPlugin implements Plugin {
         // a JVM generic signature.
         private String encode(TypeMirror t) {
             StringBuilder sb = new StringBuilder();
-            encode(sb, t, 0);
+            captureSeen = false;
+            capturesOpen.clear();
+            encode(sb, t);
             return sb.toString();
         }
 
-        private void encode(StringBuilder sb, TypeMirror t, int depth) {
-            if (t == null || depth > 12) {
+        private void encode(StringBuilder sb, TypeMirror t) {
+            if (t == null) {
                 sb.append("Ljava/lang/Object;");
                 return;
             }
@@ -524,7 +557,7 @@ public final class ExportPlugin implements Plugin {
                 case NULL -> sb.append('N');
                 case ARRAY -> {
                     sb.append('[');
-                    encode(sb, ((ArrayType) t).getComponentType(), depth + 1);
+                    encode(sb, ((ArrayType) t).getComponentType());
                 }
                 case DECLARED -> {
                     DeclaredType d = (DeclaredType) t;
@@ -532,7 +565,7 @@ public final class ExportPlugin implements Plugin {
                     if (!d.getTypeArguments().isEmpty()) {
                         sb.append('<');
                         for (TypeMirror a : d.getTypeArguments()) {
-                            encode(sb, a, depth + 1);
+                            encode(sb, a);
                         }
                         sb.append('>');
                     }
@@ -541,7 +574,17 @@ public final class ExportPlugin implements Plugin {
                 case TYPEVAR -> {
                     TypeVariable v = (TypeVariable) t;
                     if (v.toString().startsWith("capture#")) {
-                        encode(sb, v.getUpperBound(), depth + 1);
+                        // A captured wildcard has no name to write. It
+                        // is written as its upper bound and the node is
+                        // flagged. A capture whose bound mentions itself
+                        // stops at Object.
+                        captureSeen = true;
+                        if (!capturesOpen.add(v)) {
+                            sb.append("Ljava/lang/Object;");
+                        } else {
+                            encode(sb, v.getUpperBound());
+                            capturesOpen.remove(v);
+                        }
                     } else {
                         sb.append('T').append(v.asElement().getSimpleName()).append(';');
                     }
@@ -550,10 +593,10 @@ public final class ExportPlugin implements Plugin {
                     WildcardType w = (WildcardType) t;
                     if (w.getExtendsBound() != null) {
                         sb.append('+');
-                        encode(sb, w.getExtendsBound(), depth + 1);
+                        encode(sb, w.getExtendsBound());
                     } else if (w.getSuperBound() != null) {
                         sb.append('-');
-                        encode(sb, w.getSuperBound(), depth + 1);
+                        encode(sb, w.getSuperBound());
                     } else {
                         sb.append('*');
                     }
@@ -561,14 +604,14 @@ public final class ExportPlugin implements Plugin {
                 case INTERSECTION -> {
                     sb.append('&');
                     for (TypeMirror b : ((IntersectionType) t).getBounds()) {
-                        encode(sb, b, depth + 1);
+                        encode(sb, b);
                     }
                     sb.append(';');
                 }
                 case UNION -> {
                     sb.append('|');
                     for (TypeMirror b : ((UnionType) t).getAlternatives()) {
-                        encode(sb, b, depth + 1);
+                        encode(sb, b);
                     }
                     sb.append(';');
                 }
@@ -576,10 +619,10 @@ public final class ExportPlugin implements Plugin {
                     ExecutableType x = (ExecutableType) t;
                     sb.append('(');
                     for (TypeMirror p : x.getParameterTypes()) {
-                        encode(sb, p, depth + 1);
+                        encode(sb, p);
                     }
                     sb.append(')');
-                    encode(sb, x.getReturnType(), depth + 1);
+                    encode(sb, x.getReturnType());
                 }
                 case PACKAGE -> sb.append('P');
                 case ERROR -> sb.append('!');

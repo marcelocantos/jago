@@ -144,6 +144,28 @@ all work on the common shape, so they work without source. Only L2
 needs trees. A faithful bytecode lane (L1) is deferred by the strategy
 until a census shows it unlocks whole services.
 
+**After the T5 review (Grok 4.7, `docs/reviews/T5-review.md`), which
+found this entry overclaimed.** Stated exactly: every application
+class is in the model with its class file. The sweep, the closure
+analysis, the census and the decisions read class files only, for
+sourced and unsourced classes alike, which is why they do not need
+source. The model's one body-level query, `Method.Calls()`, answers
+from the tree (plus the initialisers javac folds into constructors and
+the static initialiser) when there is source and from bytecode when
+there is not. There is no "fields used" or "types used" query on the
+model; those come from the class file's references directly. A class
+with no source is now an error-severity diagnostic, because its bodies
+cannot take the source lane.
+
+The review also found that a constructor's tree could be attached to
+the wrong compiled constructor, that the cross-check compared
+constructors by name only, that captured wildcard types were written
+as their bound without saying so, that a deep type was silently cut to
+`Object`, and several silent omissions (a source class with no class
+file, an unreadable class file, an unmatched record method). All are
+fixed and pinned by `internal/model/model_test.go`; a captured type is
+still written as its upper bound, with the node flagged `cap`.
+
 **Reversal cost.** None to what exists; L1 would be additive.
 
 ## J7. What the sweep treats as a framework, and as a JVM primitive

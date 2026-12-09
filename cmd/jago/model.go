@@ -86,6 +86,9 @@ func runModel(args []string) error {
 	if sum != nil && len(sum.Unresolved) > 0 {
 		return fmt.Errorf("model: javac left %d expressions or calls unresolved", len(sum.Unresolved))
 	}
+	if n := m.Errors(); n > 0 {
+		return fmt.Errorf("model: %d diagnostics are errors", n)
+	}
 	if len(rep.CallsNotInClass) > 0 {
 		return fmt.Errorf("model: %d source calls are not in the compiled classes", len(rep.CallsNotInClass))
 	}

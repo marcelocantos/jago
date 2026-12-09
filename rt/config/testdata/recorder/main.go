@@ -111,11 +111,12 @@ func run(fixtures, jar, jago, java, work string, only []string) error {
 		if c.Unsupported != "" {
 			// Spring accepts these inputs and rt/config refuses them, so the
 			// tests replay none of the answer. Keep only that Spring accepted
-			// them: its values can be random or hold machine paths.
+			// them: its values can be random (even the profile names) or hold
+			// machine paths.
 			if _, failed := expected["error"]; failed {
 				return fmt.Errorf("%s: marked unsupported, but Spring stops: %v", e.Name(), expected["error"])
 			}
-			expected = map[string]any{"spring_accepted": true, "active_profiles": expected["active_profiles"]}
+			expected = map[string]any{"spring_accepted": true}
 		}
 		out, err := json.MarshalIndent(expected, "", " ")
 		if err != nil {

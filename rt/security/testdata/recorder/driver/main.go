@@ -260,17 +260,19 @@ func recordProfile(a *args, lib, profile string, requests []sectest.Request) ([]
 }
 
 func recordEncoders(a *args, lib, outDir string) (int, error) {
+	outPath := filepath.Join(outDir, "encoders.jsonl")
 	cmd := exec.Command(filepath.Join(a.javaHome, "bin", "java"), "-Dfile.encoding=UTF-8",
 		"-cp", filepath.Join(lib, "*"), "recorder.Encoders",
-		filepath.Join(a.dir, "encoders", "passwords.txt"), filepath.Join(a.dir, "encoders", "stored.txt"))
-	var stderr bytes.Buffer
-	cmd.Stderr = &stderr
-	out, err := cmd.Output()
-	if err != nil {
-		return 0, fmt.Errorf("%w: %s", err, stderr.String())
+		filepath.Join(a.dir, "encoders", "passwords.txt"), filepath.Join(a.dir, "encoders", "stored.txt"), outPath)
+	if out, err := cmd.CombinedOutput(); err != nil {
+		if len(out) > 4000 {
+			out = out[len(out)-4000:]
+		}
+		return 0, fmt.Errorf("%w: %s", err, out)
 	}
-	if err := os.WriteFile(filepath.Join(outDir, "encoders.jsonl"), out, 0o644); err != nil {
+	data, err := os.ReadFile(outPath)
+	if err != nil {
 		return 0, err
 	}
-	return bytes.Count(out, []byte("\n")), nil
+	return bytes.Count(data, []byte("\n")), nil
 }

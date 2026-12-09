@@ -32,14 +32,15 @@ import org.springframework.security.crypto.scrypt.SCryptPasswordEncoder;
  * result of matches() for right, wrong and malformed input.
  *
  * Arguments: the file of passwords (one per line, as a JSON string
- * literal) and the file of stored values to try each against.
+ * literal), the file of stored values to try each against, and the
+ * file to write (the libraries log to standard output).
  */
 @SuppressWarnings("deprecation")
 public class Encoders {
     private static PrintStream out;
 
     public static void main(String[] args) throws Exception {
-        out = new PrintStream(System.out, true, "UTF-8");
+        out = new PrintStream(new java.io.FileOutputStream(args[2]), true, "UTF-8");
         List<String> passwords = readLiterals(args[0]);
         List<String> stored = readLiterals(args[1]);
 

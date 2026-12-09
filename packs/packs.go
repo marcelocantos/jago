@@ -68,6 +68,22 @@ type ModelMember struct {
 	Thread bool `yaml:"thread"`
 }
 
+// ModelBean says how Go builds a framework bean: a bean candidate
+// whose declared type is Type is created by the Go expression.
+type ModelBean struct {
+	Type string `yaml:"type"`
+	// GoType is the Go type of the bean.
+	GoType string `yaml:"go_type"`
+	// Go is the constructor expression. $env is the configuration
+	// environment; $dep(<type>) a required bean of a Java type;
+	// $opt(<type>) an optional one (nil when absent).
+	Go string `yaml:"go"`
+	// Fallible marks a constructor that returns (bean, error).
+	Fallible bool `yaml:"fallible"`
+	// Close names a method to call at shutdown, if any.
+	Close string `yaml:"close"`
+}
+
 // Model is the union of every pack's model file.
 type Model struct {
 	// Types is keyed by internal class name.
@@ -77,12 +93,20 @@ type Model struct {
 	// Imports maps the Go package qualifiers that templates use to
 	// package paths under the output module ("jdbc" -> "rt/jdbc").
 	Imports map[string]string
+	// Beans are the framework beans packs can build, by bean type.
+	Beans map[string]ModelBean
+	// Conditions are Go implementations of framework condition
+	// classes: class name to a Go expression of type
+	// wiring.CustomCondition.
+	Conditions map[string]string
 }
 
 type modelFile struct {
 	Pack    string               `yaml:"pack"`
-	Imports map[string]string    `yaml:"imports"`
-	Types   map[string]ModelType `yaml:"types"`
+	Imports    map[string]string    `yaml:"imports"`
+	Types      map[string]ModelType `yaml:"types"`
+	Beans      []ModelBean          `yaml:"beans"`
+	Conditions map[string]string    `yaml:"conditions"`
 }
 
 // LoadCatalog returns the embedded catalogue.
@@ -100,7 +124,7 @@ func LoadCatalog() (*Catalog, error) {
 
 // LoadModel returns the union of the embedded model files.
 func LoadModel() (*Model, error) {
-	m := &Model{Types: map[string]ModelType{}, Pack: map[string]string{}, Imports: map[string]string{}}
+	m := &Model{Types: map[string]ModelType{}, Pack: map[string]string{}, Imports: map[string]string{}, Beans: map[string]ModelBean{}, Conditions: map[string]string{}}
 	entries, err := fs.ReadDir(files, "models")
 	if err != nil {
 		return nil, err
@@ -123,6 +147,16 @@ func LoadModel() (*Model, error) {
 				return nil, fmt.Errorf("packs/models/%s: import qualifier %s already means %s", e.Name(), q, prev)
 			}
 			m.Imports[q] = path
+		}
+		for _, b := range mf.Beans {
+			b.Type = strings.ReplaceAll(b.Type, ".", "/")
+			if _, dup := m.Beans[b.Type]; dup {
+				return nil, fmt.Errorf("packs/models/%s: bean type %s already has a constructor", e.Name(), b.Type)
+			}
+			m.Beans[b.Type] = b
+		}
+		for class, expr := range mf.Conditions {
+			m.Conditions[strings.ReplaceAll(class, ".", "/")] = expr
 		}
 		for name, t := range mf.Types {
 			name = strings.ReplaceAll(name, ".", "/")

@@ -62,3 +62,31 @@ environment source) and binder-style relaxed lookup (`Sub`).
 Anything else Boot supports (`spring.config.import`, `${random.*}`,
 config trees, encrypted values) is an error naming the feature when a
 configuration uses it.
+
+## Beans and conditions a pack provides
+
+Besides types and members, a model file says which framework beans Go
+can build and which framework condition classes have a Go
+implementation:
+
+```yaml
+beans:
+  - type: org/springframework/jdbc/core/JdbcTemplate   # the candidate's declared bean type
+    go_type: "*jdbc.Template"
+    go: "jdbc.NewTemplate($dep(javax/sql/DataSource))"  # $env, $dep(<type>), $opt(<type>)
+    fallible: false                                     # true: returns (bean, error)
+    close: ""                                           # method to call at shutdown
+conditions:
+  "org/springframework/boot/autoconfigure/jdbc/DataSourceAutoConfiguration$PooledDataSourceCondition": "jdbc.PooledDataSourceCondition"
+```
+
+The generator emits a bean candidate as Go only when its declared type
+has a `beans` entry (or is a translated application class). A
+candidate Spring could register that has no entry is kept as a
+presence-only candidate so guards still see it; if a configuration
+selects it where a converted operation needs it, the binary refuses to
+start and names the keys. A condition class with no entry is an open
+decision point.
+
+Bean types and condition class names differ between Boot majors (Boot
+4 moved packages); list each name that applies.

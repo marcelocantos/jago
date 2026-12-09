@@ -82,6 +82,8 @@ type HttpServletResponse interface {
 	SetHeader(name, value string)
 	AddHeader(name, value string)
 	GetHeader(name string) string
+	// GetHeaders is getHeaders(name): every value set for the header.
+	GetHeaders(name string) []string
 	ContainsHeader(name string) bool
 	SetContentType(contentType string)
 	GetWriter() PrintWriter

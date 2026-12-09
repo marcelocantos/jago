@@ -1,0 +1,152 @@
+# The oracle: contract
+
+Written by the converter architect for the oracle maker. The architect
+and anyone building converter code do not edit `oracle/`. Design
+freedom inside this contract belongs to the oracle maker; where the
+contract is wrong, the oracle maker changes it and records why in
+`oracle/DECISIONS.md`.
+
+Sources: [principles.md](principles.md) section 1;
+[../research/strategy.md](../research/strategy.md) section 6.6; targets
+🎯T2 and 🎯T6.
+
+## Purpose
+
+Record what a Spring Boot service does on the JVM. Replay the same
+inputs against a second implementation (another JVM instance, a seeded
+variant, or a Go binary) and name every difference. The oracle is the
+only judge of converted code, so it must be independent of it: it
+observes both implementations from outside, through the same recorder.
+
+## Shape
+
+- Go, in this module (`github.com/marcelocantos/jago`), under `oracle/`.
+  Binary: `oracle/cmd/jago-oracle`. Nothing under `oracle/` imports a
+  package outside `oracle/`, and nothing outside imports `oracle/`.
+- External dependencies run in Docker, isolated per run (own container
+  or own database per case), on ports chosen at run time. Containers
+  carry the label `jago-oracle` and are removed when the run ends.
+- A long run is a cvfile target (see `cv --help-agent`); the root
+  `cvfile` and `Makefile` are shared, so add targets, do not rewrite.
+
+## Channels
+
+| Channel | How it is observed | What is recorded |
+|---|---|---|
+| HTTP | The oracle is the client | Each request and response: status, headers, body |
+| SQL | A PostgreSQL wire-protocol proxy between the app and the database | Each statement with decoded bind values, per connection, in order |
+| Transaction | The same proxy | Boundaries per connection (begin, commit, rollback), the statements inside each, the outcome |
+| Message | Reading the broker after each case (Kafka API; Redpanda in Docker is fine) | Topic, key, value, headers, in partition order |
+| Outbound | Stub HTTP servers the app is pointed at | Each request the app made, in order; the stub's answers come from the suite |
+| State | Dump of every table after the case | Rows in primary-key order |
+| Peer | A second database connection used by the oracle at a named moment | What that connection sees, for example before a commit or after a rollback |
+
+The SQL recorder must give the same record for the same logical
+statement from pgjdbc and from Go's pgx: decode binary and text bind
+values to one canonical form using the parameter types, resolve named
+prepared statements, derive transaction state from the protocol, and
+set aside driver housekeeping (session `SET`s, catalogue lookups)
+as a separate, uncompared list.
+
+## Inputs
+
+**Suite** (YAML, one per service): the dependencies to start and how to
+initialise them; outbound stubs with their canned answers; and named
+cases. A case names the **operation** it exercises (for example
+`POST /transfers`), an optional setup, and steps:
+
+- an HTTP request;
+- a group of requests run concurrently under a stated schedule;
+- a peer observation: a query on a second connection at a named moment
+  (before the commit of the transaction opened by the previous step,
+  after its end);
+- an induced failure at a named moment: connection dropped before the
+  commit reaches the database; commit applied but its acknowledgement
+  dropped; broker or stub unavailable.
+
+**Stand** (YAML, one per implementation): the command and environment
+that start it, with placeholders the oracle fills in (HTTP port,
+database host/port/name/user/password pointing at the proxy, broker
+address, each stub's base URL), and how to tell it is ready. The same
+suite runs against any stand.
+
+## Commands
+
+- `jago-oracle record --suite S --stand J --out DIR`: run every case on
+  fresh dependencies and write the recording.
+- `jago-oracle noise --suite S --stand J --ref DIR --out FILE`: run
+  control instances of the same stand (at least two runs in total
+  including the reference) and derive what differs between identical
+  implementations: timestamps, generated identifiers, ordering that is
+  not fixed. Noise is recorded per case, channel and field path. A
+  field that is noise is masked; correlated values (an id generated in
+  one response and reused in a later request or row) are compared by
+  identity of position, not by value.
+- `jago-oracle replay --suite S --stand C --ref DIR --noise FILE --report R`:
+  run every case against the candidate and compare. Exit 0 only when no
+  difference is found beyond noise.
+- `jago-oracle show`: print a recording or a report for people.
+
+## Comparison
+
+- HTTP: status; body (JSON compared structurally, anything else
+  byte-for-byte); a named set of headers that are part of the contract
+  (`Content-Type`, `Location`, `WWW-Authenticate`, `Allow`,
+  cache headers), the rest recorded and reported only as information.
+- SQL, default mode `writes`: every statement that writes, with its
+  bindings, in order per transaction. Reads are compared as a count per
+  operation (the query budget) and listed when the count differs. Mode
+  `exact` compares every statement; a suite or case selects it where
+  the SQL is contractual.
+- Transaction: the sequence of transactions per operation with their
+  outcomes and the writes inside each.
+- Message, outbound, state, peer: exact after noise masking.
+
+A recording, a noise file and a report are deterministic, readable
+files (JSON or YAML) with stable ordering.
+
+## The report
+
+Each difference names: the case, the operation, the channel, the index
+of the first diverging item on that channel, and the expected and
+actual values at that point. A run that could not be judged (the
+candidate did not start, a dependency failed) is an error, never a
+pass.
+
+## The fixture service
+
+The oracle is proven on `oracle/fixture/ledger`, a small Spring Boot
+(3 or 4) service written for the purpose, built with Gradle, on
+PostgreSQL with `JdbcTemplate` or `JdbcClient`:
+
+- tenant taken from a request header and stored on every row;
+- a transactional transfer between two accounts that writes several
+  rows, produces a Kafka message and makes an outbound HTTP call;
+- a failure path (insufficient funds) that throws inside the
+  transaction, rolls back and is mapped to an error body by a
+  `@ControllerAdvice`;
+- a read that goes through a cache, so that a stale read is possible;
+- Spring Security with at least one rule that denies (401 and 403).
+
+Its suite covers each of these, including a concurrent schedule, a peer
+observation of a rollback and an induced failure around a commit.
+
+A different party will later prepare variants of this service with
+seeded defects (🎯T6) and will not say what they are. Write the suite
+to catch what a correct checker should catch, not to a list.
+
+## Acceptance (what the reviewer will run)
+
+1. `make oracle-selftest` builds the fixture, records it on the JVM,
+   derives noise from control runs, replays against a fresh JVM
+   instance of the same build, and reports no difference.
+2. The recording of the transfer case contains the HTTP exchange, the
+   SQL with bind values, the transaction boundary, the Kafka message,
+   the outbound call and the final state.
+3. A deliberately different stand (the maker's own negative control,
+   for example the fixture started with a property that changes an
+   error body) is reported with case, operation, channel and first
+   diverging item.
+4. `go vet ./oracle/...` and `go test ./oracle/...` pass, including a
+   proxy test that feeds the same statements through pgjdbc and pgx and
+   gets the same record.

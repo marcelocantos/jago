@@ -799,10 +799,11 @@ generator (family 12 and 13); the evidence rule is operation-level
 
 - The four residue items the round-3 review judged (b) (see "Residue of
   a repair") are not fixed.
-- The review's own generators (`docs/reviews/translator-round3`:
-  time, strings and streams distributions) found refusals the product
-  makes by design (era and other pattern letters, sigma beside a
-  supplementary character) and the unresolved-field order of D68.
+- The round-3 reviewer's own generators, rerun on this tree: the stream
+  callback program (`flowstreams`) agrees on both seeds; `auditformat`,
+  `auditlists` and `auditmaps` agree; `auditstreams` and `auditstrings`
+  call overloads the model does not have and are refused; `audittime`
+  differs only in the unresolved-field order of D68 (identity hashes).
 - Members removed for want of operation-level evidence are diagnostics
   until a case or generator gives them some (`prune.txt` lists them).
 - Concurrency beyond the types above (`CopyOnWriteArrayList`,

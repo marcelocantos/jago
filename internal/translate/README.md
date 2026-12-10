@@ -14,19 +14,39 @@ request are each a diagnostic with file, line and construct, and the
 method that contains it is emitted as a stub that panics with
 `*java.NotTranslated`.
 
+It also does not emit Go that fails to compile. The Go of every method
+is parsed, and type-checked against the runtime's source, inside
+`Translate`; a method whose Go fails is emitted again as a stub with an
+`internal` diagnostic that names the Java file and the method's line.
+**The granularity is the Java method** (constructor, static
+initialiser); the file's other methods are unaffected. Only Go in a
+class's own declarations (its struct, its class object) cannot be
+stubbed away, and then the diagnostic is on the class and the Result is
+flagged by it (D42). The type check needs the runtime's Go source
+(`Args.RuntimeDir`, this checkout by default); without it only the parse
+is checked.
+
 ## Evidence
 
-Measured, on Temurin 21.0.13 (`/usr/libexec/java_home -v 21`):
+Measured, on Temurin 21.0.13 (`/usr/libexec/java_home -v 21`) for the
+Java 21 cases and Temurin 25.0.5.1 for the Java 22 to 25 ones:
 
-- 131 differential cases under [testdata/cases](testdata/cases). Each
+- 140 differential cases under [testdata/cases](testdata/cases). Each
   is a plain Java program whose standard output and exit status were
   recorded on the JVM by [record](record/main.go). `TestDifferential`
   translates each case, builds it with `go build`, runs it and compares
-  standard output byte for byte and the exit status. All 131 pass. The
-  first 103 were written by the first maker; the later ones answer the
-  first independent review ([docs/reviews/translator-review.md](../../docs/reviews/translator-review.md),
+  standard output byte for byte and the exit status. All 140 pass (the
+  nine that need Java 22 to 25 are skipped, with a message, when
+  `JAGO_JAVA25_HOME` is not set). The first 103 were written by the first
+  maker; the next 28 answer the first independent review
+  ([docs/reviews/translator-review.md](../../docs/reviews/translator-review.md),
   rejected) and include copies of the reviewer's programs under the
-  names `*_reviewer` (never edited, recorded again on the JVM).
+  names `*_reviewer` (never edited, recorded again on the JVM); the last
+  nine are the Java 22 to 25 work (D40 to D52): `unnamed_variables`,
+  `unnamed_patterns`, `flexible_constructors`, `compact_source_file`,
+  `gatherers_scoped_values` (release 25), and `record_patterns`,
+  `sequenced_collections`, `zoned_datetime`, `jdk_additions` (release 21).
+  A case that needs a newer release says so in `release.txt`.
 - `TestRefusals` (on [testdata/refusals](testdata/refusals)): programs
   whose own `main` uses a refused construct, so they cannot run as
   cases: the diagnostics each must report (kind, line, message), that
@@ -41,9 +61,18 @@ Measured, on Temurin 21.0.13 (`/usr/libexec/java_home -v 21`):
   take the token.
 - `TestDeterministic`: translating the first twelve cases again gives
   identical bytes, three times.
+- `TestGoCheckStubs` (on the refusal program `go_check_probe`): three
+  wrong model entries, in a method, a lambda and an inner class, each
+  make exactly that method a stub with an `internal` diagnostic naming the
+  Java method; callers are tainted, neighbours translated.
+- `TestSymbolsFields`: `Symbols`' embedded types and fields match the
+  structs emitted for eleven cases.
 - `TestJDKModelNamesRealMembers`: every key of every `jdk-*.yaml`
-  entry (2,510) names a real member of the JDK, checked by reflection
-  on the same JDK.
+  entry (about 2,800) names a real member of the JDK, checked by
+  reflection on the same JDK (the Java 22 to 25 entries on
+  `JAGO_JAVA25_HOME`, reported as not checked without it).
+- In `rt/java`, `TestZoneRulesAgainstJDK`: the offsets of 66 region
+  zones against the JDK's own tz database (D46).
 - In `rt/java`, tests against data the JDK wrote (generators under
   `rt/java/gen`, committed with their output): `TestFdlibmAgainstJDK`
   (35,060 inputs of 21 `StrictMath` functions, bit-equal),
@@ -69,6 +98,27 @@ GOWORK=off go run ./internal/translate/record name ...   # these cases
 GOWORK=off go vet ./internal/translate/... ./rt/java/... &&
 GOWORK=off go test ./internal/translate/... ./rt/java/...
 ```
+
+### Recording and running the Java 22 to 25 cases
+
+The base release is 21: the recorder uses `$JAGO_JAVA_HOME`, else
+`/usr/libexec/java_home -v 21`, and refuses a JDK that is not 21. A case
+whose directory has `release.txt` (`25`) is recorded with `--release 25`
+on the JDK in `JAGO_JAVA25_HOME`, and without that variable the recorder
+skips it and says so:
+
+```bash
+export JAGO_JAVA25_HOME=/path/to/jdk-25/Contents/Home
+GOWORK=off go run ./internal/translate/record unnamed_variables   # a Java 25 case
+GOWORK=off go test ./internal/translate/...                       # runs them too
+GOWORK=off go run ./internal/translate/record -on25               # JDK 21 cases on JDK 25
+```
+
+`go test` without `JAGO_JAVA25_HOME` skips those cases ("needs Java 25:
+set JAGO_JAVA25_HOME ..."); `JAGO_JAVA_HOME` should be a JDK 21 (or
+later) for the front end of the others. `-on25` changes nothing on disk:
+it compiles the Java 21 cases with JDK 21 and prints the ones whose
+output differs on a JDK 25 JVM (D50).
 
 `JAGO_CASE=<regexp>` limits `TestDifferential` to matching cases and
 `JAGO_KEEP=<dir>` keeps the generated module for inspection. A case
@@ -118,8 +168,14 @@ The cases, by what they exercise:
 - **Whole programs**: algorithms, recursion, matrix_ops,
   linked_structures, state_machine, parser, gof_patterns,
   queue_simulation, pilot_shapes.
+- **Java 22 to 25**: unnamed_variables, unnamed_patterns,
+  flexible_constructors, compact_source_file, gatherers_scoped_values
+  (release 25).
+- **Java 21 features and JDK members added with them**: record_patterns,
+  sequenced_collections, zoned_datetime, jdk_additions.
 - **Refusals**: diagnosed, and under testdata/refusals the programs
-  named above.
+  named above, `record_accessor_merge`, `go_check_probe`,
+  `gatherer_custom`, `zone_regions`.
 
 ## Go API
 
@@ -132,6 +188,9 @@ res, err := translate.Translate(&translate.Args{
     Classes: classes,  // internal names of the classes to emit
     Methods: methods,  // "owner.name+descriptor"; nil: every method of Classes
     Advised: advised,  // methods Spring proxies, same form
+    // RuntimeDir: the Go source the emitted package is type-checked
+    // against (the root of a module with rt/java ...); this checkout's
+    // by default, "" and no checkout: only parsed.
 })
 ```
 
@@ -144,7 +203,7 @@ else is in the result:
 | `Diagnostics` | each construct that could not be encoded: `File`, `Line`, `Class`, `Method`, `Kind`, `Message`, sorted |
 | `NotEmitted` | requested methods whose body is a stub because of a diagnostic |
 | `Tainted` | requested methods that were translated but can reach a stub; an operation whose closure has any `NotEmitted` or `Tainted` method stays on Java |
-| `Symbols.Classes` | internal class name to Go type, file, and whether it is an interface or a shell |
+| `Symbols.Classes` | internal class name to Go type, file, whether it is an interface or a shell, `Embed` (the Go type its struct embeds) and `Fields` (each declared field: Java name, Go name, Go type, descriptor, static, final, and a static field's `_ref` function; instance fields in declaration order, then static ones) |
 | `Symbols.Methods` | `owner.name+descriptor` to Go name, static, `Thread` (first parameter is the token), Go parameter and result types, `Stub` |
 
 A class that was not requested but whose type a requested class's
@@ -316,8 +375,28 @@ to it with `java.AsPtr` and it goes to `any` as its self pointer.
 
 ## Supported Java
 
-Language level: what javac 21 accepts, minus what is listed under
-"Diagnosed".
+Language level: what javac 25 accepts (Java 22 to 25 included, below),
+minus what is listed under "Diagnosed".
+
+### Java 22 to 25 language and API features
+
+Each is encoded with differential cases recorded on JDK 25 (D40 to D48),
+or refused with a diagnostic and a refusal program, or needs nothing:
+
+| Feature | Release | Outcome |
+| --- | --- | --- |
+| Unnamed variables and patterns (`_`): lambda parameters, locals, `for`, `catch`, try-with-resources, `instanceof`, record components, `case Circle _`, several in one scope | 22 | **encoded**: `unnamed_variables`, `unnamed_patterns` |
+| Statements before `super(...)`/`this(...)` (flexible constructor bodies) | 25 | **encoded**: `flexible_constructors` |
+| Module import declarations (`import module java.base;`) | 25 | nothing to do (javac's): `compact_source_file` |
+| Compact source files and instance `main` | 25 | **encoded** (the class is the file's; the launcher's order of `main` forms is in the test glue): `compact_source_file` |
+| Markdown documentation comments (`///`) | 23 | nothing to do (the front end ignores comments): `compact_source_file` |
+| Stream gatherers: `Stream.gather`, `Gatherers.windowFixed/windowSliding/fold/scan`, `Gatherer.andThen` | 24 | **encoded**: `gatherers_scoped_values`. **Refused**: a gatherer someone writes (`Gatherer.of/ofSequential`), `Gatherers.mapConcurrent`: `gatherer_custom` |
+| `ScopedValue` (`where`, `run`, `call`, `get`, `isBound`, `orElse`, `orElseThrow`, `Carrier.get`) | 25 | **encoded**: `gatherers_scoped_values`. Not modelled: structured concurrency (preview in 25) |
+| Sequenced collections (`getFirst`, `getLast`, `addFirst`, `putFirst`, `reversed`, `sequencedKeySet`, ...) | 21 | **encoded** to the extent in D45: `sequenced_collections` |
+| Record patterns nested to any depth, generic records, `when` guards, `case null`, exhaustive sealed switches, qualified enum labels | 21 | **encoded**: `record_patterns`; a switch with two labels on a record with a non-plain accessor is **refused** (D41): `record_accessor_merge` |
+
+Primitive patterns (JEP 507) and flexible-constructor-adjacent previews
+are not final in 25 and not handled.
 
 - **Classes**: top-level, nested static, inner (with the enclosing
   instance), local and anonymous (capturing locals), interfaces with
@@ -376,12 +455,12 @@ keeps them honest. A member that is not listed is diagnosed
 
 | File | Types |
 | --- | --- |
-| `jdk-lang.yaml` (70 types, 688 members) | `Object` (with `wait`/`notify` and `clone`), `String`, `StringBuilder`, `StringBuffer`, `CharSequence`, the boxes, `Number`, `Math`, `StrictMath`, `Character`, `System`, `Class`, `Enum`, `Record`, `Comparable`, `Iterable`, `Runnable`, `AutoCloseable`, `Cloneable`, `Thread`, `ThreadLocal`, `Throwable` and 27 exception and error classes, `java.io.PrintStream`, `PrintWriter`, `StringWriter`, `Writer`, `IOException`, `java.nio.charset.Charset` and `StandardCharsets` |
-| `jdk-util.yaml` (51 types, 492 members) | `Collection`, `List`, `Set`, `Map`, `Map.Entry`, `Iterator`, `ListIterator`, `Queue`, `Deque`, `ArrayList`, `LinkedList`, `ArrayDeque`, `HashMap`, `LinkedHashMap`, `TreeMap`, `HashSet`, `LinkedHashSet`, `TreeSet`, `EnumMap`, `EnumSet`, the sorted and navigable interfaces, `Collections`, `Arrays`, `Objects`, `Optional` and its primitive forms, `StringJoiner`, `UUID`, `Date`, `java.util.regex.Pattern`, `Matcher`, `MatchResult`, `java.net.URI` |
-| `jdk-stream.yaml` (42 types, 208 members) | `Stream`, `IntStream`, `LongStream`, `DoubleStream`, `Collectors`, `IntSummaryStatistics`, `Comparator`, the `java.util.function` interfaces with their default methods, `Callable` |
+| `jdk-lang.yaml` (76 types, 725 members) | `Object` (with `wait`/`notify` and `clone`), `String`, `StringBuilder`, `StringBuffer`, `CharSequence`, the boxes, `Number`, `Math`, `StrictMath`, `Character`, `System`, `Class`, `Enum`, `Record`, `Comparable`, `Iterable`, `Runnable`, `AutoCloseable`, `Cloneable`, `Thread`, `ThreadLocal`, `Throwable` and 27 exception and error classes, `java.io.PrintStream`, `PrintWriter`, `StringWriter`, `Writer`, `IOException`, `InputStream`, `ByteArrayInputStream`, `ClassLoader` (resources), `ScopedValue`, `java.nio.charset.Charset` and `StandardCharsets` |
+| `jdk-util.yaml` (60 types, 574 members) | `Collection`, `List`, `Set`, `Map`, `Map.Entry`, `Iterator`, `ListIterator`, `Queue`, `Deque`, `ArrayList`, `LinkedList`, `ArrayDeque`, `HashMap`, `LinkedHashMap`, `TreeMap`, `HashSet`, `LinkedHashSet`, `TreeSet`, `EnumMap`, `EnumSet`, the sorted and navigable interfaces, `Collections`, `Arrays`, `Objects`, `Optional` and its primitive forms, `StringJoiner`, `UUID`, `Date`, `java.util.regex.Pattern`, `Matcher`, `MatchResult`, `java.net.URI`, `Locale`, `Base64`, `Properties`, `CopyOnWriteArraySet`, `java.security.SecureRandom`, the sequenced interfaces |
+| `jdk-stream.yaml` (44 types, 214 members) | `Stream`, `IntStream`, `LongStream`, `DoubleStream`, `Collectors`, `Gatherer` and the built-in `Gatherers`, `IntSummaryStatistics`, `Comparator`, the `java.util.function` interfaces with their default methods, `Callable` |
 | `jdk-math.yaml` (4 types, 118 members) | `BigDecimal`, `BigInteger`, `MathContext`, `RoundingMode` |
-| `jdk-time.yaml` (22 types, 364 members) | `LocalDate`, `LocalTime`, `LocalDateTime`, `Instant`, `Duration`, `Period`, `OffsetDateTime`, `ZoneOffset`, `ZoneId`, `DayOfWeek`, `Month`, `ChronoUnit`, `DateTimeFormatter` |
-| `jdk-concurrent.yaml` (32 types, 267 members) | `TimeUnit`, the atomics, `LongAdder`, `Lock`, `ReentrantLock`, `Condition`, `ReentrantReadWriteLock`, `CountDownLatch`, `Semaphore`, `CyclicBarrier`, `Executor`, `ExecutorService`, `Executors`, `Future`, `FutureTask`, `CompletableFuture`, `CompletionStage`, `ConcurrentHashMap`, `ConcurrentMap` |
+| `jdk-time.yaml` (29 types, 492 members) | `LocalDate`, `LocalTime`, `LocalDateTime`, `Instant`, `Duration`, `Period`, `OffsetDateTime`, `ZonedDateTime`, `ZoneOffset`, `ZoneId` (fixed offsets and 591 verified region zones, D46), `ZoneRules` (`getOffset`), `Clock`, `DayOfWeek`, `Month`, `ChronoUnit`, `ChronoField`, `DateTimeFormatter` |
+| `jdk-concurrent.yaml` (37 types, 287 members) | `TimeUnit`, the atomics, `LongAdder`, `Lock`, `ReentrantLock`, `Condition`, `ReentrantReadWriteLock`, `CountDownLatch`, `Semaphore`, `CyclicBarrier`, `Executor`, `ExecutorService`, `ScheduledExecutorService`, `ThreadFactory`, `Executors`, `Future`, `FutureTask`, `CompletableFuture`, `CompletionStage`, `ConcurrentHashMap`, `ConcurrentMap`, `LinkedBlockingQueue`, `BlockingQueue` |
 
 What the runtime reproduces beyond signatures:
 
@@ -483,26 +562,29 @@ starts with the construct, as in the second.
 | `thread-token` | a call that needs the token where none is in scope (a static initialiser) |
 | `pack-template` | a model entry that cannot be applied (a functional type spelling type arguments whose class file is absent) |
 | `go-build` | from `CheckBuild` only: the emitted Go does not compile |
+| `internal` | the translator's own check of the Go it emitted (D42): a method's Go did not parse or did not type-check, the method is a stub (kind `internal`, message "generated Go does not parse/type-check: ..."); or a failure no stub removes, in a class's own declarations |
 | `unsupported-construct` | the constructs below |
 
 | Construct | What |
 | --- | --- |
 | `string-identity` | `==` or `!=` where both operands can be a String at run time: `String`, `Object`, `CharSequence`, `Comparable`, `Serializable`, a type variable, a wildcard, or a ternary of them (D27). Go strings have no identity, so the result cannot be reproduced. `equals`, comparison with `null`, comparison of two compile-time constants, and `==` where either side cannot be a String (an application class, a box, an array) are unaffected |
 | `array-covariance` | an array used as an array of a supertype (`String[]` as `Object[]`, a `String[]` passed for a generic `T[]` or to an application method's varargs), where a copy would lose write-through and `ArrayStoreException` (D37). A JDK member that only reads its varargs is given a copy |
-| `time-zone` | `ZoneId.of` of a constant region id (`"Europe/Paris"`); fixed offsets, `Z`, `UTC`, `GMT` and `UT` are fine (D38) |
-| `pattern` | record deconstruction patterns |
+| `time-zone` | `ZoneId.of` of a constant region id the JDK has and the runtime does not accept: the 13 `SystemV/*` aliases (D46). Fixed offsets and the 591 verified region ids are fine |
+| `pattern` | a switch with two labels that deconstruct the same record class when one of its accessors is not a plain read (javac merges such labels differently in 21 and 25; D41); a record pattern for a type that is not a record the translator has a declaration of |
 | `lambda`, `conversion` | a lambda for, or an object used as, a type the model does not describe as functional |
 | (no prefix) | a class extending a framework class with no `embed`; a native method |
 | `cast`, `catch`, `instanceof` | of a type with no model entry |
 | `call`, `new`, `field`, `expression`, `switch`, `assignment`, `enum`, `constructor`, `method-reference`, `receiver` | forms the translator met and does not encode, each with the reason (a qualified super call on an enclosing class, a static field read through an expression with side effects, a call javac left unresolved, and similar) |
 
 Unmodelled JDK areas a service is likely to touch, each a diagnostic
-today: `java.util.Random`, `ThreadLocalRandom` and `SecureRandom`,
-reflection (`getDeclaredMethods`, `Method`, `Field`), `Runtime`,
-`java.io` files and streams, `java.nio.file`, parallel streams,
+today: `java.util.Random` and `ThreadLocalRandom` (`SecureRandom`'s
+constructor and `nextBytes` are modelled), reflection
+(`getDeclaredMethods`, `Method`, `Field`), `Runtime`, `java.io` files
+and streams (`InputStream` and `ByteArrayInputStream` are modelled),
+`java.nio.file`, `java.net.http` and `java.net.URL`, parallel streams,
 `PriorityQueue`, `BitSet`, `Locale`-dependent formatting,
-`DecimalFormat`, `Scanner`, and the concurrent collections listed
-under "Where the work stopped".
+`DecimalFormat`, `Scanner`, a user-written `Gatherer`, and the
+concurrent collections listed under "Where the work stopped".
 
 ## Known differences from the JVM
 
@@ -532,6 +614,26 @@ what is below is what it cannot get right and could not refuse.
   threads acquire is unspecified. The JDK documents that order only for
   fair locks, and a program that depends on it for correctness
   depends on the JVM's scheduler too.
+- **JDK 21 against JDK 25** (D50, measured over the 131 Java 21 cases,
+  compiled by JDK 21 and run on JDK 25.0.5.1: 129 agree). The runtime is
+  JDK 21's, and two things differ on a JVM 25, which is the one the pilot
+  runs: (1) the order of a `ConcurrentHashMap` built by `new
+  ConcurrentHashMap<>(map)` or `putAll` (JDK 22 changed the presize:
+  the cases' lines 15 and 16 of `concurrent_hashmap` print another
+  order); (2) the case mappings of the 27 characters whose case Unicode 16
+  added (`String.toUpperCase`/`toLowerCase`, `Character.toUpperCase/
+  toLowerCase`; U+A7DC's lower case is the one the case shows). Nothing
+  else in the corpus differs.
+- **Record accessors and javac's merging** (D41): an accessor that is a
+  plain read is read the number of times javac's merging reads it, which
+  nothing can observe; an accessor that is not a plain read in a switch
+  with two labels on its record is refused, not encoded.
+- **Region time zones** (D46) answer from Go's tz database 2026c where the
+  JDK has 2026f: for the 591 accepted ids the offsets were found equal at
+  every compared instant, and the check is a tool to run again when either
+  side is updated. `DateTimeFormatter` zone letters (`z v V O X x Z`) and
+  zone display names are not modelled: a pattern with one throws when it
+  is built.
 - **Stack traces are empty.** `getStackTrace()` returns no elements
   and an uncaught throwable prints its class and message only.
 - **Identity hash codes** (`Object.hashCode`, `System.identityHashCode`,
@@ -563,12 +665,14 @@ what is below is what it cannot get right and could not refuse.
 
 **Failing loudly at run time (never a wrong answer)**
 
-- **Region time zones** (D38): a constant `ZoneId.of("Europe/Paris")`
-  is refused at translation; one that is not a constant, or any other
-  region id, throws `UnsupportedOperationException` where the JVM
-  returns a zone (or a `ZoneRulesException` for an unknown one). Only
-  fixed offsets, `Z`, `UTC`, `GMT`, `UT` and `UTC+2`-style ids exist.
-  `ZoneId.systemDefault()` is UTC. Case `time_zone_ids`.
+- **Region time zones** (D46): the 13 `SystemV/*` ids the JDK has and
+  Go's database lacks are refused at translation when constant, and throw
+  `UnsupportedOperationException` otherwise; an id the JDK does not have
+  throws its `ZoneRulesException`. `ZoneId.systemDefault()` is UTC. Cases
+  `time_zone_ids`, `zoned_datetime`.
+- **Locale-dependent behaviour not modelled** (D47): `toLanguageTag` of a
+  locale that is not a plain language and region, and the case mapping of
+  a `tr`, `az` or `lt` locale, throw `UnsupportedOperationException`.
 - **A narrower array cast to `Object[]`** (D37): `(Object[]) o` where
   `o` holds a `String[]` throws `UnsupportedOperationException`
   instead of copying. An `Object[]` keeps its identity. Case
@@ -584,6 +688,15 @@ what is below is what it cannot get right and could not refuse.
 
 **Residue of a repair (each is the smaller of two evils, named in the
 decision)**
+
+- **`LinkedBlockingQueue` is a `Deque` to `instanceof`** (D47): the
+  runtime's `Queue` is its `Deque` interface, so `q instanceof Deque` is
+  true for a `LinkedBlockingQueue`; the deque-only methods throw
+  `UnsupportedOperationException`.
+- **A reversed `LinkedHashMap` view** (D45): `compute`, `merge` and
+  `putIfAbsent` on `reversed()` insert where the base map would.
+- **A scheduled pool's class** (D47) is the plain pool's
+  (`getClass().getName()`).
 
 - **Casts inside the JDK on a heap-polluted collection** (D28):
   casts javac inserts in application code are reproduced (case
@@ -616,13 +729,14 @@ The owner's order was BigDecimal, java.time, regex, concurrency.
 
 - BigDecimal, java.time and regex are done to the extent above, each
   with differential cases.
-- Concurrency is done through `ConcurrentHashMap`. **Not done**:
-  `CopyOnWriteArrayList`, `ConcurrentLinkedQueue`, the blocking
-  queues, `ConcurrentSkipListMap`, `Collections.synchronizedX`,
-  `ScheduledExecutorService`, `ForkJoinPool` beyond the common pool,
+- Concurrency is done through `ConcurrentHashMap`, `CopyOnWriteArraySet`,
+  `LinkedBlockingQueue` and the scheduled single-thread pool. **Not done**:
+  `CopyOnWriteArrayList`, `ConcurrentLinkedQueue`, the other blocking
+  queues, `ConcurrentSkipListMap`, `Collections.synchronizedX`, a scheduled
+  pool of more than one thread, `ForkJoinPool` beyond the common pool,
   `StampedLock`, `Phaser`, `Exchanger`, parallel streams. Each is an
   `unmodelled-member` or `unmodelled-type` diagnostic today.
-- The corpus has 131 cases. Thin or absent: regex on supplementary
+- The corpus has 140 cases. Thin or absent: regex on supplementary
   characters and the less common flags, `DateTimeFormatter` with
   localised or optional sections, very large `BigInteger` arithmetic,
   programs longer than a few hundred lines, the JDK-internal casts of
@@ -634,10 +748,11 @@ The owner's order was BigDecimal, java.time, regex, concurrency.
   `unmodelled-member` diagnostics.
 - The bean descriptor API (`jdbc.RegisterBean` tables) is not built;
   "Reflection" below says where it would go.
-- Record deconstruction patterns, array covariance (except a copy
-  given to a JDK member that only reads its varargs), string identity
-  through any type a String can arrive in, and region time zones given
-  as constants are refused, not encoded.
+- Array covariance (except a copy given to a JDK member that only reads
+  its varargs), string identity through any type a String can arrive in,
+  a record-pattern switch whose merged accessor is not a plain read, a
+  user-written gatherer, `Gatherers.mapConcurrent`, the 13 JDK-only zone
+  ids, `java.net.http` and `java.net.URL` are refused, not encoded.
 
 ## Reflection (target T13)
 
@@ -664,6 +779,32 @@ descriptors are the same data in another shape and would be emitted
 from the same place.
 
 ## Readiness run
+
+The second pilot, reitti (Java 25 source, Spring Boot 4), has a report of
+its own, [pilots/reitti/TRANSLATOR-READINESS.md](../../pilots/reitti/TRANSLATOR-READINESS.md),
+generated the same way with the JDK 25 front end (`JAGO_JAVA_HOME` a JDK
+25) over its three operations:
+
+```bash
+R=<the checkout, its target/reitti-app.jar and a cp.txt: pilots/reitti/jago.yaml>
+JAGO_JAVA_HOME=$JAGO_JAVA25_HOME GOWORK=off go run ./internal/translate/pilot \
+    -jar $R/src/target/reitti-app.jar -classpath-file $R/cp.txt -release 25 \
+    -title "reitti (pilot, T10)" \
+    -op 'GET /api/v1/visits' -op 'POST /settings/users' \
+    -op 'POST /settings/users/{userId}/delete' \
+    -o pilots/reitti/TRANSLATOR-READINESS.md \
+    $R/src/src/main/java $R/src/target/generated-sources/annotations
+```
+
+Before this work (the committed report at `24da2792`): of the 2,351
+methods of the union of the three closures 2,172 translated clean, 117
+stubbed and 62 tainted; 10 "generated Go does not parse" entries (the
+unnamed lambda parameter, D40) and 48 JDK members and types unmodelled. After:
+**2,189 clean, 96 stubbed, 66 tainted; no entry of the translator's own;
+8 JDK members and types unmodelled**, all `java.net.http.*` and
+`java.net.URL` (D47); the emitted closure compiles. The whole-application
+run: 4,066 methods, 783 stubbed (877 before), 315 tainted (326 before); 207
+JDK members and types unmodelled (268 before).
 
 ```bash
 P=/Volumes/Storage/worktrees/jago-census/spring-petclinic-rest
@@ -693,6 +834,8 @@ types, and constructs refused because of a framework type).
 | --- | --- |
 | [translate.go](translate.go) | `Args`, `Result`, `Translate`, tainting |
 | [gobuild.go](gobuild.go) | `CheckBuild` |
+| [gocheck.go](gocheck.go) | the type check of the emitted package inside `Translate` |
+| [pattern.go](pattern.go) | record and type patterns, unnamed patterns |
 | [build.go](build.go) | the class and method tables, naming, dispatch, shells |
 | [types.go](types.go), [conv.go](conv.go) | Java types, Go representations, conversions |
 | [expr.go](expr.go), [call.go](call.go), [stmt.go](stmt.go) | expressions, calls and templates, statements |

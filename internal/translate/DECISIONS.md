@@ -857,3 +857,378 @@ amended by D27.
   reported `1 - 31` for the day range where the JDK says `1 - 28/31`; an
   edit by another maker to `parseISODate` had moved the error index of
   `LocalDate.parse("28/02/2024")` (cases `time_basic` and `time_more`).
+
+# Java 22 to 25, the check of the emitted Go, and the pilot's JDK members (D40 to D52)
+
+The independent review of D1 to D39 rejected nothing in this part; these
+are new decisions, and like the others they are the maker's, to be
+reviewed. Evidence kinds as above.
+
+## D40. An unnamed variable is a variable with a fresh Go name (JEP 456)
+
+- **Question.** javac represents `_` (Java 22) as a declaration whose
+  name is empty. The translator took the name for a Go identifier: a
+  lambda `(rs, _) -> ...` produced `func(rs, )`, which does not parse
+  (ten times on the pilot, `DeviceInactivityJdbcService.java` and nine
+  others).
+- **Choice.** `fn.declare` gives a symbol with an empty name a fresh Go
+  name (`unnamed__N`), so each `_` is its own variable and several in
+  one scope do not collide; the `_ = x` the translator writes after
+  every declaration keeps Go from complaining. An unnamed *pattern*
+  variable in a switch label is neither declared nor assigned (a label
+  may list several: `case Circle _, Square _`), and in `instanceof` and
+  in a record pattern it is hoisted like any binding.
+- **Why.** Nothing can refer to it, so the name is arbitrary, and the
+  initialiser of `var _ = f();` must still run once and a resource
+  `try (var _ = open())` must still close: those are the ordinary paths.
+- **Evidence.** Measured, recorded on JDK 25: cases `unnamed_variables`
+  (lambda parameters one, several and mixed with named ones and typed;
+  locals; enhanced `for` over an array, a list, entries, nested;
+  `catch` single and multi; try-with-resources one, three and typed,
+  with an exception) and `unnamed_patterns`. The pilot's ten
+  "generated Go does not parse" entries are gone.
+- **Reversal.** None needed.
+
+## D41. Record patterns are encoded to any depth; a merged accessor is refused
+
+- **Question.** Record deconstruction patterns were refused (`pattern`).
+- **Choice.** Encoded, in `pattern.go`: a pattern is a Go function
+  literal that returns false at the first component that does not match
+  and otherwise assigns the pattern's variables (hoisted before the
+  statement) and returns true. The record's type is tested, then each
+  component is read through its accessor, left to right, and matched
+  before the next is read (javac's translation of a single pattern: the
+  case `record_patterns` records `[a, a, b, matched2]` for a pattern
+  that fails on its first component). An accessor that throws is wrapped
+  in `MatchException(t.toString(), t)` (`java.MatchAccess`, measured). A
+  nested type pattern whose type is a supertype of the component's
+  *instantiated* type is unconditional and matches null (so
+  `Box<String>(String s)` matches `new Box<>(null)` and
+  `Box<Object>(String s)` does not; the instantiation comes from the
+  record pattern's type arguments), as are `var` and `_`. Switches: the
+  labels' bindings are declared in a block of their own so two cases may
+  name a variable alike; an exhaustive pattern switch with no default
+  throws `MatchException` when nothing matches (the type javac did not
+  see); a qualified enum constant as a label of a switch whose selector
+  is a sealed interface compares by identity (Java 21); generics, `when`
+  guards, `case null`, `case null, default`, sealed exhaustiveness,
+  dominance (javac checks it) and old-style `case Point(...):` labels
+  are measured.
+- **Refused.** A switch in which two labels deconstruct the same record
+  class (at any depth) that has an accessor that is not a plain read (a
+  compiler-made accessor, or a single `return` of an expression that
+  calls no application method and assigns nothing): javac merges such
+  labels so that the accessor is read once for several labels, and *how*
+  differs between 21 and 25 (measured: for `case P(int x, int y) when
+  x > y` then `case P(int x, int y) when x < y` the accessor `y()` ran
+  once on JDK 21 and twice on JDK 25). The JLS leaves the number of
+  accessor calls unspecified. An accessor with a side effect is rare,
+  and the refusal costs a method only in that case. `instanceof` and a
+  one-label switch are not merged and are encoded. Refusal program
+  `record_accessor_merge`; the case `diagnosed` has one.
+- **Also found and fixed.** The body of an expression lambda did not
+  hoist its pattern variables, so `x -> x instanceof P(var a, var b) ? a
+  : 0` was a diagnostic ("not in scope"); a multi-label `case A _, B _`
+  cast the value to each type.
+- **Reversal.** Low: `pattern.go` and two call sites.
+
+## D42. The translator checks the Go it emits, and a method that fails is a stub (the safety net)
+
+- **Question.** A construct mis-encoded as Go that does not parse (D40
+  was one) took its whole file with it, reported as one diagnostic on the
+  class; and Go that parsed but did not type-check was found only by
+  `CheckBuild`, outside the translator.
+- **Choice.** `Translate` runs a loop: translate, check, and if a Java
+  method's Go fails the check, translate again with that method forced
+  to a stub (`tr.forced`), until nothing new fails or eight rounds have
+  passed. The unit is a Java method, constructor or static initialiser
+  (a class's own declarations, its struct and class object, are the
+  class's: a failure there cannot be stubbed away and is reported on the
+  class, and the Result then does not compile). Each file body is cut at
+  `//jago:chunk <method key>` marks the emitter writes; the chunks are
+  parsed one by one (always) and the package is type-checked with
+  `go/types` against the runtime's source (`Args.RuntimeDir`; this
+  checkout's `rt` by default when the translator is built from it; with
+  neither only the parse is done, and the README says so). Errors map to
+  a chunk by line. The diagnostic is `internal`, names the Java file and
+  the line of the method, says "generated Go does not parse" or "does not
+  type-check" with the first error, and the method is in `NotEmitted`, its
+  callers in `Tainted`. An error in an imported runtime package is not the
+  emitted code's and is ignored (another maker's half-edited pack must not
+  stub the world).
+- **Alternatives.** Running `go build` (needs a go tool and the module on
+  disk; `CheckBuild` stays for that); stubbing a whole file (loses the
+  neighbours).
+- **Cost.** One type-check of the runtime per process (about 0.4 s,
+  cached by file stamps) and of the emitted package per round.
+- **Evidence.** Measured: refusal program `go_check_probe` with three
+  wrong model entries in the fake pack (a method the Go type lacks, a
+  slice where a string is declared, Go that does not parse), in a method,
+  in a lambda, in an inner class; `TestGoCheckStubs` checks that exactly
+  those five methods are stubs, their caller tainted and the neighbours
+  translated; `CheckBuild` on the result passes.
+- **Reversal.** Low.
+
+## D43. Flexible constructor bodies: the explicit call is found wherever it is (JEP 513)
+
+- **Question.** `ctorCallOf` looked for `super(...)`/`this(...)` as the
+  first statement. With statements before it (Java 25) the translator
+  found no call, ran an implicit `super()` and the field initialisers
+  first and then the statements, including the `super(...)`: silently
+  wrong order, an initialiser block run twice for a `this(...)`
+  delegation. (Found by the case, not by a diagnostic.)
+- **Choice.** `ctorParts` splits the body into prologue, call and rest;
+  the prologue's statements are emitted first, in a scope that the rest
+  shares; then the call; then (unless it delegates) the field
+  initialisers; then the rest. The fields a prologue assigns are struct
+  fields, so a superclass constructor that calls an override sees them,
+  and the initialisers of the class have not run when it does.
+- **Evidence.** Measured, JDK 25: case `flexible_constructors` (a throw
+  before `super`, a local, a field assigned before `super` and seen by
+  an override called from the superclass constructor while an initialised
+  field is still null, `this(...)` with a computed argument, try/for/switch
+  in a prologue, an inner class using the enclosing instance in the
+  prologue, a generic class).
+- **Reversal.** None needed.
+
+## D44. Compact source files, instance main, module imports, Markdown comments
+
+- **Choice.** Nothing was needed in the translator for module imports
+  (`import module java.base;`, a compile-time matter) and Markdown
+  documentation comments (`///`): javac resolves the first and discards
+  the second. A compact source file (JEP 512) is a class of the unnamed
+  package that javac names after the file; it is translated like any
+  class. The one defect: a class of the unnamed package was written to
+  `__Name.go`, which `go build` ignores (a leading underscore); it is
+  now `unnamed_package__Name.go`. An instance `main` is the launcher's
+  business (the generated glue, and the test's entry file, create the
+  instance and call it, in the launcher's order: static `main(String[])`,
+  static `main()`, instance `main(String[])`, instance `main()`).
+- **Evidence.** Measured, JDK 25: case `compact_source_file` (fields,
+  methods, a record and an enum inside, a module import, `///` comments,
+  an instance `main`).
+
+## D45. Sequenced collections complete (Java 21)
+
+- **Choice.** `rt/java/sequenced.go`: `LinkedHashSet` and `LinkedHashMap`
+  get the sequenced methods (`putFirst` and `putLast` move an existing
+  entry as `LinkedHashMap.afterNodeAccess` does, and a first-position
+  insertion links at the head); the entry methods return the JDK's
+  `NullableKeyValueHolder` copy that refuses `setValue` with "not
+  supported"; `sequencedKeySet`, `sequencedValues` and
+  `sequencedEntrySet` are live views, forward and reversed, whose
+  `getFirst`, `removeFirst` and `reversed` act on the map;
+  `reversed()` of a set and of a map are views that write through
+  (`ReverseLinkedHashSetView`, `ReverseOrderLinkedHashMapView`);
+  `TreeSet`/`SortedSet` get `getFirst`, `getLast`, `removeFirst`,
+  `removeLast` and the `UnsupportedOperationException` of `addFirst`
+  and `addLast`; `TreeMap.putFirst`/`putLast` throw it; `Deque.reversed()`
+  is a view. The model has `SequencedCollection`, `SequencedSet` and
+  `SequencedMap`; a call through them dispatches on the concrete kind and
+  a kind with no implementation fails with `*java.NotTranslated`.
+- **Residue.** `compute`, `merge` and `putIfAbsent` on the *reversed*
+  map view insert where the base map would (the tail), not where the
+  JDK's view does; `sequencedKeySet`/`sequencedValues`/
+  `sequencedEntrySet` of a `TreeMap` and `Collections.unmodifiableSequenced*`
+  are not modelled. Access-order `LinkedHashMap`s do not exist in the
+  runtime.
+- **Evidence.** Measured, JDK 21: case `sequenced_collections` (about 150
+  results over lists, deques, linked sets and maps and their views,
+  sorted sets and maps, the exceptions of empty ones).
+
+## D46. Region time zones on Go's tz database, for the ids shown equal to the JDK's — **review first**
+
+- **Question.** D38 refused `ZoneId.of("Europe/Paris")`. A service that
+  keeps its users' zones needs them. The brief allowed Go's embedded
+  database (`time/tzdata`) only on proof that offsets match the JVM's
+  across at least 40 zones, before 1970, around every kind of transition
+  and far in the future.
+- **Versions.** The JDK 21.0.13.1 and 25.0.5.1 used here both carry tz
+  database **2026f** (`ZoneRulesProvider.getVersions`); the Go 1.27.4
+  that builds the runtime carries **2026c** (`lib/time/update.bash`).
+  They differ, so the claim could have failed.
+- **Evidence (measured).** `rt/java/gen/zones/Gen.java` wrote, for all
+  604 zones of each JDK, the offset before the first transition, every
+  transition up to 2100-01-01, and seven windows of years far in the future
+  (2100-2104, 2200-2203, 2500-2503, 2999-3002, 9996-9999, 99998-100001,
+  999999-1000002), where the JDK computes from recurring rules: JDK 21
+  and JDK 25 gave identical data (diff, 604 zones). `rt/java/gen/zones/verify`
+  compared that with Go's offset function: Go's zone periods are walked
+  to 2030 and compared transition by transition (every historical change,
+  every LMT, the 1920s double summer times, Apia's skipped day), and from 2030 on, because
+  Go's `ZoneBounds` stops advancing at some year boundaries after 2040,
+  the offset is compared at every JDK transition (and one second before
+  it) and every second day to 2100 and in each window. **591 of 604 zones
+  agree; the 13 that do not are the JDK's `SystemV/*` aliases, which Go
+  does not have.** No zone Go has differs from the JDK's in any compared
+  instant (so 2026c and 2026f carry the same offsets for them). The
+  committed `rt/java/testdata/zones/sample.txt` (66 zones: UTC family,
+  `Etc/GMT+5`, Europe, the Americas, Asia including +5:30, +5:45, Tehran and
+  Jerusalem, Australia with Adelaide's +9:30, Lord Howe's half hour and
+  Eucla's +8:45, Pacific including Chatham, Apia, Kiritimati and Tonga,
+  Africa including Cairo and Casablanca's negative saving, Dublin's negative
+  saving, Troll, the Azores) is checked by `TestZoneRulesAgainstJDK` on every
+  run (34 million comparisons): offsets at and before every transition,
+  every second day to 2100, and the windows.
+- **Choice.** `ZoneId.of` accepts exactly the 591 ids in
+  `zoneIDsVerified` (generated by `verify` into `zone_ids.go`, with the
+  JDK and Go versions and the counts in its header). The 13 others are in
+  `zoneIDsJDKOnly`: a constant one is a translation diagnostic, any other
+  throws `UnsupportedOperationException`; an id the JDK does not have
+  throws the JDK's `ZoneRulesException` ("Unknown time-zone ID: x") and a
+  malformed one its `DateTimeException`. Rules for an id enter the list
+  only by running `verify` again.
+- **What is and is not modelled.** `ZoneId` (`getId`, `getRules`),
+  `ZoneRules.getOffset(Instant)` and `isFixedOffset`, `ZonedDateTime`
+  (`of`, `ofInstant`, `now`, `parse`, arithmetic with the JDK's rule that
+  date-based units move the local time and time-based ones the instant,
+  `withZoneSameInstant`, `withZoneSameLocal`, comparison, equality, hash,
+  `toString`, `format` with the local-time letters, `until`/`between`),
+  `LocalDate.atStartOfDay(ZoneId)`, `Instant.atZone`,
+  `LocalDateTime.atZone`, `Clock`. Gaps and overlaps resolve as
+  `ZonedDateTime.ofLocal` does (a gap moves forward by its length, an
+  overlap takes the earlier offset unless the previous one is still
+  valid). **Not modelled:** `DateTimeFormatter` pattern letters `z v V O
+  X x Z` and the zone display names (the localised names need CLDR),
+  `ZoneRules` transitions and `isDaylightSavings`/`getStandardOffset`
+  (Go does not expose the standard offset), `ZoneId.getAvailableZoneIds`,
+  `ZoneId.SHORT_IDS`, `getDisplayName`.
+- **Evidence for the semantics.** Measured, JDK 21: case `zoned_datetime`
+  (offsets of 11 zones at 14 instants from 1850 to 9999 including LMT
+  before 1970; gaps in Paris, New York, Lord Howe, Apia and Cairo's
+  skipped midnight; overlaps in Paris, New York, Lord Howe and Dublin;
+  `plusHours` and `plusDays` over a change; 23- and 25-hour days;
+  `atStartOfDay` over a skipped midnight; conversions; ordering, equality
+  and the hash; parse including an offset that contradicts the zone; the
+  exceptions of `ZoneId.of`).
+- **Residue.** Go's tz database can be older than the JDK's: a zone
+  whose rules the JDK's newer version changed after 2026c would differ.
+  Today none does for any compared instant; the check is `verify`, to be
+  run when either side is updated.
+- **Reversal.** Low: delete `zone_ids.go`'s accepting entries.
+
+## D47. The other JDK members of the pilot's list (item 5)
+
+- **Modelled with recorded cases** (`jdk_additions`, JDK 21 unless
+  noted): `Locale` (`of`, the constants, `toString`, `toLanguageTag` for a
+  language and a region, `equals`, `hashCode`, `getLanguage`, `getCountry`;
+  not variants, scripts or extensions: a language or region that is not
+  well formed makes `toLanguageTag` throw rather than guess) and
+  `String.toLowerCase(Locale)`/`toUpperCase(Locale)` (a `tr`, `az` or
+  `lt` locale throws `UnsupportedOperationException`: D34's residue);
+  `Base64` (the basic and URL encoders, `withoutPadding`, `encode`,
+  `encodeToString`, the decoders, with the JDK's messages for 15 malformed
+  inputs; the MIME variants are not modelled); `SecureRandom` (the
+  constructor and `nextBytes`: the entropy is the operating system's);
+  `Properties` (`load(InputStream)` with the JDK's line reader and escape
+  rules, `getProperty`, `setProperty`, `size`), `InputStream` and
+  `ByteArrayInputStream`, `Class.getClassLoader` and
+  `ClassLoader.getResourceAsStream` (the generator registers the
+  resources the application ships with `java.RegisterResource`; none
+  registered is null); `CopyOnWriteArraySet` (snapshot iterators that
+  cannot remove); `LinkedBlockingQueue` (`put`, `take`, timed `offer` and
+  `poll`, `add`'s `IllegalStateException`, `drainTo`, interruption); a
+  `ThreadFactory` for `Executors.newFixedThreadPool`,
+  `newSingleThreadExecutor`, `newCachedThreadPool` and
+  `newSingleThreadScheduledExecutor`; `ScheduledExecutorService`
+  (`schedule`, `scheduleAtFixedRate`, `scheduleWithFixedDelay`, the
+  `ScheduledFuture`, the shutdown policies: `shutdown` cancels periodic
+  tasks and lets delayed ones run, `shutdownNow` returns the queued ones
+  uncancelled); `ChronoField` through `get` and `getLong` of `LocalTime`,
+  `LocalDate` and `LocalDateTime`; `Instant.MAX`, `Instant.MIN`,
+  `Instant.plus`/`minus(TemporalAmount)` for a `Duration` and a `Period`
+  (with the `UnsupportedTemporalTypeException` for months and years);
+  `Clock` (`systemUTC`, `system`, `fixed`, `instant`, `millis`, `withZone`,
+  `Instant.now(Clock)` and the others); `Arrays.equals` for `byte[]`,
+  `short[]` and `boolean[]` (a gap the case found).
+- **Left unmodelled, so a diagnostic** (the reasons): `java.net.http.*`
+  (`HttpClient`, `HttpRequest`, `HttpResponse`: network I/O that no
+  recorded case can decide, and the framework packs, not the JDK model,
+  are where a service's outbound HTTP belongs); `java.net.URL` (it arrives
+  from the OIDC pack's `getIssuer()`, whose Go type the pack decides;
+  `URL`'s own parsing and `openConnection` are I/O); `CopyOnWriteArrayList`,
+  `ConcurrentLinkedQueue`, the other blocking queues, `ForkJoinPool`
+  scheduling (the pilot does not use them; D12's list stays).
+- **Residue.** `LinkedBlockingQueue` implements the runtime's `Queue`,
+  which is its `Deque` interface, so `instanceof Deque` is true for one
+  and the deque-only methods throw `UnsupportedOperationException`;
+  `ScheduledThreadPoolExecutor`'s class name and `toString` are the plain
+  pool's.
+
+## D48. Gatherers and ScopedValue
+
+- **Choice.** The built-in gatherers (`windowFixed`, `windowSliding`,
+  `fold`, `scan`) and `Gatherer.andThen` are encoded as stream
+  transformers over the runtime's pull-based `Stream`, lazy as the JDK's
+  (an infinite stream through `windowFixed` and `limit`); windows are
+  immutable lists that allow nulls; `Stream.gather`. A gatherer someone
+  writes (`Gatherer.of`, `ofSequential`, an `Integrator` and a
+  `Downstream`) and `Gatherers.mapConcurrent` (virtual threads, results
+  in order, which no recorded case can pin down) are diagnostics.
+  `ScopedValue` keeps its bindings on the logical-thread token: `where`,
+  `run`, `call`, `get`, `isBound`, `orElse`, `orElseThrow`, the nested
+  rebinding of a key, restoration when a body throws, no inheritance by a
+  thread or an executor worker (structured concurrency, which Java 25 has
+  in preview, is not modelled).
+- **Evidence.** Measured, JDK 25: case `gatherers_scoped_values`
+  (window sizes, short and empty streams, nulls in a window, fold of an
+  empty stream, scan, `andThen`, laziness with `peek`, the exceptions;
+  bindings nested three deep, a throw, `Carrier.get`, null bindings,
+  another thread and an executor not seeing the binding, a lambda that
+  outlives its scope); refusal program `gatherer_custom`.
+
+## D49. Cases carry the Java release they need; the base is JDK 21
+
+- **Choice.** A case or refusal program that needs Java 22 to 25 has a
+  file `release.txt` (the number). The recorder (`record`) records the
+  base cases on JDK 21 (it refuses a JDK that is not 21: the corpus is the
+  JDK 21 oracle, and `java_home` on this machine answers 24 by default)
+  with `--release 21`, and a case with a newer release on
+  `$JAGO_JAVA25_HOME` with `--release <n>`. `TestDifferential` and
+  `TestRefusals` group by release, compile each group with its JDK's
+  javac for the front end, and skip the newer cases with a message when the
+  variable is not set. `JAGO_JAVA25_HOME` is never a path in committed
+  code. `mainclass.txt` names the class of a compact source file.
+- **Evidence.** All 131 existing cases re-recorded on JDK 21 with `--release
+  21`: 0 changed. `record -on25` runs them on JDK 25 (compiled by JDK 21):
+  see D50.
+
+## D50. JDK 21 against JDK 25: what the 131 recorded cases show (measured)
+
+`record -on25` compiled the 131 cases with JDK 21's javac and ran the
+classes on JDK 25.0.5.1: **129 print what JDK 21 printed; two differ.**
+
+- `concurrent_hashmap`: the order of a `ConcurrentHashMap` built by the
+  copy constructor and by `putAll` changed in JDK 25 (JDK 22 made the copy
+  constructor `this(m.size())` and `putAll` presize only when the table
+  exists: `tryPresize(size() + m.size())`, from the two sources). The
+  runtime reproduces JDK 21's order. **A service that runs on JDK 25 and
+  prints such a map sees the other order**: a known difference (listed in
+  the README), not repaired because the corpus is the JDK 21 oracle and
+  one runtime cannot have both. The pilot runs JDK 25.
+- `string_case_mapping`: the JDK 25 `String` and `Character` case mappings
+  are Unicode 16's, the JDK 21's Unicode 15's (up 1,552 against 1,525,
+  down 1,460 against 1,433: 27 more characters of each; the
+  expansions are the same 102). The runtime's tables are JDK 21's (D34).
+  A character added in Unicode 16 (for example U+A7DC's lower case)
+  differs. Listed as a known difference.
+- The JDK 25 `javac` merges the cases of a record-pattern switch differently
+  from JDK 21's (D41); that is a compiler difference and the reason for
+  the refusal, not a runtime one.
+
+## D51. Symbols names the fields
+
+- **Choice.** `ClassSymbol.Embed` (the embedded Go type) and
+  `ClassSymbol.Fields` (`FieldSymbol`: Java name, Go name, Go type,
+  descriptor, static, final, and for a static field the `_ref` function)
+  are additions, so the generator can read the names instead of parsing the
+  emitted Go. Instance fields come in declaration order, then static ones.
+  `TestSymbolsFields` compares them with the emitted structs of eleven cases.
+
+## D52. A `time-zone` refusal now means "the JDK has it and the runtime does not"
+
+- **Choice.** D38's refusal of every constant region id is replaced (D46)
+  by the refusal of a constant id in `zoneIDsJDKOnly`; the diagnostics of
+  the programs `zone_regions` and the reviewer's `zone_conversions_reviewer`
+  were updated in their own commit with the reason (the programs are
+  unchanged).

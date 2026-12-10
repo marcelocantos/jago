@@ -174,6 +174,17 @@ func symConst(raw json.RawMessage, t *jtype) (cval, bool) {
 }
 
 // constOf evaluates n as a constant expression.
+// constQualified reports whether a name that resolves to a constant
+// variable is a constant expression: a simple name, or a qualified name
+// whose qualifier is a type.
+func constQualified(n *frontend.Node) bool {
+	if n.Kind != "MEMBER_SELECT" {
+		return true
+	}
+	q := n.Child("expression")
+	return q != nil && isTypeSym(q.Sym)
+}
+
 func (f *fn) constOf(n *frontend.Node) (cval, bool) {
 	if n == nil {
 		return cval{}, false
@@ -207,7 +218,10 @@ func (f *fn) constOf(n *frontend.Node) (cval, bool) {
 	case "PARENTHESIZED":
 		return f.constOf(n.Child("expression"))
 	case "IDENTIFIER", "MEMBER_SELECT":
-		if n.Sym != nil && len(n.Sym.Const) > 0 {
+		// JLS 15.29: a constant variable is a constant expression by its
+		// simple name or as TypeName.Identifier; through any other
+		// qualifier (`q().K`) the qualifier is evaluated first.
+		if n.Sym != nil && len(n.Sym.Const) > 0 && constQualified(n) {
 			return symConst(n.Sym.Const, parseType(n.Type))
 		}
 	case "TYPE_CAST":

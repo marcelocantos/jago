@@ -1,0 +1,32 @@
+[inc]3
+4
+[pre]5
+[cmp]{rhs}10
+[asg]{val}1
+[read]{plus}3
+[paren]1
+[arr]20
+[arrc]{mul}21,60
+[vol]7:8
+[const]41
+[str][str2]s1
+101
+[call]{a}(sm 1)102
+[void](sv x)
+<enum>B
+[hold]15
+<clinit Holder><make>0
+1
+101:101
+101
+2147483647
+12
+AIOOBE Index 3 out of bounds for length 1
+AIOOBE Index 5 out of bounds for length 1
+CCE
+NPE Cannot load from int array because "none" is null
+(sm 0)101:101
+9is
+NPE null
+[is]NPE null
+calls 16

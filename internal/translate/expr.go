@@ -40,6 +40,33 @@ func (f *fn) expr(n *frontend.Node) (string, *jtype) {
 			if v, ok := f.constOf(n); ok {
 				return v.goLit(), v.jtype()
 			}
+			if n.Kind == "MEMBER_SELECT" && n.Sym.Kind == "FIELD" {
+				// A constant variable named through an expression
+				// (`q().K`): the expression is evaluated and discarded,
+				// and reading a constant initialises no class (JLS
+				// 12.4.1).
+				if v, ok := symConst(n.Sym.Const, parseType(n.Type)); ok {
+					qual := n.Child("expression")
+					if !n.Sym.Static && !isThisName(qual) && !isSuperName(qual) && !(qual.Kind == "MEMBER_SELECT" && qual.Str("identifier") == "this") {
+						// An instance constant: javac null-checks the
+						// qualifier with Objects.requireNonNull, whose
+						// NullPointerException has no message.
+						code, qt := f.exprTyped(qual)
+						check := "java.NN(" + code + ", java.NullString)"
+						switch f.tr.repOf(qt) {
+						case rStr:
+							check = "java.NNS(" + code + ", java.NullString)"
+						case rArr:
+							check = "java.NNA(" + code + ", java.NullString)"
+						}
+						return "func() " + f.tr.goType(v.jtype()) + " { _ = " + check + "; return " + v.goLit() + " }()", v.jtype()
+					}
+					if q, ok := f.staticQualifier(qual); ok {
+						return "func() " + f.tr.goType(v.jtype()) + " { _ = " + q + "; return " + v.goLit() + " }()", v.jtype()
+					}
+					return v.goLit(), v.jtype()
+				}
+			}
 		}
 	default:
 		if _, isBin := binaryOps[n.Kind]; isBin || n.Kind == "TYPE_CAST" || n.Kind == "CONDITIONAL_EXPRESSION" ||
@@ -204,7 +231,7 @@ func (f *fn) effectFree(n *frontend.Node) bool {
 		}
 		return isLocalSym(n.Sym) || n.Str("name") == "this" || len(n.Sym.Const) > 0
 	case "MEMBER_SELECT":
-		return n.Sym != nil && len(n.Sym.Const) > 0
+		return n.Sym != nil && len(n.Sym.Const) > 0 && constQualified(n)
 	case "LAMBDA_EXPRESSION":
 		return true
 	}
@@ -381,7 +408,13 @@ func (f *fn) fieldRef(n *frontend.Node, qual *frontend.Node) (string, *jtype) {
 	}
 	if fi.static {
 		f.callees[methodKey(owner.name, "<clinit>", "()V")] = true
-		return volatile(fi, f.staticRef(fi)), fi.typ
+		ref := f.staticRef(fi)
+		if q, ok := f.staticQualifier(qual); ok {
+			// JLS 15.11.1: the qualifier is evaluated and discarded
+			// before the static field is reached.
+			ref = "(*java.After[any](" + q + ", &" + ref + "))"
+		}
+		return volatile(fi, ref), fi.typ
 	}
 	var recv string
 	switch {
@@ -400,6 +433,29 @@ func (f *fn) fieldRef(n *frontend.Node, qual *frontend.Node) (string, *jtype) {
 		recv = f.nonNull(code, ownerT, qual, `Cannot read field "`+s.Name+`"`)
 	}
 	return volatile(fi, recv+"."+fi.goName), fi.typ
+}
+
+// staticQualifier is the Go code that evaluates the expression a static
+// member is named through (`q().x`, `a[i].f()`, `(p).CONST`): JLS
+// 15.11.1 and 15.12.4.1 evaluate it, with its side effects and
+// exceptions, and discard its value, which is not null-checked. ok is
+// false when there is nothing to evaluate: no qualifier, a type name,
+// `this`, `super`, `Outer.this`, a local variable or a literal.
+func (f *fn) staticQualifier(qual *frontend.Node) (string, bool) {
+	if qual == nil || isTypeSym(qual.Sym) || isThisName(qual) || isSuperName(qual) {
+		return "", false
+	}
+	if qual.Kind == "MEMBER_SELECT" && (qual.Str("identifier") == "this" || qual.Str("identifier") == "super") {
+		return "", false
+	}
+	if f.effectFree(qual) {
+		return "", false
+	}
+	code, _ := f.exprTyped(qual)
+	if code == "nil" {
+		return "", false
+	}
+	return code, true
 }
 
 func isSuperName(n *frontend.Node) bool {
@@ -440,9 +496,6 @@ func (f *fn) memberSelect(n *frontend.Node) (string, *jtype) {
 		code, t := f.exprTyped(qual)
 		return "int32(len(" + f.nonNull(code, t, qual, "Cannot read the array length") + "))", tInt
 	case s != nil && (s.Kind == "FIELD" || s.Kind == "ENUM_CONSTANT"):
-		if s.Static && qual != nil && !isTypeSym(qual.Sym) && hasEffects(qual) {
-			f.unsupported(n, "expression", "a static field read through an expression with side effects")
-		}
 		return f.fieldRef(n, qual)
 	}
 	f.unsupported(n, "expression", "member select "+id)
@@ -958,7 +1011,20 @@ func (f *fn) lvalueOf(n *frontend.Node, store bool) lvalue {
 			f.unsupported(n, "assignment", "assignment to field "+dotted(s.Owner)+"."+s.Name+" of a modelled type")
 			return lvalue{typ: f.nodeType(n), simple: true, code: "_"}
 		}
-		if s.Static || isThisName(qual) || isSuperName(qual) || (qual.Kind == "MEMBER_SELECT" && qual.Str("identifier") == "this") {
+		if s.Static {
+			// The qualifier of a static field is evaluated once, before
+			// anything else in the assignment (JLS 15.26.1), and its value
+			// discarded; rawFieldRef is asked for the plain field.
+			q, ok := f.staticQualifier(qual)
+			code, t, vol := f.rawFieldRef(n, nil)
+			if !ok {
+				return lvalue{typ: t, simple: true, code: code, vol: vol}
+			}
+			return lvalue{typ: t, vol: vol, parts: []lvPart{{q, qual}}, build: func(names []string) string {
+				return "(*java.After[any](" + names[0] + ", &" + code + "))"
+			}}
+		}
+		if isThisName(qual) || isSuperName(qual) || (qual.Kind == "MEMBER_SELECT" && qual.Str("identifier") == "this") {
 			code, t, vol := f.rawFieldRef(n, qual)
 			return lvalue{typ: t, simple: true, code: code, vol: vol}
 		}

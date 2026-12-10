@@ -738,3 +738,10 @@ func MatchAccess[T any](read func() T) T {
 	}()
 	return read()
 }
+
+// After returns p once its first argument has been evaluated: the
+// static member a Java program names through an expression (`q().x`,
+// `q().x++`) is reached only after the expression is evaluated and its
+// value discarded (JLS 15.11.1, 15.12.4.1). The qualifier's value is not
+// null-checked: a static access through null does not throw.
+func After[Q, T any](_ Q, p *T) *T { return p }

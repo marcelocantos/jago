@@ -260,6 +260,17 @@ func (f *fn) invocation(n *frontend.Node) (string, *jtype) {
 		f.unsupported(n, "call", "a call through "+sel.Kind)
 		return "nil", c.static
 	}
+	if sym.Static && sel.Kind == "MEMBER_SELECT" {
+		// A static method named through an expression: the expression is
+		// evaluated and discarded before the arguments (JLS 15.12.4.1).
+		if q, ok := f.staticQualifier(sel.Child("expression")); ok {
+			code, t := f.emitCall(c)
+			if f.tr.repOf(t) == rVoid {
+				return "func() { _ = " + q + "; " + code + " }()", t
+			}
+			return "func() " + f.tr.goType(t) + " { _ = " + q + "; return " + code + " }()", t
+		}
+	}
 	return f.emitCall(c)
 }
 
@@ -1303,7 +1314,12 @@ func (f *fn) modelField(n *frontend.Node, qual *frontend.Node) (string, *jtype) 
 		return "nil", t
 	}
 	if s.Static {
-		return f.expand(mm.Go, mm.Thread, "", nil, c, t), t
+		code := f.expand(mm.Go, mm.Thread, "", nil, c, t)
+		if q, ok := f.staticQualifier(qual); ok {
+			// JLS 15.11.1: the qualifier is evaluated and discarded first.
+			code = "func() " + f.tr.goType(t) + " { _ = " + q + "; return " + code + " }()"
+		}
+		return code, t
 	}
 	ownerT := &jtype{k: 'L', name: s.Owner}
 	var recv string

@@ -46,7 +46,7 @@ omission.
 | interface `I` | Go interface `I` |
 | enum `E` | `*E`, one singleton per constant |
 | `T[]` | `[]T` |
-| `List<T>`, `Set<T>`, `Map<K,V>`, `Optional<T>` and the other JDK types | the `rt/java` type the JDK model names, type arguments kept |
+| `List<T>`, `Set<T>`, `Map<K,V>`, `Optional<T>` and the other JDK types | the `rt/java` type the JDK model names; type arguments are erased (see "Erasure and the casts javac inserts") |
 | a functional interface | a Go func type (`Function<A,R>` → `func(A) R`), named in the model |
 | a type variable of an application class | `any`, with the casts Java inserted |
 
@@ -55,6 +55,66 @@ string is a `string` that is never the sentinel, and null is nil.
 Conversions into and out of `any`, and of a possibly-nil pointer into
 an interface, go through `rt/java` helpers so a typed nil never hides
 in an interface.
+
+### Erasure and the casts javac inserts
+
+Generic JDK types are erased as the JVM erases them: a `List<String>`
+is `java.List` whose elements are `any`, and a functional interface is
+a func type over `any` and the primitives. The translator puts back
+the casts javac puts in, at the places javac puts them and nowhere
+else (javac's `TransTypes` rule):
+
+- an expression whose erased type is not a subtype of the type its
+  context expects is cast to the context's type: an argument to the
+  *instantiated* parameter type, a value assigned or returned to the
+  variable's or method's type, a receiver to its static type, a lambda's
+  returned value to the interface's instantiated result type and its
+  parameters to the instantiated parameter types;
+- there is no cast where javac has none: an `Object o = list.get(i)`,
+  the operands of `==` and `instanceof`, a string concatenation;
+- the cast is a real `checkcast`: on a heap-polluted collection it
+  throws the `ClassCastException` the JVM throws, with its message, at
+  the use and not at the insertion.
+
+A cast the JDK's own code makes on a polluted collection is
+reproduced where it matters (the joiners, the sorts, `toArray`);
+`rt/java` does not make one in every method. The cases
+`erasure_casts`, `erasure_bridges` and `toarray_fidelity` measure the
+rule against the JVM.
+
+### Identity of strings and of arrays
+
+A Go `string` has no identity. `==` and `!=` where both operands can be
+a `String` at run time (`String`, `Object`, `CharSequence`,
+`Comparable`, `Serializable`, a type variable, a wildcard, or a
+conditional of them) is therefore not encoded: it is an
+`unsupported-construct` diagnostic (`string-identity`), because value
+equality and reference equality give different answers for a string
+that is built and not interned. Comparison with `null`, of two
+compile-time constants, and where either side cannot be a `String` (an
+application class, a box, an array) is encoded as reference equality.
+
+A reference array keeps its identity: `T[]` is a Go slice and `==` is
+the slice's identity. A `String[]` used as an `Object[]` (assigned,
+passed, or cast to) would need a second array that writes through and
+an `ArrayStoreException` that the typed slice cannot give, so it is an
+`array-covariance` diagnostic, except as the varargs array of a JDK
+member that only reads it (`String.format`, `Objects.hash`), where a
+copy cannot be seen. A cast of an `Object` to `Object[]` accepts an
+`Object[]`, keeping its identity, and fails at run time with
+`UnsupportedOperationException` for an array of another element type.
+
+### Collection views
+
+A collection a JDK method returns as a view reads and writes through to
+what it views: `Arrays.asList` is the array, `subList` the list,
+`TreeMap.headMap`/`tailMap`/`subMap` and the sets built on them a
+window of the base map, `descendingMap` and `List.reversed()` the same
+entries in the opposite order, a map's `keySet`, `values` and
+`entrySet` the map, the `Collections.unmodifiable*` wrappers their
+collection, with the exceptions the JDK throws (the fixed size of an
+`Arrays.asList` list, `put` out of range of a window, `setValue` on
+an unmodifiable entry). It is not a copy that goes stale.
 
 `HashMap` and `HashSet` iterate in the order the JVM would (the order
 is observable in JSON and SQL): `rt/java` reproduces Java's hash codes

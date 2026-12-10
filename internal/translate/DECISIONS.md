@@ -1584,3 +1584,34 @@ classes on JDK 25.0.5.1: **129 print what JDK 21 printed; two differ.**
   `IteratorSpliterator`); the key and entry sets of a sorted sub-map are
   not `SIZED`, so `count()` traverses them (and compares, and throws, as
   the JVM does).
+
+## D65. The concurrent collections in single-threaded use (family 3); ConcurrentHashMap iteration is named, not matched
+
+- **Question.** The round 2 reviewer's `r2_cc_chm` put new keys during an
+  entry-set iteration: the JVM's iterator visited three, the runtime's two.
+  The JVM's `Traverser` reads the live table (a key added ahead of it is
+  visited, a resize is followed through the forwarding nodes); the
+  runtime's iterates a snapshot. Match it, or name it?
+- **Choice.** Name it. The specification promises only weak consistency,
+  the order a thread sees depends on where in the table its keys land
+  relative to the traversal, and the reviewer judged it acceptable once
+  named. The concurrent generator therefore never modifies a
+  `ConcurrentHashMap` or a `LinkedBlockingQueue` while one of their
+  iterators is live, except through that iterator; everything else is
+  generated.
+- **Found and fixed.** The null-key messages (`get`, `containsKey`,
+  `getOrDefault`, `remove` name `key` from `key.hashCode()`; `compute*`,
+  `merge`, `remove(k, v)` throw without a message); an iterator's
+  `remove` after its element was removed; the views are
+  `CollectionView`s (`keySet().add` unsupported, `newKeySet` adding with
+  `TRUE`, a key or entry set equal to a set when each contains the other,
+  `removeAll` iterating the view when the argument is a set larger than
+  the table, entry `contains` by `get` and `remove` by `remove(k, v)`,
+  value and entry `removeIf` over snapshots of the entries);
+  `ConcurrentHashMap.equals` (each side's mappings in the other, nothing
+  caught) and `hashCode`; `MapEntry.equals` refusing null keys and values.
+- **Evidence.** The generator `concurrent` (8 seeds × 5,000 operations,
+  `ConcurrentHashMap` with every map method and its views,
+  `CopyOnWriteArraySet` with snapshot iterators across mutations,
+  `LinkedBlockingQueue` with every non-waiting `BlockingQueue` method)
+  agrees with JDK 21; the JVM side regenerates to the same bytes.

@@ -17,7 +17,7 @@ java/io/PrintStream.print(F)V	REMOVE
 java/io/PrintStream.print(I)V	case	basics_classes,go_names,iterable_impl,+1
 java/io/PrintStream.print(J)V	REMOVE	
 java/io/PrintStream.print(Ljava/lang/Object;)V	case	string_api
-java/io/PrintStream.print(Ljava/lang/String;)V	gen	lists,maps
+java/io/PrintStream.print(Ljava/lang/String;)V	gen	concurrent,lists,maps
 java/io/PrintStream.print(Z)V	REMOVE	
 java/io/PrintStream.print([C)V	REMOVE	
 java/io/PrintStream.printf(Ljava/lang/String;[Ljava/lang/Object;)Ljava/io/PrintStream;	case	enums,string_format
@@ -28,7 +28,7 @@ java/io/PrintStream.println(F)V	case	basics_classes,int_overflow
 java/io/PrintStream.println(I)V	case	advised_calls,array_identity,arrays_basic,+44
 java/io/PrintStream.println(J)V	case	atomics_locks,basics_classes,bigdecimal_more,+10
 java/io/PrintStream.println(Ljava/lang/Object;)V	case	advised_calls,basics_classes,bigdecimal_more,+60
-java/io/PrintStream.println(Ljava/lang/String;)V	case	algorithms,array_identity,arrays_basic,+142
+java/io/PrintStream.println(Ljava/lang/String;)V	case	algorithms,array_identity,arrays_basic,+141
 java/io/PrintStream.println(Z)V	case	basics_classes,boxing,control_flow,+16
 java/io/PrintStream.println([C)V	REMOVE	
 java/io/PrintWriter.<init>(Ljava/io/Writer;)V	REMOVE	
@@ -155,7 +155,7 @@ java/lang/Class.cast(Ljava/lang/Object;)Ljava/lang/Object;	case	class_literals,u
 java/lang/Class.getCanonicalName()Ljava/lang/String;	case-noargs	class_literals
 java/lang/Class.getClassLoader()Ljava/lang/ClassLoader;	case-noargs	jdk_additions
 java/lang/Class.getEnumConstants()[Ljava/lang/Object;	case-noargs	class_literals
-java/lang/Class.getName()Ljava/lang/String;	gen	lists,maps
+java/lang/Class.getName()Ljava/lang/String;	gen	concurrent,lists,maps
 java/lang/Class.getSimpleName()Ljava/lang/String;	case-noargs	arrays_basic,aslist_writethrough_reviewer,behind_refusals_reviewer,+46
 java/lang/Class.getSuperclass()Ljava/lang/Class;	case-noargs	class_literals,gof_patterns,inner_classes_more,+2
 java/lang/Class.getTypeName()Ljava/lang/String;	case-noargs	class_literals
@@ -265,7 +265,7 @@ java/lang/Integer.max(II)I	case	boxing,integer_api,wrappers_compare
 java/lang/Integer.min(II)I	case	integer_api
 java/lang/Integer.numberOfLeadingZeros(I)I	case	integer_api,r2_model_lang
 java/lang/Integer.numberOfTrailingZeros(I)I	case	integer_api
-java/lang/Integer.parseInt(Ljava/lang/String;)I	gen	lists,maps
+java/lang/Integer.parseInt(Ljava/lang/String;)I	gen	concurrent,lists,maps
 java/lang/Integer.parseInt(Ljava/lang/String;I)I	REMOVE	
 java/lang/Integer.parseUnsignedInt(Ljava/lang/String;)I	case	integer_api
 java/lang/Integer.remainderUnsigned(II)I	case	int_division,integer_api
@@ -284,7 +284,7 @@ java/lang/Integer.toString(I)Ljava/lang/String;	case	streams_more
 java/lang/Integer.toString(II)Ljava/lang/String;	case	boxing,integer_api
 java/lang/Integer.toUnsignedLong(I)J	case	integer_api
 java/lang/Integer.toUnsignedString(I)Ljava/lang/String;	case	integer_api
-java/lang/Integer.valueOf(I)Ljava/lang/Integer;	gen	lists,maps
+java/lang/Integer.valueOf(I)Ljava/lang/Integer;	gen	concurrent,lists,maps
 java/lang/Integer.valueOf(Ljava/lang/String;)Ljava/lang/Integer;	case	boxing,integer_api
 java/lang/InterruptedException.<init>()V	REMOVE	
 java/lang/InterruptedException.<init>(Ljava/lang/String;)V	REMOVE	
@@ -314,7 +314,7 @@ java/lang/Long.max(JJ)J	REMOVE
 java/lang/Long.min(JJ)J	REMOVE	
 java/lang/Long.numberOfLeadingZeros(J)I	case	integer_api
 java/lang/Long.numberOfTrailingZeros(J)I	case	integer_api,shifts_bits
-java/lang/Long.parseLong(Ljava/lang/String;)J	gen	lists,maps
+java/lang/Long.parseLong(Ljava/lang/String;)J	gen	concurrent,lists,maps
 java/lang/Long.parseLong(Ljava/lang/String;I)J	case	integer_api,long_math
 java/lang/Long.parseUnsignedLong(Ljava/lang/String;)J	case	integer_api
 java/lang/Long.remainderUnsigned(JJ)J	case	integer_api
@@ -428,7 +428,7 @@ java/lang/NumberFormatException.<init>(Ljava/lang/String;)V	REMOVE
 java/lang/Object.<init>()V	case-noargs	captures,equality,finally_flow,+4
 java/lang/Object.clone()Ljava/lang/Object;	case-noargs	object_methods
 java/lang/Object.equals(Ljava/lang/Object;)Z	case	arrays_basic,boxing,captures,+7
-java/lang/Object.getClass()Ljava/lang/Class;	gen	lists,maps
+java/lang/Object.getClass()Ljava/lang/Class;	gen	concurrent,lists,maps
 java/lang/Object.hashCode()I	case-noargs	boxing,conversions,exceptions_more,+5
 java/lang/Object.notify()V	case-noargs	synchronized_blocks
 java/lang/Object.notifyAll()V	case-noargs	concurrency_pipeline,synchronized_blocks
@@ -534,7 +534,7 @@ java/lang/String.lastIndexOf(I)I	case	string_api,strings_utf16
 java/lang/String.lastIndexOf(II)I	REMOVE	
 java/lang/String.lastIndexOf(Ljava/lang/String;)I	case	string_api
 java/lang/String.lastIndexOf(Ljava/lang/String;I)I	case	string_api
-java/lang/String.length()I	gen	maps
+java/lang/String.length()I	gen	concurrent,maps
 java/lang/String.lines()Ljava/util/stream/Stream;	case-noargs	string_api,text_blocks
 java/lang/String.matches(Ljava/lang/String;)Z	case	regex_basic,string_api,text_processing
 java/lang/String.offsetByCodePoints(II)I	case	string_api
@@ -547,7 +547,7 @@ java/lang/String.replaceAll(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Stri
 java/lang/String.replaceFirst(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;	case	regex_basic,string_api
 java/lang/String.split(Ljava/lang/String;)[Ljava/lang/String;	case	algorithms,concurrency_pipeline,concurrent_hashmap,+9
 java/lang/String.split(Ljava/lang/String;I)[Ljava/lang/String;	case	regex_basic,string_api
-java/lang/String.startsWith(Ljava/lang/String;)Z	gen	maps
+java/lang/String.startsWith(Ljava/lang/String;)Z	gen	concurrent,maps
 java/lang/String.startsWith(Ljava/lang/String;I)Z	case	string_api
 java/lang/String.strip()Ljava/lang/String;	case-noargs	r2_model_lang,string_api
 java/lang/String.stripIndent()Ljava/lang/String;	case-noargs	text_blocks
@@ -570,7 +570,7 @@ java/lang/String.valueOf(D)Ljava/lang/String;	case	parser,string_api,strings_utf
 java/lang/String.valueOf(F)Ljava/lang/String;	REMOVE	
 java/lang/String.valueOf(I)Ljava/lang/String;	gen	maps
 java/lang/String.valueOf(J)Ljava/lang/String;	case	parser,string_api
-java/lang/String.valueOf(Ljava/lang/Object;)Ljava/lang/String;	gen	lists,maps
+java/lang/String.valueOf(Ljava/lang/Object;)Ljava/lang/String;	gen	concurrent,lists,maps
 java/lang/String.valueOf(Z)Ljava/lang/String;	case	string_api
 java/lang/String.valueOf([C)Ljava/lang/String;	case	string_api,string_concat,varargs
 java/lang/String.valueOf([CII)Ljava/lang/String;	case	char_arith,strings_utf16
@@ -614,19 +614,19 @@ java/lang/StringBuffer.setLength(I)V	REMOVE
 java/lang/StringBuffer.substring(I)Ljava/lang/String;	REMOVE	
 java/lang/StringBuffer.substring(II)Ljava/lang/String;	REMOVE	
 java/lang/StringBuffer.toString()Ljava/lang/String;	case-noargs	model_probe_reviewer
-java/lang/StringBuilder.<init>()V	gen	lists,maps
+java/lang/StringBuilder.<init>()V	gen	concurrent,lists,maps
 java/lang/StringBuilder.<init>(I)V	case	stringbuilder
 java/lang/StringBuilder.<init>(Ljava/lang/CharSequence;)V	case	stringbuilder
 java/lang/StringBuilder.<init>(Ljava/lang/String;)V	gen	maps
-java/lang/StringBuilder.append(C)Ljava/lang/StringBuilder;	gen	lists,maps
+java/lang/StringBuilder.append(C)Ljava/lang/StringBuilder;	gen	concurrent,lists,maps
 java/lang/StringBuilder.append(D)Ljava/lang/StringBuilder;	case	math_fdlibm,polymorphism,string_api,+2
 java/lang/StringBuilder.append(F)Ljava/lang/StringBuilder;	case	string_api,string_concat,stringbuilder
-java/lang/StringBuilder.append(I)Ljava/lang/StringBuilder;	case	basics_classes,captures,char_arith,+16
+java/lang/StringBuilder.append(I)Ljava/lang/StringBuilder;	gen	concurrent
 java/lang/StringBuilder.append(J)Ljava/lang/StringBuilder;	case	algorithms,string_api,string_concat,+1
 java/lang/StringBuilder.append(Ljava/lang/CharSequence;)Ljava/lang/StringBuilder;	case	string_concat,stringbuilder
 java/lang/StringBuilder.append(Ljava/lang/CharSequence;II)Ljava/lang/StringBuilder;	case	stringbuilder
-java/lang/StringBuilder.append(Ljava/lang/Object;)Ljava/lang/StringBuilder;	gen	lists,maps
-java/lang/StringBuilder.append(Ljava/lang/String;)Ljava/lang/StringBuilder;	gen	lists,maps
+java/lang/StringBuilder.append(Ljava/lang/Object;)Ljava/lang/StringBuilder;	gen	concurrent,lists,maps
+java/lang/StringBuilder.append(Ljava/lang/String;)Ljava/lang/StringBuilder;	gen	concurrent,lists,maps
 java/lang/StringBuilder.append(Z)Ljava/lang/StringBuilder;	case	deques,polymorphism,string_api,+2
 java/lang/StringBuilder.append([C)Ljava/lang/StringBuilder;	case	string_api,string_concat,stringbuilder
 java/lang/StringBuilder.appendCodePoint(I)Ljava/lang/StringBuilder;	REMOVE	
@@ -646,14 +646,14 @@ java/lang/StringBuilder.insert(ILjava/lang/String;)Ljava/lang/StringBuilder;	cas
 java/lang/StringBuilder.insert(IZ)Ljava/lang/StringBuilder;	REMOVE	
 java/lang/StringBuilder.isEmpty()Z	case-noargs	string_api,stringbuilder
 java/lang/StringBuilder.lastIndexOf(Ljava/lang/String;)I	case	string_api,stringbuilder
-java/lang/StringBuilder.length()I	gen	lists,maps
+java/lang/StringBuilder.length()I	gen	concurrent,lists,maps
 java/lang/StringBuilder.replace(IILjava/lang/String;)Ljava/lang/StringBuilder;	case	string_api,stringbuilder
 java/lang/StringBuilder.reverse()Ljava/lang/StringBuilder;	case-noargs	behind_refusals_reviewer,string_api,stringbuilder,+2
 java/lang/StringBuilder.setCharAt(IC)V	case	string_api,stringbuilder
-java/lang/StringBuilder.setLength(I)V	gen	lists,maps
+java/lang/StringBuilder.setLength(I)V	gen	concurrent,lists,maps
 java/lang/StringBuilder.substring(I)Ljava/lang/String;	case	string_api,stringbuilder
 java/lang/StringBuilder.substring(II)Ljava/lang/String;	case	string_api,stringbuilder
-java/lang/StringBuilder.toString()Ljava/lang/String;	gen	lists,maps
+java/lang/StringBuilder.toString()Ljava/lang/String;	gen	concurrent,lists,maps
 java/lang/StringIndexOutOfBoundsException.<init>()V	REMOVE	
 java/lang/StringIndexOutOfBoundsException.<init>(I)V	REMOVE	
 java/lang/StringIndexOutOfBoundsException.<init>(Ljava/lang/String;)V	REMOVE	
@@ -667,7 +667,7 @@ java/lang/System.getenv(Ljava/lang/String;)Ljava/lang/String;	REMOVE
 java/lang/System.identityHashCode(Ljava/lang/Object;)I	case	object_methods
 java/lang/System.lineSeparator()Ljava/lang/String;	REMOVE	
 java/lang/System.nanoTime()J	REMOVE	
-java/lang/System.out	gen	lists,maps
+java/lang/System.out	gen	concurrent,lists,maps
 java/lang/Thread.<init>()V	REMOVE	
 java/lang/Thread.<init>(Ljava/lang/Runnable;)V	case	atomics_locks,concurrency_pipeline,concurrent_hashmap,+3
 java/lang/Thread.<init>(Ljava/lang/Runnable;Ljava/lang/String;)V	case	class_init_failure,jdk_additions,threads_basic
@@ -704,7 +704,7 @@ java/lang/Throwable.addSuppressed(Ljava/lang/Throwable;)V	case	exceptions_finall
 java/lang/Throwable.fillInStackTrace()Ljava/lang/Throwable;	REMOVE	
 java/lang/Throwable.getCause()Ljava/lang/Throwable;	case-noargs	class_init_failure,class_init_reviewer,completable_future,+8
 java/lang/Throwable.getLocalizedMessage()Ljava/lang/String;	case-noargs	exceptions_more
-java/lang/Throwable.getMessage()Ljava/lang/String;	gen	lists,maps
+java/lang/Throwable.getMessage()Ljava/lang/String;	gen	concurrent,lists,maps
 java/lang/Throwable.getStackTrace()[Ljava/lang/StackTraceElement;	REMOVE	
 java/lang/Throwable.getSuppressed()[Ljava/lang/Throwable;	case-noargs	exceptions_finally,exceptions_more,finally_flow
 java/lang/Throwable.initCause(Ljava/lang/Throwable;)Ljava/lang/Throwable;	case	exceptions_more
@@ -1369,14 +1369,14 @@ java/time/zone/ZoneRules.getOffset(Ljava/time/Instant;)Ljava/time/ZoneOffset;	ca
 java/time/zone/ZoneRules.isFixedOffset()Z	case-noargs	zoned_datetime
 java/time/zone/ZoneRulesException.<init>(Ljava/lang/String;)V	REMOVE	
 java/time/zone/ZoneRulesException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	REMOVE	
-java/util/AbstractMap$SimpleEntry.<init>(Ljava/lang/Object;Ljava/lang/Object;)V	gen	maps
+java/util/AbstractMap$SimpleEntry.<init>(Ljava/lang/Object;Ljava/lang/Object;)V	gen	concurrent,maps
 java/util/ArrayDeque.<init>()V	case-noargs	algorithms,deques,queue_simulation
 java/util/ArrayDeque.<init>(I)V	case	deques
 java/util/ArrayDeque.<init>(Ljava/util/Collection;)V	case	deques,sequenced_collections,toarray_fidelity
-java/util/ArrayList.<init>()V	gen	lists,maps
+java/util/ArrayList.<init>()V	gen	concurrent,lists,maps
 java/util/ArrayList.<init>(I)V	gen	lists
-java/util/ArrayList.<init>(Ljava/util/Collection;)V	gen	lists,maps
-java/util/Arrays.asList([Ljava/lang/Object;)Ljava/util/List;	gen	lists
+java/util/ArrayList.<init>(Ljava/util/Collection;)V	gen	concurrent,lists,maps
+java/util/Arrays.asList([Ljava/lang/Object;)Ljava/util/List;	gen	concurrent,lists
 java/util/Arrays.binarySearch([CC)I	REMOVE	
 java/util/Arrays.binarySearch([DD)I	REMOVE	
 java/util/Arrays.binarySearch([II)I	case	algorithms,arrays_sorting,aslist_writethrough_reviewer
@@ -1424,7 +1424,7 @@ java/util/Arrays.toString([D)Ljava/lang/String;	case	arrays_basic,arrays_sorting
 java/util/Arrays.toString([F)Ljava/lang/String;	REMOVE	
 java/util/Arrays.toString([I)Ljava/lang/String;	case	algorithms,arrays_basic,arrays_sorting,+3
 java/util/Arrays.toString([J)Ljava/lang/String;	case	arrays_basic,arrays_sorting,model_probe_reviewer
-java/util/Arrays.toString([Ljava/lang/Object;)Ljava/lang/String;	gen	lists,maps
+java/util/Arrays.toString([Ljava/lang/Object;)Ljava/lang/String;	gen	concurrent,lists,maps
 java/util/Arrays.toString([S)Ljava/lang/String;	REMOVE	
 java/util/Arrays.toString([Z)Ljava/lang/String;	case	arrays_basic,arrays_sorting
 java/util/Base64$Decoder.decode(Ljava/lang/String;)[B	case	jdk_additions
@@ -1436,25 +1436,25 @@ java/util/Base64.getDecoder()Ljava/util/Base64$Decoder;	case-noargs	jdk_addition
 java/util/Base64.getEncoder()Ljava/util/Base64$Encoder;	case-noargs	jdk_additions
 java/util/Base64.getUrlDecoder()Ljava/util/Base64$Decoder;	case-noargs	jdk_additions
 java/util/Base64.getUrlEncoder()Ljava/util/Base64$Encoder;	case-noargs	jdk_additions
-java/util/Collection.add(Ljava/lang/Object;)Z	gen	lists,maps
-java/util/Collection.addAll(Ljava/util/Collection;)Z	gen	lists,maps
-java/util/Collection.clear()V	gen	lists,maps
-java/util/Collection.contains(Ljava/lang/Object;)Z	gen	lists,maps
-java/util/Collection.containsAll(Ljava/util/Collection;)Z	gen	lists,maps
-java/util/Collection.equals(Ljava/lang/Object;)Z	gen	lists,maps
-java/util/Collection.forEach(Ljava/util/function/Consumer;)V	gen	lists,maps
-java/util/Collection.hashCode()I	gen	lists,maps
-java/util/Collection.isEmpty()Z	gen	lists,maps
-java/util/Collection.iterator()Ljava/util/Iterator;	gen	lists,maps
-java/util/Collection.remove(Ljava/lang/Object;)Z	gen	lists,maps
-java/util/Collection.removeAll(Ljava/util/Collection;)Z	gen	lists,maps
-java/util/Collection.removeIf(Ljava/util/function/Predicate;)Z	gen	lists,maps
-java/util/Collection.retainAll(Ljava/util/Collection;)Z	gen	lists,maps
-java/util/Collection.size()I	gen	lists,maps
+java/util/Collection.add(Ljava/lang/Object;)Z	gen	concurrent,lists,maps
+java/util/Collection.addAll(Ljava/util/Collection;)Z	gen	concurrent,lists,maps
+java/util/Collection.clear()V	gen	concurrent,lists,maps
+java/util/Collection.contains(Ljava/lang/Object;)Z	gen	concurrent,lists,maps
+java/util/Collection.containsAll(Ljava/util/Collection;)Z	gen	concurrent,lists,maps
+java/util/Collection.equals(Ljava/lang/Object;)Z	gen	concurrent,lists,maps
+java/util/Collection.forEach(Ljava/util/function/Consumer;)V	gen	concurrent,lists,maps
+java/util/Collection.hashCode()I	gen	concurrent,lists,maps
+java/util/Collection.isEmpty()Z	gen	concurrent,lists,maps
+java/util/Collection.iterator()Ljava/util/Iterator;	gen	concurrent,lists,maps
+java/util/Collection.remove(Ljava/lang/Object;)Z	gen	concurrent,lists,maps
+java/util/Collection.removeAll(Ljava/util/Collection;)Z	gen	concurrent,lists,maps
+java/util/Collection.removeIf(Ljava/util/function/Predicate;)Z	gen	concurrent,lists,maps
+java/util/Collection.retainAll(Ljava/util/Collection;)Z	gen	concurrent,lists,maps
+java/util/Collection.size()I	gen	concurrent,lists,maps
 java/util/Collection.stream()Ljava/util/stream/Stream;	gen	lists,maps
-java/util/Collection.toArray()[Ljava/lang/Object;	gen	lists,maps
+java/util/Collection.toArray()[Ljava/lang/Object;	gen	concurrent,lists,maps
 java/util/Collection.toArray(Ljava/util/function/IntFunction;)[Ljava/lang/Object;	gen	lists
-java/util/Collection.toArray([Ljava/lang/Object;)[Ljava/lang/Object;	gen	lists
+java/util/Collection.toArray([Ljava/lang/Object;)[Ljava/lang/Object;	gen	lists,maps
 java/util/Collection.toString()Ljava/lang/String;	gen	lists,maps
 java/util/Collections.addAll(Ljava/util/Collection;[Ljava/lang/Object;)Z	gen	lists
 java/util/Collections.binarySearch(Ljava/util/List;Ljava/lang/Object;)I	gen	lists
@@ -1546,13 +1546,13 @@ java/util/EnumSet.of(Ljava/lang/Enum;)Ljava/util/EnumSet;	gen	maps
 java/util/EnumSet.of(Ljava/lang/Enum;Ljava/lang/Enum;)Ljava/util/EnumSet;	gen	maps
 java/util/EnumSet.of(Ljava/lang/Enum;Ljava/lang/Enum;Ljava/lang/Enum;)Ljava/util/EnumSet;	gen	maps
 java/util/EnumSet.range(Ljava/lang/Enum;Ljava/lang/Enum;)Ljava/util/EnumSet;	gen	maps
-java/util/HashMap.<init>()V	gen	maps
+java/util/HashMap.<init>()V	gen	concurrent,maps
 java/util/HashMap.<init>(I)V	gen	maps
 java/util/HashMap.<init>(IF)V	gen	maps
-java/util/HashMap.<init>(Ljava/util/Map;)V	gen	maps
+java/util/HashMap.<init>(Ljava/util/Map;)V	gen	concurrent,maps
 java/util/HashSet.<init>()V	gen	maps
 java/util/HashSet.<init>(I)V	gen	maps
-java/util/HashSet.<init>(Ljava/util/Collection;)V	gen	maps
+java/util/HashSet.<init>(Ljava/util/Collection;)V	gen	concurrent,maps
 java/util/IntSummaryStatistics.<init>()V	REMOVE	
 java/util/IntSummaryStatistics.accept(I)V	REMOVE	
 java/util/IntSummaryStatistics.getAverage()D	case-noargs	streams_more
@@ -1562,9 +1562,9 @@ java/util/IntSummaryStatistics.getMin()I	case-noargs	streams_more
 java/util/IntSummaryStatistics.getSum()J	case-noargs	streams_more
 java/util/IntSummaryStatistics.toString()Ljava/lang/String;	REMOVE	
 java/util/Iterator.forEachRemaining(Ljava/util/function/Consumer;)V	gen	lists,maps
-java/util/Iterator.hasNext()Z	gen	lists,maps
-java/util/Iterator.next()Ljava/lang/Object;	gen	lists,maps
-java/util/Iterator.remove()V	gen	lists,maps
+java/util/Iterator.hasNext()Z	gen	concurrent,lists,maps
+java/util/Iterator.next()Ljava/lang/Object;	gen	concurrent,lists,maps
+java/util/Iterator.remove()V	gen	concurrent,lists,maps
 java/util/LinkedHashMap.<init>()V	gen	maps
 java/util/LinkedHashMap.<init>(I)V	gen	maps
 java/util/LinkedHashMap.<init>(IFZ)V	gen	maps
@@ -1580,7 +1580,7 @@ java/util/List.addAll(ILjava/util/Collection;)Z	gen	lists
 java/util/List.addFirst(Ljava/lang/Object;)V	gen	lists
 java/util/List.addLast(Ljava/lang/Object;)V	gen	lists
 java/util/List.copyOf(Ljava/util/Collection;)Ljava/util/List;	gen	lists
-java/util/List.get(I)Ljava/lang/Object;	gen	lists,maps
+java/util/List.get(I)Ljava/lang/Object;	gen	concurrent,lists,maps
 java/util/List.getFirst()Ljava/lang/Object;	gen	lists
 java/util/List.getLast()Ljava/lang/Object;	gen	lists
 java/util/List.indexOf(Ljava/lang/Object;)I	gen	lists
@@ -1598,7 +1598,7 @@ java/util/List.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/la
 java/util/List.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;	gen	lists
 java/util/List.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;	gen	lists
 java/util/List.of([Ljava/lang/Object;)Ljava/util/List;	gen	lists
-java/util/List.remove(I)Ljava/lang/Object;	gen	lists,maps
+java/util/List.remove(I)Ljava/lang/Object;	gen	concurrent,lists,maps
 java/util/List.removeFirst()Ljava/lang/Object;	gen	lists
 java/util/List.removeLast()Ljava/lang/Object;	gen	lists
 java/util/List.replaceAll(Ljava/util/function/UnaryOperator;)V	gen	lists
@@ -1650,28 +1650,28 @@ java/util/Map$Entry.comparingByKey(Ljava/util/Comparator;)Ljava/util/Comparator;
 java/util/Map$Entry.comparingByValue()Ljava/util/Comparator;	gen	maps
 java/util/Map$Entry.comparingByValue(Ljava/util/Comparator;)Ljava/util/Comparator;	gen	maps
 java/util/Map$Entry.equals(Ljava/lang/Object;)Z	gen	maps
-java/util/Map$Entry.getKey()Ljava/lang/Object;	gen	maps
-java/util/Map$Entry.getValue()Ljava/lang/Object;	gen	maps
-java/util/Map$Entry.hashCode()I	gen	maps
-java/util/Map$Entry.setValue(Ljava/lang/Object;)Ljava/lang/Object;	gen	maps
+java/util/Map$Entry.getKey()Ljava/lang/Object;	gen	concurrent,maps
+java/util/Map$Entry.getValue()Ljava/lang/Object;	gen	concurrent,maps
+java/util/Map$Entry.hashCode()I	gen	concurrent,maps
+java/util/Map$Entry.setValue(Ljava/lang/Object;)Ljava/lang/Object;	gen	concurrent,maps
 java/util/Map$Entry.toString()Ljava/lang/String;	gen	maps
-java/util/Map.clear()V	gen	maps
-java/util/Map.compute(Ljava/lang/Object;Ljava/util/function/BiFunction;)Ljava/lang/Object;	gen	maps
-java/util/Map.computeIfAbsent(Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;	gen	maps
-java/util/Map.computeIfPresent(Ljava/lang/Object;Ljava/util/function/BiFunction;)Ljava/lang/Object;	gen	maps
-java/util/Map.containsKey(Ljava/lang/Object;)Z	gen	maps
-java/util/Map.containsValue(Ljava/lang/Object;)Z	gen	maps
-java/util/Map.copyOf(Ljava/util/Map;)Ljava/util/Map;	REMOVE	
-java/util/Map.entry(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map$Entry;	REMOVE	
-java/util/Map.entrySet()Ljava/util/Set;	gen	maps
-java/util/Map.equals(Ljava/lang/Object;)Z	gen	maps
-java/util/Map.forEach(Ljava/util/function/BiConsumer;)V	gen	maps
-java/util/Map.get(Ljava/lang/Object;)Ljava/lang/Object;	gen	maps
-java/util/Map.getOrDefault(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;	gen	maps
-java/util/Map.hashCode()I	gen	maps
-java/util/Map.isEmpty()Z	gen	maps
+java/util/Map.clear()V	gen	concurrent,maps
+java/util/Map.compute(Ljava/lang/Object;Ljava/util/function/BiFunction;)Ljava/lang/Object;	gen	concurrent,maps
+java/util/Map.computeIfAbsent(Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;	gen	concurrent,maps
+java/util/Map.computeIfPresent(Ljava/lang/Object;Ljava/util/function/BiFunction;)Ljava/lang/Object;	gen	concurrent,maps
+java/util/Map.containsKey(Ljava/lang/Object;)Z	gen	concurrent,maps
+java/util/Map.containsValue(Ljava/lang/Object;)Z	gen	concurrent,maps
+java/util/Map.copyOf(Ljava/util/Map;)Ljava/util/Map;	gen	maps
+java/util/Map.entry(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map$Entry;	gen	maps
+java/util/Map.entrySet()Ljava/util/Set;	gen	concurrent,maps
+java/util/Map.equals(Ljava/lang/Object;)Z	gen	concurrent,maps
+java/util/Map.forEach(Ljava/util/function/BiConsumer;)V	gen	concurrent,maps
+java/util/Map.get(Ljava/lang/Object;)Ljava/lang/Object;	gen	concurrent,maps
+java/util/Map.getOrDefault(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;	gen	concurrent,maps
+java/util/Map.hashCode()I	gen	concurrent,maps
+java/util/Map.isEmpty()Z	gen	concurrent,maps
 java/util/Map.keySet()Ljava/util/Set;	gen	maps
-java/util/Map.merge(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/BiFunction;)Ljava/lang/Object;	gen	maps
+java/util/Map.merge(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/BiFunction;)Ljava/lang/Object;	gen	concurrent,maps
 java/util/Map.of()Ljava/util/Map;	gen	maps
 java/util/Map.of(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;	gen	maps
 java/util/Map.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;	gen	maps
@@ -1683,18 +1683,18 @@ java/util/Map.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lan
 java/util/Map.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;	gen	maps
 java/util/Map.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;	gen	maps
 java/util/Map.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;	gen	maps
-java/util/Map.ofEntries([Ljava/util/Map$Entry;)Ljava/util/Map;	REMOVE	
-java/util/Map.put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;	gen	maps
-java/util/Map.putAll(Ljava/util/Map;)V	gen	maps
-java/util/Map.putIfAbsent(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;	gen	maps
-java/util/Map.remove(Ljava/lang/Object;)Ljava/lang/Object;	gen	maps
-java/util/Map.remove(Ljava/lang/Object;Ljava/lang/Object;)Z	gen	maps
-java/util/Map.replace(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;	gen	maps
-java/util/Map.replace(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Z	gen	maps
-java/util/Map.replaceAll(Ljava/util/function/BiFunction;)V	gen	maps
-java/util/Map.size()I	gen	maps
-java/util/Map.toString()Ljava/lang/String;	gen	maps
-java/util/Map.values()Ljava/util/Collection;	gen	maps
+java/util/Map.ofEntries([Ljava/util/Map$Entry;)Ljava/util/Map;	gen	maps
+java/util/Map.put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;	gen	concurrent,maps
+java/util/Map.putAll(Ljava/util/Map;)V	gen	concurrent,maps
+java/util/Map.putIfAbsent(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;	gen	concurrent,maps
+java/util/Map.remove(Ljava/lang/Object;)Ljava/lang/Object;	gen	concurrent,maps
+java/util/Map.remove(Ljava/lang/Object;Ljava/lang/Object;)Z	gen	concurrent,maps
+java/util/Map.replace(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;	gen	concurrent,maps
+java/util/Map.replace(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Z	gen	concurrent,maps
+java/util/Map.replaceAll(Ljava/util/function/BiFunction;)V	gen	concurrent,maps
+java/util/Map.size()I	gen	concurrent,maps
+java/util/Map.toString()Ljava/lang/String;	gen	concurrent,maps
+java/util/Map.values()Ljava/util/Collection;	gen	concurrent,maps
 java/util/NavigableMap.ceilingEntry(Ljava/lang/Object;)Ljava/util/Map$Entry;	gen	maps
 java/util/NavigableMap.ceilingKey(Ljava/lang/Object;)Ljava/lang/Object;	gen	maps
 java/util/NavigableMap.descendingKeySet()Ljava/util/NavigableSet;	gen	maps
@@ -1802,11 +1802,11 @@ java/util/Properties.getProperty(Ljava/lang/String;Ljava/lang/String;)Ljava/lang
 java/util/Properties.load(Ljava/io/InputStream;)V	case	jdk_additions
 java/util/Properties.setProperty(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;	case	jdk_additions
 java/util/Properties.size()I	case-noargs	jdk_additions
-java/util/Queue.element()Ljava/lang/Object;	case-noargs	deques,jdk_additions
-java/util/Queue.offer(Ljava/lang/Object;)Z	case	deques,jdk_additions,queue_simulation
-java/util/Queue.peek()Ljava/lang/Object;	case-noargs	collections_list,deques,jdk_additions
-java/util/Queue.poll()Ljava/lang/Object;	case-noargs	algorithms,deques,jdk_additions,+1
-java/util/Queue.remove()Ljava/lang/Object;	case-noargs	deques,jdk_additions
+java/util/Queue.element()Ljava/lang/Object;	gen	concurrent
+java/util/Queue.offer(Ljava/lang/Object;)Z	gen	concurrent
+java/util/Queue.peek()Ljava/lang/Object;	gen	concurrent
+java/util/Queue.poll()Ljava/lang/Object;	gen	concurrent
+java/util/Queue.remove()Ljava/lang/Object;	gen	concurrent
 java/util/SequencedCollection.addFirst(Ljava/lang/Object;)V	gen	lists,maps
 java/util/SequencedCollection.addLast(Ljava/lang/Object;)V	gen	lists,maps
 java/util/SequencedCollection.getFirst()Ljava/lang/Object;	gen	lists,maps
@@ -1886,12 +1886,12 @@ java/util/UUID.randomUUID()Ljava/util/UUID;	case-noargs	time_offset_uuid
 java/util/UUID.toString()Ljava/lang/String;	case-noargs	time_offset_uuid
 java/util/UUID.variant()I	case-noargs	time_offset_uuid
 java/util/UUID.version()I	case-noargs	time_offset_uuid
-java/util/concurrent/BlockingQueue.drainTo(Ljava/util/Collection;)I	case	jdk_additions
-java/util/concurrent/BlockingQueue.offer(Ljava/lang/Object;JLjava/util/concurrent/TimeUnit;)Z	case	jdk_additions
-java/util/concurrent/BlockingQueue.poll(JLjava/util/concurrent/TimeUnit;)Ljava/lang/Object;	case	jdk_additions
-java/util/concurrent/BlockingQueue.put(Ljava/lang/Object;)V	case	jdk_additions
-java/util/concurrent/BlockingQueue.remainingCapacity()I	case-noargs	jdk_additions
-java/util/concurrent/BlockingQueue.take()Ljava/lang/Object;	case-noargs	jdk_additions
+java/util/concurrent/BlockingQueue.drainTo(Ljava/util/Collection;)I	gen	concurrent
+java/util/concurrent/BlockingQueue.offer(Ljava/lang/Object;JLjava/util/concurrent/TimeUnit;)Z	gen	concurrent
+java/util/concurrent/BlockingQueue.poll(JLjava/util/concurrent/TimeUnit;)Ljava/lang/Object;	gen	concurrent
+java/util/concurrent/BlockingQueue.put(Ljava/lang/Object;)V	gen	concurrent
+java/util/concurrent/BlockingQueue.remainingCapacity()I	gen	concurrent
+java/util/concurrent/BlockingQueue.take()Ljava/lang/Object;	gen	concurrent
 java/util/concurrent/Callable.call()Ljava/lang/Object;	case-noargs	erasure_casts
 java/util/concurrent/CancellationException.<init>()V	REMOVE	
 java/util/concurrent/CancellationException.<init>(Ljava/lang/String;)V	REMOVE	
@@ -1950,16 +1950,16 @@ java/util/concurrent/CompletionStage.thenRun(Ljava/lang/Runnable;)Ljava/util/con
 java/util/concurrent/CompletionStage.thenRunAsync(Ljava/lang/Runnable;)Ljava/util/concurrent/CompletionStage;	REMOVE	
 java/util/concurrent/CompletionStage.toCompletableFuture()Ljava/util/concurrent/CompletableFuture;	case-noargs	model_probe2_reviewer,model_probe_reviewer
 java/util/concurrent/CompletionStage.whenComplete(Ljava/util/function/BiConsumer;)Ljava/util/concurrent/CompletionStage;	REMOVE	
-java/util/concurrent/ConcurrentHashMap.<init>()V	case-noargs	concurrency_pipeline,concurrent_hashmap,r2_cc_chm
-java/util/concurrent/ConcurrentHashMap.<init>(I)V	case	concurrent_hashmap
-java/util/concurrent/ConcurrentHashMap.<init>(IF)V	REMOVE	
-java/util/concurrent/ConcurrentHashMap.<init>(Ljava/util/Map;)V	case	concurrent_hashmap
-java/util/concurrent/ConcurrentHashMap.contains(Ljava/lang/Object;)Z	REMOVE	
-java/util/concurrent/ConcurrentHashMap.keySet()Ljava/util/concurrent/ConcurrentHashMap$KeySetView;	case-noargs	concurrent_hashmap,r2_cc_chm
-java/util/concurrent/ConcurrentHashMap.mappingCount()J	case-noargs	concurrent_hashmap
-java/util/concurrent/ConcurrentHashMap.newKeySet()Ljava/util/concurrent/ConcurrentHashMap$KeySetView;	case-noargs	concurrent_hashmap
-java/util/concurrent/CopyOnWriteArraySet.<init>()V	case-noargs	jdk_additions
-java/util/concurrent/CopyOnWriteArraySet.<init>(Ljava/util/Collection;)V	case	jdk_additions
+java/util/concurrent/ConcurrentHashMap.<init>()V	gen	concurrent
+java/util/concurrent/ConcurrentHashMap.<init>(I)V	gen	concurrent
+java/util/concurrent/ConcurrentHashMap.<init>(IF)V	gen	concurrent
+java/util/concurrent/ConcurrentHashMap.<init>(Ljava/util/Map;)V	gen	concurrent
+java/util/concurrent/ConcurrentHashMap.contains(Ljava/lang/Object;)Z	gen	concurrent
+java/util/concurrent/ConcurrentHashMap.keySet()Ljava/util/concurrent/ConcurrentHashMap$KeySetView;	gen	concurrent
+java/util/concurrent/ConcurrentHashMap.mappingCount()J	gen	concurrent
+java/util/concurrent/ConcurrentHashMap.newKeySet()Ljava/util/concurrent/ConcurrentHashMap$KeySetView;	gen	concurrent
+java/util/concurrent/CopyOnWriteArraySet.<init>()V	gen	concurrent
+java/util/concurrent/CopyOnWriteArraySet.<init>(Ljava/util/Collection;)V	gen	concurrent
 java/util/concurrent/CountDownLatch.<init>(I)V	case	atomics_locks,concurrency_pipeline,concurrent_hashmap,+2
 java/util/concurrent/CountDownLatch.await()V	case-noargs	atomics_locks,concurrency_pipeline,concurrent_hashmap,+1
 java/util/concurrent/CountDownLatch.await(JLjava/util/concurrent/TimeUnit;)Z	case	atomics_locks,jdk_additions
@@ -2001,9 +2001,9 @@ java/util/concurrent/Future.isDone()Z	case-noargs	executors_futures,jdk_addition
 java/util/concurrent/FutureTask.<init>(Ljava/lang/Runnable;Ljava/lang/Object;)V	REMOVE	
 java/util/concurrent/FutureTask.<init>(Ljava/util/concurrent/Callable;)V	REMOVE	
 java/util/concurrent/FutureTask.run()V	REMOVE	
-java/util/concurrent/LinkedBlockingQueue.<init>()V	case-noargs	jdk_additions
-java/util/concurrent/LinkedBlockingQueue.<init>(I)V	case	jdk_additions
-java/util/concurrent/LinkedBlockingQueue.<init>(Ljava/util/Collection;)V	case	jdk_additions
+java/util/concurrent/LinkedBlockingQueue.<init>()V	gen	concurrent
+java/util/concurrent/LinkedBlockingQueue.<init>(I)V	gen	concurrent
+java/util/concurrent/LinkedBlockingQueue.<init>(Ljava/util/Collection;)V	gen	concurrent
 java/util/concurrent/RejectedExecutionException.<init>()V	REMOVE	
 java/util/concurrent/RejectedExecutionException.<init>(Ljava/lang/String;)V	REMOVE	
 java/util/concurrent/RejectedExecutionException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	REMOVE	
@@ -2029,7 +2029,7 @@ java/util/concurrent/ThreadFactory.newThread(Ljava/lang/Runnable;)Ljava/lang/Thr
 java/util/concurrent/TimeUnit.DAYS	case-noargs	atomics_locks
 java/util/concurrent/TimeUnit.HOURS	case-noargs	atomics_locks
 java/util/concurrent/TimeUnit.MICROSECONDS	REMOVE	
-java/util/concurrent/TimeUnit.MILLISECONDS	case-noargs	atomics_locks,completable_future,executors_futures,+1
+java/util/concurrent/TimeUnit.MILLISECONDS	gen	concurrent
 java/util/concurrent/TimeUnit.MINUTES	case-noargs	atomics_locks
 java/util/concurrent/TimeUnit.NANOSECONDS	case-noargs	atomics_locks,model_probe2_reviewer,model_probe_reviewer
 java/util/concurrent/TimeUnit.SECONDS	case-noargs	atomics_locks,concurrency_pipeline,executors_futures,+1

@@ -1,0 +1,7 @@
+# The model types the concurrent-collections generator answers for.
+java/util/concurrent/ConcurrentHashMap
+java/util/concurrent/ConcurrentHashMap$KeySetView
+java/util/concurrent/ConcurrentMap
+java/util/concurrent/CopyOnWriteArraySet
+java/util/concurrent/LinkedBlockingQueue
+java/util/concurrent/BlockingQueue

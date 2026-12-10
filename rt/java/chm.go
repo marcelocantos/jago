@@ -93,6 +93,15 @@ func chmKey(k any) any {
 	return k
 }
 
+// chmHashKey is key.hashCode() of get and replaceNode: a null key is the
+// NullPointerException naming "key".
+func chmHashKey(k any) int32 {
+	if k == nil {
+		panic(NewNullPointerException(`Cannot invoke "Object.hashCode()" because "key" is null`))
+	}
+	return chmSpread(HashCode(k))
+}
+
 func (m *ConcurrentHashMap) Size() int32 {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
@@ -118,7 +127,7 @@ func (m *ConcurrentHashMap) find(key any, h int32) *chmNode {
 }
 
 func (m *ConcurrentHashMap) Get(key any) any {
-	h := chmSpread(HashCode(chmKey(key)))
+	h := chmHashKey(key)
 	m.mu.RLock()
 	defer m.mu.RUnlock()
 	if e := m.find(key, h); e != nil {
@@ -308,7 +317,7 @@ func (m *ConcurrentHashMap) PutAll(src Map) {
 // (removing the mapping when value is nil), only if the current value
 // equals cv when cv is not nil. It returns the previous value.
 func (m *ConcurrentHashMap) replaceNode(key, value, cv any) any {
-	h := chmSpread(HashCode(chmKey(key)))
+	h := chmHashKey(key)
 	m.writers.Lock()
 	defer m.writers.Unlock()
 	m.mu.Lock()
@@ -455,25 +464,22 @@ func (m *ConcurrentHashMap) update(key any, onAbsent, onPresent bool, decide fun
 }
 
 func (m *ConcurrentHashMap) ComputeIfAbsent(key any, f Function) any {
-	needFn(f == nil)
+	requireNonNull(key == nil || f == nil)
 	return m.update(key, true, false, func(any) any { return f(key) })
 }
 
 func (m *ConcurrentHashMap) ComputeIfPresent(key any, f BiFunction) any {
-	needFn(f == nil)
+	requireNonNull(key == nil || f == nil)
 	return m.update(key, false, true, func(old any) any { return f(key, old) })
 }
 
 func (m *ConcurrentHashMap) Compute(key any, f BiFunction) any {
-	needFn(f == nil)
+	requireNonNull(key == nil || f == nil)
 	return m.update(key, true, true, func(old any) any { return f(key, old) })
 }
 
 func (m *ConcurrentHashMap) Merge(key, value any, f BiFunction) any {
-	if value == nil {
-		panic(NewNullPointerException(NullString))
-	}
-	needFn(f == nil)
+	requireNonNull(key == nil || value == nil || f == nil)
 	return m.update(key, true, true, func(old any) any {
 		if old == nil {
 			return value
@@ -500,8 +506,21 @@ func (e *chmEntry) SetValue(v any) any {
 	e.m.Put(e.key, v)
 	return old
 }
-func (e *chmEntry) Equals(o any) bool { return entryEquals(e, o) }
-func (e *chmEntry) HashCode() int32   { return entryHash(e.key, e.val) }
+var chmMapEntryClass = jdkClass("java.util.concurrent.ConcurrentHashMap$MapEntry", KindClass)
+
+func (e *chmEntry) Class_() *Class { return chmMapEntryClass }
+
+// Equals is ConcurrentHashMap.MapEntry.equals: a null key or value in
+// the other entry is unequal.
+func (e *chmEntry) Equals(o any) bool {
+	x, ok := o.(MapEntry)
+	if !ok {
+		return false
+	}
+	k, v := x.GetKey(), x.GetValue()
+	return k != nil && v != nil && (Same(k, e.key) || Equals(k, e.key)) && (Same(v, e.val) || Equals(v, e.val))
+}
+func (e *chmEntry) HashCode() int32 { return HashCode(e.key) ^ HashCode(e.val) }
 func (e *chmEntry) ToString() string  { return canonical(Str(e.key) + "=" + Str(e.val)) }
 
 // snapshot is the mappings in iteration order. Iterators are weakly
@@ -522,6 +541,7 @@ type chmIterator struct {
 	m    *ConcurrentHashMap
 	es   []*chmEntry
 	i    int
+	last *chmEntry
 	pick func(*chmEntry) any
 }
 
@@ -532,30 +552,257 @@ func (it *chmIterator) Next() any {
 		panic(New0((*NoSuchElementException).Init0))
 	}
 	it.i++
-	return it.pick(it.es[it.i-1])
+	it.last = it.es[it.i-1]
+	return it.pick(it.last)
 }
 
+// Remove is BaseIterator.remove: the key last returned, once.
 func (it *chmIterator) Remove() {
-	if it.i == 0 {
+	if it.last == nil {
 		panic(New0((*IllegalStateException).Init0))
 	}
-	it.m.Remove(it.es[it.i-1].key)
+	p := it.last
+	it.last = nil
+	it.m.replaceNode(p.key, nil, nil)
 }
 
 func (m *ConcurrentHashMap) iterator(pick func(*chmEntry) any) Iterator {
 	return &chmIterator{m: m, es: m.snapshot(), pick: pick}
 }
 
-func (m *ConcurrentHashMap) KeySet() Set {
-	return &mapView{m: m, kind: viewKeys, iter: func() Iterator { return m.iterator(func(e *chmEntry) any { return e.key }) }}
+func (m *ConcurrentHashMap) KeySet() Set        { return &chmView{m: m, kind: viewKeys} }
+func (m *ConcurrentHashMap) Values() Collection { return &chmView{m: m, kind: viewValues} }
+func (m *ConcurrentHashMap) EntrySet() Set      { return &chmView{m: m, kind: viewEntries} }
+
+var (
+	chmKeySetViewClass = jdkClass("java.util.concurrent.ConcurrentHashMap$KeySetView", KindClass)
+	chmValuesViewClass = jdkClass("java.util.concurrent.ConcurrentHashMap$ValuesView", KindClass)
+	chmEntrySetClass   = jdkClass("java.util.concurrent.ConcurrentHashMap$EntrySetView", KindClass)
+)
+
+// chmView is ConcurrentHashMap's KeySetView, ValuesView and
+// EntrySetView (CollectionView). addValue is the value a key set adds
+// with (nil: add is unsupported, as for keySet()).
+type chmView struct {
+	m        *ConcurrentHashMap
+	kind     int
+	addValue any
 }
 
-func (m *ConcurrentHashMap) Values() Collection {
-	return &mapView{m: m, kind: viewValues, iter: func() Iterator { return m.iterator(func(e *chmEntry) any { return e.val }) }}
+func (v *chmView) Class_() *Class {
+	switch v.kind {
+	case viewKeys:
+		return chmKeySetViewClass
+	case viewValues:
+		return chmValuesViewClass
+	}
+	return chmEntrySetClass
 }
 
-func (m *ConcurrentHashMap) EntrySet() Set {
-	return &mapView{m: m, kind: viewEntries, iter: func() Iterator { return m.iterator(func(e *chmEntry) any { return e }) }}
+func (v *chmView) Iterator() Iterator {
+	switch v.kind {
+	case viewKeys:
+		return v.m.iterator(func(e *chmEntry) any { return e.key })
+	case viewValues:
+		return v.m.iterator(func(e *chmEntry) any { return e.val })
+	}
+	return v.m.iterator(func(e *chmEntry) any { return e })
+}
+func (v *chmView) Size() int32   { return v.m.Size() }
+func (v *chmView) IsEmpty() bool { return v.m.IsEmpty() }
+func (v *chmView) Clear()        { v.m.Clear() }
+
+func (v *chmView) Contains(o any) bool {
+	switch v.kind {
+	case viewKeys:
+		return v.m.ContainsKey(o)
+	case viewValues:
+		return v.m.ContainsValue(o)
+	}
+	e, ok := o.(MapEntry)
+	if !ok {
+		return false
+	}
+	k := e.GetKey()
+	if k == nil {
+		return false
+	}
+	r := v.m.Get(k)
+	if r == nil {
+		return false
+	}
+	val := e.GetValue()
+	return val != nil && (Same(val, r) || Equals(val, r))
+}
+
+func (v *chmView) Remove(o any) bool {
+	switch v.kind {
+	case viewKeys:
+		return v.m.Remove(o) != nil
+	case viewValues:
+		if o != nil {
+			for it := v.Iterator(); it.HasNext(); {
+				if Equals(o, it.Next()) {
+					it.(*chmIterator).Remove()
+					return true
+				}
+			}
+		}
+		return false
+	}
+	e, ok := o.(MapEntry)
+	if !ok {
+		return false
+	}
+	k := e.GetKey()
+	if k == nil {
+		return false
+	}
+	val := e.GetValue()
+	return val != nil && v.m.RemoveEntry(k, val)
+}
+
+func (v *chmView) Add(e any) bool {
+	switch v.kind {
+	case viewKeys:
+		if v.addValue == nil {
+			panic(unsupported())
+		}
+		return v.m.putVal(e, v.addValue, true) == nil
+	case viewValues:
+		panic(unsupported())
+	}
+	en := e.(MapEntry)
+	return v.m.putVal(en.GetKey(), en.GetValue(), false) == nil
+}
+
+func (v *chmView) AddAll(c Collection) bool {
+	switch v.kind {
+	case viewKeys:
+		if v.addValue == nil {
+			panic(unsupported())
+		}
+		added := false
+		for it := c.Iterator(); it.HasNext(); {
+			if v.m.putVal(it.Next(), v.addValue, true) == nil {
+				added = true
+			}
+		}
+		return added
+	case viewValues:
+		panic(unsupported())
+	}
+	added := false
+	for it := c.Iterator(); it.HasNext(); {
+		if v.Add(it.Next()) {
+			added = true
+		}
+	}
+	return added
+}
+
+// ContainsAll is CollectionView.containsAll: a null element is absent.
+func (v *chmView) ContainsAll(c Collection) bool {
+	if c != Collection(v) {
+		for it := c.Iterator(); it.HasNext(); {
+			e := it.Next()
+			if e == nil || !v.Contains(e) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// RemoveAll is CollectionView.removeAll: through this view when the
+// argument is a set larger than the table, else through the argument.
+func (v *chmView) RemoveAll(c Collection) bool {
+	requireNonNull(c == nil)
+	v.m.mu.RLock()
+	n := len(v.m.table)
+	v.m.mu.RUnlock()
+	if v.m.table == nil {
+		return false
+	}
+	modified := false
+	if IsSet(c) && int(c.Size()) > n {
+		for it := v.Iterator(); it.HasNext(); {
+			if c.Contains(it.Next()) {
+				it.(*chmIterator).Remove()
+				modified = true
+			}
+		}
+		return modified
+	}
+	for it := c.Iterator(); it.HasNext(); {
+		if v.Remove(it.Next()) {
+			modified = true
+		}
+	}
+	return modified
+}
+
+func (v *chmView) RetainAll(c Collection) bool {
+	requireNonNull(c == nil)
+	modified := false
+	for it := v.Iterator(); it.HasNext(); {
+		if !c.Contains(it.Next()) {
+			it.(*chmIterator).Remove()
+			modified = true
+		}
+	}
+	return modified
+}
+
+func (v *chmView) RemoveIf(p Predicate) bool {
+	requireNonNull(p == nil)
+	if v.kind == viewKeys {
+		return removeByIterator(v, func(e any) bool { return p(e) })
+	}
+	removed := false
+	for _, e := range v.m.snapshot() {
+		x := e.val
+		if v.kind == viewEntries {
+			x = &SimpleImmutableEntry{e.key, e.val}
+		}
+		if p(x) && v.m.replaceNode(e.key, nil, e.val) != nil {
+			removed = true
+		}
+	}
+	return removed
+}
+
+func (v *chmView) ToArray() []any     { return abstractToArray(v) }
+func (v *chmView) Stream() *Stream    { return streamOfIterable(v) }
+func (v *chmView) ForEach(f Consumer) { iterableForEach(v, f) }
+func (v *chmView) ToString() string   { return collectionToString(v) }
+
+func (v *chmView) HashCode() int32 {
+	if v.kind == viewValues {
+		return IdentityHashCode(v)
+	}
+	h := int32(0)
+	for _, e := range v.m.snapshot() {
+		if v.kind == viewKeys {
+			h += HashCode(e.key)
+		} else {
+			h += HashCode(e.key) ^ HashCode(e.val)
+		}
+	}
+	return h
+}
+
+// Equals is KeySetView's and EntrySetView's: a set that contains this one
+// and that this one contains.
+func (v *chmView) Equals(o any) bool {
+	if v.kind == viewValues {
+		return o == any(v)
+	}
+	if !IsSet(o) {
+		return false
+	}
+	c := o.(Collection)
+	return c == Collection(v) || v.ContainsAll(c) && c.ContainsAll(v)
 }
 
 func (m *ConcurrentHashMap) ForEach(f BiConsumer) {
@@ -583,33 +830,50 @@ func (m *ConcurrentHashMap) ReplaceAll(f BiFunction) {
 	}
 }
 
-func (m *ConcurrentHashMap) Equals(o any) bool { return mapEquals(m, o) }
-func (m *ConcurrentHashMap) HashCode() int32   { return mapHashCode(m) }
-func (m *ConcurrentHashMap) ToString() string  { return mapToString(m) }
-
-// chmKeySet is ConcurrentHashMap.newKeySet(): a set of the keys of a
-// map whose values are all Boolean.TRUE.
-type chmKeySet struct {
-	*mapView
-	m *ConcurrentHashMap
-}
-
-// NewConcurrentKeySet is ConcurrentHashMap.newKeySet().
-func NewConcurrentKeySet() Set {
-	m := NewConcurrentHashMap().(*ConcurrentHashMap)
-	return &chmKeySet{mapView: m.KeySet().(*mapView), m: m}
-}
-
-func (s *chmKeySet) Add(e any) bool { return s.m.putVal(e, BoxBool(true), true) == nil }
-
-func (s *chmKeySet) AddAll(c Collection) bool {
-	changed := false
-	for it := c.Iterator(); it.HasNext(); {
-		if s.Add(it.Next()) {
-			changed = true
+// Equals is ConcurrentHashMap.equals: each of its mappings in the other
+// map, then each of the other's in it; no exception is caught.
+func (m *ConcurrentHashMap) Equals(o any) bool {
+	if o == any(m) {
+		return true
+	}
+	other, ok := o.(Map)
+	if !ok {
+		return false
+	}
+	for _, e := range m.snapshot() {
+		v := other.Get(e.key)
+		if v == nil || !Same(v, e.val) && !Equals(v, e.val) {
+			return false
 		}
 	}
-	return changed
+	for it := other.EntrySet().Iterator(); it.HasNext(); {
+		e := it.Next().(MapEntry)
+		mk, mv := e.GetKey(), e.GetValue()
+		if mk == nil || mv == nil {
+			return false
+		}
+		v := m.Get(mk)
+		if v == nil || !Same(mv, v) && !Equals(mv, v) {
+			return false
+		}
+	}
+	return true
+}
+
+func (m *ConcurrentHashMap) HashCode() int32 {
+	h := int32(0)
+	for _, e := range m.snapshot() {
+		h += HashCode(e.key) ^ HashCode(e.val)
+	}
+	return h
+}
+func (m *ConcurrentHashMap) ToString() string  { return mapToString(m) }
+
+// NewConcurrentKeySet is ConcurrentHashMap.newKeySet(): a key set view
+// that adds with Boolean.TRUE.
+func NewConcurrentKeySet() Set {
+	m := NewConcurrentHashMap().(*ConcurrentHashMap)
+	return &chmView{m: m, kind: viewKeys, addValue: BoxBool(true)}
 }
 
 // MapReplaceEntry is Map.replace(key, oldValue, newValue).

@@ -1,0 +1,7 @@
+{
+ "description": "Mappings with string keys inside sequences, nested.",
+ "queries": [
+  "a[0].k",
+  "a[0].l[0].m"
+ ]
+}

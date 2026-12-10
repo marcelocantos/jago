@@ -1,0 +1,9 @@
+{
+ "description": "A merged mapping that has a merge of its own.",
+ "queries": [
+  "top.x",
+  "top.y",
+  "top.z",
+  "mid.x"
+ ]
+}

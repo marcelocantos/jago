@@ -1,0 +1,9 @@
+a: =
+b: <<
+c: ' '
+d: ~x
+e: nullx
+f: 0o7
+g: 1_000
+h: +.inf
+i: .NaN

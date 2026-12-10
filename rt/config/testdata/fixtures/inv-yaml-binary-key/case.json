@@ -1,0 +1,7 @@
+{
+ "description": "A !!binary key: Boot names it by the array's identity hash.",
+ "unsupported": "YAML mapping keys",
+ "queries": [
+  "m"
+ ]
+}

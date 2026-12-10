@@ -1,0 +1,6 @@
+{
+ "description": "A quoted '<<' is an ordinary key.",
+ "queries": [
+  "a.<<.x"
+ ]
+}

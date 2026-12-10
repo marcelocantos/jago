@@ -76,28 +76,32 @@ type jobj struct {
 
 // jmap is a LinkedHashMap keyed by Java equality.
 type jmap struct {
-	keys []*jobj
-	vals []*jobj
+	keys  []*jobj
+	vals  []*jobj
+	index map[string]int
 }
 
-func (a *jobj) equals(b *jobj) bool {
-	return a.kind == b.kind && a.tracked == b.tracked && a.text == b.text
-}
-
-func (m *jmap) index(k *jobj) int {
-	for i, o := range m.keys {
-		if o.equals(k) {
-			return i
-		}
+// identity is the key's Java equality as a string.
+func (a *jobj) identity() string {
+	t := "r"
+	if a.tracked {
+		t = "t"
 	}
-	return -1
+	return t + string(a.kind) + a.text
 }
+
+func (a *jobj) equals(b *jobj) bool { return a.identity() == b.identity() }
 
 func (m *jmap) put(k, v *jobj) {
-	if i := m.index(k); i >= 0 {
+	if m.index == nil {
+		m.index = map[string]int{}
+	}
+	id := k.identity()
+	if i, ok := m.index[id]; ok {
 		m.vals[i] = v
 		return
 	}
+	m.index[id] = len(m.keys)
 	m.keys = append(m.keys, k)
 	m.vals = append(m.vals, v)
 }
@@ -250,7 +254,7 @@ func (c *constructor) key(n *ynode, raw bool) (*jobj, error) {
 // error; merge keys are applied.
 func (c *constructor) flattenMapping(n *ynode) error {
 	l := c.pairsOf(n)
-	var seen []*jobj
+	seen := map[string]bool{}
 	for i, p := range l.items {
 		if p.key.tag == tagMerge {
 			continue
@@ -259,12 +263,10 @@ func (c *constructor) flattenMapping(n *ynode) error {
 		if err != nil {
 			return err
 		}
-		for _, s := range seen {
-			if s.equals(k) {
-				return constructError(n, "found duplicate key %s", k.text)
-			}
+		if seen[k.identity()] {
+			return constructError(n, "found duplicate key %s", k.text)
 		}
-		seen = append(seen, k)
+		seen[k.identity()] = true
 	}
 	if !n.merged {
 		return nil
@@ -280,7 +282,7 @@ func (c *constructor) flattenMapping(n *ynode) error {
 type mergeValues struct {
 	items   []ypair
 	keyNode []bool
-	keys    []*jobj
+	index   map[string]int
 }
 
 // mergeNode is SafeConstructor.mergeNode, including its iterator over a
@@ -325,18 +327,15 @@ func (c *constructor) mergeNode(n *ynode, preferred bool, values *mergeValues) e
 		if err != nil {
 			return err
 		}
-		idx := -1
-		for i, o := range values.keys {
-			if o.equals(k) {
-				idx = i
-				break
-			}
+		if values.index == nil {
+			values.index = map[string]int{}
 		}
+		idx, found := values.index[k.identity()]
 		switch {
-		case idx < 0:
+		case !found:
+			values.index[k.identity()] = len(values.items)
 			values.items = append(values.items, p)
 			values.keyNode = append(values.keyNode, keyNode)
-			values.keys = append(values.keys, k)
 		case preferred:
 			values.items[idx] = p
 			values.keyNode[idx] = keyNode
@@ -559,17 +558,20 @@ func yamlDocuments(roots []*ynode) ([]*document, error) {
 // smap is YamlProcessor.asMap's result: a LinkedHashMap<String,Object>
 // whose values are jobj, or *smap for a nested map.
 type smap struct {
-	keys []string
-	vals []any
+	keys  []string
+	vals  []any
+	index map[string]int
 }
 
 func (m *smap) put(k string, v any) {
-	for i, o := range m.keys {
-		if o == k {
-			m.vals[i] = v
-			return
-		}
+	if m.index == nil {
+		m.index = map[string]int{}
 	}
+	if i, ok := m.index[k]; ok {
+		m.vals[i] = v
+		return
+	}
+	m.index[k] = len(m.keys)
 	m.keys = append(m.keys, k)
 	m.vals = append(m.vals, v)
 }
@@ -578,6 +580,15 @@ type flattener struct {
 	d          *document
 	active     map[*jmap]bool
 	activeList map[*jobj]bool
+	work       int // entries visited; aliases can make it exponential
+}
+
+func (f *flattener) step() error {
+	f.work++
+	if f.work > maxFlattened {
+		return errorf("YAML: a document expands to more than %d entries (aliases expanding exponentially)", maxFlattened)
+	}
+	return nil
 }
 
 func errRecursive() error {
@@ -593,6 +604,9 @@ func (f *flattener) asMap(m *jmap) (*smap, error) {
 	defer delete(f.active, m)
 	out := &smap{}
 	for i, k := range m.keys {
+		if err := f.step(); err != nil {
+			return nil, err
+		}
 		var v any = m.vals[i]
 		if m.vals[i].kind == 'M' {
 			sub, err := f.asMap(m.vals[i].m)
@@ -625,6 +639,9 @@ func (f *flattener) flatten(m *smap, path string, hasPath bool) error {
 		return f.put(path, str(""))
 	}
 	for i, key := range m.keys {
+		if err := f.step(); err != nil {
+			return err
+		}
 		if hasText(path) {
 			if strings.HasPrefix(key, "[") {
 				key = path + key

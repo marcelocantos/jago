@@ -1,0 +1,7 @@
+{
+ "description": "Document end markers and an empty document between.",
+ "queries": [
+  "a",
+  "b"
+ ]
+}

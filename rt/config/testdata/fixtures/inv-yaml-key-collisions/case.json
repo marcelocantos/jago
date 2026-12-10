@@ -1,0 +1,6 @@
+{
+ "description": "A number key and a string key that print the same; a boolean and yes.",
+ "queries": [
+  "m[1]"
+ ]
+}

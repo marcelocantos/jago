@@ -1,0 +1,3 @@
+a: !!omap []
+b: !foo []
+c: !!set []

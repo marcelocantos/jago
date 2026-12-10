@@ -1,0 +1,10 @@
+{
+ "description": "An explicit key before an inline <<: the merged value wins, because Boot's merged keys are tracked values that do not equal the plain key.",
+ "queries": [
+  "a.x",
+  "a.y"
+ ],
+ "subs": [
+  "a"
+ ]
+}

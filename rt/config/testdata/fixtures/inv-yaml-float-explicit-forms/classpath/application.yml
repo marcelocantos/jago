@@ -1,0 +1,8 @@
+a: !!float '1.5f'
+b: !!float '0x1p3'
+c: !!float 'Infinity'
+d: !!float '-NaN'
+e: !!float ' 2 '
+f: !!float '1e400'
+g: !!float '4.9e-324'
+h: !!float '1:30.5'

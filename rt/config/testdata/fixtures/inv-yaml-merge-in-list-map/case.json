@@ -1,0 +1,6 @@
+{
+ "description": "An inline merge in a mapping inside a sequence stops the application (Boot casts the tracked key to String).",
+ "queries": [
+  "a[0].z"
+ ]
+}

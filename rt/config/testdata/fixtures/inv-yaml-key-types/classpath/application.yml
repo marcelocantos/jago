@@ -1,0 +1,9 @@
+m:
+  1: int
+  0x10: hex
+  1.5: float
+  .inf: inf
+  true: bool
+  ~: nul
+  12345678901: long
+  123456789012345678901234567890: big

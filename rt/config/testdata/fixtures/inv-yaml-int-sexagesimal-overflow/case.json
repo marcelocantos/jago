@@ -1,0 +1,8 @@
+{
+ "description": "A base-60 integer that overflows Java's int.",
+ "queries": [
+  "a",
+  "b",
+  "c"
+ ]
+}

@@ -1,0 +1,6 @@
+{
+ "description": "An anchor defined twice: an alias takes the latest.",
+ "queries": [
+  "c"
+ ]
+}

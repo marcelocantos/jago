@@ -1,0 +1,7 @@
+{
+ "description": "One anchored mapping used twice.",
+ "queries": [
+  "b.x",
+  "c[1].x"
+ ]
+}

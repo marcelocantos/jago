@@ -1,0 +1,4 @@
+{
+ "error": "java.lang.ClassCastException: class org.springframework.boot.origin.OriginTrackedValue$OriginTrackedCharSequence cannot be cast to class java.lang.String (org.springframework.boot.origin.OriginTrackedValue$OriginTrackedCharSequence is in unnamed module of loader 'app'; java.lang.String is in module java.base of loader 'bootstrap')",
+ "root_error": "java.lang.ClassCastException: class org.springframework.boot.origin.OriginTrackedValue$OriginTrackedCharSequence cannot be cast to class java.lang.String (org.springframework.boot.origin.OriginTrackedValue$OriginTrackedCharSequence is in unnamed module of loader 'app'; java.lang.String is in module java.base of loader 'bootstrap')"
+}

@@ -21,6 +21,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"sync"
 )
 
 // Args are the inputs of Load.
@@ -41,8 +42,11 @@ type loader struct {
 	mapper      *lastMapping
 }
 
-// Environment is a loaded configuration.
+// Environment is a loaded configuration. Its methods may be called from
+// several goroutines; reads are serialised, because a read changes Boot's
+// memory of the last name it mapped.
 type Environment struct {
+	mu              sync.Mutex
 	ps              *propertySources
 	active          []string
 	defaultProfiles []string
@@ -390,6 +394,8 @@ func cloudPlatformDetected(ps *propertySources, platform string) (bool, error) {
 // placeholders resolved. A placeholder with no value and no default is
 // a *PlaceholderError, as Boot throws it on the read.
 func (e *Environment) Lookup(key string) (string, bool, error) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
 	return e.ps.getProperty(key, true)
 }
 
@@ -416,6 +422,8 @@ func (e *Environment) DefaultProfiles() []string {
 // active profiles (the default ones when none is active) satisfy a
 // @Profile expression. The error is a malformed expression.
 func (e *Environment) Accepts(expr string) (bool, error) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
 	m, err := parseProfiles([]string{expr})
 	if err != nil {
 		return false, err
@@ -493,6 +501,8 @@ func (e *Environment) Keys() []string {
 // empty map means nothing is bound; an error means the prefix itself has
 // a value that is not a map, or is not a valid name.
 func (e *Environment) Bind(prefix string) (map[string]string, error) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
 	n, err := nameOfStrict(prefix)
 	if err != nil {
 		return nil, err

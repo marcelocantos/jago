@@ -1,0 +1,8 @@
+{
+ "description": "Explicit keys and multi-line flow collections.",
+ "queries": [
+  "complex key",
+  "f[1]",
+  "f[2].e"
+ ]
+}

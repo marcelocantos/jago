@@ -1,0 +1,4 @@
+b: &b {x: base, y: by}
+a:
+  x: own
+  <<: *b

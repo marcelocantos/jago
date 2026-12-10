@@ -1,0 +1,16 @@
+{
+ "description": "Keys that are not strings are named in brackets.",
+ "queries": [
+  "m[1]",
+  "m[16]",
+  "m[1.5]",
+  "m[Infinity]",
+  "m[true]",
+  "m[null]",
+  "m[12345678901]",
+  "m[123456789012345678901234567890]"
+ ],
+ "subs": [
+  "m"
+ ]
+}

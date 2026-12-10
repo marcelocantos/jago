@@ -1,0 +1,7 @@
+{
+ "description": "An explicit key before a << of an anchored mapping constructed earlier: the explicit value wins.",
+ "queries": [
+  "a.x",
+  "a.y"
+ ]
+}

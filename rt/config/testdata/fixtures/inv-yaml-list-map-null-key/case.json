@@ -1,0 +1,6 @@
+{
+ "description": "A mapping with a null key inside a sequence.",
+ "queries": [
+  "a[0]"
+ ]
+}

@@ -1,0 +1,5 @@
+? complex key
+: v
+f: [a,
+  b, {c: d,
+  e: f}]

@@ -1,0 +1,75 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "document": {
+   "found": true,
+   "value": "x"
+  },
+  "document[0]": {
+   "found": true,
+   "value": "a"
+  },
+  "document[1]": {
+   "found": true,
+   "value": "b"
+  },
+  "k": {
+   "found": true,
+   "value": "v"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #4)",
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #3)",
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #2)",
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)",
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #0)",
+  "applicationInfo"
+ ],
+ "queries": {
+  "document": {
+   "found": true,
+   "value": "x"
+  },
+  "document[0]": {
+   "found": true,
+   "value": "a"
+  },
+  "k": {
+   "found": true,
+   "value": "v"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #0)": [
+   "document"
+  ],
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)": [
+   "document[0]",
+   "document[1]"
+  ],
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #2)": [
+   "document"
+  ],
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #3)": [],
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #4)": [
+   "k"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {}
+}

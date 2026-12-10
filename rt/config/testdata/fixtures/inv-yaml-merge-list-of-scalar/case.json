@@ -1,0 +1,6 @@
+{
+ "description": "A << list holding a scalar stops the application.",
+ "queries": [
+  "a.x"
+ ]
+}

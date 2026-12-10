@@ -1,0 +1,10 @@
+{
+ "description": "A nested merge in a mapping merged before it is constructed.",
+ "queries": [
+  "top.x",
+  "top.y",
+  "top.z",
+  "again.x",
+  "again.y"
+ ]
+}

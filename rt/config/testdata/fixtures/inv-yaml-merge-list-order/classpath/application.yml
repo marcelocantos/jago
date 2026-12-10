@@ -1,0 +1,5 @@
+p: &p {k: p, a: pa}
+q: &q {k: q, b: qb}
+r:
+  <<: [*p, *q]
+  a: own

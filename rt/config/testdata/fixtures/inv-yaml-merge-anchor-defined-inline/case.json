@@ -1,0 +1,7 @@
+{
+ "description": "An anchor defined inside the merge and reused later.",
+ "queries": [
+  "a.x",
+  "c.x"
+ ]
+}

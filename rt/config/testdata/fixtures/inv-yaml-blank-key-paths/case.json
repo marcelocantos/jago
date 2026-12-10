@@ -1,0 +1,8 @@
+{
+ "description": "A blank key at the root does not prefix the keys below it.",
+ "queries": [
+  "a",
+  "b",
+  "c. .d"
+ ]
+}

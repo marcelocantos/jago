@@ -1,0 +1,6 @@
+{
+ "description": "A sequence key that contains itself.",
+ "queries": [
+  "k"
+ ]
+}

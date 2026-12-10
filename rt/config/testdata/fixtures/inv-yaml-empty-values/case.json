@@ -1,0 +1,11 @@
+{
+ "description": "Empty mappings and sequences at every depth.",
+ "queries": [
+  "a",
+  "b",
+  "c.d",
+  "e[0]",
+  "e[1]",
+  "f"
+ ]
+}

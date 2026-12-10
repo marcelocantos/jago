@@ -1,0 +1,6 @@
+{
+ "description": "More aliases than SnakeYAML's default limit of 50: Boot lifts the limit.",
+ "queries": [
+  "l[119].k"
+ ]
+}

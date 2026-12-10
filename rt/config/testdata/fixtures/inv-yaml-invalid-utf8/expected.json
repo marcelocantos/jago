@@ -1,0 +1,4 @@
+{
+ "error": "org.yaml.snakeyaml.error.YAMLException: java.nio.charset.MalformedInputException: Input length = 1",
+ "root_error": "java.nio.charset.MalformedInputException: Input length = 1"
+}

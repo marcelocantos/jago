@@ -1,0 +1,8 @@
+{
+ "description": "Any tag on an empty sequence: Boot reads it as an empty value.",
+ "queries": [
+  "a",
+  "b",
+  "c"
+ ]
+}

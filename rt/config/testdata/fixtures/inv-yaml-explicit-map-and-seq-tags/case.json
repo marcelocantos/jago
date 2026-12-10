@@ -1,0 +1,7 @@
+{
+ "description": "!!map and !!seq on their own kinds.",
+ "queries": [
+  "a.b",
+  "c[0]"
+ ]
+}

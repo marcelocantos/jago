@@ -1,0 +1,8 @@
+{
+ "description": "A << list: earlier mappings win over later ones; explicit keys win over both.",
+ "queries": [
+  "r.k",
+  "r.a",
+  "r.b"
+ ]
+}

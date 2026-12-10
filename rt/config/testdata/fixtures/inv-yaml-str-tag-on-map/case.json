@@ -1,0 +1,6 @@
+{
+ "description": "!!str on a mapping stops the application.",
+ "queries": [
+  "a.b"
+ ]
+}

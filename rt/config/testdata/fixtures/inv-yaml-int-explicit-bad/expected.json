@@ -1,0 +1,4 @@
+{
+ "error": "java.lang.NumberFormatException: For input string: \"8\" under radix 8",
+ "root_error": "java.lang.NumberFormatException: For input string: \"8\" under radix 8"
+}

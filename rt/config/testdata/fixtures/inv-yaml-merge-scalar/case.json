@@ -1,0 +1,6 @@
+{
+ "description": "A << of a scalar stops the application.",
+ "queries": [
+  "a"
+ ]
+}

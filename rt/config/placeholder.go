@@ -46,7 +46,37 @@ type nestedPart struct {
 	defaultParts []placeholderPart // nil when there is no default
 }
 
-func parsePlaceholders(value string, inPlaceholder bool) []placeholderPart {
+// maxPlaceholderNesting bounds placeholders written inside placeholders;
+// parsing deeper text is quadratic, and Boot's recursive parser runs out
+// of stack on it.
+const maxPlaceholderNesting = 1000
+
+// errNestedTooDeep reports placeholders nested beyond maxPlaceholderNesting.
+var errNestedTooDeep = &PlaceholderError{Message: "placeholders nested too deeply (Boot: java.lang.StackOverflowError)"}
+
+// parsePlaceholders parses value, or reports placeholders nested too deep.
+func parsePlaceholders(value string, inPlaceholder bool) ([]placeholderPart, error) {
+	depth := 0
+	open := 0
+	for i := 0; i+1 < len(value); i++ {
+		switch {
+		case value[i] == '$' && value[i+1] == '{':
+			open++
+			if open > depth {
+				depth = open
+			}
+			i++
+		case value[i] == '}' && open > 0:
+			open--
+		}
+	}
+	if depth > maxPlaceholderNesting {
+		return nil, errNestedTooDeep
+	}
+	return parsePlaceholderParts(value, inPlaceholder), nil
+}
+
+func parsePlaceholderParts(value string, inPlaceholder bool) []placeholderPart {
 	start := strings.Index(value, phPrefix)
 	if start == -1 {
 		if inPlaceholder {
@@ -78,7 +108,7 @@ func parsePlaceholders(value string, inPlaceholder bool) []placeholderPart {
 				// No placeholder inside this one.
 				parts = append(parts, newSimplePart(inner))
 			} else {
-				parts = append(parts, newNestedPart(value[start:end+len(phSuffix)], parsePlaceholders(inner, true)))
+				parts = append(parts, newNestedPart(value[start:end+len(phSuffix)], parsePlaceholderParts(inner, true)))
 			}
 			position = end + len(phSuffix)
 		}
@@ -190,21 +220,32 @@ func newNestedPart(text string, parts []placeholderPart) nestedPart {
 type placeholderResolver struct {
 	lookup  func(key string) (string, bool, error)
 	lenient bool
+	// visited are the placeholders being resolved (PartResolutionContext):
+	// meeting one again is a circular reference.
+	visited map[string]bool
+	depth   int
 }
 
-// resolve replaces every placeholder in value. chain holds the keys
-// being resolved, to detect a placeholder that refers to itself.
-func (r *placeholderResolver) resolve(value string, chain []string) (string, error) {
-	if !strings.Contains(value, phPrefix) && !strings.Contains(value, phEscape) {
+// maxPlaceholderDepth bounds nested resolution. Boot recurses once per
+// level and overflows its stack long before this.
+const maxPlaceholderDepth = 10000
+
+// resolve replaces every placeholder in value.
+func (r *placeholderResolver) resolve(value string, _ []string) (string, error) {
+	if !strings.Contains(value, phPrefix) {
 		return value, nil
 	}
-	return r.resolveParts(parsePlaceholders(value, false), chain, value)
+	parts, err := parsePlaceholders(value, false)
+	if err != nil {
+		return "", err
+	}
+	return r.resolveParts(parts, value)
 }
 
-func (r *placeholderResolver) resolveParts(parts []placeholderPart, chain []string, whole string) (string, error) {
+func (r *placeholderResolver) resolveParts(parts []placeholderPart, whole string) (string, error) {
 	var b strings.Builder
 	for _, p := range parts {
-		s, err := r.resolvePart(p, chain, whole)
+		s, err := r.resolvePart(p, whole)
 		if err != nil {
 			return "", err
 		}
@@ -213,54 +254,71 @@ func (r *placeholderResolver) resolveParts(parts []placeholderPart, chain []stri
 	return b.String(), nil
 }
 
-func (r *placeholderResolver) resolvePart(p placeholderPart, chain []string, whole string) (string, error) {
+func (r *placeholderResolver) resolvePart(p placeholderPart, whole string) (string, error) {
 	switch p := p.(type) {
 	case textPart:
 		return p.text, nil
 	case simplePart:
-		if v, ok, err := r.value(p.text, chain, whole); err != nil || ok {
+		if p.text != p.key {
+			if v, ok, err := r.value(p.text); err != nil || ok {
+				return v, err
+			}
+		}
+		if v, ok, err := r.value(p.key); err != nil || ok {
 			return v, err
 		}
 		if p.fallback != nil {
-			if v, ok, err := r.value(p.key, chain, whole); err != nil || ok {
-				return v, err
-			}
 			return *p.fallback, nil
 		}
-		return r.unresolvable(p.key, p.text, chain)
+		return r.unresolvable(p.key, p.text)
 	case nestedPart:
-		name, err := r.resolveParts(p.keyParts, chain, whole)
+		name, err := r.resolveParts(p.keyParts, whole)
 		if err != nil {
 			return "", err
 		}
-		if v, ok, err := r.value(name, chain, whole); err != nil || ok {
+		if v, ok, err := r.value(name); err != nil || ok {
 			return v, err
 		}
 		if p.defaultParts != nil {
-			return r.resolveParts(p.defaultParts, chain, whole)
+			return r.resolveParts(p.defaultParts, whole)
 		}
-		return r.unresolvable(name, p.text, chain)
+		return r.unresolvable(name, p.text)
 	}
 	return "", fmt.Errorf("config: unknown placeholder part %T", p)
 }
 
-// value resolves key to its raw value and then the placeholders in that
-// value; ok is false when there is no such property.
-func (r *placeholderResolver) value(key string, chain []string, whole string) (string, bool, error) {
-	for _, k := range chain {
-		if k == key {
-			return "", false, &PlaceholderError{Message: fmt.Sprintf("Circular placeholder reference '%s' in value \"%s\"", key, whole)}
-		}
-	}
+// value is resolveRecursively: the key's raw value, and when it holds
+// placeholders, those resolved with the key flagged as visited.
+func (r *placeholderResolver) value(key string) (string, bool, error) {
 	raw, ok, err := r.lookup(key)
 	if err != nil || !ok {
 		return "", false, err
 	}
-	out, err := r.resolveParts(parsePlaceholders(raw, false), append(chain[:len(chain):len(chain)], key), raw)
+	if !strings.Contains(raw, phPrefix) {
+		return raw, true, nil
+	}
+	if r.visited == nil {
+		r.visited = map[string]bool{}
+	}
+	if r.visited[key] {
+		return "", false, &PlaceholderError{Message: fmt.Sprintf("Circular placeholder reference '%s'", key)}
+	}
+	if r.depth >= maxPlaceholderDepth {
+		return "", false, &PlaceholderError{Message: "placeholders nested too deeply (Boot: java.lang.StackOverflowError)"}
+	}
+	r.visited[key] = true
+	r.depth++
+	parts, err := parsePlaceholders(raw, false)
+	if err != nil {
+		return "", false, err
+	}
+	out, err := r.resolveParts(parts, raw)
+	r.depth--
+	delete(r.visited, key)
 	return out, err == nil, err
 }
 
-func (r *placeholderResolver) unresolvable(key, text string, chain []string) (string, error) {
+func (r *placeholderResolver) unresolvable(key, text string) (string, error) {
 	if r.lenient {
 		return phPrefix + text + phSuffix, nil
 	}

@@ -1,0 +1,7 @@
+base: &base {x: 1}
+mid: &mid
+  <<: *base
+  y: 2
+top:
+  <<: *mid
+  z: 3

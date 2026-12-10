@@ -1,0 +1,6 @@
+{
+ "description": "Bytes that are not UTF-8 stop the application.",
+ "queries": [
+  "a"
+ ]
+}

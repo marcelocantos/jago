@@ -1,0 +1,4 @@
+{
+ "error": "org.yaml.snakeyaml.reader.ReaderException: special characters are not allowed",
+ "root_error": "org.yaml.snakeyaml.reader.ReaderException: special characters are not allowed"
+}

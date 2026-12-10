@@ -39,6 +39,8 @@ type element struct {
 	text       []rune
 	typ        elemType
 	start, end int // positions in the parsed source; used by the short cut
+	hash       int32
+	hashed     bool
 }
 
 // cpName is a ConfigurationPropertyName.
@@ -323,7 +325,10 @@ func (n *cpName) systemEnvironmentForm(legacy bool) string {
 }
 
 func (n *cpName) elemHash(i int) int32 {
-	e := n.elems[i]
+	e := &n.elems[i]
+	if e.hashed {
+		return e.hash
+	}
 	var h int32
 	for _, c := range e.text {
 		if !e.typ.indexed() {
@@ -333,6 +338,7 @@ func (n *cpName) elemHash(i int) int32 {
 			h = 31*h + int32(c)
 		}
 	}
+	e.hash, e.hashed = h, true
 	return h
 }
 
@@ -501,7 +507,8 @@ func (n *cpName) chop(size int) *cpName {
 	if size >= len(n.elems) {
 		return n
 	}
-	return derived(append([]element(nil), n.elems[:size]...))
+	// Elements are not changed once parsed, so a prefix can share them.
+	return derived(n.elems[:size:size])
 }
 
 // parent is getParent.

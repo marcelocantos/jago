@@ -1,0 +1,9 @@
+{
+ "description": "!!binary with and without padding, with white space.",
+ "queries": [
+  "a",
+  "b",
+  "c",
+  "d"
+ ]
+}

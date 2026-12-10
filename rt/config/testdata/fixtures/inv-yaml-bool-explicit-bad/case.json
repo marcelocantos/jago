@@ -1,0 +1,7 @@
+{
+ "description": "!!bool on text that is not a boolean is an empty value.",
+ "queries": [
+  "a",
+  "b"
+ ]
+}

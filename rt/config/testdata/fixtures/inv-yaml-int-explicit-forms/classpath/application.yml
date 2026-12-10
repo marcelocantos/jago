@@ -1,0 +1,8 @@
+a: !!int '+-5'
+b: !!int '2147483648'
+c: !!int '-2147483648'
+d: !!int '0x7fffffffffffffff'
+e: !!int '0xffffffffffffffffff'
+f: !!int '0b'
+g: !!int '-0'
+h: !!int '0_7'

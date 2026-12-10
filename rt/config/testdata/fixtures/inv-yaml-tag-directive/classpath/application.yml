@@ -1,0 +1,4 @@
+%TAG !y! tag:yaml.org,2002:
+---
+a: !y!int '0x10'
+b: !y!str 5

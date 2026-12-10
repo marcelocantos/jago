@@ -1,0 +1,8 @@
+{
+ "description": "Documents that are a scalar, a sequence, a mapping with a 'document' key, and an empty mapping.",
+ "queries": [
+  "document",
+  "document[0]",
+  "k"
+ ]
+}

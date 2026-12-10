@@ -1,0 +1,6 @@
+{
+ "description": "A mapping with a number key inside a sequence stops the application.",
+ "queries": [
+  "a[0]"
+ ]
+}

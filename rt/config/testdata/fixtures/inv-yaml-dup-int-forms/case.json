@@ -1,0 +1,6 @@
+{
+ "description": "1 and 0x1 are the same Integer key: a duplicate.",
+ "queries": [
+  "m[1]"
+ ]
+}

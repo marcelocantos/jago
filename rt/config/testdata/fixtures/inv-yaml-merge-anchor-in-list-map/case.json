@@ -1,0 +1,7 @@
+{
+ "description": "A merge of a mapping constructed earlier, inside a sequence.",
+ "queries": [
+  "a[0].y",
+  "a[0].z"
+ ]
+}

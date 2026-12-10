@@ -1,0 +1,6 @@
+{
+ "description": "An Integer and a Long of equal value are different keys.",
+ "queries": [
+  "m[1]"
+ ]
+}

@@ -1,0 +1,29 @@
+Owner[id=1, new=false, lastName=Franklin, firstName=George, address=110 W. Liberty St., city=Madison, telephone=6085551023] true [basil, Leo, Rosy] Leo null null
+pets are read-only
+class PetDto {
+    name: Leo
+    birthDate: 2010-09-07
+    id: 1
+    ownerId: 1
+    visits: [class VisitDto {
+        date: 2013-01-02
+        description: rabies shot
+        id: 11
+    }, class VisitDto {
+        date: 2013-01-01
+        description: checkup 0
+        id: 10
+    }, class VisitDto {
+        date: 2013-01-01
+        description: checkup 2
+        id: 12
+    }]
+}
+null null null [basil, Leo, Rosy]
+3 basil,Leo,Rosy [1, 1, 1]
+true true false false false 1 29791 28629152 -468395025
+Leo 1 2010-09-07 null []
+Franklin false [Betty]
+Owner with id 42 not found [Owner]
+owners vets unknown(x) [ROLE_OWNER_ADMIN, ROLE_VET_ADMIN]
+cat true true cat 1

@@ -2,6 +2,7 @@
 |---|---|---|---|---|---|---|---|
 | alf.io | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |
 | jeecg | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |
+| kkfileview | PASS | PASS | PASS | none | PASS | PASS 200 | — |
 | litemall | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |
 | mall-admin | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |
 | metersphere | FAIL | blocked | blocked | blocked | blocked | blocked | error: RPC failed; curl 56 Recv failure: Connection reset by peer |

@@ -1,0 +1,12 @@
+{
+  "service": "kkfileview",
+  "pin": "3b82689a676e8a7e7d3ec4cc0c74de0676b0dac9",
+  "clone": "PASS",
+  "build": "PASS",
+  "jar": "PASS",
+  "dependencies": "none",
+  "boot": "PASS",
+  "ready": "PASS 200",
+  "error": "",
+  "remapped": {}
+}

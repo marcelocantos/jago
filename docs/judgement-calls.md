@@ -1656,3 +1656,55 @@ aside and the caveat carried in every report instead.
 **Target change (made with the bullseye tools, 11 December 2026).**
 🎯T16 created and made a dependency of 🎯T1. No acceptance criterion
 of 🎯T1 or 🎯T3 was edited.
+
+## J38. The JDBC pack is rejected a third time; the review cycle ends, and the named silent differences are repaired without a fourth review
+
+**The review** ([reviews/rt-jdbc-review-round3.md](reviews/rt-jdbc-review-round3.md),
+GPT-6.2 Astra, `78b70114`, of the Opus rework at `d91a5d2b`): REJECT.
+What it established (measured): 277 stock fixtures pass on Boot 3.5.16
+and 4.2.0; 26 fixtures per line regenerated from the real JVM match
+the committed recordings; the round 2 findings on borrow order,
+binary getters, `Optional` mapping, row-returning batches, nested
+parameters, streams and `PGobject` equality are fixed for the named
+cases; the model test translated, built and matched the JVM on 31 of
+31 lines. What it found wrong, on both lines, all silent:
+
+- an empty batch on a reused statement returns the previous batch's
+  256 generated keys (`jdbc/audit-key-reuse`);
+- `getObject` of an `hstore` returns `PGobject` where pgjdbc returns
+  `HashMap` (eight cells);
+- `minimum-idle`, `idle-timeout`, `max-lifetime` and `keepalive-time`,
+  which the maker classed harmless on its own judgement (D28), each
+  change something an application can observe, and
+  `spring.datasource.name` changes the pool name in an exception;
+- the README misstates three supported operations, and the fixture
+  count was reported as 292 test events where there are 277 fixtures.
+
+**Choice.** Under J35 the review cycle for this piece is over: the
+verdict in the record is REJECT, and the final report says so. I
+still sent the four required changes back to the maker (Opus 5.5),
+once, because each is a silent difference, the pack's own contract
+forbids those, and the demonstration service depends on this pack.
+There is no fourth review. The check is the reviewer's own failing
+cases, recorded from the real JVM and left unmodified, which I run
+myself on the repaired tree; the maker does not run its own
+acceptance. Whatever that shows is reported as "repaired after
+rejection and checked against the reviewer's nine cases, not
+re-reviewed", never as accepted.
+
+**What the three rounds say about method** (judgement). Each review
+found defects only where the maker had classified by reasoning
+instead of by recording: "harmless" properties, a type the matrix
+did not list. Where the maker recorded the real library first (the
+bag, the binary getters, the batches), the reviewer found nothing.
+The repair brief therefore asks for the harmless class to be
+re-derived by recording, and for the type matrix to be enumerated
+from pgjdbc's own special cases.
+
+**Alternatives.** Stop at the verdict and leave the defects (rejected:
+a known wrong generated-key result on a write path is the kind of
+defect the product exists to prevent); a fourth full review (rejected:
+J35; three rounds have each cost a day at this machine's load).
+
+**Reversal cost.** None. The repair is additive, and the verdict is
+not changed by it.

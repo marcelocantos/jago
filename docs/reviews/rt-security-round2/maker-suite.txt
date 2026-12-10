@@ -1,0 +1,438 @@
+=== RUN   TestEncodersAgainstSpring
+=== RUN   TestEncodersAgainstSpring/3.5
+    encoders_test.go:210: replayed map[encode:306 encode-null:18 go-matches:582 hashpw:187 matches:2868 matches-null-raw:18 matches-null-stored:18 upgrade:1064]
+=== RUN   TestEncodersAgainstSpring/4.0
+    encoders_test.go:210: replayed map[encode:306 encode-null:18 go-matches:582 hashpw:187 matches:2868 matches-null-raw:18 matches-null-stored:18 upgrade:1064]
+=== RUN   TestEncodersAgainstSpring/4.1
+    encoders_test.go:210: replayed map[encode:306 encode-null:18 go-matches:582 hashpw:187 matches:2868 matches-null-raw:18 matches-null-stored:18 upgrade:1064]
+=== RUN   TestEncodersAgainstSpring/4.2
+    encoders_test.go:210: replayed map[encode:306 encode-null:18 go-matches:582 hashpw:187 matches:2868 matches-null-raw:18 matches-null-stored:18 upgrade:1064]
+--- PASS: TestEncodersAgainstSpring (290.19s)
+    --- PASS: TestEncodersAgainstSpring/3.5 (66.46s)
+    --- PASS: TestEncodersAgainstSpring/4.0 (92.74s)
+    --- PASS: TestEncodersAgainstSpring/4.1 (73.82s)
+    --- PASS: TestEncodersAgainstSpring/4.2 (57.17s)
+=== RUN   TestModelMatchesPack
+    model_test.go:172: 150 modelled types, 465 members
+--- PASS: TestModelMatchesPack (0.03s)
+=== RUN   TestModelProbeEveryMember
+=== RUN   TestModelProbeEveryMember/3.5.16
+    modelprobe_test.go:235: blocked on jakarta/servlet/Filter (another pack's model): 3 probes, e.g. org/springframework/security/config/annotation/web/builders/HttpSecurity.addFilterAfter(Ljakarta/servlet/Filter;Ljava/lang/Class;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;
+    modelprobe_test.go:235: blocked on jakarta/servlet/FilterChain (another pack's model): 4 probes, e.g. org/springframework/web/filter/GenericFilterBean.<init>()V
+    modelprobe_test.go:235: blocked on jakarta/servlet/ServletRequest (another pack's model): 1 probes, e.g. org/springframework/web/filter/GenericFilterBean.<init>()V
+    modelprobe_test.go:235: blocked on jakarta/servlet/ServletResponse (another pack's model): 1 probes, e.g. org/springframework/web/filter/GenericFilterBean.<init>()V
+    modelprobe_test.go:235: blocked on jakarta/servlet/http/HttpServletRequest (another pack's model): 1 probes, e.g. org/springframework/web/filter/OncePerRequestFilter.doFilterInternal
+    modelprobe_test.go:235: blocked on jakarta/servlet/http/HttpServletResponse (another pack's model): 21 probes, e.g. org/springframework/security/web/AuthenticationEntryPoint.commence
+    modelprobe_test.go:237: Boot 3.5.16: 465 model members, 467 probes: 443 translate and build, 24 blocked on other packs' types, 0 failed; 1 members absent on this line
+=== RUN   TestModelProbeEveryMember/4.1.2
+    modelprobe_test.go:235: blocked on jakarta/servlet/Filter (another pack's model): 3 probes, e.g. org/springframework/security/config/annotation/web/builders/HttpSecurity.addFilterAfter(Ljakarta/servlet/Filter;Ljava/lang/Class;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;
+    modelprobe_test.go:235: blocked on jakarta/servlet/FilterChain (another pack's model): 4 probes, e.g. org/springframework/web/filter/GenericFilterBean.<init>()V
+    modelprobe_test.go:235: blocked on jakarta/servlet/ServletRequest (another pack's model): 1 probes, e.g. org/springframework/web/filter/GenericFilterBean.<init>()V
+    modelprobe_test.go:235: blocked on jakarta/servlet/ServletResponse (another pack's model): 1 probes, e.g. org/springframework/web/filter/GenericFilterBean.<init>()V
+    modelprobe_test.go:235: blocked on jakarta/servlet/http/HttpServletRequest (another pack's model): 1 probes, e.g. org/springframework/web/filter/OncePerRequestFilter.doFilterInternal
+    modelprobe_test.go:235: blocked on jakarta/servlet/http/HttpServletResponse (another pack's model): 21 probes, e.g. org/springframework/security/web/AuthenticationEntryPoint.commence
+    modelprobe_test.go:237: Boot 4.1.2: 465 model members, 426 probes: 402 translate and build, 24 blocked on other packs' types, 0 failed; 42 members absent on this line
+=== NAME  TestModelProbeEveryMember
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/authentication/dao/DaoAuthenticationProvider.<init>()V
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/authentication/dao/DaoAuthenticationProvider.setUserDetailsService(Lorg/springframework/security/core/userdetails/UserDetailsService;)V
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/authentication/configurers/provisioning/JdbcUserDetailsManagerConfigurer.and
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/authentication/configurers/userdetails/DaoAuthenticationConfigurer.and
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/builders/HttpSecurity$RequestMatcherConfigurer.and
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/builders/HttpSecurity.authorizeHttpRequests()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/builders/HttpSecurity.authorizeRequests()Lorg/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$ExpressionInterceptUrlRegistry;
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/builders/HttpSecurity.authorizeRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/builders/HttpSecurity.cors()Lorg/springframework/security/config/annotation/web/configurers/CorsConfigurer;
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/builders/HttpSecurity.csrf()Lorg/springframework/security/config/annotation/web/configurers/CsrfConfigurer;
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/builders/HttpSecurity.exceptionHandling()Lorg/springframework/security/config/annotation/web/configurers/ExceptionHandlingConfigurer;
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/builders/HttpSecurity.headers()Lorg/springframework/security/config/annotation/web/configurers/HeadersConfigurer;
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/builders/HttpSecurity.httpBasic()Lorg/springframework/security/config/annotation/web/configurers/HttpBasicConfigurer;
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/builders/HttpSecurity.sessionManagement()Lorg/springframework/security/config/annotation/web/configurers/SessionManagementConfigurer;
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/AnonymousConfigurer.and
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry.and
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/CorsConfigurer.and
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/CsrfConfigurer.and
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExceptionHandlingConfigurer.and
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$AuthorizedUrl.access(Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$ExpressionInterceptUrlRegistry;
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$AuthorizedUrl.anonymous
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$AuthorizedUrl.authenticated
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$AuthorizedUrl.denyAll
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$AuthorizedUrl.fullyAuthenticated
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$AuthorizedUrl.hasAnyAuthority
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$AuthorizedUrl.hasAnyRole
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$AuthorizedUrl.hasAuthority
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$AuthorizedUrl.hasRole
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$AuthorizedUrl.permitAll
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$AuthorizedUrl.rememberMe
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$ExpressionInterceptUrlRegistry.and
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$ExpressionInterceptUrlRegistry.anyRequest()Ljava/lang/Object;
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$ExpressionInterceptUrlRegistry.requestMatchers(Lorg/springframework/http/HttpMethod;)Ljava/lang/Object;
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$ExpressionInterceptUrlRegistry.requestMatchers(Lorg/springframework/http/HttpMethod;[Ljava/lang/String;)Ljava/lang/Object;
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$ExpressionInterceptUrlRegistry.requestMatchers([Ljava/lang/String;)Ljava/lang/Object;
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$ExpressionInterceptUrlRegistry.requestMatchers([Lorg/springframework/security/web/util/matcher/RequestMatcher;)Ljava/lang/Object;
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/HeadersConfigurer.and
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/HttpBasicConfigurer.and
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/LogoutConfigurer.and
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/SessionManagementConfigurer.and
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/web/csrf/CookieCsrfTokenRepository.setCookieDomain
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/web/csrf/CookieCsrfTokenRepository.setSecure
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/web/header/writers/CrossOriginEmbedderPolicyHeaderWriter$CrossOriginEmbedderPolicy.CREDENTIALLESS
+--- PASS: TestModelProbeEveryMember (157.86s)
+    --- PASS: TestModelProbeEveryMember/3.5.16 (83.81s)
+    --- PASS: TestModelProbeEveryMember/4.1.2 (74.05s)
+=== RUN   TestPilot
+=== RUN   TestPilot/3.5/pilot
+    pilot_test.go:288: pilot on boot-3.5: 44 exchanges compared, 42 SQL statements, 4 answered by Tomcat itself
+=== RUN   TestPilot/3.5/pilot-plain
+    pilot_test.go:288: pilot-plain on boot-3.5: 7 exchanges compared, 13 SQL statements, 0 answered by Tomcat itself
+=== RUN   TestPilot/4.0/pilot
+    pilot_test.go:288: pilot on boot-4.0: 44 exchanges compared, 42 SQL statements, 4 answered by Tomcat itself
+=== RUN   TestPilot/4.0/pilot-plain
+    pilot_test.go:288: pilot-plain on boot-4.0: 7 exchanges compared, 13 SQL statements, 0 answered by Tomcat itself
+=== RUN   TestPilot/4.1/pilot
+    pilot_test.go:288: pilot on boot-4.1: 44 exchanges compared, 42 SQL statements, 4 answered by Tomcat itself
+=== RUN   TestPilot/4.1/pilot-plain
+    pilot_test.go:288: pilot-plain on boot-4.1: 7 exchanges compared, 13 SQL statements, 0 answered by Tomcat itself
+=== RUN   TestPilot/4.2/pilot
+    pilot_test.go:288: pilot on boot-4.2: 44 exchanges compared, 42 SQL statements, 4 answered by Tomcat itself
+=== RUN   TestPilot/4.2/pilot-plain
+    pilot_test.go:288: pilot-plain on boot-4.2: 7 exchanges compared, 13 SQL statements, 0 answered by Tomcat itself
+--- PASS: TestPilot (148.23s)
+    --- PASS: TestPilot/3.5/pilot (16.95s)
+    --- PASS: TestPilot/3.5/pilot-plain (8.38s)
+    --- PASS: TestPilot/4.0/pilot (14.36s)
+    --- PASS: TestPilot/4.0/pilot-plain (21.26s)
+    --- PASS: TestPilot/4.1/pilot (16.86s)
+    --- PASS: TestPilot/4.1/pilot-plain (15.28s)
+    --- PASS: TestPilot/4.2/pilot (27.88s)
+    --- PASS: TestPilot/4.2/pilot-plain (27.24s)
+=== RUN   TestProbeTranslatesAndBuilds
+    probe_test.go:106: 3 probe classes translated to 2 files
+--- PASS: TestProbeTranslatesAndBuilds (5.18s)
+=== RUN   TestChainFilters
+    refuse_test.go:55: boot-3.5: 81 chains have Spring's filters in Spring's order
+    refuse_test.go:55: boot-4.0: 81 chains have Spring's filters in Spring's order
+    refuse_test.go:55: boot-4.1: 81 chains have Spring's filters in Spring's order
+    refuse_test.go:55: boot-4.2: 81 chains have Spring's filters in Spring's order
+--- PASS: TestChainFilters (1.21s)
+=== RUN   TestDefaultDeny
+--- PASS: TestDefaultDeny (0.00s)
+=== RUN   TestExpressionSubset
+--- PASS: TestExpressionSubset (0.00s)
+=== RUN   TestEnvironment
+--- PASS: TestEnvironment (0.00s)
+=== RUN   TestRefusedWhenConfigured
+--- PASS: TestRefusedWhenConfigured (0.00s)
+=== RUN   TestReplay
+=== RUN   TestReplay/3.5/adv-basic
+    replay_test.go:204: adv-basic: 1 of them compared without the body Boot's error controller negotiates
+=== RUN   TestReplay/3.5/adv-chains
+=== RUN   TestReplay/3.5/adv-context
+=== RUN   TestReplay/3.5/adv-cors
+=== RUN   TestReplay/3.5/adv-csrf-cookie
+=== RUN   TestReplay/3.5/adv-csrf-session
+=== RUN   TestReplay/3.5/adv-headers
+=== RUN   TestReplay/3.5/adv-jdbc
+=== RUN   TestReplay/3.5/adv-logout
+=== RUN   TestReplay/3.5/adv-method
+=== RUN   TestReplay/3.5/adv-method-advice
+=== RUN   TestReplay/3.5/adv-rules
+=== RUN   TestReplay/3.5/adv-sessions
+=== RUN   TestReplay/3.5/anonymous
+=== RUN   TestReplay/3.5/basic
+=== RUN   TestReplay/3.5/basic-noerror
+=== RUN   TestReplay/3.5/chains
+=== RUN   TestReplay/3.5/chains-default
+=== RUN   TestReplay/3.5/cors
+=== RUN   TestReplay/3.5/csrf-cookie
+=== RUN   TestReplay/3.5/csrf-session
+=== RUN   TestReplay/3.5/default-user
+=== RUN   TestReplay/3.5/extra
+    replay_test.go:204: extra: 4 of them compared without the body Boot's error controller negotiates
+=== RUN   TestReplay/3.5/form
+    replay_test.go:204: form: 1 of them compared without the body Boot's error controller negotiates
+=== RUN   TestReplay/3.5/handlers
+=== RUN   TestReplay/3.5/headers
+=== RUN   TestReplay/3.5/legacy
+=== RUN   TestReplay/3.5/method
+=== RUN   TestReplay/3.5/no-entry-point
+=== RUN   TestReplay/3.5/options
+=== RUN   TestReplay/3.5/sessions
+=== RUN   TestReplay/3.5/stateless
+=== RUN   TestReplay/3.5/text
+    replay_test.go:204: text: 1 of them compared without the body Boot's error controller negotiates
+=== RUN   TestReplay/3.5/token
+=== RUN   TestReplay/3.5/userdetails
+=== NAME  TestReplay
+    replay_test.go:210: boot-3.5 (Spring Security 6.5.11): 35 configurations, 1459 exchanges compared with Spring's, 20 answered by the servlet container itself
+=== RUN   TestReplay/4.0/adv-basic
+    replay_test.go:204: adv-basic: 1 of them compared without the body Boot's error controller negotiates
+=== RUN   TestReplay/4.0/adv-chains
+=== RUN   TestReplay/4.0/adv-context
+=== RUN   TestReplay/4.0/adv-cors
+=== RUN   TestReplay/4.0/adv-csrf-cookie
+=== RUN   TestReplay/4.0/adv-csrf-session
+=== RUN   TestReplay/4.0/adv-headers
+=== RUN   TestReplay/4.0/adv-jdbc
+=== RUN   TestReplay/4.0/adv-logout
+=== RUN   TestReplay/4.0/adv-method
+=== RUN   TestReplay/4.0/adv-method-advice
+=== RUN   TestReplay/4.0/adv-reitti
+=== RUN   TestReplay/4.0/adv-rules
+=== RUN   TestReplay/4.0/adv-sessions
+=== RUN   TestReplay/4.0/anonymous
+=== RUN   TestReplay/4.0/basic
+=== RUN   TestReplay/4.0/basic-noerror
+=== RUN   TestReplay/4.0/chains
+=== RUN   TestReplay/4.0/chains-default
+=== RUN   TestReplay/4.0/cors
+=== RUN   TestReplay/4.0/csrf-cookie
+=== RUN   TestReplay/4.0/csrf-session
+=== RUN   TestReplay/4.0/default-user
+=== RUN   TestReplay/4.0/extra
+    replay_test.go:204: extra: 4 of them compared without the body Boot's error controller negotiates
+=== RUN   TestReplay/4.0/form
+    replay_test.go:204: form: 1 of them compared without the body Boot's error controller negotiates
+=== RUN   TestReplay/4.0/handlers
+=== RUN   TestReplay/4.0/headers
+=== RUN   TestReplay/4.0/method
+=== RUN   TestReplay/4.0/no-entry-point
+=== RUN   TestReplay/4.0/options
+=== RUN   TestReplay/4.0/sessions
+=== RUN   TestReplay/4.0/stateless
+=== RUN   TestReplay/4.0/text
+    replay_test.go:204: text: 1 of them compared without the body Boot's error controller negotiates
+=== RUN   TestReplay/4.0/token
+=== RUN   TestReplay/4.0/userdetails
+=== NAME  TestReplay
+    replay_test.go:210: boot-4.0 (Spring Security 7.0.2): 35 configurations, 1486 exchanges compared with Spring's, 20 answered by the servlet container itself
+=== RUN   TestReplay/4.1/adv-basic
+    replay_test.go:204: adv-basic: 1 of them compared without the body Boot's error controller negotiates
+=== RUN   TestReplay/4.1/adv-chains
+=== RUN   TestReplay/4.1/adv-context
+=== RUN   TestReplay/4.1/adv-cors
+=== RUN   TestReplay/4.1/adv-csrf-cookie
+=== RUN   TestReplay/4.1/adv-csrf-session
+=== RUN   TestReplay/4.1/adv-headers
+=== RUN   TestReplay/4.1/adv-jdbc
+=== RUN   TestReplay/4.1/adv-logout
+=== RUN   TestReplay/4.1/adv-method
+=== RUN   TestReplay/4.1/adv-method-advice
+=== RUN   TestReplay/4.1/adv-reitti
+=== RUN   TestReplay/4.1/adv-rules
+=== RUN   TestReplay/4.1/adv-sessions
+=== RUN   TestReplay/4.1/anonymous
+=== RUN   TestReplay/4.1/basic
+=== RUN   TestReplay/4.1/basic-noerror
+=== RUN   TestReplay/4.1/chains
+=== RUN   TestReplay/4.1/chains-default
+=== RUN   TestReplay/4.1/cors
+=== RUN   TestReplay/4.1/csrf-cookie
+=== RUN   TestReplay/4.1/csrf-session
+=== RUN   TestReplay/4.1/default-user
+=== RUN   TestReplay/4.1/extra
+    replay_test.go:204: extra: 4 of them compared without the body Boot's error controller negotiates
+=== RUN   TestReplay/4.1/form
+    replay_test.go:204: form: 1 of them compared without the body Boot's error controller negotiates
+=== RUN   TestReplay/4.1/handlers
+=== RUN   TestReplay/4.1/headers
+=== RUN   TestReplay/4.1/method
+=== RUN   TestReplay/4.1/no-entry-point
+=== RUN   TestReplay/4.1/options
+=== RUN   TestReplay/4.1/sessions
+=== RUN   TestReplay/4.1/stateless
+=== RUN   TestReplay/4.1/text
+    replay_test.go:204: text: 1 of them compared without the body Boot's error controller negotiates
+=== RUN   TestReplay/4.1/token
+=== RUN   TestReplay/4.1/userdetails
+=== NAME  TestReplay
+    replay_test.go:210: boot-4.1 (Spring Security 7.1.2): 35 configurations, 1486 exchanges compared with Spring's, 20 answered by the servlet container itself
+=== RUN   TestReplay/4.2/adv-basic
+    replay_test.go:204: adv-basic: 1 of them compared without the body Boot's error controller negotiates
+=== RUN   TestReplay/4.2/adv-chains
+=== RUN   TestReplay/4.2/adv-context
+=== RUN   TestReplay/4.2/adv-cors
+=== RUN   TestReplay/4.2/adv-csrf-cookie
+=== RUN   TestReplay/4.2/adv-csrf-session
+=== RUN   TestReplay/4.2/adv-headers
+=== RUN   TestReplay/4.2/adv-jdbc
+=== RUN   TestReplay/4.2/adv-logout
+=== RUN   TestReplay/4.2/adv-method
+=== RUN   TestReplay/4.2/adv-method-advice
+=== RUN   TestReplay/4.2/adv-reitti
+=== RUN   TestReplay/4.2/adv-rules
+=== RUN   TestReplay/4.2/adv-sessions
+=== RUN   TestReplay/4.2/anonymous
+=== RUN   TestReplay/4.2/basic
+=== RUN   TestReplay/4.2/basic-noerror
+=== RUN   TestReplay/4.2/chains
+=== RUN   TestReplay/4.2/chains-default
+=== RUN   TestReplay/4.2/cors
+=== RUN   TestReplay/4.2/csrf-cookie
+=== RUN   TestReplay/4.2/csrf-session
+=== RUN   TestReplay/4.2/default-user
+=== RUN   TestReplay/4.2/extra
+    replay_test.go:204: extra: 4 of them compared without the body Boot's error controller negotiates
+=== RUN   TestReplay/4.2/form
+    replay_test.go:204: form: 1 of them compared without the body Boot's error controller negotiates
+=== RUN   TestReplay/4.2/handlers
+=== RUN   TestReplay/4.2/headers
+=== RUN   TestReplay/4.2/method
+=== RUN   TestReplay/4.2/no-entry-point
+=== RUN   TestReplay/4.2/options
+=== RUN   TestReplay/4.2/sessions
+=== RUN   TestReplay/4.2/stateless
+=== RUN   TestReplay/4.2/text
+    replay_test.go:204: text: 1 of them compared without the body Boot's error controller negotiates
+=== RUN   TestReplay/4.2/token
+=== RUN   TestReplay/4.2/userdetails
+=== NAME  TestReplay
+    replay_test.go:210: boot-4.2 (Spring Security 7.2.0): 35 configurations, 1486 exchanges compared with Spring's, 20 answered by the servlet container itself
+--- PASS: TestReplay (165.49s)
+    --- PASS: TestReplay/3.5/adv-basic (1.21s)
+    --- PASS: TestReplay/3.5/adv-chains (0.41s)
+    --- PASS: TestReplay/3.5/adv-context (0.35s)
+    --- PASS: TestReplay/3.5/adv-cors (0.17s)
+    --- PASS: TestReplay/3.5/adv-csrf-cookie (0.02s)
+    --- PASS: TestReplay/3.5/adv-csrf-session (0.09s)
+    --- PASS: TestReplay/3.5/adv-headers (0.08s)
+    --- PASS: TestReplay/3.5/adv-jdbc (15.76s)
+    --- PASS: TestReplay/3.5/adv-logout (0.20s)
+    --- PASS: TestReplay/3.5/adv-method (2.36s)
+    --- PASS: TestReplay/3.5/adv-method-advice (0.57s)
+    --- PASS: TestReplay/3.5/adv-rules (1.06s)
+    --- PASS: TestReplay/3.5/adv-sessions (0.53s)
+    --- PASS: TestReplay/3.5/anonymous (0.40s)
+    --- PASS: TestReplay/3.5/basic (3.02s)
+    --- PASS: TestReplay/3.5/basic-noerror (0.62s)
+    --- PASS: TestReplay/3.5/chains (0.34s)
+    --- PASS: TestReplay/3.5/chains-default (0.35s)
+    --- PASS: TestReplay/3.5/cors (0.77s)
+    --- PASS: TestReplay/3.5/csrf-cookie (0.32s)
+    --- PASS: TestReplay/3.5/csrf-session (1.06s)
+    --- PASS: TestReplay/3.5/default-user (0.21s)
+    --- PASS: TestReplay/3.5/extra (0.84s)
+    --- PASS: TestReplay/3.5/form (0.60s)
+    --- PASS: TestReplay/3.5/handlers (0.60s)
+    --- PASS: TestReplay/3.5/headers (0.08s)
+    --- PASS: TestReplay/3.5/legacy (0.99s)
+    --- PASS: TestReplay/3.5/method (13.07s)
+    --- PASS: TestReplay/3.5/no-entry-point (0.01s)
+    --- PASS: TestReplay/3.5/options (0.52s)
+    --- PASS: TestReplay/3.5/sessions (0.98s)
+    --- PASS: TestReplay/3.5/stateless (0.61s)
+    --- PASS: TestReplay/3.5/text (1.86s)
+    --- PASS: TestReplay/3.5/token (0.31s)
+    --- PASS: TestReplay/3.5/userdetails (0.16s)
+    --- PASS: TestReplay/4.0/adv-basic (1.13s)
+    --- PASS: TestReplay/4.0/adv-chains (0.40s)
+    --- PASS: TestReplay/4.0/adv-context (0.36s)
+    --- PASS: TestReplay/4.0/adv-cors (0.15s)
+    --- PASS: TestReplay/4.0/adv-csrf-cookie (0.01s)
+    --- PASS: TestReplay/4.0/adv-csrf-session (0.08s)
+    --- PASS: TestReplay/4.0/adv-headers (0.08s)
+    --- PASS: TestReplay/4.0/adv-jdbc (12.52s)
+    --- PASS: TestReplay/4.0/adv-logout (0.21s)
+    --- PASS: TestReplay/4.0/adv-method (2.38s)
+    --- PASS: TestReplay/4.0/adv-method-advice (0.48s)
+    --- PASS: TestReplay/4.0/adv-reitti (0.63s)
+    --- PASS: TestReplay/4.0/adv-rules (1.04s)
+    --- PASS: TestReplay/4.0/adv-sessions (0.53s)
+    --- PASS: TestReplay/4.0/anonymous (0.42s)
+    --- PASS: TestReplay/4.0/basic (2.99s)
+    --- PASS: TestReplay/4.0/basic-noerror (0.61s)
+    --- PASS: TestReplay/4.0/chains (0.34s)
+    --- PASS: TestReplay/4.0/chains-default (0.36s)
+    --- PASS: TestReplay/4.0/cors (0.75s)
+    --- PASS: TestReplay/4.0/csrf-cookie (0.29s)
+    --- PASS: TestReplay/4.0/csrf-session (1.10s)
+    --- PASS: TestReplay/4.0/default-user (0.22s)
+    --- PASS: TestReplay/4.0/extra (1.00s)
+    --- PASS: TestReplay/4.0/form (0.61s)
+    --- PASS: TestReplay/4.0/handlers (0.58s)
+    --- PASS: TestReplay/4.0/headers (0.09s)
+    --- PASS: TestReplay/4.0/method (12.68s)
+    --- PASS: TestReplay/4.0/no-entry-point (0.00s)
+    --- PASS: TestReplay/4.0/options (0.44s)
+    --- PASS: TestReplay/4.0/sessions (0.90s)
+    --- PASS: TestReplay/4.0/stateless (0.55s)
+    --- PASS: TestReplay/4.0/text (1.69s)
+    --- PASS: TestReplay/4.0/token (0.27s)
+    --- PASS: TestReplay/4.0/userdetails (0.16s)
+    --- PASS: TestReplay/4.1/adv-basic (1.00s)
+    --- PASS: TestReplay/4.1/adv-chains (0.31s)
+    --- PASS: TestReplay/4.1/adv-context (0.33s)
+    --- PASS: TestReplay/4.1/adv-cors (0.14s)
+    --- PASS: TestReplay/4.1/adv-csrf-cookie (0.01s)
+    --- PASS: TestReplay/4.1/adv-csrf-session (0.07s)
+    --- PASS: TestReplay/4.1/adv-headers (0.06s)
+    --- PASS: TestReplay/4.1/adv-jdbc (4.72s)
+    --- PASS: TestReplay/4.1/adv-logout (0.20s)
+    --- PASS: TestReplay/4.1/adv-method (2.21s)
+    --- PASS: TestReplay/4.1/adv-method-advice (0.43s)
+    --- PASS: TestReplay/4.1/adv-reitti (0.59s)
+    --- PASS: TestReplay/4.1/adv-rules (0.93s)
+    --- PASS: TestReplay/4.1/adv-sessions (0.51s)
+    --- PASS: TestReplay/4.1/anonymous (0.40s)
+    --- PASS: TestReplay/4.1/basic (2.57s)
+    --- PASS: TestReplay/4.1/basic-noerror (0.60s)
+    --- PASS: TestReplay/4.1/chains (0.36s)
+    --- PASS: TestReplay/4.1/chains-default (0.47s)
+    --- PASS: TestReplay/4.1/cors (0.87s)
+    --- PASS: TestReplay/4.1/csrf-cookie (0.27s)
+    --- PASS: TestReplay/4.1/csrf-session (1.00s)
+    --- PASS: TestReplay/4.1/default-user (0.17s)
+    --- PASS: TestReplay/4.1/extra (0.70s)
+    --- PASS: TestReplay/4.1/form (0.51s)
+    --- PASS: TestReplay/4.1/handlers (0.46s)
+    --- PASS: TestReplay/4.1/headers (0.06s)
+    --- PASS: TestReplay/4.1/method (10.68s)
+    --- PASS: TestReplay/4.1/no-entry-point (0.00s)
+    --- PASS: TestReplay/4.1/options (0.40s)
+    --- PASS: TestReplay/4.1/sessions (0.79s)
+    --- PASS: TestReplay/4.1/stateless (0.50s)
+    --- PASS: TestReplay/4.1/text (1.53s)
+    --- PASS: TestReplay/4.1/token (0.23s)
+    --- PASS: TestReplay/4.1/userdetails (0.13s)
+    --- PASS: TestReplay/4.2/adv-basic (0.92s)
+    --- PASS: TestReplay/4.2/adv-chains (0.30s)
+    --- PASS: TestReplay/4.2/adv-context (0.30s)
+    --- PASS: TestReplay/4.2/adv-cors (0.12s)
+    --- PASS: TestReplay/4.2/adv-csrf-cookie (0.01s)
+    --- PASS: TestReplay/4.2/adv-csrf-session (0.06s)
+    --- PASS: TestReplay/4.2/adv-headers (0.06s)
+    --- PASS: TestReplay/4.2/adv-jdbc (6.63s)
+    --- PASS: TestReplay/4.2/adv-logout (0.17s)
+    --- PASS: TestReplay/4.2/adv-method (1.97s)
+    --- PASS: TestReplay/4.2/adv-method-advice (0.43s)
+    --- PASS: TestReplay/4.2/adv-reitti (0.59s)
+    --- PASS: TestReplay/4.2/adv-rules (0.95s)
+    --- PASS: TestReplay/4.2/adv-sessions (0.44s)
+    --- PASS: TestReplay/4.2/anonymous (0.39s)
+    --- PASS: TestReplay/4.2/basic (2.62s)
+    --- PASS: TestReplay/4.2/basic-noerror (0.52s)
+    --- PASS: TestReplay/4.2/chains (0.28s)
+    --- PASS: TestReplay/4.2/chains-default (0.28s)
+    --- PASS: TestReplay/4.2/cors (0.62s)
+    --- PASS: TestReplay/4.2/csrf-cookie (0.23s)
+    --- PASS: TestReplay/4.2/csrf-session (0.84s)
+    --- PASS: TestReplay/4.2/default-user (0.17s)
+    --- PASS: TestReplay/4.2/extra (0.69s)
+    --- PASS: TestReplay/4.2/form (0.46s)
+    --- PASS: TestReplay/4.2/handlers (0.45s)
+    --- PASS: TestReplay/4.2/headers (0.06s)
+    --- PASS: TestReplay/4.2/method (10.53s)
+    --- PASS: TestReplay/4.2/no-entry-point (0.00s)
+    --- PASS: TestReplay/4.2/options (0.40s)
+    --- PASS: TestReplay/4.2/sessions (0.78s)
+    --- PASS: TestReplay/4.2/stateless (0.53s)
+    --- PASS: TestReplay/4.2/text (1.52s)
+    --- PASS: TestReplay/4.2/token (0.23s)
+    --- PASS: TestReplay/4.2/userdetails (0.12s)
+=== RUN   TestEveryFixtureIsReplayed
+--- PASS: TestEveryFixtureIsReplayed (0.00s)
+=== RUN   TestRefusedConfigurations
+    replay_test.go:266: default: security: not implemented: formLogin() without loginPage(...) (the login page Spring Security generates)
+--- PASS: TestRefusedConfigurations (0.00s)
+PASS
+ok  	github.com/marcelocantos/jago/rt/security	768.619s
+?   	github.com/marcelocantos/jago/rt/security/sectest	[no test files]

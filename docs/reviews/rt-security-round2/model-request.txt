@@ -1,5 +1,5 @@
 === RUN   TestModelRequest
-    controller_test.go:61: 200 map[Content-Length:[47] Content-Type:[text/plain;charset=UTF-8]] reader|true|true|true|true|1|true|true|true|GET
+    controller_test.go:66: 200 map[Content-Length:[47] Content-Type:[text/plain;charset=UTF-8]] reader|true|true|true|true|1|true|true|true|GET
 --- PASS: TestModelRequest (0.00s)
 PASS
-ok  	github.com/marcelocantos/jago/.review-r2-generated	0.333s
+ok  	github.com/marcelocantos/jago/.review-r2-generated	0.311s

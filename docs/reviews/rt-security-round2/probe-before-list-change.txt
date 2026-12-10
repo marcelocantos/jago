@@ -1,0 +1,14 @@
+# github.com/marcelocantos/jago/rt/java
+rt/java/blocking.go:846:2: undefined: Deque
+rt/java/collection.go:89:18: undefined: ListIterator
+rt/java/sequenced.go:423:32: undefined: Deque
+rt/java/sequenced.go:428:22: undefined: Deque
+rt/java/more_util.go:49:35: undefined: Deque
+rt/java/more_util.go:52:34: undefined: Deque
+rt/java/array.go:419:8: undefined: ArrayList
+rt/java/array.go:419:20: undefined: ArrayDeque
+rt/java/array.go:419:33: undefined: subList
+rt/java/array.go:421:8: undefined: viewList
+rt/java/array.go:421:8: too many errors
+FAIL	github.com/marcelocantos/jago/rt/security [build failed]
+FAIL

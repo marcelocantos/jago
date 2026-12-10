@@ -44,9 +44,14 @@ mkdir -p "$w/data/recorder/src/shared/java/probe"
 cp "$d"/ReviewChains.java "$d"/ReviewLogin.java "$d"/ReviewController.java "$w/data/recorder/src/shared/java/probe/"
 cp "$d"/*Profile.java "$w/data/recorder/src/boot3/java/recorder/config/"
 cp "$d"/application-review-*.properties "$w/data/recorder/src/main/resources/"
+mkdir -p "$w/data/pilot"
+cp "$d"/groups/*.sql "$w/data/pilot/"
+cp "$d"/groups/GroupConfig.java "$w/data/recorder/src/boot3/java/recorder/config/"
+cp "$d"/groups/*.properties "$w/data/recorder/src/main/resources/"
+cp "$d"/groups/*.txt "$w/data/requests/"
 cp "$d"/review-*.txt "$d"/variations/*.txt "$w/data/requests/"
 for boot in 3.5.16 4.0.2 4.1.2 4.2.0; do
-  profiles=review-matrix,review-cookie,review-session,review-login,adv-basic,adv-headers,adv-logout,adv-method,adv-jdbc
+  profiles=review-matrix,review-cookie,review-session,review-login,adv-basic,adv-headers,adv-logout,adv-method,adv-jdbc,pilot-review-groups
   if [ "$boot" = 4.0.2 ]; then profiles="$profiles,review-model"; fi
   go run ./rt/security/testdata/recorder/driver -boot "$boot" -profiles "$profiles" -dir "$w/data" -scratch "$w/variants-build" || exit 1
 done
@@ -71,10 +76,12 @@ The review compiled the full form chain and the independent one-member unsupport
 ```sh
 go test -tags jagoreview -v -count=1 ./.review-r2-generated
 cp "$d"/pack/*_test.go "$f/rt/security/"
-go test -tags jagoreview -v -count=1 -run '^TestReview(Variations|Negotiation|Services)$' ./rt/security
+go test -tags jagoreview -v -count=1 -run '^TestReview(Variations|Negotiation|Services|Groups)$' ./rt/security
 REVIEW_PROPERTIES="$d/properties.tsv" go test -tags jagoreview -v -count=1 "$d/replay/startup_test.go"
 uv run --no-project python "$d/tabulate.py" > "$w/outcomes.tsv"
 cmp "$w/outcomes.tsv" "$d/outcomes.tsv"
 ```
 
-The replay tests exit nonzero on the documented HTTP differences. The service tests for method authorization and PostgreSQL additionally compare the SQL transcripts. The ledger generator reads the compressed recordings in this directory and operates offline. The single translated controller exchange has its own JVM recording and Go test transcript.
+The replay tests exit nonzero on the documented HTTP differences. The service tests for method authorization and PostgreSQL additionally compare the SQL transcripts. The ledger generator reads the compressed recordings in this directory and operates offline. The single translated controller exchange has its own paired recording and Go test transcript, and appears in the same outcome ledger.
+
+For historical attribution the same pilot probe was run on 4ee74f05 and e92296f4. The runtime-only command was `go build ./rt/java` at 308f6ccf and its parent. The historical builds used a private GOCACHE after a shared-cache object disappeared during linking. The PostgreSQL group recorder on Boot 3.5 was retried after the same transient cache fault.

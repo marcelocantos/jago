@@ -12,7 +12,7 @@ FRAMING = {"Content-Length", "Transfer-Encoding"}
 LINES = ("3.5", "4.0", "4.1", "4.2")
 PROFILES = (
     "review-matrix", "review-login", "review-cookie", "adv-basic",
-    "adv-headers", "adv-logout", "adv-method", "adv-jdbc",
+    "adv-headers", "adv-logout", "adv-method", "adv-jdbc", "pilot-review-groups",
 )
 
 
@@ -44,7 +44,8 @@ def main():
                      "Go status", "outcome", "class", "differences [Spring,Go]"))
     with tarfile.open(HERE / "recordings.tar.gz", "r:gz") as archive:
         for line in LINES:
-            for profile in PROFILES:
+            profiles = (*PROFILES, "review-model") if line == "4.0" else PROFILES
+            for profile in profiles:
                 recorded = load(archive, "spring", line, profile)
                 replay = load(archive, "go", line, profile)
                 for left, right in zip(recorded, replay, strict=True):
@@ -54,7 +55,7 @@ def main():
                     diff = differences(left, right)
                     spring, go = (row["response"]["status"] for row in (left, right))
                     outcome = "MISMATCH" if diff else "MATCH"
-                    kind = ""
+                    kind = "—"
                     if diff:
                         if spring in (401, 403) and 200 <= go < 300:
                             kind = "ADMITS-WHERE-SPRING-DENIES"
@@ -65,7 +66,7 @@ def main():
                     counts[outcome, kind] += 1
                     writer.writerow((line, profile, req["id"], req["method"], req["path"],
                                      spring, go, outcome, kind,
-                                     json.dumps(diff, separators=(",", ":")) if diff else ""))
+                                     json.dumps(diff, separators=(",", ":"))))
     print(dict(counts), file=sys.stderr)
 
 

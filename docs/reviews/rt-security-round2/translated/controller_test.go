@@ -54,6 +54,11 @@ func TestModelRequest(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if dir := os.Getenv("REVIEW_GO_RECORDS"); dir != "" {
+		if err := sectest.Save(filepath.Join(dir, "model-"+line+".json"), &sectest.File{Exchange: out}); err != nil {
+			t.Fatal(err)
+		}
+	}
 	got := out[0].Response
 	if want.Response.Status != 200 || got.Status != want.Response.Status || !reflect.DeepEqual(got.Headers, want.Response.Headers) || !bytes.Equal(got.Body, want.Response.Body) {
 		t.Fatalf("Spring %+v Go %+v", want.Response, got)

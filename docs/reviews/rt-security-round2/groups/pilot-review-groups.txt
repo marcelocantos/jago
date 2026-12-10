@@ -1,0 +1,14 @@
+GET /api/catalogue
+Authorization: ${basic:cataloguer:fixture}
+
+GET /api/catalogue
+Authorization: ${basic:visitor:fixture}
+
+GET /api/catalogue
+Authorization: ${basic:former:fixture}
+
+GET /api/catalogue
+Authorization: ${basic:onleave:fixture}
+
+GET /api/browse
+Authorization: ${basic:visitor:fixture}

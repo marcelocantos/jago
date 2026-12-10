@@ -1,0 +1,12 @@
+=== RUN   TestReviewGroups
+=== RUN   TestReviewGroups/3.5
+=== RUN   TestReviewGroups/4.0
+=== RUN   TestReviewGroups/4.1
+=== RUN   TestReviewGroups/4.2
+--- PASS: TestReviewGroups (16.69s)
+    --- PASS: TestReviewGroups/3.5 (3.84s)
+    --- PASS: TestReviewGroups/4.0 (4.05s)
+    --- PASS: TestReviewGroups/4.1 (4.14s)
+    --- PASS: TestReviewGroups/4.2 (4.67s)
+PASS
+ok  	github.com/marcelocantos/jago/rt/security	17.059s

@@ -1708,3 +1708,19 @@ J35; three rounds have each cost a day at this machine's load).
 
 **Reversal cost.** None. The repair is additive, and the verdict is
 not changed by it.
+
+**Addendum, 11 December: who runs the check.** I wrote above that I
+would run the reviewer's cases myself. They are instead run by a
+Claude Sonnet 5.5 test runner on commit 6f62023e, briefed to follow
+the reviewer's own procedure (`docs/reviews/rt-jdbc-round3/README.md`),
+change nothing, and commit raw outputs with a table of case, line and
+MATCH or DIFFERS (`docs/reviews/rt-jdbc-repair-check/`); I read the
+raw outputs and write the conclusion. Reason: the owner's instruction
+to keep work off Fable where a weaker model can do it, and running a
+written procedure is such work. What this costs: the runner is the
+maker's vendor, though not the maker's model or session, and it has no
+judgement to exercise, since the cases and the reference recordings
+are the reviewer's. The maker has also reported its own run of the
+same cases (all match except the two the reviewer built to differ);
+that run is the maker's and counts for nothing here. A deviation from
+my own earlier wording, not from a target.

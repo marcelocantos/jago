@@ -20,15 +20,19 @@ fixture is written or edited by hand.
 
 | Line | Recorded from | Exchanges | Replayed |
 |---|---|---|---|
-| `boot-3.5` | Boot 3.5.16, Spring 6.2.19, Tomcat 10.1.55, Jackson 2.21.4, Hibernate Validator 8.0.3 | 2,160 | all |
-| `boot-4.0` | Boot 4.0.2, Spring 7.0.3, Tomcat 11.0.15, Jackson 3.0.4, Hibernate Validator 9.0.1 | 2,160 | all |
+| `boot-3.5` | Boot 3.5.16, Spring 6.2.19, Tomcat 10.1.55, Jackson 2.21.4, Hibernate Validator 8.0.3 | 2,409 | all |
+| `boot-4.0` | Boot 4.0.2, Spring 7.0.3, Tomcat 11.0.15, Jackson 3.0.4, Hibernate Validator 9.0.1 | 2,409 | all |
 
 `TestFixtures` builds the recorder's Go side for each recorded profile
 from the witness dumps recorded with it, the way generated code does
 ([webtest](webtest/adapter.go)), and replays every exchange: status,
 every header except `Content-Length` and `Transfer-Encoding`, and the
-body as text. Two exchanges per profile belong to one operation the pack
-refuses (below) and are not compared.
+body as text, and whether the server dropped the connection mid-body.
+The exchanges that belong to an operation the pack refuses by name
+(below), to a request it refuses, or to declared residue are not
+compared; the test's log line for each profile counts them, and a
+profile whose whole configuration or registration is refused is
+replayed as that refusal (`refusedProfiles`).
 
 By request list (each line): routing 62, conditions 296, bind-path 219,
 bind-param 390, bind-header 66, bind-body 276, response 162, errors
@@ -38,6 +42,32 @@ bind-param 390, bind-header 66, bind-body 276, response 162, errors
 `@ExceptionHandler(Exception.class)` advice), `jackson-a` (another
 mapper configuration) and `pilot` (a context path and the pilot
 service's advice).
+
+The repair of the first review added these profiles, recorded on both
+lines (each is a Spring Boot profile of the same recorder; the
+controllers are under `recorder.rv`):
+
+| Profile | What it records | Replayed as |
+|---|---|---|
+| `views` | a `@Controller` whose methods return a view name or a model, beside methods whose results are bodies | the view-returning controller is refused by name; the bodies are compared |
+| `viewadvice` | `@ControllerAdvice` returning a `String` without `@ResponseBody` | registration fails naming the method |
+| `bodyadvice` | advice whose results are bodies (`@ResponseBody`, `@RestControllerAdvice`, `ResponseEntity`) | compared |
+| `async` | `Callable`, `DeferredResult`, `CompletableFuture`, `StreamingResponseBody`, `SseEmitter` | refused by name |
+| `rvbind` | path variables named `{item-id}`, `{item_id}`, `{ItemID}`, `{naïve}`, `{a$b}`, `{*rest-of}`, a hyphenated name with a regex, a Java name that differs from the template's | compared |
+| `rvjson` | self-reference, a two-object cycle, a map that holds itself, a finite chain deeper than the limit, the size of the partial output at which Tomcat commits, beans read and written back (initialisers, constructor and setters that compute, a record) | compared |
+| `container` | the 8192-byte request-head limit (one header, two, many, the request line), the targets Tomcat refuses, `CONNECT`, `TRACE`, a form body at and past 2MB, multipart | compared; five requests are declared residue |
+| `headerlimit` | `server.max-http-request-header-size=16KB` | compared |
+| `errcfg` | `include-path=never` and a custom `path` | compared |
+| `reasons` (and `problem`) | the reason phrase of 36 statuses in Boot's error body and in a problem's title (`/err/rse?code=`), including the ones Spring 7 renamed (413, 422) or dropped (419, 420) | compared |
+| `removed` | seventeen properties Boot has removed (deprecation level `error`), a 9000-byte header, a 404, non-ASCII text | compared: the answers are those of an application that sets nothing |
+| `compress`, `latin`, `whitelabel` | `server.compression.*`, `server.servlet.encoding.*` and `spring.servlet.encoding.*`, `server.error.whitelabel.enabled=false` | the configuration is refused by name; what Spring did is recorded as the reason |
+| `jackson-zone` | `spring.jackson.serialization.write-dates-with-zone-id` (Boot 3 only) | `rt/json` refuses the mapper by name |
+
+`testdata/httpstatus` holds `HttpStatus` of each line, read out of the
+recorder builds by `HttpStatusTable.java` (the reason phrases and status
+names the pack uses are generated from it); `testdata/pathvars` holds
+what each line's `PathPatternParser` makes of variable names;
+`testdata/configmeta` holds the properties each line's Boot jars bind.
 
 Other tests:
 
@@ -94,7 +124,25 @@ through the same function, so the bytes on the wire are the same.
 
 A request list is line-based: `METHOD target`, headers, `> body`,
 `>> "a Go-quoted body"`, `@ option`; blocks are separated by blank
-lines. Profiles whose properties exist on one Boot major only carry
+lines. A request target, a header value or an option may carry
+`${repeat:c:n}` (n copies of c), and `@ body-repeat=c:n` appends that
+many to the body lines, so a request of megabytes is a line of the list
+and of the fixture; `@ raw="..."` sends exactly those bytes (a request
+line without a version), and a reply that is not HTTP is recorded with
+status 0; `@ refused=<what>` marks a request the pack must refuse by
+name, and `@ residue=<name>` one whose Go answer is pinned
+(Declared residue). A response whose chunked body the server never
+finished is recorded with `aborted`.
+
+The tables derived from the Boot jars are regenerated from the recorder
+builds the same way (the recorder `lib` directory is
+`install/recorder/lib` of the build):
+
+```bash
+testdata/httpstatus/record.sh <lib> 3.5 && testdata/httpstatus/record.sh <lib4> 4.0 && go run ./internal/genstatus
+testdata/pathvars/record.sh   <lib> 3.5 && testdata/pathvars/record.sh   <lib4> 4.0
+go run ./internal/genconfig -extract <lib> -line 3.5 && go run ./internal/genconfig -extract <lib4> -line 4.0 && go run ./internal/genconfig
+``` Profiles whose properties exist on one Boot major only carry
 `# only-boot=<major>` and are skipped on the other (`jackson-b`,
 `jackson-c`: Boot 4 cannot bind their `spring.jackson.*` names).
 
@@ -138,11 +186,37 @@ lines. Profiles whose properties exist on one Boot major only carry
 - **The container.** A context path; sessions and `JSESSIONID`;
   `sendError` followed by the error dispatch through the filters;
   redirects made absolute; what Tomcat refuses before Spring sees it
-  (TRACE, an encoded slash, backslash or NUL, a fragment, an escape
-  that is not UTF-8, a path outside the context), with its error page.
+  (TRACE, `CONNECT`, an encoded slash, backslash or NUL, a fragment, an
+  escape that is not UTF-8, a path outside the context), with its error
+  page; the limit on the request line and headers (8192 bytes in all,
+  `server.max-http-request-header-size`: 400 and Tomcat's page past it);
+  a form body past 2MB (Tomcat 10 parses none of it, Tomcat 11 answers
+  413 when a parameter is read); what Tomcat has already sent when a
+  response body fails half way (the partial JSON, closed, is a 200 once
+  more than its 8192-byte buffer has been written).
 - **Proxying.** With an upstream configured, every request the Go side
-  has no converted handler for goes to the Java service unchanged:
-  method, path, query, headers and body.
+  has no converted handler for goes to the Java service as the client
+  sent it, and the service's answer comes back as it wrote it
+  ([proxy.go](proxy.go)): the request line and target byte for byte,
+  `Host`, every header with its values (nothing is added: no
+  `Accept-Encoding`, no `User-Agent`, no `X-Forwarded-For`;
+  `Proxy-Authorization`, `Connection`, `Keep-Alive`, `TE`, `Trailer`,
+  `Upgrade` and `Expect` are forwarded), the body framed as the client
+  framed it (`Content-Length`, or chunked with its trailers), `Expect:
+  100-continue` held until the service answers, an upgrade as a tunnel.
+  The response is the service's own bytes: its status line with its
+  reason phrase (Tomcat sends none: `HTTP/1.1 200 `), its headers
+  without a `Date` or `Content-Type` it did not send, the body whole
+  (compressed or not, chunked with its trailers, close-delimited), a
+  `101` as a tunnel. `TestProxyForwardsWhatTheClientSent`,
+  `TestProxyUpgrade` and `TestProxyDeclaredResidue` use a raw upstream
+  that records the bytes it receives.
+- **Configuration is default-deny** ([properties.go](properties.go)):
+  every property the Boot jars bind under `server.*`, `spring.mvc.*`,
+  `spring.web.*`, `spring.servlet.*`, `spring.http.*`,
+  `spring.jackson.*`, `spring.validation.*` and `spring.resources.*` is
+  honoured (with a recording), harmless (with a reason) or refused by
+  name; see "Configuration properties" below.
 
 ### Boot 4.0 against Boot 3.5
 
@@ -167,13 +241,37 @@ Each is selected by `Config.Boot` and held to the `boot-4.0` fixtures.
 Refused by name; the operation then stays on Java (with an upstream) or
 answers 501 with `X-Jago-Not-Converted` (without one):
 
+- **a result that is not a body.** A `String` returned without
+  `@ResponseBody` (on the method or its class, `@RestController`
+  included) is a view name to Spring, and any other object a model
+  attribute: Spring forwards, redirects (`redirect:`) or finds no view
+  (the static resource handler's 404). This pack does not implement view
+  resolution, so such a method is refused: a handler's operation stays on
+  Java, a controller's own `@ExceptionHandler` of that kind refuses every
+  operation of the controller, and an advice method of that kind fails
+  registration, naming the method (`MVCRoute.ReturnRefusal`,
+  `MVCHandler.ReturnRefusal`, `MVCAdvice.ReturnRefusal`; recorded in the
+  `views` and `viewadvice` profiles). A `void` method counts as a body
+  only with `@ResponseStatus` or the response as a parameter. `String`
+  is written as text only where `@ResponseBody` says so;
+- **asynchronous results**: `Callable`, `DeferredResult`,
+  `CompletableFuture`, `WebAsyncTask`, `SseEmitter`,
+  `ResponseBodyEmitter`, `StreamingResponseBody`, reactive types (the
+  `async` profile);
+- **XML**: a converted mapping that produces or consumes `application/xml`,
+  `text/xml` or `+xml` (`App.Register`);
 - a `java.time` parameter without `@DateTimeFormat` (Spring parses it in
   a locale's short style), `@DateTimeFormat` by style, and conversion to
   a type not listed above;
 - `@ModelAttribute`, `@RequestPart` and multipart, `@SessionAttribute`,
   `@MatrixVariable`, `HttpEntity` parameters, `UriComponentsBuilder` as
   a parameter, `Principal`: any parameter without one of the binding
-  annotations above;
+  annotations above. A multipart request to a converted handler is
+  answered 501 (or proxied): Spring parses its parts into parameters
+  before the handler runs (`container` profile);
+- a path variable whose name Spring's `PathPatternParser` refuses
+  (`{a.b}`, `{2y}`, `{-a}`: a Java identifier, hyphens after the first
+  character) is an error at registration, with Spring's own text;
 - Spring MVC's built-in method validation (constraints on the
   parameters of a controller that is not `@Validated`), constraints on
   a return value, validation groups, class-level and composed
@@ -182,33 +280,129 @@ answers 501 with `X-Jago-Not-Converted` (without one):
   in a message template;
 - `@CrossOrigin(originPatterns)`, a headers condition this package
   cannot express, an upstream with a path prefix;
-- Boot lines other than 3.x and 4.x; `server.error.include-stacktrace`,
-  `spring.mvc.servlet.path`, `spring.mvc.pathmatch.matching-strategy`,
-  content negotiation by parameter and
-  `server.forward-headers-strategy` set away from their defaults.
+- Boot lines other than 3.x and 4.x;
+- **configuration**: every property under a prefix the packs own that is
+  neither honoured nor on the harmless list, set to anything but Spring's
+  default ("Configuration properties", below);
+- **static resources**: `CheckStaticResources` refuses an application
+  whose packaged resources hold files under `static/`, `public/`,
+  `resources/` or `META-INF/resources/` (`New` calls it when
+  `Config.Classpath` is set and there is no upstream).
 
-Not implemented and not detected by this package (the generator must
-not convert an application that relies on them): view resolution and
-any non-`@ResponseBody` controller, `HandlerInterceptor`s,
-`ResponseBodyAdvice`/`RequestBodyAdvice`, custom `HttpMessageConverter`s
-and argument resolvers, async results (`DeferredResult`, `Callable`,
-`SseEmitter`), locale resolution beyond `Accept-Language` for the
-whitelabel page, XML, static resources (every unmapped path is a 404),
-global CORS configuration (`addCorsMappings`).
+### Not implemented, and who refuses it
 
-Declared residue (verified by hand, not by the oracle):
+Every feature this pack does not implement has a refuser, and
+`TestUnimplementedFeaturesHaveARefuser`, `TestViewReturnsAreRefusedByName`,
+`TestXMLRoutesAreRefusedByName` and `TestStaticResourcesAreRefused` show
+it. There are two kinds of refuser. A **registration or configuration
+refusal** is this package's (the rows marked R). A **closure blocker** is
+a framework type with no entry in `packs/models/*.yaml`: the transpiler's
+closure analysis cannot translate an application that uses it and
+reports it before this pack is asked anything (the test checks the type
+is absent from every model file).
 
-- Go's HTTP server answers a request line it cannot parse (a malformed
-  percent escape, `CONNECT` with a path) with its own 400 before any
-  handler runs; Tomcat answers with its error page. Both refuse.
+| Feature | Refuser |
+|---|---|
+| view resolution, any non-`@ResponseBody` controller | R: `ReturnRefusal`; blockers `ModelAndView`, `View`, `ViewResolver`, `Model` |
+| `HandlerInterceptor`, `WebMvcConfigurer.addInterceptors` | blocker: no model entry for `HandlerInterceptor`, `InterceptorRegistry`, `WebMvcConfigurer` |
+| `ResponseBodyAdvice`, `RequestBodyAdvice` | blocker: no model entry |
+| custom `HttpMessageConverter`s (and Boot's `HttpMessageConverters`) | blocker: no model entry |
+| custom argument resolvers and return value handlers | blocker: no model entry for `HandlerMethodArgumentResolver`, `HandlerMethodReturnValueHandler` |
+| asynchronous results | R: `ReturnRefusal` (and `spring.mvc.async.request-timeout` is harmless because of it); blockers `DeferredResult`, `WebAsyncTask`, `SseEmitter`, `ResponseBodyEmitter`, `StreamingResponseBody` |
+| XML | R: `App.Register` for a converted mapping; blockers for the XML converters and `XmlMapper` |
+| static resources | R: `CheckStaticResources`, `spring.web.resources.*` and `spring.mvc.static-path-pattern` refused; blockers `ResourceHttpRequestHandler`, `ResourceHandlerRegistry` |
+| global CORS (`addCorsMappings`) | blocker: no model entry for `CorsRegistry`, `WebMvcConfigurer` (Spring Security's own CORS filter is rt/security's) |
+| locale resolution | R: `spring.web.locale`; blockers `LocaleResolver`, `LocaleChangeInterceptor` |
+| multipart | R: a parameter without a binding annotation, and a multipart request; blockers `MultipartFile`, `MultipartResolver` |
+| MVC's own configuration classes, exception resolver beans, content negotiation and path matching configurers | blocker: no model entry |
+| compression, other character encodings, TLS, HTTP/2, `server.servlet.session.*`, the other Tomcat settings that change an answer | R: refused properties |
+
+### Declared residue
+
+Verified by hand or pinned by a test, not matched by the oracle:
+
+- Go's HTTP server parses the request line before any handler and answers
+  what it cannot parse with its own `400 Bad Request` (a plain-text
+  body), where Tomcat answers 400 with its error page: a malformed
+  percent escape in the path (`bad-percent-path`, `bad-percent`), a raw
+  NUL byte in the target (`nul-raw`; `%00` is matched), and a request
+  line without a version (`no-version`: Tomcat serves it as HTTP/0.9, a
+  bare body with no status line). The Go answers are pinned
+  by `TestFixtures` (the `residue` table); Tomcat's are recorded in the
+  `container` profile (`container.txt`, requests marked `@ residue=`).
+  The header-size limit is measured from what Go parsed: a header
+  written with unusual whitespace around its value (which Go trims), or
+  folded, can differ from Tomcat's count by those bytes.
+- The proxy forwards what Go's server parsed: header names arrive in
+  canonical form (`te` is `Te`), their order is alphabetical by name
+  (repeated values keep their order), and a `POST` with neither a
+  `Content-Length` nor a body reaches the service as it came, without
+  one. `TestProxyDeclaredResidue` captures these.
+- Tomcat 11's exception for a form body past 2MB is not named by the
+  recordings (only the 413); the class used here is a stand-in
+  (`org.apache.tomcat.util.http.PostTooLargeException`).
 - The identity hash in `Failed to convert … value: '[Ljava.lang.String;@…'`.
+
+### Configuration properties
+
+`ConfigFromProperties` (or `ConfigFromSource`, for a source that can list
+its keys, which also sees an entry of a map such as
+`spring.mvc.contentnegotiation.media-types.xml` and a property in any of
+the binder's relaxed spellings) is **default-deny**. The properties the
+auto-configuration behind these packs binds are extracted from
+`META-INF/spring-configuration-metadata.json` of each line's Boot jars
+(`testdata/configmeta`, `go run ./internal/genconfig`), 320 properties on
+Boot 3.5 and 280 on Boot 4.0 under the prefixes `server.`,
+`spring.mvc.`, `spring.web.`, `spring.servlet.`, `spring.http.`,
+`spring.jackson.`, `spring.validation.`, `spring.resources.` and
+`spring.mandatory-file-encoding`. [properties.go](properties.go) puts each
+in one set:
+
+- **honoured**, with a recorder profile that sets it
+  (`TestHonouredPropertiesHaveRecordings`): `server.servlet.context-path`,
+  `spring.mvc.problemdetails.enabled`, the error properties
+  (`server.error.*` on Boot 3, `spring.web.error.*` on Boot 4:
+  `include-message`, `include-binding-errors`, `include-exception`,
+  `include-path`, `path`), `server.max-http-request-header-size`, and all
+  of `spring.jackson.*`, which reaches the pack through the witness (the
+  application's own `ObjectMapper`, whose every feature, date format, time
+  zone, inclusion and naming strategy the dump records; `rt/json` refuses a
+  setting it does not implement);
+- **harmless**, with a one-line reason: what only tunes the container
+  (threads, connection backlog and timeouts, access log), applies to
+  features that are refused anyway (`spring.mvc.async.*`,
+  `spring.mvc.format.*`, `spring.servlet.multipart.*`, `spring.mvc.view.*`),
+  is inert while a refused setting is off (`server.compression.*` other
+  than `enabled`), or has been **removed** by Boot (deprecation level
+  `error`: Boot's binder ignores it, shown by the `removed` profile, so
+  `server.max-http-header-size=16KB` does not move the header limit, and
+  `server.error.*` does nothing on Boot 4);
+- **refused**: any other, unless set to Spring's own default (the
+  metadata's default, or the unset behaviour). Refused although they sound
+  harmless: `server.compression.enabled` (recorded in `compress`),
+  `server.servlet.encoding.*` on Boot 3 and `spring.servlet.encoding.*` on
+  Boot 4 (`latin`: the charset of responses and of form decoding),
+  `server.error.whitelabel.enabled=false` (`whitelabel`),
+  `server.tomcat.max-http-form-post-size`, `max-swallow-size`,
+  `server.servlet.session.*`, `spring.web.locale`,
+  `spring.mvc.hiddenmethod.filter.enabled`,
+  `spring.mvc.contentnegotiation.*`, `server.error.include-stacktrace`.
+
+`TestEveryBindablePropertyIsClassified` fails when a property of either
+line is in none of the sets, `TestRefusedPropertiesAreRefusedByName`
+sets every refused property of each line and checks the start stops
+naming it, and `TestReviewedSilentAcceptances` names the properties the
+first review found accepted without effect.
 
 ## For the generator
 
 Startup:
 
 ```go
-cfg, err := web.ConfigFromProperties("4.0", env.Get)   // the application's Boot line and configuration
+cfg, err := web.ConfigFromSource("4.0", &web.PropertySource{Get: env.Get, Keys: env.Keys}) // the application's Boot line and configuration
+// web.ConfigFromProperties("4.0", env.Get) is the same without the keys: it sees every property the Boot jars
+// bind, not an entry of a map the application invents. Both are default-deny (properties.go).
+cfg.Classpath = classpath                               // the packaged resources, when there is no upstream: static content is refused
 cfg.JSON = mapper                                       // rt/json, from the witness
 cfg.Java = webjava.Java()                               // rt/java
 cfg.Upstream = "http://127.0.0.1:8081"                  // the Java service; "" when everything is converted
@@ -221,6 +415,23 @@ app, err := web.New(cfg)
 **Every** handler mapping the witness reports is registered, converted
 or not, because the mapping Spring chooses depends on all of them. One
 left on Java has a nil `Handler`.
+
+Before a converted route, an `@ExceptionHandler` or an advice bean is
+registered, ask the dump whether this pack can write its result:
+
+```go
+if err := route.ReturnRefusal(mvc); err != nil { /* leave the operation on Java */ }
+if err := mvc.ControllerReturnRefusal(class); err != nil { /* every operation of the controller stays on Java */ }
+if err := advice.ReturnRefusal(); err != nil { /* registration fails, naming the method */ }
+```
+
+A `String` is `c.Text(s)` only when `@ResponseBody` (on the method or
+the class) says it is a body; without it Spring resolves a view name and
+these functions refuse the method. They need the dump's `responseBody`
+(the recorder's witness writes it); for a dump without it they fall back
+to what the controller class's annotations say, which refuses more.
+`app.Register(route)` is `Handle` with the refusal (an XML mapping) as
+an error instead of a panic.
 
 A route (from one `routes[]` entry of the MVC dump):
 
@@ -261,7 +472,7 @@ Results:
 
 | Java | Go |
 |---|---|
-| `String` | `c.Text(s)` |
+| `String`, a body (`@ResponseBody`, `@RestController`) | `c.Text(s)`; without `@ResponseBody` the method is refused (above) |
 | `void` | nothing |
 | a `@ResponseBody` value | `c.Body(type, v)` |
 | `ResponseEntity<T>` | `c.Entity(e, typeOfT)`; nil type for a wildcard, `Void` or `String` |
@@ -303,9 +514,13 @@ JSON descriptors: `witness.Build(dump, webjava.JDK(), accessors)`
 
 The proxy fallback needs nothing emitted beyond `Config.Upstream` and
 the nil `Handler`s: a request is proxied when the mapping Spring would
-choose is not converted, or when no mapping matches (the Java service
-then answers its own 404 or 405). Filters do not run for proxied
-requests.
+choose is not converted, when no mapping matches (the Java service
+then answers its own 404 or 405), or when a multipart request reaches a
+converted handler. Filters do not run for proxied requests.
+
+A bean type is readable only through the constructor the generator
+supplies: `witness.BeanAccessors.New` is the translated default
+constructor, with its field initialisers ([rt/json](../json/README.md)).
 
 The model files are
 [spring-web.yaml](../../packs/models/spring-web.yaml),
@@ -348,6 +563,9 @@ is the reference implementation.
 the advice beans of the booted application:
 
 - `routes[]`: `controller`, `method` (`Method.toGenericString()`),
+  `responseBody` (whether Spring writes the return value as a body:
+  `@ResponseBody` on the method or the class, directly or as a
+  meta-annotation; the rule of `RequestResponseBodyMethodProcessor`),
   `paths`, `methods`, `params`, `headers`, `consumes`, `produces` (the
   `RequestMappingInfo`'s own expressions), `responseStatus`,
   `returns` (generic), and `parameters[]` with `name`, `type`
@@ -363,7 +581,8 @@ the advice beans of the booted application:
   when Spring MVC's own method validation applies; `none`), and the
   validator's `ParameterDescriptor`s and return-value descriptor.
 - `controllers`: each controller's `@ExceptionHandler` methods
-  (`method`, `exceptions`, `parameters`, `responseStatus`, `returns`);
+  (`method`, `exceptions`, `parameters`, `responseStatus`, `returns`,
+  `responseBody`);
   `controllerTypes`: its class with superclasses and interfaces, and
   its annotation types, for advice selectors.
 - `advice[]`: `class`, `order`, `basePackages`, `basePackageClasses`,
@@ -395,6 +614,9 @@ application's environment, not the dumps.
 | `internal/fixture`, `internal/record` | the fixture format and the recording driver |
 | `testdata/recorder/` | the Spring Boot recorder; `src/jackson2`, `src/jackson3` hold what touches Jackson |
 | `testdata/requests/`, `testdata/witness.txt` | the committed inputs |
+| `testdata/httpstatus`, `testdata/pathvars`, `testdata/configmeta` | what each Boot line's Spring and jars say: `HttpStatus`, path variable names, bindable properties (generators `internal/genstatus`, `internal/genconfig`) |
+| `properties.go`, `properties_table.go` | the default-deny configuration rules and the generated table of bindable properties |
+| `proxy.go` | the reverse proxy to the Java service |
 | `testdata/fixtures/boot-<line>/<profile>/` | what real Spring answered, and the dumps |
 | `testdata/modelprobe/` | the Java probe of the model files |
 | [DECISIONS.md](DECISIONS.md) | the judgement calls |

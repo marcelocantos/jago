@@ -203,3 +203,134 @@ Java. Not listing the annotation would refuse the class at translation
 for no gain. The OpenAPI annotations are listed as documentation-only
 (sourced: nothing in spring-web or spring-webmvc refers to them).
 **Reversal.** Remove entries.
+
+## W21. A result that is not a body is refused, never written as text
+
+**Question.** What does the pack do with a `String` returned from a
+handler or an advice method that has no `@ResponseBody`?
+**Choice (the architect's ruling).** Refuse the method by name at
+registration. A handler's operation stays on Java; a controller's own
+`@ExceptionHandler` of that kind refuses every operation of the
+controller (an exception from any of them could reach it); an advice
+method of that kind fails registration, naming the method, because
+advice applies to every operation of the controllers it selects.
+`void` is a body only with `@ResponseStatus` or the response as a
+parameter; `ResponseEntity`, `HttpEntity` and `ProblemDetail` are
+written without `@ResponseBody`. Asynchronous return types are refused
+whatever `@ResponseBody` says. **Alternatives.** Implement what Spring
+writes when no view resolves (the 404 the review recorded): not chosen,
+because `redirect:` and `forward:` are also view names and the answer
+depends on every view resolver bean. **Why.** Measured (`views`,
+`viewadvice`, `async` profiles, both lines): a view name is a 404, a 302
+or a forward, never the text. **Cost.** An application whose controllers
+use views stays on Java. **Reversal.** Implement view resolution.
+
+## W22. The dump says whether a result is a body
+
+**Choice.** The MVC dump gains `responseBody` for each route and
+`@ExceptionHandler` method, computed as
+`RequestResponseBodyMethodProcessor.supportsReturnType` does (the
+method's or its containing class's `@ResponseBody`, directly or as a
+meta-annotation). A dump without it falls back to the controller
+class's annotation types, which refuses more. **Why.** `@ResponseBody`
+on one method of a `@Controller` is common. The recorder's witness
+writes it; the copy of the witness in `internal/witness` is the
+generator's to update (the fallback keeps its dumps safe, refusing a
+method-level `@ResponseBody` in a `@Controller`).
+
+## W23. Reason phrases and status names are generated from Spring
+
+**Question.** Boot 4 says "Unprocessable Content" for 422. **Choice.**
+`testdata/httpstatus/HttpStatusTable.java` dumps the `HttpStatus` enum of
+each line (every constant, and the constant `resolve(code)` answers for
+every code), `internal/genstatus` writes `status_table.go`, and every
+reason phrase the pack writes (`error` in Boot's body, a problem's
+title, `HttpStatus.getReasonPhrase()`) reads the selected line's table.
+A process runs one Boot line, which `New` (or `UseBoot`) selects for the
+members that have no application in hand. **Measured.** 6.2.19 and 7.0.3
+differ for 413 (Payload Too Large, Content Too Large), 421, 422 and
+the codes 305, 419 and 420, which 7 drops.
+
+## W24. Configuration is default-deny, with three explicit sets
+
+**Choice (the architect's ruling).** Honoured, harmless with a reason, or
+refused; the list is built from the Boot jars' own metadata
+(`testdata/configmeta`) and a test fails when a property of either line
+is in none of them. A refused property set to Spring's default is
+accepted. **Judgements.** (1) A property deprecated at level `error` is
+ignored by Boot's binder, so it is harmless: measured by the `removed`
+profile (seventeen of them, both lines). It follows that
+`server.servlet.encoding.*` does nothing on Boot 4 and `server.error.*`
+does nothing on Boot 4, as the review measured. (2) `spring.jackson.*`
+is honoured as a whole, through the witness, which reads the effective
+mapper; what `rt/json` does not implement it refuses by name when the
+mapper is built. (3) Compression and a character encoding other than
+UTF-8 are refused, not implemented: the architect allowed either, and
+compression needs Tomcat's size, mime-type, user-agent and `Vary` rules
+and its weakening of ETags, none of which a converted operation needs.
+(4) `server.error.whitelabel.enabled=false` is refused: the answer is the
+view `error`, which Spring does not find (recorded). (5) The pack cannot
+list the keys of a source it is given only `Get` of; map-valued
+properties whose keys an application invents are seen only through
+`ConfigFromSource`.
+
+## W25. Tomcat's request-head limit is reproduced from what Go parsed
+
+**Choice.** The request line, every header line and the blank line, as
+the client sent them, may total `server.max-http-request-header-size`
+bytes (8192 by default); past it the answer is Tomcat's 400 page.
+**Measured.** The boundary is exactly 8192 on both lines (8192 passes,
+8193 is 400), counts the request line and is the total, not a limit per
+header; 16KB moves it to 16384. **Residue.** Go has parsed and trimmed
+the head: the size is rebuilt from the parsed request, so whitespace
+around a value that Go trims is not counted.
+
+## W26. The proxy writes the request and relays the response itself
+
+**Question.** How can the Java service see what the client sent?
+**Choice.** Neither `httputil.ReverseProxy` nor `http.Transport`
+(`proxy.go`). **Why.** Measured by the first review and again here: they
+add `Accept-Encoding: gzip` and a `User-Agent`, drop `Connection`,
+`Keep-Alive`, `Trailer`, `Upgrade` and `Proxy-Authorization`, decode a
+gzip body, and write the status line with Go's reason phrase (Tomcat
+sends none). The proxy dials the service, writes the request head and
+body as the client framed them, and relays the response bytes. **Cost.**
+One connection per proxied request, no pooling. **Residue.** Names in
+canonical form and sorted, because Go's server parsed the request first.
+
+## W27. What Tomcat has committed is emulated for a failed JSON write
+
+**Choice.** `rt/json` returns the partial text of a failed write; rt/web
+answers a 200 with it (closed) when it is more than 8192 bytes, and for a
+definition error appends Boot's error body and drops the connection.
+**Why.** Measured: the committed answers differ from the error responses
+in status, body and framing, and the boundary is one byte. **Alternative.**
+Declare it residue: it needs a body over 8KB before the failure, which is
+rare, but a self-referencing graph is exactly where it appears.
+
+## W28. A form body past 2MB
+
+**Choice.** Tomcat 10 parses none of an `application/x-www-form-urlencoded`
+body past 2097152 bytes (the parameters are the query's); Tomcat 11
+answers 413 when a handler reads a parameter. **Measured** at 2097152
+and 2097153 bytes on both lines, and for a handler that reads none (200).
+The exception Tomcat 11 raises is not named by the recordings; the stand-in
+class is `org.apache.tomcat.util.http.PostTooLargeException`.
+
+## W29. Path variable names are checked as Spring checks them
+
+**Question.** The review's one harness hole was a variable named
+`{item-id}`. **Measured.** `PathPatternParser` accepts a Java identifier
+with hyphens after the first character, refuses the rest (`{a.b}`,
+`{2y}`, `{-a}`, a variable captured twice) with an exception at startup,
+and accepts an empty name. `ParsePattern` is held to that
+(`testdata/pathvars`, `TestPathVariableNames`), and `rvbind` records the
+requests.
+
+## W30. Multipart is refused per request
+
+**Choice.** A request with a `multipart/*` content type to a converted
+handler is answered 501 with `X-Jago-Not-Converted` (or proxied):
+Spring's multipart resolver turns the parts into request parameters
+before the handler runs, which this pack does not do. **Measured**
+(`container` profile): the parts bind as parameters.

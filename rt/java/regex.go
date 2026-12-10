@@ -488,8 +488,10 @@ func (r *matchRun) match(n *reNode, i int, k func(int) bool) bool {
 		return false
 	case reWordB, reNotWordB:
 		uni := n.flags&PatternUnicodeClass != 0
-		before := i > m.from && isWordChar(in[i-1], uni)
-		after := i < m.to && isWordChar(in[i], uni)
+		// Pattern.Bound: a non-spacing mark counts as a word character
+		// when a letter or digit precedes it through marks.
+		before := i > m.from && (isWordChar(in[i-1], uni) || charType(int32(in[i-1])) == charNonSpacingMark && m.hasBaseCharacter(i-1, in[i-1] > 0xFFFF))
+		after := i < m.to && (isWordChar(in[i], uni) || charType(int32(in[i])) == charNonSpacingMark && m.hasBaseCharacter(i, false))
 		if (before != after) == (n.kind == reWordB) {
 			return k(i)
 		}
@@ -855,4 +857,27 @@ func (m *Matcher) AppendTail(sb *StringBuilder) *StringBuilder {
 func MatcherQuoteReplacement(s string) string {
 	argString(s)
 	return strings.NewReplacer(`\`, `\\`, `$`, `\$`).Replace(s)
+}
+
+// hasBaseCharacter is Pattern.hasBaseCharacter, which walks back one
+// UTF-16 unit at a time: reaching the low surrogate of a supplementary
+// character (atLow) ends the walk, as codePointAt there gives the lone
+// surrogate.
+func (m *Matcher) hasBaseCharacter(x int, atLow bool) bool {
+	in := m.in
+	for x >= m.from {
+		if atLow {
+			return false
+		}
+		r := int32(in[x])
+		if CharacterIsLetterOrDigitCP(r) {
+			return true
+		}
+		if charType(r) != charNonSpacingMark {
+			return false
+		}
+		x--
+		atLow = x >= 0 && in[x] > 0xFFFF
+	}
+	return false
 }

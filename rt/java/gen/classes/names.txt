@@ -50,6 +50,7 @@ java.lang.NullPointerException
 java.lang.Number
 java.lang.NumberFormatException
 java.lang.Object
+java.lang.OutOfMemoryError
 java.lang.Override
 java.lang.Record
 java.lang.Runnable

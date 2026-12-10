@@ -1,0 +1,6 @@
+# The model types the strings generator answers for.
+java/lang/String
+java/lang/StringBuilder
+java/lang/StringBuffer
+java/lang/Character
+java/lang/CharSequence

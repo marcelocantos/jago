@@ -17,7 +17,7 @@ java/io/PrintStream.print(F)V	REMOVE
 java/io/PrintStream.print(I)V	case	basics_classes,go_names,iterable_impl,+1
 java/io/PrintStream.print(J)V	REMOVE	
 java/io/PrintStream.print(Ljava/lang/Object;)V	case	string_api
-java/io/PrintStream.print(Ljava/lang/String;)V	gen	bignum,concurrent,format,lists,maps,queues
+java/io/PrintStream.print(Ljava/lang/String;)V	gen	bignum,concurrent,format,lists,maps,queues,strings,time
 java/io/PrintStream.print(Z)V	REMOVE	
 java/io/PrintStream.print([C)V	REMOVE	
 java/io/PrintStream.printf(Ljava/lang/String;[Ljava/lang/Object;)Ljava/io/PrintStream;	gen	format
@@ -101,61 +101,61 @@ java/lang/Byte.toString(B)Ljava/lang/String;	REMOVE
 java/lang/Byte.toUnsignedInt(B)I	case	integer_api
 java/lang/Byte.toUnsignedLong(B)J	REMOVE	
 java/lang/Byte.valueOf(B)Ljava/lang/Byte;	gen	format
-java/lang/CharSequence.charAt(I)C	case	stringbuilder
-java/lang/CharSequence.isEmpty()Z	REMOVE	
-java/lang/CharSequence.length()I	case-noargs	erasure_casts,patterns,polymorphism,+1
-java/lang/CharSequence.toString()Ljava/lang/String;	case-noargs	stringbuilder
-java/lang/Character.charCount(I)I	case	integer_api
-java/lang/Character.charValue()C	REMOVE	
-java/lang/Character.compare(CC)I	case	char_arith,wrappers_compare
-java/lang/Character.compareTo(Ljava/lang/Character;)I	case	char_arith,wrappers_compare
-java/lang/Character.digit(CI)I	case	char_arith,r2_model_lang
-java/lang/Character.equals(Ljava/lang/Object;)Z	case	char_arith,equality
-java/lang/Character.forDigit(II)C	case	char_arith,char_counting
-java/lang/Character.getNumericValue(C)I	case	boxing,char_arith,char_counting,+1
-java/lang/Character.getType(C)I	case	integer_api
-java/lang/Character.getType(I)I	REMOVE	
-java/lang/Character.hashCode()I	case-noargs	char_arith,object_methods
-java/lang/Character.hashCode(C)I	REMOVE	
-java/lang/Character.isAlphabetic(I)Z	case	integer_api
-java/lang/Character.isDefined(C)Z	REMOVE	
-java/lang/Character.isDefined(I)Z	case	integer_api
-java/lang/Character.isDigit(C)Z	case	char_arith,char_counting,integer_api,+2
-java/lang/Character.isDigit(I)Z	REMOVE	
-java/lang/Character.isHighSurrogate(C)Z	REMOVE	
-java/lang/Character.isISOControl(C)Z	case	integer_api
-java/lang/Character.isISOControl(I)Z	REMOVE	
-java/lang/Character.isJavaIdentifierPart(C)Z	case	integer_api
-java/lang/Character.isJavaIdentifierStart(C)Z	case	integer_api
-java/lang/Character.isLetter(C)Z	case	boxing,char_arith,char_counting,+2
-java/lang/Character.isLetter(I)Z	case	string_api,text_processing
-java/lang/Character.isLetterOrDigit(C)Z	case	char_arith,parser
-java/lang/Character.isLetterOrDigit(I)Z	REMOVE	
-java/lang/Character.isLowSurrogate(C)Z	REMOVE	
-java/lang/Character.isLowerCase(C)Z	case	algorithms
-java/lang/Character.isLowerCase(I)Z	REMOVE	
-java/lang/Character.isSpaceChar(C)Z	case	integer_api
-java/lang/Character.isSurrogate(C)Z	case	integer_api
-java/lang/Character.isTitleCase(C)Z	case	integer_api
-java/lang/Character.isUpperCase(C)Z	case	algorithms,char_arith,char_counting,+2
-java/lang/Character.isUpperCase(I)Z	REMOVE	
-java/lang/Character.isWhitespace(C)Z	case	char_arith,char_counting,integer_api,+1
-java/lang/Character.isWhitespace(I)Z	REMOVE	
-java/lang/Character.reverseBytes(C)C	case	integer_api
-java/lang/Character.toChars(I)[C	case	integer_api,string_case_mapping
-java/lang/Character.toLowerCase(C)C	gen	format
-java/lang/Character.toLowerCase(I)I	case	string_case_mapping
-java/lang/Character.toString()Ljava/lang/String;	REMOVE	
-java/lang/Character.toString(C)Ljava/lang/String;	case	integer_api
-java/lang/Character.toString(I)Ljava/lang/String;	case	char_arith
-java/lang/Character.toUpperCase(C)C	case	boxing,char_arith,integer_api,+3
-java/lang/Character.toUpperCase(I)I	case	string_case_mapping
-java/lang/Character.valueOf(C)Ljava/lang/Character;	gen	format
+java/lang/CharSequence.charAt(I)C	gen	strings
+java/lang/CharSequence.isEmpty()Z	gen	strings
+java/lang/CharSequence.length()I	gen	strings
+java/lang/CharSequence.toString()Ljava/lang/String;	gen	strings
+java/lang/Character.charCount(I)I	gen	strings
+java/lang/Character.charValue()C	gen	strings
+java/lang/Character.compare(CC)I	gen	strings
+java/lang/Character.compareTo(Ljava/lang/Character;)I	gen	strings
+java/lang/Character.digit(CI)I	gen	strings
+java/lang/Character.equals(Ljava/lang/Object;)Z	gen	strings
+java/lang/Character.forDigit(II)C	gen	strings
+java/lang/Character.getNumericValue(C)I	gen	strings
+java/lang/Character.getType(C)I	gen	strings
+java/lang/Character.getType(I)I	gen	strings
+java/lang/Character.hashCode()I	gen	strings
+java/lang/Character.hashCode(C)I	gen	strings
+java/lang/Character.isAlphabetic(I)Z	gen	strings
+java/lang/Character.isDefined(C)Z	gen	strings
+java/lang/Character.isDefined(I)Z	gen	strings
+java/lang/Character.isDigit(C)Z	gen	strings
+java/lang/Character.isDigit(I)Z	gen	strings
+java/lang/Character.isHighSurrogate(C)Z	gen	strings
+java/lang/Character.isISOControl(C)Z	gen	strings
+java/lang/Character.isISOControl(I)Z	gen	strings
+java/lang/Character.isJavaIdentifierPart(C)Z	gen	strings
+java/lang/Character.isJavaIdentifierStart(C)Z	gen	strings
+java/lang/Character.isLetter(C)Z	gen	strings
+java/lang/Character.isLetter(I)Z	gen	strings
+java/lang/Character.isLetterOrDigit(C)Z	gen	strings
+java/lang/Character.isLetterOrDigit(I)Z	gen	strings
+java/lang/Character.isLowSurrogate(C)Z	gen	strings
+java/lang/Character.isLowerCase(C)Z	gen	strings
+java/lang/Character.isLowerCase(I)Z	gen	strings
+java/lang/Character.isSpaceChar(C)Z	gen	strings
+java/lang/Character.isSurrogate(C)Z	gen	strings
+java/lang/Character.isTitleCase(C)Z	gen	strings
+java/lang/Character.isUpperCase(C)Z	gen	strings
+java/lang/Character.isUpperCase(I)Z	gen	strings
+java/lang/Character.isWhitespace(C)Z	gen	strings
+java/lang/Character.isWhitespace(I)Z	gen	strings
+java/lang/Character.reverseBytes(C)C	gen	strings
+java/lang/Character.toChars(I)[C	gen	strings
+java/lang/Character.toLowerCase(C)C	gen	format,strings
+java/lang/Character.toLowerCase(I)I	gen	strings
+java/lang/Character.toString()Ljava/lang/String;	gen	strings
+java/lang/Character.toString(C)Ljava/lang/String;	gen	strings
+java/lang/Character.toString(I)Ljava/lang/String;	gen	strings
+java/lang/Character.toUpperCase(C)C	gen	strings
+java/lang/Character.toUpperCase(I)I	gen	strings
+java/lang/Character.valueOf(C)Ljava/lang/Character;	gen	format,strings
 java/lang/Class.cast(Ljava/lang/Object;)Ljava/lang/Object;	case	class_literals,uri_objects
 java/lang/Class.getCanonicalName()Ljava/lang/String;	case-noargs	class_literals
 java/lang/Class.getClassLoader()Ljava/lang/ClassLoader;	case-noargs	jdk_additions
 java/lang/Class.getEnumConstants()[Ljava/lang/Object;	case-noargs	class_literals
-java/lang/Class.getName()Ljava/lang/String;	gen	bignum,concurrent,format,lists,maps,queues
+java/lang/Class.getName()Ljava/lang/String;	gen	bignum,concurrent,format,lists,maps,queues,strings,time
 java/lang/Class.getSimpleName()Ljava/lang/String;	gen	format
 java/lang/Class.getSuperclass()Ljava/lang/Class;	case-noargs	class_literals,gof_patterns,inner_classes_more,+2
 java/lang/Class.getTypeName()Ljava/lang/String;	case-noargs	class_literals
@@ -203,7 +203,7 @@ java/lang/Enum.compareTo(Ljava/lang/Enum;)I	case	enum_advanced,enums,state_machi
 java/lang/Enum.equals(Ljava/lang/Object;)Z	case	enum_advanced,enums,equality
 java/lang/Enum.getDeclaringClass()Ljava/lang/Class;	case-noargs	class_literals,enum_advanced,enums,+1
 java/lang/Enum.hashCode()I	case-noargs	enum_advanced
-java/lang/Enum.name()Ljava/lang/String;	case-noargs	enum_advanced,enums,jdk_additions,+1
+java/lang/Enum.name()Ljava/lang/String;	gen	time
 java/lang/Enum.ordinal()I	case-noargs	atomics_locks,enum_advanced,enums,+4
 java/lang/Enum.toString()Ljava/lang/String;	case-noargs	enum_advanced,time_more
 java/lang/Enum.valueOf(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Enum;	REMOVE	
@@ -236,7 +236,7 @@ java/lang/IllegalArgumentException.<init>(Ljava/lang/Throwable;)V	REMOVE
 java/lang/IllegalMonitorStateException.<init>()V	REMOVE	
 java/lang/IllegalMonitorStateException.<init>(Ljava/lang/String;)V	REMOVE	
 java/lang/IllegalStateException.<init>()V	REMOVE	
-java/lang/IllegalStateException.<init>(Ljava/lang/String;)V	case	class_init_failure,class_init_reviewer,completable_future,+15
+java/lang/IllegalStateException.<init>(Ljava/lang/String;)V	gen	time
 java/lang/IllegalStateException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	case	exceptions_basic,exceptions_finally
 java/lang/IllegalStateException.<init>(Ljava/lang/Throwable;)V	case	atomics_locks,erasure_casts
 java/lang/IllegalThreadStateException.<init>()V	REMOVE	
@@ -265,7 +265,7 @@ java/lang/Integer.max(II)I	case	boxing,integer_api,wrappers_compare
 java/lang/Integer.min(II)I	case	integer_api
 java/lang/Integer.numberOfLeadingZeros(I)I	case	integer_api,r2_model_lang
 java/lang/Integer.numberOfTrailingZeros(I)I	case	integer_api
-java/lang/Integer.parseInt(Ljava/lang/String;)I	gen	bignum,concurrent,format,lists,maps,queues
+java/lang/Integer.parseInt(Ljava/lang/String;)I	gen	bignum,concurrent,format,lists,maps,queues,strings,time
 java/lang/Integer.parseInt(Ljava/lang/String;I)I	REMOVE	
 java/lang/Integer.parseUnsignedInt(Ljava/lang/String;)I	case	integer_api
 java/lang/Integer.remainderUnsigned(II)I	case	int_division,integer_api
@@ -274,7 +274,7 @@ java/lang/Integer.reverseBytes(I)I	case	integer_api
 java/lang/Integer.rotateLeft(II)I	case	integer_api
 java/lang/Integer.rotateRight(II)I	case	integer_api
 java/lang/Integer.shortValue()S	case-noargs	conversions
-java/lang/Integer.signum(I)I	case	integer_api,long_math,wrappers_compare
+java/lang/Integer.signum(I)I	gen	strings,time
 java/lang/Integer.sum(II)I	case	char_counting,completable_future,concurrent_hashmap,+14
 java/lang/Integer.toBinaryString(I)Ljava/lang/String;	case	boxing,generics_more,integer_api,+2
 java/lang/Integer.toHexString(I)Ljava/lang/String;	case	behind_refusals_reviewer,boxing,integer_api,+3
@@ -314,7 +314,7 @@ java/lang/Long.max(JJ)J	REMOVE
 java/lang/Long.min(JJ)J	REMOVE	
 java/lang/Long.numberOfLeadingZeros(J)I	case	integer_api
 java/lang/Long.numberOfTrailingZeros(J)I	case	integer_api,shifts_bits
-java/lang/Long.parseLong(Ljava/lang/String;)J	gen	bignum,concurrent,format,lists,maps,queues
+java/lang/Long.parseLong(Ljava/lang/String;)J	gen	bignum,concurrent,format,lists,maps,queues,strings,time
 java/lang/Long.parseLong(Ljava/lang/String;I)J	case	integer_api,long_math
 java/lang/Long.parseUnsignedLong(Ljava/lang/String;)J	case	integer_api
 java/lang/Long.remainderUnsigned(JJ)J	case	integer_api
@@ -381,7 +381,7 @@ java/lang/Math.max(II)I	case	atomics_locks,char_counting,functional_compose,+7
 java/lang/Math.max(JJ)J	case	math_api
 java/lang/Math.min(DD)D	case	behind_refusals_reviewer,float_double,math_api
 java/lang/Math.min(FF)F	case	math_api
-java/lang/Math.min(II)I	case	go_names,iterators_custom,math_api,+1
+java/lang/Math.min(II)I	gen	strings,time
 java/lang/Math.min(JJ)J	REMOVE	
 java/lang/Math.multiplyExact(II)I	case	long_math,math_api
 java/lang/Math.multiplyExact(JI)J	case	math_api
@@ -393,7 +393,7 @@ java/lang/Math.nextDown(D)D	case	model_probe2_reviewer,model_probe_reviewer
 java/lang/Math.nextDown(F)F	case	math_api,model_probe2_reviewer
 java/lang/Math.nextUp(D)D	case	math_api,model_probe2_reviewer,model_probe_reviewer
 java/lang/Math.nextUp(F)F	case	model_probe2_reviewer
-java/lang/Math.pow(DD)D	gen	bignum,format
+java/lang/Math.pow(DD)D	gen	bignum,format,strings
 java/lang/Math.rint(D)D	case	float_double,math_api,parser
 java/lang/Math.round(D)J	case	float_double,math_api,records_more
 java/lang/Math.round(F)I	case	float_double,math_api
@@ -428,11 +428,11 @@ java/lang/NumberFormatException.<init>(Ljava/lang/String;)V	REMOVE
 java/lang/Object.<init>()V	case-noargs	captures,equality,finally_flow,+4
 java/lang/Object.clone()Ljava/lang/Object;	case-noargs	object_methods
 java/lang/Object.equals(Ljava/lang/Object;)Z	case	arrays_basic,boxing,captures,+7
-java/lang/Object.getClass()Ljava/lang/Class;	gen	bignum,concurrent,format,lists,maps,queues
+java/lang/Object.getClass()Ljava/lang/Class;	gen	bignum,concurrent,format,lists,maps,queues,strings,time
 java/lang/Object.hashCode()I	case-noargs	boxing,conversions,exceptions_more,+5
 java/lang/Object.notify()V	case-noargs	synchronized_blocks
 java/lang/Object.notifyAll()V	case-noargs	concurrency_pipeline,synchronized_blocks
-java/lang/Object.toString()Ljava/lang/String;	gen	lists
+java/lang/Object.toString()Ljava/lang/String;	gen	lists,time
 java/lang/Object.wait()V	case-noargs	concurrency_pipeline,synchronized_blocks
 java/lang/Object.wait(J)V	case	synchronized_blocks
 java/lang/Runnable.run()V	case-noargs	arrays_basic,captures,class_init_failure,+15
@@ -493,167 +493,167 @@ java/lang/StrictMath.sinh(D)D	REMOVE
 java/lang/StrictMath.sqrt(D)D	case	math_api
 java/lang/StrictMath.tan(D)D	REMOVE	
 java/lang/StrictMath.tanh(D)D	REMOVE	
-java/lang/String.<init>()V	case-noargs	string_api
-java/lang/String.<init>(Ljava/lang/String;)V	case	string_api
-java/lang/String.<init>([B)V	REMOVE	
-java/lang/String.<init>([BLjava/nio/charset/Charset;)V	case	jdk_additions
-java/lang/String.<init>([C)V	case	arrays_sorting,char_arith,char_counting,+4
-java/lang/String.<init>([CII)V	REMOVE	
-java/lang/String.CASE_INSENSITIVE_ORDER	gen	maps
-java/lang/String.charAt(I)C	gen	format
-java/lang/String.chars()Ljava/util/stream/IntStream;	case-noargs	char_counting,streams_more,string_api,+2
-java/lang/String.codePointAt(I)I	case	behind_refusals_reviewer,string_api,strings_utf16
-java/lang/String.codePointCount(II)I	case	string_api,string_case_mapping
-java/lang/String.codePoints()Ljava/util/stream/IntStream;	case-noargs	string_api
-java/lang/String.compareTo(Ljava/lang/String;)I	gen	lists,maps
-java/lang/String.compareToIgnoreCase(Ljava/lang/String;)I	gen	lists
-java/lang/String.concat(Ljava/lang/String;)Ljava/lang/String;	case	atomics_locks,concurrent_hashmap,npe_messages,+3
-java/lang/String.contains(Ljava/lang/CharSequence;)Z	gen	format
-java/lang/String.contentEquals(Ljava/lang/CharSequence;)Z	case	equality,string_api
-java/lang/String.copyValueOf([C)Ljava/lang/String;	REMOVE	
-java/lang/String.copyValueOf([CII)Ljava/lang/String;	case	string_api
-java/lang/String.endsWith(Ljava/lang/String;)Z	gen	format
-java/lang/String.equals(Ljava/lang/Object;)Z	gen	format,lists,queues
-java/lang/String.equalsIgnoreCase(Ljava/lang/String;)Z	case	case_locale_reviewer,equality,string_api,+1
-java/lang/String.format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;	gen	format
+java/lang/String.<init>()V	gen	strings
+java/lang/String.<init>(Ljava/lang/String;)V	gen	strings
+java/lang/String.<init>([B)V	gen	strings
+java/lang/String.<init>([BLjava/nio/charset/Charset;)V	gen	strings
+java/lang/String.<init>([C)V	gen	strings
+java/lang/String.<init>([CII)V	gen	strings
+java/lang/String.CASE_INSENSITIVE_ORDER	gen	maps,strings
+java/lang/String.charAt(I)C	gen	format,strings,time
+java/lang/String.chars()Ljava/util/stream/IntStream;	gen	strings
+java/lang/String.codePointAt(I)I	gen	strings
+java/lang/String.codePointCount(II)I	gen	strings
+java/lang/String.codePoints()Ljava/util/stream/IntStream;	gen	strings
+java/lang/String.compareTo(Ljava/lang/String;)I	gen	lists,maps,strings
+java/lang/String.compareToIgnoreCase(Ljava/lang/String;)I	gen	lists,strings
+java/lang/String.concat(Ljava/lang/String;)Ljava/lang/String;	gen	strings
+java/lang/String.contains(Ljava/lang/CharSequence;)Z	gen	format,strings
+java/lang/String.contentEquals(Ljava/lang/CharSequence;)Z	gen	strings
+java/lang/String.copyValueOf([C)Ljava/lang/String;	gen	strings
+java/lang/String.copyValueOf([CII)Ljava/lang/String;	gen	strings
+java/lang/String.endsWith(Ljava/lang/String;)Z	gen	format,strings
+java/lang/String.equals(Ljava/lang/Object;)Z	gen	format,lists,queues,strings
+java/lang/String.equalsIgnoreCase(Ljava/lang/String;)Z	gen	strings
+java/lang/String.format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;	gen	format,strings
 java/lang/String.formatted([Ljava/lang/Object;)Ljava/lang/String;	gen	format
-java/lang/String.getBytes()[B	REMOVE	
-java/lang/String.getBytes(Ljava/nio/charset/Charset;)[B	case	char_counting,jdk_additions
-java/lang/String.hashCode()I	case-noargs	erasure_casts,lambdas,optional_api,+4
-java/lang/String.indent(I)Ljava/lang/String;	case	string_api
-java/lang/String.indexOf(I)I	gen	format
-java/lang/String.indexOf(II)I	case	r2_model_lang,string_api
-java/lang/String.indexOf(Ljava/lang/String;)I	case	erasure_casts,string_api,strings_utf16
-java/lang/String.indexOf(Ljava/lang/String;I)I	REMOVE	
-java/lang/String.intern()Ljava/lang/String;	case-noargs	string_api
-java/lang/String.isBlank()Z	case-noargs	r2_model_lang,string_api,strings_utf16
-java/lang/String.isEmpty()Z	case-noargs	arrays_sorting,exceptions_basic,functional_compose,+13
-java/lang/String.join(Ljava/lang/CharSequence;Ljava/lang/Iterable;)Ljava/lang/String;	case	eval_order,string_api,views_writethrough
-java/lang/String.join(Ljava/lang/CharSequence;[Ljava/lang/CharSequence;)Ljava/lang/String;	case	array_identity,erasure_casts,null_handling,+5
-java/lang/String.lastIndexOf(I)I	case	string_api,strings_utf16
-java/lang/String.lastIndexOf(II)I	REMOVE	
-java/lang/String.lastIndexOf(Ljava/lang/String;)I	case	string_api
-java/lang/String.lastIndexOf(Ljava/lang/String;I)I	case	string_api
-java/lang/String.length()I	gen	bignum,concurrent,format,maps
-java/lang/String.lines()Ljava/util/stream/Stream;	case-noargs	string_api,text_blocks
-java/lang/String.matches(Ljava/lang/String;)Z	case	regex_basic,string_api,text_processing
-java/lang/String.offsetByCodePoints(II)I	case	string_api
-java/lang/String.regionMatches(ILjava/lang/String;II)Z	case	string_api
-java/lang/String.regionMatches(ZILjava/lang/String;II)Z	case	string_api
-java/lang/String.repeat(I)Ljava/lang/String;	case	char_counting,functional_compose,lambdas,+5
-java/lang/String.replace(CC)Ljava/lang/String;	case	r2_model_lang,string_api,strings_utf16,+2
-java/lang/String.replace(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;	gen	format
-java/lang/String.replaceAll(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;	case	char_counting,records_more,regex_basic,+2
-java/lang/String.replaceFirst(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;	case	regex_basic,string_api
-java/lang/String.split(Ljava/lang/String;)[Ljava/lang/String;	case	algorithms,concurrency_pipeline,concurrent_hashmap,+9
-java/lang/String.split(Ljava/lang/String;I)[Ljava/lang/String;	case	regex_basic,string_api
-java/lang/String.startsWith(Ljava/lang/String;)Z	gen	concurrent,maps
-java/lang/String.startsWith(Ljava/lang/String;I)Z	case	string_api
-java/lang/String.strip()Ljava/lang/String;	case-noargs	r2_model_lang,string_api
-java/lang/String.stripIndent()Ljava/lang/String;	case-noargs	text_blocks
-java/lang/String.stripLeading()Ljava/lang/String;	case-noargs	string_api
-java/lang/String.stripTrailing()Ljava/lang/String;	case-noargs	string_api
-java/lang/String.subSequence(II)Ljava/lang/CharSequence;	case	string_api
-java/lang/String.substring(I)Ljava/lang/String;	case	object_methods,optional_api,recursion,+3
-java/lang/String.substring(II)Ljava/lang/String;	case	behind_refusals_reviewer,pack_templates,parser,+6
-java/lang/String.toCharArray()[C	case-noargs	algorithms,arrays_sorting,char_arith,+9
-java/lang/String.toLowerCase()Ljava/lang/String;	case-noargs	case_locale_reviewer,char_counting,enum_advanced,+6
-java/lang/String.toLowerCase(Ljava/util/Locale;)Ljava/lang/String;	case	jdk_additions
-java/lang/String.toString()Ljava/lang/String;	case-noargs	erasure_casts
-java/lang/String.toUpperCase()Ljava/lang/String;	case-noargs	case_locale_reviewer,functional_compose,generics,+21
-java/lang/String.toUpperCase(Ljava/util/Locale;)Ljava/lang/String;	case	jdk_additions
-java/lang/String.transform(Ljava/util/function/Function;)Ljava/lang/Object;	case	model_probe_reviewer,string_api
-java/lang/String.translateEscapes()Ljava/lang/String;	case-noargs	text_blocks
-java/lang/String.trim()Ljava/lang/String;	case-noargs	algorithms,basics_classes,ctor_chains,+9
-java/lang/String.valueOf(C)Ljava/lang/String;	gen	format
-java/lang/String.valueOf(D)Ljava/lang/String;	case	parser,string_api,strings_utf16
-java/lang/String.valueOf(F)Ljava/lang/String;	REMOVE	
-java/lang/String.valueOf(I)Ljava/lang/String;	gen	maps
-java/lang/String.valueOf(J)Ljava/lang/String;	case	parser,string_api
-java/lang/String.valueOf(Ljava/lang/Object;)Ljava/lang/String;	gen	concurrent,lists,maps,queues
-java/lang/String.valueOf(Z)Ljava/lang/String;	case	string_api
-java/lang/String.valueOf([C)Ljava/lang/String;	case	string_api,string_concat,varargs
-java/lang/String.valueOf([CII)Ljava/lang/String;	case	char_arith,strings_utf16
-java/lang/StringBuffer.<init>()V	REMOVE	
-java/lang/StringBuffer.<init>(I)V	REMOVE	
-java/lang/StringBuffer.<init>(Ljava/lang/CharSequence;)V	REMOVE	
-java/lang/StringBuffer.<init>(Ljava/lang/String;)V	case	model_probe_reviewer,stringbuilder
-java/lang/StringBuffer.append(C)Ljava/lang/StringBuffer;	REMOVE	
-java/lang/StringBuffer.append(D)Ljava/lang/StringBuffer;	REMOVE	
-java/lang/StringBuffer.append(F)Ljava/lang/StringBuffer;	REMOVE	
-java/lang/StringBuffer.append(I)Ljava/lang/StringBuffer;	case	stringbuilder
-java/lang/StringBuffer.append(J)Ljava/lang/StringBuffer;	REMOVE	
-java/lang/StringBuffer.append(Ljava/lang/CharSequence;)Ljava/lang/StringBuffer;	REMOVE	
-java/lang/StringBuffer.append(Ljava/lang/CharSequence;II)Ljava/lang/StringBuffer;	REMOVE	
-java/lang/StringBuffer.append(Ljava/lang/Object;)Ljava/lang/StringBuffer;	REMOVE	
-java/lang/StringBuffer.append(Ljava/lang/String;)Ljava/lang/StringBuffer;	REMOVE	
-java/lang/StringBuffer.append(Z)Ljava/lang/StringBuffer;	REMOVE	
-java/lang/StringBuffer.append([C)Ljava/lang/StringBuffer;	REMOVE	
-java/lang/StringBuffer.appendCodePoint(I)Ljava/lang/StringBuffer;	REMOVE	
-java/lang/StringBuffer.charAt(I)C	REMOVE	
-java/lang/StringBuffer.chars()Ljava/util/stream/IntStream;	REMOVE	
-java/lang/StringBuffer.compareTo(Ljava/lang/StringBuffer;)I	REMOVE	
-java/lang/StringBuffer.delete(II)Ljava/lang/StringBuffer;	REMOVE	
-java/lang/StringBuffer.deleteCharAt(I)Ljava/lang/StringBuffer;	REMOVE	
-java/lang/StringBuffer.indexOf(Ljava/lang/String;)I	REMOVE	
-java/lang/StringBuffer.indexOf(Ljava/lang/String;I)I	REMOVE	
-java/lang/StringBuffer.insert(IC)Ljava/lang/StringBuffer;	REMOVE	
-java/lang/StringBuffer.insert(ID)Ljava/lang/StringBuffer;	REMOVE	
-java/lang/StringBuffer.insert(II)Ljava/lang/StringBuffer;	REMOVE	
-java/lang/StringBuffer.insert(IJ)Ljava/lang/StringBuffer;	REMOVE	
-java/lang/StringBuffer.insert(ILjava/lang/Object;)Ljava/lang/StringBuffer;	REMOVE	
-java/lang/StringBuffer.insert(ILjava/lang/String;)Ljava/lang/StringBuffer;	REMOVE	
-java/lang/StringBuffer.insert(IZ)Ljava/lang/StringBuffer;	REMOVE	
-java/lang/StringBuffer.isEmpty()Z	REMOVE	
-java/lang/StringBuffer.lastIndexOf(Ljava/lang/String;)I	REMOVE	
-java/lang/StringBuffer.length()I	REMOVE	
-java/lang/StringBuffer.replace(IILjava/lang/String;)Ljava/lang/StringBuffer;	REMOVE	
-java/lang/StringBuffer.reverse()Ljava/lang/StringBuffer;	case-noargs	stringbuilder
-java/lang/StringBuffer.setCharAt(IC)V	REMOVE	
-java/lang/StringBuffer.setLength(I)V	REMOVE	
-java/lang/StringBuffer.substring(I)Ljava/lang/String;	REMOVE	
-java/lang/StringBuffer.substring(II)Ljava/lang/String;	REMOVE	
-java/lang/StringBuffer.toString()Ljava/lang/String;	case-noargs	model_probe_reviewer
-java/lang/StringBuilder.<init>()V	gen	bignum,concurrent,format,lists,maps,queues
-java/lang/StringBuilder.<init>(I)V	case	stringbuilder
-java/lang/StringBuilder.<init>(Ljava/lang/CharSequence;)V	case	stringbuilder
-java/lang/StringBuilder.<init>(Ljava/lang/String;)V	gen	format,maps,queues
-java/lang/StringBuilder.append(C)Ljava/lang/StringBuilder;	gen	bignum,concurrent,format,lists,maps,queues
-java/lang/StringBuilder.append(D)Ljava/lang/StringBuilder;	case	math_fdlibm,polymorphism,string_api,+2
-java/lang/StringBuilder.append(F)Ljava/lang/StringBuilder;	case	string_api,string_concat,stringbuilder
-java/lang/StringBuilder.append(I)Ljava/lang/StringBuilder;	gen	concurrent,format
-java/lang/StringBuilder.append(J)Ljava/lang/StringBuilder;	case	algorithms,string_api,string_concat,+1
-java/lang/StringBuilder.append(Ljava/lang/CharSequence;)Ljava/lang/StringBuilder;	gen	format
-java/lang/StringBuilder.append(Ljava/lang/CharSequence;II)Ljava/lang/StringBuilder;	case	stringbuilder
-java/lang/StringBuilder.append(Ljava/lang/Object;)Ljava/lang/StringBuilder;	gen	concurrent,lists,maps,queues
-java/lang/StringBuilder.append(Ljava/lang/String;)Ljava/lang/StringBuilder;	gen	bignum,concurrent,format,lists,maps,queues
-java/lang/StringBuilder.append(Z)Ljava/lang/StringBuilder;	case	deques,polymorphism,string_api,+2
-java/lang/StringBuilder.append([C)Ljava/lang/StringBuilder;	case	string_api,string_concat,stringbuilder
-java/lang/StringBuilder.appendCodePoint(I)Ljava/lang/StringBuilder;	REMOVE	
-java/lang/StringBuilder.charAt(I)C	case	string_api,stringbuilder
-java/lang/StringBuilder.chars()Ljava/util/stream/IntStream;	REMOVE	
-java/lang/StringBuilder.compareTo(Ljava/lang/StringBuilder;)I	case	equality,string_api,stringbuilder
-java/lang/StringBuilder.delete(II)Ljava/lang/StringBuilder;	case	r2_model_lang,string_api,stringbuilder
-java/lang/StringBuilder.deleteCharAt(I)Ljava/lang/StringBuilder;	case	string_api,stringbuilder
-java/lang/StringBuilder.indexOf(Ljava/lang/String;)I	gen	format
-java/lang/StringBuilder.indexOf(Ljava/lang/String;I)I	REMOVE	
-java/lang/StringBuilder.insert(IC)Ljava/lang/StringBuilder;	case	stringbuilder
-java/lang/StringBuilder.insert(ID)Ljava/lang/StringBuilder;	REMOVE	
-java/lang/StringBuilder.insert(II)Ljava/lang/StringBuilder;	case	eval_order,stringbuilder
-java/lang/StringBuilder.insert(IJ)Ljava/lang/StringBuilder;	REMOVE	
-java/lang/StringBuilder.insert(ILjava/lang/Object;)Ljava/lang/StringBuilder;	REMOVE	
-java/lang/StringBuilder.insert(ILjava/lang/String;)Ljava/lang/StringBuilder;	case	r2_model_lang,string_api,stringbuilder
-java/lang/StringBuilder.insert(IZ)Ljava/lang/StringBuilder;	REMOVE	
-java/lang/StringBuilder.isEmpty()Z	case-noargs	string_api,stringbuilder
-java/lang/StringBuilder.lastIndexOf(Ljava/lang/String;)I	case	string_api,stringbuilder
-java/lang/StringBuilder.length()I	gen	bignum,concurrent,format,lists,maps,queues
-java/lang/StringBuilder.replace(IILjava/lang/String;)Ljava/lang/StringBuilder;	case	string_api,stringbuilder
-java/lang/StringBuilder.reverse()Ljava/lang/StringBuilder;	case-noargs	behind_refusals_reviewer,string_api,stringbuilder,+2
-java/lang/StringBuilder.setCharAt(IC)V	case	string_api,stringbuilder
-java/lang/StringBuilder.setLength(I)V	gen	bignum,concurrent,format,lists,maps,queues
-java/lang/StringBuilder.substring(I)Ljava/lang/String;	case	string_api,stringbuilder
-java/lang/StringBuilder.substring(II)Ljava/lang/String;	case	string_api,stringbuilder
-java/lang/StringBuilder.toString()Ljava/lang/String;	gen	bignum,concurrent,format,lists,maps,queues
+java/lang/String.getBytes()[B	gen	strings
+java/lang/String.getBytes(Ljava/nio/charset/Charset;)[B	gen	strings
+java/lang/String.hashCode()I	gen	strings
+java/lang/String.indent(I)Ljava/lang/String;	gen	strings
+java/lang/String.indexOf(I)I	gen	format,strings,time
+java/lang/String.indexOf(II)I	gen	strings,time
+java/lang/String.indexOf(Ljava/lang/String;)I	gen	strings
+java/lang/String.indexOf(Ljava/lang/String;I)I	gen	strings
+java/lang/String.intern()Ljava/lang/String;	gen	strings
+java/lang/String.isBlank()Z	gen	strings
+java/lang/String.isEmpty()Z	gen	strings,time
+java/lang/String.join(Ljava/lang/CharSequence;Ljava/lang/Iterable;)Ljava/lang/String;	gen	strings
+java/lang/String.join(Ljava/lang/CharSequence;[Ljava/lang/CharSequence;)Ljava/lang/String;	gen	strings,time
+java/lang/String.lastIndexOf(I)I	gen	strings
+java/lang/String.lastIndexOf(II)I	gen	strings
+java/lang/String.lastIndexOf(Ljava/lang/String;)I	gen	strings
+java/lang/String.lastIndexOf(Ljava/lang/String;I)I	gen	strings
+java/lang/String.length()I	gen	bignum,concurrent,format,maps,strings,time
+java/lang/String.lines()Ljava/util/stream/Stream;	gen	strings
+java/lang/String.matches(Ljava/lang/String;)Z	gen	strings
+java/lang/String.offsetByCodePoints(II)I	gen	strings
+java/lang/String.regionMatches(ILjava/lang/String;II)Z	gen	strings
+java/lang/String.regionMatches(ZILjava/lang/String;II)Z	gen	strings
+java/lang/String.repeat(I)Ljava/lang/String;	gen	strings
+java/lang/String.replace(CC)Ljava/lang/String;	gen	strings
+java/lang/String.replace(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;	gen	format,strings
+java/lang/String.replaceAll(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;	gen	strings
+java/lang/String.replaceFirst(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;	gen	strings
+java/lang/String.split(Ljava/lang/String;)[Ljava/lang/String;	gen	strings,time
+java/lang/String.split(Ljava/lang/String;I)[Ljava/lang/String;	gen	strings
+java/lang/String.startsWith(Ljava/lang/String;)Z	gen	concurrent,maps,strings
+java/lang/String.startsWith(Ljava/lang/String;I)Z	gen	strings
+java/lang/String.strip()Ljava/lang/String;	gen	strings
+java/lang/String.stripIndent()Ljava/lang/String;	gen	strings
+java/lang/String.stripLeading()Ljava/lang/String;	gen	strings
+java/lang/String.stripTrailing()Ljava/lang/String;	gen	strings
+java/lang/String.subSequence(II)Ljava/lang/CharSequence;	gen	strings
+java/lang/String.substring(I)Ljava/lang/String;	gen	strings,time
+java/lang/String.substring(II)Ljava/lang/String;	gen	strings,time
+java/lang/String.toCharArray()[C	gen	strings
+java/lang/String.toLowerCase()Ljava/lang/String;	gen	strings,time
+java/lang/String.toLowerCase(Ljava/util/Locale;)Ljava/lang/String;	gen	strings
+java/lang/String.toString()Ljava/lang/String;	gen	strings
+java/lang/String.toUpperCase()Ljava/lang/String;	gen	strings
+java/lang/String.toUpperCase(Ljava/util/Locale;)Ljava/lang/String;	gen	strings
+java/lang/String.transform(Ljava/util/function/Function;)Ljava/lang/Object;	gen	strings
+java/lang/String.translateEscapes()Ljava/lang/String;	gen	strings
+java/lang/String.trim()Ljava/lang/String;	gen	strings
+java/lang/String.valueOf(C)Ljava/lang/String;	gen	format,strings
+java/lang/String.valueOf(D)Ljava/lang/String;	gen	strings
+java/lang/String.valueOf(F)Ljava/lang/String;	gen	strings
+java/lang/String.valueOf(I)Ljava/lang/String;	gen	maps,strings
+java/lang/String.valueOf(J)Ljava/lang/String;	gen	strings
+java/lang/String.valueOf(Ljava/lang/Object;)Ljava/lang/String;	gen	concurrent,lists,maps,queues,strings
+java/lang/String.valueOf(Z)Ljava/lang/String;	gen	strings
+java/lang/String.valueOf([C)Ljava/lang/String;	gen	strings
+java/lang/String.valueOf([CII)Ljava/lang/String;	gen	strings
+java/lang/StringBuffer.<init>()V	gen	strings
+java/lang/StringBuffer.<init>(I)V	gen	strings
+java/lang/StringBuffer.<init>(Ljava/lang/CharSequence;)V	gen	strings
+java/lang/StringBuffer.<init>(Ljava/lang/String;)V	gen	strings
+java/lang/StringBuffer.append(C)Ljava/lang/StringBuffer;	gen	strings
+java/lang/StringBuffer.append(D)Ljava/lang/StringBuffer;	gen	strings
+java/lang/StringBuffer.append(F)Ljava/lang/StringBuffer;	gen	strings
+java/lang/StringBuffer.append(I)Ljava/lang/StringBuffer;	gen	strings
+java/lang/StringBuffer.append(J)Ljava/lang/StringBuffer;	gen	strings
+java/lang/StringBuffer.append(Ljava/lang/CharSequence;)Ljava/lang/StringBuffer;	gen	strings
+java/lang/StringBuffer.append(Ljava/lang/CharSequence;II)Ljava/lang/StringBuffer;	gen	strings
+java/lang/StringBuffer.append(Ljava/lang/Object;)Ljava/lang/StringBuffer;	gen	strings
+java/lang/StringBuffer.append(Ljava/lang/String;)Ljava/lang/StringBuffer;	gen	strings
+java/lang/StringBuffer.append(Z)Ljava/lang/StringBuffer;	gen	strings
+java/lang/StringBuffer.append([C)Ljava/lang/StringBuffer;	gen	strings
+java/lang/StringBuffer.appendCodePoint(I)Ljava/lang/StringBuffer;	gen	strings
+java/lang/StringBuffer.charAt(I)C	gen	strings
+java/lang/StringBuffer.chars()Ljava/util/stream/IntStream;	gen	strings
+java/lang/StringBuffer.compareTo(Ljava/lang/StringBuffer;)I	gen	strings
+java/lang/StringBuffer.delete(II)Ljava/lang/StringBuffer;	gen	strings
+java/lang/StringBuffer.deleteCharAt(I)Ljava/lang/StringBuffer;	gen	strings
+java/lang/StringBuffer.indexOf(Ljava/lang/String;)I	gen	strings
+java/lang/StringBuffer.indexOf(Ljava/lang/String;I)I	gen	strings
+java/lang/StringBuffer.insert(IC)Ljava/lang/StringBuffer;	gen	strings
+java/lang/StringBuffer.insert(ID)Ljava/lang/StringBuffer;	gen	strings
+java/lang/StringBuffer.insert(II)Ljava/lang/StringBuffer;	gen	strings
+java/lang/StringBuffer.insert(IJ)Ljava/lang/StringBuffer;	gen	strings
+java/lang/StringBuffer.insert(ILjava/lang/Object;)Ljava/lang/StringBuffer;	gen	strings
+java/lang/StringBuffer.insert(ILjava/lang/String;)Ljava/lang/StringBuffer;	gen	strings
+java/lang/StringBuffer.insert(IZ)Ljava/lang/StringBuffer;	gen	strings
+java/lang/StringBuffer.isEmpty()Z	gen	strings
+java/lang/StringBuffer.lastIndexOf(Ljava/lang/String;)I	gen	strings
+java/lang/StringBuffer.length()I	gen	strings
+java/lang/StringBuffer.replace(IILjava/lang/String;)Ljava/lang/StringBuffer;	gen	strings
+java/lang/StringBuffer.reverse()Ljava/lang/StringBuffer;	gen	strings
+java/lang/StringBuffer.setCharAt(IC)V	gen	strings
+java/lang/StringBuffer.setLength(I)V	gen	strings
+java/lang/StringBuffer.substring(I)Ljava/lang/String;	gen	strings
+java/lang/StringBuffer.substring(II)Ljava/lang/String;	gen	strings
+java/lang/StringBuffer.toString()Ljava/lang/String;	gen	strings
+java/lang/StringBuilder.<init>()V	gen	bignum,concurrent,format,lists,maps,queues,strings,time
+java/lang/StringBuilder.<init>(I)V	gen	strings
+java/lang/StringBuilder.<init>(Ljava/lang/CharSequence;)V	gen	strings
+java/lang/StringBuilder.<init>(Ljava/lang/String;)V	gen	format,maps,queues,strings
+java/lang/StringBuilder.append(C)Ljava/lang/StringBuilder;	gen	bignum,concurrent,format,lists,maps,queues,strings,time
+java/lang/StringBuilder.append(D)Ljava/lang/StringBuilder;	gen	strings
+java/lang/StringBuilder.append(F)Ljava/lang/StringBuilder;	gen	strings
+java/lang/StringBuilder.append(I)Ljava/lang/StringBuilder;	gen	concurrent,format,strings
+java/lang/StringBuilder.append(J)Ljava/lang/StringBuilder;	gen	strings
+java/lang/StringBuilder.append(Ljava/lang/CharSequence;)Ljava/lang/StringBuilder;	gen	format,strings
+java/lang/StringBuilder.append(Ljava/lang/CharSequence;II)Ljava/lang/StringBuilder;	gen	strings
+java/lang/StringBuilder.append(Ljava/lang/Object;)Ljava/lang/StringBuilder;	gen	concurrent,lists,maps,queues,strings
+java/lang/StringBuilder.append(Ljava/lang/String;)Ljava/lang/StringBuilder;	gen	bignum,concurrent,format,lists,maps,queues,strings,time
+java/lang/StringBuilder.append(Z)Ljava/lang/StringBuilder;	gen	strings
+java/lang/StringBuilder.append([C)Ljava/lang/StringBuilder;	gen	strings
+java/lang/StringBuilder.appendCodePoint(I)Ljava/lang/StringBuilder;	gen	strings
+java/lang/StringBuilder.charAt(I)C	gen	strings
+java/lang/StringBuilder.chars()Ljava/util/stream/IntStream;	gen	strings
+java/lang/StringBuilder.compareTo(Ljava/lang/StringBuilder;)I	gen	strings
+java/lang/StringBuilder.delete(II)Ljava/lang/StringBuilder;	gen	strings
+java/lang/StringBuilder.deleteCharAt(I)Ljava/lang/StringBuilder;	gen	strings
+java/lang/StringBuilder.indexOf(Ljava/lang/String;)I	gen	format,strings
+java/lang/StringBuilder.indexOf(Ljava/lang/String;I)I	gen	strings
+java/lang/StringBuilder.insert(IC)Ljava/lang/StringBuilder;	gen	strings
+java/lang/StringBuilder.insert(ID)Ljava/lang/StringBuilder;	gen	strings
+java/lang/StringBuilder.insert(II)Ljava/lang/StringBuilder;	gen	strings
+java/lang/StringBuilder.insert(IJ)Ljava/lang/StringBuilder;	gen	strings
+java/lang/StringBuilder.insert(ILjava/lang/Object;)Ljava/lang/StringBuilder;	gen	strings
+java/lang/StringBuilder.insert(ILjava/lang/String;)Ljava/lang/StringBuilder;	gen	strings
+java/lang/StringBuilder.insert(IZ)Ljava/lang/StringBuilder;	gen	strings
+java/lang/StringBuilder.isEmpty()Z	gen	strings
+java/lang/StringBuilder.lastIndexOf(Ljava/lang/String;)I	gen	strings
+java/lang/StringBuilder.length()I	gen	bignum,concurrent,format,lists,maps,queues,strings,time
+java/lang/StringBuilder.replace(IILjava/lang/String;)Ljava/lang/StringBuilder;	gen	strings
+java/lang/StringBuilder.reverse()Ljava/lang/StringBuilder;	gen	strings
+java/lang/StringBuilder.setCharAt(IC)V	gen	strings
+java/lang/StringBuilder.setLength(I)V	gen	bignum,concurrent,format,lists,maps,queues,strings,time
+java/lang/StringBuilder.substring(I)Ljava/lang/String;	gen	strings
+java/lang/StringBuilder.substring(II)Ljava/lang/String;	gen	strings
+java/lang/StringBuilder.toString()Ljava/lang/String;	gen	bignum,concurrent,format,lists,maps,queues,strings,time
 java/lang/StringIndexOutOfBoundsException.<init>()V	REMOVE	
 java/lang/StringIndexOutOfBoundsException.<init>(I)V	REMOVE	
 java/lang/StringIndexOutOfBoundsException.<init>(Ljava/lang/String;)V	REMOVE	
@@ -667,7 +667,7 @@ java/lang/System.getenv(Ljava/lang/String;)Ljava/lang/String;	REMOVE
 java/lang/System.identityHashCode(Ljava/lang/Object;)I	case	object_methods
 java/lang/System.lineSeparator()Ljava/lang/String;	REMOVE	
 java/lang/System.nanoTime()J	REMOVE	
-java/lang/System.out	gen	bignum,concurrent,format,lists,maps,queues
+java/lang/System.out	gen	bignum,concurrent,format,lists,maps,queues,strings,time
 java/lang/Thread.<init>()V	REMOVE	
 java/lang/Thread.<init>(Ljava/lang/Runnable;)V	case	atomics_locks,concurrency_pipeline,concurrent_hashmap,+3
 java/lang/Thread.<init>(Ljava/lang/Runnable;Ljava/lang/String;)V	case	class_init_failure,jdk_additions,threads_basic
@@ -702,15 +702,15 @@ java/lang/Throwable.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	REMOVE
 java/lang/Throwable.<init>(Ljava/lang/Throwable;)V	REMOVE	
 java/lang/Throwable.addSuppressed(Ljava/lang/Throwable;)V	case	exceptions_finally,exceptions_more
 java/lang/Throwable.fillInStackTrace()Ljava/lang/Throwable;	REMOVE	
-java/lang/Throwable.getCause()Ljava/lang/Throwable;	case-noargs	class_init_failure,class_init_reviewer,completable_future,+8
+java/lang/Throwable.getCause()Ljava/lang/Throwable;	gen	time
 java/lang/Throwable.getLocalizedMessage()Ljava/lang/String;	case-noargs	exceptions_more
-java/lang/Throwable.getMessage()Ljava/lang/String;	gen	bignum,concurrent,format,lists,maps,queues
+java/lang/Throwable.getMessage()Ljava/lang/String;	gen	bignum,concurrent,format,lists,maps,queues,strings,time
 java/lang/Throwable.getStackTrace()[Ljava/lang/StackTraceElement;	REMOVE	
 java/lang/Throwable.getSuppressed()[Ljava/lang/Throwable;	case-noargs	exceptions_finally,exceptions_more,finally_flow
 java/lang/Throwable.initCause(Ljava/lang/Throwable;)Ljava/lang/Throwable;	case	exceptions_more
 java/lang/Throwable.printStackTrace()V	REMOVE	
 java/lang/Throwable.setStackTrace([Ljava/lang/StackTraceElement;)V	REMOVE	
-java/lang/Throwable.toString()Ljava/lang/String;	REMOVE	
+java/lang/Throwable.toString()Ljava/lang/String;	gen	time
 java/lang/UnsupportedOperationException.<init>()V	REMOVE	
 java/lang/UnsupportedOperationException.<init>(Ljava/lang/String;)V	case	exceptions_finally,exceptions_more,finally_flow,+1
 java/lang/UnsupportedOperationException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	REMOVE	
@@ -874,461 +874,461 @@ java/nio/charset/StandardCharsets.US_ASCII	REMOVE
 java/nio/charset/StandardCharsets.UTF_16	REMOVE	
 java/nio/charset/StandardCharsets.UTF_16BE	REMOVE	
 java/nio/charset/StandardCharsets.UTF_16LE	REMOVE	
-java/nio/charset/StandardCharsets.UTF_8	case-noargs	char_counting,jdk_additions
+java/nio/charset/StandardCharsets.UTF_8	gen	strings
 java/security/SecureRandom.<init>()V	case-noargs	jdk_additions
 java/security/SecureRandom.nextBytes([B)V	case	jdk_additions
-java/time/Clock.fixed(Ljava/time/Instant;Ljava/time/ZoneId;)Ljava/time/Clock;	case	zoned_datetime
-java/time/Clock.getZone()Ljava/time/ZoneId;	case-noargs	zoned_datetime
-java/time/Clock.instant()Ljava/time/Instant;	case-noargs	zoned_datetime
-java/time/Clock.millis()J	case-noargs	zoned_datetime
-java/time/Clock.system(Ljava/time/ZoneId;)Ljava/time/Clock;	case	zoned_datetime
-java/time/Clock.systemDefaultZone()Ljava/time/Clock;	REMOVE	
-java/time/Clock.systemUTC()Ljava/time/Clock;	case-noargs	zoned_datetime
-java/time/Clock.toString()Ljava/lang/String;	REMOVE	
-java/time/Clock.withZone(Ljava/time/ZoneId;)Ljava/time/Clock;	case	zoned_datetime
-java/time/DateTimeException.<init>(Ljava/lang/String;)V	case	model_probe_reviewer
-java/time/DateTimeException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	REMOVE	
-java/time/DayOfWeek.FRIDAY	REMOVE	
-java/time/DayOfWeek.MONDAY	case-noargs	date_business,time_basic,time_more
-java/time/DayOfWeek.SATURDAY	case-noargs	date_business
-java/time/DayOfWeek.SUNDAY	case-noargs	date_business,time_basic,time_more
-java/time/DayOfWeek.THURSDAY	case-noargs	date_business
-java/time/DayOfWeek.TUESDAY	REMOVE	
-java/time/DayOfWeek.WEDNESDAY	REMOVE	
-java/time/DayOfWeek.from(Ljava/time/temporal/TemporalAccessor;)Ljava/time/DayOfWeek;	case	time_more
-java/time/DayOfWeek.getValue()I	case-noargs	date_business,time_basic,time_more
-java/time/DayOfWeek.minus(J)Ljava/time/DayOfWeek;	case	time_more
-java/time/DayOfWeek.of(I)Ljava/time/DayOfWeek;	REMOVE	
-java/time/DayOfWeek.plus(J)Ljava/time/DayOfWeek;	case	date_business,time_basic,time_more
-java/time/DayOfWeek.valueOf(Ljava/lang/String;)Ljava/time/DayOfWeek;	case	time_basic,time_more
-java/time/DayOfWeek.values()[Ljava/time/DayOfWeek;	REMOVE	
-java/time/Duration.ZERO	case-noargs	time_basic,time_more
-java/time/Duration.abs()Ljava/time/Duration;	case-noargs	time_more
-java/time/Duration.between(Ljava/time/temporal/Temporal;Ljava/time/temporal/Temporal;)Ljava/time/Duration;	case	time_basic,time_more,zoned_datetime
-java/time/Duration.compareTo(Ljava/time/Duration;)I	case	time_basic,time_more
-java/time/Duration.dividedBy(J)Ljava/time/Duration;	case	time_more
-java/time/Duration.equals(Ljava/lang/Object;)Z	case	time_basic,time_more
-java/time/Duration.getNano()I	case-noargs	time_basic,time_more
-java/time/Duration.getSeconds()J	case-noargs	time_basic,time_more
-java/time/Duration.hashCode()I	case-noargs	time_basic
-java/time/Duration.isNegative()Z	case-noargs	time_basic,time_more
-java/time/Duration.isZero()Z	case-noargs	time_more
-java/time/Duration.minus(Ljava/time/Duration;)Ljava/time/Duration;	REMOVE	
-java/time/Duration.minusDays(J)Ljava/time/Duration;	REMOVE	
-java/time/Duration.minusHours(J)Ljava/time/Duration;	REMOVE	
-java/time/Duration.minusMillis(J)Ljava/time/Duration;	REMOVE	
-java/time/Duration.minusMinutes(J)Ljava/time/Duration;	REMOVE	
-java/time/Duration.minusSeconds(J)Ljava/time/Duration;	case	time_more
-java/time/Duration.multipliedBy(J)Ljava/time/Duration;	case	time_basic,time_more
-java/time/Duration.negated()Ljava/time/Duration;	case-noargs	time_basic,time_more
-java/time/Duration.of(JLjava/time/temporal/TemporalUnit;)Ljava/time/Duration;	case	time_more
-java/time/Duration.ofDays(J)Ljava/time/Duration;	case	jdk_additions,time_basic,time_more,+1
-java/time/Duration.ofHours(J)Ljava/time/Duration;	case	model_probe_reviewer,time_basic,time_more
-java/time/Duration.ofMillis(J)Ljava/time/Duration;	case	behind_refusals_reviewer,time_basic,time_more
-java/time/Duration.ofMinutes(J)Ljava/time/Duration;	case	behind_refusals_reviewer,jdk_additions,time_basic,+1
-java/time/Duration.ofNanos(J)Ljava/time/Duration;	case	behind_refusals_reviewer,time_basic,time_more
-java/time/Duration.ofSeconds(J)Ljava/time/Duration;	case	jdk_additions,time_basic,time_more
-java/time/Duration.ofSeconds(JJ)Ljava/time/Duration;	case	behind_refusals_reviewer,time_basic,time_more
-java/time/Duration.parse(Ljava/lang/CharSequence;)Ljava/time/Duration;	case	time_more
-java/time/Duration.plus(Ljava/time/Duration;)Ljava/time/Duration;	REMOVE	
-java/time/Duration.plusDays(J)Ljava/time/Duration;	REMOVE	
-java/time/Duration.plusHours(J)Ljava/time/Duration;	REMOVE	
-java/time/Duration.plusMillis(J)Ljava/time/Duration;	case	time_basic
-java/time/Duration.plusMinutes(J)Ljava/time/Duration;	case	time_more
-java/time/Duration.plusNanos(J)Ljava/time/Duration;	REMOVE	
-java/time/Duration.plusSeconds(J)Ljava/time/Duration;	case	time_basic
-java/time/Duration.toDays()J	case-noargs	time_more
-java/time/Duration.toHours()J	case-noargs	time_basic,time_more
-java/time/Duration.toHoursPart()I	REMOVE	
-java/time/Duration.toMillis()J	case-noargs	time_basic,time_more
-java/time/Duration.toMillisPart()I	REMOVE	
-java/time/Duration.toMinutes()J	case-noargs	time_basic,time_more
-java/time/Duration.toMinutesPart()I	case-noargs	time_basic,time_more
-java/time/Duration.toNanos()J	REMOVE	
-java/time/Duration.toSeconds()J	REMOVE	
-java/time/Duration.toSecondsPart()I	case-noargs	time_more
-java/time/Duration.toString()Ljava/lang/String;	REMOVE	
-java/time/Instant.EPOCH	case-noargs	jdk_additions,time_basic,time_more,+1
-java/time/Instant.MAX	case-noargs	jdk_additions
-java/time/Instant.MIN	case-noargs	jdk_additions
-java/time/Instant.atOffset(Ljava/time/ZoneOffset;)Ljava/time/OffsetDateTime;	case	time_more,time_offset_uuid
-java/time/Instant.atZone(Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;	case	zoned_datetime
-java/time/Instant.compareTo(Ljava/time/Instant;)I	case	time_basic,time_more
-java/time/Instant.equals(Ljava/lang/Object;)Z	case	time_basic,time_more
-java/time/Instant.getEpochSecond()J	case-noargs	jdk_additions,time_basic,time_more
-java/time/Instant.getNano()I	case-noargs	time_more
-java/time/Instant.hashCode()I	case-noargs	time_basic
-java/time/Instant.isAfter(Ljava/time/Instant;)Z	case	jdk_additions,time_more
-java/time/Instant.isBefore(Ljava/time/Instant;)Z	case	jdk_additions,time_basic
-java/time/Instant.minus(JLjava/time/temporal/TemporalUnit;)Ljava/time/Instant;	REMOVE	
-java/time/Instant.minus(Ljava/time/temporal/TemporalAmount;)Ljava/time/Instant;	case	jdk_additions
-java/time/Instant.minusMillis(J)Ljava/time/Instant;	case	time_more
-java/time/Instant.minusSeconds(J)Ljava/time/Instant;	REMOVE	
-java/time/Instant.now()Ljava/time/Instant;	case-noargs	jdk_additions
-java/time/Instant.now(Ljava/time/Clock;)Ljava/time/Instant;	case	zoned_datetime
-java/time/Instant.ofEpochMilli(J)Ljava/time/Instant;	case	time_basic,time_more
-java/time/Instant.ofEpochSecond(J)Ljava/time/Instant;	case	time_basic,time_more
-java/time/Instant.ofEpochSecond(JJ)Ljava/time/Instant;	gen	format
-java/time/Instant.parse(Ljava/lang/CharSequence;)Ljava/time/Instant;	case	jdk_additions,time_basic,time_more,+1
-java/time/Instant.plus(JLjava/time/temporal/TemporalUnit;)Ljava/time/Instant;	case	time_basic,time_more
-java/time/Instant.plus(Ljava/time/temporal/TemporalAmount;)Ljava/time/Instant;	case	jdk_additions
-java/time/Instant.plusMillis(J)Ljava/time/Instant;	case	time_basic
-java/time/Instant.plusNanos(J)Ljava/time/Instant;	case	time_basic,time_more
-java/time/Instant.plusSeconds(J)Ljava/time/Instant;	case	time_basic,time_more
-java/time/Instant.toEpochMilli()J	case-noargs	time_basic,time_more
-java/time/Instant.toString()Ljava/lang/String;	REMOVE	
-java/time/Instant.truncatedTo(Ljava/time/temporal/TemporalUnit;)Ljava/time/Instant;	case	time_basic,time_more
-java/time/LocalDate.EPOCH	case-noargs	time_more
-java/time/LocalDate.MAX	REMOVE	
-java/time/LocalDate.MIN	case-noargs	time_more
-java/time/LocalDate.atStartOfDay()Ljava/time/LocalDateTime;	case-noargs	time_basic,time_more
-java/time/LocalDate.atStartOfDay(Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;	case	zoned_datetime
-java/time/LocalDate.atTime(II)Ljava/time/LocalDateTime;	case	time_basic,time_more
-java/time/LocalDate.atTime(III)Ljava/time/LocalDateTime;	REMOVE	
-java/time/LocalDate.atTime(Ljava/time/LocalTime;)Ljava/time/LocalDateTime;	REMOVE	
-java/time/LocalDate.compareTo(Ljava/time/chrono/ChronoLocalDate;)I	case	time_basic,time_more
-java/time/LocalDate.datesUntil(Ljava/time/LocalDate;)Ljava/util/stream/Stream;	case	date_business
-java/time/LocalDate.equals(Ljava/lang/Object;)Z	case	equality,time_basic,time_more
-java/time/LocalDate.format(Ljava/time/format/DateTimeFormatter;)Ljava/lang/String;	case	time_basic,time_more
-java/time/LocalDate.get(Ljava/time/temporal/TemporalField;)I	case	jdk_additions
-java/time/LocalDate.getDayOfMonth()I	case-noargs	time_basic,time_more
-java/time/LocalDate.getDayOfWeek()Ljava/time/DayOfWeek;	case-noargs	date_business,time_basic,time_more
-java/time/LocalDate.getDayOfYear()I	case-noargs	date_business,time_basic,time_more
-java/time/LocalDate.getLong(Ljava/time/temporal/TemporalField;)J	case	jdk_additions
-java/time/LocalDate.getMonth()Ljava/time/Month;	case-noargs	time_basic,time_more
-java/time/LocalDate.getMonthValue()I	case-noargs	date_business,time_basic,time_more
-java/time/LocalDate.getYear()I	case-noargs	date_business,time_basic,time_more
-java/time/LocalDate.hashCode()I	case-noargs	time_basic,time_more
-java/time/LocalDate.isAfter(Ljava/time/chrono/ChronoLocalDate;)Z	case	date_business,time_basic,time_more,+1
-java/time/LocalDate.isBefore(Ljava/time/chrono/ChronoLocalDate;)Z	case	time_basic,time_more
-java/time/LocalDate.isEqual(Ljava/time/chrono/ChronoLocalDate;)Z	case	time_more
-java/time/LocalDate.isLeapYear()Z	case-noargs	date_business,model_probe_reviewer,time_basic,+1
-java/time/LocalDate.lengthOfMonth()I	case-noargs	date_business,time_basic,time_more
-java/time/LocalDate.lengthOfYear()I	case-noargs	time_more
-java/time/LocalDate.minus(JLjava/time/temporal/TemporalUnit;)Ljava/time/LocalDate;	case	time_more
-java/time/LocalDate.minus(Ljava/time/temporal/TemporalAmount;)Ljava/time/LocalDate;	REMOVE	
-java/time/LocalDate.minusDays(J)Ljava/time/LocalDate;	case	date_business,time_more
-java/time/LocalDate.minusMonths(J)Ljava/time/LocalDate;	case	time_basic,time_more
-java/time/LocalDate.minusWeeks(J)Ljava/time/LocalDate;	REMOVE	
-java/time/LocalDate.minusYears(J)Ljava/time/LocalDate;	case	time_more
-java/time/LocalDate.now()Ljava/time/LocalDate;	REMOVE	
-java/time/LocalDate.now(Ljava/time/Clock;)Ljava/time/LocalDate;	case	zoned_datetime
-java/time/LocalDate.now(Ljava/time/ZoneId;)Ljava/time/LocalDate;	case	zoned_datetime
-java/time/LocalDate.of(III)Ljava/time/LocalDate;	gen	format
-java/time/LocalDate.of(ILjava/time/Month;I)Ljava/time/LocalDate;	case	time_basic
-java/time/LocalDate.ofEpochDay(J)Ljava/time/LocalDate;	case	time_basic,time_more
-java/time/LocalDate.ofYearDay(II)Ljava/time/LocalDate;	case	time_more
-java/time/LocalDate.parse(Ljava/lang/CharSequence;)Ljava/time/LocalDate;	case	behind_refusals_reviewer,equality,time_basic,+4
-java/time/LocalDate.parse(Ljava/lang/CharSequence;Ljava/time/format/DateTimeFormatter;)Ljava/time/LocalDate;	case	behind_refusals_reviewer,model_probe2_reviewer,model_probe_reviewer,+4
-java/time/LocalDate.plus(JLjava/time/temporal/TemporalUnit;)Ljava/time/LocalDate;	REMOVE	
-java/time/LocalDate.plus(Ljava/time/temporal/TemporalAmount;)Ljava/time/LocalDate;	case	time_more
-java/time/LocalDate.plusDays(J)Ljava/time/LocalDate;	case	date_business,time_basic,time_more
-java/time/LocalDate.plusMonths(J)Ljava/time/LocalDate;	case	date_business,time_basic,time_more
-java/time/LocalDate.plusWeeks(J)Ljava/time/LocalDate;	case	time_basic,time_more
-java/time/LocalDate.plusYears(J)Ljava/time/LocalDate;	case	date_business,time_basic,time_more
-java/time/LocalDate.toEpochDay()J	case-noargs	time_basic,time_more
-java/time/LocalDate.toString()Ljava/lang/String;	REMOVE	
-java/time/LocalDate.until(Ljava/time/chrono/ChronoLocalDate;)Ljava/time/Period;	case	date_business,time_more
-java/time/LocalDate.until(Ljava/time/temporal/Temporal;Ljava/time/temporal/TemporalUnit;)J	case	time_basic,time_more
-java/time/LocalDate.withDayOfMonth(I)Ljava/time/LocalDate;	case	date_business,time_basic,time_more
-java/time/LocalDate.withDayOfYear(I)Ljava/time/LocalDate;	case	date_business,time_more
-java/time/LocalDate.withMonth(I)Ljava/time/LocalDate;	case	time_basic,time_more
-java/time/LocalDate.withYear(I)Ljava/time/LocalDate;	case	time_more
-java/time/LocalDateTime.atOffset(Ljava/time/ZoneOffset;)Ljava/time/OffsetDateTime;	case	time_offset_uuid
-java/time/LocalDateTime.atZone(Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;	case	zoned_datetime
-java/time/LocalDateTime.compareTo(Ljava/time/chrono/ChronoLocalDateTime;)I	REMOVE	
-java/time/LocalDateTime.equals(Ljava/lang/Object;)Z	case	time_basic
-java/time/LocalDateTime.format(Ljava/time/format/DateTimeFormatter;)Ljava/lang/String;	case	time_basic,time_more
-java/time/LocalDateTime.get(Ljava/time/temporal/TemporalField;)I	case	jdk_additions
-java/time/LocalDateTime.getDayOfMonth()I	REMOVE	
-java/time/LocalDateTime.getDayOfWeek()Ljava/time/DayOfWeek;	case-noargs	time_more
-java/time/LocalDateTime.getDayOfYear()I	REMOVE	
-java/time/LocalDateTime.getHour()I	case-noargs	time_basic
-java/time/LocalDateTime.getLong(Ljava/time/temporal/TemporalField;)J	case	jdk_additions
-java/time/LocalDateTime.getMinute()I	case-noargs	time_basic
-java/time/LocalDateTime.getMonth()Ljava/time/Month;	REMOVE	
-java/time/LocalDateTime.getMonthValue()I	REMOVE	
-java/time/LocalDateTime.getNano()I	REMOVE	
-java/time/LocalDateTime.getSecond()I	REMOVE	
-java/time/LocalDateTime.getYear()I	REMOVE	
-java/time/LocalDateTime.hashCode()I	case-noargs	time_basic
-java/time/LocalDateTime.isAfter(Ljava/time/chrono/ChronoLocalDateTime;)Z	case	date_business,time_basic,time_more
-java/time/LocalDateTime.isBefore(Ljava/time/chrono/ChronoLocalDateTime;)Z	case	date_business
-java/time/LocalDateTime.isEqual(Ljava/time/chrono/ChronoLocalDateTime;)Z	REMOVE	
-java/time/LocalDateTime.minus(JLjava/time/temporal/TemporalUnit;)Ljava/time/LocalDateTime;	REMOVE	
-java/time/LocalDateTime.minusDays(J)Ljava/time/LocalDateTime;	case	time_basic,time_more
-java/time/LocalDateTime.minusHours(J)Ljava/time/LocalDateTime;	REMOVE	
-java/time/LocalDateTime.minusMinutes(J)Ljava/time/LocalDateTime;	REMOVE	
-java/time/LocalDateTime.minusMonths(J)Ljava/time/LocalDateTime;	REMOVE	
-java/time/LocalDateTime.minusSeconds(J)Ljava/time/LocalDateTime;	REMOVE	
-java/time/LocalDateTime.minusWeeks(J)Ljava/time/LocalDateTime;	REMOVE	
-java/time/LocalDateTime.minusYears(J)Ljava/time/LocalDateTime;	REMOVE	
-java/time/LocalDateTime.now()Ljava/time/LocalDateTime;	REMOVE	
-java/time/LocalDateTime.now(Ljava/time/Clock;)Ljava/time/LocalDateTime;	case	zoned_datetime
-java/time/LocalDateTime.of(IIIII)Ljava/time/LocalDateTime;	case	date_business,model_probe_reviewer,time_basic,+1
-java/time/LocalDateTime.of(IIIIII)Ljava/time/LocalDateTime;	case	jdk_additions,time_basic
-java/time/LocalDateTime.of(IIIIIII)Ljava/time/LocalDateTime;	gen	format
-java/time/LocalDateTime.of(Ljava/time/LocalDate;Ljava/time/LocalTime;)Ljava/time/LocalDateTime;	case	date_business
-java/time/LocalDateTime.ofEpochSecond(JILjava/time/ZoneOffset;)Ljava/time/LocalDateTime;	case	time_more
-java/time/LocalDateTime.ofInstant(Ljava/time/Instant;Ljava/time/ZoneId;)Ljava/time/LocalDateTime;	case	time_offset_uuid,time_zone_ids,zoned_datetime
-java/time/LocalDateTime.parse(Ljava/lang/CharSequence;)Ljava/time/LocalDateTime;	case	time_basic,time_iso_years,time_more,+1
-java/time/LocalDateTime.parse(Ljava/lang/CharSequence;Ljava/time/format/DateTimeFormatter;)Ljava/time/LocalDateTime;	case	time_basic,time_formatter_smart,time_more
-java/time/LocalDateTime.plus(JLjava/time/temporal/TemporalUnit;)Ljava/time/LocalDateTime;	REMOVE	
-java/time/LocalDateTime.plusDays(J)Ljava/time/LocalDateTime;	case	time_basic
-java/time/LocalDateTime.plusHours(J)Ljava/time/LocalDateTime;	case	time_basic,time_more
-java/time/LocalDateTime.plusMinutes(J)Ljava/time/LocalDateTime;	case	time_basic
-java/time/LocalDateTime.plusMonths(J)Ljava/time/LocalDateTime;	REMOVE	
-java/time/LocalDateTime.plusNanos(J)Ljava/time/LocalDateTime;	case	time_more
-java/time/LocalDateTime.plusSeconds(J)Ljava/time/LocalDateTime;	case	time_basic,time_more
-java/time/LocalDateTime.plusWeeks(J)Ljava/time/LocalDateTime;	REMOVE	
-java/time/LocalDateTime.plusYears(J)Ljava/time/LocalDateTime;	REMOVE	
-java/time/LocalDateTime.toEpochSecond(Ljava/time/ZoneOffset;)J	case	time_basic,time_more
-java/time/LocalDateTime.toInstant(Ljava/time/ZoneOffset;)Ljava/time/Instant;	case	time_more
-java/time/LocalDateTime.toLocalDate()Ljava/time/LocalDate;	case-noargs	date_business,time_basic,time_more
-java/time/LocalDateTime.toLocalTime()Ljava/time/LocalTime;	case-noargs	time_basic,time_more
-java/time/LocalDateTime.toString()Ljava/lang/String;	REMOVE	
-java/time/LocalDateTime.truncatedTo(Ljava/time/temporal/TemporalUnit;)Ljava/time/LocalDateTime;	case	time_basic,time_more
-java/time/LocalDateTime.until(Ljava/time/temporal/Temporal;Ljava/time/temporal/TemporalUnit;)J	REMOVE	
-java/time/LocalDateTime.withDayOfMonth(I)Ljava/time/LocalDateTime;	REMOVE	
-java/time/LocalDateTime.withHour(I)Ljava/time/LocalDateTime;	case	time_more
-java/time/LocalDateTime.withMinute(I)Ljava/time/LocalDateTime;	case	time_more
-java/time/LocalDateTime.withMonth(I)Ljava/time/LocalDateTime;	REMOVE	
-java/time/LocalDateTime.withNano(I)Ljava/time/LocalDateTime;	case	model_probe_reviewer
-java/time/LocalDateTime.withSecond(I)Ljava/time/LocalDateTime;	REMOVE	
-java/time/LocalDateTime.withYear(I)Ljava/time/LocalDateTime;	REMOVE	
-java/time/LocalTime.MAX	case-noargs	time_more
-java/time/LocalTime.MIDNIGHT	case-noargs	jdk_additions,time_basic,time_more
-java/time/LocalTime.MIN	REMOVE	
-java/time/LocalTime.NOON	case-noargs	time_basic,time_more
-java/time/LocalTime.compareTo(Ljava/time/LocalTime;)I	case	model_probe_reviewer
-java/time/LocalTime.equals(Ljava/lang/Object;)Z	REMOVE	
-java/time/LocalTime.format(Ljava/time/format/DateTimeFormatter;)Ljava/lang/String;	case	time_basic,time_more
-java/time/LocalTime.get(Ljava/time/temporal/TemporalField;)I	case	jdk_additions
-java/time/LocalTime.getHour()I	case-noargs	time_more
-java/time/LocalTime.getLong(Ljava/time/temporal/TemporalField;)J	case	jdk_additions
-java/time/LocalTime.getMinute()I	case-noargs	time_more
-java/time/LocalTime.getNano()I	case-noargs	time_more
-java/time/LocalTime.getSecond()I	case-noargs	time_basic,time_more
-java/time/LocalTime.hashCode()I	case-noargs	time_basic
-java/time/LocalTime.isAfter(Ljava/time/LocalTime;)Z	case	time_more
-java/time/LocalTime.isBefore(Ljava/time/LocalTime;)Z	case	time_basic
-java/time/LocalTime.minusHours(J)Ljava/time/LocalTime;	case	time_basic,time_more
-java/time/LocalTime.minusMinutes(J)Ljava/time/LocalTime;	REMOVE	
-java/time/LocalTime.minusSeconds(J)Ljava/time/LocalTime;	REMOVE	
-java/time/LocalTime.of(II)Ljava/time/LocalTime;	case	date_business,jdk_additions,model_probe_reviewer,+3
-java/time/LocalTime.of(III)Ljava/time/LocalTime;	case	time_basic,time_more
-java/time/LocalTime.of(IIII)Ljava/time/LocalTime;	gen	format
-java/time/LocalTime.ofSecondOfDay(J)Ljava/time/LocalTime;	case	time_more
-java/time/LocalTime.parse(Ljava/lang/CharSequence;)Ljava/time/LocalTime;	case	time_basic,time_more,zoned_datetime
-java/time/LocalTime.parse(Ljava/lang/CharSequence;Ljava/time/format/DateTimeFormatter;)Ljava/time/LocalTime;	case	time_basic,time_formatter_smart,time_more
-java/time/LocalTime.plusHours(J)Ljava/time/LocalTime;	REMOVE	
-java/time/LocalTime.plusMinutes(J)Ljava/time/LocalTime;	case	time_basic,time_more
-java/time/LocalTime.plusNanos(J)Ljava/time/LocalTime;	REMOVE	
-java/time/LocalTime.plusSeconds(J)Ljava/time/LocalTime;	case	time_basic,time_more
-java/time/LocalTime.toNanoOfDay()J	REMOVE	
-java/time/LocalTime.toSecondOfDay()I	case-noargs	time_more
-java/time/LocalTime.toString()Ljava/lang/String;	REMOVE	
-java/time/LocalTime.truncatedTo(Ljava/time/temporal/TemporalUnit;)Ljava/time/LocalTime;	case	time_more
-java/time/LocalTime.withHour(I)Ljava/time/LocalTime;	REMOVE	
-java/time/LocalTime.withMinute(I)Ljava/time/LocalTime;	REMOVE	
-java/time/LocalTime.withNano(I)Ljava/time/LocalTime;	case	time_more
-java/time/LocalTime.withSecond(I)Ljava/time/LocalTime;	REMOVE	
-java/time/Month.APRIL	REMOVE	
-java/time/Month.AUGUST	REMOVE	
-java/time/Month.DECEMBER	case-noargs	time_basic,time_more
-java/time/Month.FEBRUARY	case-noargs	time_basic,time_more
-java/time/Month.JANUARY	case-noargs	time_more
-java/time/Month.JULY	REMOVE	
-java/time/Month.JUNE	REMOVE	
-java/time/Month.MARCH	REMOVE	
-java/time/Month.MAY	REMOVE	
-java/time/Month.NOVEMBER	REMOVE	
-java/time/Month.OCTOBER	case-noargs	model_probe_reviewer
-java/time/Month.SEPTEMBER	REMOVE	
-java/time/Month.firstMonthOfQuarter()Ljava/time/Month;	case-noargs	time_more
-java/time/Month.getValue()I	case-noargs	model_probe_reviewer,time_more
-java/time/Month.length(Z)I	case	time_basic,time_more
-java/time/Month.maxLength()I	case-noargs	time_more
-java/time/Month.minus(J)Ljava/time/Month;	case	time_more
-java/time/Month.of(I)Ljava/time/Month;	case	time_more
-java/time/Month.plus(J)Ljava/time/Month;	case	time_basic,time_more
-java/time/Month.valueOf(Ljava/lang/String;)Ljava/time/Month;	case	time_more
-java/time/Month.values()[Ljava/time/Month;	REMOVE	
-java/time/OffsetDateTime.compareTo(Ljava/time/OffsetDateTime;)I	case	time_offset_uuid
-java/time/OffsetDateTime.equals(Ljava/lang/Object;)Z	case	time_offset_uuid
-java/time/OffsetDateTime.format(Ljava/time/format/DateTimeFormatter;)Ljava/lang/String;	REMOVE	
-java/time/OffsetDateTime.getDayOfMonth()I	REMOVE	
-java/time/OffsetDateTime.getDayOfWeek()Ljava/time/DayOfWeek;	REMOVE	
-java/time/OffsetDateTime.getHour()I	case-noargs	time_offset_uuid
-java/time/OffsetDateTime.getMinute()I	REMOVE	
-java/time/OffsetDateTime.getMonth()Ljava/time/Month;	REMOVE	
-java/time/OffsetDateTime.getMonthValue()I	REMOVE	
-java/time/OffsetDateTime.getNano()I	REMOVE	
-java/time/OffsetDateTime.getOffset()Ljava/time/ZoneOffset;	case-noargs	time_offset_uuid
-java/time/OffsetDateTime.getSecond()I	REMOVE	
-java/time/OffsetDateTime.getYear()I	REMOVE	
-java/time/OffsetDateTime.hashCode()I	case-noargs	time_offset_uuid
-java/time/OffsetDateTime.isAfter(Ljava/time/OffsetDateTime;)Z	REMOVE	
-java/time/OffsetDateTime.isBefore(Ljava/time/OffsetDateTime;)Z	case	time_offset_uuid
-java/time/OffsetDateTime.isEqual(Ljava/time/OffsetDateTime;)Z	case	time_offset_uuid
-java/time/OffsetDateTime.minus(JLjava/time/temporal/TemporalUnit;)Ljava/time/OffsetDateTime;	REMOVE	
-java/time/OffsetDateTime.minusDays(J)Ljava/time/OffsetDateTime;	case	time_offset_uuid
-java/time/OffsetDateTime.minusHours(J)Ljava/time/OffsetDateTime;	REMOVE	
-java/time/OffsetDateTime.minusMinutes(J)Ljava/time/OffsetDateTime;	REMOVE	
-java/time/OffsetDateTime.minusSeconds(J)Ljava/time/OffsetDateTime;	REMOVE	
-java/time/OffsetDateTime.now()Ljava/time/OffsetDateTime;	REMOVE	
-java/time/OffsetDateTime.of(IIIIIIILjava/time/ZoneOffset;)Ljava/time/OffsetDateTime;	gen	format
-java/time/OffsetDateTime.of(Ljava/time/LocalDateTime;Ljava/time/ZoneOffset;)Ljava/time/OffsetDateTime;	case	time_offset_uuid
-java/time/OffsetDateTime.ofInstant(Ljava/time/Instant;Ljava/time/ZoneId;)Ljava/time/OffsetDateTime;	case	time_offset_uuid,time_zone_ids,zoned_datetime
-java/time/OffsetDateTime.parse(Ljava/lang/CharSequence;)Ljava/time/OffsetDateTime;	case	time_offset_uuid
-java/time/OffsetDateTime.plus(JLjava/time/temporal/TemporalUnit;)Ljava/time/OffsetDateTime;	case	time_offset_uuid
-java/time/OffsetDateTime.plusDays(J)Ljava/time/OffsetDateTime;	REMOVE	
-java/time/OffsetDateTime.plusHours(J)Ljava/time/OffsetDateTime;	case	time_offset_uuid
-java/time/OffsetDateTime.plusMinutes(J)Ljava/time/OffsetDateTime;	REMOVE	
-java/time/OffsetDateTime.plusMonths(J)Ljava/time/OffsetDateTime;	REMOVE	
-java/time/OffsetDateTime.plusSeconds(J)Ljava/time/OffsetDateTime;	case	time_offset_uuid
-java/time/OffsetDateTime.plusWeeks(J)Ljava/time/OffsetDateTime;	REMOVE	
-java/time/OffsetDateTime.plusYears(J)Ljava/time/OffsetDateTime;	REMOVE	
-java/time/OffsetDateTime.toEpochSecond()J	case-noargs	time_offset_uuid
-java/time/OffsetDateTime.toInstant()Ljava/time/Instant;	case-noargs	time_offset_uuid
-java/time/OffsetDateTime.toLocalDate()Ljava/time/LocalDate;	REMOVE	
-java/time/OffsetDateTime.toLocalDateTime()Ljava/time/LocalDateTime;	case-noargs	time_offset_uuid
-java/time/OffsetDateTime.toLocalTime()Ljava/time/LocalTime;	REMOVE	
-java/time/OffsetDateTime.toString()Ljava/lang/String;	REMOVE	
-java/time/OffsetDateTime.truncatedTo(Ljava/time/temporal/TemporalUnit;)Ljava/time/OffsetDateTime;	REMOVE	
-java/time/OffsetDateTime.withOffsetSameInstant(Ljava/time/ZoneOffset;)Ljava/time/OffsetDateTime;	case	time_offset_uuid
-java/time/OffsetDateTime.withOffsetSameLocal(Ljava/time/ZoneOffset;)Ljava/time/OffsetDateTime;	case	time_offset_uuid
-java/time/Period.ZERO	case-noargs	jdk_additions,time_more
-java/time/Period.between(Ljava/time/LocalDate;Ljava/time/LocalDate;)Ljava/time/Period;	case	date_business,time_basic,time_more
-java/time/Period.equals(Ljava/lang/Object;)Z	REMOVE	
-java/time/Period.getDays()I	case-noargs	time_more
-java/time/Period.getMonths()I	case-noargs	time_basic,time_more
-java/time/Period.getYears()I	case-noargs	date_business,time_more
-java/time/Period.hashCode()I	REMOVE	
-java/time/Period.isNegative()Z	case-noargs	time_more
-java/time/Period.isZero()Z	case-noargs	time_more
-java/time/Period.minusDays(J)Ljava/time/Period;	REMOVE	
-java/time/Period.minusMonths(J)Ljava/time/Period;	REMOVE	
-java/time/Period.minusYears(J)Ljava/time/Period;	REMOVE	
-java/time/Period.multipliedBy(I)Ljava/time/Period;	case	time_more
-java/time/Period.normalized()Ljava/time/Period;	case-noargs	time_more
-java/time/Period.of(III)Ljava/time/Period;	case	jdk_additions,model_probe_reviewer,time_more
-java/time/Period.ofDays(I)Ljava/time/Period;	case	jdk_additions,time_more,zoned_datetime
-java/time/Period.ofMonths(I)Ljava/time/Period;	case	jdk_additions,time_more
-java/time/Period.ofWeeks(I)Ljava/time/Period;	case	time_more
-java/time/Period.ofYears(I)Ljava/time/Period;	case	jdk_additions
-java/time/Period.parse(Ljava/lang/CharSequence;)Ljava/time/Period;	case	time_more
-java/time/Period.plusDays(J)Ljava/time/Period;	REMOVE	
-java/time/Period.plusMonths(J)Ljava/time/Period;	case	time_more
-java/time/Period.plusYears(J)Ljava/time/Period;	REMOVE	
-java/time/Period.toString()Ljava/lang/String;	REMOVE	
-java/time/Period.toTotalMonths()J	case-noargs	time_more
-java/time/Period.withDays(I)Ljava/time/Period;	REMOVE	
-java/time/Period.withMonths(I)Ljava/time/Period;	REMOVE	
-java/time/Period.withYears(I)Ljava/time/Period;	REMOVE	
-java/time/ZoneId.equals(Ljava/lang/Object;)Z	case	time_offset_uuid,time_zone_ids,zoned_datetime
-java/time/ZoneId.getId()Ljava/lang/String;	case-noargs	time_zone_ids,zoned_datetime
-java/time/ZoneId.getRules()Ljava/time/zone/ZoneRules;	case-noargs	zoned_datetime
-java/time/ZoneId.hashCode()I	case-noargs	time_zone_ids,zoned_datetime
-java/time/ZoneId.of(Ljava/lang/String;)Ljava/time/ZoneId;	case	time_offset_uuid,time_zone_ids,zoned_datetime
-java/time/ZoneId.systemDefault()Ljava/time/ZoneId;	REMOVE	
-java/time/ZoneId.toString()Ljava/lang/String;	REMOVE	
-java/time/ZoneOffset.UTC	case-noargs	time_basic,time_more,time_offset_uuid,+2
-java/time/ZoneOffset.equals(Ljava/lang/Object;)Z	case	time_zone_ids
-java/time/ZoneOffset.getId()Ljava/lang/String;	REMOVE	
-java/time/ZoneOffset.getTotalSeconds()I	case-noargs	time_offset_uuid,time_zone_ids
-java/time/ZoneOffset.hashCode()I	REMOVE	
-java/time/ZoneOffset.of(Ljava/lang/String;)Ljava/time/ZoneOffset;	case	time_offset_uuid,time_zone_ids
-java/time/ZoneOffset.ofHours(I)Ljava/time/ZoneOffset;	gen	format
-java/time/ZoneOffset.ofHoursMinutes(II)Ljava/time/ZoneOffset;	gen	format
-java/time/ZoneOffset.ofTotalSeconds(I)Ljava/time/ZoneOffset;	case	time_zone_ids
-java/time/ZoneOffset.toString()Ljava/lang/String;	REMOVE	
-java/time/ZonedDateTime.compareTo(Ljava/time/chrono/ChronoZonedDateTime;)I	case	zoned_datetime
-java/time/ZonedDateTime.equals(Ljava/lang/Object;)Z	case	zoned_datetime
-java/time/ZonedDateTime.format(Ljava/time/format/DateTimeFormatter;)Ljava/lang/String;	case	zoned_datetime
-java/time/ZonedDateTime.getDayOfMonth()I	case-noargs	zoned_datetime
-java/time/ZonedDateTime.getDayOfWeek()Ljava/time/DayOfWeek;	case-noargs	zoned_datetime
-java/time/ZonedDateTime.getDayOfYear()I	case-noargs	zoned_datetime
-java/time/ZonedDateTime.getHour()I	case-noargs	zoned_datetime
-java/time/ZonedDateTime.getMinute()I	case-noargs	zoned_datetime
-java/time/ZonedDateTime.getMonth()Ljava/time/Month;	REMOVE	
-java/time/ZonedDateTime.getMonthValue()I	case-noargs	zoned_datetime
-java/time/ZonedDateTime.getNano()I	case-noargs	zoned_datetime
-java/time/ZonedDateTime.getOffset()Ljava/time/ZoneOffset;	case-noargs	zoned_datetime
-java/time/ZonedDateTime.getSecond()I	case-noargs	zoned_datetime
-java/time/ZonedDateTime.getYear()I	case-noargs	zoned_datetime
-java/time/ZonedDateTime.getZone()Ljava/time/ZoneId;	case-noargs	zoned_datetime
-java/time/ZonedDateTime.hashCode()I	case-noargs	zoned_datetime
-java/time/ZonedDateTime.isAfter(Ljava/time/chrono/ChronoZonedDateTime;)Z	case	zoned_datetime
-java/time/ZonedDateTime.isBefore(Ljava/time/chrono/ChronoZonedDateTime;)Z	case	zoned_datetime
-java/time/ZonedDateTime.isEqual(Ljava/time/chrono/ChronoZonedDateTime;)Z	case	zoned_datetime
-java/time/ZonedDateTime.minus(JLjava/time/temporal/TemporalUnit;)Ljava/time/ZonedDateTime;	REMOVE	
-java/time/ZonedDateTime.minus(Ljava/time/temporal/TemporalAmount;)Ljava/time/ZonedDateTime;	REMOVE	
-java/time/ZonedDateTime.minusDays(J)Ljava/time/ZonedDateTime;	case	zoned_datetime
-java/time/ZonedDateTime.minusHours(J)Ljava/time/ZonedDateTime;	case	zoned_datetime
-java/time/ZonedDateTime.minusMinutes(J)Ljava/time/ZonedDateTime;	case	zoned_datetime
-java/time/ZonedDateTime.minusMonths(J)Ljava/time/ZonedDateTime;	case	zoned_datetime
-java/time/ZonedDateTime.minusNanos(J)Ljava/time/ZonedDateTime;	REMOVE	
-java/time/ZonedDateTime.minusSeconds(J)Ljava/time/ZonedDateTime;	REMOVE	
-java/time/ZonedDateTime.minusWeeks(J)Ljava/time/ZonedDateTime;	REMOVE	
-java/time/ZonedDateTime.minusYears(J)Ljava/time/ZonedDateTime;	REMOVE	
-java/time/ZonedDateTime.now()Ljava/time/ZonedDateTime;	REMOVE	
-java/time/ZonedDateTime.now(Ljava/time/Clock;)Ljava/time/ZonedDateTime;	case	zoned_datetime
-java/time/ZonedDateTime.now(Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;	case	zoned_datetime
-java/time/ZonedDateTime.of(IIIIIIILjava/time/ZoneId;)Ljava/time/ZonedDateTime;	gen	format
-java/time/ZonedDateTime.of(Ljava/time/LocalDate;Ljava/time/LocalTime;Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;	case	zoned_datetime
-java/time/ZonedDateTime.of(Ljava/time/LocalDateTime;Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;	case	zoned_datetime
-java/time/ZonedDateTime.ofInstant(Ljava/time/Instant;Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;	case	zoned_datetime
-java/time/ZonedDateTime.parse(Ljava/lang/CharSequence;)Ljava/time/ZonedDateTime;	case	zoned_datetime
-java/time/ZonedDateTime.plus(JLjava/time/temporal/TemporalUnit;)Ljava/time/ZonedDateTime;	case	zoned_datetime
-java/time/ZonedDateTime.plus(Ljava/time/temporal/TemporalAmount;)Ljava/time/ZonedDateTime;	case	zoned_datetime
-java/time/ZonedDateTime.plusDays(J)Ljava/time/ZonedDateTime;	case	zoned_datetime
-java/time/ZonedDateTime.plusHours(J)Ljava/time/ZonedDateTime;	case	zoned_datetime
-java/time/ZonedDateTime.plusMinutes(J)Ljava/time/ZonedDateTime;	case	zoned_datetime
-java/time/ZonedDateTime.plusMonths(J)Ljava/time/ZonedDateTime;	case	zoned_datetime
-java/time/ZonedDateTime.plusNanos(J)Ljava/time/ZonedDateTime;	REMOVE	
-java/time/ZonedDateTime.plusSeconds(J)Ljava/time/ZonedDateTime;	case	zoned_datetime
-java/time/ZonedDateTime.plusWeeks(J)Ljava/time/ZonedDateTime;	case	zoned_datetime
-java/time/ZonedDateTime.plusYears(J)Ljava/time/ZonedDateTime;	REMOVE	
-java/time/ZonedDateTime.toEpochSecond()J	case-noargs	zoned_datetime
-java/time/ZonedDateTime.toInstant()Ljava/time/Instant;	case-noargs	zoned_datetime
-java/time/ZonedDateTime.toLocalDate()Ljava/time/LocalDate;	case-noargs	zoned_datetime
-java/time/ZonedDateTime.toLocalDateTime()Ljava/time/LocalDateTime;	case-noargs	zoned_datetime
-java/time/ZonedDateTime.toLocalTime()Ljava/time/LocalTime;	case-noargs	zoned_datetime
-java/time/ZonedDateTime.toOffsetDateTime()Ljava/time/OffsetDateTime;	case-noargs	zoned_datetime
-java/time/ZonedDateTime.toString()Ljava/lang/String;	REMOVE	
-java/time/ZonedDateTime.truncatedTo(Ljava/time/temporal/TemporalUnit;)Ljava/time/ZonedDateTime;	case	zoned_datetime
-java/time/ZonedDateTime.withDayOfMonth(I)Ljava/time/ZonedDateTime;	case	zoned_datetime
-java/time/ZonedDateTime.withHour(I)Ljava/time/ZonedDateTime;	case	zoned_datetime
-java/time/ZonedDateTime.withMinute(I)Ljava/time/ZonedDateTime;	case	zoned_datetime
-java/time/ZonedDateTime.withMonth(I)Ljava/time/ZonedDateTime;	case	zoned_datetime
-java/time/ZonedDateTime.withNano(I)Ljava/time/ZonedDateTime;	case	zoned_datetime
-java/time/ZonedDateTime.withSecond(I)Ljava/time/ZonedDateTime;	case	zoned_datetime
-java/time/ZonedDateTime.withYear(I)Ljava/time/ZonedDateTime;	case	zoned_datetime
-java/time/ZonedDateTime.withZoneSameInstant(Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;	case	zoned_datetime
-java/time/ZonedDateTime.withZoneSameLocal(Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;	case	zoned_datetime
-java/time/format/DateTimeFormatter.BASIC_ISO_DATE	case-noargs	time_more
-java/time/format/DateTimeFormatter.ISO_DATE	case-noargs	model_probe2_reviewer,model_probe_reviewer,time_formatter_smart,+1
-java/time/format/DateTimeFormatter.ISO_LOCAL_DATE	case-noargs	time_basic,time_formatter_smart,time_iso_years
-java/time/format/DateTimeFormatter.ISO_LOCAL_DATE_TIME	case-noargs	time_basic,time_more
-java/time/format/DateTimeFormatter.ISO_LOCAL_TIME	case-noargs	time_formatter_smart
-java/time/format/DateTimeFormatter.format(Ljava/time/temporal/TemporalAccessor;)Ljava/lang/String;	case	model_probe_reviewer,time_formatter_smart
-java/time/format/DateTimeFormatter.ofPattern(Ljava/lang/String;)Ljava/time/format/DateTimeFormatter;	case	behind_refusals_reviewer,time_basic,time_formatter_smart,+2
-java/time/temporal/ChronoField.ALIGNED_DAY_OF_WEEK_IN_MONTH	case-noargs	jdk_additions
-java/time/temporal/ChronoField.ALIGNED_DAY_OF_WEEK_IN_YEAR	case-noargs	jdk_additions
-java/time/temporal/ChronoField.ALIGNED_WEEK_OF_MONTH	case-noargs	jdk_additions
-java/time/temporal/ChronoField.ALIGNED_WEEK_OF_YEAR	case-noargs	jdk_additions
+java/time/Clock.fixed(Ljava/time/Instant;Ljava/time/ZoneId;)Ljava/time/Clock;	gen	time
+java/time/Clock.getZone()Ljava/time/ZoneId;	gen	time
+java/time/Clock.instant()Ljava/time/Instant;	gen	time
+java/time/Clock.millis()J	gen	time
+java/time/Clock.system(Ljava/time/ZoneId;)Ljava/time/Clock;	gen	time
+java/time/Clock.systemDefaultZone()Ljava/time/Clock;	gen	time
+java/time/Clock.systemUTC()Ljava/time/Clock;	gen	time
+java/time/Clock.toString()Ljava/lang/String;	gen	time
+java/time/Clock.withZone(Ljava/time/ZoneId;)Ljava/time/Clock;	gen	time
+java/time/DateTimeException.<init>(Ljava/lang/String;)V	gen	time
+java/time/DateTimeException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	gen	time
+java/time/DayOfWeek.FRIDAY	gen	time
+java/time/DayOfWeek.MONDAY	gen	time
+java/time/DayOfWeek.SATURDAY	gen	time
+java/time/DayOfWeek.SUNDAY	gen	time
+java/time/DayOfWeek.THURSDAY	gen	time
+java/time/DayOfWeek.TUESDAY	gen	time
+java/time/DayOfWeek.WEDNESDAY	gen	time
+java/time/DayOfWeek.from(Ljava/time/temporal/TemporalAccessor;)Ljava/time/DayOfWeek;	gen	time
+java/time/DayOfWeek.getValue()I	gen	time
+java/time/DayOfWeek.minus(J)Ljava/time/DayOfWeek;	gen	time
+java/time/DayOfWeek.of(I)Ljava/time/DayOfWeek;	gen	time
+java/time/DayOfWeek.plus(J)Ljava/time/DayOfWeek;	gen	time
+java/time/DayOfWeek.valueOf(Ljava/lang/String;)Ljava/time/DayOfWeek;	gen	time
+java/time/DayOfWeek.values()[Ljava/time/DayOfWeek;	gen	time
+java/time/Duration.ZERO	gen	time
+java/time/Duration.abs()Ljava/time/Duration;	gen	time
+java/time/Duration.between(Ljava/time/temporal/Temporal;Ljava/time/temporal/Temporal;)Ljava/time/Duration;	gen	time
+java/time/Duration.compareTo(Ljava/time/Duration;)I	gen	time
+java/time/Duration.dividedBy(J)Ljava/time/Duration;	gen	time
+java/time/Duration.equals(Ljava/lang/Object;)Z	gen	time
+java/time/Duration.getNano()I	gen	time
+java/time/Duration.getSeconds()J	gen	time
+java/time/Duration.hashCode()I	gen	time
+java/time/Duration.isNegative()Z	gen	time
+java/time/Duration.isZero()Z	gen	time
+java/time/Duration.minus(Ljava/time/Duration;)Ljava/time/Duration;	gen	time
+java/time/Duration.minusDays(J)Ljava/time/Duration;	gen	time
+java/time/Duration.minusHours(J)Ljava/time/Duration;	gen	time
+java/time/Duration.minusMillis(J)Ljava/time/Duration;	gen	time
+java/time/Duration.minusMinutes(J)Ljava/time/Duration;	gen	time
+java/time/Duration.minusSeconds(J)Ljava/time/Duration;	gen	time
+java/time/Duration.multipliedBy(J)Ljava/time/Duration;	gen	time
+java/time/Duration.negated()Ljava/time/Duration;	gen	time
+java/time/Duration.of(JLjava/time/temporal/TemporalUnit;)Ljava/time/Duration;	gen	time
+java/time/Duration.ofDays(J)Ljava/time/Duration;	gen	time
+java/time/Duration.ofHours(J)Ljava/time/Duration;	gen	time
+java/time/Duration.ofMillis(J)Ljava/time/Duration;	gen	time
+java/time/Duration.ofMinutes(J)Ljava/time/Duration;	gen	time
+java/time/Duration.ofNanos(J)Ljava/time/Duration;	gen	time
+java/time/Duration.ofSeconds(J)Ljava/time/Duration;	gen	time
+java/time/Duration.ofSeconds(JJ)Ljava/time/Duration;	gen	time
+java/time/Duration.parse(Ljava/lang/CharSequence;)Ljava/time/Duration;	gen	time
+java/time/Duration.plus(Ljava/time/Duration;)Ljava/time/Duration;	gen	time
+java/time/Duration.plusDays(J)Ljava/time/Duration;	gen	time
+java/time/Duration.plusHours(J)Ljava/time/Duration;	gen	time
+java/time/Duration.plusMillis(J)Ljava/time/Duration;	gen	time
+java/time/Duration.plusMinutes(J)Ljava/time/Duration;	gen	time
+java/time/Duration.plusNanos(J)Ljava/time/Duration;	gen	time
+java/time/Duration.plusSeconds(J)Ljava/time/Duration;	gen	time
+java/time/Duration.toDays()J	gen	time
+java/time/Duration.toHours()J	gen	time
+java/time/Duration.toHoursPart()I	gen	time
+java/time/Duration.toMillis()J	gen	time
+java/time/Duration.toMillisPart()I	gen	time
+java/time/Duration.toMinutes()J	gen	time
+java/time/Duration.toMinutesPart()I	gen	time
+java/time/Duration.toNanos()J	gen	time
+java/time/Duration.toSeconds()J	gen	time
+java/time/Duration.toSecondsPart()I	gen	time
+java/time/Duration.toString()Ljava/lang/String;	gen	time
+java/time/Instant.EPOCH	gen	time
+java/time/Instant.MAX	gen	time
+java/time/Instant.MIN	gen	time
+java/time/Instant.atOffset(Ljava/time/ZoneOffset;)Ljava/time/OffsetDateTime;	gen	time
+java/time/Instant.atZone(Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;	gen	time
+java/time/Instant.compareTo(Ljava/time/Instant;)I	gen	time
+java/time/Instant.equals(Ljava/lang/Object;)Z	gen	time
+java/time/Instant.getEpochSecond()J	gen	time
+java/time/Instant.getNano()I	gen	time
+java/time/Instant.hashCode()I	gen	time
+java/time/Instant.isAfter(Ljava/time/Instant;)Z	gen	time
+java/time/Instant.isBefore(Ljava/time/Instant;)Z	gen	time
+java/time/Instant.minus(JLjava/time/temporal/TemporalUnit;)Ljava/time/Instant;	gen	time
+java/time/Instant.minus(Ljava/time/temporal/TemporalAmount;)Ljava/time/Instant;	gen	time
+java/time/Instant.minusMillis(J)Ljava/time/Instant;	gen	time
+java/time/Instant.minusSeconds(J)Ljava/time/Instant;	gen	time
+java/time/Instant.now()Ljava/time/Instant;	gen	time
+java/time/Instant.now(Ljava/time/Clock;)Ljava/time/Instant;	gen	time
+java/time/Instant.ofEpochMilli(J)Ljava/time/Instant;	gen	time
+java/time/Instant.ofEpochSecond(J)Ljava/time/Instant;	gen	time
+java/time/Instant.ofEpochSecond(JJ)Ljava/time/Instant;	gen	format,time
+java/time/Instant.parse(Ljava/lang/CharSequence;)Ljava/time/Instant;	gen	time
+java/time/Instant.plus(JLjava/time/temporal/TemporalUnit;)Ljava/time/Instant;	gen	time
+java/time/Instant.plus(Ljava/time/temporal/TemporalAmount;)Ljava/time/Instant;	gen	time
+java/time/Instant.plusMillis(J)Ljava/time/Instant;	gen	time
+java/time/Instant.plusNanos(J)Ljava/time/Instant;	gen	time
+java/time/Instant.plusSeconds(J)Ljava/time/Instant;	gen	time
+java/time/Instant.toEpochMilli()J	gen	time
+java/time/Instant.toString()Ljava/lang/String;	gen	time
+java/time/Instant.truncatedTo(Ljava/time/temporal/TemporalUnit;)Ljava/time/Instant;	gen	time
+java/time/LocalDate.EPOCH	gen	time
+java/time/LocalDate.MAX	gen	time
+java/time/LocalDate.MIN	gen	time
+java/time/LocalDate.atStartOfDay()Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDate.atStartOfDay(Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;	gen	time
+java/time/LocalDate.atTime(II)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDate.atTime(III)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDate.atTime(Ljava/time/LocalTime;)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDate.compareTo(Ljava/time/chrono/ChronoLocalDate;)I	gen	time
+java/time/LocalDate.datesUntil(Ljava/time/LocalDate;)Ljava/util/stream/Stream;	gen	time
+java/time/LocalDate.equals(Ljava/lang/Object;)Z	gen	time
+java/time/LocalDate.format(Ljava/time/format/DateTimeFormatter;)Ljava/lang/String;	gen	time
+java/time/LocalDate.get(Ljava/time/temporal/TemporalField;)I	gen	time
+java/time/LocalDate.getDayOfMonth()I	gen	time
+java/time/LocalDate.getDayOfWeek()Ljava/time/DayOfWeek;	gen	time
+java/time/LocalDate.getDayOfYear()I	gen	time
+java/time/LocalDate.getLong(Ljava/time/temporal/TemporalField;)J	gen	time
+java/time/LocalDate.getMonth()Ljava/time/Month;	gen	time
+java/time/LocalDate.getMonthValue()I	gen	time
+java/time/LocalDate.getYear()I	gen	time
+java/time/LocalDate.hashCode()I	gen	time
+java/time/LocalDate.isAfter(Ljava/time/chrono/ChronoLocalDate;)Z	gen	time
+java/time/LocalDate.isBefore(Ljava/time/chrono/ChronoLocalDate;)Z	gen	time
+java/time/LocalDate.isEqual(Ljava/time/chrono/ChronoLocalDate;)Z	gen	time
+java/time/LocalDate.isLeapYear()Z	gen	time
+java/time/LocalDate.lengthOfMonth()I	gen	time
+java/time/LocalDate.lengthOfYear()I	gen	time
+java/time/LocalDate.minus(JLjava/time/temporal/TemporalUnit;)Ljava/time/LocalDate;	gen	time
+java/time/LocalDate.minus(Ljava/time/temporal/TemporalAmount;)Ljava/time/LocalDate;	gen	time
+java/time/LocalDate.minusDays(J)Ljava/time/LocalDate;	gen	time
+java/time/LocalDate.minusMonths(J)Ljava/time/LocalDate;	gen	time
+java/time/LocalDate.minusWeeks(J)Ljava/time/LocalDate;	gen	time
+java/time/LocalDate.minusYears(J)Ljava/time/LocalDate;	gen	time
+java/time/LocalDate.now()Ljava/time/LocalDate;	gen	time
+java/time/LocalDate.now(Ljava/time/Clock;)Ljava/time/LocalDate;	gen	time
+java/time/LocalDate.now(Ljava/time/ZoneId;)Ljava/time/LocalDate;	gen	time
+java/time/LocalDate.of(III)Ljava/time/LocalDate;	gen	format,time
+java/time/LocalDate.of(ILjava/time/Month;I)Ljava/time/LocalDate;	gen	time
+java/time/LocalDate.ofEpochDay(J)Ljava/time/LocalDate;	gen	time
+java/time/LocalDate.ofYearDay(II)Ljava/time/LocalDate;	gen	time
+java/time/LocalDate.parse(Ljava/lang/CharSequence;)Ljava/time/LocalDate;	gen	time
+java/time/LocalDate.parse(Ljava/lang/CharSequence;Ljava/time/format/DateTimeFormatter;)Ljava/time/LocalDate;	gen	time
+java/time/LocalDate.plus(JLjava/time/temporal/TemporalUnit;)Ljava/time/LocalDate;	gen	time
+java/time/LocalDate.plus(Ljava/time/temporal/TemporalAmount;)Ljava/time/LocalDate;	gen	time
+java/time/LocalDate.plusDays(J)Ljava/time/LocalDate;	gen	time
+java/time/LocalDate.plusMonths(J)Ljava/time/LocalDate;	gen	time
+java/time/LocalDate.plusWeeks(J)Ljava/time/LocalDate;	gen	time
+java/time/LocalDate.plusYears(J)Ljava/time/LocalDate;	gen	time
+java/time/LocalDate.toEpochDay()J	gen	time
+java/time/LocalDate.toString()Ljava/lang/String;	gen	time
+java/time/LocalDate.until(Ljava/time/chrono/ChronoLocalDate;)Ljava/time/Period;	gen	time
+java/time/LocalDate.until(Ljava/time/temporal/Temporal;Ljava/time/temporal/TemporalUnit;)J	gen	time
+java/time/LocalDate.withDayOfMonth(I)Ljava/time/LocalDate;	gen	time
+java/time/LocalDate.withDayOfYear(I)Ljava/time/LocalDate;	gen	time
+java/time/LocalDate.withMonth(I)Ljava/time/LocalDate;	gen	time
+java/time/LocalDate.withYear(I)Ljava/time/LocalDate;	gen	time
+java/time/LocalDateTime.atOffset(Ljava/time/ZoneOffset;)Ljava/time/OffsetDateTime;	gen	time
+java/time/LocalDateTime.atZone(Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;	gen	time
+java/time/LocalDateTime.compareTo(Ljava/time/chrono/ChronoLocalDateTime;)I	gen	time
+java/time/LocalDateTime.equals(Ljava/lang/Object;)Z	gen	time
+java/time/LocalDateTime.format(Ljava/time/format/DateTimeFormatter;)Ljava/lang/String;	gen	time
+java/time/LocalDateTime.get(Ljava/time/temporal/TemporalField;)I	gen	time
+java/time/LocalDateTime.getDayOfMonth()I	gen	time
+java/time/LocalDateTime.getDayOfWeek()Ljava/time/DayOfWeek;	gen	time
+java/time/LocalDateTime.getDayOfYear()I	gen	time
+java/time/LocalDateTime.getHour()I	gen	time
+java/time/LocalDateTime.getLong(Ljava/time/temporal/TemporalField;)J	gen	time
+java/time/LocalDateTime.getMinute()I	gen	time
+java/time/LocalDateTime.getMonth()Ljava/time/Month;	gen	time
+java/time/LocalDateTime.getMonthValue()I	gen	time
+java/time/LocalDateTime.getNano()I	gen	time
+java/time/LocalDateTime.getSecond()I	gen	time
+java/time/LocalDateTime.getYear()I	gen	time
+java/time/LocalDateTime.hashCode()I	gen	time
+java/time/LocalDateTime.isAfter(Ljava/time/chrono/ChronoLocalDateTime;)Z	gen	time
+java/time/LocalDateTime.isBefore(Ljava/time/chrono/ChronoLocalDateTime;)Z	gen	time
+java/time/LocalDateTime.isEqual(Ljava/time/chrono/ChronoLocalDateTime;)Z	gen	time
+java/time/LocalDateTime.minus(JLjava/time/temporal/TemporalUnit;)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDateTime.minusDays(J)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDateTime.minusHours(J)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDateTime.minusMinutes(J)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDateTime.minusMonths(J)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDateTime.minusSeconds(J)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDateTime.minusWeeks(J)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDateTime.minusYears(J)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDateTime.now()Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDateTime.now(Ljava/time/Clock;)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDateTime.of(IIIII)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDateTime.of(IIIIII)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDateTime.of(IIIIIII)Ljava/time/LocalDateTime;	gen	format,time
+java/time/LocalDateTime.of(Ljava/time/LocalDate;Ljava/time/LocalTime;)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDateTime.ofEpochSecond(JILjava/time/ZoneOffset;)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDateTime.ofInstant(Ljava/time/Instant;Ljava/time/ZoneId;)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDateTime.parse(Ljava/lang/CharSequence;)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDateTime.parse(Ljava/lang/CharSequence;Ljava/time/format/DateTimeFormatter;)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDateTime.plus(JLjava/time/temporal/TemporalUnit;)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDateTime.plusDays(J)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDateTime.plusHours(J)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDateTime.plusMinutes(J)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDateTime.plusMonths(J)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDateTime.plusNanos(J)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDateTime.plusSeconds(J)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDateTime.plusWeeks(J)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDateTime.plusYears(J)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDateTime.toEpochSecond(Ljava/time/ZoneOffset;)J	gen	time
+java/time/LocalDateTime.toInstant(Ljava/time/ZoneOffset;)Ljava/time/Instant;	gen	time
+java/time/LocalDateTime.toLocalDate()Ljava/time/LocalDate;	gen	time
+java/time/LocalDateTime.toLocalTime()Ljava/time/LocalTime;	gen	time
+java/time/LocalDateTime.toString()Ljava/lang/String;	gen	time
+java/time/LocalDateTime.truncatedTo(Ljava/time/temporal/TemporalUnit;)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDateTime.until(Ljava/time/temporal/Temporal;Ljava/time/temporal/TemporalUnit;)J	gen	time
+java/time/LocalDateTime.withDayOfMonth(I)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDateTime.withHour(I)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDateTime.withMinute(I)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDateTime.withMonth(I)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDateTime.withNano(I)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDateTime.withSecond(I)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalDateTime.withYear(I)Ljava/time/LocalDateTime;	gen	time
+java/time/LocalTime.MAX	gen	time
+java/time/LocalTime.MIDNIGHT	gen	time
+java/time/LocalTime.MIN	gen	time
+java/time/LocalTime.NOON	gen	time
+java/time/LocalTime.compareTo(Ljava/time/LocalTime;)I	gen	time
+java/time/LocalTime.equals(Ljava/lang/Object;)Z	gen	time
+java/time/LocalTime.format(Ljava/time/format/DateTimeFormatter;)Ljava/lang/String;	gen	time
+java/time/LocalTime.get(Ljava/time/temporal/TemporalField;)I	gen	time
+java/time/LocalTime.getHour()I	gen	time
+java/time/LocalTime.getLong(Ljava/time/temporal/TemporalField;)J	gen	time
+java/time/LocalTime.getMinute()I	gen	time
+java/time/LocalTime.getNano()I	gen	time
+java/time/LocalTime.getSecond()I	gen	time
+java/time/LocalTime.hashCode()I	gen	time
+java/time/LocalTime.isAfter(Ljava/time/LocalTime;)Z	gen	time
+java/time/LocalTime.isBefore(Ljava/time/LocalTime;)Z	gen	time
+java/time/LocalTime.minusHours(J)Ljava/time/LocalTime;	gen	time
+java/time/LocalTime.minusMinutes(J)Ljava/time/LocalTime;	gen	time
+java/time/LocalTime.minusSeconds(J)Ljava/time/LocalTime;	gen	time
+java/time/LocalTime.of(II)Ljava/time/LocalTime;	gen	time
+java/time/LocalTime.of(III)Ljava/time/LocalTime;	gen	time
+java/time/LocalTime.of(IIII)Ljava/time/LocalTime;	gen	format,time
+java/time/LocalTime.ofSecondOfDay(J)Ljava/time/LocalTime;	gen	time
+java/time/LocalTime.parse(Ljava/lang/CharSequence;)Ljava/time/LocalTime;	gen	time
+java/time/LocalTime.parse(Ljava/lang/CharSequence;Ljava/time/format/DateTimeFormatter;)Ljava/time/LocalTime;	gen	time
+java/time/LocalTime.plusHours(J)Ljava/time/LocalTime;	gen	time
+java/time/LocalTime.plusMinutes(J)Ljava/time/LocalTime;	gen	time
+java/time/LocalTime.plusNanos(J)Ljava/time/LocalTime;	gen	time
+java/time/LocalTime.plusSeconds(J)Ljava/time/LocalTime;	gen	time
+java/time/LocalTime.toNanoOfDay()J	gen	time
+java/time/LocalTime.toSecondOfDay()I	gen	time
+java/time/LocalTime.toString()Ljava/lang/String;	gen	time
+java/time/LocalTime.truncatedTo(Ljava/time/temporal/TemporalUnit;)Ljava/time/LocalTime;	gen	time
+java/time/LocalTime.withHour(I)Ljava/time/LocalTime;	gen	time
+java/time/LocalTime.withMinute(I)Ljava/time/LocalTime;	gen	time
+java/time/LocalTime.withNano(I)Ljava/time/LocalTime;	gen	time
+java/time/LocalTime.withSecond(I)Ljava/time/LocalTime;	gen	time
+java/time/Month.APRIL	gen	time
+java/time/Month.AUGUST	gen	time
+java/time/Month.DECEMBER	gen	time
+java/time/Month.FEBRUARY	gen	time
+java/time/Month.JANUARY	gen	time
+java/time/Month.JULY	gen	time
+java/time/Month.JUNE	gen	time
+java/time/Month.MARCH	gen	time
+java/time/Month.MAY	gen	time
+java/time/Month.NOVEMBER	gen	time
+java/time/Month.OCTOBER	gen	time
+java/time/Month.SEPTEMBER	gen	time
+java/time/Month.firstMonthOfQuarter()Ljava/time/Month;	gen	time
+java/time/Month.getValue()I	gen	time
+java/time/Month.length(Z)I	gen	time
+java/time/Month.maxLength()I	gen	time
+java/time/Month.minus(J)Ljava/time/Month;	gen	time
+java/time/Month.of(I)Ljava/time/Month;	gen	time
+java/time/Month.plus(J)Ljava/time/Month;	gen	time
+java/time/Month.valueOf(Ljava/lang/String;)Ljava/time/Month;	gen	time
+java/time/Month.values()[Ljava/time/Month;	gen	time
+java/time/OffsetDateTime.compareTo(Ljava/time/OffsetDateTime;)I	gen	time
+java/time/OffsetDateTime.equals(Ljava/lang/Object;)Z	gen	time
+java/time/OffsetDateTime.format(Ljava/time/format/DateTimeFormatter;)Ljava/lang/String;	gen	time
+java/time/OffsetDateTime.getDayOfMonth()I	gen	time
+java/time/OffsetDateTime.getDayOfWeek()Ljava/time/DayOfWeek;	gen	time
+java/time/OffsetDateTime.getHour()I	gen	time
+java/time/OffsetDateTime.getMinute()I	gen	time
+java/time/OffsetDateTime.getMonth()Ljava/time/Month;	gen	time
+java/time/OffsetDateTime.getMonthValue()I	gen	time
+java/time/OffsetDateTime.getNano()I	gen	time
+java/time/OffsetDateTime.getOffset()Ljava/time/ZoneOffset;	gen	time
+java/time/OffsetDateTime.getSecond()I	gen	time
+java/time/OffsetDateTime.getYear()I	gen	time
+java/time/OffsetDateTime.hashCode()I	gen	time
+java/time/OffsetDateTime.isAfter(Ljava/time/OffsetDateTime;)Z	gen	time
+java/time/OffsetDateTime.isBefore(Ljava/time/OffsetDateTime;)Z	gen	time
+java/time/OffsetDateTime.isEqual(Ljava/time/OffsetDateTime;)Z	gen	time
+java/time/OffsetDateTime.minus(JLjava/time/temporal/TemporalUnit;)Ljava/time/OffsetDateTime;	gen	time
+java/time/OffsetDateTime.minusDays(J)Ljava/time/OffsetDateTime;	gen	time
+java/time/OffsetDateTime.minusHours(J)Ljava/time/OffsetDateTime;	gen	time
+java/time/OffsetDateTime.minusMinutes(J)Ljava/time/OffsetDateTime;	gen	time
+java/time/OffsetDateTime.minusSeconds(J)Ljava/time/OffsetDateTime;	gen	time
+java/time/OffsetDateTime.now()Ljava/time/OffsetDateTime;	gen	time
+java/time/OffsetDateTime.of(IIIIIIILjava/time/ZoneOffset;)Ljava/time/OffsetDateTime;	gen	format,time
+java/time/OffsetDateTime.of(Ljava/time/LocalDateTime;Ljava/time/ZoneOffset;)Ljava/time/OffsetDateTime;	gen	time
+java/time/OffsetDateTime.ofInstant(Ljava/time/Instant;Ljava/time/ZoneId;)Ljava/time/OffsetDateTime;	gen	time
+java/time/OffsetDateTime.parse(Ljava/lang/CharSequence;)Ljava/time/OffsetDateTime;	gen	time
+java/time/OffsetDateTime.plus(JLjava/time/temporal/TemporalUnit;)Ljava/time/OffsetDateTime;	gen	time
+java/time/OffsetDateTime.plusDays(J)Ljava/time/OffsetDateTime;	gen	time
+java/time/OffsetDateTime.plusHours(J)Ljava/time/OffsetDateTime;	gen	time
+java/time/OffsetDateTime.plusMinutes(J)Ljava/time/OffsetDateTime;	gen	time
+java/time/OffsetDateTime.plusMonths(J)Ljava/time/OffsetDateTime;	gen	time
+java/time/OffsetDateTime.plusSeconds(J)Ljava/time/OffsetDateTime;	gen	time
+java/time/OffsetDateTime.plusWeeks(J)Ljava/time/OffsetDateTime;	gen	time
+java/time/OffsetDateTime.plusYears(J)Ljava/time/OffsetDateTime;	gen	time
+java/time/OffsetDateTime.toEpochSecond()J	gen	time
+java/time/OffsetDateTime.toInstant()Ljava/time/Instant;	gen	time
+java/time/OffsetDateTime.toLocalDate()Ljava/time/LocalDate;	gen	time
+java/time/OffsetDateTime.toLocalDateTime()Ljava/time/LocalDateTime;	gen	time
+java/time/OffsetDateTime.toLocalTime()Ljava/time/LocalTime;	gen	time
+java/time/OffsetDateTime.toString()Ljava/lang/String;	gen	time
+java/time/OffsetDateTime.truncatedTo(Ljava/time/temporal/TemporalUnit;)Ljava/time/OffsetDateTime;	gen	time
+java/time/OffsetDateTime.withOffsetSameInstant(Ljava/time/ZoneOffset;)Ljava/time/OffsetDateTime;	gen	time
+java/time/OffsetDateTime.withOffsetSameLocal(Ljava/time/ZoneOffset;)Ljava/time/OffsetDateTime;	gen	time
+java/time/Period.ZERO	gen	time
+java/time/Period.between(Ljava/time/LocalDate;Ljava/time/LocalDate;)Ljava/time/Period;	gen	time
+java/time/Period.equals(Ljava/lang/Object;)Z	gen	time
+java/time/Period.getDays()I	gen	time
+java/time/Period.getMonths()I	gen	time
+java/time/Period.getYears()I	gen	time
+java/time/Period.hashCode()I	gen	time
+java/time/Period.isNegative()Z	gen	time
+java/time/Period.isZero()Z	gen	time
+java/time/Period.minusDays(J)Ljava/time/Period;	gen	time
+java/time/Period.minusMonths(J)Ljava/time/Period;	gen	time
+java/time/Period.minusYears(J)Ljava/time/Period;	gen	time
+java/time/Period.multipliedBy(I)Ljava/time/Period;	gen	time
+java/time/Period.normalized()Ljava/time/Period;	gen	time
+java/time/Period.of(III)Ljava/time/Period;	gen	time
+java/time/Period.ofDays(I)Ljava/time/Period;	gen	time
+java/time/Period.ofMonths(I)Ljava/time/Period;	gen	time
+java/time/Period.ofWeeks(I)Ljava/time/Period;	gen	time
+java/time/Period.ofYears(I)Ljava/time/Period;	gen	time
+java/time/Period.parse(Ljava/lang/CharSequence;)Ljava/time/Period;	gen	time
+java/time/Period.plusDays(J)Ljava/time/Period;	gen	time
+java/time/Period.plusMonths(J)Ljava/time/Period;	gen	time
+java/time/Period.plusYears(J)Ljava/time/Period;	gen	time
+java/time/Period.toString()Ljava/lang/String;	gen	time
+java/time/Period.toTotalMonths()J	gen	time
+java/time/Period.withDays(I)Ljava/time/Period;	gen	time
+java/time/Period.withMonths(I)Ljava/time/Period;	gen	time
+java/time/Period.withYears(I)Ljava/time/Period;	gen	time
+java/time/ZoneId.equals(Ljava/lang/Object;)Z	gen	time
+java/time/ZoneId.getId()Ljava/lang/String;	gen	time
+java/time/ZoneId.getRules()Ljava/time/zone/ZoneRules;	gen	time
+java/time/ZoneId.hashCode()I	gen	time
+java/time/ZoneId.of(Ljava/lang/String;)Ljava/time/ZoneId;	gen	time
+java/time/ZoneId.systemDefault()Ljava/time/ZoneId;	gen	time
+java/time/ZoneId.toString()Ljava/lang/String;	gen	time
+java/time/ZoneOffset.UTC	gen	time
+java/time/ZoneOffset.equals(Ljava/lang/Object;)Z	gen	time
+java/time/ZoneOffset.getId()Ljava/lang/String;	gen	time
+java/time/ZoneOffset.getTotalSeconds()I	gen	time
+java/time/ZoneOffset.hashCode()I	gen	time
+java/time/ZoneOffset.of(Ljava/lang/String;)Ljava/time/ZoneOffset;	gen	time
+java/time/ZoneOffset.ofHours(I)Ljava/time/ZoneOffset;	gen	format,time
+java/time/ZoneOffset.ofHoursMinutes(II)Ljava/time/ZoneOffset;	gen	format,time
+java/time/ZoneOffset.ofTotalSeconds(I)Ljava/time/ZoneOffset;	gen	time
+java/time/ZoneOffset.toString()Ljava/lang/String;	gen	time
+java/time/ZonedDateTime.compareTo(Ljava/time/chrono/ChronoZonedDateTime;)I	gen	time
+java/time/ZonedDateTime.equals(Ljava/lang/Object;)Z	gen	time
+java/time/ZonedDateTime.format(Ljava/time/format/DateTimeFormatter;)Ljava/lang/String;	gen	time
+java/time/ZonedDateTime.getDayOfMonth()I	gen	time
+java/time/ZonedDateTime.getDayOfWeek()Ljava/time/DayOfWeek;	gen	time
+java/time/ZonedDateTime.getDayOfYear()I	gen	time
+java/time/ZonedDateTime.getHour()I	gen	time
+java/time/ZonedDateTime.getMinute()I	gen	time
+java/time/ZonedDateTime.getMonth()Ljava/time/Month;	gen	time
+java/time/ZonedDateTime.getMonthValue()I	gen	time
+java/time/ZonedDateTime.getNano()I	gen	time
+java/time/ZonedDateTime.getOffset()Ljava/time/ZoneOffset;	gen	time
+java/time/ZonedDateTime.getSecond()I	gen	time
+java/time/ZonedDateTime.getYear()I	gen	time
+java/time/ZonedDateTime.getZone()Ljava/time/ZoneId;	gen	time
+java/time/ZonedDateTime.hashCode()I	gen	time
+java/time/ZonedDateTime.isAfter(Ljava/time/chrono/ChronoZonedDateTime;)Z	gen	time
+java/time/ZonedDateTime.isBefore(Ljava/time/chrono/ChronoZonedDateTime;)Z	gen	time
+java/time/ZonedDateTime.isEqual(Ljava/time/chrono/ChronoZonedDateTime;)Z	gen	time
+java/time/ZonedDateTime.minus(JLjava/time/temporal/TemporalUnit;)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.minus(Ljava/time/temporal/TemporalAmount;)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.minusDays(J)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.minusHours(J)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.minusMinutes(J)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.minusMonths(J)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.minusNanos(J)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.minusSeconds(J)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.minusWeeks(J)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.minusYears(J)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.now()Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.now(Ljava/time/Clock;)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.now(Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.of(IIIIIIILjava/time/ZoneId;)Ljava/time/ZonedDateTime;	gen	format,time
+java/time/ZonedDateTime.of(Ljava/time/LocalDate;Ljava/time/LocalTime;Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.of(Ljava/time/LocalDateTime;Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.ofInstant(Ljava/time/Instant;Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.parse(Ljava/lang/CharSequence;)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.plus(JLjava/time/temporal/TemporalUnit;)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.plus(Ljava/time/temporal/TemporalAmount;)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.plusDays(J)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.plusHours(J)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.plusMinutes(J)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.plusMonths(J)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.plusNanos(J)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.plusSeconds(J)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.plusWeeks(J)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.plusYears(J)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.toEpochSecond()J	gen	time
+java/time/ZonedDateTime.toInstant()Ljava/time/Instant;	gen	time
+java/time/ZonedDateTime.toLocalDate()Ljava/time/LocalDate;	gen	time
+java/time/ZonedDateTime.toLocalDateTime()Ljava/time/LocalDateTime;	gen	time
+java/time/ZonedDateTime.toLocalTime()Ljava/time/LocalTime;	gen	time
+java/time/ZonedDateTime.toOffsetDateTime()Ljava/time/OffsetDateTime;	gen	time
+java/time/ZonedDateTime.toString()Ljava/lang/String;	gen	time
+java/time/ZonedDateTime.truncatedTo(Ljava/time/temporal/TemporalUnit;)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.withDayOfMonth(I)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.withHour(I)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.withMinute(I)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.withMonth(I)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.withNano(I)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.withSecond(I)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.withYear(I)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.withZoneSameInstant(Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;	gen	time
+java/time/ZonedDateTime.withZoneSameLocal(Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;	gen	time
+java/time/format/DateTimeFormatter.BASIC_ISO_DATE	gen	time
+java/time/format/DateTimeFormatter.ISO_DATE	gen	time
+java/time/format/DateTimeFormatter.ISO_LOCAL_DATE	gen	time
+java/time/format/DateTimeFormatter.ISO_LOCAL_DATE_TIME	gen	time
+java/time/format/DateTimeFormatter.ISO_LOCAL_TIME	gen	time
+java/time/format/DateTimeFormatter.format(Ljava/time/temporal/TemporalAccessor;)Ljava/lang/String;	gen	time
+java/time/format/DateTimeFormatter.ofPattern(Ljava/lang/String;)Ljava/time/format/DateTimeFormatter;	gen	time
+java/time/temporal/ChronoField.ALIGNED_DAY_OF_WEEK_IN_MONTH	gen	time
+java/time/temporal/ChronoField.ALIGNED_DAY_OF_WEEK_IN_YEAR	gen	time
+java/time/temporal/ChronoField.ALIGNED_WEEK_OF_MONTH	gen	time
+java/time/temporal/ChronoField.ALIGNED_WEEK_OF_YEAR	gen	time
 java/time/temporal/ChronoField.AMPM_OF_DAY	case-noargs	jdk_additions
 java/time/temporal/ChronoField.CLOCK_HOUR_OF_AMPM	case-noargs	jdk_additions
 java/time/temporal/ChronoField.CLOCK_HOUR_OF_DAY	case-noargs	jdk_additions
 java/time/temporal/ChronoField.DAY_OF_MONTH	case-noargs	jdk_additions
 java/time/temporal/ChronoField.DAY_OF_WEEK	case-noargs	jdk_additions
 java/time/temporal/ChronoField.DAY_OF_YEAR	case-noargs	jdk_additions
-java/time/temporal/ChronoField.EPOCH_DAY	case-noargs	jdk_additions
-java/time/temporal/ChronoField.ERA	case-noargs	jdk_additions
+java/time/temporal/ChronoField.EPOCH_DAY	gen	time
+java/time/temporal/ChronoField.ERA	gen	time
 java/time/temporal/ChronoField.HOUR_OF_AMPM	case-noargs	jdk_additions
 java/time/temporal/ChronoField.HOUR_OF_DAY	case-noargs	jdk_additions
-java/time/temporal/ChronoField.INSTANT_SECONDS	REMOVE	
+java/time/temporal/ChronoField.INSTANT_SECONDS	gen	time
 java/time/temporal/ChronoField.MICRO_OF_DAY	case-noargs	jdk_additions
 java/time/temporal/ChronoField.MICRO_OF_SECOND	case-noargs	jdk_additions
 java/time/temporal/ChronoField.MILLI_OF_DAY	case-noargs	jdk_additions
@@ -1339,36 +1339,36 @@ java/time/temporal/ChronoField.MONTH_OF_YEAR	case-noargs	jdk_additions
 java/time/temporal/ChronoField.NANO_OF_DAY	case-noargs	jdk_additions
 java/time/temporal/ChronoField.NANO_OF_SECOND	case-noargs	jdk_additions
 java/time/temporal/ChronoField.OFFSET_SECONDS	case-noargs	jdk_additions
-java/time/temporal/ChronoField.PROLEPTIC_MONTH	case-noargs	jdk_additions
+java/time/temporal/ChronoField.PROLEPTIC_MONTH	gen	time
 java/time/temporal/ChronoField.SECOND_OF_DAY	case-noargs	jdk_additions
 java/time/temporal/ChronoField.SECOND_OF_MINUTE	case-noargs	jdk_additions
 java/time/temporal/ChronoField.YEAR	case-noargs	jdk_additions
 java/time/temporal/ChronoField.YEAR_OF_ERA	case-noargs	jdk_additions
-java/time/temporal/ChronoField.toString()Ljava/lang/String;	REMOVE	
-java/time/temporal/ChronoField.valueOf(Ljava/lang/String;)Ljava/time/temporal/ChronoField;	case	jdk_additions
-java/time/temporal/ChronoField.values()[Ljava/time/temporal/ChronoField;	case-noargs	jdk_additions
-java/time/temporal/ChronoUnit.DAYS	case-noargs	date_business,time_basic,time_more,+1
-java/time/temporal/ChronoUnit.DECADES	case-noargs	time_more
-java/time/temporal/ChronoUnit.HALF_DAYS	case-noargs	time_more
-java/time/temporal/ChronoUnit.HOURS	case-noargs	time_basic,time_more,zoned_datetime
-java/time/temporal/ChronoUnit.MICROS	REMOVE	
-java/time/temporal/ChronoUnit.MILLIS	REMOVE	
-java/time/temporal/ChronoUnit.MINUTES	case-noargs	date_business,time_basic,time_more
-java/time/temporal/ChronoUnit.MONTHS	case-noargs	time_basic,time_more,time_offset_uuid
-java/time/temporal/ChronoUnit.NANOS	REMOVE	
-java/time/temporal/ChronoUnit.SECONDS	case-noargs	time_more
-java/time/temporal/ChronoUnit.WEEKS	case-noargs	date_business,time_basic,time_more
-java/time/temporal/ChronoUnit.YEARS	case-noargs	time_basic,time_more
-java/time/temporal/ChronoUnit.between(Ljava/time/temporal/Temporal;Ljava/time/temporal/Temporal;)J	case	date_business,time_basic,time_more,+1
-java/time/temporal/ChronoUnit.toString()Ljava/lang/String;	REMOVE	
-java/time/temporal/ChronoUnit.valueOf(Ljava/lang/String;)Ljava/time/temporal/ChronoUnit;	REMOVE	
-java/time/temporal/ChronoUnit.values()[Ljava/time/temporal/ChronoUnit;	REMOVE	
-java/time/temporal/UnsupportedTemporalTypeException.<init>(Ljava/lang/String;)V	REMOVE	
-java/time/temporal/UnsupportedTemporalTypeException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	REMOVE	
-java/time/zone/ZoneRules.getOffset(Ljava/time/Instant;)Ljava/time/ZoneOffset;	case	zoned_datetime
-java/time/zone/ZoneRules.isFixedOffset()Z	case-noargs	zoned_datetime
-java/time/zone/ZoneRulesException.<init>(Ljava/lang/String;)V	REMOVE	
-java/time/zone/ZoneRulesException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	REMOVE	
+java/time/temporal/ChronoField.toString()Ljava/lang/String;	gen	time
+java/time/temporal/ChronoField.valueOf(Ljava/lang/String;)Ljava/time/temporal/ChronoField;	gen	time
+java/time/temporal/ChronoField.values()[Ljava/time/temporal/ChronoField;	gen	time
+java/time/temporal/ChronoUnit.DAYS	gen	time
+java/time/temporal/ChronoUnit.DECADES	gen	time
+java/time/temporal/ChronoUnit.HALF_DAYS	gen	time
+java/time/temporal/ChronoUnit.HOURS	gen	time
+java/time/temporal/ChronoUnit.MICROS	gen	time
+java/time/temporal/ChronoUnit.MILLIS	gen	time
+java/time/temporal/ChronoUnit.MINUTES	gen	time
+java/time/temporal/ChronoUnit.MONTHS	gen	time
+java/time/temporal/ChronoUnit.NANOS	gen	time
+java/time/temporal/ChronoUnit.SECONDS	gen	time
+java/time/temporal/ChronoUnit.WEEKS	gen	time
+java/time/temporal/ChronoUnit.YEARS	gen	time
+java/time/temporal/ChronoUnit.between(Ljava/time/temporal/Temporal;Ljava/time/temporal/Temporal;)J	gen	time
+java/time/temporal/ChronoUnit.toString()Ljava/lang/String;	gen	time
+java/time/temporal/ChronoUnit.valueOf(Ljava/lang/String;)Ljava/time/temporal/ChronoUnit;	gen	time
+java/time/temporal/ChronoUnit.values()[Ljava/time/temporal/ChronoUnit;	gen	time
+java/time/temporal/UnsupportedTemporalTypeException.<init>(Ljava/lang/String;)V	gen	time
+java/time/temporal/UnsupportedTemporalTypeException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	gen	time
+java/time/zone/ZoneRules.getOffset(Ljava/time/Instant;)Ljava/time/ZoneOffset;	gen	time
+java/time/zone/ZoneRules.isFixedOffset()Z	gen	time
+java/time/zone/ZoneRulesException.<init>(Ljava/lang/String;)V	gen	time
+java/time/zone/ZoneRulesException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	gen	time
 java/util/AbstractMap$SimpleEntry.<init>(Ljava/lang/Object;Ljava/lang/Object;)V	gen	concurrent,maps
 java/util/ArrayDeque.<init>()V	gen	queues
 java/util/ArrayDeque.<init>(I)V	gen	queues
@@ -1414,15 +1414,15 @@ java/util/Arrays.sort([I)V	case	algorithms,arrays_sorting,collections_list
 java/util/Arrays.sort([III)V	case	arrays_sorting
 java/util/Arrays.sort([J)V	case	arrays_sorting
 java/util/Arrays.sort([JII)V	REMOVE	
-java/util/Arrays.sort([Ljava/lang/Object;)V	case	arrays_basic,arrays_sorting,collections_list
+java/util/Arrays.sort([Ljava/lang/Object;)V	gen	time
 java/util/Arrays.sort([Ljava/lang/Object;Ljava/util/Comparator;)V	case	arrays_sorting,collections_list
 java/util/Arrays.stream([I)Ljava/util/stream/IntStream;	case	arrays_sorting,collections_list,optional_streams,+2
 java/util/Arrays.stream([Ljava/lang/Object;)Ljava/util/stream/Stream;	case	arrays_basic,arrays_sorting,optional_streams,+1
-java/util/Arrays.toString([B)Ljava/lang/String;	case	jdk_additions
+java/util/Arrays.toString([B)Ljava/lang/String;	gen	strings
 java/util/Arrays.toString([C)Ljava/lang/String;	case	arrays_basic,model_probe_reviewer
 java/util/Arrays.toString([D)Ljava/lang/String;	case	arrays_basic,arrays_sorting
 java/util/Arrays.toString([F)Ljava/lang/String;	REMOVE	
-java/util/Arrays.toString([I)Ljava/lang/String;	case	algorithms,arrays_basic,arrays_sorting,+3
+java/util/Arrays.toString([I)Ljava/lang/String;	gen	strings
 java/util/Arrays.toString([J)Ljava/lang/String;	case	arrays_basic,arrays_sorting,model_probe_reviewer
 java/util/Arrays.toString([Ljava/lang/Object;)Ljava/lang/String;	gen	concurrent,lists,maps,queues
 java/util/Arrays.toString([S)Ljava/lang/String;	REMOVE	
@@ -1455,7 +1455,7 @@ java/util/Collection.stream()Ljava/util/stream/Stream;	gen	lists,maps,queues
 java/util/Collection.toArray()[Ljava/lang/Object;	gen	concurrent,format,lists,maps,queues
 java/util/Collection.toArray(Ljava/util/function/IntFunction;)[Ljava/lang/Object;	gen	lists
 java/util/Collection.toArray([Ljava/lang/Object;)[Ljava/lang/Object;	gen	lists,maps
-java/util/Collection.toString()Ljava/lang/String;	gen	lists,maps,queues
+java/util/Collection.toString()Ljava/lang/String;	gen	lists,maps,queues,strings
 java/util/Collections.addAll(Ljava/util/Collection;[Ljava/lang/Object;)Z	gen	lists
 java/util/Collections.binarySearch(Ljava/util/List;Ljava/lang/Object;)I	gen	lists
 java/util/Collections.binarySearch(Ljava/util/List;Ljava/lang/Object;Ljava/util/Comparator;)I	gen	lists
@@ -1484,7 +1484,7 @@ java/util/Collections.unmodifiableCollection(Ljava/util/Collection;)Ljava/util/C
 java/util/Collections.unmodifiableList(Ljava/util/List;)Ljava/util/List;	gen	lists
 java/util/Collections.unmodifiableMap(Ljava/util/Map;)Ljava/util/Map;	gen	maps
 java/util/Collections.unmodifiableSet(Ljava/util/Set;)Ljava/util/Set;	gen	maps
-java/util/Comparator.compare(Ljava/lang/Object;Ljava/lang/Object;)I	case	treemap_nav,views_writethrough,wrappers_compare
+java/util/Comparator.compare(Ljava/lang/Object;Ljava/lang/Object;)I	gen	strings
 java/util/Comparator.comparing(Ljava/util/function/Function;)Ljava/util/Comparator;	case	arrays_sorting,comparable_sort,generics_more,+6
 java/util/Comparator.comparing(Ljava/util/function/Function;Ljava/util/Comparator;)Ljava/util/Comparator;	case	comparable_sort,pilot_shapes
 java/util/Comparator.comparingDouble(Ljava/util/function/ToDoubleFunction;)Ljava/util/Comparator;	REMOVE	
@@ -1593,7 +1593,7 @@ java/util/List.listIterator()Ljava/util/ListIterator;	gen	lists
 java/util/List.of()Ljava/util/List;	gen	lists
 java/util/List.of(Ljava/lang/Object;)Ljava/util/List;	gen	lists
 java/util/List.of(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;	gen	lists
-java/util/List.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;	gen	lists
+java/util/List.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;	gen	lists,strings
 java/util/List.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;	gen	lists
 java/util/List.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;	gen	lists
 java/util/List.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;	gen	lists
@@ -1623,10 +1623,10 @@ java/util/Locale.CANADA	REMOVE
 java/util/Locale.CANADA_FRENCH	REMOVE	
 java/util/Locale.CHINA	case-noargs	jdk_additions
 java/util/Locale.CHINESE	REMOVE	
-java/util/Locale.ENGLISH	case-noargs	jdk_additions
+java/util/Locale.ENGLISH	gen	strings
 java/util/Locale.FRANCE	case-noargs	jdk_additions
-java/util/Locale.FRENCH	REMOVE	
-java/util/Locale.GERMAN	case-noargs	jdk_additions
+java/util/Locale.FRENCH	gen	strings
+java/util/Locale.GERMAN	gen	strings
 java/util/Locale.GERMANY	case-noargs	jdk_additions
 java/util/Locale.ITALIAN	REMOVE	
 java/util/Locale.ITALY	REMOVE	
@@ -1635,17 +1635,17 @@ java/util/Locale.JAPANESE	REMOVE
 java/util/Locale.KOREA	REMOVE	
 java/util/Locale.KOREAN	REMOVE	
 java/util/Locale.PRC	REMOVE	
-java/util/Locale.ROOT	case-noargs	jdk_additions
+java/util/Locale.ROOT	gen	strings
 java/util/Locale.SIMPLIFIED_CHINESE	REMOVE	
 java/util/Locale.TAIWAN	REMOVE	
 java/util/Locale.TRADITIONAL_CHINESE	REMOVE	
 java/util/Locale.UK	case-noargs	jdk_additions
-java/util/Locale.US	case-noargs	jdk_additions
+java/util/Locale.US	gen	strings
 java/util/Locale.equals(Ljava/lang/Object;)Z	case	jdk_additions
 java/util/Locale.getCountry()Ljava/lang/String;	case-noargs	jdk_additions
 java/util/Locale.getLanguage()Ljava/lang/String;	case-noargs	jdk_additions
 java/util/Locale.hashCode()I	case-noargs	jdk_additions
-java/util/Locale.of(Ljava/lang/String;)Ljava/util/Locale;	case	jdk_additions
+java/util/Locale.of(Ljava/lang/String;)Ljava/util/Locale;	gen	strings
 java/util/Locale.of(Ljava/lang/String;Ljava/lang/String;)Ljava/util/Locale;	case	jdk_additions
 java/util/Locale.toLanguageTag()Ljava/lang/String;	case-noargs	jdk_additions
 java/util/Locale.toString()Ljava/lang/String;	REMOVE	
@@ -2231,7 +2231,7 @@ java/util/function/Predicate.negate()Ljava/util/function/Predicate;	case-noargs	
 java/util/function/Predicate.not(Ljava/util/function/Predicate;)Ljava/util/function/Predicate;	case	functional_compose
 java/util/function/Predicate.or(Ljava/util/function/Predicate;)Ljava/util/function/Predicate;	case	functional_compose,lambdas
 java/util/function/Predicate.test(Ljava/lang/Object;)Z	case	functional_compose,iterators_custom,lambdas,+1
-java/util/function/Supplier.get()Ljava/lang/Object;	gen	bignum
+java/util/function/Supplier.get()Ljava/lang/Object;	gen	bignum,strings,time
 java/util/function/ToDoubleFunction.applyAsDouble(Ljava/lang/Object;)D	REMOVE	
 java/util/function/ToIntBiFunction.applyAsInt(Ljava/lang/Object;Ljava/lang/Object;)I	REMOVE	
 java/util/function/ToIntFunction.applyAsInt(Ljava/lang/Object;)I	case	functional_compose,lambdas
@@ -2338,7 +2338,7 @@ java/util/stream/IntStream.asDoubleStream()Ljava/util/stream/DoubleStream;	REMOV
 java/util/stream/IntStream.asLongStream()Ljava/util/stream/LongStream;	case-noargs	streams_more
 java/util/stream/IntStream.average()Ljava/util/OptionalDouble;	case-noargs	optional_streams,streams_more
 java/util/stream/IntStream.boxed()Ljava/util/stream/Stream;	case-noargs	optional_streams,streams_more,toarray_fidelity
-java/util/stream/IntStream.count()J	case-noargs	model_probe_reviewer,streams_more,string_api,+1
+java/util/stream/IntStream.count()J	gen	strings
 java/util/stream/IntStream.distinct()Ljava/util/stream/IntStream;	case-noargs	streams_more
 java/util/stream/IntStream.empty()Ljava/util/stream/IntStream;	case-noargs	optional_api,optional_streams
 java/util/stream/IntStream.filter(Ljava/util/function/IntPredicate;)Ljava/util/stream/IntStream;	case	arrays_sorting,streams_more,string_api,+1
@@ -2362,7 +2362,7 @@ java/util/stream/IntStream.skip(J)Ljava/util/stream/IntStream;	case	streams_more
 java/util/stream/IntStream.sorted()Ljava/util/stream/IntStream;	case-noargs	optional_streams,streams_more
 java/util/stream/IntStream.sum()I	case-noargs	arrays_sorting,char_counting,collections_list,+7
 java/util/stream/IntStream.summaryStatistics()Ljava/util/IntSummaryStatistics;	case-noargs	streams_more
-java/util/stream/IntStream.toArray()[I	case-noargs	streams_more
+java/util/stream/IntStream.toArray()[I	gen	strings
 java/util/stream/LongStream.average()Ljava/util/OptionalDouble;	REMOVE	
 java/util/stream/LongStream.boxed()Ljava/util/stream/Stream;	REMOVE	
 java/util/stream/LongStream.count()J	REMOVE	
@@ -2417,4 +2417,4 @@ java/util/stream/Stream.sorted(Ljava/util/Comparator;)Ljava/util/stream/Stream;	
 java/util/stream/Stream.takeWhile(Ljava/util/function/Predicate;)Ljava/util/stream/Stream;	case	streams_more
 java/util/stream/Stream.toArray()[Ljava/lang/Object;	case-noargs	streams_more
 java/util/stream/Stream.toArray(Ljava/util/function/IntFunction;)[Ljava/lang/Object;	case	model_probe_reviewer,optional_streams,streams_more,+1
-java/util/stream/Stream.toList()Ljava/util/List;	case-noargs	erasure_casts,model_probe_reviewer,optional_streams,+2
+java/util/stream/Stream.toList()Ljava/util/List;	gen	strings,time

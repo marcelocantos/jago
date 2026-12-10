@@ -10,7 +10,6 @@ import (
 	"math/bits"
 	"strconv"
 	"strings"
-	"unicode"
 )
 
 // Boxing. A boxed primitive is a pointer to the primitive. The valueOf
@@ -910,53 +909,6 @@ func MathRint(d float64) float64 { return math.RoundToEven(d) }
 
 // Character.
 
-// CharacterIsDigit is Character.isDigit(char).
-func CharacterIsDigit(c uint16) bool { return unicode.IsDigit(rune(c)) }
-
-// CharacterIsLetter is Character.isLetter(char).
-func CharacterIsLetter(c uint16) bool { return unicode.IsLetter(rune(c)) }
-
-// CharacterIsLetterOrDigit is Character.isLetterOrDigit(char).
-func CharacterIsLetterOrDigit(c uint16) bool {
-	return unicode.IsLetter(rune(c)) || unicode.IsDigit(rune(c))
-}
-
-// CharacterIsAlphabetic is Character.isAlphabetic(int).
-func CharacterIsAlphabetic(c int32) bool {
-	return unicode.IsLetter(rune(c)) || unicode.Is(unicode.Nl, rune(c)) || unicode.Is(unicode.Other_Alphabetic, rune(c))
-}
-
-// CharacterIsUpperCase is Character.isUpperCase(char).
-func CharacterIsUpperCase(c uint16) bool {
-	return unicode.IsUpper(rune(c)) || unicode.Is(unicode.Other_Uppercase, rune(c))
-}
-
-// CharacterIsLowerCase is Character.isLowerCase(char).
-func CharacterIsLowerCase(c uint16) bool {
-	return unicode.IsLower(rune(c)) || unicode.Is(unicode.Other_Lowercase, rune(c))
-}
-
-// CharacterIsWhitespace is Character.isWhitespace(char).
-func CharacterIsWhitespace(c uint16) bool { return IsWhitespaceCodePoint(rune(c)) }
-
-// IsWhitespaceCodePoint is Character.isWhitespace(int): a Unicode
-// space separator that is not a no-break space, or one of the ASCII
-// control separators.
-func IsWhitespaceCodePoint(r rune) bool {
-	switch r {
-	case '\t', '\n', 0x0B, '\f', '\r', 0x1C, 0x1D, 0x1E, 0x1F:
-		return true
-	case 0x00A0, 0x2007, 0x202F:
-		return false
-	}
-	return unicode.In(r, unicode.Zs, unicode.Zl, unicode.Zp)
-}
-
-// CharacterIsSpaceChar is Character.isSpaceChar(char).
-func CharacterIsSpaceChar(c uint16) bool {
-	return unicode.In(rune(c), unicode.Zs, unicode.Zl, unicode.Zp)
-}
-
 // CharacterToUpperCase is Character.toUpperCase(char).
 func CharacterToUpperCase(c uint16) uint16 {
 	r := toUpperRune(rune(c))
@@ -974,49 +926,6 @@ func CharacterToLowerCase(c uint16) uint16 {
 	}
 	return uint16(r)
 }
-
-// CharacterDigit is Character.digit(int, radix).
-func CharacterDigit(c rune, radix int32) int32 {
-	if radix < 2 || radix > 36 {
-		return -1
-	}
-	d := int32(-1)
-	switch {
-	case c >= '0' && c <= '9':
-		d = c - '0'
-	case c >= 'a' && c <= 'z':
-		d = c - 'a' + 10
-	case c >= 'A' && c <= 'Z':
-		d = c - 'A' + 10
-	case c >= 'ａ' && c <= 'ｚ':
-		d = c - 'ａ' + 10
-	case c >= 'Ａ' && c <= 'Ｚ':
-		d = c - 'Ａ' + 10
-	case c > 127 && unicode.IsDigit(c):
-		for _, r16 := range unicode.Nd.R16 {
-			if uint16(c) >= r16.Lo && uint16(c) <= r16.Hi && c <= 0xFFFF {
-				d = (c - rune(r16.Lo)) % 10
-			}
-		}
-		if c > 0xFFFF {
-			for _, r32 := range unicode.Nd.R32 {
-				if uint32(c) >= r32.Lo && uint32(c) <= r32.Hi {
-					d = (c - rune(r32.Lo)) % 10
-				}
-			}
-		}
-	}
-	if d < 0 || d >= radix {
-		return -1
-	}
-	return d
-}
-
-// CharacterDigitChar is Character.digit(char, radix).
-func CharacterDigitChar(c uint16, radix int32) int32 { return CharacterDigit(rune(c), radix) }
-
-// CharacterGetNumericValue is Character.getNumericValue(char).
-func CharacterGetNumericValue(c uint16) int32 { return CharacterDigit(rune(c), 36) }
 
 // CharacterForDigit is Character.forDigit.
 func CharacterForDigit(digit, radix int32) uint16 {

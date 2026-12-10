@@ -160,7 +160,31 @@ func isFinalCased(r []rune, bounds []bool, index int) bool {
 // the like; a danda may end a word; runs of white space, of kanji,
 // katakana and hiragana each make one token; marks that case mapping
 // ignores attach to the character before them.
-func wordBreaks(r []rune) []bool {
+func wordBreaks(all []rune) []bool {
+	// Format characters (Cf) are transparent to the iterator (measured:
+	// "ab\u200bcd" is one word, "\u200ba" one token): the rules run
+	// over the text without them, and none has a boundary before it.
+	// The soft hyphen, also Cf, is not: it joins words (MidWord) and
+	// stands alone otherwise.
+	format := func(c rune) bool { return c != 0xAD && unicode.Is(unicode.Cf, c) }
+	var r []rune
+	var at []int // at[k]: index in r of the first non-format char from k on
+	for _, c := range all {
+		at = append(at, len(r))
+		if !format(c) {
+			r = append(r, c)
+		}
+	}
+	inner := wordBreaksPlain(r)
+	bounds := make([]bool, len(all)+1)
+	bounds[0], bounds[len(all)] = true, true
+	for k := 1; k < len(all); k++ {
+		bounds[k] = !format(all[k]) && at[k] > 0 && inner[at[k]]
+	}
+	return bounds
+}
+
+func wordBreaksPlain(r []rune) []bool {
 	n := len(r)
 	bounds := make([]bool, n+1)
 	bounds[0], bounds[n] = true, true

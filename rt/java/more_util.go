@@ -8,7 +8,6 @@ import (
 	"reflect"
 	"slices"
 	"strings"
-	"unicode"
 )
 
 // Members of the collections, String and Character that the wider
@@ -52,16 +51,11 @@ func StringRegionMatches(s string, ignoreCase bool, toffset int32, other string,
 	if ooffset < 0 || toffset < 0 || int64(toffset) > int64(len(a))-int64(n) || int64(ooffset) > int64(len(b))-int64(n) {
 		return false
 	}
+	if ignoreCase {
+		return regionMatchesCI(a, int(toffset), b, int(ooffset), int(n))
+	}
 	for i := int32(0); i < n; i++ {
-		x, y := a[toffset+i], b[ooffset+i]
-		if x == y {
-			continue
-		}
-		if !ignoreCase {
-			return false
-		}
-		ux, uy := CharacterToUpperCase(x), CharacterToUpperCase(y)
-		if ux != uy && CharacterToLowerCase(ux) != CharacterToLowerCase(uy) {
+		if a[toffset+i] != b[ooffset+i] {
 			return false
 		}
 	}
@@ -71,9 +65,7 @@ func StringRegionMatches(s string, ignoreCase bool, toffset int32, other string,
 // StringCodePointCount is String.codePointCount.
 func StringCodePointCount(s string, begin, end int32) int32 {
 	u := units(s)
-	if begin < 0 || begin > end || int(end) > len(u) {
-		panic(NewIndexOutOfBoundsException(NullString))
-	}
+	checkFromToIndex(begin, end, int32(len(u)))
 	n := int32(0)
 	for i := begin; i < end; i++ {
 		n++
@@ -171,22 +163,6 @@ func StringIndent(s string, n int32) string {
 	}
 	return canonical(b.String())
 }
-
-// The code point forms of the Character classifications.
-func CharacterIsLetterCP(cp int32) bool { return unicode.IsLetter(rune(cp)) }
-func CharacterIsDigitCP(cp int32) bool  { return unicode.IsDigit(rune(cp)) }
-func CharacterIsLetterOrDigitCP(cp int32) bool {
-	return unicode.IsLetter(rune(cp)) || unicode.IsDigit(rune(cp))
-}
-func CharacterIsWhitespaceCP(cp int32) bool { return IsWhitespaceCodePoint(rune(cp)) }
-func CharacterIsUpperCaseCP(cp int32) bool {
-	return unicode.IsUpper(rune(cp)) || unicode.Is(unicode.Other_Uppercase, rune(cp))
-}
-func CharacterIsLowerCaseCP(cp int32) bool {
-	return unicode.IsLower(rune(cp)) || unicode.Is(unicode.Other_Lowercase, rune(cp))
-}
-func CharacterToUpperCaseCP(cp int32) int32 { return int32(toUpperRune(rune(cp))) }
-func CharacterToLowerCaseCP(cp int32) int32 { return int32(toLowerRune(rune(cp))) }
 
 // ArraysBinarySearch is Arrays.binarySearch on a primitive or
 // reference array in natural order.

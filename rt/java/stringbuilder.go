@@ -87,16 +87,14 @@ func (b *StringBuilder) AppendRange(cs any, start, end int32) *StringBuilder {
 		s = CharSequenceToString(cs)
 	}
 	u := units(s)
-	if start < 0 || start > end || int(end) > len(u) {
-		panic(NewIndexOutOfBoundsException("start " + IntToString(start) + ", end " + IntToString(end) + ", length " + IntToString(int32(len(u)))))
-	}
+	checkFromToIndex(start, end, int32(len(u)))
 	b.u = append(b.u, u[start:end]...)
 	return b
 }
 
 // AppendCodePoint is appendCodePoint.
 func (b *StringBuilder) AppendCodePoint(cp int32) *StringBuilder {
-	return b.appendText(fromCodePoint(cp))
+	return b.appendText(CodePointToString(cp))
 }
 
 func (b *StringBuilder) ToString() string { return fromUnits(b.u) }

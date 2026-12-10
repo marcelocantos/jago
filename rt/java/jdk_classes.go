@@ -62,6 +62,7 @@ var jdkClassTable = map[string]jdkClassFacts{
 	"java.lang.Number":                                                     {KindClass, "java.lang.Object", []string{"java.io.Serializable"}},
 	"java.lang.NumberFormatException":                                      {KindClass, "java.lang.IllegalArgumentException", []string{"java.io.Serializable"}},
 	"java.lang.Object":                                                     {KindClass, "", []string{}},
+	"java.lang.OutOfMemoryError":                                           {KindClass, "java.lang.VirtualMachineError", []string{"java.io.Serializable"}},
 	"java.lang.Override":                                                   {KindInterface, "", []string{"java.lang.annotation.Annotation"}},
 	"java.lang.Record":                                                     {KindClass, "java.lang.Object", []string{}},
 	"java.lang.Runnable":                                                   {KindInterface, "", []string{}},

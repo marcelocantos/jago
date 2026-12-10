@@ -8,7 +8,6 @@ import (
 	"math/bits"
 	"strconv"
 	"strings"
-	"unicode"
 )
 
 // The bit-twiddling, unsigned and decoding members of the boxes, and
@@ -234,32 +233,6 @@ func DoubleToHexString(d float64) string {
 // FloatValueOf is Float.valueOf(String).
 func FloatValueOf(s string) *float32 { return BoxFloat(ParseFloat(s)) }
 
-// CharacterGetType is Character.getType: the general category as the
-// JDK numbers it.
-func CharacterGetType(cp int32) int32 {
-	r := rune(cp)
-	if r >= 0xD800 && r <= 0xDFFF {
-		return 19
-	}
-	for _, c := range []struct {
-		t *unicode.RangeTable
-		n int32
-	}{
-		{unicode.Lu, 1}, {unicode.Ll, 2}, {unicode.Lt, 3}, {unicode.Lm, 4}, {unicode.Lo, 5},
-		{unicode.Mn, 6}, {unicode.Me, 7}, {unicode.Mc, 8}, {unicode.Nd, 9}, {unicode.Nl, 10}, {unicode.No, 11},
-		{unicode.Zs, 12}, {unicode.Zl, 13}, {unicode.Zp, 14}, {unicode.Cc, 15}, {unicode.Cf, 16}, {unicode.Co, 18},
-		{unicode.Pd, 20}, {unicode.Ps, 21}, {unicode.Pe, 22}, {unicode.Pc, 23}, {unicode.Po, 24},
-		{unicode.Sm, 25}, {unicode.Sc, 26}, {unicode.Sk, 27}, {unicode.So, 28}, {unicode.Pi, 29}, {unicode.Pf, 30},
-	} {
-		if unicode.Is(c.t, r) {
-			return c.n
-		}
-	}
-	return 0
-}
-
-func CharacterIsDefined(cp int32) bool       { return CharacterGetType(cp) != 0 }
-func CharacterIsTitleCase(cp int32) bool     { return unicode.Is(unicode.Lt, rune(cp)) }
 func CharacterIsSurrogate(c uint16) bool     { return c >= 0xD800 && c <= 0xDFFF }
 func CharacterIsISOControl(cp int32) bool    { return cp <= 0x9F && (cp >= 0x7F || cp>>5 == 0) && cp >= 0 }
 func CharacterCharCount(cp int32) int32      { return 1 + boolInt(cp >= 0x10000) }
@@ -271,19 +244,6 @@ func boolInt(b bool) int32 {
 		return 1
 	}
 	return 0
-}
-
-// CharacterIsJavaIdentifierStart is Character.isJavaIdentifierStart.
-func CharacterIsJavaIdentifierStart(cp int32) bool {
-	r := rune(cp)
-	return unicode.IsLetter(r) || unicode.Is(unicode.Nl, r) || unicode.Is(unicode.Sc, r) || unicode.Is(unicode.Pc, r)
-}
-
-// CharacterIsJavaIdentifierPart is Character.isJavaIdentifierPart.
-func CharacterIsJavaIdentifierPart(cp int32) bool {
-	r := rune(cp)
-	return CharacterIsJavaIdentifierStart(cp) || unicode.Is(unicode.Nd, r) || unicode.Is(unicode.Mn, r) || unicode.Is(unicode.Mc, r) ||
-		r >= 0 && r <= 8 || r >= 0xE && r <= 0x1B || r >= 0x7F && r <= 0x9F || unicode.Is(unicode.Cf, r)
 }
 
 // CharacterToChars is Character.toChars(int).
@@ -394,7 +354,8 @@ func StringTranslateEscapes(s string) string {
 		}
 		i++
 		if i >= len(in) {
-			panic(NewIllegalArgumentException("Invalid escape sequence: \\%c \\\\u%04X"))
+			// The JDK formats the char past the end: none, so '\0'.
+			panic(NewIllegalArgumentException("Invalid escape sequence: \\\x00 \\\\u0000"))
 		}
 		c = in[i]
 		switch c {

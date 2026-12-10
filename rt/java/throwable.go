@@ -551,6 +551,19 @@ var stackOverflowErrorClass = jdkClass("java.lang.StackOverflowError", KindClass
 func (e *StackOverflowError) As_StackOverflowError() *StackOverflowError { return e }
 func (e *StackOverflowError) Class_() *Class                             { return stackOverflowErrorClass }
 
+type OutOfMemoryError struct{ Error }
+
+var outOfMemoryErrorClass = jdkClass("java.lang.OutOfMemoryError", KindClass)
+
+func (e *OutOfMemoryError) As_OutOfMemoryError() *OutOfMemoryError { return e }
+func (e *OutOfMemoryError) Class_() *Class                         { return outOfMemoryErrorClass }
+
+// NewOutOfMemoryError is the OutOfMemoryError the JDK throws for a
+// length past its limits (not for running out of heap).
+func NewOutOfMemoryError(msg string) *OutOfMemoryError {
+	return New1((*OutOfMemoryError).InitM, msg)
+}
+
 // Constructors for the exceptions the runtime itself raises.
 
 func NewNullPointerException(msg string) *NullPointerException {

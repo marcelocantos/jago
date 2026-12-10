@@ -4,6 +4,7 @@
 package java
 
 import (
+	"math"
 	"slices"
 	"strings"
 	"unicode"
@@ -372,15 +373,84 @@ func StringEqualsIgnoreCase(s, other string) bool {
 		return false
 	}
 	u, v := units(s), units(other)
-	if len(u) != len(v) {
-		return false
-	}
-	for i := range u {
-		if u[i] != v[i] && foldUnit(u[i]) != foldUnit(v[i]) {
+	return len(u) == len(v) && regionMatchesCI(u, 0, v, 0, len(u))
+}
+
+// isLatin1 is whether the JDK stores the string in its LATIN1 coder
+// (every char at most 0xFF), which decides which of its case-insensitive
+// comparisons runs.
+func isLatin1(u []uint16) bool {
+	for _, c := range u {
+		if c > 0xFF {
 			return false
 		}
 	}
 	return true
+}
+
+// regionMatchesCI is regionMatches(true, ...) on in-range regions:
+// char by char when either string is LATIN1, code point by code point
+// (StringUTF16.compareToCIImpl) when both are UTF16.
+func regionMatchesCI(u []uint16, uoff int, v []uint16, voff, n int) bool {
+	if !isLatin1(u) && !isLatin1(v) {
+		return compareToCIImpl(u, uoff, n, v, voff, n) == 0
+	}
+	for i := 0; i < n; i++ {
+		x, y := u[uoff+i], v[voff+i]
+		if x != y && foldUnit(x) != foldUnit(y) {
+			return false
+		}
+	}
+	return true
+}
+
+// compareToCIImpl is StringUTF16.compareToCIImpl: chars that differ are
+// compared as the code points they are part of.
+func compareToCIImpl(u []uint16, uoff, ulen int, v []uint16, voff, vlen int) int32 {
+	including := func(a []uint16, cp int32, i, start, end int) int32 {
+		c := uint16(cp)
+		switch {
+		case c >= 0xDC00 && c <= 0xDFFF:
+			if i > start && a[i-1] >= 0xD800 && a[i-1] <= 0xDBFF {
+				return int32(a[i-1]-0xD800)<<10 + int32(c-0xDC00) + 0x10000
+			}
+		case c >= 0xD800 && c <= 0xDBFF:
+			if i+1 < end && a[i+1] >= 0xDC00 && a[i+1] <= 0xDFFF {
+				return -(int32(c-0xD800)<<10 + int32(a[i+1]-0xDC00) + 0x10000)
+			}
+		}
+		return cp
+	}
+	ulast, vlast := uoff+ulen, voff+vlen
+	for k1, k2 := uoff, voff; k1 < ulast && k2 < vlast; k1, k2 = k1+1, k2+1 {
+		cp1, cp2 := int32(u[k1]), int32(v[k2])
+		if cp1 == cp2 || compareCodePointCI(cp1, cp2) == 0 {
+			continue
+		}
+		if cp1 = including(u, cp1, k1, uoff, ulast); cp1 < 0 {
+			k1++
+			cp1 = -cp1
+		}
+		if cp2 = including(v, cp2, k2, voff, vlast); cp2 < 0 {
+			k2++
+			cp2 = -cp2
+		}
+		if d := compareCodePointCI(cp1, cp2); d != 0 {
+			return d
+		}
+	}
+	return int32(ulen - vlen)
+}
+
+func compareCodePointCI(cp1, cp2 int32) int32 {
+	cp1, cp2 = CharacterToUpperCaseCP(cp1), CharacterToUpperCaseCP(cp2)
+	if cp1 != cp2 {
+		cp1, cp2 = CharacterToLowerCaseCP(cp1), CharacterToLowerCaseCP(cp2)
+		if cp1 != cp2 {
+			return cp1 - cp2
+		}
+	}
+	return 0
 }
 
 // foldUnit is the per-char folding of String.regionMatches(ignoreCase):
@@ -414,6 +484,9 @@ func StringCompareTo(a, b string) int32 {
 func StringCompareToIgnoreCase(a, b string) int32 {
 	argNamed(b, "Cannot read field \"value\" because \"s2\" is null")
 	u, v := units(a), units(b)
+	if !isLatin1(u) && !isLatin1(v) {
+		return compareToCIImpl(u, 0, len(u), v, 0, len(v))
+	}
 	for i := 0; i < len(u) && i < len(v); i++ {
 		if u[i] != v[i] {
 			x, y := foldUnit(u[i]), foldUnit(v[i])
@@ -501,7 +574,7 @@ func StringValueOfCharsRange(u []uint16, offset, count int32) string {
 		panic(NewNullPointerException(NullString))
 	}
 	if offset < 0 || count < 0 || int(offset) > len(u)-int(count) {
-		panic(newStringIndexOutOfBounds("offset " + IntToString(offset) + ", count " + IntToString(count) + ", length " + IntToString(int32(len(u)))))
+		panic(newStringIndexOutOfBounds("Range [" + IntToString(offset) + ", " + IntToString(offset) + " + " + IntToString(count) + ") out of bounds for length " + IntToString(int32(len(u)))))
 	}
 	return fromUnits(u[offset : offset+count])
 }
@@ -510,6 +583,22 @@ func StringValueOfCharsRange(u []uint16, offset, count int32) string {
 func StringRepeat(s string, n int32) string {
 	if n < 0 {
 		panic(NewIllegalArgumentException("count is negative: " + IntToString(n)))
+	}
+	if n == 1 {
+		return s
+	}
+	// The JDK's check is on its byte array: chars for LATIN1 text, two
+	// bytes a char for UTF16.
+	u := units(s)
+	length := len(u)
+	if !isLatin1(u) {
+		length *= 2
+	}
+	if length == 0 || n == 0 {
+		return ""
+	}
+	if math.MaxInt32/int(n) < length {
+		panic(NewOutOfMemoryError("Required length exceeds implementation limit"))
 	}
 	return canonical(strings.Repeat(s, int(n)))
 }

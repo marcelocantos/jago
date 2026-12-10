@@ -1823,3 +1823,52 @@ classes on JDK 25.0.5.1: **129 print what JDK 21 printed; two differ.**
   On the base tree (ed23e96a) every seed stalls before its first
   output. The round-2 review had no BigDecimal finding.
 ||||||| parent of ed6d59bc (internal/translate: the time generator (family 6): 8 seeds x 4,000 operations over every modelled java.time member, JDK 21 and 25 traces; D68)
+
+## D70. Strings and Character (family 8): the JDK's Unicode data, decoder and comparisons
+
+- **Question.** `Character` answered from Go's `unicode` package, which is
+  Unicode 17.0 on this toolchain; JDK 21 is Unicode 15.0 (JDK 25, 16.0).
+  `getNumericValue` was `digit(c, 36)`. `new String(bytes, UTF_8)` used
+  Go's replacement of invalid runs. Which other String, StringBuilder and
+  Character behaviours differ?
+- **Choice.** `Character`'s properties come from tables read out of the
+  JDK by `rt/java/gen/chardata/Gen.java` (`chardata_data.go`, as
+  `unicase_data.go` already was for case mappings): `getType`,
+  `getNumericValue` (fractions are -2), `digit`, `isUpperCase`,
+  `isLowerCase`, `isAlphabetic`, `isIdeographic`, the Java and Unicode
+  identifier properties, `isWhitespace`, `isSpaceChar`, `isMirrored`.
+  `new String(bytes, UTF_8)` is `String.decodeUTF8_UTF16` (how many bytes a
+  malformed sequence spans, and a truncated sequence ending the decoding).
+  `compareToIgnoreCase`, `equalsIgnoreCase` and `regionMatches(true, ...)`
+  compare char by char when either string is LATIN1 and by code point
+  (`StringUTF16.compareToCIImpl`) when both are UTF16. `repeat` checks the
+  JDK's length limit on its byte array (`OutOfMemoryError`, a new runtime
+  class). Bounds messages are `Preconditions`' (`codePointCount`,
+  `append(CharSequence, int, int)`, `new String(char[], int, int)`);
+  `appendCodePoint` validates; `translateEscapes` formats a trailing
+  backslash as the JDK does. The final-sigma word-break rules treat format
+  characters other than the soft hyphen as transparent (measured with
+  `BreakIterator`); `\b` in a regex counts a non-spacing mark after a
+  letter or digit as a word character (`Pattern.hasBaseCharacter`).
+- **Not generated, named.** A string constant holding a lone surrogate
+  reaches the translator as U+FFFD: the front end (`internal/frontend`,
+  not the translator's) decodes the javac export's JSON strings with
+  `encoding/json`, so the translator cannot see or refuse it; the
+  generator makes lone surrogates at run time instead. Turkish, Azeri and
+  Lithuanian case mapping stays refused at run time. `toLowerCase` of text
+  holding both a capital sigma and a supplementary character stays
+  refused (D-earlier, the word-break iterator). Regexes over text with
+  supplementary characters are left to the regex generator (family 12).
+  Lengths near 2^31 are `OutOfMemoryError`s whose threshold is the heap's.
+- **JDK 25.** Its Unicode 16 maps `U+019B` and `U+0264` to new upper-case
+  letters (measured, seeds 4, 5, 6); the runtime follows JDK 21.
+- **Evidence.** The generator `strings` (8 seeds × 4,000 operations) agrees
+  with JDK 21, and so do 40 exploratory seeds (101 to 140). Before the fix
+  (base tree ed23e96a) all 8 seeds diverge, on bounds messages first; the
+  current tree before this decision diverged on 14 kinds (lone-surrogate
+  constants, bounds messages, `appendCodePoint`, `getNumericValue` of
+  fractions and superscripts, malformed UTF-8, code-point case-insensitive
+  comparison, `translateEscapes`, `repeat`'s limit, the final sigma after a
+  zero-width space, `\b` before a combining mark, and Unicode 17 versus 15
+  answers). All 211 String, StringBuilder, StringBuffer, Character and
+  CharSequence members are covered.

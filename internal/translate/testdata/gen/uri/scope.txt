@@ -1,0 +1,3 @@
+# The model types the URI generator answers for.
+java/net/URI
+java/net/URISyntaxException

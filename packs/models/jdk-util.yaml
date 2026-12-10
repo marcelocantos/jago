@@ -821,6 +821,11 @@ types:
       "create(Ljava/lang/String;)Ljava/net/URI;": {go: "java.URICreate($0)"}
       "getScheme()Ljava/lang/String;": {go: GetScheme}
       "getSchemeSpecificPart()Ljava/lang/String;": {go: GetSchemeSpecificPart}
+      "getRawSchemeSpecificPart()Ljava/lang/String;": {go: GetRawSchemeSpecificPart}
+      "getRawAuthority()Ljava/lang/String;": {go: GetRawAuthority}
+      "getRawUserInfo()Ljava/lang/String;": {go: GetRawUserInfo}
+      "getRawFragment()Ljava/lang/String;": {go: GetRawFragment}
+      "toString()Ljava/lang/String;": {go: ToString}
       "getAuthority()Ljava/lang/String;": {go: GetAuthority}
       "getUserInfo()Ljava/lang/String;": {go: GetUserInfo}
       "getHost()Ljava/lang/String;": {go: GetHost}

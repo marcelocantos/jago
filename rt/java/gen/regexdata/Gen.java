@@ -3,6 +3,8 @@
 
 import java.io.PrintWriter;
 import java.lang.reflect.Field;
+import java.text.Normalizer;
+import java.util.BitSet;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -10,12 +12,14 @@ import java.util.TreeMap;
 import java.util.function.IntPredicate;
 
 /**
- * Writes rt/java/regex_data.go: what java.util.regex reads from
- * java.lang.Character besides chardata_data.go, from the JDK that runs
- * this program: the emoji properties, Character.UnicodeScript.of with the
- * names UnicodeScript.forName accepts, and Character.UnicodeBlock.of with
- * the names UnicodeBlock.forName accepts (both maps read by reflection,
- * so run with --add-opens java.base/java.lang=ALL-UNNAMED).
+ * Writes rt/java/regex_data.go: what java.util.regex and java.net.URI
+ * read from java.lang.Character and java.text.Normalizer besides
+ * chardata_data.go, from the JDK that runs this program: the emoji
+ * properties, Character.UnicodeScript.of with the names
+ * UnicodeScript.forName accepts, Character.UnicodeBlock.of with the
+ * names UnicodeBlock.forName accepts (both maps read by reflection, so
+ * run with --add-opens java.base/java.lang=ALL-UNNAMED), and the code
+ * points NFC can change or combine with what precedes them.
  *
  *   JAVA_HOME=$(/usr/libexec/java_home -v 21)
  *   $JAVA_HOME/bin/java --add-opens java.base/java.lang=ALL-UNNAMED rt/java/gen/regexdata/Gen.java rt/java
@@ -64,6 +68,27 @@ public class Gen {
             ranges(w, "charEmojiModifierBase", "is Character.isEmojiModifierBase.", Character::isEmojiModifierBase);
             ranges(w, "charEmojiComponent", "is Character.isEmojiComponent.", Character::isEmojiComponent);
             ranges(w, "charExtendedPictographic", "is Character.isExtendedPictographic.", Character::isExtendedPictographic);
+
+            // A code point NFC may change: one NFC maps to something else,
+            // a mark (any non-zero combining class is a mark, and marks are
+            // reordered), a Hangul vowel or trailing jamo, or any but the
+            // first code point of the decomposition of a primary composite
+            // (it can compose with what precedes it).
+            BitSet unstable = new BitSet();
+            for (int cp = 0; cp <= MAX; cp++) {
+                String s = new String(Character.toChars(cp));
+                int t = Character.getType(cp);
+                if (!Normalizer.normalize(s, Normalizer.Form.NFC).equals(s) || t == Character.NON_SPACING_MARK
+                        || t == Character.COMBINING_SPACING_MARK || t == Character.ENCLOSING_MARK
+                        || (cp >= 0x1161 && cp <= 0x1175) || (cp >= 0x11A8 && cp <= 0x11C2)) {
+                    unstable.set(cp);
+                }
+                String d = Normalizer.normalize(s, Normalizer.Form.NFD);
+                if (d.codePointCount(0, d.length()) > 1 && Normalizer.normalize(d, Normalizer.Form.NFC).equals(s)) {
+                    d.codePoints().skip(1).forEach(unstable::set);
+                }
+            }
+            ranges(w, "nfcUnstable", "is where NFC may change a string: see Gen.java.", unstable::get);
 
             Character.UnicodeScript[] scripts = Character.UnicodeScript.values();
             w.println("// unicodeScripts are Character.UnicodeScript's constants in order.");

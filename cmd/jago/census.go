@@ -26,6 +26,7 @@ func runCensus(args []string) error {
 	work := fs.String("work", "", "directory for checkouts and builds (required; use a directory under scratch-root)")
 	out := fs.String("o", "docs/census", "directory for the report")
 	jarFlag := fs.String("jar", "", "measure this one built jar and print its census (no corpus)")
+	projectFlag := fs.String("project", "", "with -jar: the built checkout the jar came from; dependency jars compiled from it count as the application's own modules")
 	if err := fs.Parse(args); err != nil {
 		if err == flag.ErrHelp {
 			return nil
@@ -45,7 +46,17 @@ func runCensus(args []string) error {
 		if err != nil {
 			return err
 		}
-		data, _ := json.MarshalIndent(census.Measure(filepath.Base(*jarFlag), app, cat, model), "", " ")
+		var modules []string
+		if *projectFlag != "" {
+			project, err := census.ProjectClasses(*projectFlag)
+			if err != nil {
+				return err
+			}
+			modules = app.AdoptModules(census.OwnModule(project))
+		}
+		m := census.Measure(filepath.Base(*jarFlag), app, cat, model)
+		m.Modules = modules
+		data, _ := json.MarshalIndent(m, "", " ")
 		fmt.Println(string(data))
 		return nil
 	}
@@ -86,7 +97,14 @@ func runCensus(args []string) error {
 			rep.NotMeasured[s.Name] = err.Error()
 			continue
 		}
+		project, err := census.ProjectClasses(census.Checkout(*work, s.Name))
+		if err != nil {
+			rep.NotMeasured[s.Name] = err.Error()
+			continue
+		}
+		modules := app.AdoptModules(census.OwnModule(project))
 		m := census.Measure(s.Name, app, cat, model)
+		m.Modules = modules
 		m.BootMajor = s.BootMajor
 		rep.Services = append(rep.Services, m)
 		data, _ := json.MarshalIndent(m, "", " ")

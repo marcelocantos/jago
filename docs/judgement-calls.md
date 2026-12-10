@@ -762,3 +762,43 @@ piece. The check is the second review; if the repair fails it twice
 the work moves up a tier (Opus), as the routing rule says.
 
 **Reversal cost.** None beyond the repair's own commits.
+
+## J24. The census undercounted multi-module services
+
+**Question.** Census run 3 (13 services) showed five services with a
+handful of application classes: ruoyi 2, litemall 1, jeecg 4, nacos 4,
+metersphere 5, and three of them with no operations at all. A
+multi-module project packages every module except the one holding the
+main class as a jar under `BOOT-INF/lib`, and the loader treated those
+as third-party libraries. Their controllers were not counted as
+operations and their blockers were not counted either. Measured after
+the fix on two of them: ruoyi 1,120 classes and 359 operations (was 2
+and 19), litemall 589 and 223 (was 1 and 0). How is "the project's own
+code" decided?
+
+**Choice.** A dependency jar is one of the project's modules when
+every class the application takes from it was compiled from the
+checkout: its class files exist in a Maven or Gradle class output
+directory of the built checkout (`census.ProjectClasses`,
+`census.OwnModule`, `appjar.App.AdoptModules`). Each service's census
+record lists the jars adopted, so the denominator can be checked.
+
+**Alternatives.** The main class's package as the boundary (what
+component scanning uses by default): rejected, because projects scan
+other packages and third-party jars can share a prefix; it is a guess
+where evidence is available. The jar's Maven group: needs
+`pom.properties`, which Gradle builds do not write.
+
+**Effect on the kill test.** Runs 1 to 3 understate the denominator.
+No operation closed in any of them, so the direction of the verdict
+does not depend on this, but every count in the report changes. The
+census is rerun after the clerk's round 3 freeze, and that run is the
+one reported. This is a defect I found in my own tool before the
+census went to review; the reviewer is told about it.
+
+**Limit.** The other commands (`sweep`, `closure`, `plan`, `build`) do
+not yet adopt modules: they take a jar, not a checkout. The pilot
+(reitti) is a single module. The build manifest needs a `modules`
+entry before a multi-module service can be converted.
+
+**Reversal cost.** Low.

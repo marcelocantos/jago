@@ -27,6 +27,9 @@ type Service struct {
 	BootMajor int    `json:"boot_major,omitempty"`
 	// AppClasses and Operations size the service.
 	AppClasses int `json:"app_classes"`
+	// Modules are the dependency jars that are the project's own
+	// modules: their classes count as the application's.
+	Modules []string `json:"modules,omitempty"`
 
 	// Sites: every site of the sweep by status, and how many stay
 	// open after static and pack discharge.

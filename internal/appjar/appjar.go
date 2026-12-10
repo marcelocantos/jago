@@ -26,6 +26,9 @@ const OriginApp = "app"
 type Entry struct {
 	Class  *classfile.Class
 	Origin string // OriginApp or the dependency jar's file name
+	// Module is the dependency jar a class of one of the project's own
+	// modules came from (see AdoptModules); empty otherwise.
+	Module string
 	Raw    []byte // the class file as packaged
 }
 
@@ -54,6 +57,9 @@ type App struct {
 	// ModuleInfo is set when the application has a module-info class,
 	// which is not loaded as a class.
 	ModuleInfo bool
+	// Modules are the dependency jars adopted as the project's own
+	// modules (see AdoptModules), sorted.
+	Modules []string
 }
 
 // LibFile is one metadata file from a dependency jar.
@@ -226,6 +232,45 @@ func (app *App) add(name string, data []byte, origin string) {
 		return
 	}
 	app.Classes[c.Name] = &Entry{Class: c, Origin: origin, Raw: data}
+}
+
+// AdoptModules makes the classes of some dependency jars the
+// application's own. A multi-module project packages every module but
+// the one holding the main class as a jar under BOOT-INF/lib; to the
+// loader those are indistinguishable from third-party libraries, yet
+// they are the code being converted. own is asked once per dependency
+// jar, with the names of the classes the application takes from it,
+// sorted, and says whether the jar is a module of the project. The
+// adopted jar names are returned, sorted, and kept in Modules.
+func (app *App) AdoptModules(own func(jar string, classes []string) bool) []string {
+	byJar := map[string][]string{}
+	for name, e := range app.Classes {
+		if e.Origin != OriginApp {
+			byJar[e.Origin] = append(byJar[e.Origin], name)
+		}
+	}
+	var adopted []string
+	for jar, classes := range byJar {
+		sort.Strings(classes)
+		if !own(jar, classes) {
+			continue
+		}
+		adopted = append(adopted, jar)
+		for _, name := range classes {
+			e := app.Classes[name]
+			e.Module = jar
+			e.Origin = OriginApp
+		}
+		for i, skipped := range app.Skipped {
+			if rest, ok := strings.CutPrefix(skipped, jar+": "); ok {
+				app.Skipped[i] = OriginApp + ": " + rest
+			}
+		}
+	}
+	sort.Strings(adopted)
+	sort.Strings(app.Skipped)
+	app.Modules = adopted
+	return adopted
 }
 
 // AppClasses returns the names of the application's own classes, sorted.

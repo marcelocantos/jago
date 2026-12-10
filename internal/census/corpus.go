@@ -6,6 +6,7 @@ package census
 import (
 	"archive/zip"
 	"fmt"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -209,4 +210,77 @@ func fileExists(p string) bool {
 
 func copyTree(src, dst string) error {
 	return exec.Command("cp", "-R", src, dst).Run()
+}
+
+// Checkout is the directory Fetch clones a service into.
+func Checkout(work, name string) string { return filepath.Join(work, name, "src") }
+
+// classOutputDirs are the directories, relative to a module, where
+// Maven and Gradle leave the classes they compile from the module's
+// main sources.
+var classOutputDirs = []string{
+	"target/classes",
+	"build/classes/java/main",
+	"build/classes/kotlin/main",
+	"build/classes/groovy/main",
+}
+
+// ProjectClasses returns the internal names of the classes the build
+// compiled from the checkout's own main sources, found in the build
+// tools' class output directories at any depth.
+func ProjectClasses(checkout string) (map[string]bool, error) {
+	out := map[string]bool{}
+	err := filepath.WalkDir(checkout, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if !d.IsDir() {
+			return nil
+		}
+		if d.Name() == ".git" || d.Name() == "node_modules" {
+			return filepath.SkipDir
+		}
+		rel := filepath.ToSlash(p)
+		for _, dir := range classOutputDirs {
+			if !strings.HasSuffix(rel, "/"+dir) {
+				continue
+			}
+			err := filepath.WalkDir(p, func(q string, e fs.DirEntry, err error) error {
+				if err != nil || e.IsDir() {
+					return err
+				}
+				if name, ok := strings.CutSuffix(q, ".class"); ok {
+					r, _ := filepath.Rel(p, name)
+					out[filepath.ToSlash(r)] = true
+				}
+				return nil
+			})
+			if err != nil {
+				return err
+			}
+			return filepath.SkipDir
+		}
+		return nil
+	})
+	return out, err
+}
+
+// OwnModule reports whether a dependency jar is one of the project's
+// own modules: every class the application takes from it was compiled
+// from the checkout. A third-party jar never qualifies, whatever its
+// name or package.
+func OwnModule(project map[string]bool) func(jar string, classes []string) bool {
+	return func(jar string, classes []string) bool {
+		n := 0
+		for _, c := range classes {
+			if strings.HasSuffix(c, "package-info") {
+				continue
+			}
+			if !project[c] {
+				return false
+			}
+			n++
+		}
+		return n > 0
+	}
 }

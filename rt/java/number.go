@@ -656,7 +656,7 @@ func parseFloating(s string, bitSize int) float64 {
 	}
 	switch unsigned {
 	case "NaN":
-		return math.NaN()
+		return canonicalNaN()
 	case "Infinity":
 		if s[0] == '-' {
 			return math.Inf(-1)
@@ -746,7 +746,7 @@ func MathRoundF(f float32) int32 {
 func MathMax(a, b float64) float64 {
 	switch {
 	case a != a || b != b:
-		return math.NaN()
+		return canonicalNaN()
 	case a == 0 && b == 0:
 		if math.Signbit(a) {
 			return b
@@ -762,7 +762,7 @@ func MathMax(a, b float64) float64 {
 func MathMin(a, b float64) float64 {
 	switch {
 	case a != a || b != b:
-		return math.NaN()
+		return canonicalNaN()
 	case a == 0 && b == 0:
 		if math.Signbit(a) {
 			return a
@@ -1036,3 +1036,7 @@ func CodePointToString(cp int32) string {
 	}
 	return fromCodePoint(cp)
 }
+
+// canonicalNaN is the JVM's Double.NaN (0x7ff8000000000000); Go's
+// math.NaN has another payload, which Double.doubleToRawLongBits shows.
+func canonicalNaN() float64 { return math.Float64frombits(0x7ff8000000000000) }

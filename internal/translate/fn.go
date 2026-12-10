@@ -246,7 +246,12 @@ func floatLit(v float64, k byte) string {
 	}
 	switch {
 	case v != v:
-		return g + "(math.NaN())"
+		// The JVM's canonical NaN (Double.NaN, Float.NaN), not Go's
+		// math.NaN, whose payload differs (round 2, r2_math_sin_cos).
+		if k == 'F' {
+			return "math.Float32frombits(0x7fc00000)"
+		}
+		return g + "(math.Float64frombits(0x7ff8000000000000))"
 	case math.IsInf(v, 1):
 		return g + "(math.Inf(1))"
 	case math.IsInf(v, -1):

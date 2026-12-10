@@ -194,7 +194,7 @@ func FdLog(x float64) float64 {
 			return math.Inf(-1) // log(+-0) = -inf
 		}
 		if hx < 0 {
-			return math.NaN() // log(-#) = NaN
+			return canonicalNaN() // log(-#) = NaN
 		}
 		k -= 54
 		x *= two54 // subnormal: scale up
@@ -263,7 +263,7 @@ func FdLog10(x float64) float64 {
 			return math.Inf(-1)
 		}
 		if hx < 0 {
-			return math.NaN()
+			return canonicalNaN()
 		}
 		k -= 54
 		x *= two54
@@ -414,7 +414,7 @@ func FdLog1p(x float64) float64 {
 			if x == -1.0 {
 				return math.Inf(-1) // log1p(-1) = -inf
 			}
-			return math.NaN() // log1p(x<-1) = NaN
+			return canonicalNaN() // log1p(x<-1) = NaN
 		}
 		if ax < 0x3e200000 { // |x| < 2**-29
 			if two54+x > 0 && ax < 0x3c900000 { // |x| < 2**-54
@@ -589,7 +589,7 @@ func FdAsin(x float64) float64 {
 		if (uint32(ix-0x3ff00000) | loWord(x)) == 0 { // asin(1) = +-pi/2 with inexact
 			return mul(x, pio2Hi) + mul(x, pio2Lo)
 		}
-		return math.NaN() // asin(|x| > 1) is NaN
+		return canonicalNaN() // asin(|x| > 1) is NaN
 	} else if ix < 0x3fe00000 { // |x| < 0.5
 		if ix < 0x3e400000 { // if |x| < 2**-27
 			return x // return x with inexact if x != 0
@@ -650,7 +650,7 @@ func FdAcos(x float64) float64 {
 			}
 			return pi + mul(2.0, pio2Lo) // acos(-1) = pi
 		}
-		return math.NaN() // acos(|x| > 1) is NaN
+		return canonicalNaN() // acos(|x| > 1) is NaN
 	}
 	if ix < 0x3fe00000 { // |x| < 0.5
 		if ix <= 0x3c600000 {

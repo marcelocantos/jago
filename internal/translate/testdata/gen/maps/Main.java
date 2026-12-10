@@ -41,14 +41,22 @@ import java.util.TreeSet;
  * Arguments: seed, number of operations.
  */
 public class Main {
-    /** A key whose hash code collides: id % mod. */
+    /**
+     * A key whose hash code collides: id % mod, where mod is a function of
+     * id, so that equal keys have equal hash codes (Object.hashCode: "If two
+     * objects are equal according to the equals method, then calling the
+     * hashCode method on each of the two objects must produce the same
+     * integer result"). Round 3: mod was drawn independently of id, equal
+     * keys hashed apart, and the immutable collections' duplicate check
+     * then depended on the JVM's per-run salt (maps seeds 109 and 128).
+     */
     static final class Ck implements Comparable<Ck> {
         final int id;
         final int mod;
 
-        Ck(int id, int mod) {
+        Ck(int id) {
             this.id = id;
-            this.mod = mod;
+            this.mod = 1 + id % 3;
         }
 
         @Override
@@ -134,7 +142,9 @@ public class Main {
             return "k" + rng.nextInt(60);
         }
         if (k < 75) {
-            return new Ck(rng.nextInt(80), 1 + rng.nextInt(3));
+            Ck c = new Ck(rng.nextInt(80));
+            rng.nextInt(3); // the draw the key's mod once took, kept so the sequence is unchanged
+            return c;
         }
         if (k < 95) {
             return Integer.valueOf(rng.between(-5, 40));

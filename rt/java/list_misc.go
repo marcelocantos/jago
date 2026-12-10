@@ -418,7 +418,7 @@ func (l *emptyList) IsEmpty() bool              { return true }
 func (l *emptyList) Contains(any) bool          { return false }
 func (l *emptyList) ToArray() []any             { return []any{} }
 func (l *emptyList) Iterator() Iterator         { return emptyIterator{} }
-func (l *emptyList) ListIterator() ListIterator { return emptyIterator{} }
+func (l *emptyList) ListIterator() ListIterator { return emptyIterator{list: true} }
 func (l *emptyList) Get(i int32) any {
 	panic(NewIndexOutOfBoundsException("Index: " + IntToString(i)))
 }
@@ -439,7 +439,14 @@ func (l *emptyList) Equals(o any) bool {
 }
 
 // emptyIterator is Collections.EmptyIterator and EmptyListIterator.
-type emptyIterator struct{}
+type emptyIterator struct{ list bool }
+
+func (e emptyIterator) Class_() *Class {
+	if e.list {
+		return jdkClass("java.util.Collections$EmptyListIterator", KindClass)
+	}
+	return jdkClass("java.util.Collections$EmptyIterator", KindClass)
+}
 
 func (emptyIterator) HasNext() bool { return false }
 func (emptyIterator) Next() any     { panic(New0((*NoSuchElementException).Init0)) }
@@ -812,24 +819,41 @@ func (r *reverseList) RetainAll(c Collection) bool {
 	return removeByIterator(r, func(e any) bool { return !c.Contains(e) })
 }
 
-func (r *reverseList) AddFirst(e any) {
-	r.checkModifiable()
-	r.base.AddLast(e)
+// The SequencedCollection methods are List's defaults: ReverseOrderListView
+// does not override them (round 3, lists 114: addFirst on the reversed view
+// of an unmodifiable list over a stale subList reads the base's size first,
+// a ConcurrentModificationException, where calling the base's addLast threw
+// UnsupportedOperationException).
+func (r *reverseList) AddFirst(e any) { r.AddAt(0, e) }
+func (r *reverseList) AddLast(e any)  { r.Add(e) }
+
+func (r *reverseList) GetFirst() any {
+	if r.IsEmpty() {
+		panic(New0((*NoSuchElementException).Init0))
+	}
+	return r.Get(0)
 }
 
-func (r *reverseList) AddLast(e any) {
-	r.checkModifiable()
-	r.base.AddFirst(e)
+func (r *reverseList) GetLast() any {
+	if r.IsEmpty() {
+		panic(New0((*NoSuchElementException).Init0))
+	}
+	return r.Get(r.Size() - 1)
 }
 
-func (r *reverseList) GetFirst() any { return r.base.GetLast() }
-func (r *reverseList) GetLast() any  { return r.base.GetFirst() }
+func (r *reverseList) RemoveFirst() any {
+	if r.IsEmpty() {
+		panic(New0((*NoSuchElementException).Init0))
+	}
+	return r.RemoveAt(0)
+}
 
-// RemoveFirst and RemoveLast do not check that the view is modifiable:
-// the base's own removeLast/removeFirst decides (an empty immutable list
-// throws NoSuchElementException, measured).
-func (r *reverseList) RemoveFirst() any { return r.base.RemoveLast() }
-func (r *reverseList) RemoveLast() any  { return r.base.RemoveFirst() }
+func (r *reverseList) RemoveLast() any {
+	if r.IsEmpty() {
+		panic(New0((*NoSuchElementException).Init0))
+	}
+	return r.RemoveAt(r.Size() - 1)
+}
 
 func checkClosedRange(index, size int32) {
 	if index < 0 || index > size {

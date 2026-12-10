@@ -794,6 +794,7 @@ func (m *hashMapBase) ToString() string  { return mapToString(m.self) }
 
 // hashIterator is HashMap.HashIterator: fail-fast.
 type hashIterator struct {
+	cls      *Class
 	m        *hashMapBase
 	back     bool // walk a linked map from its tail
 	next     *hashNode
@@ -802,9 +803,31 @@ type hashIterator struct {
 	pick     func(*hashNode) any
 }
 
-func (m *hashMapBase) iterator(pick func(*hashNode) any) Iterator {
-	return &hashIterator{m: m, next: m.first(), expected: m.modCount, pick: pick}
+func (m *hashMapBase) iterator(pick func(*hashNode) any, kind int) Iterator {
+	return &hashIterator{cls: hashIterClass(m.linked, kind), m: m, next: m.first(), expected: m.modCount, pick: pick}
 }
+
+// hashIterClass is the class of a HashMap or LinkedHashMap view's
+// iterator (HashMap$KeyIterator, LinkedHashMap$LinkedEntryIterator, ...).
+func hashIterClass(linked bool, kind int) *Class {
+	name := [...]string{"Key", "Value", "Entry"}[kindIndex(kind)]
+	if linked {
+		return jdkClass("java.util.LinkedHashMap$Linked"+name+"Iterator", KindClass)
+	}
+	return jdkClass("java.util.HashMap$"+name+"Iterator", KindClass)
+}
+
+func kindIndex(kind int) int {
+	switch kind {
+	case viewValues:
+		return 1
+	case viewEntries:
+		return 2
+	}
+	return 0
+}
+
+func (it *hashIterator) Class_() *Class { return it.cls }
 
 func (it *hashIterator) HasNext() bool { return it.next != nil }
 
@@ -842,15 +865,15 @@ func pickValue(e *hashNode) any { return e.value }
 func pickEntry(e *hashNode) any { return e }
 
 func (m *hashMapBase) KeySet() Set {
-	return &mapView{m: m.self, kind: viewKeys, iter: func() Iterator { return m.iterator(pickKey) }}
+	return &mapView{m: m.self, kind: viewKeys, iter: func() Iterator { return m.iterator(pickKey, viewKeys) }}
 }
 
 func (m *hashMapBase) Values() Collection {
-	return &mapView{m: m.self, kind: viewValues, iter: func() Iterator { return m.iterator(pickValue) }}
+	return &mapView{m: m.self, kind: viewValues, iter: func() Iterator { return m.iterator(pickValue, viewValues) }}
 }
 
 func (m *hashMapBase) EntrySet() Set {
-	return &mapView{m: m.self, kind: viewEntries, iter: func() Iterator { return m.iterator(pickEntry) }}
+	return &mapView{m: m.self, kind: viewEntries, iter: func() Iterator { return m.iterator(pickEntry, viewEntries) }}
 }
 
 // mapView is a map's keySet, values or entrySet: a live view.
@@ -1104,7 +1127,17 @@ type unmodifiableCollection struct {
 }
 
 // readOnlyIterator iterates a collection live, with remove refused.
+var (
+	unmodCollItrClass  = jdkClass("java.util.Collections$UnmodifiableCollection$1", KindClass)
+	unmodEntryItrClass = jdkClass("java.util.Collections$UnmodifiableMap$UnmodifiableEntrySet$1", KindClass)
+	unmodEntryClass    = jdkClass("java.util.Collections$UnmodifiableMap$UnmodifiableEntrySet$UnmodifiableEntry", KindClass)
+)
+
+func (it *readOnlyIterator) Class_() *Class { return it.cls }
+func (e *unmodifiableEntry) Class_() *Class { return unmodEntryClass }
+
 type readOnlyIterator struct {
+	cls  *Class
 	it   Iterator
 	wrap func(any) any
 }
@@ -1146,7 +1179,11 @@ func (u *unmodifiableCollection) RetainAll(Collection) bool { panic(unsupported(
 func (u *unmodifiableCollection) RemoveIf(Predicate) bool   { panic(unsupported()) }
 func (u *unmodifiableCollection) Clear()                    { panic(unsupported()) }
 func (u *unmodifiableCollection) Iterator() Iterator {
-	return &readOnlyIterator{it: u.Collection.Iterator(), wrap: u.wrap}
+	cls := unmodCollItrClass
+	if u.wrap != nil {
+		cls = unmodEntryItrClass
+	}
+	return &readOnlyIterator{cls: cls, it: u.Collection.Iterator(), wrap: u.wrap}
 }
 func (u *unmodifiableCollection) ToArray() []any {
 	out := u.Collection.ToArray()

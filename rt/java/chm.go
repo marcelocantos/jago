@@ -539,6 +539,7 @@ func (m *ConcurrentHashMap) snapshot() []*chmEntry {
 }
 
 type chmIterator struct {
+	cls  *Class
 	m    *ConcurrentHashMap
 	es   []*chmEntry
 	i    int
@@ -567,9 +568,12 @@ func (it *chmIterator) Remove() {
 	it.m.replaceNode(p.key, nil, nil)
 }
 
-func (m *ConcurrentHashMap) iterator(pick func(*chmEntry) any) Iterator {
-	return &chmIterator{m: m, es: m.snapshot(), pick: pick}
+func (m *ConcurrentHashMap) iterator(pick func(*chmEntry) any, kind int) Iterator {
+	name := [...]string{"Key", "Value", "Entry"}[kindIndex(kind)]
+	return &chmIterator{cls: jdkClass("java.util.concurrent.ConcurrentHashMap$"+name+"Iterator", KindClass), m: m, es: m.snapshot(), pick: pick}
 }
+
+func (it *chmIterator) Class_() *Class { return it.cls }
 
 func (m *ConcurrentHashMap) KeySet() Set        { return &chmView{m: m, kind: viewKeys} }
 func (m *ConcurrentHashMap) Values() Collection { return &chmView{m: m, kind: viewValues} }
@@ -603,11 +607,11 @@ func (v *chmView) Class_() *Class {
 func (v *chmView) Iterator() Iterator {
 	switch v.kind {
 	case viewKeys:
-		return v.m.iterator(func(e *chmEntry) any { return e.key })
+		return v.m.iterator(func(e *chmEntry) any { return e.key }, viewKeys)
 	case viewValues:
-		return v.m.iterator(func(e *chmEntry) any { return e.val })
+		return v.m.iterator(func(e *chmEntry) any { return e.val }, viewValues)
 	}
-	return v.m.iterator(func(e *chmEntry) any { return e })
+	return v.m.iterator(func(e *chmEntry) any { return e }, viewEntries)
 }
 func (v *chmView) Size() int32   { return v.m.Size() }
 func (v *chmView) IsEmpty() bool { return v.m.IsEmpty() }

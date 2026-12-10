@@ -422,6 +422,26 @@ func (v *enumMapView) Remove(o any) bool {
 	return ok && v.m.removeMapping(e.GetKey(), e.GetValue())
 }
 func (v *enumMapView) ToArray() []any {
+	if v.kind == viewEntries {
+		// EntrySet.fillEntryArray: an array of the map's size, filled from
+		// the slots. An entry's setValue after its mapping was removed
+		// refills a slot without counting it, and then the slots outnumber
+		// the size (round 3, maps 101, 105, 106: the JVM's
+		// ArrayIndexOutOfBoundsException) or fall short of it (nulls).
+		a := make([]any, v.m.size)
+		j := 0
+		for i, x := range v.m.vals {
+			if x == nil {
+				continue
+			}
+			if j >= len(a) {
+				panic(New1((*ArrayIndexOutOfBoundsException).InitM, "Index "+IntToString(int32(j))+" out of bounds for length "+IntToString(int32(len(a)))))
+			}
+			a[j] = NewMapEntry(v.m.universe[i], unmaskNull(x))
+			j++
+		}
+		return a
+	}
 	out := make([]any, 0, v.m.size)
 	for i, x := range v.m.vals {
 		if x == nil {

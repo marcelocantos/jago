@@ -159,6 +159,7 @@ func (s *CopyOnWriteArraySet) Clear() {
 }
 
 type cowIterator struct {
+	cls   *Class
 	elems []any
 	i     int
 }
@@ -174,7 +175,11 @@ func (it *cowIterator) Next() any {
 }
 func (it *cowIterator) Remove() { panic(unsupported()) }
 
-func (s *CopyOnWriteArraySet) Iterator() Iterator { return &cowIterator{elems: s.snapshot()} }
+func (s *CopyOnWriteArraySet) Iterator() Iterator {
+	return &cowIterator{cls: jdkClass("java.util.concurrent.CopyOnWriteArrayList$COWIterator", KindClass), elems: s.snapshot()}
+}
+
+func (it *cowIterator) Class_() *Class { return it.cls }
 func (s *CopyOnWriteArraySet) ToArray() []any {
 	snap := s.snapshot()
 	return append(make([]any, 0, len(snap)), snap...)
@@ -497,7 +502,9 @@ func (q *LinkedBlockingQueue) RemoveIf(p Predicate) bool {
 	return q.removeWhere(p)
 }
 func (q *LinkedBlockingQueue) ContainsAll(c Collection) bool { return containsAll(q, c) }
-func (q *LinkedBlockingQueue) Iterator() Iterator            { return &cowIterator{elems: q.snapshot()} }
+func (q *LinkedBlockingQueue) Iterator() Iterator {
+	return &cowIterator{cls: jdkClass("java.util.concurrent.LinkedBlockingQueue$Itr", KindClass), elems: q.snapshot()}
+}
 func (q *LinkedBlockingQueue) ToArray() []any                { return q.snapshot() }
 func (q *LinkedBlockingQueue) Stream() *Stream               { return streamOfIterable(q) }
 func (q *LinkedBlockingQueue) ForEach(f Consumer)            { forEach(q, f) }

@@ -559,6 +559,10 @@ func (it *arrayItr) ForEachRemaining(f Consumer) {
 // arrayListItr is ArrayList.ListItr.
 type arrayListItr struct{ arrayItr }
 
+var arrayListListItrClass = jdkClass("java.util.ArrayList$ListItr", KindClass)
+
+func (it *arrayListItr) Class_() *Class { return arrayListListItrClass }
+
 func (it *arrayListItr) HasPrevious() bool    { return it.cursor != 0 }
 func (it *arrayListItr) NextIndex() int32     { return it.cursor }
 func (it *arrayListItr) PreviousIndex() int32 { return it.cursor - 1 }

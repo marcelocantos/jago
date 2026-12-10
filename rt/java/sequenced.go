@@ -162,9 +162,9 @@ func (m *hashMapBase) seqView(kind int, rev bool) *seqView {
 	mv := &mapView{m: m.self, kind: kind}
 	mv.iter = func() Iterator {
 		if rev {
-			return &hashIterator{m: m, back: true, next: m.tail, expected: m.modCount, pick: pick}
+			return &hashIterator{cls: hashIterClass(m.linked, kind), m: m, back: true, next: m.tail, expected: m.modCount, pick: pick}
 		}
-		return m.iterator(pick)
+		return m.iterator(pick, kind)
 	}
 	return &seqView{mapView: mv, base: m, rev: rev}
 }
@@ -420,6 +420,18 @@ type reverseDeque struct{ base Deque }
 
 var reverseDequeClass = jdkClass("java.util.ReverseOrderDequeView", KindClass)
 
+// reverseInPlace is ArraysSupport.reverse: the array reversed in place.
+// ReverseOrderDequeView.toArray is the base's array reversed, so it
+// copies what the base's slots hold without iterating (round 3, queues
+// 113, 117, 135: a deque whose state an invalid iterator use corrupted
+// gives nulls, not a ConcurrentModificationException).
+func reverseInPlace(a []any) []any {
+	for i, j := 0, len(a)-1; i < j; i, j = i+1, j-1 {
+		a[i], a[j] = a[j], a[i]
+	}
+	return a
+}
+
 // DequeReversed is Deque.reversed().
 func DequeReversed(d Deque) Deque {
 	if d == nil {
@@ -474,7 +486,7 @@ func (r *reverseDeque) RemoveLastOccurrence(o any) bool {
 func (r *reverseDeque) ContainsAll(c Collection) bool { return r.base.ContainsAll(c) }
 func (r *reverseDeque) RemoveIf(p Predicate) bool     { return collectionRemoveIf(r, p) }
 func (r *reverseDeque) Clear()                        { r.base.Clear() }
-func (r *reverseDeque) ToArray() []any                { return toArray(r) }
+func (r *reverseDeque) ToArray() []any                { return reverseInPlace(r.base.ToArray()) }
 func (r *reverseDeque) Stream() *Stream               { return streamOfIterable(r) }
 func (r *reverseDeque) ForEach(f Consumer)            { forEach(r, f) }
 func (r *reverseDeque) Equals(o any) bool             { return o == any(r) }

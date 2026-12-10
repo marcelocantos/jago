@@ -87,8 +87,13 @@ func (s *immSet) Contains(o any) bool {
 	return false
 }
 func (s *immSet) Iterator() Iterator {
-	return &noRemoveIter{&sliceIterator{elems: s.es}}
+	if s.twelve {
+		return &noRemoveIter{set12ItrClass, &sliceIterator{elems: s.es}}
+	}
+	return &noRemoveIter{jdkClass("java.util.ImmutableCollections$SetN$SetNIterator", KindClass), &sliceIterator{elems: s.es}}
 }
+
+var set12ItrClass = jdkClass("java.util.ImmutableCollections$Set12$1", KindClass)
 func (s *immSet) Add(any) bool                  { panic(unsupported()) }
 func (s *immSet) AddAll(Collection) bool        { panic(unsupported()) }
 func (s *immSet) Clear()                        { panic(unsupported()) }
@@ -303,7 +308,10 @@ func (s *immMapEntrySet) Class_() *Class { return immMapEntrySetClass }
 func (s *immMapEntrySet) Size() int32    { return int32(len(s.es)) }
 func (s *immMapEntrySet) IsEmpty() bool  { return len(s.es) == 0 }
 func (s *immMapEntrySet) Iterator() Iterator {
-	return &noRemoveIter{&sliceIterator{elems: s.es}}
+	if s.m.one {
+		return &noRemoveIter{set12ItrClass, &sliceIterator{elems: s.es}}
+	}
+	return &noRemoveIter{jdkClass("java.util.ImmutableCollections$MapN$MapNIterator", KindClass), &sliceIterator{elems: s.es}}
 }
 func (s *immMapEntrySet) Contains(o any) bool {
 	for _, e := range s.es {
@@ -330,7 +338,12 @@ func (s *immMapEntrySet) Equals(o any) bool             { return abstractSetEqua
 
 // noRemoveIter is an iterator whose class does not override remove:
 // Iterator.remove's UnsupportedOperationException("remove").
-type noRemoveIter struct{ it Iterator }
+type noRemoveIter struct {
+	cls *Class
+	it  Iterator
+}
+
+func (n *noRemoveIter) Class_() *Class { return n.cls }
 
 func (n *noRemoveIter) HasNext() bool { return n.it.HasNext() }
 func (n *noRemoveIter) Next() any     { return n.it.Next() }
@@ -342,7 +355,9 @@ type absMapKeySet struct{ m Map }
 
 func (s *absMapKeySet) Class_() *Class { return absMapKeySetClass }
 func (s *absMapKeySet) Iterator() Iterator {
-	return &mappedIter{it: s.m.EntrySet().Iterator(), f: func(x any) any { return x.(MapEntry).GetKey() }}
+	// JDK 21's AbstractMap.keySet() is an anonymous AbstractSet (1) whose
+	// iterator is its anonymous class (1$1).
+	return &mappedIter{cls: jdkClass("java.util.AbstractMap$1$1", KindClass), it: s.m.EntrySet().Iterator(), f: func(x any) any { return x.(MapEntry).GetKey() }}
 }
 func (s *absMapKeySet) Size() int32                   { return s.m.Size() }
 func (s *absMapKeySet) IsEmpty() bool                 { return s.m.IsEmpty() }

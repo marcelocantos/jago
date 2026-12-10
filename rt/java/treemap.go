@@ -971,6 +971,7 @@ func (m *TreeMap) fixAfterDeletion(x *tmEntry) {
 // SubMapIterator: fence is the entry iteration stops at (nil: the end);
 // pick turns an entry into what next returns.
 type tmIter struct {
+	cls        *Class
 	m          *TreeMap
 	next, last *tmEntry
 	fence      *tmEntry
@@ -1027,9 +1028,11 @@ func (it *tmIter) Remove() {
 	it.last = nil
 }
 
-func (m *TreeMap) iterFrom(first *tmEntry, desc bool, pick func(*tmEntry) any) *tmIter {
-	return &tmIter{m: m, next: first, expected: m.modCount, desc: desc, pick: pick}
+func (m *TreeMap) iterFrom(first *tmEntry, desc bool, pick func(*tmEntry) any, cls string) *tmIter {
+	return &tmIter{cls: jdkClass("java.util.TreeMap$"+cls, KindClass), m: m, next: first, expected: m.modCount, desc: desc, pick: pick}
 }
+
+func (it *tmIter) Class_() *Class { return it.cls }
 
 // ---- TreeMap.KeySet, Values, EntrySet ---------------------------------
 
@@ -1041,7 +1044,7 @@ func (s *tmKeySet) Class_() *Class { return tmKeySetClass }
 func (s *tmKeySet) Iterator() Iterator {
 	switch v := s.m.(type) {
 	case *TreeMap:
-		return v.iterFrom(v.firstEntry(), false, pickTmKey)
+		return v.iterFrom(v.firstEntry(), false, pickTmKey, "KeyIterator")
 	case *tmSubMap:
 		return v.keyIterator()
 	}
@@ -1050,7 +1053,7 @@ func (s *tmKeySet) Iterator() Iterator {
 func (s *tmKeySet) DescendingIterator() Iterator {
 	switch v := s.m.(type) {
 	case *TreeMap:
-		return v.iterFrom(v.lastEntry(), true, pickTmKey)
+		return v.iterFrom(v.lastEntry(), true, pickTmKey, "DescendingKeyIterator")
 	case *tmSubMap:
 		return v.descendingKeyIterator()
 	}
@@ -1116,17 +1119,24 @@ func (s *tmKeySet) RemoveLast() any                  { return sortedSetRemoveLas
 func (s *tmKeySet) AddFirst(any)                     { panic(unsupported()) }
 func (s *tmKeySet) AddLast(any)                      { panic(unsupported()) }
 
-// sortedSetRemoveFirst is SortedSet.removeFirst: first() then remove.
+// sortedSetRemoveFirst is the removeFirst a TreeSet and a TreeMap key set
+// inherit: NavigableSet's default, isEmpty() then pollFirst() (it
+// overrides SortedSet's first() then remove()). Round 3, maps 136 and
+// 140: on the view of a set whose bound the elements cannot be compared
+// with, the order of the comparisons decides which class the
+// ClassCastException names.
 func sortedSetRemoveFirst(s NavigableSet) any {
-	e := s.First()
-	s.Remove(e)
-	return e
+	if s.IsEmpty() {
+		panic(New0((*NoSuchElementException).Init0))
+	}
+	return s.PollFirst()
 }
 
 func sortedSetRemoveLast(s NavigableSet) any {
-	e := s.Last()
-	s.Remove(e)
-	return e
+	if s.IsEmpty() {
+		panic(New0((*NoSuchElementException).Init0))
+	}
+	return s.PollLast()
 }
 
 // tmValues is TreeMap.Values.
@@ -1134,7 +1144,7 @@ type tmValues struct{ m *TreeMap }
 
 func (v *tmValues) Class_() *Class { return tmValuesClass }
 func (v *tmValues) Iterator() Iterator {
-	return v.m.iterFrom(v.m.firstEntry(), false, pickTmValue)
+	return v.m.iterFrom(v.m.firstEntry(), false, pickTmValue, "ValueIterator")
 }
 func (v *tmValues) Size() int32         { return v.m.size }
 func (v *tmValues) IsEmpty() bool       { return v.m.size == 0 }
@@ -1167,7 +1177,7 @@ type tmEntrySet struct{ m *TreeMap }
 
 func (s *tmEntrySet) Class_() *Class { return tmEntrySetClass }
 func (s *tmEntrySet) Iterator() Iterator {
-	return s.m.iterFrom(s.m.firstEntry(), false, pickTmEntry)
+	return s.m.iterFrom(s.m.firstEntry(), false, pickTmEntry, "EntryIterator")
 }
 func (s *tmEntrySet) Size() int32   { return s.m.size }
 func (s *tmEntrySet) IsEmpty() bool { return s.m.size == 0 }
@@ -1416,8 +1426,12 @@ func (s *tmSubMap) subLower(k any) *tmEntry {
 	return s.absLower(k)
 }
 
-func (s *tmSubMap) subIter(first, fence *tmEntry, desc bool, pick func(*tmEntry) any) *tmIter {
-	it := &tmIter{m: s.m, next: first, expected: s.m.modCount, desc: desc, sub: true, pick: pick, hasFence: true}
+func (s *tmSubMap) subIter(first, fence *tmEntry, desc bool, pick func(*tmEntry) any, what string) *tmIter {
+	cls := "java.util.TreeMap$NavigableSubMap$SubMap" + what + "Iterator"
+	if desc {
+		cls = "java.util.TreeMap$NavigableSubMap$DescendingSubMap" + what + "Iterator"
+	}
+	it := &tmIter{cls: jdkClass(cls, KindClass), m: s.m, next: first, expected: s.m.modCount, desc: desc, sub: true, pick: pick, hasFence: true}
 	if fence != nil {
 		it.fenceKey = fence.key
 	} else {
@@ -1429,33 +1443,33 @@ func (s *tmSubMap) subIter(first, fence *tmEntry, desc bool, pick func(*tmEntry)
 // unboundedKey is NavigableSubMap.UNBOUNDED: a key no entry has.
 var unboundedKey any = new(struct{ unbounded bool })
 
-func (s *tmSubMap) ascendingIter(pick func(*tmEntry) any) *tmIter {
-	return s.subIter(s.absLowest(), s.absHighFence(), false, pick)
+func (s *tmSubMap) ascendingIter(pick func(*tmEntry) any, what string) *tmIter {
+	return s.subIter(s.absLowest(), s.absHighFence(), false, pick, what)
 }
 
-func (s *tmSubMap) descendingIter(pick func(*tmEntry) any) *tmIter {
-	return s.subIter(s.absHighest(), s.absLowFence(), true, pick)
+func (s *tmSubMap) descendingIter(pick func(*tmEntry) any, what string) *tmIter {
+	return s.subIter(s.absHighest(), s.absLowFence(), true, pick, what)
 }
 
 func (s *tmSubMap) keyIterator() Iterator {
 	if s.desc {
-		return s.descendingIter(pickTmKey)
+		return s.descendingIter(pickTmKey, "Key")
 	}
-	return s.ascendingIter(pickTmKey)
+	return s.ascendingIter(pickTmKey, "Key")
 }
 
 func (s *tmSubMap) descendingKeyIterator() Iterator {
 	if s.desc {
-		return s.ascendingIter(pickTmKey)
+		return s.ascendingIter(pickTmKey, "Key")
 	}
-	return s.descendingIter(pickTmKey)
+	return s.descendingIter(pickTmKey, "Key")
 }
 
 func (s *tmSubMap) entryIterator() Iterator {
 	if s.desc {
-		return s.descendingIter(pickTmEntry)
+		return s.descendingIter(pickTmEntry, "Entry")
 	}
-	return s.ascendingIter(pickTmEntry)
+	return s.ascendingIter(pickTmEntry, "Entry")
 }
 
 func (s *tmSubMap) Comparator() Comparator {
@@ -1718,7 +1732,7 @@ type absMapValues struct{ m Map }
 
 func (v *absMapValues) Class_() *Class { return absMapValuesClass }
 func (v *absMapValues) Iterator() Iterator {
-	return &mappedIter{it: v.m.EntrySet().Iterator(), f: func(x any) any { return x.(MapEntry).GetValue() }}
+	return &mappedIter{cls: jdkClass("java.util.AbstractMap$2$1", KindClass), it: v.m.EntrySet().Iterator(), f: func(x any) any { return x.(MapEntry).GetValue() }}
 }
 func (v *absMapValues) Size() int32                   { return v.m.Size() }
 func (v *absMapValues) IsEmpty() bool                 { return v.m.IsEmpty() }
@@ -1740,7 +1754,8 @@ func (v *absMapValues) ToString() string              { return collectionToStrin
 
 // mappedIter maps another iterator's elements; remove goes through.
 type mappedIter struct {
-	it Iterator
+	cls *Class
+	it  Iterator
 	f  func(any) any
 }
 

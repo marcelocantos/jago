@@ -32,6 +32,55 @@ type Stream struct {
 	// natural is the JDK's SORTED flag: the stream is in natural order,
 	// so a further sorted() is no stage at all.
 	natural bool
+	// cls is the JDK class of the pipeline stage (getClass, and the
+	// class a ClassCastException names); nil is ReferencePipeline$Head.
+	cls *Class
+}
+
+var refHeadClass = jdkClass("java.util.stream.ReferencePipeline$Head", KindClass)
+
+func (s *Stream) Class_() *Class {
+	if s.cls == nil {
+		return refHeadClass
+	}
+	return s.cls
+}
+
+// staged names the class of the stage an intermediate operation made
+// (measured on JDK 21: ReferencePipeline$3 for map, SortedOps$OfRef, ...).
+func staged(d *Stream, cls string) *Stream {
+	d.cls = jdkClass(cls, KindClass)
+	return d
+}
+
+// primStaged is staged for a primitive stream.
+func primStaged[T number](d *PrimStream[T], cls string) *PrimStream[T] {
+	d.cls = jdkClass(cls, KindClass)
+	return d
+}
+
+// primKind is the JDK's name of a primitive stream's kind: Int, Long or
+// Double (IntPipeline, SortedOps$OfInt, ...).
+func primKind[T number]() string {
+	var z T
+	switch any(z).(type) {
+	case int32:
+		return "Int"
+	case int64:
+		return "Long"
+	}
+	return "Double"
+}
+
+// primStage names a primitive stage by its class per kind.
+func primStage[T number](d *PrimStream[T], intCls, longCls, doubleCls string) *PrimStream[T] {
+	switch primKind[T]() {
+	case "Int":
+		return primStaged(d, intCls)
+	case "Long":
+		return primStaged(d, longCls)
+	}
+	return primStaged(d, doubleCls)
 }
 
 // terminal is the start of a terminal operation.
@@ -219,7 +268,7 @@ func StreamGenerate(s Supplier) *Stream {
 
 func (s *Stream) Filter(p Predicate) *Stream {
 	needFn(p == nil)
-	return s.keepNatural(s.derive(func() (any, bool) {
+	return staged(s.keepNatural(s.derive(func() (any, bool) {
 		for {
 			v, ok := s.next()
 			if !ok {
@@ -229,54 +278,54 @@ func (s *Stream) Filter(p Predicate) *Stream {
 				return v, true
 			}
 		}
-	}, -1))
+	}, -1)), "java.util.stream.ReferencePipeline$2")
 }
 
 func (s *Stream) Map(f Function) *Stream {
 	needFn(f == nil)
-	return s.derive(func() (any, bool) {
+	return staged(s.derive(func() (any, bool) {
 		v, ok := s.next()
 		if !ok {
 			return nil, false
 		}
 		return f(v), true
-	}, s.size)
+	}, s.size), "java.util.stream.ReferencePipeline$3")
 }
 
 func (s *Stream) MapToInt(f ToIntFunction) *IntStream {
 	needFn(f == nil)
 	s.use()
-	return &IntStream{next: func() (int32, bool) {
+	return primStaged(&IntStream{next: func() (int32, bool) {
 		v, ok := s.next()
 		if !ok {
 			return 0, false
 		}
 		return f(v), true
-	}, size: s.primSize(), prime: s.prime}
+	}, size: s.primSize(), prime: s.prime}, "java.util.stream.ReferencePipeline$4")
 }
 
 func (s *Stream) MapToLong(f ToLongFunction) *LongStream {
 	needFn(f == nil)
 	s.use()
-	return &LongStream{next: func() (int64, bool) {
+	return primStaged(&LongStream{next: func() (int64, bool) {
 		v, ok := s.next()
 		if !ok {
 			return 0, false
 		}
 		return f(v), true
-	}, size: s.primSize(), prime: s.prime}
+	}, size: s.primSize(), prime: s.prime}, "java.util.stream.ReferencePipeline$5")
 }
 
 func (s *Stream) MapToDouble(f ToDoubleFunction) *DoubleStream {
 	needFn(f == nil)
 	s.use()
-	return &DoubleStream{next: func() (float64, bool) {
+	return primStaged(&DoubleStream{next: func() (float64, bool) {
 		v, ok := s.next()
 		if !ok {
 			return 0, false
 		}
 		return f(v), true
-	}, size: s.primSize(), prime: s.prime}
+	}, size: s.primSize(), prime: s.prime}, "java.util.stream.ReferencePipeline$6")
 }
 
 // primSize is the size a primitive stream derived from this one starts
@@ -293,7 +342,7 @@ func (s *Stream) primSize() int64 {
 func (s *Stream) FlatMap(f Function) *Stream {
 	needFn(f == nil)
 	var inner *Stream
-	return s.derive(func() (any, bool) {
+	return staged(s.derive(func() (any, bool) {
 		for {
 			if inner != nil {
 				if v, ok := inner.next(); ok {
@@ -310,12 +359,12 @@ func (s *Stream) FlatMap(f Function) *Stream {
 				inner.use()
 			}
 		}
-	}, -1)
+	}, -1), "java.util.stream.ReferencePipeline$7")
 }
 
 func (s *Stream) Distinct() *Stream {
 	seen := newHashSet(newHashMap())
-	return s.keepNatural(s.derive(func() (any, bool) {
+	return staged(s.keepNatural(s.derive(func() (any, bool) {
 		for {
 			v, ok := s.next()
 			if !ok {
@@ -325,14 +374,15 @@ func (s *Stream) Distinct() *Stream {
 				return v, true
 			}
 		}
-	}, -1))
+	}, -1)), "java.util.stream.DistinctOps$1")
 }
 
 func (s *Stream) sorted(c Comparator) *Stream {
 	natural := Same(c, naturalOrderCmp)
 	if natural && s.natural {
-		// Already in natural order: SortedOps adds no stage.
-		return s.keepNatural(s.derive(s.next, s.size))
+		// Already in natural order: SortedOps's stage passes elements on
+		// unsorted.
+		return staged(s.keepNatural(s.derive(s.next, s.size)), "java.util.stream.SortedOps$OfRef")
 	}
 	var buf []any
 	i := -1
@@ -360,7 +410,7 @@ func (s *Stream) sorted(c Comparator) *Stream {
 	}, s.size)
 	d.prime = fill
 	d.natural = natural
-	return d
+	return staged(d, "java.util.stream.SortedOps$OfRef")
 }
 
 // Sorted is sorted(): the JDK sorts with Comparator.naturalOrder().
@@ -370,13 +420,13 @@ func (s *Stream) SortedWith(c Comparator) *Stream { return s.sorted(c) }
 
 func (s *Stream) Peek(c Consumer) *Stream {
 	needFn(c == nil)
-	return s.keepNatural(s.derive(func() (any, bool) {
+	return staged(s.keepNatural(s.derive(func() (any, bool) {
 		v, ok := s.next()
 		if ok {
 			c(v)
 		}
 		return v, ok
-	}, s.size))
+	}, s.size)), "java.util.stream.ReferencePipeline$15")
 }
 
 func (s *Stream) Limit(n int64) *Stream {
@@ -398,7 +448,7 @@ func (s *Stream) Limit(n int64) *Stream {
 	if d.size == sizeLazy {
 		d.lazySize = func() int64 { return min(s.knownSize(), n) }
 	}
-	return s.keepNatural(d)
+	return staged(s.keepNatural(d), "java.util.stream.SliceOps$1")
 }
 
 func (s *Stream) Skip(n int64) *Stream {
@@ -424,13 +474,13 @@ func (s *Stream) Skip(n int64) *Stream {
 	if d.size == sizeLazy {
 		d.lazySize = func() int64 { return max(0, s.knownSize()-n) }
 	}
-	return s.keepNatural(d)
+	return staged(s.keepNatural(d), "java.util.stream.SliceOps$1")
 }
 
 func (s *Stream) TakeWhile(p Predicate) *Stream {
 	needFn(p == nil)
 	done := false
-	return s.keepNatural(s.derive(func() (any, bool) {
+	return staged(s.keepNatural(s.derive(func() (any, bool) {
 		if done {
 			return nil, false
 		}
@@ -440,13 +490,13 @@ func (s *Stream) TakeWhile(p Predicate) *Stream {
 			return nil, false
 		}
 		return v, true
-	}, -1))
+	}, -1)), "java.util.stream.WhileOps$1")
 }
 
 func (s *Stream) DropWhile(p Predicate) *Stream {
 	needFn(p == nil)
 	dropping := true
-	return s.keepNatural(s.derive(func() (any, bool) {
+	return staged(s.keepNatural(s.derive(func() (any, bool) {
 		for {
 			v, ok := s.next()
 			if !ok {
@@ -458,7 +508,7 @@ func (s *Stream) DropWhile(p Predicate) *Stream {
 			dropping = false
 			return v, true
 		}
-	}, -1))
+	}, -1)), "java.util.stream.WhileOps$1Op")
 }
 
 func (s *Stream) ForEach(c Consumer) {
@@ -707,6 +757,15 @@ type PrimStream[T number] struct {
 	// service_sorted: a sorted() before mapToInt and limit(0) still takes
 	// every upstream element).
 	prime func()
+	// cls is the stage's JDK class (Stream.cls); nil is the kind's Head.
+	cls *Class
+}
+
+func (s *PrimStream[T]) Class_() *Class {
+	if s.cls == nil {
+		return jdkClass("java.util.stream."+primKind[T]()+"Pipeline$Head", KindClass)
+	}
+	return s.cls
 }
 
 // terminal is the start of a terminal operation.
@@ -807,7 +866,7 @@ func PrimStreamOf[T number](a []T) *PrimStream[T] {
 
 func (s *PrimStream[T]) Filter(p func(T) bool) *PrimStream[T] {
 	needFn(p == nil)
-	return s.derive(func() (T, bool) {
+	return primStage(s.derive(func() (T, bool) {
 		for {
 			v, ok := s.next()
 			if !ok {
@@ -817,29 +876,29 @@ func (s *PrimStream[T]) Filter(p func(T) bool) *PrimStream[T] {
 				return v, true
 			}
 		}
-	}, -1)
+	}, -1), "java.util.stream.IntPipeline$10", "java.util.stream.LongPipeline$9", "java.util.stream.DoublePipeline$8")
 }
 
 func (s *PrimStream[T]) Map(f func(T) T) *PrimStream[T] {
 	needFn(f == nil)
-	return s.derive(func() (T, bool) {
+	return primStage(s.derive(func() (T, bool) {
 		v, ok := s.next()
 		if !ok {
 			return 0, false
 		}
 		return f(v), true
-	}, s.size)
+	}, s.size), "java.util.stream.IntPipeline$4", "java.util.stream.LongPipeline$3", "java.util.stream.DoublePipeline$2")
 }
 
 func (s *PrimStream[T]) Peek(f func(T)) *PrimStream[T] {
 	needFn(f == nil)
-	return s.derive(func() (T, bool) {
+	return primStage(s.derive(func() (T, bool) {
 		v, ok := s.next()
 		if ok {
 			f(v)
 		}
 		return v, ok
-	}, s.size)
+	}, s.size), "java.util.stream.IntPipeline$11", "java.util.stream.LongPipeline$10", "java.util.stream.DoublePipeline$9")
 }
 
 func (s *PrimStream[T]) MapToObj(f func(T) any) *Stream {
@@ -853,7 +912,7 @@ func (s *PrimStream[T]) MapToObj(f func(T) any) *Stream {
 		return f(v), true
 	}, s.size)
 	d.prime = s.prime
-	return d
+	return staged(d, "java.util.stream."+primKind[T]()+"Pipeline$1")
 }
 
 func boxNumber[T number](v T) any {
@@ -870,23 +929,40 @@ func boxNumber[T number](v T) any {
 
 func (s *PrimStream[T]) Boxed() *Stream { return s.MapToObj(boxNumber[T]) }
 
+// convertStage is the JDK class of a stage converting one primitive kind
+// to another (IntPipeline$5 for IntStream.mapToLong, ...): asLongStream
+// and asDoubleStream are the "as" forms, the others mapToX.
+var convertStage = map[string]string{
+	"Int>Long as": "IntPipeline$2", "Int>Double as": "IntPipeline$3", "Long>Double as": "LongPipeline$2",
+	"Int>Long": "IntPipeline$5", "Int>Double": "IntPipeline$6", "Long>Int": "LongPipeline$4",
+	"Long>Double": "LongPipeline$5", "Double>Int": "DoublePipeline$3", "Double>Long": "DoublePipeline$4",
+}
+
 func convertPrim[T, U number](s *PrimStream[T], f func(T) U) *PrimStream[U] {
+	return convertPrimAs(s, f, "")
+}
+
+func convertPrimAs[T, U number](s *PrimStream[T], f func(T) U, as string) *PrimStream[U] {
 	s.use()
-	return &PrimStream[U]{next: func() (U, bool) {
+	d := &PrimStream[U]{next: func() (U, bool) {
 		v, ok := s.next()
 		if !ok {
 			return 0, false
 		}
 		return f(v), true
 	}, size: s.size, prime: s.prime}
+	if c, ok := convertStage[primKind[T]()+">"+primKind[U]()+as]; ok {
+		d.cls = jdkClass("java.util.stream."+c, KindClass)
+	}
+	return d
 }
 
 func (s *PrimStream[T]) AsLongStream() *LongStream {
-	return convertPrim(s, func(v T) int64 { return int64(v) })
+	return convertPrimAs(s, func(v T) int64 { return int64(v) }, " as")
 }
 
 func (s *PrimStream[T]) AsDoubleStream() *DoubleStream {
-	return convertPrim(s, func(v T) float64 { return float64(v) })
+	return convertPrimAs(s, func(v T) float64 { return float64(v) }, " as")
 }
 
 func (s *PrimStream[T]) MapToInt(f func(T) int32) *IntStream {
@@ -913,13 +989,13 @@ func (s *PrimStream[T]) Limit(n int64) *PrimStream[T] {
 		size = n
 	}
 	taken := int64(0)
-	return s.derive(func() (T, bool) {
+	return primStage(s.derive(func() (T, bool) {
 		if taken >= n {
 			return 0, false
 		}
 		taken++
 		return s.next()
-	}, size)
+	}, size), "java.util.stream.SliceOps$2", "java.util.stream.SliceOps$3", "java.util.stream.SliceOps$4")
 }
 
 func (s *PrimStream[T]) Skip(n int64) *PrimStream[T] {
@@ -931,7 +1007,7 @@ func (s *PrimStream[T]) Skip(n int64) *PrimStream[T] {
 		size = max(0, size-n)
 	}
 	skipped := false
-	return s.derive(func() (T, bool) {
+	return primStage(s.derive(func() (T, bool) {
 		if !skipped {
 			skipped = true
 			for i := int64(0); i < n; i++ {
@@ -941,7 +1017,7 @@ func (s *PrimStream[T]) Skip(n int64) *PrimStream[T] {
 			}
 		}
 		return s.next()
-	}, size)
+	}, size), "java.util.stream.SliceOps$2", "java.util.stream.SliceOps$3", "java.util.stream.SliceOps$4")
 }
 
 func (s *PrimStream[T]) drain() []T {
@@ -991,12 +1067,12 @@ func (s *PrimStream[T]) Sorted() *PrimStream[T] {
 		return buf[i-1], true
 	}, s.size)
 	d.prime = fill
-	return d
+	return primStage(d, "java.util.stream.SortedOps$OfInt", "java.util.stream.SortedOps$OfLong", "java.util.stream.SortedOps$OfDouble")
 }
 
 func (s *PrimStream[T]) Distinct() *PrimStream[T] {
 	seen := newHashSet(newHashMap())
-	return s.derive(func() (T, bool) {
+	return primStage(s.derive(func() (T, bool) {
 		for {
 			v, ok := s.next()
 			if !ok {
@@ -1006,7 +1082,7 @@ func (s *PrimStream[T]) Distinct() *PrimStream[T] {
 				return v, true
 			}
 		}
-	}, -1)
+	}, -1), "java.util.stream.ReferencePipeline$4", "java.util.stream.ReferencePipeline$5", "java.util.stream.ReferencePipeline$6")
 }
 
 func (s *PrimStream[T]) ForEach(f func(T)) {

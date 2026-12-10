@@ -1,0 +1,5 @@
+document 0
+  #0 scalar tag="!foo" style=double twoSteps=false at=0:0 anchor=- value="bar"
+document 1
+  #0 scalar tag="tag:example.com,2000:app/foo" style=double twoSteps=false at=3:0 anchor=- value="bar"
+end

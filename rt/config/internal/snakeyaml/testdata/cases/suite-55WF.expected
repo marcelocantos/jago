@@ -1,0 +1,2 @@
+error: ScannerException | context="while scanning a double-quoted scalar" | problem="found unknown escape character .(46)" | contextMark=1:0 | problemMark=1:2
+end

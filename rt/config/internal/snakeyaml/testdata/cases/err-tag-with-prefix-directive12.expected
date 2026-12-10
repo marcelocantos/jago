@@ -1,0 +1,2 @@
+error: ScannerException | context="while scanning a directive" | problem="expected URI escape sequence of 2 hexadecimal numbers, but found 2(50) and \n(10)" | contextMark=0:0 | problemMark=0:10
+end

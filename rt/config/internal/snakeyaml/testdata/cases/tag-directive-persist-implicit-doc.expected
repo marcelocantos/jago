@@ -1,0 +1,4 @@
+document 0
+  #0 scalar tag="tag:a,2000:x" style=plain twoSteps=false at=2:0 anchor=- value="1"
+error: ParserException | context=- | problem="expected '<document start>', but found '<tag>'" | contextMark=- | problemMark=4:0
+end

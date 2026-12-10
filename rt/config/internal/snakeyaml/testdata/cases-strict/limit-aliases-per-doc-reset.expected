@@ -1,0 +1,17 @@
+document 0
+  #0 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=0:0 anchor=- pairs=3
+    key:
+      #1 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:0 anchor=- value="a"
+    value:
+      #2 sequence tag="tag:yaml.org,2002:seq" flow=true twoSteps=false at=0:3 anchor="a" items=1
+        #3 scalar tag="tag:yaml.org,2002:int" style=plain twoSteps=false at=0:7 anchor=- value="1"
+    key:
+      #4 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=1:0 anchor=- value="b"
+    value:
+      ref #2
+    key:
+      #5 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=2:0 anchor=- value="c"
+    value:
+      ref #2
+error: YAMLException | context=- | problem="Number of aliases for non-scalar nodes exceeds the specified max=2" | contextMark=- | problemMark=-
+end

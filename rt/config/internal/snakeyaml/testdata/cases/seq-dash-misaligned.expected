@@ -1,0 +1,5 @@
+document 0
+  #0 sequence tag="tag:yaml.org,2002:seq" flow=false twoSteps=false at=0:2 anchor=- items=1
+    #1 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:4 anchor=- value="a"
+error: ParserException | context=- | problem="expected '<document start>', but found '<block sequence start>'" | contextMark=- | problemMark=1:0
+end

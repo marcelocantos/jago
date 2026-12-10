@@ -1,0 +1,6 @@
+document 0
+  #0 sequence tag="tag:yaml.org,2002:seq" flow=true twoSteps=false at=0:0 anchor=- items=3
+    #1 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:1 anchor=- value="-a"
+    #2 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:5 anchor=- value="-"
+    #3 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:8 anchor=- value="--"
+end

@@ -1,0 +1,6 @@
+document 0
+  #0 scalar tag="tag:yaml.org,2002:null" style=plain twoSteps=false at=1:0 anchor=- value=""
+document 1
+  #0 scalar tag="tag:yaml.org,2002:null" style=plain twoSteps=false at=2:0 anchor=- value=""
+error: ScannerException | context="while scanning for the next token" | problem="found character '\\t(TAB)' that cannot start any token. (Do not use \\t(TAB) for indentation)" | contextMark=- | problemMark=2:3
+end

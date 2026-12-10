@@ -1,0 +1,5 @@
+document 0
+  #0 scalar tag="tag:yaml.org,2002:str" style=double twoSteps=false at=0:4 anchor=- value="quoted string"
+document 1
+  #0 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=2:4 anchor="node" value="foo"
+end

@@ -1,0 +1,2 @@
+error: ScannerException | context="while scanning a quoted scalar" | problem="found unexpected document separator" | contextMark=0:4 | problemMark=1:0
+end

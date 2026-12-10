@@ -1,0 +1,2 @@
+error: ScannerException | context="while scanning a block scalar" | problem="expected indentation indicator in the range 1-9, but found 0" | contextMark=0:4 | problemMark=0:5
+end

@@ -1,0 +1,25 @@
+document 0
+  #0 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=0:0 anchor=- pairs=2
+    key:
+      #1 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:1 anchor=- value="a"
+    value:
+      #2 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=0:4 anchor=- pairs=1
+        key:
+          #3 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:5 anchor=- value="b"
+        value:
+          #4 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=0:8 anchor=- pairs=1
+            key:
+              #5 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:9 anchor=- value="c"
+            value:
+              #6 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=0:12 anchor=- pairs=0
+    key:
+      #7 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:18 anchor=- value="d"
+    value:
+      #8 sequence tag="tag:yaml.org,2002:seq" flow=true twoSteps=false at=0:21 anchor=- items=2
+        #9 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:22 anchor=- value="e"
+        #10 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=0:25 anchor=- pairs=1
+          key:
+            #11 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:26 anchor=- value="f"
+          value:
+            #12 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:29 anchor=- value="g"
+end

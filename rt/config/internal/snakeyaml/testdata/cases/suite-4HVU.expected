@@ -1,0 +1,2 @@
+error: ParserException | context="while parsing a block mapping" | problem="expected <block end>, but found '<block sequence start>'" | contextMark=0:0 | problemMark=3:2
+end

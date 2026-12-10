@@ -1,0 +1,6 @@
+document 0
+  #0 scalar tag="tag:a,2000:x" style=plain twoSteps=false at=2:0 anchor=- value="1"
+document 1
+  #0 scalar tag="tag:yaml.org,2002:null" style=plain twoSteps=false at=4:0 anchor=- value=""
+error: ParserException | context=- | problem="duplicate tag handle !e!" | contextMark=- | problemMark=4:0
+end

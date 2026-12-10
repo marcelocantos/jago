@@ -1,0 +1,50 @@
+document 0
+  #0 sequence tag="tag:clarkevans.com,2002:shape" flow=false twoSteps=false at=1:4 anchor=- items=3
+    #1 mapping tag="tag:clarkevans.com,2002:circle" flow=false merged=false twoSteps=false at=4:2 anchor=- pairs=2
+      key:
+        #2 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=5:2 anchor=- value="center"
+      value:
+        #3 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=5:10 anchor="ORIGIN" pairs=2
+          key:
+            #4 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=5:19 anchor=- value="x"
+          value:
+            #5 scalar tag="tag:yaml.org,2002:int" style=plain twoSteps=false at=5:22 anchor=- value="73"
+          key:
+            #6 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=5:26 anchor=- value="y"
+          value:
+            #7 scalar tag="tag:yaml.org,2002:int" style=plain twoSteps=false at=5:29 anchor=- value="129"
+      key:
+        #8 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=6:2 anchor=- value="radius"
+      value:
+        #9 scalar tag="tag:yaml.org,2002:int" style=plain twoSteps=false at=6:10 anchor=- value="7"
+    #10 mapping tag="tag:clarkevans.com,2002:line" flow=false merged=false twoSteps=false at=7:2 anchor=- pairs=2
+      key:
+        #11 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=8:2 anchor=- value="start"
+      value:
+        ref #3
+      key:
+        #12 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=9:2 anchor=- value="finish"
+      value:
+        #13 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=9:10 anchor=- pairs=2
+          key:
+            #14 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=9:12 anchor=- value="x"
+          value:
+            #15 scalar tag="tag:yaml.org,2002:int" style=plain twoSteps=false at=9:15 anchor=- value="89"
+          key:
+            #16 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=9:19 anchor=- value="y"
+          value:
+            #17 scalar tag="tag:yaml.org,2002:int" style=plain twoSteps=false at=9:22 anchor=- value="102"
+    #18 mapping tag="tag:clarkevans.com,2002:label" flow=false merged=false twoSteps=false at=10:2 anchor=- pairs=3
+      key:
+        #19 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=11:2 anchor=- value="start"
+      value:
+        ref #3
+      key:
+        #20 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=12:2 anchor=- value="color"
+      value:
+        #21 scalar tag="tag:yaml.org,2002:int" style=plain twoSteps=false at=12:9 anchor=- value="0xFFEEBB"
+      key:
+        #22 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=13:2 anchor=- value="text"
+      value:
+        #23 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=13:8 anchor=- value="Pretty vector drawing."
+end

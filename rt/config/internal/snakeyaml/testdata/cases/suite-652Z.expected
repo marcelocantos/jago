@@ -1,0 +1,11 @@
+document 0
+  #0 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=0:0 anchor=- pairs=2
+    key:
+      #1 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:3 anchor=- value="foo"
+    value:
+      #2 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:8 anchor=- value="bar"
+    key:
+      #3 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=1:0 anchor=- value="bar"
+    value:
+      #4 scalar tag="tag:yaml.org,2002:int" style=plain twoSteps=false at=1:5 anchor=- value="42"
+end

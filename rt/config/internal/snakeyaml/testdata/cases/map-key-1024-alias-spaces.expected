@@ -1,0 +1,4 @@
+document 0
+  #0 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:0 anchor="a" value="b"
+error: ScannerException | context=- | problem="mapping values are not allowed here" | contextMark=- | problemMark=2:1102
+end

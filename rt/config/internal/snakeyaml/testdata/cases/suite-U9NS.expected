@@ -1,0 +1,29 @@
+document 0
+  #0 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=1:0 anchor=- pairs=3
+    key:
+      #1 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=1:0 anchor=- value="time"
+    value:
+      #2 scalar tag="tag:yaml.org,2002:int" style=plain twoSteps=false at=1:6 anchor=- value="20:03:20"
+    key:
+      #3 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=2:0 anchor=- value="player"
+    value:
+      #4 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=2:8 anchor=- value="Sammy Sosa"
+    key:
+      #5 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=3:0 anchor=- value="action"
+    value:
+      #6 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=3:8 anchor=- value="strike (miss)"
+document 1
+  #0 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=6:0 anchor=- pairs=3
+    key:
+      #1 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=6:0 anchor=- value="time"
+    value:
+      #2 scalar tag="tag:yaml.org,2002:int" style=plain twoSteps=false at=6:6 anchor=- value="20:03:47"
+    key:
+      #3 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=7:0 anchor=- value="player"
+    value:
+      #4 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=7:8 anchor=- value="Sammy Sosa"
+    key:
+      #5 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=8:0 anchor=- value="action"
+    value:
+      #6 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=8:8 anchor=- value="grand slam"
+end

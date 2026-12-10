@@ -1,0 +1,2 @@
+error: ParserException | context="while parsing a flow node" | problem="expected the node content, but found '<document start>'" | contextMark=1:0 | problemMark=1:0
+end

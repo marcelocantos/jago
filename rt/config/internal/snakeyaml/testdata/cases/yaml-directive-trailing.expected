@@ -1,0 +1,2 @@
+error: ScannerException | context="while scanning a directive" | problem="expected a comment or a line break, but found f(102)" | contextMark=0:0 | problemMark=0:10
+end

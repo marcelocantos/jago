@@ -1,0 +1,150 @@
+document 0
+  #0 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=0:0 anchor=- pairs=4
+    key:
+      #1 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:0 anchor=- value="spring"
+    value:
+      #2 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=1:2 anchor=- pairs=3
+        key:
+          #3 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=1:2 anchor=- value="application"
+        value:
+          #4 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=2:4 anchor=- pairs=1
+            key:
+              #5 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=2:4 anchor=- value="name"
+            value:
+              #6 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=2:10 anchor=- value="demo"
+        key:
+          #7 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=3:2 anchor=- value="datasource"
+        value:
+          #8 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=4:4 anchor=- pairs=3
+            key:
+              #9 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=4:4 anchor=- value="url"
+            value:
+              #10 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=4:9 anchor=- value="jdbc:h2:mem:testdb"
+            key:
+              #11 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=5:4 anchor=- value="username"
+            value:
+              #12 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=5:14 anchor=- value="sa"
+            key:
+              #13 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=6:4 anchor=- value="password"
+            value:
+              #14 scalar tag="tag:yaml.org,2002:null" style=plain twoSteps=false at=6:13 anchor=- value=""
+        key:
+          #15 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=7:2 anchor=- value="jpa"
+        value:
+          #16 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=8:4 anchor=- pairs=2
+            key:
+              #17 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=8:4 anchor=- value="hibernate"
+            value:
+              #18 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=9:6 anchor=- pairs=1
+                key:
+                  #19 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=9:6 anchor=- value="ddl-auto"
+                value:
+                  #20 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=9:16 anchor=- value="update"
+            key:
+              #21 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=10:4 anchor=- value="properties"
+            value:
+              #22 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=11:6 anchor=- pairs=1
+                key:
+                  #23 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=11:6 anchor=- value="hibernate.dialect"
+                value:
+                  #24 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=11:25 anchor=- value="org.hibernate.dialect.H2Dialect"
+    key:
+      #25 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=12:0 anchor=- value="server"
+    value:
+      #26 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=13:2 anchor=- pairs=2
+        key:
+          #27 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=13:2 anchor=- value="port"
+        value:
+          #28 scalar tag="tag:yaml.org,2002:int" style=plain twoSteps=false at=13:8 anchor=- value="8080"
+        key:
+          #29 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=14:2 anchor=- value="servlet"
+        value:
+          #30 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=15:4 anchor=- pairs=1
+            key:
+              #31 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=15:4 anchor=- value="context-path"
+            value:
+              #32 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=15:18 anchor=- value="/api"
+    key:
+      #33 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=16:0 anchor=- value="logging"
+    value:
+      #34 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=17:2 anchor=- pairs=1
+        key:
+          #35 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=17:2 anchor=- value="level"
+        value:
+          #36 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=18:4 anchor=- pairs=2
+            key:
+              #37 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=18:4 anchor=- value="root"
+            value:
+              #38 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=18:10 anchor=- value="INFO"
+            key:
+              #39 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=19:4 anchor=- value="org.springframework.web"
+            value:
+              #40 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=19:29 anchor=- value="DEBUG"
+    key:
+      #41 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=20:0 anchor=- value="my"
+    value:
+      #42 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=21:2 anchor=- pairs=13
+        key:
+          #43 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=21:2 anchor=- value="list"
+        value:
+          #44 sequence tag="tag:yaml.org,2002:seq" flow=false twoSteps=false at=22:4 anchor=- items=3
+            #45 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=22:6 anchor=- value="one"
+            #46 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=23:6 anchor=- value="two"
+            #47 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=24:6 anchor=- value="three"
+        key:
+          #48 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=25:2 anchor=- value="map"
+        value:
+          #49 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=25:7 anchor=- pairs=2
+            key:
+              #50 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=25:8 anchor=- value="a"
+            value:
+              #51 scalar tag="tag:yaml.org,2002:int" style=plain twoSteps=false at=25:11 anchor=- value="1"
+            key:
+              #52 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=25:14 anchor=- value="b"
+            value:
+              #53 scalar tag="tag:yaml.org,2002:int" style=plain twoSteps=false at=25:17 anchor=- value="2"
+        key:
+          #54 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=26:2 anchor=- value="empty-list"
+        value:
+          #55 sequence tag="tag:yaml.org,2002:seq" flow=true twoSteps=false at=26:14 anchor=- items=0
+        key:
+          #56 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=27:2 anchor=- value="empty-map"
+        value:
+          #57 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=27:13 anchor=- pairs=0
+        key:
+          #58 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=28:2 anchor=- value="multi"
+        value:
+          #59 scalar tag="tag:yaml.org,2002:str" style=literal twoSteps=false at=28:9 anchor=- value="line one\nline two\n"
+        key:
+          #60 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=31:2 anchor=- value="folded"
+        value:
+          #61 scalar tag="tag:yaml.org,2002:str" style=folded twoSteps=false at=31:10 anchor=- value="folded text continues here"
+        key:
+          #62 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=34:2 anchor=- value="quoted"
+        value:
+          #63 scalar tag="tag:yaml.org,2002:str" style=double twoSteps=false at=34:10 anchor=- value="a \"quoted\" string"
+        key:
+          #64 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=35:2 anchor=- value="single"
+        value:
+          #65 scalar tag="tag:yaml.org,2002:str" style=single twoSteps=false at=35:10 anchor=- value="it's"
+        key:
+          #66 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=36:2 anchor=- value="number"
+        value:
+          #67 scalar tag="tag:yaml.org,2002:int" style=plain twoSteps=false at=36:10 anchor=- value="42"
+        key:
+          #68 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=37:2 anchor=- value="float"
+        value:
+          #69 scalar tag="tag:yaml.org,2002:float" style=plain twoSteps=false at=37:9 anchor=- value="3.14"
+        key:
+          #70 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=38:2 anchor=- value="bool"
+        value:
+          #71 scalar tag="tag:yaml.org,2002:bool" style=plain twoSteps=false at=38:8 anchor=- value="true"
+        key:
+          #72 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=39:2 anchor=- value="nul"
+        value:
+          #73 scalar tag="tag:yaml.org,2002:null" style=plain twoSteps=false at=39:7 anchor=- value="~"
+        key:
+          #74 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=40:2 anchor=- value="date"
+        value:
+          #75 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=40:8 anchor=- value="2020-01-01"
+end

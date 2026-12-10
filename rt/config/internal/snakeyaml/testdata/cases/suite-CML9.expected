@@ -1,0 +1,2 @@
+error: ParserException | context="while parsing a flow sequence" | problem="expected ',' or ']', but got <scalar>" | contextMark=0:5 | problemMark=2:2
+end

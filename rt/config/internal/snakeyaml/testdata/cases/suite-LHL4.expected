@@ -1,0 +1,2 @@
+error: ScannerException | context="while scanning a tag" | problem="expected ' ', but found '{' (123)" | contextMark=1:0 | problemMark=1:8
+end

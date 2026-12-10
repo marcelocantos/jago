@@ -1,0 +1,34 @@
+document 0
+  #0 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=0:0 anchor=- pairs=6
+    key:
+      #1 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:0 anchor=- value="a"
+    value:
+      #2 scalar tag="tag:yaml.org,2002:str" style=double twoSteps=false at=0:3 anchor=- value="double quotes"
+    key:
+      #3 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=2:0 anchor=- value="b"
+    value:
+      #4 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=2:3 anchor=- value="plain value"
+    key:
+      #5 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=4:0 anchor=- value="c"
+    value:
+      #6 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=5:2 anchor=- value="d"
+    key:
+      #7 sequence tag="tag:yaml.org,2002:seq" flow=false twoSteps=false at=7:1 anchor=- items=1
+        #8 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=7:3 anchor=- value="seq1"
+    value:
+      #9 sequence tag="tag:yaml.org,2002:seq" flow=false twoSteps=false at=9:1 anchor=- items=1
+        #10 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=10:2 anchor=- value="seq2"
+    key:
+      #11 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=11:0 anchor=- value="e"
+    value:
+      #12 sequence tag="tag:yaml.org,2002:seq" flow=false twoSteps=false at=12:1 anchor="node" items=1
+        #13 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=13:3 anchor=- pairs=1
+          key:
+            #14 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=13:3 anchor=- value="x"
+          value:
+            #15 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=13:6 anchor=- value="y"
+    key:
+      #16 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=14:0 anchor=- value="block"
+    value:
+      #17 scalar tag="tag:yaml.org,2002:str" style=folded twoSteps=false at=14:7 anchor=- value="abcde\n"
+end

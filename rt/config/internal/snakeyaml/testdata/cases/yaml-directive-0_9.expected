@@ -1,0 +1,2 @@
+error: ParserException | context=- | problem="found incompatible YAML document (version 1.* is required)" | contextMark=- | problemMark=0:0
+end

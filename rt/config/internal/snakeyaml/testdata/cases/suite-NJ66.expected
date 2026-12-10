@@ -1,0 +1,2 @@
+error: ParserException | context="while parsing a flow mapping" | problem="expected ',' or '}', but got :" | contextMark=2:2 | problemMark=3:6
+end

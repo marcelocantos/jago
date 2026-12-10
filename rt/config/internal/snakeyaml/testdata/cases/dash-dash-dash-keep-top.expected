@@ -1,0 +1,5 @@
+document 0
+  #0 scalar tag="tag:yaml.org,2002:str" style=literal twoSteps=false at=0:0 anchor=- value="x\n\n\n"
+document 1
+  #0 scalar tag="tag:yaml.org,2002:null" style=plain twoSteps=false at=5:0 anchor=- value=""
+end

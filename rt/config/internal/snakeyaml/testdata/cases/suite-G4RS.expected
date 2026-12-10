@@ -1,0 +1,27 @@
+document 0
+  #0 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=0:0 anchor=- pairs=6
+    key:
+      #1 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:0 anchor=- value="unicode"
+    value:
+      #2 scalar tag="tag:yaml.org,2002:str" style=double twoSteps=false at=0:9 anchor=- value="Sosa did fine.☺"
+    key:
+      #3 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=1:0 anchor=- value="control"
+    value:
+      #4 scalar tag="tag:yaml.org,2002:str" style=double twoSteps=false at=1:9 anchor=- value="\u{8}1998\t1999\t2000\n"
+    key:
+      #5 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=2:0 anchor=- value="hex esc"
+    value:
+      #6 scalar tag="tag:yaml.org,2002:str" style=double twoSteps=false at=2:9 anchor=- value="\r\n is \r\n"
+    key:
+      #7 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=4:0 anchor=- value="single"
+    value:
+      #8 scalar tag="tag:yaml.org,2002:str" style=single twoSteps=false at=4:8 anchor=- value="\"Howdy!\" he cried."
+    key:
+      #9 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=5:0 anchor=- value="quoted"
+    value:
+      #10 scalar tag="tag:yaml.org,2002:str" style=single twoSteps=false at=5:8 anchor=- value=" # Not a 'comment'."
+    key:
+      #11 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=6:0 anchor=- value="tie-fighter"
+    value:
+      #12 scalar tag="tag:yaml.org,2002:str" style=single twoSteps=false at=6:13 anchor=- value="|\\-*-/|"
+end

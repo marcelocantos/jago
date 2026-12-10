@@ -1,0 +1,27 @@
+document 0
+  #0 sequence tag="tag:yaml.org,2002:seq" flow=true twoSteps=false at=0:0 anchor=- items=1
+    #1 sequence tag="tag:yaml.org,2002:seq" flow=true twoSteps=false at=0:1 anchor=- items=1
+      #2 sequence tag="tag:yaml.org,2002:seq" flow=true twoSteps=false at=0:2 anchor=- items=1
+        #3 sequence tag="tag:yaml.org,2002:seq" flow=true twoSteps=false at=0:3 anchor=- items=1
+          #4 sequence tag="tag:yaml.org,2002:seq" flow=true twoSteps=false at=0:4 anchor=- items=1
+            #5 sequence tag="tag:yaml.org,2002:seq" flow=true twoSteps=false at=0:5 anchor=- items=1
+              #6 sequence tag="tag:yaml.org,2002:seq" flow=true twoSteps=false at=0:6 anchor=- items=1
+                #7 sequence tag="tag:yaml.org,2002:seq" flow=true twoSteps=false at=0:7 anchor=- items=1
+                  #8 sequence tag="tag:yaml.org,2002:seq" flow=true twoSteps=false at=0:8 anchor=- items=1
+                    #9 sequence tag="tag:yaml.org,2002:seq" flow=true twoSteps=false at=0:9 anchor=- items=1
+                      #10 sequence tag="tag:yaml.org,2002:seq" flow=true twoSteps=false at=0:10 anchor=- items=1
+                        #11 sequence tag="tag:yaml.org,2002:seq" flow=true twoSteps=false at=0:11 anchor=- items=1
+                          #12 sequence tag="tag:yaml.org,2002:seq" flow=true twoSteps=false at=0:12 anchor=- items=1
+                            #13 sequence tag="tag:yaml.org,2002:seq" flow=true twoSteps=false at=0:13 anchor=- items=1
+                              #14 sequence tag="tag:yaml.org,2002:seq" flow=true twoSteps=false at=0:14 anchor=- items=1
+                                #15 sequence tag="tag:yaml.org,2002:seq" flow=true twoSteps=false at=0:15 anchor=- items=1
+                                  #16 sequence tag="tag:yaml.org,2002:seq" flow=true twoSteps=false at=0:16 anchor=- items=1
+                                    #17 sequence tag="tag:yaml.org,2002:seq" flow=true twoSteps=false at=0:17 anchor=- items=1
+                                      #18 sequence tag="tag:yaml.org,2002:seq" flow=true twoSteps=false at=0:18 anchor=- items=1
+                                        #19 sequence tag="tag:yaml.org,2002:seq" flow=true twoSteps=false at=0:19 anchor=- items=1
+                                          #20 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=0:1020 anchor=- pairs=1
+                                            key:
+                                              #21 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:1020 anchor=- value="a"
+                                            value:
+                                              #22 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:1023 anchor=- value="b"
+end

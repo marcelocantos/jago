@@ -1,0 +1,2 @@
+error: ScannerException | context="while scanning a block scalar" | problem="expected chomping or indentation indicators, but found 0(48)" | contextMark=0:3 | problemMark=0:5
+end

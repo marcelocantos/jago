@@ -1,0 +1,4 @@
+document 0
+  #0 scalar tag="tag:yaml.org,2002:str" style=literal twoSteps=false at=0:0 anchor=- value="x\n"
+error: ParserException | context=- | problem="expected '<document start>', but found '<block mapping start>'" | contextMark=- | problemMark=2:0
+end

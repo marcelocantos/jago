@@ -1,0 +1,11 @@
+document 0
+  #0 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=0:0 anchor=- pairs=2
+    key:
+      #1 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:0 anchor=- value="Folding"
+    value:
+      #2 scalar tag="tag:yaml.org,2002:str" style=double twoSteps=false at=1:2 anchor=- value="Empty line\nas a line feed"
+    key:
+      #3 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=4:0 anchor=- value="Chomping"
+    value:
+      #4 scalar tag="tag:yaml.org,2002:str" style=literal twoSteps=false at=4:10 anchor=- value="Clipped empty lines\n"
+end

@@ -1,0 +1,4 @@
+document 0
+  #0 scalar tag="!my-light" style=plain twoSteps=false at=2:0 anchor=- value="fluorescent"
+error: ParserException | context=- | problem="duplicate tag handle !m!" | contextMark=- | problemMark=4:0
+end

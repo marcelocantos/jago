@@ -1,0 +1,4 @@
+document 0
+  #0 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=2:0 anchor=- value="a"
+error: ParserException | context=- | problem="duplicate tag handle !t!" | contextMark=- | problemMark=4:0
+end

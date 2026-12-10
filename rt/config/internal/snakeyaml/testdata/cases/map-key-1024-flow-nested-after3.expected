@@ -1,0 +1,83 @@
+document 0
+  #0 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=0:0 anchor=- pairs=1
+    key:
+      #1 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=0:1 anchor=- pairs=1
+        key:
+          #2 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=0:2 anchor=- pairs=1
+            key:
+              #3 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=0:3 anchor=- pairs=1
+                key:
+                  #4 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=0:4 anchor=- pairs=1
+                    key:
+                      #5 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=0:5 anchor=- pairs=1
+                        key:
+                          #6 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=0:6 anchor=- pairs=1
+                            key:
+                              #7 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=0:7 anchor=- pairs=1
+                                key:
+                                  #8 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=0:8 anchor=- pairs=1
+                                    key:
+                                      #9 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=0:9 anchor=- pairs=1
+                                        key:
+                                          #10 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=0:10 anchor=- pairs=1
+                                            key:
+                                              #11 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=0:11 anchor=- pairs=1
+                                                key:
+                                                  #12 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=0:12 anchor=- pairs=1
+                                                    key:
+                                                      #13 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=0:13 anchor=- pairs=1
+                                                        key:
+                                                          #14 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=0:14 anchor=- pairs=1
+                                                            key:
+                                                              #15 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=0:15 anchor=- pairs=1
+                                                                key:
+                                                                  #16 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=0:16 anchor=- pairs=1
+                                                                    key:
+                                                                      #17 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=0:17 anchor=- pairs=1
+                                                                        key:
+                                                                          #18 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=0:18 anchor=- pairs=1
+                                                                            key:
+                                                                              #19 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=0:19 anchor=- pairs=1
+                                                                                key:
+                                                                                  #20 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:1020 anchor=- value="a"
+                                                                                value:
+                                                                                  #21 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:1023 anchor=- value="b"
+                                                                            value:
+                                                                              #22 scalar tag="tag:yaml.org,2002:null" style=plain twoSteps=false at=0:1025 anchor=- value=""
+                                                                        value:
+                                                                          #23 scalar tag="tag:yaml.org,2002:null" style=plain twoSteps=false at=0:1026 anchor=- value=""
+                                                                    value:
+                                                                      #24 scalar tag="tag:yaml.org,2002:null" style=plain twoSteps=false at=0:1027 anchor=- value=""
+                                                                value:
+                                                                  #25 scalar tag="tag:yaml.org,2002:null" style=plain twoSteps=false at=0:1028 anchor=- value=""
+                                                            value:
+                                                              #26 scalar tag="tag:yaml.org,2002:null" style=plain twoSteps=false at=0:1029 anchor=- value=""
+                                                        value:
+                                                          #27 scalar tag="tag:yaml.org,2002:null" style=plain twoSteps=false at=0:1030 anchor=- value=""
+                                                    value:
+                                                      #28 scalar tag="tag:yaml.org,2002:null" style=plain twoSteps=false at=0:1031 anchor=- value=""
+                                                value:
+                                                  #29 scalar tag="tag:yaml.org,2002:null" style=plain twoSteps=false at=0:1032 anchor=- value=""
+                                            value:
+                                              #30 scalar tag="tag:yaml.org,2002:null" style=plain twoSteps=false at=0:1033 anchor=- value=""
+                                        value:
+                                          #31 scalar tag="tag:yaml.org,2002:null" style=plain twoSteps=false at=0:1034 anchor=- value=""
+                                    value:
+                                      #32 scalar tag="tag:yaml.org,2002:null" style=plain twoSteps=false at=0:1035 anchor=- value=""
+                                value:
+                                  #33 scalar tag="tag:yaml.org,2002:null" style=plain twoSteps=false at=0:1036 anchor=- value=""
+                            value:
+                              #34 scalar tag="tag:yaml.org,2002:null" style=plain twoSteps=false at=0:1037 anchor=- value=""
+                        value:
+                          #35 scalar tag="tag:yaml.org,2002:null" style=plain twoSteps=false at=0:1038 anchor=- value=""
+                    value:
+                      #36 scalar tag="tag:yaml.org,2002:null" style=plain twoSteps=false at=0:1039 anchor=- value=""
+                value:
+                  #37 scalar tag="tag:yaml.org,2002:null" style=plain twoSteps=false at=0:1040 anchor=- value=""
+            value:
+              #38 scalar tag="tag:yaml.org,2002:null" style=plain twoSteps=false at=0:1041 anchor=- value=""
+        value:
+          #39 scalar tag="tag:yaml.org,2002:null" style=plain twoSteps=false at=0:1042 anchor=- value=""
+    value:
+      #40 scalar tag="tag:yaml.org,2002:null" style=plain twoSteps=false at=0:1043 anchor=- value=""
+end

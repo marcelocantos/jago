@@ -1,0 +1,11 @@
+document 0
+  #0 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=0:0 anchor=- pairs=2
+    key:
+      #1 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:0 anchor=- value="plain"
+    value:
+      #2 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=1:2 anchor=- value="This unquoted scalar spans many lines."
+    key:
+      #3 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=4:0 anchor=- value="quoted"
+    value:
+      #4 scalar tag="tag:yaml.org,2002:str" style=double twoSteps=false at=4:8 anchor=- value="So does this quoted scalar.\n"
+end

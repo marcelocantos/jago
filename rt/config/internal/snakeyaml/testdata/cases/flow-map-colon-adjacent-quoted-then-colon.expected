@@ -1,0 +1,2 @@
+error: ParserException | context="while parsing a flow node" | problem="expected the node content, but found ':'" | contextMark=0:5 | problemMark=0:5
+end

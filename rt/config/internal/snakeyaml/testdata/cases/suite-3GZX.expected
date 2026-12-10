@@ -1,0 +1,19 @@
+document 0
+  #0 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=0:0 anchor=- pairs=4
+    key:
+      #1 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:0 anchor=- value="First occurrence"
+    value:
+      #2 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:18 anchor="anchor" value="Foo"
+    key:
+      #3 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=1:0 anchor=- value="Second occurrence"
+    value:
+      ref #2
+    key:
+      #4 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=2:0 anchor=- value="Override anchor"
+    value:
+      #5 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=2:17 anchor="anchor" value="Bar"
+    key:
+      #6 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=3:0 anchor=- value="Reuse anchor"
+    value:
+      ref #5
+end

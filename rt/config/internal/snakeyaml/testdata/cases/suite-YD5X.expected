@@ -1,0 +1,15 @@
+document 0
+  #0 sequence tag="tag:yaml.org,2002:seq" flow=false twoSteps=false at=0:0 anchor=- items=3
+    #1 sequence tag="tag:yaml.org,2002:seq" flow=true twoSteps=false at=0:2 anchor=- items=3
+      #2 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:3 anchor=- value="name"
+      #3 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:17 anchor=- value="hr"
+      #4 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:21 anchor=- value="avg"
+    #5 sequence tag="tag:yaml.org,2002:seq" flow=true twoSteps=false at=1:2 anchor=- items=3
+      #6 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=1:3 anchor=- value="Mark McGwire"
+      #7 scalar tag="tag:yaml.org,2002:int" style=plain twoSteps=false at=1:17 anchor=- value="65"
+      #8 scalar tag="tag:yaml.org,2002:float" style=plain twoSteps=false at=1:21 anchor=- value="0.278"
+    #9 sequence tag="tag:yaml.org,2002:seq" flow=true twoSteps=false at=2:2 anchor=- items=3
+      #10 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=2:3 anchor=- value="Sammy Sosa"
+      #11 scalar tag="tag:yaml.org,2002:int" style=plain twoSteps=false at=2:17 anchor=- value="63"
+      #12 scalar tag="tag:yaml.org,2002:float" style=plain twoSteps=false at=2:21 anchor=- value="0.288"
+end

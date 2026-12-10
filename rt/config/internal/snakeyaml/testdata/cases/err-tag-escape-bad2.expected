@@ -1,0 +1,2 @@
+error: ScannerException | context="while scanning a tag" | problem="expected URI escape sequence of 2 hexadecimal numbers, but found \n(10) and \u{0}(0)" | contextMark=0:0 | problemMark=0:3
+end

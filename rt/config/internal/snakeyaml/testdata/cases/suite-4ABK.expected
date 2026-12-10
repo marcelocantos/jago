@@ -1,0 +1,15 @@
+document 0
+  #0 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=0:0 anchor=- pairs=3
+    key:
+      #1 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=1:0 anchor=- value="unquoted"
+    value:
+      #2 scalar tag="tag:yaml.org,2002:str" style=double twoSteps=false at=1:11 anchor=- value="separate"
+    key:
+      #3 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=2:0 anchor=- value="http://foo.com"
+    value:
+      #4 scalar tag="tag:yaml.org,2002:null" style=plain twoSteps=false at=2:14 anchor=- value=""
+    key:
+      #5 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=3:0 anchor=- value="omitted value"
+    value:
+      #6 scalar tag="tag:yaml.org,2002:null" style=plain twoSteps=false at=3:14 anchor=- value=""
+end

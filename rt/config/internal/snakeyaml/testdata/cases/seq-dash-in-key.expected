@@ -1,0 +1,11 @@
+document 0
+  #0 sequence tag="tag:yaml.org,2002:seq" flow=false twoSteps=false at=0:0 anchor=- items=3
+    #1 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:2 anchor=- value="a"
+    #2 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=1:2 anchor=- pairs=1
+      key:
+        #3 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=1:2 anchor=- value="b"
+      value:
+        #4 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=1:5 anchor=- value="c"
+    #5 sequence tag="tag:yaml.org,2002:seq" flow=false twoSteps=false at=2:2 anchor=- items=1
+      #6 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=2:4 anchor=- value="d"
+end

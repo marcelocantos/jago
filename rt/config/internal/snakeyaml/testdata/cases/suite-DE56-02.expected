@@ -1,0 +1,2 @@
+error: ScannerException | context="while scanning a double-quoted scalar" | problem="found unknown escape character \t(9)" | contextMark=0:0 | problemMark=0:12
+end

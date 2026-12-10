@@ -1,0 +1,2 @@
+error: ScannerException | context="while scanning a double-quoted scalar" | problem="expected escape sequence of 2 hexadecimal numbers, but found: 4\"" | contextMark=0:3 | problemMark=0:6
+end

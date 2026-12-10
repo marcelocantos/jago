@@ -1,0 +1,41 @@
+spring:
+  application:
+    name: demo
+  datasource:
+    url: jdbc:h2:mem:testdb
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate.dialect: org.hibernate.dialect.H2Dialect
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+logging:
+  level:
+    root: INFO
+    org.springframework.web: DEBUG
+my:
+  list:
+    - one
+    - two
+    - three
+  map: {a: 1, b: 2}
+  empty-list: []
+  empty-map: {}
+  multi: |
+    line one
+    line two
+  folded: >-
+    folded text
+    continues here
+  quoted: "a \"quoted\" string"
+  single: 'it''s'
+  number: 42
+  float: 3.14
+  bool: true
+  nul: ~
+  date: 2020-01-01

@@ -1,0 +1,2 @@
+error: ParserException | context="while parsing a block collection" | problem="expected <block end>, but found '<alias>'" | contextMark=0:0 | problemMark=1:5
+end

@@ -1,0 +1,2 @@
+error: ComposerException | context=- | problem="Global tag is not allowed: tag:yaml.org,2002:java.lang.String" | contextMark=- | problemMark=0:3
+end

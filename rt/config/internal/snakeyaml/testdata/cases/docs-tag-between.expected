@@ -1,0 +1,8 @@
+document 0
+  #0 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:4 anchor=- value=""
+document 1
+  #0 scalar tag="tag:yaml.org,2002:int" style=plain twoSteps=false at=1:4 anchor=- value=""
+document 2
+  #0 scalar tag="tag:yaml.org,2002:null" style=plain twoSteps=false at=2:4 anchor="a" value=""
+error: ComposerException | context=- | problem="found undefined alias a" | contextMark=- | problemMark=3:4
+end

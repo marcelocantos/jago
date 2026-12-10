@@ -1,0 +1,2 @@
+error: ComposerException | context=- | problem="Global tag is not allowed: tag:yaml.org,2002:y" | contextMark=- | problemMark=1:3
+end

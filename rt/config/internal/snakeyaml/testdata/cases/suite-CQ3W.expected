@@ -1,0 +1,2 @@
+error: ScannerException | context="while scanning a quoted scalar" | problem="found unexpected end of stream" | contextMark=1:5 | problemMark=2:0
+end

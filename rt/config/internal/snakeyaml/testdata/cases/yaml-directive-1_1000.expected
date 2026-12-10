@@ -1,0 +1,2 @@
+error: ScannerException | context="while scanning a YAML directive" | problem="found a number which cannot represent a valid version: 1000" | contextMark=0:0 | problemMark=0:12
+end

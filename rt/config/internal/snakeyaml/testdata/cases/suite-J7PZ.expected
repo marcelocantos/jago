@@ -1,0 +1,18 @@
+document 0
+  #0 sequence tag="tag:yaml.org,2002:omap" flow=false twoSteps=false at=7:4 anchor=- items=3
+    #1 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=8:2 anchor=- pairs=1
+      key:
+        #2 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=8:2 anchor=- value="Mark McGwire"
+      value:
+        #3 scalar tag="tag:yaml.org,2002:int" style=plain twoSteps=false at=8:16 anchor=- value="65"
+    #4 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=9:2 anchor=- pairs=1
+      key:
+        #5 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=9:2 anchor=- value="Sammy Sosa"
+      value:
+        #6 scalar tag="tag:yaml.org,2002:int" style=plain twoSteps=false at=9:14 anchor=- value="63"
+    #7 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=10:2 anchor=- pairs=1
+      key:
+        #8 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=10:2 anchor=- value="Ken Griffy"
+      value:
+        #9 scalar tag="tag:yaml.org,2002:int" style=plain twoSteps=false at=10:14 anchor=- value="58"
+end

@@ -1,0 +1,15 @@
+document 0
+  #0 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=0:0 anchor=- pairs=3
+    key:
+      #1 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:0 anchor=- value="name"
+    value:
+      #2 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:6 anchor=- value="Mark McGwire"
+    key:
+      #3 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=1:0 anchor=- value="accomplishment"
+    value:
+      #4 scalar tag="tag:yaml.org,2002:str" style=folded twoSteps=false at=1:16 anchor=- value="Mark set a major league home run record in 1998.\n"
+    key:
+      #5 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=4:0 anchor=- value="stats"
+    value:
+      #6 scalar tag="tag:yaml.org,2002:str" style=literal twoSteps=false at=4:7 anchor=- value="65 Home Runs\n0.278 Batting Average\n"
+end

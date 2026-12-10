@@ -1,0 +1,4 @@
+a: ${b:default}
+b: "${c}"
+c: '#{expr}'
+d: ${e:${f:g}}

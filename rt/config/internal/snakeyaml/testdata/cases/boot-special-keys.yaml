@@ -1,0 +1,8 @@
+"quoted.key": 1
+'single.key': 2
+? complex
+: value
+[a, b]: seq-key
+a.b[0].c: 3
+a.b[1]: 4
+"[0]": 5

@@ -1,0 +1,2 @@
+# Inputs are raw bytes (BOMs, UTF-16, invalid UTF-8); never normalise them.
+* -text

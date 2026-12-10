@@ -1,0 +1,97 @@
+document 0
+  #0 mapping tag="tag:clarkevans.com,2002:invoice" flow=false merged=false twoSteps=false at=0:4 anchor=- pairs=8
+    key:
+      #1 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=1:0 anchor=- value="invoice"
+    value:
+      #2 scalar tag="tag:yaml.org,2002:int" style=plain twoSteps=false at=1:9 anchor=- value="34843"
+    key:
+      #3 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=2:0 anchor=- value="date"
+    value:
+      #4 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=2:9 anchor=- value="2001-01-23"
+    key:
+      #5 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=3:0 anchor=- value="bill-to"
+    value:
+      #6 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=3:9 anchor="id001" pairs=3
+        key:
+          #7 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=4:4 anchor=- value="given"
+        value:
+          #8 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=4:13 anchor=- value="Chris"
+        key:
+          #9 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=5:4 anchor=- value="family"
+        value:
+          #10 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=5:13 anchor=- value="Dumars"
+        key:
+          #11 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=6:4 anchor=- value="address"
+        value:
+          #12 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=7:8 anchor=- pairs=4
+            key:
+              #13 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=7:8 anchor=- value="lines"
+            value:
+              #14 scalar tag="tag:yaml.org,2002:str" style=literal twoSteps=false at=7:15 anchor=- value="458 Walkman Dr.\nSuite #292\n"
+            key:
+              #15 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=10:8 anchor=- value="city"
+            value:
+              #16 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=10:18 anchor=- value="Royal Oak"
+            key:
+              #17 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=11:8 anchor=- value="state"
+            value:
+              #18 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=11:18 anchor=- value="MI"
+            key:
+              #19 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=12:8 anchor=- value="postal"
+            value:
+              #20 scalar tag="tag:yaml.org,2002:int" style=plain twoSteps=false at=12:18 anchor=- value="48046"
+    key:
+      #21 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=13:0 anchor=- value="ship-to"
+    value:
+      ref #6
+    key:
+      #22 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=14:0 anchor=- value="product"
+    value:
+      #23 sequence tag="tag:yaml.org,2002:seq" flow=false twoSteps=false at=15:4 anchor=- items=2
+        #24 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=15:6 anchor=- pairs=4
+          key:
+            #25 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=15:6 anchor=- value="sku"
+          value:
+            #26 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=15:20 anchor=- value="BL394D"
+          key:
+            #27 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=16:6 anchor=- value="quantity"
+          value:
+            #28 scalar tag="tag:yaml.org,2002:int" style=plain twoSteps=false at=16:20 anchor=- value="4"
+          key:
+            #29 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=17:6 anchor=- value="description"
+          value:
+            #30 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=17:20 anchor=- value="Basketball"
+          key:
+            #31 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=18:6 anchor=- value="price"
+          value:
+            #32 scalar tag="tag:yaml.org,2002:float" style=plain twoSteps=false at=18:20 anchor=- value="450.00"
+        #33 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=19:6 anchor=- pairs=4
+          key:
+            #34 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=19:6 anchor=- value="sku"
+          value:
+            #35 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=19:20 anchor=- value="BL4438H"
+          key:
+            #36 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=20:6 anchor=- value="quantity"
+          value:
+            #37 scalar tag="tag:yaml.org,2002:int" style=plain twoSteps=false at=20:20 anchor=- value="1"
+          key:
+            #38 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=21:6 anchor=- value="description"
+          value:
+            #39 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=21:20 anchor=- value="Super Hoop"
+          key:
+            #40 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=22:6 anchor=- value="price"
+          value:
+            #41 scalar tag="tag:yaml.org,2002:float" style=plain twoSteps=false at=22:20 anchor=- value="2392.00"
+    key:
+      #42 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=23:0 anchor=- value="tax"
+    value:
+      #43 scalar tag="tag:yaml.org,2002:float" style=plain twoSteps=false at=23:7 anchor=- value="251.42"
+    key:
+      #44 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=24:0 anchor=- value="total"
+    value:
+      #45 scalar tag="tag:yaml.org,2002:float" style=plain twoSteps=false at=24:7 anchor=- value="4443.52"
+    key:
+      #46 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=25:0 anchor=- value="comments"
+    value:
+      #47 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=26:4 anchor=- value="Late afternoon is best. Backup contact is Nancy Billsmer @ 338-4338."
+end

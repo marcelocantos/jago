@@ -1,0 +1,2 @@
+error: ScannerException | context="while scanning a tag" | problem="expected '>', but found ' ' (32)" | contextMark=0:0 | problemMark=0:5
+end

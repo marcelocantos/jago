@@ -1,0 +1,19 @@
+document 0
+  #0 mapping tag="tag:example.com,2011:A" flow=false merged=false twoSteps=false at=1:4 anchor=- pairs=1
+    key:
+      #1 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=2:0 anchor=- value="a"
+    value:
+      #2 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=2:3 anchor=- value="b"
+document 1
+  #0 mapping tag="tag:example.com,2011:B" flow=false merged=false twoSteps=false at=3:4 anchor=- pairs=1
+    key:
+      #1 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=4:0 anchor=- value="c"
+    value:
+      #2 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=4:3 anchor=- value="d"
+document 2
+  #0 mapping tag="tag:example.com,2011:C" flow=false merged=false twoSteps=false at=5:4 anchor=- pairs=1
+    key:
+      #1 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=6:0 anchor=- value="e"
+    value:
+      #2 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=6:3 anchor=- value="f"
+end

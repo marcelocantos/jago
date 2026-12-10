@@ -36,7 +36,7 @@ The pre-existing candidates supported by those source and JVM checks are reitti,
 | f28ddc6cf3a3 | alf.io | T1 held out | T1 held out |
 | f35bc3d31374 | eladmin | 13 public | 13 public |
 
-Measured the manifest keys and sealed YAML inventory. Each of the five held-out rows contains exactly the public identity, build-tool/JDK, feature and split fields specified in the rule. Each of the thirteen public services has a recipe. The sealed list is exactly the five held-out services. The T1 record identifies a transactional write with an access rule. Round two measured the unauthenticated denial. The pilot remains reitti. The selection log records three higher-star qualifying JDBC-write families before onboarding-service and blog-api and the corpus is at its 18-service cap.
+Measured the manifest keys and sealed YAML inventory. Each of the five held-out rows contains exactly the public identity, build-tool/JDK, feature and split fields specified in the rule. Each of the thirteen public services has a recipe. The sealed list is exactly the five held-out services. This inventory describes the canonical recipe records. It does not prove that all related notes are sealed. The public decisions still discuss implementation and boot observations for held-out services, including novel and piggymetrics. The T1 record identifies a transactional write with an access rule. Round two measured the unauthenticated denial. The pilot remains reitti. The selection log records three higher-star qualifying JDBC-write families before onboarding-service and blog-api and the corpus is at its 18-service cap.
 
 ## Findings on independence
 
@@ -46,7 +46,7 @@ Measured the manifest keys and sealed YAML inventory. Each of the five held-out 
 
 ## Replay and pilot operations
 
-**R3-F3 — A linear history still contains two non-behavioural entries.** Measured using a fresh upstream clone and [the first-parent checker](T3-round3/replay.py). The documented `git log --first-parent` command in the decisions file gives 87 rows from pin `c34a6991` through oldest `9339a140`, inclusive. Every SHA, author date and subject agrees. All nineteen consecutive `git merge-base --is-ancestor` calls and the newest-to-pin call exited zero. Every kept commit has one parent and changes main Java. All 67 skipped commits have a reason and the exact set of their SHAs reconciles. The 61 merge skips include the pin and the Boot parent change. The remaining six skips change no main Java. The newest kept SHA is `9f598514`.
+**R3-F3 — A linear history still contains two non-behavioural entries.** Measured using a fresh upstream clone and [the first-parent checker](T3-round3/replay.py). The documented `git log --first-parent` command in the decisions file gives 87 rows from pin `c34a6991` through oldest `9339a140`, inclusive. Every SHA, author date and subject agrees. All nineteen consecutive `git merge-base --is-ancestor` calls and the newest-to-pin call exited zero. Every kept commit has one parent and changes main Java. All 67 skipped commits have a reason and the exact set of their SHAs reconciles. The 61 merge skips include the pin and the Boot parent change. The remaining six skips change no main Java. The newest kept SHA is `9f598514`. Job 1481 built, booted and received HTTP 200 on the oldest SHA using the pinned recipe and a fresh private cache. Job 1478 did the same on the pin.
 
 I inspected these kept diffs. Classification is a judgement based on the changes, independent of the subject prefix.
 

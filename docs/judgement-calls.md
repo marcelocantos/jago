@@ -686,3 +686,33 @@ committed scripts. Reviewers' scripts stay as they are: they are
 evidence, not product.
 
 **Reversal cost.** None.
+
+## J22. Two modelling rules that let an operation close around code it does not run
+
+**Question.** In spring-petclinic-rest every operation's closure
+contained a `@Bean` method building an OpenAPI description, an aspect
+class nobody registers, and entity classes carrying JPA mapping
+annotations although the configuration in question uses JDBC. Each
+would block every operation.
+
+**Choice** (in [design/generator.md](design/generator.md)):
+
+- Code is cross-cutting only if Spring registers it as a bean under
+  some configuration in the supported region. An aspect on the class
+  path that is never declared a bean is not part of any operation.
+- A family of frameworks is listed in the catalogue as serving only
+  its own endpoints (OpenAPI description, JMX export). A bean whose
+  product only such a framework consumes is left out of other
+  operations' closures.
+- Annotations that act only through a framework that is absent (JPA
+  mappings without a JPA provider bean, documentation annotations,
+  compile-time annotations) are modelled as consumed by nobody.
+
+**Risk.** Each is a claim that something has no effect on a converted
+operation. The first is checked at startup (the binary refuses a
+configuration that would register an inactive bean). The second and
+third are judgements about a framework family, held only by the
+oracle's comparison on the operations recorded. A family wrongly
+listed as self-contained would silently drop behaviour.
+
+**Reversal cost.** Low: catalogue data.

@@ -1,0 +1,49 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "java.version": {
+   "found": true,
+   "value": "arg"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "user.home": {
+   "found": true,
+   "value": "arg"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "applicationInfo"
+ ],
+ "queries": {
+  "java.version": {
+   "found": true,
+   "value": "arg"
+  },
+  "user.home": {
+   "found": true,
+   "value": "arg"
+  }
+ },
+ "source_keys": {
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "java.version",
+   "user.home"
+  ]
+ },
+ "subs": {}
+}

@@ -176,7 +176,7 @@ func (c *bindContext) anyDescendantPresent(name *cpName) bool {
 }
 
 func (c *bindContext) resolve(v pval) (pval, error) {
-	if c.b.resolve == nil || v.typ != 0 || v.random != "" {
+	if c.b.resolve == nil || v.typ != 0 || v.refused() {
 		return v, nil
 	}
 	return c.b.resolve(v)

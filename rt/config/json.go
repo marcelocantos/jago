@@ -170,7 +170,7 @@ func addApplicationJSON(ps *propertySources) error {
 	for _, s := range ps.list {
 		for _, k := range []string{"spring.application.json", "SPRING_APPLICATION_JSON"} {
 			v, ok := s.get(k)
-			if ok && v.typ == 0 && v.random == "" && v.s != "" {
+			if ok && v.typ == 0 && !v.refused() && v.s != "" {
 				text, found = v.s, true
 				break
 			}

@@ -110,19 +110,18 @@ func TestNilArgsAndEmptyEnvironment(t *testing.T) {
 	}
 }
 
-func TestBindEmptyPrefixBindsEverything(t *testing.T) {
+// Boot binds the JVM's system properties under the empty prefix too, and
+// a Go binary has none: Bind("") refuses, Bind of a prefix of the
+// configuration's own names does not.
+func TestBindEmptyPrefixRefusesTheJVMProperties(t *testing.T) {
 	env := loadMap(t, map[string]string{"application.properties": "app.k=v\nplain=1\n"}, nil)
-	got, err := env.Bind("")
-	if err != nil {
-		t.Fatal(err)
+	var ue *UnsupportedError
+	if _, err := env.Bind(""); !errors.As(err, &ue) || ue.Feature != "JVM system properties" {
+		t.Errorf("Bind(\"\") error = %v, want an UnsupportedError naming JVM system properties", err)
 	}
-	for k, want := range map[string]string{"app.k": "v", "plain": "1"} {
-		if got[k] != want {
-			t.Errorf("Bind(\"\")[%q] = %q, want %q", k, got[k], want)
-		}
-	}
-	if len(env.Sub("")) != len(got) {
-		t.Error("Sub(\"\") differs from Bind(\"\")")
+	got, err := env.Bind("app")
+	if err != nil || got["k"] != "v" {
+		t.Errorf("Bind(app) = %v, %v", got, err)
 	}
 }
 
@@ -136,5 +135,20 @@ func TestRandomNamesAreRefusedAtTheRead(t *testing.T) {
 	}
 	if _, ok := env.Get("RANDOM.int"); ok {
 		t.Error("RANDOM.int is not the random source")
+	}
+}
+
+// spring.application.version comes from the jar's manifest (sourced from
+// ApplicationInfoPropertySource; the recorder's application has none).
+func TestApplicationVersion(t *testing.T) {
+	env, err := Load(&Args{Dir: t.TempDir(), ApplicationVersion: "4.0.0"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v, ok := env.Get("spring.application.version"); !ok || v != "4.0.0" {
+		t.Errorf("spring.application.version = %q, %v", v, ok)
+	}
+	if keys := env.SourceKeys("applicationInfo"); len(keys) != 2 {
+		t.Errorf("applicationInfo keys = %q", keys)
 	}
 }

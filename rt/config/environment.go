@@ -31,6 +31,9 @@ type Args struct {
 	Environ   []string          // KEY=VALUE, as os.Environ returns
 	Args      []string          // command-line arguments
 	Defaults  map[string]string // SpringApplication default properties (lowest precedence)
+	// ApplicationVersion is the Implementation-Version of the application
+	// jar's manifest, which Boot exposes as spring.application.version.
+	ApplicationVersion string
 }
 
 // loader holds what Load reads from.
@@ -73,7 +76,7 @@ func Load(args *Args) (*Environment, error) {
 	// SpringApplication.prepareEnvironment: StandardEnvironment's two
 	// sources, the default properties, the command line, applicationInfo.
 	ps := &propertySources{mapper: mapper}
-	ps.addLast(&source{name: "systemProperties", kind: kindEmptyJVM})
+	ps.addLast(systemPropertiesSource())
 	ps.addLast(envSource)
 	if len(args.Defaults) > 0 {
 		ps.addLast(defaultPropertiesSource(args.Defaults))
@@ -85,7 +88,7 @@ func Load(args *Args) (*Environment, error) {
 		}
 		ps.addFirst(cmd)
 	}
-	ps.addLast(applicationInfoSource(os.Getpid()))
+	ps.addLast(applicationInfoSource(os.Getpid(), args.ApplicationVersion))
 	attach(ps)
 
 	// The environment post-processors, in their order.

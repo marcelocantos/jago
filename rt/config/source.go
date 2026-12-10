@@ -21,6 +21,9 @@ type pval struct {
 	// reading it without using it (Boot reads every source when it
 	// resolves a bootstrap placeholder) is not.
 	random string
+	// jvm: the value is a JVM system property, which a Go binary does not
+	// have. Using it is an UnsupportedError, as for random.
+	jvm string
 }
 
 func str(s string) pval { return pval{s: s} }
@@ -30,10 +33,16 @@ func (v pval) use() (string, error) {
 	if v.random != "" {
 		return "", unsupported("${random.*}", "the property "+v.random)
 	}
+	if v.jvm != "" {
+		return "", unsupported("JVM system properties", "the property "+v.jvm+" (a Go binary has no JVM)")
+	}
 	return v.s, nil
 }
 
-func (v pval) isEmptyString() bool { return v.typ == 0 && v.random == "" && v.s == "" }
+func (v pval) isEmptyString() bool { return v.typ == 0 && v.random == "" && v.jvm == "" && v.s == "" }
+
+// refused reports a value that use() refuses.
+func (v pval) refused() bool { return v.random != "" || v.jvm != "" }
 
 type sourceKind int
 
@@ -43,7 +52,7 @@ const (
 	kindEnv                        // systemEnvironment
 	kindRandom                     // random: not enumerable
 	kindAttached                   // configurationProperties
-	kindEmptyJVM                   // systemProperties: nothing here (there is no JVM)
+	kindJVM                        // systemProperties: names only; every value refused
 )
 
 // source is one PropertySource.
@@ -94,7 +103,7 @@ func newMapSource(name string, names []string, vals map[string]pval, immutable b
 // get is PropertySource.getProperty.
 func (s *source) get(name string) (pval, bool) {
 	switch s.kind {
-	case kindMap:
+	case kindMap, kindJVM:
 		v, ok := s.vals[name]
 		return v, ok
 	case kindCommand:
@@ -273,7 +282,7 @@ func (s *source) configurationPropertySource() *cps {
 		return s.cp
 	}
 	c := &cps{src: s, env: s.kind == kindEnv}
-	if s.enumerable() {
+	if s.enumerable() || s.kind == kindJVM {
 		c.buildMappings()
 	}
 	s.cp = c
@@ -392,7 +401,7 @@ func (c *cps) property(n *cpName) (pval, bool) {
 		}
 	}
 	k := c.src.mapper.mapName(n)
-	if c.src.kind == kindEmptyJVM || n.isEmpty() {
+	if n.isEmpty() {
 		// PropertySourceOrigin refuses an empty name, and Boot ignores the
 		// exception: the empty name is never found.
 		return pval{}, false
@@ -400,7 +409,7 @@ func (c *cps) property(n *cpName) (pval, bool) {
 	if v, ok := c.sourceValue(k); ok {
 		return v, true
 	}
-	if !c.src.enumerable() {
+	if !c.iterable() {
 		return pval{}, false
 	}
 	if mapped, ok := c.mappings.get(n); ok {
@@ -422,7 +431,7 @@ func (c *cps) containsDescendantOf(n *cpName) cpState {
 				return statePresent
 			}
 		}
-		if c.src.enumerable() {
+		if c.iterable() {
 			return stateAbsent
 		}
 	}
@@ -432,10 +441,8 @@ func (c *cps) containsDescendantOf(n *cpName) cpState {
 			return statePresent
 		}
 		return stateAbsent
-	case kindEmptyJVM:
-		return stateAbsent
 	}
-	if !c.src.enumerable() {
+	if !c.iterable() {
 		return stateUnknown
 	}
 	if !c.env {
@@ -474,7 +481,7 @@ func (c *cps) iter() []*cpName {
 	return out
 }
 
-func (c *cps) iterable() bool { return c.src.enumerable() }
+func (c *cps) iterable() bool { return c.src.enumerable() || c.src.kind == kindJVM }
 
 // filtered is source.filter(predicate).
 func (c *cps) filtered(f func(*cpName) bool) *cps {
@@ -568,9 +575,16 @@ func envOrder(names []string) []string {
 	return out
 }
 
-func applicationInfoSource(pid int) *source {
-	return newMapSource("applicationInfo", []string{"spring.application.pid"},
-		map[string]pval{"spring.application.pid": {s: strconv.Itoa(pid), typ: 'N'}}, true)
+// applicationInfoSource is ApplicationInfoPropertySource: the process id,
+// and the application's version when its jar's manifest names one.
+func applicationInfoSource(pid int, version string) *source {
+	vals := map[string]pval{"spring.application.pid": {s: strconv.Itoa(pid), typ: 'N'}}
+	keys := []string{"spring.application.pid"}
+	if hasText(version) {
+		vals["spring.application.version"] = str(version)
+		keys = append([]string{"spring.application.version"}, keys...)
+	}
+	return newMapSource("applicationInfo", hashOrder(keys, 16), vals, true)
 }
 
 // defaultPropertiesSource is DefaultPropertiesPropertySource as
@@ -582,4 +596,35 @@ func defaultPropertiesSource(defaults map[string]string) *source {
 		vals[k] = str(defaults[k])
 	}
 	return newMapSource("defaultProperties", hashOrder(keys, presizedCapacity(len(keys))), vals, false)
+}
+
+// jvmSystemProperties are the system properties a JVM running a Boot
+// application has: the JDK's own and those Boot's startup sets (PID and
+// the log charsets from logging, java.awt.headless). Boot reads them above
+// the environment and the config files; here they exist only to be
+// refused when a read reaches them.
+var jvmSystemProperties = []string{
+	"CONSOLE_LOG_CHARSET", "FILE_LOG_CHARSET", "PID",
+	"apple.awt.application.name", "awt.toolkit", "file.encoding", "file.separator",
+	"ftp.nonProxyHosts", "http.nonProxyHosts", "java.awt.graphicsenv", "java.awt.headless",
+	"java.awt.printerjob", "java.class.path", "java.class.version", "java.home", "java.io.tmpdir",
+	"java.library.path", "java.runtime.name", "java.runtime.version", "java.specification.name",
+	"java.specification.vendor", "java.specification.version", "java.vendor", "java.vendor.url",
+	"java.vendor.url.bug", "java.vendor.version", "java.version", "java.version.date",
+	"java.vm.compressedOopsMode", "java.vm.info", "java.vm.name", "java.vm.specification.name",
+	"java.vm.specification.vendor", "java.vm.specification.version", "java.vm.vendor",
+	"java.vm.version", "jdk.debug", "line.separator", "native.encoding", "os.arch", "os.name",
+	"os.version", "path.separator", "socksNonProxyHosts", "stderr.encoding", "stdout.encoding",
+	"sun.arch.data.model", "sun.boot.library.path", "sun.cpu.endian", "sun.io.unicode.encoding",
+	"sun.java.command", "sun.java.launcher", "sun.jnu.encoding", "sun.management.compiler",
+	"sun.os.patch.level", "user.country", "user.dir", "user.home", "user.language", "user.name",
+	"user.timezone", "user.variant",
+}
+
+func systemPropertiesSource() *source {
+	vals := map[string]pval{}
+	for _, n := range jvmSystemProperties {
+		vals[n] = pval{jvm: n}
+	}
+	return &source{name: "systemProperties", kind: kindJVM, names: jvmSystemProperties, vals: vals}
 }

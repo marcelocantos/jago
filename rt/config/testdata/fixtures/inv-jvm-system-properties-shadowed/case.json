@@ -1,0 +1,11 @@
+{
+ "description": "An argument above systemProperties answers before it.",
+ "args": [
+  "--user.home=arg",
+  "--java.version=arg"
+ ],
+ "queries": [
+  "user.home",
+  "java.version"
+ ]
+}

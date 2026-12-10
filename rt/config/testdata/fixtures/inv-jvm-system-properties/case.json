@@ -1,0 +1,24 @@
+{
+ "description": "Reads of JVM system properties: above the environment and the files, so a file cannot override them.",
+ "unsupported": "JVM system properties",
+ "unsupported_reads": [
+  "user.home",
+  "java.version",
+  "file.separator",
+  "PID",
+  "a",
+  "bind:user"
+ ],
+ "queries": [
+  "user.home",
+  "java.version",
+  "file.separator",
+  "PID",
+  "a",
+  "k"
+ ],
+ "subs": [
+  "user",
+  "app"
+ ]
+}

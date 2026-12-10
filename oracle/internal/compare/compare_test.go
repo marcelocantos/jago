@@ -633,3 +633,16 @@ func TestLeniencesListEveryVaryingPosition(t *testing.T) {
 		}
 	}
 }
+
+// TestEqualInstantsStayEqual: the reference wrote one instant into the
+// answer, the insert and the row; a candidate whose row carries another
+// instant, even a microsecond apart, fails.
+func TestEqualInstantsStayEqual(t *testing.T) {
+	n := noiseUs(t)
+	c := fixture(id4, us4)
+	c.State["things"].Rows[0]["created_at"] = "tstz:2026-12-11T07:00:00.456790Z"
+	rep := CompareCase(fixture(id1, us1), c, n, opts)
+	if rep.Result != model.ResultFail || !strings.Contains(fmt.Sprint(rep.Differences), "must equal") {
+		t.Fatalf("an instant split from its group must fail: %+v", rep.Differences)
+	}
+}

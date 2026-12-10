@@ -112,6 +112,7 @@ func semantic(name string, c *model.Case, n *model.CaseNoise, o project.Options)
 	try("every generated instant one second later", mutant, n, ok)
 	// Truncation is judged by the replay-wide precision test.
 	if mutant, ok = rewriteClock(c, n, func(t time.Time) string { return t.Truncate(time.Second).UTC().Format(time.RFC3339) }); ok && hasDigits(n) {
+		// Judged by the replay-wide precision test, on this case alone.
 		rep := Compare(&CompareArgs{Ref: map[string]*model.Case{name: c}, RefOrder: []string{name},
 			Cand: map[string]*model.Case{name: mutant}, Noise: &model.Noise{Cases: map[string]*model.CaseNoise{name: n}}, Options: o})
 		m := Mutation{Case: name, Channel: "semantic", What: "every generated instant truncated to a whole second", Noticed: rep.Result != model.ResultPass}
@@ -248,13 +249,26 @@ func rehttp(mut, orig []model.Exchange) []model.Exchange {
 	return mut
 }
 
+// hasDigits reports whether truncating every generated instant of the
+// case to whole seconds would reach the precision test's significance:
+// a case whose only instant has millisecond digits cannot (10^-3).
 func hasDigits(n *model.CaseNoise) bool {
+	var obs []precisionObs
+	groups := map[int]bool{}
 	for _, e := range n.Entries {
-		if e.Class == project.ClassTime && e.Digits >= 3 {
-			return true
+		if e.Class != project.ClassTime || e.Digits == 0 {
+			continue
 		}
+		if e.Group > 0 {
+			if groups[e.Group] {
+				continue
+			}
+			groups[e.Group] = true
+		}
+		obs = append(obs, precisionObs{refDigits: e.Digits, digits: 0})
 	}
-	return false
+	p, _, _ := precisionTest(obs)
+	return len(obs) > 0 && p <= PrecisionAlpha
 }
 
 var andRE = regexp.MustCompile(`(?i)\s+AND\s+[A-Za-z_."]+\s*=\s*\$\d+`)

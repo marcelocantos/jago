@@ -77,8 +77,16 @@ type Verdict struct {
 	// LadderFails is the kill criterion, fixed before the corpus was
 	// measured (docs/judgement-calls.md J15): with every common
 	// blocker supported, fewer than one write operation in ten closes.
-	LadderFails bool   `json:"lane_ladder_fails_as_headline"`
-	Statement   string `json:"statement"`
+	LadderFails bool `json:"lane_ladder_fails_as_headline"`
+	// The same count with only the blockers in each handler's own
+	// call tree, ignoring the code Spring applies around every
+	// request. Not the criterion: the closure counts startup-time
+	// consumers as cross-cutting, so the criterion's count is an
+	// upper bound on what blocks an operation and this is a lower
+	// bound. Reported so the verdict's sensitivity can be read.
+	WritesClosingOwnOnly int    `json:"write_operations_closing_with_common_supported_own_call_tree_only"`
+	OpsClosingOwnOnly    int    `json:"operations_closing_with_common_supported_own_call_tree_only"`
+	Statement            string `json:"statement"`
 }
 
 func rank(counts map[string]int) []Ranked {
@@ -266,6 +274,20 @@ func Aggregate(r *Report) {
 	pc := point(v.CommonBlockers)
 	v.WritesClosingWithCommon, v.OpsClosingWithCommon = pc.WriteClosing, pc.Closing
 	v.LadderFails = t.WriteOperations > 0 && v.WritesClosingWithCommon*10 < t.WriteOperations
+	for _, s := range r.Services {
+		for _, op := range s.Operations {
+			closes := true
+			for _, b := range op.OwnBlockers {
+				closes = closes && position[b] <= v.CommonBlockers
+			}
+			if closes {
+				v.OpsClosingOwnOnly++
+				if op.Write {
+					v.WritesClosingOwnOnly++
+				}
+			}
+		}
+	}
 	var sb strings.Builder
 	fmt.Fprintf(&sb, "%d services measured, %d operations (%d writes), %d distinct blockers. ", t.Services, t.Operations, t.WriteOperations, len(order))
 	fmt.Fprintf(&sb, "Today %d operations close (%d writes). ", t.OperationsClosing, t.WriteOperationsClose)
@@ -281,5 +303,6 @@ func Aggregate(r *Report) {
 	} else {
 		sb.WriteString("By the criterion fixed before the census (fewer than one write in ten closing with every common blocker supported), the lane ladder is not refuted.")
 	}
+	fmt.Fprintf(&sb, " For information, and not the criterion: counting only the blockers in each handler's own call tree, and none of the code Spring applies around every request, %d of %d operations and %d of %d write operations would close with the common blockers supported.", v.OpsClosingOwnOnly, t.Operations, v.WritesClosingOwnOnly, t.WriteOperations)
 	v.Statement = sb.String()
 }

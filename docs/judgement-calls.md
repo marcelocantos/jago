@@ -802,3 +802,33 @@ not yet adopt modules: they take a jar, not a checkout. The pilot
 entry before a multi-module service can be converted.
 
 **Reversal cost.** Low.
+
+## J25. A second reading beside the kill criterion, without changing it
+
+**Question.** On the pilot (reitti) 83 of the 95 blockers of the write
+operation are met only in code Spring applies around every request,
+and some of that code acts at startup or in the background (a Flyway
+customizer, the Quartz configuration, a cache-clearing startup
+listener). The closure counts a bean method as cross-cutting whenever
+the framework, not the application, consumes its product, without
+telling a request-time consumer from a startup-time one. The census
+criterion (J15) uses that closure. Does the criterion change?
+
+**Choice.** No. The criterion was fixed before the corpus was
+measured and stays as it is. The census now also reports, labelled
+"for information, and not the criterion", how many operations and
+writes would close with the common blockers supported if only the
+blockers in each handler's own call tree counted. The criterion's
+count is an upper bound on what blocks an operation; the second is a
+lower bound, since security, filters and advice really do run on each
+request. If the two readings disagree, the report shows it and the
+verdict is read with that in mind.
+
+**Alternatives.** Refine the closure now (a list of framework
+families whose consumers never run on a request): rejected for this
+pass, because each entry is a soundness judgement of the kind J22
+records, and changing the measure after seeing results is what the
+pre-registration exists to prevent. It is the right next step if the
+two readings diverge.
+
+**Reversal cost.** None: one more number in the report.

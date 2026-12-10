@@ -107,6 +107,11 @@ type Operation struct {
 	// question of how much must be modelled before the operation
 	// closes.
 	Blockers []string `json:"blockers"`
+	// OwnBlockers are the blockers first met in the handler's own
+	// call tree; the rest are met only in code Spring applies around
+	// the operation (filters, security configuration, advice, bean
+	// methods whose product the framework consumes).
+	OwnBlockers []string `json:"own_blockers"`
 }
 
 var stereotypes = map[string]string{
@@ -179,11 +184,12 @@ func Measure(name string, app *appjar.App, cat *packs.Catalog, model *packs.Mode
 		default:
 			o.Write = true
 		}
+		o.Blockers, o.OwnBlockers = []string{}, []string{}
 		for _, b := range res.Blockers {
 			o.Blockers = append(o.Blockers, b.Kind+" "+b.Name)
-		}
-		if o.Blockers == nil {
-			o.Blockers = []string{}
+			if !b.CrossCutting {
+				o.OwnBlockers = append(o.OwnBlockers, b.Kind+" "+b.Name)
+			}
 		}
 		s.Operations = append(s.Operations, o)
 	}

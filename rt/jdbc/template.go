@@ -4,6 +4,8 @@
 package jdbc
 
 import (
+	"strings"
+
 	"github.com/marcelocantos/jago/rt/java"
 	"github.com/marcelocantos/jago/rt/tx/dao"
 )
@@ -45,6 +47,10 @@ type BatchPreparedStatementSetter = any
 type Template struct {
 	java.Object
 	ds *DataSource
+	// Statement settings, -1 when not set (JdbcTemplate's defaults).
+	fetchSize    int32
+	maxRows      int32
+	queryTimeout int32
 }
 
 var templateClass = java.JDKClass("org.springframework.jdbc.core.JdbcTemplate")
@@ -53,35 +59,88 @@ func (t *Template) Class_() *java.Class { return templateClass }
 
 // NewTemplate is new JdbcTemplate(dataSource).
 func NewTemplate(ds *DataSource) *Template {
-	t := &Template{ds: ds}
+	t := &Template{ds: ds, fetchSize: -1, maxRows: -1, queryTimeout: -1}
 	t.SetSelf(t)
 	return t
 }
 
+// SetFetchSize, SetMaxRows and SetQueryTimeout are the setters of
+// those names: applied to every statement the template creates.
+func (t *Template) SetFetchSize(rows int32)       { t.fetchSize = rows }
+func (t *Template) GetFetchSize() int32           { return t.fetchSize }
+func (t *Template) SetMaxRows(rows int32)         { t.maxRows = rows }
+func (t *Template) GetMaxRows() int32             { return t.maxRows }
+func (t *Template) SetQueryTimeout(seconds int32) { t.queryTimeout = seconds }
+func (t *Template) GetQueryTimeout() int32        { return t.queryTimeout }
+
+// templateKeys is what the pack knows below spring.jdbc.
+var templateKeys = &keyTable{
+	prefix: "spring.jdbc",
+	implemented: []string{"template.fetch-size", "template.max-rows", "template.query-timeout",
+		// Accepted only with the value that is the pack's behaviour.
+		"template.ignore-warnings", "template.skip-results-processing", "template.skip-undeclared-results",
+		"template.results-map-case-insensitive"},
+}
+
 // NewTemplateFromEnv builds the JdbcTemplate bean Spring Boot
-// configures. The spring.jdbc.template.* settings (fetch size, row
-// limit, query timeout) are not implemented: setting one is an error.
+// configures (JdbcTemplateConfiguration): spring.jdbc.template.fetch-size,
+// max-rows and query-timeout become the template's statement
+// settings. The settings about SQL warnings and stored procedure
+// results are accepted only at their defaults; any other key under
+// spring.jdbc is an error naming it.
 func NewTemplateFromEnv(ds *DataSource, env Properties) (*Template, error) {
-	for _, key := range []string{"fetch-size", "max-rows", "query-timeout", "ignore-warnings", "skip-results-processing",
-		"skip-undeclared-results", "results-map-case-insensitive"} {
-		for _, form := range []string{key, camel(key)} {
-			if v, ok := env.Get("spring.jdbc.template." + form); ok && v != "" {
-				return nil, fmtError("configuration key spring.jdbc.template.%s is not supported", key)
-			}
+	conf, err := templateKeys.bind(env)
+	if err != nil {
+		return nil, err
+	}
+	t := NewTemplate(ds)
+	if n, ok, err := conf.integer("template.fetch-size"); err != nil {
+		return nil, err
+	} else if ok {
+		t.fetchSize = int32(n)
+	}
+	if n, ok, err := conf.integer("template.max-rows"); err != nil {
+		return nil, err
+	} else if ok {
+		t.maxRows = int32(n)
+	}
+	if v, ok := conf.get("template.query-timeout"); ok && strings.TrimSpace(v) != "" {
+		secs, err := springSeconds(v)
+		if err != nil {
+			return nil, err
+		}
+		t.queryTimeout = secs
+	}
+	for key, def := range map[string]bool{"template.ignore-warnings": true, "template.skip-results-processing": false,
+		"template.skip-undeclared-results": false, "template.results-map-case-insensitive": false} {
+		if on, err := conf.boolean(key, def); err != nil {
+			return nil, err
+		} else if on != def {
+			return nil, fmtError("spring.jdbc.%s=%t is not supported", key, on)
 		}
 	}
-	return NewTemplate(ds), nil
+	return t, nil
 }
 
 // GetDataSource is getDataSource.
 func (t *Template) GetDataSource() *DataSource { return t.ds }
 
-// applyStatementSettings is JdbcTemplate.applyStatementSettings: with
-// a transaction timeout, the remaining time is checked before each
-// statement.
-func (t *Template) applyStatementSettings(th *java.Thread) {
+// applyStatementSettings is JdbcTemplate.applyStatementSettings: the
+// template's fetch size and row limit, and as query timeout the time
+// left of the transaction's timeout (DataSourceUtils.applyTimeout;
+// past the deadline that raises TransactionTimedOutException) or else
+// the template's own.
+func (t *Template) applyStatementSettings(th *java.Thread, st *Statement) {
+	if t.fetchSize != -1 {
+		st.SetFetchSize(t.fetchSize)
+	}
+	if t.maxRows != -1 {
+		st.SetMaxRows(t.maxRows)
+	}
 	if holder := holderOf(th, t.ds); holder != nil && holder.deadline != nil {
-		holder.timeToLiveSeconds(t.ds.zone)
+		st.SetQueryTimeout(holder.timeToLiveSeconds(t.ds.zone))
+	} else if t.queryTimeout >= 0 {
+		st.SetQueryTimeout(t.queryTimeout)
 	}
 }
 
@@ -109,7 +168,8 @@ func constant(s string) func() string { return func() string { return s } }
 func (t *Template) statement(th *java.Thread, sql func() string, action func(st *Statement) any) any {
 	return t.withConnection(th, "StatementCallback", sql, func(con *Connection) any {
 		st := con.CreateStatement()
-		t.applyStatementSettings(th)
+		defer st.Close()
+		t.applyStatementSettings(th, st)
 		return action(st)
 	})
 }
@@ -120,7 +180,8 @@ func (t *Template) statement(th *java.Thread, sql func() string, action func(st 
 func (t *Template) prepared(th *java.Thread, sql string, psc func(con *Connection) *PreparedStatement, action func(ps *PreparedStatement) any) any {
 	return t.withConnection(th, "PreparedStatementCallback", constant(sql), func(con *Connection) any {
 		ps := psc(con)
-		t.applyStatementSettings(th)
+		defer ps.Close()
+		t.applyStatementSettings(th, &ps.Statement)
 		return action(ps)
 	})
 }
@@ -200,7 +261,16 @@ func (t *Template) ExecuteStatementCallback(th *java.Thread, action StatementCal
 
 // ExecuteConnectionCallback is execute(ConnectionCallback).
 func (t *Template) ExecuteConnectionCallback(th *java.Thread, action ConnectionCallback) any {
-	return t.withConnection(th, "ConnectionCallback", constant(java.NullString), func(con *Connection) any { return action(th, con) })
+	return t.withConnection(th, "ConnectionCallback", constant(java.NullString), func(con *Connection) any {
+		// JdbcTemplate.createConnectionProxy: the callback's connection
+		// ignores close and applies the template's statement settings
+		// to every statement it creates.
+		proxy := *con
+		proxy.suppressClose = true
+		proxy.onStatement = func(st *Statement) { t.applyStatementSettings(th, st) }
+		proxy.SetSelf(&proxy)
+		return action(th, &proxy)
+	})
 }
 
 // Update is update(sql): a static statement.
@@ -594,7 +664,16 @@ func (t *Template) BatchUpdateParameterized(th *java.Thread, sql string, batchAr
 			ps.AddBatch()
 			n++
 			if n%int(batchSize) == 0 || i == len(items)-1 {
-				counts = append(counts, ps.ExecuteBatch())
+				var group []int32
+				if thrown := catch(func() { group = ps.ExecuteBatch() }); thrown != nil {
+					// A failed batch is reported with the counts of the
+					// batches before it.
+					if original, ok := java.Caught(thrown).(BatchUpdateThrowable); ok {
+						throwJava(newAggregatedBatchUpdateException(counts, original))
+					}
+					panic(thrown)
+				}
+				counts = append(counts, group)
 			}
 		}
 		if counts == nil {

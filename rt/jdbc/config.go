@@ -5,6 +5,7 @@ package jdbc
 
 import (
 	"fmt"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -12,6 +13,179 @@ import (
 
 func fmtError(format string, args ...any) error {
 	return fmt.Errorf("rt/jdbc: "+format, args...)
+}
+
+// Properties is the configuration the packs read. rt/config's
+// *Environment is one: Get is Environment.getProperty, with Spring
+// Boot's relaxed names, and Bind lists every name set below a prefix,
+// spelt as its source spells it.
+type Properties interface {
+	Get(key string) (string, bool)
+	Bind(prefix string) (map[string]string, error)
+}
+
+// uniform is the form in which Spring Boot's binder compares a
+// property name with a bean property: lower case, without dashes or
+// underscores. The dots go too, because a name from an environment
+// variable has a dot wherever the variable had an underscore
+// (SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE arrives as
+// hikari.maximum.pool.size).
+func uniform(name string) string {
+	var b strings.Builder
+	for _, r := range strings.ToLower(name) {
+		if r != '-' && r != '_' && r != '.' {
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
+}
+
+// keyTable is the keys a pack knows below one prefix, in canonical
+// kebab-case.
+type keyTable struct {
+	prefix string
+	// implemented keys have an effect; noEffect keys are accepted and
+	// change nothing a service or the database can observe; refused
+	// keys are known and not implemented.
+	implemented []string
+	noEffect    []string
+	refused     []string
+	// maps are keys whose value is a map (free keys below them).
+	maps []string
+}
+
+// bound is what a configuration sets below a prefix.
+type bound struct {
+	table *keyTable
+	env   Properties
+	// set holds the canonical keys present.
+	set map[string]bool
+	// maps holds the entries of map-valued keys, by canonical key.
+	maps map[string]map[string]string
+}
+
+// bind lists what the configuration sets below the table's prefix,
+// whatever relaxed spelling it uses (maximumPoolSize,
+// maximum_pool_size, MAXIMUM-POOL-SIZE, an environment variable), and
+// refuses by name a key that is not implemented or not known. Nothing
+// under the prefix is ignored silently.
+func (t *keyTable) bind(env Properties) (*bound, error) {
+	b := &bound{table: t, env: env, set: map[string]bool{}, maps: map[string]map[string]string{}}
+	if env == nil {
+		return b, nil
+	}
+	canonical := map[string]string{}
+	for _, k := range t.implemented {
+		canonical[uniform(k)] = k
+	}
+	for _, k := range t.noEffect {
+		canonical[uniform(k)] = k
+	}
+	refused := map[string]string{}
+	for _, k := range t.refused {
+		refused[uniform(k)] = k
+	}
+	raw, err := env.Bind(t.prefix)
+	if err != nil {
+		return nil, fmtError("%s: %v", t.prefix, err)
+	}
+	names := make([]string, 0, len(raw))
+	for name := range raw {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+next:
+	for _, name := range names {
+		u := uniform(name)
+		if k, ok := canonical[u]; ok {
+			b.set[k] = true
+			continue
+		}
+		if k, ok := refused[u]; ok {
+			return nil, fmtError("configuration key %s.%s is not supported", t.prefix, k)
+		}
+		// A map-valued key: its leading elements name the map, the
+		// rest is the entry's own key.
+		elements := strings.Split(name, ".")
+		for _, m := range t.maps {
+			for i := 1; i < len(elements); i++ {
+				if uniform(strings.Join(elements[:i], ".")) == uniform(m) {
+					if b.maps[m] == nil {
+						b.maps[m] = map[string]string{}
+					}
+					b.maps[m][strings.Join(elements[i:], ".")] = raw[name]
+					continue next
+				}
+			}
+		}
+		return nil, fmtError("configuration key %s.%s is not supported", t.prefix, name)
+	}
+	return b, nil
+}
+
+// get returns the value of a canonical key, by the configuration's own
+// precedence among the spellings it was given in.
+func (b *bound) get(keys ...string) (string, bool) {
+	for _, k := range keys {
+		if !b.set[k] {
+			continue
+		}
+		if v, ok := b.env.Get(b.table.prefix + "." + k); ok {
+			return v, true
+		}
+	}
+	return "", false
+}
+
+// springBool is Spring's String to Boolean conversion
+// (StringToBooleanConverter): true, on, yes, 1 and false, off, no, 0,
+// in any case, surrounded by any white space.
+func springBool(v string) (value, ok bool) {
+	switch strings.ToLower(strings.TrimSpace(v)) {
+	case "true", "on", "yes", "1":
+		return true, true
+	case "false", "off", "no", "0":
+		return false, true
+	}
+	return false, false
+}
+
+func (b *bound) boolean(key string, def bool) (bool, error) {
+	v, ok := b.get(key)
+	if !ok || strings.TrimSpace(v) == "" {
+		return def, nil
+	}
+	value, ok := springBool(v)
+	if !ok {
+		return false, fmtError("%s.%s=%s is not a boolean", b.table.prefix, key, v)
+	}
+	return value, nil
+}
+
+// integer reads a whole number as Spring's NumberUtils.parseNumber
+// does: white space anywhere is dropped, and 0x, 0X or # introduce
+// hexadecimal.
+func (b *bound) integer(key string) (int64, bool, error) {
+	v, ok := b.get(key)
+	if !ok {
+		return 0, false, nil
+	}
+	text := strings.Join(strings.Fields(v), "")
+	digits, base, sign := text, 10, ""
+	if strings.HasPrefix(digits, "-") || strings.HasPrefix(digits, "+") {
+		sign, digits = digits[:1], digits[1:]
+	}
+	switch {
+	case strings.HasPrefix(digits, "0x"), strings.HasPrefix(digits, "0X"):
+		digits, base = digits[2:], 16
+	case strings.HasPrefix(digits, "#"):
+		digits, base = digits[1:], 16
+	}
+	n, err := strconv.ParseInt(sign+digits, base, 64)
+	if err != nil || digits == "" {
+		return 0, false, fmtError("%s.%s=%s is not a number", b.table.prefix, key, v)
+	}
+	return n, true, nil
 }
 
 // springSeconds reads a Spring Boot Duration property whose default

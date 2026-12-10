@@ -95,7 +95,7 @@ var ignoredProps = map[string]bool{
 	"binaryTransfer": true, "binaryTransferEnable": true, "binaryTransferDisable": true,
 	"loggerLevel": true, "loggerFile": true, "logUnclosedConnections": true, "logServerErrorDetail": false,
 	"assumeMinServerVersion": true, "tcpKeepAlive": true, "tcpNoDelay": true, "databaseMetadataCacheFields": true,
-	"databaseMetadataCacheFieldsMiB": true, "sendBufferSize": true, "receiveBufferSize": true, "disableColumnSanitiser": true,
+	"databaseMetadataCacheFieldsMiB": true, "sendBufferSize": true, "receiveBufferSize": true,
 }
 
 // Driver properties accepted only with the value that is this pack's
@@ -115,6 +115,8 @@ var fixedProps = map[string][]string{
 	"logServerErrorDetail":      {"true"},
 	"gssEncMode":                {"allow", "disable", "prefer"},
 	"stringtype":                {"varchar", "unspecified"},
+	// true would make ResultSet.findColumn match labels exactly.
+	"disableColumnSanitiser": {"false"},
 }
 
 // Options is what the URL's properties ask of the driver.
@@ -129,6 +131,9 @@ type Options struct {
 	SSLKey          string
 	ServerOptions   string
 	ConnectTimeout  time.Duration
+	// LoginTimeout bounds the whole of establishing a connection
+	// (loginTimeout); zero leaves it to the pool.
+	LoginTimeout time.Duration
 	// StringTypeUnspecified is stringtype=unspecified: strings are
 	// sent without a parameter type.
 	StringTypeUnspecified bool
@@ -182,14 +187,19 @@ func (u *URL) DriverOptions() (*Options, error) {
 			o.SSLCert = v
 		case "sslkey":
 			o.SSLKey = v
-		case "connectTimeout", "loginTimeout":
+		case "connectTimeout":
 			n, err := strconv.Atoi(v)
 			if err != nil || n < 0 {
 				return nil, fmt.Errorf("data source URL property %s=%s is not a number of seconds", k, v)
 			}
-			if k == "connectTimeout" {
-				o.ConnectTimeout = time.Duration(n) * time.Second
+			o.ConnectTimeout = time.Duration(n) * time.Second
+		case "loginTimeout":
+			// Seconds, with a fraction allowed (Driver.timeout).
+			f, err := strconv.ParseFloat(v, 32)
+			if err != nil || f < 0 {
+				return nil, fmt.Errorf("data source URL property %s=%s is not a number of seconds", k, v)
 			}
+			o.LoginTimeout = time.Duration(f * float64(time.Second))
 		default:
 			if allowed, ok := fixedProps[k]; ok {
 				found := false

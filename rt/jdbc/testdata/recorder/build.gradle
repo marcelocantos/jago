@@ -32,6 +32,11 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-jdbc'
     implementation 'com.fasterxml.jackson.core:jackson-databind'
     implementation 'org.postgresql:postgresql'
+    // What the pilot service's JDBC repositories use besides spring-jdbc.
+    implementation 'org.springframework:spring-orm'
+    implementation('org.springframework.data:spring-data-jdbc-core:1.2.1.RELEASE') {
+        transitive = false
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -50,7 +55,7 @@ tasks.register('recordedVersions') {
     doLast {
         rc.resolvedConfiguration.resolvedArtifacts
             .collect { it.moduleVersion.id }
-            .findAll { it.name in ['spring-boot', 'spring-jdbc', 'spring-tx', 'HikariCP', 'postgresql'] }
+            .findAll { it.name in ['spring-boot', 'spring-jdbc', 'spring-tx', 'spring-orm', 'spring-data-jdbc-core', 'HikariCP', 'postgresql'] }
             .sort { it.name }
             .each { println "@@version ${it.name} ${it.version}" }
     }

@@ -59,9 +59,9 @@ type ManagerArgs struct {
 	// savepoints. A data source transaction manager allows it.
 	NestedTransactionAllowed bool
 	// DefaultTimeout, in seconds, applies to a transaction that
-	// declares none; 0 or TimeoutDefault for no timeout
-	// (spring.transaction.default-timeout).
-	DefaultTimeout int32
+	// declares none (spring.transaction.default-timeout); nil for no
+	// timeout. Zero is a timeout: the transaction expires at once.
+	DefaultTimeout *int32
 	// RollbackOnCommitFailure rolls back when the commit call fails
 	// (spring.transaction.rollback-on-commit-failure).
 	RollbackOnCommitFailure bool
@@ -87,13 +87,34 @@ func (m *Manager) Class_() *java.Class { return managerClass }
 // NewManager builds a transaction manager over a resource manager.
 func NewManager(args *ManagerArgs) *Manager {
 	m := &Manager{rm: args.Resources, nestedAllowed: args.NestedTransactionAllowed,
-		defaultTimeout: args.DefaultTimeout, rollbackOnCommitFailure: args.RollbackOnCommitFailure}
-	if m.defaultTimeout == 0 {
-		m.defaultTimeout = TimeoutDefault
-	}
+		defaultTimeout: TimeoutDefault, rollbackOnCommitFailure: args.RollbackOnCommitFailure}
 	m.SetSelf(m)
+	if args.DefaultTimeout != nil {
+		m.SetDefaultTimeout(*args.DefaultTimeout)
+	}
 	return m
 }
+
+// SetDefaultTimeout is setDefaultTimeout: the timeout, in seconds, of
+// a transaction that declares none. Zero is a timeout that has already
+// expired; TimeoutDefault is none.
+func (m *Manager) SetDefaultTimeout(seconds int32) {
+	if seconds < TimeoutDefault {
+		e := java.New1((*InvalidTimeoutException).InitM, "Invalid default timeout")
+		e.timeout = seconds
+		panic(java.Throw(e, ""))
+	}
+	m.defaultTimeout = seconds
+}
+
+// GetDefaultTimeout is getDefaultTimeout.
+func (m *Manager) GetDefaultTimeout() int32 { return m.defaultTimeout }
+
+// SetRollbackOnCommitFailure is setRollbackOnCommitFailure.
+func (m *Manager) SetRollbackOnCommitFailure(on bool) { m.rollbackOnCommitFailure = on }
+
+// IsRollbackOnCommitFailure is isRollbackOnCommitFailure.
+func (m *Manager) IsRollbackOnCommitFailure() bool { return m.rollbackOnCommitFailure }
 
 // Resources returns the resource manager.
 func (m *Manager) Resources() ResourceManager { return m.rm }

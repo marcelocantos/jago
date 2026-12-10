@@ -814,5 +814,8 @@ func TestFixtures(t *testing.T) {
 	for name, s := range moreScenarios {
 		all[name] = s
 	}
+	for name, s := range reviewTxScenarios(suite.Postgres()) {
+		all[name] = s
+	}
 	suite.Replay(t, "tx", all)
 }

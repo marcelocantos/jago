@@ -31,8 +31,15 @@ type PoolConfig struct {
 	// Isolation is the configured transactionIsolation, 0 for the
 	// server's default.
 	Isolation int
-	// InitSQL is connectionInitSql, run once on each new connection.
+	// Schema is HikariCP's schema setting, applied to each new
+	// connection with pgjdbc's setSchema; InitSQL is connectionInitSql,
+	// run after it as a statement of its own.
+	Schema  string
 	InitSQL string
+	// NoFailFast is a negative initializationFailTimeout: a first
+	// connection that cannot be made is retried until the connection
+	// timeout like any other, instead of failing the pool's start.
+	NoFailFast bool
 }
 
 // aliveBypassWindow is HikariCP's: a connection idle for longer is
@@ -128,7 +135,7 @@ func (p *Pool) Get(ctx context.Context) (*PooledConn, *SQLError) {
 			p.lastFailure = err
 			p.mu.Unlock()
 			p.signal()
-			if first {
+			if first && !p.cfg.NoFailFast {
 				// HikariCP fails fast when its first connection
 				// cannot be made.
 				return nil, &SQLError{Class: ClassPoolInitialization, Runtime: true, Cause: err,
@@ -219,7 +226,15 @@ func (p *Pool) open(ctx context.Context, first bool) (*Conn, *SQLError) {
 			return fail(err)
 		}
 	}
-	if sql := strings.TrimSpace(p.cfg.InitSQL); sql != "" {
+	if p.cfg.Schema != "" {
+		// PgConnection.setSchema: a statement of its own, and no
+		// commit follows it.
+		st := NewStatement(conn)
+		if _, err := st.ExecuteUpdate(ctx, "SET SESSION search_path TO '"+EscapeLiteral(p.cfg.Schema)+"'"); err != nil {
+			return fail(err)
+		}
+	}
+	if sql := p.cfg.InitSQL; sql != "" {
 		st := NewStatement(conn)
 		if _, err := st.Execute(ctx, sql); err != nil {
 			return fail(err)
@@ -400,7 +415,16 @@ func (pc *PooledConn) Rollback(ctx context.Context) *SQLError {
 	return err
 }
 
-// SetSavepoint is Connection.setSavepoint(name).
+// NextSavepointID is the id of the next unnamed savepoint of the
+// physical connection.
+func (pc *PooledConn) NextSavepointID() (int, *SQLError) {
+	if pc.conn == nil {
+		return 0, errClosed
+	}
+	return pc.conn.NextSavepointID(), nil
+}
+
+// SetSavepoint is Connection.setSavepoint.
 func (pc *PooledConn) SetSavepoint(ctx context.Context, name string) *SQLError {
 	if pc.conn == nil {
 		return errClosed
@@ -435,6 +459,37 @@ func (pc *PooledConn) Run(ctx context.Context, queries []Bound, suppressBegin bo
 	}
 	res, err := pc.conn.Run(ctx, queries, suppressBegin)
 	return res, pc.check(err)
+}
+
+// NewPortal names a cursor on the physical connection.
+func (pc *PooledConn) NewPortal() string {
+	if pc.conn == nil {
+		return ""
+	}
+	return pc.conn.NewPortal()
+}
+
+// Fetch reads more rows of a cursor.
+func (pc *PooledConn) Fetch(ctx context.Context, portal string, rows int32) (*Result, *SQLError) {
+	if pc.conn == nil {
+		return nil, errClosed
+	}
+	res, err := pc.conn.Fetch(ctx, portal, rows)
+	return res, pc.check(err)
+}
+
+// ClosePortal closes a cursor with the next exchange.
+func (pc *PooledConn) ClosePortal(portal string) {
+	if pc.conn != nil {
+		pc.conn.ClosePortal(portal)
+	}
+}
+
+// Cancel cancels what the connection is running.
+func (pc *PooledConn) Cancel() {
+	if conn := pc.conn; conn != nil {
+		conn.Cancel()
+	}
 }
 
 // Close is Connection.close on the proxy: the connection goes back to

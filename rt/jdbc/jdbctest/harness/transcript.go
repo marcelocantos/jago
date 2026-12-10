@@ -55,9 +55,26 @@ type Transcript struct {
 
 var (
 	executePrefix = regexp.MustCompile(`^execute [^:]*: `)
-	// Statements a driver issues for itself when it opens or
-	// validates a connection.
-	housekeeping = regexp.MustCompile(`(?s)^(|SET extra_float_digits = 3|SET application_name = '[^']*'|SELECT .*\bpg_catalog\.pg_(type|class)\b.*)$`)
+	// Statements a driver issues for itself: session setup when it
+	// opens a connection, the empty validation query, and pgjdbc's
+	// type-name and result-column catalogue lookups (cached per
+	// connection, so whether one is sent depends on the connection's
+	// history). Each is matched by its fixed beginning, so that the
+	// metadata queries an application asks for (DatabaseMetaData
+	// getTables and getColumns, which SimpleJdbcInsert uses) stay in
+	// the compared transcript.
+	housekeeping = regexp.MustCompile(`(?s)^(` + strings.Join([]string{
+		``,
+		`SET extra_float_digits = 3`,
+		`SET application_name = '[^']*'`,
+		`SELECT c\.oid, a\.attnum, a\.attname, c\.relname, n\.nspname, a\.attnotnull OR .*`,
+		`SELECT n\.nspname = ANY\(current_schemas\(true\)\), n\.nspname, t\.typname FROM pg_catalog\.pg_type t .*`,
+		`SELECT typinput='pg_catalog\.array_in'::regproc as is_array, typtype, typname, pg_type\.oid .*`,
+		`SELECT pg_type\.oid, typname .*FROM pg_catalog\.pg_type .*`,
+		`SELECT e\.typdelim FROM pg_catalog\.pg_type t, pg_catalog\.pg_type e .*`,
+		`SELECT e\.oid, n\.nspname = ANY\(current_schemas\(true\)\), n\.nspname, e\.typname FROM pg_catalog\.pg_type t .*`,
+		`SELECT t\.typarray, arr\.typname .*`,
+	}, "|") + `)$`)
 )
 
 func buildTranscript(lines []logLine) *Transcript {

@@ -1,0 +1,821 @@
+{
+  "scenario": "jdbc/typed-insert-read",
+  "steps": [
+    {
+      "name": "insert",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "all-nulls",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "sql-timestamp",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "string-into-jsonb",
+      "exception": {
+        "class": "org.springframework.jdbc.BadSqlGrammarException",
+        "message": "PreparedStatementCallback; bad SQL grammar [UPDATE typed SET c_jsonb = ? WHERE id = 3]",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: column \"c_jsonb\" is of type jsonb but expression is of type character varying\n  Hint: You will need to rewrite or cast the expression.\n  Position: 28",
+          "sql_state": "42804"
+        }
+      }
+    },
+    {
+      "name": "string-into-jsonb-cast",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "string-into-uuid",
+      "exception": {
+        "class": "org.springframework.jdbc.BadSqlGrammarException",
+        "message": "PreparedStatementCallback; bad SQL grammar [UPDATE typed SET c_uuid = ? WHERE id = 3]",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: column \"c_uuid\" is of type uuid but expression is of type character varying\n  Hint: You will need to rewrite or cast the expression.\n  Position: 27",
+          "sql_state": "42804"
+        }
+      }
+    },
+    {
+      "name": "string-into-int",
+      "exception": {
+        "class": "org.springframework.jdbc.BadSqlGrammarException",
+        "message": "PreparedStatementCallback; bad SQL grammar [UPDATE typed SET c_int4 = ? WHERE id = 3]",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: column \"c_int4\" is of type integer but expression is of type character varying\n  Hint: You will need to rewrite or cast the expression.\n  Position: 27",
+          "sql_state": "42804"
+        }
+      }
+    },
+    {
+      "name": "int-into-text",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "long-into-int4",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "int-into-numeric",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "double-into-numeric",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "row-3",
+      "value": {
+        "type": "map",
+        "class": "org.springframework.util.LinkedCaseInsensitiveMap",
+        "entries": [
+          [
+            {
+              "type": "java.lang.String",
+              "value": "id"
+            },
+            {
+              "type": "java.lang.Integer",
+              "value": "3"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_bool"
+            },
+            {
+              "type": "java.lang.Boolean",
+              "value": "false"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_int2"
+            },
+            {
+              "type": "java.lang.Integer",
+              "value": "-3"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_int4"
+            },
+            {
+              "type": "java.lang.Integer",
+              "value": "6"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_int8"
+            },
+            {
+              "type": "java.lang.Long",
+              "value": "-9000000000"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_float4"
+            },
+            {
+              "type": "java.lang.Float",
+              "value": "3dcccccd",
+              "text": "0.1"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_float8"
+            },
+            {
+              "type": "java.lang.Double",
+              "value": "3fb999999999999a",
+              "text": "0.1"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_numeric"
+            },
+            {
+              "type": "java.math.BigDecimal",
+              "value": "6.500000"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_text"
+            },
+            {
+              "type": "java.lang.String",
+              "value": "5"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_varchar"
+            },
+            {
+              "type": "java.lang.String",
+              "value": "v"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_char"
+            },
+            {
+              "type": "java.lang.String",
+              "value": "c    "
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_date"
+            },
+            {
+              "type": "java.sql.Date",
+              "value": "2024-07-01"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_time"
+            },
+            {
+              "type": "java.sql.Time",
+              "value": "23:59:59"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_ts"
+            },
+            {
+              "type": "java.sql.Timestamp",
+              "value": "2024-07-01 08:00:00.123457"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_tstz"
+            },
+            {
+              "type": "java.sql.Timestamp",
+              "value": "2024-07-01 08:00:00.123457"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_uuid"
+            },
+            {
+              "type": "java.util.UUID",
+              "value": "00000000-0000-0000-0000-000000000001"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_bytea"
+            },
+            {
+              "type": "byte[]",
+              "value": "090807"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_jsonb"
+            },
+            {
+              "type": "org.postgresql.util.PGobject",
+              "value": "jsonb:{\"a\": 1}"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_ints"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "row-1",
+      "value": {
+        "type": "map",
+        "class": "org.springframework.util.LinkedCaseInsensitiveMap",
+        "entries": [
+          [
+            {
+              "type": "java.lang.String",
+              "value": "id"
+            },
+            {
+              "type": "java.lang.Integer",
+              "value": "1"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_bool"
+            },
+            {
+              "type": "java.lang.Boolean",
+              "value": "true"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_int2"
+            },
+            {
+              "type": "java.lang.Integer",
+              "value": "7"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_int4"
+            },
+            {
+              "type": "java.lang.Integer",
+              "value": "42"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_int8"
+            },
+            {
+              "type": "java.lang.Long",
+              "value": "9000000000"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_float4"
+            },
+            {
+              "type": "java.lang.Float",
+              "value": "3fc00000",
+              "text": "1.5"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_float8"
+            },
+            {
+              "type": "java.lang.Double",
+              "value": "4002000000000000",
+              "text": "2.25"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_numeric"
+            },
+            {
+              "type": "java.math.BigDecimal",
+              "value": "1234.560000"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_text"
+            },
+            {
+              "type": "java.lang.String",
+              "value": "text value"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_varchar"
+            },
+            {
+              "type": "java.lang.String",
+              "value": "varchar value"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_char"
+            },
+            {
+              "type": "java.lang.String",
+              "value": "ab   "
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_date"
+            },
+            {
+              "type": "java.sql.Date",
+              "value": "2024-02-29"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_time"
+            },
+            {
+              "type": "java.sql.Time",
+              "value": "13:45:10"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_ts"
+            },
+            {
+              "type": "java.sql.Timestamp",
+              "value": "2024-02-29 13:45:10.5"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_tstz"
+            },
+            {
+              "type": "java.sql.Timestamp",
+              "value": "2024-02-29 08:45:10.5"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_uuid"
+            },
+            {
+              "type": "java.util.UUID",
+              "value": "123e4567-e89b-12d3-a456-426614174000"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_bytea"
+            },
+            {
+              "type": "byte[]",
+              "value": "00017f80ff"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_jsonb"
+            },
+            {
+              "type": "org.postgresql.util.PGobject",
+              "value": "jsonb:{\"k\": [1, 2]}"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_ints"
+            },
+            {
+              "type": "java.sql.Array",
+              "value": "{1,2,3}"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "row-4",
+      "value": {
+        "type": "map",
+        "class": "org.springframework.util.LinkedCaseInsensitiveMap",
+        "entries": [
+          [
+            {
+              "type": "java.lang.String",
+              "value": "id"
+            },
+            {
+              "type": "java.lang.Integer",
+              "value": "4"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_bool"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_int2"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_int4"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_int8"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_float4"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_float8"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_numeric"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_text"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_varchar"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_char"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_date"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_time"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_ts"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_tstz"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_uuid"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_bytea"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_jsonb"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "c_ints"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        ]
+      }
+    }
+  ],
+  "tables": {
+    "account": [
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":100.00,\"active\":true,\"note\":null}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"second\"}",
+      "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"closed\"}"
+    ],
+    "audit": [],
+    "deferred_ref": [],
+    "entry": [
+      "{\"id\":1,\"account_id\":1,\"amount\":10.00,\"memo\":\"open\",\"created_at\":\"2024-03-01T09:30:00\"}",
+      "{\"id\":2,\"account_id\":1,\"amount\":-2.50,\"memo\":null,\"created_at\":\"2024-03-02T10:00:00\"}",
+      "{\"id\":3,\"account_id\":2,\"amount\":50.50,\"memo\":\"open\",\"created_at\":\"2024-03-03T11:15:30.123456\"}"
+    ],
+    "gadget": [],
+    "owners": [
+      "{\"id\":1,\"first_name\":\"George\",\"last_name\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}",
+      "{\"id\":2,\"first_name\":\"Betty\",\"last_name\":\"Davis\",\"address\":\"638 Cardinal Ave.\",\"city\":\"Sun Prairie\",\"telephone\":\"6085551749\"}",
+      "{\"id\":3,\"first_name\":\"Eduardo\",\"last_name\":\"Rodriquez\",\"address\":\"2693 Commerce St.\",\"city\":\"McFarland\",\"telephone\":\"6085558763\"}"
+    ],
+    "person": [
+      "{\"id\":1,\"name\":\"ann\",\"mood\":\"happy\",\"tags\":[\"a\",\"b\"]}",
+      "{\"id\":2,\"name\":\"ben\",\"mood\":null,\"tags\":null}"
+    ],
+    "pets": [
+      "{\"id\":1,\"name\":\"Leo\",\"birth_date\":\"2010-09-07\",\"type_id\":1,\"owner_id\":1}",
+      "{\"id\":2,\"name\":\"Basil\",\"birth_date\":\"2012-08-06\",\"type_id\":3,\"owner_id\":2}",
+      "{\"id\":3,\"name\":\"Rosy\",\"birth_date\":\"2011-04-17\",\"type_id\":2,\"owner_id\":3}",
+      "{\"id\":4,\"name\":\"Jewel\",\"birth_date\":\"2010-03-07\",\"type_id\":2,\"owner_id\":3}"
+    ],
+    "side.gadget": [],
+    "side.only_here": [],
+    "typed": [
+      "{\"id\":1,\"c_bool\":true,\"c_int2\":7,\"c_int4\":42,\"c_int8\":9000000000,\"c_float4\":1.5,\"c_float8\":2.25,\"c_numeric\":1234.560000,\"c_text\":\"text value\",\"c_varchar\":\"varchar value\",\"c_char\":\"ab   \",\"c_date\":\"2024-02-29\",\"c_time\":\"13:45:10\",\"c_ts\":\"2024-02-29T13:45:10.5\",\"c_tstz\":\"2024-02-29T13:45:10.5+00:00\",\"c_uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"c_bytea\":\"\\\\x00017f80ff\",\"c_jsonb\":{\"k\": [1, 2]},\"c_ints\":[1,2,3]}",
+      "{\"id\":2,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}",
+      "{\"id\":3,\"c_bool\":false,\"c_int2\":-3,\"c_int4\":6,\"c_int8\":-9000000000,\"c_float4\":0.1,\"c_float8\":0.1,\"c_numeric\":6.500000,\"c_text\":\"5\",\"c_varchar\":\"v\",\"c_char\":\"c    \",\"c_date\":\"2024-07-01\",\"c_time\":\"23:59:59\",\"c_ts\":\"2024-07-01T08:00:00.123457\",\"c_tstz\":\"2024-07-01T12:00:00.123457+00:00\",\"c_uuid\":\"00000000-0000-0000-0000-000000000001\",\"c_bytea\":\"\\\\x090807\",\"c_jsonb\":{\"a\": 1},\"c_ints\":null}",
+      "{\"id\":4,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}"
+    ],
+    "types": [
+      "{\"id\":1,\"name\":\"cat\"}",
+      "{\"id\":2,\"name\":\"dog\"}",
+      "{\"id\":3,\"name\":\"lizard\"}"
+    ],
+    "visits": [
+      "{\"id\":1,\"pet_id\":3,\"visit_date\":\"2013-01-01\",\"description\":\"rabies shot\"}",
+      "{\"id\":2,\"pet_id\":4,\"visit_date\":\"2013-01-02\",\"description\":\"rabies shot\"}",
+      "{\"id\":3,\"pet_id\":4,\"visit_date\":\"2013-01-03\",\"description\":\"neutered\"}",
+      "{\"id\":4,\"pet_id\":3,\"visit_date\":\"2013-01-04\",\"description\":\"spayed\"}"
+    ]
+  },
+  "transcript": {
+    "entries": [
+      {
+        "conn": 1,
+        "sql": "INSERT INTO typed (id, c_bool, c_int2, c_int4, c_int8, c_float4, c_float8, c_numeric, c_text, c_varchar, c_char, c_date, c_time, c_ts, c_tstz, c_uuid, c_bytea) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)",
+        "parameters": "$1 = '3', $2 = 'f', $3 = '-3', $4 = '123456', $5 = '-9000000000', $6 = '0.1', $7 = '0.1', $8 = '0.000001', $9 = 't', $10 = 'v', $11 = 'c', $12 = '1999-12-31', $13 = '23:59:59', $14 = '1999-12-31 23:59:59', $15 = '1999-12-31 18:59:59-05', $16 = '00000000-0000-0000-0000-000000000001', $17 = '\\x090807'",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO typed (id, c_bool, c_int2, c_int4, c_int8, c_float4, c_float8, c_numeric, c_text, c_varchar, c_char, c_date, c_time, c_ts, c_tstz, c_uuid, c_bytea) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO typed (id, c_bool, c_int2, c_int4, c_int8, c_float4, c_float8, c_numeric, c_text, c_varchar, c_char, c_date, c_time, c_ts, c_tstz, c_uuid, c_bytea) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)",
+        "parameters": "$1 = '4', $2 = NULL, $3 = NULL, $4 = NULL, $5 = NULL, $6 = NULL, $7 = NULL, $8 = NULL, $9 = NULL, $10 = NULL, $11 = NULL, $12 = NULL, $13 = NULL, $14 = NULL, $15 = NULL, $16 = NULL, $17 = NULL",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO typed (id, c_bool, c_int2, c_int4, c_int8, c_float4, c_float8, c_numeric, c_text, c_varchar, c_char, c_date, c_time, c_ts, c_tstz, c_uuid, c_bytea) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)"
+      },
+      {
+        "conn": 1,
+        "sql": "UPDATE typed SET c_ts = $1, c_tstz = $2, c_date = $3 WHERE id = 3",
+        "parameters": "$1 = '2024-07-01 08:00:00.123457', $2 = '2024-07-01 08:00:00.123457-04', $3 = '2024-07-01'",
+        "raw": "execute \u003cunnamed\u003e: UPDATE typed SET c_ts = $1, c_tstz = $2, c_date = $3 WHERE id = 3"
+      },
+      {
+        "conn": 1,
+        "error": "column \"c_jsonb\" is of type jsonb but expression is of type character varying",
+        "sql_state": "42804",
+        "raw": "column \"c_jsonb\" is of type jsonb but expression is of type character varying"
+      },
+      {
+        "conn": 1,
+        "sql": "UPDATE typed SET c_jsonb = $1::jsonb WHERE id = 3",
+        "parameters": "$1 = '{\"a\": 1}'",
+        "raw": "execute \u003cunnamed\u003e: UPDATE typed SET c_jsonb = $1::jsonb WHERE id = 3"
+      },
+      {
+        "conn": 1,
+        "error": "column \"c_uuid\" is of type uuid but expression is of type character varying",
+        "sql_state": "42804",
+        "raw": "column \"c_uuid\" is of type uuid but expression is of type character varying"
+      },
+      {
+        "conn": 1,
+        "error": "column \"c_int4\" is of type integer but expression is of type character varying",
+        "sql_state": "42804",
+        "raw": "column \"c_int4\" is of type integer but expression is of type character varying"
+      },
+      {
+        "conn": 1,
+        "sql": "UPDATE typed SET c_text = $1 WHERE id = 3",
+        "parameters": "$1 = '5'",
+        "raw": "execute \u003cunnamed\u003e: UPDATE typed SET c_text = $1 WHERE id = 3"
+      },
+      {
+        "conn": 1,
+        "sql": "UPDATE typed SET c_int4 = $1 WHERE id = 3",
+        "parameters": "$1 = '6'",
+        "raw": "execute \u003cunnamed\u003e: UPDATE typed SET c_int4 = $1 WHERE id = 3"
+      },
+      {
+        "conn": 1,
+        "sql": "UPDATE typed SET c_numeric = $1 WHERE id = 3",
+        "parameters": "$1 = '6'",
+        "raw": "execute \u003cunnamed\u003e: UPDATE typed SET c_numeric = $1 WHERE id = 3"
+      },
+      {
+        "conn": 1,
+        "sql": "UPDATE typed SET c_numeric = $1 WHERE id = 3",
+        "parameters": "$1 = '6.5'",
+        "raw": "execute \u003cunnamed\u003e: UPDATE typed SET c_numeric = $1 WHERE id = 3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM typed WHERE id = 3",
+        "raw": "execute \u003cunnamed\u003e: SELECT * FROM typed WHERE id = 3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM typed WHERE id = 1",
+        "raw": "execute \u003cunnamed\u003e: SELECT * FROM typed WHERE id = 1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM typed WHERE id = 4",
+        "raw": "execute \u003cunnamed\u003e: SELECT * FROM typed WHERE id = 4"
+      }
+    ],
+    "housekeeping": [
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'jago-peer'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'jago-peer'"
+      }
+    ]
+  }
+}

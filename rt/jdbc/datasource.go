@@ -13,7 +13,6 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"sort"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -22,20 +21,6 @@ import (
 	"github.com/marcelocantos/jago/rt/java"
 	"github.com/marcelocantos/jago/rt/jdbc/internal/pgwire"
 )
-
-// Properties is the configuration the data source reads: Spring's
-// Environment.getProperty. rt/config's Environment is one.
-type Properties interface {
-	Get(key string) (string, bool)
-}
-
-// subProperties is the optional relaxed-binding view of a prefix
-// (rt/config's Environment.Sub). With it, the data source sees every
-// key under spring.datasource and refuses those it does not implement;
-// without it, it probes the keys it knows in kebab-case and camelCase.
-type subProperties interface {
-	Sub(prefix string) map[string]string
-}
 
 // DefaultZone is the JVM default time zone of the service: pgjdbc
 // sends it as the session TimeZone and java.sql.Timestamp, Date and
@@ -58,71 +43,39 @@ func zoneName(loc *time.Location) string {
 	return "UTC"
 }
 
-// Keys under spring.datasource (canonical kebab-case) that are
-// accepted and have no effect a service or the database can observe:
-// pool housekeeping the Go pool does differently.
-var noEffectKeys = map[string]bool{
-	"name": true, "generate-unique-name": true,
-	"hikari.minimum-idle": true, "hikari.idle-timeout": true, "hikari.max-lifetime": true,
-	"hikari.keepalive-time": true, "hikari.leak-detection-threshold": true,
-	"hikari.initialization-fail-timeout": true, "hikari.connection-test-query": true,
-	"hikari.isolate-internal-queries": true, "hikari.login-timeout": true,
-}
-
-// Keys this pack knows of and does not implement.
-var unsupportedKeys = []string{
-	"jndi-name", "embedded-database-connection", "xa.data-source-class-name",
-	"hikari.catalog", "hikari.data-source-class-name", "hikari.data-source-j-n-d-i", "hikari.metric-registry",
-	"hikari.metrics-tracker-factory", "hikari.health-check-registry", "hikari.exception-override-class-name",
-	"hikari.exception-override", "hikari.scheduled-executor", "hikari.thread-factory", "hikari.credentials-provider-class-name",
-	"dbcp2.url", "tomcat.url", "oracleucp.url",
-}
-
-var knownKeys = []string{
-	"url", "username", "password", "driver-class-name", "type",
-	"hikari.jdbc-url", "hikari.username", "hikari.password", "hikari.driver-class-name",
-	"hikari.maximum-pool-size", "hikari.connection-timeout", "hikari.validation-timeout", "hikari.pool-name",
-	"hikari.auto-commit", "hikari.read-only", "hikari.transaction-isolation", "hikari.connection-init-sql",
-	"hikari.schema", "hikari.register-mbeans", "hikari.allow-pool-suspension",
-}
-
-func camel(kebab string) string {
-	parts := strings.Split(kebab, "-")
-	for i := 1; i < len(parts); i++ {
-		if parts[i] != "" {
-			parts[i] = strings.ToUpper(parts[i][:1]) + parts[i][1:]
-		}
-	}
-	return strings.Join(parts, "")
-}
-
-// settings collects spring.datasource.* as canonical kebab-case keys.
-func settings(env Properties) (map[string]string, error) {
-	out := map[string]string{}
-	if sub, ok := env.(subProperties); ok {
-		for k, v := range sub.Sub("spring.datasource") {
-			out[k] = v
-		}
-		return out, nil
-	}
-	probe := func(key string) {
-		for _, form := range []string{key, camel(key)} {
-			if v, ok := env.Get("spring.datasource." + form); ok {
-				out[key] = v
-				return
-			}
-		}
-	}
-	for _, k := range knownKeys {
-		probe(k)
-	}
-	for k := range noEffectKeys {
-		probe(k)
-	}
-	for _, k := range unsupportedKeys {
-		probe(k)
-	}
-	return out, nil
+// dataSourceKeys is what the pack knows below spring.datasource.
+var dataSourceKeys = &keyTable{
+	prefix: "spring.datasource",
+	implemented: []string{
+		"url", "username", "password", "driver-class-name", "type",
+		"hikari.jdbc-url", "hikari.username", "hikari.password", "hikari.driver-class-name",
+		"hikari.maximum-pool-size", "hikari.connection-timeout", "hikari.validation-timeout", "hikari.pool-name",
+		"hikari.auto-commit", "hikari.read-only", "hikari.transaction-isolation", "hikari.connection-init-sql",
+		"hikari.schema", "hikari.initialization-fail-timeout",
+		// Accepted only with the value that is the pack's behaviour.
+		"hikari.register-mbeans", "hikari.allow-pool-suspension", "hikari.isolate-internal-queries",
+	},
+	// Accepted with no effect a service or the database can observe
+	// (rt/jdbc/README.md lists each with its reason).
+	noEffect: []string{
+		// Names an embedded database; there is none.
+		"name", "generate-unique-name",
+		// When the pool opens and retires connections (DECISIONS D12).
+		"hikari.minimum-idle", "hikari.idle-timeout", "hikari.max-lifetime", "hikari.keepalive-time",
+		// A warning in HikariCP's log.
+		"hikari.leak-detection-threshold",
+		// HikariCP ignores it before the pool has started.
+		"hikari.login-timeout",
+	},
+	refused: []string{
+		"jndi-name", "embedded-database-connection", "xa.data-source-class-name", "xa.properties",
+		"hikari.catalog", "hikari.data-source-class-name", "hikari.data-source-j-n-d-i", "hikari.metric-registry",
+		"hikari.metrics-tracker-factory", "hikari.health-check-registry", "hikari.exception-override-class-name",
+		"hikari.exception-override", "hikari.scheduled-executor", "hikari.thread-factory",
+		"hikari.credentials-provider-class-name", "hikari.connection-test-query", "hikari.health-check-properties",
+		"dbcp2.url", "tomcat.url", "oracleucp.url",
+	},
+	maps: []string{"hikari.data-source-properties"},
 }
 
 var poolSeq atomic.Int32
@@ -163,37 +116,15 @@ func NewDataSource(env Properties) (*DataSource, error) {
 
 // NewDataSourceArgs is NewDataSource with a time zone.
 func NewDataSourceArgs(args *DataSourceArgs) (*DataSource, error) {
-	s, err := settings(args.Env)
+	if args.Env == nil {
+		return nil, fmtError("the data source needs a configuration (spring.datasource.url)")
+	}
+	conf, err := dataSourceKeys.bind(args.Env)
 	if err != nil {
 		return nil, err
 	}
-	keys := make([]string, 0, len(s))
-	for k := range s {
-		keys = append(keys, k)
-	}
-	sort.Strings(keys)
-	known := map[string]bool{}
-	for _, k := range knownKeys {
-		known[k] = true
-	}
-	props := map[string]string{} // hikari.data-source-properties.*
-	for _, k := range keys {
-		switch {
-		case known[k], noEffectKeys[k]:
-		case strings.HasPrefix(k, "hikari.data-source-properties."):
-			props[strings.TrimPrefix(k, "hikari.data-source-properties.")] = s[k]
-		default:
-			return nil, fmt.Errorf("rt/jdbc: configuration key spring.datasource.%s is not supported", k)
-		}
-	}
-	get := func(keys ...string) (string, bool) {
-		for _, k := range keys {
-			if v, ok := s[k]; ok {
-				return v, true
-			}
-		}
-		return "", false
-	}
+	get := conf.get
+	props := conf.maps["hikari.data-source-properties"]
 
 	rawURL, ok := get("hikari.jdbc-url", "url")
 	if !ok || rawURL == "" {
@@ -261,32 +192,16 @@ func NewDataSourceArgs(args *DataSourceArgs) (*DataSource, error) {
 		AutoCommit:        true,
 	}
 	intKey := func(key string, min int64) (int64, bool, error) {
-		v, ok := get(key)
-		if !ok {
-			return 0, false, nil
-		}
-		n, err := strconv.ParseInt(strings.TrimSpace(v), 10, 64)
-		if err != nil {
-			return 0, false, fmt.Errorf("rt/jdbc: spring.datasource.%s=%s is not a number", key, v)
+		n, ok, err := conf.integer(key)
+		if err != nil || !ok {
+			return 0, false, err
 		}
 		if n < min {
 			return 0, false, fmt.Errorf("rt/jdbc: spring.datasource.%s cannot be less than %d", key, min)
 		}
 		return n, true, nil
 	}
-	boolKey := func(key string, def bool) (bool, error) {
-		v, ok := get(key)
-		if !ok {
-			return def, nil
-		}
-		switch strings.ToLower(strings.TrimSpace(v)) {
-		case "true", "on", "yes", "1":
-			return true, nil
-		case "false", "off", "no", "0":
-			return false, nil
-		}
-		return false, fmt.Errorf("rt/jdbc: spring.datasource.%s=%s is not a boolean", key, v)
-	}
+	boolKey := conf.boolean
 	if n, ok, err := intKey("hikari.maximum-pool-size", 1); err != nil {
 		return nil, err
 	} else if ok {
@@ -308,7 +223,7 @@ func NewDataSourceArgs(args *DataSourceArgs) (*DataSource, error) {
 	if cfg.ReadOnly, err = boolKey("hikari.read-only", false); err != nil {
 		return nil, err
 	}
-	for _, off := range []string{"hikari.register-mbeans", "hikari.allow-pool-suspension"} {
+	for _, off := range []string{"hikari.register-mbeans", "hikari.allow-pool-suspension", "hikari.isolate-internal-queries"} {
 		if on, err := boolKey(off, false); err != nil {
 			return nil, err
 		} else if on {
@@ -324,14 +239,25 @@ func NewDataSourceArgs(args *DataSourceArgs) (*DataSource, error) {
 		}
 		cfg.Isolation = level
 	}
+	// HikariCP sets the schema (pgjdbc's setSchema) and then runs the
+	// init SQL, each as a statement of its own. Fixture:
+	// jdbc/review-datasource-pool-options.
+	// Without loginTimeout in the URL the driver uses
+	// DriverManager's, which HikariCP sets from its connection
+	// timeout: at least a second (PoolBase.setLoginTimeout).
+	cfg.Conn.LoginTimeout = opts.LoginTimeout
+	if cfg.Conn.LoginTimeout == 0 {
+		cfg.Conn.LoginTimeout = max(time.Second, (cfg.ConnectionTimeout + 500*time.Millisecond).Truncate(time.Second))
+	}
+	cfg.Schema, _ = get("hikari.schema")
 	cfg.InitSQL, _ = get("hikari.connection-init-sql")
-	if schema, ok := get("hikari.schema"); ok && schema != "" {
-		// pgjdbc's setSchema.
-		init := "SET SESSION search_path TO '" + pgwire.EscapeLiteral(schema) + "'"
-		if cfg.InitSQL != "" {
-			init += "; " + cfg.InitSQL
-		}
-		cfg.InitSQL = init
+	// initializationFailTimeout: negative means the pool does not try
+	// a connection when it starts, so an unreachable database shows as
+	// a connection timeout instead of a failed pool start.
+	if n, ok, err := conf.integer("hikari.initialization-fail-timeout"); err != nil {
+		return nil, err
+	} else if ok && n < 0 {
+		cfg.NoFailFast = true
 	}
 	cfg.Name, ok = get("hikari.pool-name")
 	if !ok || cfg.Name == "" {
@@ -381,6 +307,10 @@ type Connection struct {
 	ds  *DataSource
 	pc  *pgwire.PooledConn
 	ctx context.Context
+	// For the proxy a ConnectionCallback receives: close does nothing
+	// and every statement created gets the template's settings.
+	suppressClose bool
+	onStatement   func(st *Statement)
 }
 
 var connectionClass = java.JDKClass("com.zaxxer.hikari.pool.HikariProxyConnection")
@@ -394,10 +324,20 @@ func check(err *pgwire.SQLError) {
 }
 
 // Close is Connection.close: back to the pool.
-func (c *Connection) Close() { check(c.pc.Close(c.ctx)) }
+func (c *Connection) Close() {
+	if c.suppressClose {
+		return
+	}
+	check(c.pc.Close(c.ctx))
+}
 
 // IsClosed is isClosed.
-func (c *Connection) IsClosed() bool { return c.pc.IsClosed() }
+func (c *Connection) IsClosed() bool {
+	if c.suppressClose {
+		return false
+	}
+	return c.pc.IsClosed()
+}
 
 // GetAutoCommit is getAutoCommit.
 func (c *Connection) GetAutoCommit() bool { return c.pc.AutoCommit() }
@@ -429,30 +369,80 @@ func (c *Connection) Commit() { check(c.pc.Commit(c.ctx)) }
 // Rollback is rollback.
 func (c *Connection) Rollback() { check(c.pc.Rollback(c.ctx)) }
 
-// Savepoint is a java.sql.Savepoint.
+// Savepoint is a java.sql.Savepoint (pgjdbc's PSQLSavepoint).
 type Savepoint struct {
 	java.Object
-	name string
+	named    bool
+	name     string
+	id       int32
+	released bool
+}
+
+func (s *Savepoint) check() {
+	if s.released {
+		psql("Cannot reference a savepoint after it has been released.", "3B000")
+	}
 }
 
 // GetSavepointName is getSavepointName.
-func (s *Savepoint) GetSavepointName() string { return s.name }
+func (s *Savepoint) GetSavepointName() string {
+	s.check()
+	if !s.named {
+		psql("Cannot retrieve the name of an unnamed savepoint.", "42809")
+	}
+	return s.name
+}
+
+// GetSavepointId is getSavepointId.
+func (s *Savepoint) GetSavepointId() int32 {
+	s.check()
+	if s.named {
+		psql("Cannot retrieve the id of a named savepoint.", "42809")
+	}
+	return s.id
+}
+
+// pgName is the savepoint's name in SQL.
+func (s *Savepoint) pgName() string {
+	s.check()
+	if s.named {
+		return pgwire.EscapeIdentifier(s.name)
+	}
+	return "JDBC_SAVEPOINT_" + strconv.Itoa(int(s.id))
+}
 
 // SetSavepoint is setSavepoint(name).
 func (c *Connection) SetSavepoint(name string) *Savepoint {
-	check(c.pc.SetSavepoint(c.ctx, name))
-	s := &Savepoint{name: name}
+	s := &Savepoint{named: true, name: name}
 	s.SetSelf(s)
+	check(c.pc.SetSavepoint(c.ctx, s.pgName()))
+	return s
+}
+
+// SetSavepointUnnamed is setSavepoint(): the driver numbers it.
+func (c *Connection) SetSavepointUnnamed() *Savepoint {
+	if c.pc.AutoCommit() {
+		psql("Cannot establish a savepoint in auto-commit mode.", "25P01")
+	}
+	id, err := c.pc.NextSavepointID()
+	check(err)
+	s := &Savepoint{id: int32(id)}
+	s.SetSelf(s)
+	check(c.pc.SetSavepoint(c.ctx, s.pgName()))
 	return s
 }
 
 // RollbackToSavepoint is rollback(Savepoint).
 func (c *Connection) RollbackToSavepoint(s *Savepoint) {
-	check(c.pc.RollbackToSavepoint(c.ctx, s.name))
+	check(c.pc.RollbackToSavepoint(c.ctx, s.pgName()))
 }
 
-// ReleaseSavepoint is releaseSavepoint.
-func (c *Connection) ReleaseSavepoint(s *Savepoint) { check(c.pc.ReleaseSavepoint(c.ctx, s.name)) }
+// ReleaseSavepoint is releaseSavepoint. The savepoint cannot be used
+// afterwards.
+func (c *Connection) ReleaseSavepoint(s *Savepoint) {
+	check(c.pc.ReleaseSavepoint(c.ctx, s.pgName()))
+	s.released = true
+}
 
 // Statement.RETURN_GENERATED_KEYS and NO_GENERATED_KEYS.
 const (
@@ -485,6 +475,9 @@ func (c *Connection) PrepareStatementColumns(sql string, columns []string) *Prep
 func (c *Connection) CreateStatement() *Statement {
 	s := &Statement{con: c, st: pgwire.NewStatement(c.pc)}
 	s.SetSelf(s)
+	if c.onStatement != nil {
+		c.onStatement(s)
+	}
 	return s
 }
 
@@ -504,5 +497,8 @@ func (c *Connection) prepare(sql string, returning []string) *PreparedStatement 
 	p.sql = sql
 	p.st = pgwire.Prepare(c.pc, sql, returning)
 	p.SetSelf(p)
+	if c.onStatement != nil {
+		c.onStatement(&p.Statement)
+	}
 	return p
 }

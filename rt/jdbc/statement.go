@@ -23,28 +23,72 @@ type Statement struct {
 	// results of the last execute.
 	results []*pgwire.Result
 	closed  bool
+	// open are result sets reading through a cursor.
+	open []*ResultSet
 }
 
 var statementClass = java.JDKClass("com.zaxxer.hikari.pool.HikariProxyStatement")
 
 func (s *Statement) Class_() *java.Class { return statementClass }
 
-// Close is close.
-func (s *Statement) Close() { s.closed = true }
-
-// SetQueryTimeout, SetFetchSize and SetMaxRows are accepted: the
-// transaction deadline is enforced by Spring before each statement,
-// and rows are always fetched in one round trip, as pgjdbc does with
-// its default fetch size.
-func (s *Statement) SetQueryTimeout(seconds int32) {}
-func (s *Statement) SetFetchSize(rows int32)       {}
-func (s *Statement) SetMaxRows(rows int32) {
-	if rows != 0 {
-		throwJava(java.NewUnsupportedOperationException("rt/jdbc: Statement.setMaxRows is not implemented"))
+// Close is close: any cursor of the statement's result sets is closed.
+func (s *Statement) Close() {
+	if s.closed {
+		return
 	}
+	s.closed = true
+	for _, rs := range s.open {
+		rs.Close()
+	}
+	s.open = nil
 }
 
-func (s *Statement) resultSet(r *pgwire.Result) *ResultSet { return newResultSet(s.con, r) }
+// SetQueryTimeout is setQueryTimeout: a statement that runs longer is
+// cancelled by the driver and fails with SQL state 57014, which Spring
+// translates to QueryTimeoutException. Fixtures:
+// jdbc/statement-timeouts, tx/timeout-cancels-statement.
+func (s *Statement) SetQueryTimeout(seconds int32) {
+	if seconds < 0 {
+		psql("Query timeout must be a value greater than or equals to 0.", "22023")
+	}
+	s.st.QueryTimeout = time.Duration(seconds) * time.Second
+}
+
+// GetQueryTimeout is getQueryTimeout, in seconds.
+func (s *Statement) GetQueryTimeout() int32 { return int32(s.st.QueryTimeout / time.Second) }
+
+// SetFetchSize is setFetchSize: outside auto-commit, a query's rows
+// are then read through a cursor, that many at a time. Fixture:
+// jdbc/review-statement-settings.
+func (s *Statement) SetFetchSize(rows int32) {
+	if rows < 0 {
+		psql("Fetch size must be a value greater than or equal to 0.", "22023")
+	}
+	s.st.FetchSize = rows
+}
+
+// GetFetchSize is getFetchSize.
+func (s *Statement) GetFetchSize() int32 { return s.st.FetchSize }
+
+// SetMaxRows is setMaxRows: a query returns at most that many rows.
+func (s *Statement) SetMaxRows(rows int32) {
+	if rows < 0 {
+		psql("Maximum number of rows must be a value greater than or equal to 0.", "22023")
+	}
+	s.st.MaxRows = rows
+}
+
+// GetMaxRows is getMaxRows.
+func (s *Statement) GetMaxRows() int32 { return s.st.MaxRows }
+
+func (s *Statement) resultSet(r *pgwire.Result) *ResultSet {
+	rs := newResultSet(s.con, r)
+	rs.fetchSize, rs.maxRows = s.st.FetchSize, s.st.MaxRows
+	if rs.cursor = s.st.CursorOf(r); rs.cursor != nil {
+		s.open = append(s.open, rs)
+	}
+	return rs
+}
 
 // ExecuteUpdate is executeUpdate(sql).
 func (s *Statement) ExecuteUpdate(sql string) int32 {
@@ -137,7 +181,7 @@ func (p *PreparedStatement) stringOID() uint32 {
 // SetNull is setNull(index, sqlType).
 func (p *PreparedStatement) SetNull(index, sqlType int32) {
 	if index < 1 || int(index) > p.st.NumParams() {
-		psql(fmt.Sprintf("The column index is out of range: %d, number of columns: %d.", index, p.st.NumParams()), "22023")
+		psql("The column index is out of range: "+pgwire.FormatInt(int64(index))+", number of columns: "+pgwire.FormatInt(int64(p.st.NumParams()))+".", "22023")
 	}
 	var oid uint32
 	switch sqlType {
@@ -247,9 +291,8 @@ func (p *PreparedStatement) setString(index int32, v string, oid uint32) {
 		p.bind(index, nullParam(oid))
 		return
 	}
-	if strings.IndexByte(v, 0) >= 0 {
-		psql("Zero bytes may not occur in string parameters.", "22021")
-	}
+	// A NUL in the text is sent as it is: pgjdbc 42.7 leaves the
+	// server to reject it (fixture jdbc/review-bytea-and-strings).
 	p.bind(index, pgwire.Param{OID: oid, Text: v, Literal: literal(v, "")})
 }
 
@@ -342,9 +385,10 @@ func (p *PreparedStatement) SetTimestamp(index int32, v *Timestamp) {
 		p.SetNull(index, TypesTimestamp)
 		return
 	}
-	at := time.Unix(v.sec, int64(v.nanos)).In(p.con.ds.zone)
 	// Round to microseconds, carrying into the seconds.
-	at = at.Add(-time.Duration(at.Nanosecond()%1000) + time.Duration((at.Nanosecond()%1000+500)/1000)*time.Microsecond)
+	instant := time.Unix(v.sec, int64(v.nanos))
+	instant = instant.Add(-time.Duration(instant.Nanosecond()%1000) + time.Duration((instant.Nanosecond()%1000+500)/1000)*time.Microsecond)
+	at := inZone(instant, p.con.ds.zone)
 	date, bc := pgDate(at.Year(), int(at.Month()), at.Day())
 	_, off := at.Zone()
 	text := date + " " + pgTime(at.Hour(), at.Minute(), at.Second(), at.Nanosecond()) + pgOffset(off)
@@ -360,7 +404,7 @@ func (p *PreparedStatement) SetDate(index int32, v *Date) {
 		p.SetNull(index, TypesDate)
 		return
 	}
-	at := time.UnixMilli(v.millis).In(p.con.ds.zone)
+	at := inZone(time.UnixMilli(v.millis), p.con.ds.zone)
 	date, bc := pgDate(at.Year(), int(at.Month()), at.Day())
 	if bc {
 		date += " BC"
@@ -375,7 +419,7 @@ func (p *PreparedStatement) SetTime(index int32, v *Time) {
 		p.SetNull(index, TypesTime)
 		return
 	}
-	at := time.UnixMilli(v.millis).In(p.con.ds.zone)
+	at := inZone(time.UnixMilli(v.millis), p.con.ds.zone)
 	_, off := at.Zone()
 	p.bindString(index, pgTime(at.Hour(), at.Minute(), at.Second(), at.Nanosecond())+pgOffset(off), 0, "")
 }
@@ -695,7 +739,7 @@ func (p *PreparedStatement) SetObjectType(index int32, x any, sqlType int32) {
 			p.bindString(index, java.ToString(x), 0, "")
 		}
 	default:
-		psql(fmt.Sprintf("Unsupported Types value: %d", sqlType), "07006")
+		psql("Unsupported Types value: "+pgwire.FormatInt(int64(sqlType)), "07006")
 	}
 }
 
@@ -791,11 +835,26 @@ func setParameterValue(ps *PreparedStatement, index, sqlType int32, in any) {
 		return
 	}
 	switch sqlType {
-	case TypesVarchar, TypesLongvarchar, TypesNvarchar, TypesLongnvarchar:
+	case TypesVarchar, TypesLongvarchar:
 		ps.SetString(index, java.ToString(in))
+	case TypesNvarchar, TypesLongnvarchar:
+		// Spring calls setNString, which pgjdbc does not implement.
+		ps.SetNString(index, java.ToString(in))
 	case TypesClob, TypesNclob:
 		if s, ok := isStringValue(in); ok {
-			ps.SetString(index, s)
+			// Longer than 4000 UTF-16 units goes through setClob or
+			// setNClob with a Reader, shorter through setString or
+			// setNString; of the four pgjdbc implements setString.
+			switch {
+			case java.StringLength(s) > 4000 && sqlType == TypesNclob:
+				notImplemented("setNClob(int, Reader, long)")
+			case java.StringLength(s) > 4000:
+				notImplemented("setClob(int, Reader, long)")
+			case sqlType == TypesNclob:
+				ps.SetNString(index, s)
+			default:
+				ps.SetString(index, s)
+			}
 		} else {
 			ps.SetObjectType(index, in, sqlType)
 		}
@@ -869,4 +928,19 @@ func setParameterValue(ps *PreparedStatement, index, sqlType int32, in any) {
 	default:
 		ps.SetObjectType(index, in, sqlType)
 	}
+}
+
+// notImplemented raises what pgjdbc raises for a JDBC method it does
+// not implement (Driver.notImplemented): SQLFeatureNotSupportedException
+// with SQL state 0A000, which Spring translates to
+// InvalidDataAccessApiUsageException.
+func notImplemented(method string) {
+	throwSQL(&pgwire.SQLError{Class: pgwire.ClassSQLFeatureNotSupported, SQLState: "0A000",
+		Message: "Method org.postgresql.jdbc.PgPreparedStatement." + method + " is not yet implemented."})
+}
+
+// SetNString is setNString, which pgjdbc does not implement. Fixture:
+// jdbc/review-sql-parameter-value-scale.
+func (p *PreparedStatement) SetNString(index int32, v string) {
+	notImplemented("setNString(int, String)")
 }

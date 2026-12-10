@@ -18,8 +18,10 @@ import (
 	"github.com/marcelocantos/jago/rt/jdbc/internal/pgwire"
 )
 
-// ResultSet is a java.sql.ResultSet over rows already fetched, read as
-// pgjdbc reads values the server sent in text form.
+// ResultSet is a java.sql.ResultSet, read as pgjdbc reads values the
+// server sent in text form. Its rows are all there unless the
+// statement had a fetch size, in which case more are fetched through
+// the cursor as Next reaches the end of those it holds.
 type ResultSet struct {
 	java.Object
 	con     *Connection
@@ -27,6 +29,12 @@ type ResultSet struct {
 	row     int // -1 before the first row, len(rows) after the last
 	wasNull bool
 	labels  map[string]int
+
+	cursor    *pgwire.Cursor
+	fetchSize int32
+	maxRows   int32
+	// rowOffset counts the rows of earlier fetches.
+	rowOffset int
 }
 
 var resultSetClass = java.JDKClass("com.zaxxer.hikari.pool.HikariProxyResultSet")
@@ -39,48 +47,77 @@ func newResultSet(con *Connection, res *pgwire.Result) *ResultSet {
 	return rs
 }
 
-// Next is next.
+// Next is next (PgResultSet.next, with its cursor fetch).
 func (rs *ResultSet) Next() bool {
-	if rs.row+1 >= len(rs.res.Rows) {
-		rs.row = len(rs.res.Rows)
+	if rs.row+1 < len(rs.res.Rows) {
+		rs.row++
+		return true
+	}
+	held := len(rs.res.Rows)
+	if rs.cursor == nil || (rs.maxRows > 0 && rs.rowOffset+held >= int(rs.maxRows)) {
+		rs.row = held
 		return false
 	}
-	rs.row++
+	rs.rowOffset += held
+	fetch := rs.fetchSize
+	if rs.maxRows != 0 && (fetch == 0 || rs.rowOffset+int(fetch) > int(rs.maxRows)) {
+		fetch = rs.maxRows - int32(rs.rowOffset)
+	}
+	more, done, err := rs.cursor.Fetch(rs.con.ctx, fetch)
+	check(err)
+	rs.res.Rows = more.Rows
+	if done {
+		rs.cursor = nil
+	}
+	if len(rs.res.Rows) == 0 {
+		rs.row = 0
+		return false
+	}
+	rs.row = 0
 	return true
 }
 
-// Close is close.
-func (rs *ResultSet) Close() {}
+// Close is close: an open cursor is closed with the connection's next
+// statement.
+func (rs *ResultSet) Close() {
+	if rs.cursor != nil {
+		rs.cursor.Close()
+		rs.cursor = nil
+	}
+}
 
 // GetRow is getRow: the current row number, 0 when not on a row.
 func (rs *ResultSet) GetRow() int32 {
 	if rs.row < 0 || rs.row >= len(rs.res.Rows) {
 		return 0
 	}
-	return int32(rs.row + 1)
+	return int32(rs.rowOffset + rs.row + 1)
 }
 
 // WasNull is wasNull.
 func (rs *ResultSet) WasNull() bool { return rs.wasNull }
 
-// FindColumn is findColumn: labels match exactly first, then without
-// regard to case; the first of several columns with one label wins.
+// FindColumn is findColumn (PgResultSet.findColumnIndex): the driver
+// keeps the labels in lower case, the first of several columns that
+// share one winning, and looks a name up as given, then in lower
+// case, then in upper case. So two labels that differ only in case
+// are one name, and the earlier column answers for both. Fixtures:
+// jdbc/review-query-list-map-labels, jdbc/label-lookups,
+// jdbc/string-edges.
 func (rs *ResultSet) FindColumn(label string) int32 {
 	if rs.labels == nil {
 		rs.labels = map[string]int{}
 		for i := len(rs.res.Fields) - 1; i >= 0; i-- {
-			rs.labels[rs.res.Fields[i].Name] = i + 1
+			rs.labels[java.StringToLowerCase(rs.res.Fields[i].Name)] = i + 1
 		}
 	}
 	if i, ok := rs.labels[label]; ok {
 		return int32(i)
 	}
-	for _, form := range []string{strings.ToLower(label), strings.ToUpper(label)} {
-		for i, f := range rs.res.Fields {
-			if strings.ToLower(f.Name) == strings.ToLower(form) {
-				rs.labels[label] = i + 1
-				return int32(i + 1)
-			}
+	for _, form := range []string{java.StringToLowerCase(label), java.StringToUpperCase(label)} {
+		if i, ok := rs.labels[form]; ok {
+			rs.labels[label] = i
+			return int32(i)
 		}
 	}
 	psql("The column name "+label+" was not found in this ResultSet.", "42703")
@@ -94,7 +131,7 @@ func (rs *ResultSet) raw(index int32) []byte {
 		psql("ResultSet not positioned properly, perhaps you need to call next.", "24000")
 	}
 	if index < 1 || int(index) > len(rs.res.Fields) {
-		psql(fmt.Sprintf("The column index is out of range: %d, number of columns: %d.", index, len(rs.res.Fields)), "22023")
+		psql("The column index is out of range: "+pgwire.FormatInt(int64(index))+", number of columns: "+pgwire.FormatInt(int64(len(rs.res.Fields)))+".", "22023")
 	}
 	v := rs.res.Rows[rs.row][index-1]
 	rs.wasNull = v == nil
@@ -425,7 +462,7 @@ func (c *Connection) parseTimestamp(text string) *Timestamp {
 		return NewTimestamp(-9223372036832400000)
 	}
 	p := parseBackendTimestamp(text)
-	at := time.Date(p.calendarYear(), time.Month(p.month), p.day, p.hour, p.minute, p.second, 0, c.zoneFor(p))
+	at := wallTime(p.calendarYear(), time.Month(p.month), p.day, p.hour, p.minute, p.second, 0, c.zoneFor(p))
 	ts := newTimestampAt(at)
 	ts.nanos = int32(p.nanos)
 	return ts
@@ -437,17 +474,17 @@ func (c *Connection) parseTime(text string) *Time {
 	zone := c.zoneFor(p)
 	var at time.Time
 	if p.hasOffset {
-		at = time.Date(1970, 1, 1, p.hour, p.minute, p.second, 0, zone)
+		at = wallTime(1970, 1, 1, p.hour, p.minute, p.second, 0, zone)
 	} else {
-		at = time.Date(p.calendarYear(), time.Month(p.month), p.day, p.hour, p.minute, p.second, 0, zone)
+		at = wallTime(p.calendarYear(), time.Month(p.month), p.day, p.hour, p.minute, p.second, 0, zone)
 	}
 	millis := at.UnixMilli() + int64(p.nanos/1000000)
 	if p.hasOffset || (p.year == 1970 && !p.bc) {
 		return NewTime(millis)
 	}
 	// convertToTime: the same wall-clock time on 1970-01-01.
-	in := time.UnixMilli(millis).In(zone)
-	return NewTime(time.Date(1970, 1, 1, in.Hour(), in.Minute(), in.Second(), in.Nanosecond(), zone).UnixMilli())
+	in := inZone(time.UnixMilli(millis), zone)
+	return NewTime(wallTime(1970, 1, 1, in.Hour(), in.Minute(), in.Second(), in.Nanosecond(), zone).UnixMilli())
 }
 
 func arrayIndex(index, length int) {
@@ -468,10 +505,10 @@ func (c *Connection) parseDate(text string) *Date {
 	b := []byte(text)
 	if len(b) > 13 {
 		p := parseBackendTimestamp(text)
-		at := time.Date(p.calendarYear(), time.Month(p.month), p.day, p.hour, p.minute, p.second, 0, c.zoneFor(p))
+		at := wallTime(p.calendarYear(), time.Month(p.month), p.day, p.hour, p.minute, p.second, 0, c.zoneFor(p))
 		// convertToDate: midnight of that day in the default zone.
-		in := at.In(c.ds.zone)
-		return NewDate(time.Date(in.Year(), in.Month(), in.Day(), 0, 0, 0, 0, c.ds.zone).UnixMilli())
+		in := inZone(at, c.ds.zone)
+		return NewDate(wallTime(in.Year(), in.Month(), in.Day(), 0, 0, 0, 0, c.ds.zone).UnixMilli())
 	}
 	length := len(b)
 	get := func(i int) byte {
@@ -501,7 +538,7 @@ func (c *Connection) parseDate(text string) *Date {
 	if bc {
 		year = 1 - year
 	}
-	return NewDate(time.Date(year, time.Month(month), day, 0, 0, 0, 0, c.ds.zone).UnixMilli())
+	return NewDate(wallTime(year, time.Month(month), day, 0, 0, 0, 0, c.ds.zone).UnixMilli())
 }
 
 // GetDate is getDate(index); nil for NULL.
@@ -694,7 +731,7 @@ func (rs *ResultSet) GetMetaData() *ResultSetMetaData {
 
 func (md *ResultSetMetaData) field(column int32) *pgwire.Field {
 	if column < 1 || int(column) > len(md.rs.res.Fields) {
-		psql(fmt.Sprintf("The column index is out of range: %d, number of columns: %d.", column, len(md.rs.res.Fields)), "22023")
+		psql("The column index is out of range: "+pgwire.FormatInt(int64(column))+", number of columns: "+pgwire.FormatInt(int64(len(md.rs.res.Fields)))+".", "22023")
 	}
 	return &md.rs.res.Fields[column-1]
 }

@@ -1,0 +1,428 @@
+{
+  "scenario": "jdbc/review-localdate-pre1582",
+  "steps": [
+    {
+      "name": "ins-ld-20",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "read-ld-20",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1582-10-15"
+          },
+          {
+            "type": "java.sql.Date",
+            "value": "1582-10-15"
+          },
+          {
+            "type": "java.time.LocalDate",
+            "value": "1582-10-15"
+          }
+        ]
+      }
+    },
+    {
+      "name": "qfo-ld-20",
+      "value": {
+        "type": "java.time.LocalDate",
+        "value": "1582-10-15"
+      }
+    },
+    {
+      "name": "ins-ld-21",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "read-ld-21",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1582-10-04"
+          },
+          {
+            "type": "java.sql.Date",
+            "value": "1582-10-04"
+          },
+          {
+            "type": "java.time.LocalDate",
+            "value": "1582-10-04"
+          }
+        ]
+      }
+    },
+    {
+      "name": "qfo-ld-21",
+      "value": {
+        "type": "java.time.LocalDate",
+        "value": "1582-10-04"
+      }
+    },
+    {
+      "name": "ins-ld-22",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "read-ld-22",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1500-02-28"
+          },
+          {
+            "type": "java.sql.Date",
+            "value": "1500-02-28"
+          },
+          {
+            "type": "java.time.LocalDate",
+            "value": "1500-02-28"
+          }
+        ]
+      }
+    },
+    {
+      "name": "qfo-ld-22",
+      "value": {
+        "type": "java.time.LocalDate",
+        "value": "1500-02-28"
+      }
+    },
+    {
+      "name": "ins-ld-23",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "read-ld-23",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1000-01-01"
+          },
+          {
+            "type": "java.sql.Date",
+            "value": "1000-01-01"
+          },
+          {
+            "type": "java.time.LocalDate",
+            "value": "1000-01-01"
+          }
+        ]
+      }
+    },
+    {
+      "name": "qfo-ld-23",
+      "value": {
+        "type": "java.time.LocalDate",
+        "value": "1000-01-01"
+      }
+    },
+    {
+      "name": "ins-ld-24",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "read-ld-24",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "0001-01-01"
+          },
+          {
+            "type": "java.sql.Date",
+            "value": "0001-01-01"
+          },
+          {
+            "type": "java.time.LocalDate",
+            "value": "0001-01-01"
+          }
+        ]
+      }
+    },
+    {
+      "name": "qfo-ld-24",
+      "value": {
+        "type": "java.time.LocalDate",
+        "value": "0001-01-01"
+      }
+    },
+    {
+      "name": "ins-ld-25",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "read-ld-25",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "0045-03-15 BC"
+          },
+          {
+            "type": "java.sql.Date",
+            "value": "0045-03-15"
+          },
+          {
+            "type": "java.time.LocalDate",
+            "value": "-0044-03-15"
+          }
+        ]
+      }
+    },
+    {
+      "name": "qfo-ld-25",
+      "value": {
+        "type": "java.time.LocalDate",
+        "value": "-0044-03-15"
+      }
+    },
+    {
+      "name": "ins-sqldate-1500",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "read-sqldate-1500",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1500-02-28"
+          },
+          {
+            "type": "java.sql.Date",
+            "value": "1500-02-28"
+          },
+          {
+            "type": "java.time.LocalDate",
+            "value": "1500-02-28"
+          }
+        ]
+      }
+    }
+  ],
+  "tables": {
+    "account": [
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":100.00,\"active\":true,\"note\":null}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"second\"}",
+      "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"closed\"}"
+    ],
+    "audit": [],
+    "deferred_ref": [],
+    "entry": [
+      "{\"id\":1,\"account_id\":1,\"amount\":10.00,\"memo\":\"open\",\"created_at\":\"2024-03-01T09:30:00\"}",
+      "{\"id\":2,\"account_id\":1,\"amount\":-2.50,\"memo\":null,\"created_at\":\"2024-03-02T10:00:00\"}",
+      "{\"id\":3,\"account_id\":2,\"amount\":50.50,\"memo\":\"open\",\"created_at\":\"2024-03-03T11:15:30.123456\"}"
+    ],
+    "gadget": [],
+    "owners": [
+      "{\"id\":1,\"first_name\":\"George\",\"last_name\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}",
+      "{\"id\":2,\"first_name\":\"Betty\",\"last_name\":\"Davis\",\"address\":\"638 Cardinal Ave.\",\"city\":\"Sun Prairie\",\"telephone\":\"6085551749\"}",
+      "{\"id\":3,\"first_name\":\"Eduardo\",\"last_name\":\"Rodriquez\",\"address\":\"2693 Commerce St.\",\"city\":\"McFarland\",\"telephone\":\"6085558763\"}"
+    ],
+    "person": [
+      "{\"id\":1,\"name\":\"ann\",\"mood\":\"happy\",\"tags\":[\"a\",\"b\"]}",
+      "{\"id\":2,\"name\":\"ben\",\"mood\":null,\"tags\":null}"
+    ],
+    "pets": [
+      "{\"id\":1,\"name\":\"Leo\",\"birth_date\":\"2010-09-07\",\"type_id\":1,\"owner_id\":1}",
+      "{\"id\":2,\"name\":\"Basil\",\"birth_date\":\"2012-08-06\",\"type_id\":3,\"owner_id\":2}",
+      "{\"id\":3,\"name\":\"Rosy\",\"birth_date\":\"2011-04-17\",\"type_id\":2,\"owner_id\":3}",
+      "{\"id\":4,\"name\":\"Jewel\",\"birth_date\":\"2010-03-07\",\"type_id\":2,\"owner_id\":3}"
+    ],
+    "side.gadget": [],
+    "side.only_here": [],
+    "typed": [
+      "{\"id\":1,\"c_bool\":true,\"c_int2\":7,\"c_int4\":42,\"c_int8\":9000000000,\"c_float4\":1.5,\"c_float8\":2.25,\"c_numeric\":1234.560000,\"c_text\":\"text value\",\"c_varchar\":\"varchar value\",\"c_char\":\"ab   \",\"c_date\":\"2024-02-29\",\"c_time\":\"13:45:10\",\"c_ts\":\"2024-02-29T13:45:10.5\",\"c_tstz\":\"2024-02-29T13:45:10.5+00:00\",\"c_uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"c_bytea\":\"\\\\x00017f80ff\",\"c_jsonb\":{\"k\": [1, 2]},\"c_ints\":[1,2,3]}",
+      "{\"id\":2,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}",
+      "{\"id\":20,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":\"1582-10-15\",\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}",
+      "{\"id\":21,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":\"1582-10-04\",\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}",
+      "{\"id\":22,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":\"1500-02-28\",\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}",
+      "{\"id\":23,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":\"1000-01-01\",\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}",
+      "{\"id\":24,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":\"0001-01-01\",\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}",
+      "{\"id\":25,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":\"0045-03-15 BC\",\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}",
+      "{\"id\":30,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":\"1500-02-28\",\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}"
+    ],
+    "types": [
+      "{\"id\":1,\"name\":\"cat\"}",
+      "{\"id\":2,\"name\":\"dog\"}",
+      "{\"id\":3,\"name\":\"lizard\"}"
+    ],
+    "visits": [
+      "{\"id\":1,\"pet_id\":3,\"visit_date\":\"2013-01-01\",\"description\":\"rabies shot\"}",
+      "{\"id\":2,\"pet_id\":4,\"visit_date\":\"2013-01-02\",\"description\":\"rabies shot\"}",
+      "{\"id\":3,\"pet_id\":4,\"visit_date\":\"2013-01-03\",\"description\":\"neutered\"}",
+      "{\"id\":4,\"pet_id\":3,\"visit_date\":\"2013-01-04\",\"description\":\"spayed\"}"
+    ]
+  },
+  "transcript": {
+    "entries": [
+      {
+        "conn": 1,
+        "sql": "INSERT INTO typed (id, c_date) VALUES ($1, $2)",
+        "parameters": "$1 = '20', $2 = '1582-10-15'",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO typed (id, c_date) VALUES ($1, $2)"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT c_date FROM typed WHERE id = $1",
+        "parameters": "$1 = '20'",
+        "raw": "execute \u003cunnamed\u003e: SELECT c_date FROM typed WHERE id = $1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT c_date FROM typed WHERE id = $1",
+        "parameters": "$1 = '20'",
+        "raw": "execute \u003cunnamed\u003e: SELECT c_date FROM typed WHERE id = $1"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO typed (id, c_date) VALUES ($1, $2)",
+        "parameters": "$1 = '21', $2 = '1582-10-04'",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO typed (id, c_date) VALUES ($1, $2)"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT c_date FROM typed WHERE id = $1",
+        "parameters": "$1 = '21'",
+        "raw": "execute \u003cunnamed\u003e: SELECT c_date FROM typed WHERE id = $1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT c_date FROM typed WHERE id = $1",
+        "parameters": "$1 = '21'",
+        "raw": "execute \u003cunnamed\u003e: SELECT c_date FROM typed WHERE id = $1"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO typed (id, c_date) VALUES ($1, $2)",
+        "parameters": "$1 = '22', $2 = '1500-02-28'",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO typed (id, c_date) VALUES ($1, $2)"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT c_date FROM typed WHERE id = $1",
+        "parameters": "$1 = '22'",
+        "raw": "execute S_6: SELECT c_date FROM typed WHERE id = $1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT c_date FROM typed WHERE id = $1",
+        "parameters": "$1 = '22'",
+        "raw": "execute S_6: SELECT c_date FROM typed WHERE id = $1"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO typed (id, c_date) VALUES ($1, $2)",
+        "parameters": "$1 = '23', $2 = '1000-01-01'",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO typed (id, c_date) VALUES ($1, $2)"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT c_date FROM typed WHERE id = $1",
+        "parameters": "$1 = '23'",
+        "raw": "execute S_6: SELECT c_date FROM typed WHERE id = $1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT c_date FROM typed WHERE id = $1",
+        "parameters": "$1 = '23'",
+        "raw": "execute S_6: SELECT c_date FROM typed WHERE id = $1"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO typed (id, c_date) VALUES ($1, $2)",
+        "parameters": "$1 = '24', $2 = '0001-01-01'",
+        "raw": "execute S_7: INSERT INTO typed (id, c_date) VALUES ($1, $2)"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT c_date FROM typed WHERE id = $1",
+        "parameters": "$1 = '24'",
+        "raw": "execute S_6: SELECT c_date FROM typed WHERE id = $1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT c_date FROM typed WHERE id = $1",
+        "parameters": "$1 = '24'",
+        "raw": "execute S_6: SELECT c_date FROM typed WHERE id = $1"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO typed (id, c_date) VALUES ($1, $2)",
+        "parameters": "$1 = '25', $2 = '0045-03-15 BC'",
+        "raw": "execute S_7: INSERT INTO typed (id, c_date) VALUES ($1, $2)"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT c_date FROM typed WHERE id = $1",
+        "parameters": "$1 = '25'",
+        "raw": "execute S_6: SELECT c_date FROM typed WHERE id = $1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT c_date FROM typed WHERE id = $1",
+        "parameters": "$1 = '25'",
+        "raw": "execute S_6: SELECT c_date FROM typed WHERE id = $1"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO typed (id, c_date) VALUES ($1, $2)",
+        "parameters": "$1 = '30', $2 = '1500-02-28'",
+        "raw": "execute S_8: INSERT INTO typed (id, c_date) VALUES ($1, $2)"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT c_date FROM typed WHERE id = 30",
+        "raw": "execute \u003cunnamed\u003e: SELECT c_date FROM typed WHERE id = 30"
+      }
+    ],
+    "housekeeping": [
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'jago-peer'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'jago-peer'"
+      }
+    ]
+  }
+}

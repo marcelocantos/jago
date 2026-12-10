@@ -4,13 +4,18 @@ command: GOWORK=off go run ./rt/jdbc/testdata/recorder/driver -boot 3.5.16
 HikariCP: 6.3.3
 postgresql: 42.7.11
 spring-boot: 3.5.16
+spring-data-jdbc-core: 1.2.1.RELEASE
 spring-jdbc: 6.2.19
+spring-orm: 6.2.19
 spring-tx: 6.2.19
 postgresql server: 16.15 (Debian 16.15-1.pgdg13+2) (postgres:16)
 jvm default time zone: America/New_York
-scenarios: 35
+scenarios: 70
+  jdbc/batch-boundaries
   jdbc/batch-update
   jdbc/batch-update-failure
+  jdbc/bean-parameter-source
+  jdbc/bean-row-mapper
   jdbc/bind-sql-types
   jdbc/bind-types
   jdbc/callbacks
@@ -20,15 +25,25 @@ scenarios: 35
   jdbc/client-query
   jdbc/client-update
   jdbc/custom-types
+  jdbc/datasource-relaxed-keys
   jdbc/errors
+  jdbc/exception-accessors
   jdbc/execute
   jdbc/generated-keys
+  jdbc/insert-metadata
+  jdbc/insert-surface
+  jdbc/label-lookups
   jdbc/named-batch
   jdbc/named-bean
   jdbc/named-keys
   jdbc/named-parsing
   jdbc/named-query
   jdbc/named-update
+  jdbc/number-edges
+  jdbc/object-retrieval-failure
+  jdbc/one-to-many-extractor
+  jdbc/pilot-owner-save
+  jdbc/pilot-visit-rollback
   jdbc/query-callback-handler
   jdbc/query-extractor
   jdbc/query-for-list
@@ -39,8 +54,30 @@ scenarios: 35
   jdbc/resultset-get-object-class
   jdbc/resultset-getters
   jdbc/resultset-navigation
+  jdbc/review-batch-failure-tx-and-autocommit
+  jdbc/review-batch-large-260
+  jdbc/review-bigdecimal-scale
+  jdbc/review-bytea-and-strings
+  jdbc/review-client-edge-cases
+  jdbc/review-datasource-pool-options
+  jdbc/review-generated-keys-multi
+  jdbc/review-localdate-pre1582
+  jdbc/review-named-and-positional-parsing
+  jdbc/review-named-in-lists
+  jdbc/review-null-args-every-type
+  jdbc/review-query-for-object-null-primitives
+  jdbc/review-query-list-map-labels
+  jdbc/review-real-exceptions
+  jdbc/review-resultset-extra
+  jdbc/review-rowmapper-and-extractor-edge
+  jdbc/review-sql-parameter-value-scale
+  jdbc/review-statement-settings
+  jdbc/review-timestamps-dst-epoch-future
   jdbc/session
   jdbc/single-column-types
+  jdbc/statement-timeouts
+  jdbc/string-edges
+  jdbc/time-edges
   jdbc/typed-insert-read
   jdbc/update-args
   jdbc/update-static

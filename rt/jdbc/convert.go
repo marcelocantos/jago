@@ -660,8 +660,25 @@ func convertValueToRequiredType(value any, required *java.Class) any {
 					"Failed to convert from type [java.lang.String] to type ["+name+"] for value ["+v+"]", cause))
 			}
 			return constant
-		case name == "java.lang.Character" && len([]rune(v)) == 1:
-			return java.BoxChar(uint16([]rune(v)[0]))
+		case name == "java.lang.Character":
+			// StringToCharacterConverter: an empty string is null, and
+			// the length is counted in UTF-16 units, so a character
+			// outside the basic plane is two.
+			units := java.StringLength(v)
+			switch {
+			case units == 0:
+				return nil
+			case units > 1:
+				gap := "  "
+				if springMajor >= 7 {
+					gap = " "
+				}
+				throwJava(java.New2((*ConversionFailedException).InitMC,
+					"Failed to convert from type [java.lang.String] to type ["+name+"] for value ["+v+"]",
+					java.Throwable(java.NewIllegalArgumentException("Can only convert a [String] with length of 1 to a [Character]; string value '"+
+						v+"'"+gap+"has length of "+strconv.Itoa(int(units))))))
+			}
+			return java.BoxChar(java.StringCharAt(v, 0))
 		}
 	}
 	cannotConvert(value, required)
@@ -739,7 +756,7 @@ func (m *LinkedCaseInsensitiveMap) stored(k any) (string, bool) {
 	if !ok {
 		return "", false
 	}
-	real, ok := m.keys[strings.ToLower(s)]
+	real, ok := m.keys[java.StringToLowerCase(s)]
 	return real, ok
 }
 
@@ -767,7 +784,7 @@ func (m *LinkedCaseInsensitiveMap) Put(k, v any) any {
 	if !ok {
 		throwJava(java.NewNullPointerException(java.NullString))
 	}
-	lower := strings.ToLower(s)
+	lower := java.StringToLowerCase(s)
 	var old any
 	if real, ok := m.keys[lower]; ok && real != s {
 		old = m.Map.Remove(real)
@@ -795,7 +812,7 @@ func (m *LinkedCaseInsensitiveMap) PutAll(src java.Map) {
 
 func (m *LinkedCaseInsensitiveMap) Remove(k any) any {
 	if real, ok := m.stored(k); ok {
-		delete(m.keys, strings.ToLower(real))
+		delete(m.keys, java.StringToLowerCase(real))
 		return m.Map.Remove(real)
 	}
 	return nil

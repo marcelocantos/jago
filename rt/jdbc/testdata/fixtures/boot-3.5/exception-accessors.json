@@ -1,0 +1,1721 @@
+{
+  "scenario": "jdbc/exception-accessors",
+  "steps": [
+    {
+      "name": "duplicate",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.DuplicateKeyException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "PreparedStatementCallback; SQL [INSERT INTO account (id, owner, balance) VALUES (?, ?, ?)]; ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "PreparedStatementCallback; SQL [INSERT INTO account (id, owner, balance) VALUES (?, ?, ?)]; ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.DuplicateKeyException: PreparedStatementCallback; SQL [INSERT INTO account (id, owner, balance) VALUES (?, ?, ?)]; ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists."
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "duplicate-is",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "duplicate-cause-sql",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "23505"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists."
+          }
+        ]
+      }
+    },
+    {
+      "name": "foreign-key",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.DataIntegrityViolationException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "PreparedStatementCallback; SQL [INSERT INTO entry (account_id, amount) VALUES (?, ?)]; ERROR: insert or update on table \"entry\" violates foreign key constraint \"entry_account_id_fkey\"\n  Detail: Key (account_id)=(999) is not present in table \"account\"."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "PreparedStatementCallback; SQL [INSERT INTO entry (account_id, amount) VALUES (?, ?)]; ERROR: insert or update on table \"entry\" violates foreign key constraint \"entry_account_id_fkey\"\n  Detail: Key (account_id)=(999) is not present in table \"account\"."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.DataIntegrityViolationException: PreparedStatementCallback; SQL [INSERT INTO entry (account_id, amount) VALUES (?, ?)]; ERROR: insert or update on table \"entry\" violates foreign key constraint \"entry_account_id_fkey\"\n  Detail: Key (account_id)=(999) is not present in table \"account\"."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: ERROR: insert or update on table \"entry\" violates foreign key constraint \"entry_account_id_fkey\"\n  Detail: Key (account_id)=(999) is not present in table \"account\"."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: ERROR: insert or update on table \"entry\" violates foreign key constraint \"entry_account_id_fkey\"\n  Detail: Key (account_id)=(999) is not present in table \"account\"."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: ERROR: insert or update on table \"entry\" violates foreign key constraint \"entry_account_id_fkey\"\n  Detail: Key (account_id)=(999) is not present in table \"account\"."
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "foreign-key-class",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "bad-grammar",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.jdbc.BadSqlGrammarException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "StatementCallback; bad SQL grammar [SELECT nope FROM account]"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "StatementCallback; bad SQL grammar [SELECT nope FROM account]"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.jdbc.BadSqlGrammarException: StatementCallback; bad SQL grammar [SELECT nope FROM account]"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: ERROR: column \"nope\" does not exist\n  Hint: Perhaps you meant to reference the column \"account.note\".\n  Position: 8"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: ERROR: column \"nope\" does not exist\n  Hint: Perhaps you meant to reference the column \"account.note\".\n  Position: 8"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: ERROR: column \"nope\" does not exist\n  Hint: Perhaps you meant to reference the column \"account.note\".\n  Position: 8"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "bad-grammar-sql",
+      "value": {
+        "type": "java.lang.String",
+        "value": "SELECT nope FROM account"
+      }
+    },
+    {
+      "name": "bad-grammar-sql-exception",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "ERROR: column \"nope\" does not exist\n  Hint: Perhaps you meant to reference the column \"account.note\".\n  Position: 8"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "42703"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: ERROR: column \"nope\" does not exist\n  Hint: Perhaps you meant to reference the column \"account.note\".\n  Position: 8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "uncategorized",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.jdbc.UncategorizedSQLException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "StatementCallback; uncategorized SQLException for SQL [DO $$ BEGIN RAISE EXCEPTION 'custom failure' USING ERRCODE = 'P0001'; END $$]; SQL state [P0001]; error code [0]; ERROR: custom failure\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "StatementCallback; uncategorized SQLException for SQL [DO $$ BEGIN RAISE EXCEPTION 'custom failure' USING ERRCODE = 'P0001'; END $$]; SQL state [P0001]; error code [0]; ERROR: custom failure\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.jdbc.UncategorizedSQLException: StatementCallback; uncategorized SQLException for SQL [DO $$ BEGIN RAISE EXCEPTION 'custom failure' USING ERRCODE = 'P0001'; END $$]; SQL state [P0001]; error code [0]; ERROR: custom failure\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: ERROR: custom failure\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: ERROR: custom failure\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: ERROR: custom failure\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "uncategorized-sql",
+      "value": {
+        "type": "java.lang.String",
+        "value": "DO $$ BEGIN RAISE EXCEPTION 'custom failure' USING ERRCODE = 'P0001'; END $$"
+      }
+    },
+    {
+      "name": "uncategorized-sql-exception",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "ERROR: custom failure\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "P0001"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: ERROR: custom failure\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE"
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.EmptyResultDataAccessException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Incorrect result size: expected 1, actual 0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Incorrect result size: expected 1, actual 0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.EmptyResultDataAccessException: Incorrect result size: expected 1, actual 0"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.EmptyResultDataAccessException: Incorrect result size: expected 1, actual 0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty-sizes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "1"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "many",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.IncorrectResultSizeDataAccessException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Incorrect result size: expected 1, actual 3"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Incorrect result size: expected 1, actual 3"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.IncorrectResultSizeDataAccessException: Incorrect result size: expected 1, actual 3"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.IncorrectResultSizeDataAccessException: Incorrect result size: expected 1, actual 3"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "many-sizes",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "1"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "3"
+          }
+        ]
+      }
+    },
+    {
+      "name": "column-count",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.jdbc.IncorrectResultSetColumnCountException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Incorrect column count: expected 1, actual 2"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Incorrect column count: expected 1, actual 2"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.jdbc.IncorrectResultSetColumnCountException: Incorrect column count: expected 1, actual 2"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.jdbc.IncorrectResultSetColumnCountException: Incorrect column count: expected 1, actual 2"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "column-counts",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "1"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "2"
+          }
+        ]
+      }
+    },
+    {
+      "name": "batch",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.DuplicateKeyException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "PreparedStatementCallback; SQL [INSERT INTO account (id, owner, balance) VALUES (?, ?, ?)]; ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "PreparedStatementCallback; SQL [INSERT INTO account (id, owner, balance) VALUES (?, ?, ?)]; ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.DuplicateKeyException: PreparedStatementCallback; SQL [INSERT INTO account (id, owner, balance) VALUES (?, ?, ?)]; ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "java.sql.BatchUpdateException: Batch entry 1 INSERT INTO account (id, owner, balance) VALUES (('1'::int4), ('dup'), ('1'::numeric)) was aborted: ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists.  Call getNextException to see other errors in the batch."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists."
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "batch-cause",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "java.sql.BatchUpdateException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Batch entry 1 INSERT INTO account (id, owner, balance) VALUES (('1'::int4), ('dup'), ('1'::numeric)) was aborted: ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists.  Call getNextException to see other errors in the batch."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "23505"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "java.sql.BatchUpdateException: Batch entry 1 INSERT INTO account (id, owner, balance) VALUES (('1'::int4), ('dup'), ('1'::numeric)) was aborted: ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists.  Call getNextException to see other errors in the batch."
+          }
+        ]
+      }
+    },
+    {
+      "name": "batch-counts",
+      "value": {
+        "type": "int[]",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "-3"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "-3"
+          }
+        ]
+      }
+    },
+    {
+      "name": "batch-next",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "23505"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists."
+          }
+        ]
+      }
+    },
+    {
+      "name": "too-few",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.DataIntegrityViolationException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "PreparedStatementCallback; SQL [UPDATE account SET note = ? WHERE id = ?]; No value specified for parameter 2."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "PreparedStatementCallback; SQL [UPDATE account SET note = ? WHERE id = ?]; No value specified for parameter 2."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.DataIntegrityViolationException: PreparedStatementCallback; SQL [UPDATE account SET note = ? WHERE id = ?]; No value specified for parameter 2."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: No value specified for parameter 2."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: No value specified for parameter 2."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: No value specified for parameter 2."
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "type-mismatch",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.DataIntegrityViolationException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "StatementCallback; SQL [SELECT owner FROM account WHERE id = 1]; Bad value for type int : alice"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "StatementCallback; SQL [SELECT owner FROM account WHERE id = 1]; Bad value for type int : alice"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.DataIntegrityViolationException: StatementCallback; SQL [SELECT owner FROM account WHERE id = 1]; Bad value for type int : alice"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type int : alice"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type int : alice"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type int : alice"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "no-connection-class",
+      "value": {
+        "type": "java.lang.String",
+        "value": "org.springframework.jdbc.CannotGetJdbcConnectionException"
+      }
+    },
+    {
+      "name": "no-connection-message-start",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "no-connection-cause-class",
+      "value": {
+        "type": "java.lang.String",
+        "value": "java.sql.SQLTransientConnectionException"
+      }
+    },
+    {
+      "name": "unexpected-rollback",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.transaction.UnexpectedRollbackException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Transaction rolled back because it has been marked as rollback-only"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Transaction rolled back because it has been marked as rollback-only"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.transaction.UnexpectedRollbackException: Transaction rolled back because it has been marked as rollback-only"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.transaction.UnexpectedRollbackException: Transaction rolled back because it has been marked as rollback-only"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unexpected-rollback-is",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "system",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.transaction.TransactionSystemException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Could not explicitly release JDBC savepoint"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Could not explicitly release JDBC savepoint"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.transaction.TransactionSystemException: Could not explicitly release JDBC savepoint"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: ERROR: current transaction is aborted, commands ignored until end of transaction block"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists."
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "system-original",
+      "value": {
+        "type": "java.lang.String",
+        "value": "org.postgresql.util.PSQLException: ERROR: current transaction is aborted, commands ignored until end of transaction block"
+      }
+    },
+    {
+      "name": "system-application",
+      "value": {
+        "type": "null"
+      }
+    },
+    {
+      "name": "new-data-integrity",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.DataIntegrityViolationException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "made"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "made"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.DataIntegrityViolationException: made"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.DataIntegrityViolationException: made"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "new-data-integrity-cause",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.DataIntegrityViolationException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "made"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "made"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.DataIntegrityViolationException: made"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "java.lang.IllegalStateException: why"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "java.lang.IllegalStateException: why"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "java.lang.IllegalStateException: why"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "new-duplicate-key",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.DuplicateKeyException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "dk"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "dk"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.DuplicateKeyException: dk"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "java.lang.IllegalStateException: why"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "java.lang.IllegalStateException: why"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "java.lang.IllegalStateException: why"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "new-empty-result",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.EmptyResultDataAccessException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Incorrect result size: expected 2, actual 0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Incorrect result size: expected 2, actual 0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.EmptyResultDataAccessException: Incorrect result size: expected 2, actual 0"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.EmptyResultDataAccessException: Incorrect result size: expected 2, actual 0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "new-empty-result-message",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.EmptyResultDataAccessException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "none"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "none"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.EmptyResultDataAccessException: none"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.EmptyResultDataAccessException: none"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "new-incorrect-size",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.IncorrectResultSizeDataAccessException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Incorrect result size: expected 1, actual 4"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Incorrect result size: expected 1, actual 4"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.IncorrectResultSizeDataAccessException: Incorrect result size: expected 1, actual 4"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.IncorrectResultSizeDataAccessException: Incorrect result size: expected 1, actual 4"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "new-incorrect-size-message",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.IncorrectResultSizeDataAccessException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "m"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "m"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.IncorrectResultSizeDataAccessException: m"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.dao.IncorrectResultSizeDataAccessException: m"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "new-sql-exception",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "java.sql.SQLException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "reason"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "42P01"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "7"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "next reason"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "java.sql.SQLException: reason"
+          }
+        ]
+      }
+    },
+    {
+      "name": "new-sql-exception-plain",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "java.sql.SQLException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "only reason"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "java.sql.SQLException: only reason"
+          }
+        ]
+      }
+    },
+    {
+      "name": "new-sql-exception-state",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "java.sql.SQLException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "r"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "08006"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "java.sql.SQLException: r"
+          }
+        ]
+      }
+    },
+    {
+      "name": "new-bad-grammar",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.jdbc.BadSqlGrammarException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "task; bad SQL grammar [SELECT x]"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "task; bad SQL grammar [SELECT x]"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.jdbc.BadSqlGrammarException: task; bad SQL grammar [SELECT x]"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "java.sql.SQLException: reason"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "java.sql.SQLException: reason"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "java.sql.SQLException: reason"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "new-uncategorized",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.jdbc.UncategorizedSQLException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "task; uncategorized SQLException for SQL [SELECT y]; SQL state [42P01]; error code [7]; reason"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "task; uncategorized SQLException for SQL [SELECT y]; SQL state [42P01]; error code [7]; reason"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.jdbc.UncategorizedSQLException: task; uncategorized SQLException for SQL [SELECT y]; SQL state [42P01]; error code [7]; reason"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "java.sql.SQLException: reason"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "java.sql.SQLException: reason"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "java.sql.SQLException: reason"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "new-uncategorized-null-sql",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.jdbc.UncategorizedSQLException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "task; uncategorized SQLException; SQL state [42P01]; error code [7]; reason"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "task; uncategorized SQLException; SQL state [42P01]; error code [7]; reason"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.jdbc.UncategorizedSQLException: task; uncategorized SQLException; SQL state [42P01]; error code [7]; reason"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "java.sql.SQLException: reason"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "java.sql.SQLException: reason"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "java.sql.SQLException: reason"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "new-cannot-get",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.jdbc.CannotGetJdbcConnectionException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "no"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "no"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.jdbc.CannotGetJdbcConnectionException: no"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "java.sql.SQLException: reason"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "java.sql.SQLException: reason"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "java.sql.SQLException: reason"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "new-cannot-get-plain",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.jdbc.CannotGetJdbcConnectionException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "no"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "no"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.jdbc.CannotGetJdbcConnectionException: no"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.jdbc.CannotGetJdbcConnectionException: no"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "new-system",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.transaction.TransactionSystemException"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "sys"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "sys"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.springframework.transaction.TransactionSystemException: sys"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "java.lang.IllegalStateException: why"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "java.lang.IllegalStateException: why"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "java.lang.IllegalStateException: why"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "nested-root",
+      "value": {
+        "type": "java.lang.String",
+        "value": "java.lang.IllegalStateException: why"
+      }
+    },
+    {
+      "name": "nested-most-specific",
+      "value": {
+        "type": "java.lang.String",
+        "value": "java.lang.IllegalStateException: why"
+      }
+    },
+    {
+      "name": "no-cause-root",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "no-cause-most-specific",
+      "value": {
+        "type": "java.lang.String",
+        "value": "org.springframework.dao.DataIntegrityViolationException: alone"
+      }
+    }
+  ],
+  "tables": {
+    "account": [
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":100.00,\"active\":true,\"note\":null}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"second\"}",
+      "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"closed\"}"
+    ],
+    "audit": [],
+    "deferred_ref": [],
+    "entry": [
+      "{\"id\":1,\"account_id\":1,\"amount\":10.00,\"memo\":\"open\",\"created_at\":\"2024-03-01T09:30:00\"}",
+      "{\"id\":2,\"account_id\":1,\"amount\":-2.50,\"memo\":null,\"created_at\":\"2024-03-02T10:00:00\"}",
+      "{\"id\":3,\"account_id\":2,\"amount\":50.50,\"memo\":\"open\",\"created_at\":\"2024-03-03T11:15:30.123456\"}"
+    ],
+    "gadget": [],
+    "owners": [
+      "{\"id\":1,\"first_name\":\"George\",\"last_name\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}",
+      "{\"id\":2,\"first_name\":\"Betty\",\"last_name\":\"Davis\",\"address\":\"638 Cardinal Ave.\",\"city\":\"Sun Prairie\",\"telephone\":\"6085551749\"}",
+      "{\"id\":3,\"first_name\":\"Eduardo\",\"last_name\":\"Rodriquez\",\"address\":\"2693 Commerce St.\",\"city\":\"McFarland\",\"telephone\":\"6085558763\"}"
+    ],
+    "person": [
+      "{\"id\":1,\"name\":\"ann\",\"mood\":\"happy\",\"tags\":[\"a\",\"b\"]}",
+      "{\"id\":2,\"name\":\"ben\",\"mood\":null,\"tags\":null}"
+    ],
+    "pets": [
+      "{\"id\":1,\"name\":\"Leo\",\"birth_date\":\"2010-09-07\",\"type_id\":1,\"owner_id\":1}",
+      "{\"id\":2,\"name\":\"Basil\",\"birth_date\":\"2012-08-06\",\"type_id\":3,\"owner_id\":2}",
+      "{\"id\":3,\"name\":\"Rosy\",\"birth_date\":\"2011-04-17\",\"type_id\":2,\"owner_id\":3}",
+      "{\"id\":4,\"name\":\"Jewel\",\"birth_date\":\"2010-03-07\",\"type_id\":2,\"owner_id\":3}"
+    ],
+    "side.gadget": [],
+    "side.only_here": [],
+    "typed": [
+      "{\"id\":1,\"c_bool\":true,\"c_int2\":7,\"c_int4\":42,\"c_int8\":9000000000,\"c_float4\":1.5,\"c_float8\":2.25,\"c_numeric\":1234.560000,\"c_text\":\"text value\",\"c_varchar\":\"varchar value\",\"c_char\":\"ab   \",\"c_date\":\"2024-02-29\",\"c_time\":\"13:45:10\",\"c_ts\":\"2024-02-29T13:45:10.5\",\"c_tstz\":\"2024-02-29T13:45:10.5+00:00\",\"c_uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"c_bytea\":\"\\\\x00017f80ff\",\"c_jsonb\":{\"k\": [1, 2]},\"c_ints\":[1,2,3]}",
+      "{\"id\":2,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}"
+    ],
+    "types": [
+      "{\"id\":1,\"name\":\"cat\"}",
+      "{\"id\":2,\"name\":\"dog\"}",
+      "{\"id\":3,\"name\":\"lizard\"}"
+    ],
+    "visits": [
+      "{\"id\":1,\"pet_id\":3,\"visit_date\":\"2013-01-01\",\"description\":\"rabies shot\"}",
+      "{\"id\":2,\"pet_id\":4,\"visit_date\":\"2013-01-02\",\"description\":\"rabies shot\"}",
+      "{\"id\":3,\"pet_id\":4,\"visit_date\":\"2013-01-03\",\"description\":\"neutered\"}",
+      "{\"id\":4,\"pet_id\":3,\"visit_date\":\"2013-01-04\",\"description\":\"spayed\"}"
+    ]
+  },
+  "transcript": {
+    "entries": [
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)",
+        "parameters": "$1 = '1', $2 = 'x', $3 = '1'",
+        "raw": "execute S_14: INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)"
+      },
+      {
+        "conn": 1,
+        "error": "duplicate key value violates unique constraint \"account_pkey\"",
+        "sql_state": "23505",
+        "raw": "duplicate key value violates unique constraint \"account_pkey\""
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO entry (account_id, amount) VALUES ($1, $2)",
+        "parameters": "$1 = '999', $2 = '1'",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO entry (account_id, amount) VALUES ($1, $2)"
+      },
+      {
+        "conn": 1,
+        "error": "insert or update on table \"entry\" violates foreign key constraint \"entry_account_id_fkey\"",
+        "sql_state": "23503",
+        "raw": "insert or update on table \"entry\" violates foreign key constraint \"entry_account_id_fkey\""
+      },
+      {
+        "conn": 1,
+        "error": "column \"nope\" does not exist",
+        "sql_state": "42703",
+        "raw": "column \"nope\" does not exist"
+      },
+      {
+        "conn": 1,
+        "sql": "DO $$ BEGIN RAISE EXCEPTION 'custom failure' USING ERRCODE = 'P0001'; END $$",
+        "raw": "execute \u003cunnamed\u003e: DO $$ BEGIN RAISE EXCEPTION 'custom failure' USING ERRCODE = 'P0001'; END $$"
+      },
+      {
+        "conn": 1,
+        "error": "custom failure",
+        "sql_state": "P0001",
+        "raw": "custom failure"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT id FROM account WHERE id = 99",
+        "raw": "execute \u003cunnamed\u003e: SELECT id FROM account WHERE id = 99"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT id FROM account",
+        "raw": "execute \u003cunnamed\u003e: SELECT id FROM account"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT id, owner FROM account WHERE id = 1",
+        "raw": "execute \u003cunnamed\u003e: SELECT id, owner FROM account WHERE id = 1"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)",
+        "parameters": "$1 = '60', $2 = 'b60', $3 = '1'",
+        "raw": "execute S_14: INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)",
+        "parameters": "$1 = '1', $2 = 'dup', $3 = '1'",
+        "raw": "execute S_14: INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)"
+      },
+      {
+        "conn": 1,
+        "error": "duplicate key value violates unique constraint \"account_pkey\"",
+        "sql_state": "23505",
+        "raw": "duplicate key value violates unique constraint \"account_pkey\""
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT owner FROM account WHERE id = 1",
+        "raw": "execute \u003cunnamed\u003e: SELECT owner FROM account WHERE id = 1"
+      },
+      {
+        "conn": 1,
+        "sql": "BEGIN",
+        "simple": true,
+        "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 1,
+        "sql": "SAVEPOINT \"SAVEPOINT_1\"",
+        "raw": "execute \u003cunnamed\u003e: SAVEPOINT \"SAVEPOINT_1\""
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance) VALUES (1, 'dup', 1)",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO account (id, owner, balance) VALUES (1, 'dup', 1)"
+      },
+      {
+        "conn": 1,
+        "error": "duplicate key value violates unique constraint \"account_pkey\"",
+        "sql_state": "23505",
+        "raw": "duplicate key value violates unique constraint \"account_pkey\""
+      },
+      {
+        "conn": 1,
+        "error": "current transaction is aborted, commands ignored until end of transaction block",
+        "sql_state": "25P02",
+        "raw": "current transaction is aborted, commands ignored until end of transaction block"
+      },
+      {
+        "conn": 1,
+        "sql": "ROLLBACK",
+        "raw": "execute S_13: ROLLBACK"
+      }
+    ],
+    "housekeeping": [
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'jago-peer'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'jago-peer'"
+      },
+      {
+        "conn": 1,
+        "simple": true,
+        "raw": "statement: "
+      }
+    ]
+  }
+}

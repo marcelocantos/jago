@@ -4,11 +4,13 @@ command: GOWORK=off go run ./rt/jdbc/testdata/recorder/driver -boot 3.5.16
 HikariCP: 6.3.3
 postgresql: 42.7.11
 spring-boot: 3.5.16
+spring-data-jdbc-core: 1.2.1.RELEASE
 spring-jdbc: 6.2.19
+spring-orm: 6.2.19
 spring-tx: 6.2.19
 postgresql server: 16.15 (Debian 16.15-1.pgdg13+2) (postgres:16)
 jvm default time zone: America/New_York
-scenarios: 42
+scenarios: 56
   tx/checked-exception-commits
   tx/commit-failure
   tx/connection-reuse
@@ -38,7 +40,20 @@ scenarios: 42
   tx/requires-new-commits-outer-rolls-back
   tx/requires-new-fails-outer-commits
   tx/requires-new-no-outer
+  tx/review-commit-exception
+  tx/review-default-timeout-manager
+  tx/review-pool-state-restoration
+  tx/review-requires-new-in-nested-in-required
+  tx/review-rollback-only-unexpected
+  tx/review-rollback-rules-specificity
+  tx/review-savepoint-release-order
+  tx/review-sync-ordering-and-edge
+  tx/review-sync-writes-after-commit-and-completion
+  tx/review-template-checked-exception
+  tx/review-timeout-between-statements
+  tx/review-two-threads-interleaving
   tx/rollback-rules
+  tx/savepoint-failures
   tx/savepoints
   tx/set-rollback-only
   tx/state
@@ -51,3 +66,4 @@ scenarios: 42
   tx/template
   tx/threads
   tx/timeout
+  tx/timeout-cancels-statement

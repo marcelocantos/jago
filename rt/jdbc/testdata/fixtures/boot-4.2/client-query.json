@@ -1,0 +1,522 @@
+{
+  "scenario": "jdbc/client-query",
+  "steps": [
+    {
+      "name": "mapper-list",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "0:1|alice|100.00|true|null"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "1:2|bob|50.50|true|second"
+          }
+        ]
+      }
+    },
+    {
+      "name": "mapper-single",
+      "value": {
+        "type": "java.lang.String",
+        "value": "0:1|alice|100.00|true|null"
+      }
+    },
+    {
+      "name": "mapper-optional",
+      "value": {
+        "type": "java.util.Optional",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "0:2|bob|50.50|true|second"
+          }
+        ]
+      }
+    },
+    {
+      "name": "mapper-optional-empty",
+      "value": {
+        "type": "java.util.Optional"
+      }
+    },
+    {
+      "name": "mapper-single-empty",
+      "exception": {
+        "class": "org.springframework.dao.EmptyResultDataAccessException",
+        "message": "Incorrect result size: expected 1, actual 0"
+      }
+    },
+    {
+      "name": "mapper-single-two",
+      "exception": {
+        "class": "org.springframework.dao.IncorrectResultSizeDataAccessException",
+        "message": "Incorrect result size: expected 1, actual 3"
+      }
+    },
+    {
+      "name": "mapper-optional-two",
+      "exception": {
+        "class": "org.springframework.dao.IncorrectResultSizeDataAccessException",
+        "message": "Incorrect result size: expected 1, actual 3"
+      }
+    },
+    {
+      "name": "mapper-set",
+      "value": {
+        "type": "set",
+        "class": "java.util.LinkedHashSet",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "0:3|carol|0.00|false|closed"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "1:2|bob|50.50|true|second"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "2:1|alice|100.00|true|null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "mapper-stream",
+      "value": {
+        "type": "list",
+        "class": "java.util.ImmutableCollections$ListN",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1:2|bob|50.50|true|second"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "2:3|carol|0.00|false|closed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "type-single",
+      "value": {
+        "type": "java.lang.Long",
+        "value": "3"
+      }
+    },
+    {
+      "name": "type-list",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "alice"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "bob"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "carol"
+          }
+        ]
+      }
+    },
+    {
+      "name": "type-optional-null",
+      "value": {
+        "type": "java.util.Optional"
+      }
+    },
+    {
+      "name": "type-single-null",
+      "exception": {
+        "class": "org.springframework.dao.TypeMismatchDataAccessException",
+        "message": "Result value is null but no null value expected"
+      }
+    },
+    {
+      "name": "type-integer-from-count",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "3"
+      }
+    },
+    {
+      "name": "rows-list",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "map",
+            "class": "org.springframework.util.LinkedCaseInsensitiveMap",
+            "entries": [
+              [
+                {
+                  "type": "java.lang.String",
+                  "value": "id"
+                },
+                {
+                  "type": "java.lang.Integer",
+                  "value": "1"
+                }
+              ],
+              [
+                {
+                  "type": "java.lang.String",
+                  "value": "owner"
+                },
+                {
+                  "type": "java.lang.String",
+                  "value": "alice"
+                }
+              ]
+            ]
+          },
+          {
+            "type": "map",
+            "class": "org.springframework.util.LinkedCaseInsensitiveMap",
+            "entries": [
+              [
+                {
+                  "type": "java.lang.String",
+                  "value": "id"
+                },
+                {
+                  "type": "java.lang.Integer",
+                  "value": "2"
+                }
+              ],
+              [
+                {
+                  "type": "java.lang.String",
+                  "value": "owner"
+                },
+                {
+                  "type": "java.lang.String",
+                  "value": "bob"
+                }
+              ]
+            ]
+          },
+          {
+            "type": "map",
+            "class": "org.springframework.util.LinkedCaseInsensitiveMap",
+            "entries": [
+              [
+                {
+                  "type": "java.lang.String",
+                  "value": "id"
+                },
+                {
+                  "type": "java.lang.Integer",
+                  "value": "3"
+                }
+              ],
+              [
+                {
+                  "type": "java.lang.String",
+                  "value": "owner"
+                },
+                {
+                  "type": "java.lang.String",
+                  "value": "carol"
+                }
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "rows-single",
+      "value": {
+        "type": "map",
+        "class": "org.springframework.util.LinkedCaseInsensitiveMap",
+        "entries": [
+          [
+            {
+              "type": "java.lang.String",
+              "value": "id"
+            },
+            {
+              "type": "java.lang.Integer",
+              "value": "1"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "owner"
+            },
+            {
+              "type": "java.lang.String",
+              "value": "alice"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "rows-single-empty",
+      "exception": {
+        "class": "org.springframework.dao.EmptyResultDataAccessException",
+        "message": "Incorrect result size: expected 1, actual 0"
+      }
+    },
+    {
+      "name": "single-column",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.math.BigDecimal",
+            "value": "100.00"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "50.50"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "0.00"
+          }
+        ]
+      }
+    },
+    {
+      "name": "single-value",
+      "value": {
+        "type": "java.math.BigDecimal",
+        "value": "100.00"
+      }
+    },
+    {
+      "name": "single-value-empty",
+      "exception": {
+        "class": "org.springframework.dao.EmptyResultDataAccessException",
+        "message": "Incorrect result size: expected 1, actual 0"
+      }
+    },
+    {
+      "name": "extractor",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "30"
+      }
+    },
+    {
+      "name": "callback-handler",
+      "value": {
+        "type": "void"
+      }
+    },
+    {
+      "name": "seen",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "alice"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "bob"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "carol"
+          }
+        ]
+      }
+    }
+  ],
+  "tables": {
+    "account": [
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":100.00,\"active\":true,\"note\":null}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"second\"}",
+      "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"closed\"}"
+    ],
+    "audit": [],
+    "deferred_ref": [],
+    "entry": [
+      "{\"id\":1,\"account_id\":1,\"amount\":10.00,\"memo\":\"open\",\"created_at\":\"2024-03-01T09:30:00\"}",
+      "{\"id\":2,\"account_id\":1,\"amount\":-2.50,\"memo\":null,\"created_at\":\"2024-03-02T10:00:00\"}",
+      "{\"id\":3,\"account_id\":2,\"amount\":50.50,\"memo\":\"open\",\"created_at\":\"2024-03-03T11:15:30.123456\"}"
+    ],
+    "gadget": [],
+    "owners": [
+      "{\"id\":1,\"first_name\":\"George\",\"last_name\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}",
+      "{\"id\":2,\"first_name\":\"Betty\",\"last_name\":\"Davis\",\"address\":\"638 Cardinal Ave.\",\"city\":\"Sun Prairie\",\"telephone\":\"6085551749\"}",
+      "{\"id\":3,\"first_name\":\"Eduardo\",\"last_name\":\"Rodriquez\",\"address\":\"2693 Commerce St.\",\"city\":\"McFarland\",\"telephone\":\"6085558763\"}"
+    ],
+    "person": [
+      "{\"id\":1,\"name\":\"ann\",\"mood\":\"happy\",\"tags\":[\"a\",\"b\"]}",
+      "{\"id\":2,\"name\":\"ben\",\"mood\":null,\"tags\":null}"
+    ],
+    "pets": [
+      "{\"id\":1,\"name\":\"Leo\",\"birth_date\":\"2010-09-07\",\"type_id\":1,\"owner_id\":1}",
+      "{\"id\":2,\"name\":\"Basil\",\"birth_date\":\"2012-08-06\",\"type_id\":3,\"owner_id\":2}",
+      "{\"id\":3,\"name\":\"Rosy\",\"birth_date\":\"2011-04-17\",\"type_id\":2,\"owner_id\":3}",
+      "{\"id\":4,\"name\":\"Jewel\",\"birth_date\":\"2010-03-07\",\"type_id\":2,\"owner_id\":3}"
+    ],
+    "side.gadget": [],
+    "side.only_here": [],
+    "typed": [
+      "{\"id\":1,\"c_bool\":true,\"c_int2\":7,\"c_int4\":42,\"c_int8\":9000000000,\"c_float4\":1.5,\"c_float8\":2.25,\"c_numeric\":1234.560000,\"c_text\":\"text value\",\"c_varchar\":\"varchar value\",\"c_char\":\"ab   \",\"c_date\":\"2024-02-29\",\"c_time\":\"13:45:10\",\"c_ts\":\"2024-02-29T13:45:10.5\",\"c_tstz\":\"2024-02-29T13:45:10.5+00:00\",\"c_uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"c_bytea\":\"\\\\x00017f80ff\",\"c_jsonb\":{\"k\": [1, 2]},\"c_ints\":[1,2,3]}",
+      "{\"id\":2,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}"
+    ],
+    "types": [
+      "{\"id\":1,\"name\":\"cat\"}",
+      "{\"id\":2,\"name\":\"dog\"}",
+      "{\"id\":3,\"name\":\"lizard\"}"
+    ],
+    "visits": [
+      "{\"id\":1,\"pet_id\":3,\"visit_date\":\"2013-01-01\",\"description\":\"rabies shot\"}",
+      "{\"id\":2,\"pet_id\":4,\"visit_date\":\"2013-01-02\",\"description\":\"rabies shot\"}",
+      "{\"id\":3,\"pet_id\":4,\"visit_date\":\"2013-01-03\",\"description\":\"neutered\"}",
+      "{\"id\":4,\"pet_id\":3,\"visit_date\":\"2013-01-04\",\"description\":\"spayed\"}"
+    ]
+  },
+  "transcript": {
+    "entries": [
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM account WHERE id \u003c $1 ORDER BY id",
+        "parameters": "$1 = '3'",
+        "raw": "execute \u003cunnamed\u003e: SELECT * FROM account WHERE id \u003c $1 ORDER BY id"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM account WHERE id = $1",
+        "parameters": "$1 = '1'",
+        "raw": "execute \u003cunnamed\u003e: SELECT * FROM account WHERE id = $1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM account WHERE id = $1",
+        "parameters": "$1 = '2'",
+        "raw": "execute \u003cunnamed\u003e: SELECT * FROM account WHERE id = $1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM account WHERE id = $1",
+        "parameters": "$1 = '999'",
+        "raw": "execute \u003cunnamed\u003e: SELECT * FROM account WHERE id = $1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM account WHERE id = $1",
+        "parameters": "$1 = '999'",
+        "raw": "execute \u003cunnamed\u003e: SELECT * FROM account WHERE id = $1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM account ORDER BY id",
+        "raw": "execute \u003cunnamed\u003e: SELECT * FROM account ORDER BY id"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM account ORDER BY id",
+        "raw": "execute \u003cunnamed\u003e: SELECT * FROM account ORDER BY id"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM account ORDER BY id DESC",
+        "raw": "execute \u003cunnamed\u003e: SELECT * FROM account ORDER BY id DESC"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM account ORDER BY id",
+        "raw": "execute \u003cunnamed\u003e: SELECT * FROM account ORDER BY id"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT count(*) FROM account",
+        "raw": "execute \u003cunnamed\u003e: SELECT count(*) FROM account"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT owner FROM account ORDER BY id",
+        "raw": "execute \u003cunnamed\u003e: SELECT owner FROM account ORDER BY id"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT note FROM account WHERE id = 1",
+        "raw": "execute \u003cunnamed\u003e: SELECT note FROM account WHERE id = 1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT note FROM account WHERE id = 1",
+        "raw": "execute \u003cunnamed\u003e: SELECT note FROM account WHERE id = 1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT count(*) FROM account",
+        "raw": "execute \u003cunnamed\u003e: SELECT count(*) FROM account"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT id, owner FROM account ORDER BY id",
+        "raw": "execute \u003cunnamed\u003e: SELECT id, owner FROM account ORDER BY id"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT id, owner FROM account WHERE id = $1",
+        "parameters": "$1 = '1'",
+        "raw": "execute \u003cunnamed\u003e: SELECT id, owner FROM account WHERE id = $1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT id, owner FROM account WHERE id = $1",
+        "parameters": "$1 = '999'",
+        "raw": "execute \u003cunnamed\u003e: SELECT id, owner FROM account WHERE id = $1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT balance FROM account ORDER BY id",
+        "raw": "execute \u003cunnamed\u003e: SELECT balance FROM account ORDER BY id"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT max(balance) FROM account",
+        "raw": "execute \u003cunnamed\u003e: SELECT max(balance) FROM account"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT balance FROM account WHERE id = 999",
+        "raw": "execute \u003cunnamed\u003e: SELECT balance FROM account WHERE id = 999"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT count(*) FROM account",
+        "raw": "execute \u003cunnamed\u003e: SELECT count(*) FROM account"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT owner FROM account ORDER BY id",
+        "raw": "execute \u003cunnamed\u003e: SELECT owner FROM account ORDER BY id"
+      }
+    ],
+    "housekeeping": [
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'jago-peer'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'jago-peer'"
+      }
+    ]
+  }
+}

@@ -54,6 +54,7 @@ public class RecorderApplication implements CommandLineRunner {
     private final PlatformTransactionManager tm;
     private final DataSource dataSource;
     private final TxService tx;
+    private final ReviewTxService reviewTx;
 
     @Value("${spring.datasource.url}")
     private String url;
@@ -63,13 +64,14 @@ public class RecorderApplication implements CommandLineRunner {
     private String password;
 
     public RecorderApplication(JdbcTemplate jdbc, NamedParameterJdbcTemplate named, JdbcClient client,
-            PlatformTransactionManager tm, DataSource dataSource, TxService tx) {
+            PlatformTransactionManager tm, DataSource dataSource, TxService tx, ReviewTxService reviewTx) {
         this.jdbc = jdbc;
         this.named = named;
         this.client = client;
         this.tm = tm;
         this.dataSource = dataSource;
         this.tx = tx;
+        this.reviewTx = reviewTx;
     }
 
     public static void main(String[] args) {
@@ -87,6 +89,9 @@ public class RecorderApplication implements CommandLineRunner {
         ClientScenarios.register(scenarios);
         TypeScenarios.register(scenarios);
         TxScenarios.register(scenarios);
+        ReviewScenarios.register(scenarios, reviewTx, url, username, password);
+        PilotScenarios.register(scenarios);
+        MoreScenarios.register(scenarios, url, username, password);
 
         ObjectMapper json = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
         String peerUrl = url + (url.contains("?") ? "&" : "?") + "ApplicationName=jago-peer";
@@ -139,13 +144,48 @@ public class RecorderApplication implements CommandLineRunner {
                 Map<String, Object> out = new LinkedHashMap<>();
                 out.put("scenario", name);
                 out.put("steps", ctx.steps());
-                Files.writeString(Path.of(parts[2]), json.writeValueAsString(out) + "\n");
+                Files.writeString(Path.of(parts[2]), escapeLoneSurrogates(json.writeValueAsString(out)) + "\n");
                 System.out.println("@@done " + name);
             } catch (Throwable t) {
                 System.out.println("@@failed " + name + " " + t);
             }
             System.out.flush();
         }
+    }
+
+    /**
+     * A Java string may hold half of a surrogate pair, which UTF-8
+     * cannot carry. JSON can: it is written as an escape.
+     */
+    static String escapeLoneSurrogates(String text) {
+        StringBuilder b = null;
+        for (int i = 0; i < text.length(); i++) {
+            char ch = text.charAt(i);
+            boolean lone = false;
+            if (Character.isHighSurrogate(ch)) {
+                if (i + 1 < text.length() && Character.isLowSurrogate(text.charAt(i + 1))) {
+                    if (b != null) {
+                        b.append(ch).append(text.charAt(i + 1));
+                    }
+                    i++;
+                    continue;
+                }
+                lone = true;
+            } else if (Character.isLowSurrogate(ch)) {
+                lone = true;
+            }
+            if (lone && b == null) {
+                b = new StringBuilder(text.length() + 16).append(text, 0, i);
+            }
+            if (b != null) {
+                if (lone) {
+                    b.append(String.format("\\u%04X", (int) ch));
+                } else {
+                    b.append(ch);
+                }
+            }
+        }
+        return b == null ? text : b.toString();
     }
 
     /** One scenario. */

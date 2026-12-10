@@ -1,0 +1,536 @@
+{
+  "scenario": "tx/savepoint-failures",
+  "steps": [
+    {
+      "name": "swallowed",
+      "value": {
+        "type": "java.lang.String",
+        "value": "org.springframework.dao.DuplicateKeyException"
+      }
+    },
+    {
+      "name": "nested",
+      "exception": {
+        "class": "org.springframework.transaction.TransactionSystemException",
+        "message": "Could not explicitly release JDBC savepoint",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: current transaction is aborted, commands ignored until end of transaction block",
+          "sql_state": "25P02",
+          "cause": {
+            "class": "org.postgresql.util.PSQLException",
+            "message": "ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists.",
+            "sql_state": "23505"
+          }
+        }
+      }
+    },
+    {
+      "name": "nested-swallows-failure",
+      "value": {
+        "type": "java.lang.String",
+        "value": "outer-returned"
+      }
+    },
+    {
+      "name": "peer-1"
+    },
+    {
+      "name": "swallowed-2",
+      "value": {
+        "type": "java.lang.String",
+        "value": "org.springframework.dao.DuplicateKeyException"
+      }
+    },
+    {
+      "name": "create",
+      "exception": {
+        "class": "org.springframework.transaction.CannotCreateTransactionException",
+        "message": "Could not create JDBC savepoint",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: current transaction is aborted, commands ignored until end of transaction block",
+          "sql_state": "25P02",
+          "cause": {
+            "class": "org.postgresql.util.PSQLException",
+            "message": "ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists.",
+            "sql_state": "23505"
+          }
+        }
+      }
+    },
+    {
+      "name": "create-in-aborted",
+      "value": {
+        "type": "java.lang.String",
+        "value": "done"
+      }
+    },
+    {
+      "name": "rollback-released",
+      "exception": {
+        "class": "org.springframework.transaction.TransactionSystemException",
+        "message": "Could not roll back to JDBC savepoint",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "Cannot reference a savepoint after it has been released.",
+          "sql_state": "3B000"
+        }
+      }
+    },
+    {
+      "name": "release-again",
+      "exception": {
+        "class": "org.springframework.transaction.TransactionSystemException",
+        "message": "Could not explicitly release JDBC savepoint",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "Cannot reference a savepoint after it has been released.",
+          "sql_state": "3B000"
+        }
+      }
+    },
+    {
+      "name": "rollback-to-released",
+      "value": {
+        "type": "java.lang.String",
+        "value": "done"
+      }
+    },
+    {
+      "name": "swallowed-3",
+      "value": {
+        "type": "java.lang.String",
+        "value": "org.springframework.dao.DuplicateKeyException"
+      }
+    },
+    {
+      "name": "rollback-to",
+      "value": {
+        "type": "void"
+      }
+    },
+    {
+      "name": "release-after-rollback",
+      "value": {
+        "type": "void"
+      }
+    },
+    {
+      "name": "rollback-to-in-aborted",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "swallowed-4",
+      "value": {
+        "type": "java.lang.String",
+        "value": "org.springframework.dao.DuplicateKeyException"
+      }
+    },
+    {
+      "name": "level-2",
+      "exception": {
+        "class": "org.springframework.transaction.TransactionSystemException",
+        "message": "Could not explicitly release JDBC savepoint",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: current transaction is aborted, commands ignored until end of transaction block",
+          "sql_state": "25P02",
+          "cause": {
+            "class": "org.postgresql.util.PSQLException",
+            "message": "ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists.",
+            "sql_state": "23505"
+          }
+        }
+      }
+    },
+    {
+      "name": "level-1",
+      "exception": {
+        "class": "org.springframework.transaction.TransactionSystemException",
+        "message": "Could not explicitly release JDBC savepoint",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: current transaction is aborted, commands ignored until end of transaction block",
+          "sql_state": "25P02",
+          "cause": {
+            "class": "org.postgresql.util.PSQLException",
+            "message": "ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists.",
+            "sql_state": "23505"
+          }
+        }
+      }
+    },
+    {
+      "name": "nested-in-nested-inner-aborts",
+      "value": {
+        "type": "java.lang.String",
+        "value": "l0"
+      }
+    },
+    {
+      "name": "raw-connection-savepoints",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "23505"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException|25P02|ERROR: current transaction is aborted, commands ignored until end of transaction block"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException|3B000|Cannot reference a savepoint after it has been released."
+          }
+        ]
+      }
+    },
+    {
+      "name": "peer-end",
+      "peer": [
+        "y",
+        "z-after",
+        "raw-1",
+        "raw-2"
+      ]
+    }
+  ],
+  "tables": {
+    "account": [
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":100.00,\"active\":true,\"note\":null}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"second\"}",
+      "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"closed\"}"
+    ],
+    "audit": [
+      "{\"id\":3,\"what\":\"y\"}",
+      "{\"id\":5,\"what\":\"z-after\"}",
+      "{\"id\":8,\"what\":\"raw-1\"}",
+      "{\"id\":9,\"what\":\"raw-2\"}"
+    ],
+    "deferred_ref": [],
+    "entry": [
+      "{\"id\":1,\"account_id\":1,\"amount\":10.00,\"memo\":\"open\",\"created_at\":\"2024-03-01T09:30:00\"}",
+      "{\"id\":2,\"account_id\":1,\"amount\":-2.50,\"memo\":null,\"created_at\":\"2024-03-02T10:00:00\"}",
+      "{\"id\":3,\"account_id\":2,\"amount\":50.50,\"memo\":\"open\",\"created_at\":\"2024-03-03T11:15:30.123456\"}"
+    ],
+    "gadget": [],
+    "owners": [
+      "{\"id\":1,\"first_name\":\"George\",\"last_name\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}",
+      "{\"id\":2,\"first_name\":\"Betty\",\"last_name\":\"Davis\",\"address\":\"638 Cardinal Ave.\",\"city\":\"Sun Prairie\",\"telephone\":\"6085551749\"}",
+      "{\"id\":3,\"first_name\":\"Eduardo\",\"last_name\":\"Rodriquez\",\"address\":\"2693 Commerce St.\",\"city\":\"McFarland\",\"telephone\":\"6085558763\"}"
+    ],
+    "person": [
+      "{\"id\":1,\"name\":\"ann\",\"mood\":\"happy\",\"tags\":[\"a\",\"b\"]}",
+      "{\"id\":2,\"name\":\"ben\",\"mood\":null,\"tags\":null}"
+    ],
+    "pets": [
+      "{\"id\":1,\"name\":\"Leo\",\"birth_date\":\"2010-09-07\",\"type_id\":1,\"owner_id\":1}",
+      "{\"id\":2,\"name\":\"Basil\",\"birth_date\":\"2012-08-06\",\"type_id\":3,\"owner_id\":2}",
+      "{\"id\":3,\"name\":\"Rosy\",\"birth_date\":\"2011-04-17\",\"type_id\":2,\"owner_id\":3}",
+      "{\"id\":4,\"name\":\"Jewel\",\"birth_date\":\"2010-03-07\",\"type_id\":2,\"owner_id\":3}"
+    ],
+    "side.gadget": [],
+    "side.only_here": [],
+    "typed": [
+      "{\"id\":1,\"c_bool\":true,\"c_int2\":7,\"c_int4\":42,\"c_int8\":9000000000,\"c_float4\":1.5,\"c_float8\":2.25,\"c_numeric\":1234.560000,\"c_text\":\"text value\",\"c_varchar\":\"varchar value\",\"c_char\":\"ab   \",\"c_date\":\"2024-02-29\",\"c_time\":\"13:45:10\",\"c_ts\":\"2024-02-29T13:45:10.5\",\"c_tstz\":\"2024-02-29T13:45:10.5+00:00\",\"c_uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"c_bytea\":\"\\\\x00017f80ff\",\"c_jsonb\":{\"k\": [1, 2]},\"c_ints\":[1,2,3]}",
+      "{\"id\":2,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}"
+    ],
+    "types": [
+      "{\"id\":1,\"name\":\"cat\"}",
+      "{\"id\":2,\"name\":\"dog\"}",
+      "{\"id\":3,\"name\":\"lizard\"}"
+    ],
+    "visits": [
+      "{\"id\":1,\"pet_id\":3,\"visit_date\":\"2013-01-01\",\"description\":\"rabies shot\"}",
+      "{\"id\":2,\"pet_id\":4,\"visit_date\":\"2013-01-02\",\"description\":\"rabies shot\"}",
+      "{\"id\":3,\"pet_id\":4,\"visit_date\":\"2013-01-03\",\"description\":\"neutered\"}",
+      "{\"id\":4,\"pet_id\":3,\"visit_date\":\"2013-01-04\",\"description\":\"spayed\"}"
+    ]
+  },
+  "transcript": {
+    "entries": [
+      {
+        "conn": 1,
+        "sql": "BEGIN",
+        "simple": true,
+        "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (what) VALUES ($1)",
+        "parameters": "$1 = 'outer'",
+        "raw": "execute S_15: INSERT INTO audit (what) VALUES ($1)"
+      },
+      {
+        "conn": 1,
+        "sql": "SAVEPOINT \"SAVEPOINT_1\"",
+        "raw": "execute \u003cunnamed\u003e: SAVEPOINT \"SAVEPOINT_1\""
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance) VALUES (1, 'dup', 1)",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO account (id, owner, balance) VALUES (1, 'dup', 1)"
+      },
+      {
+        "conn": 1,
+        "error": "duplicate key value violates unique constraint \"account_pkey\"",
+        "sql_state": "23505",
+        "raw": "duplicate key value violates unique constraint \"account_pkey\""
+      },
+      {
+        "conn": 1,
+        "error": "current transaction is aborted, commands ignored until end of transaction block",
+        "sql_state": "25P02",
+        "raw": "current transaction is aborted, commands ignored until end of transaction block"
+      },
+      {
+        "conn": 1,
+        "sql": "COMMIT",
+        "raw": "execute S_1: COMMIT"
+      },
+      {
+        "conn": 1,
+        "sql": "BEGIN",
+        "simple": true,
+        "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (what) VALUES ($1)",
+        "parameters": "$1 = 'x'",
+        "raw": "execute S_15: INSERT INTO audit (what) VALUES ($1)"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance) VALUES (1, 'dup', 1)",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO account (id, owner, balance) VALUES (1, 'dup', 1)"
+      },
+      {
+        "conn": 1,
+        "error": "duplicate key value violates unique constraint \"account_pkey\"",
+        "sql_state": "23505",
+        "raw": "duplicate key value violates unique constraint \"account_pkey\""
+      },
+      {
+        "conn": 1,
+        "error": "current transaction is aborted, commands ignored until end of transaction block",
+        "sql_state": "25P02",
+        "raw": "current transaction is aborted, commands ignored until end of transaction block"
+      },
+      {
+        "conn": 1,
+        "sql": "COMMIT",
+        "raw": "execute S_1: COMMIT"
+      },
+      {
+        "conn": 1,
+        "sql": "BEGIN",
+        "simple": true,
+        "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (what) VALUES ($1)",
+        "parameters": "$1 = 'y'",
+        "raw": "execute S_15: INSERT INTO audit (what) VALUES ($1)"
+      },
+      {
+        "conn": 1,
+        "sql": "SAVEPOINT \"SAVEPOINT_1\"",
+        "raw": "execute \u003cunnamed\u003e: SAVEPOINT \"SAVEPOINT_1\""
+      },
+      {
+        "conn": 1,
+        "sql": "RELEASE SAVEPOINT \"SAVEPOINT_1\"",
+        "raw": "execute \u003cunnamed\u003e: RELEASE SAVEPOINT \"SAVEPOINT_1\""
+      },
+      {
+        "conn": 1,
+        "sql": "COMMIT",
+        "raw": "execute S_1: COMMIT"
+      },
+      {
+        "conn": 1,
+        "sql": "BEGIN",
+        "simple": true,
+        "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 1,
+        "sql": "SAVEPOINT \"SAVEPOINT_1\"",
+        "raw": "execute \u003cunnamed\u003e: SAVEPOINT \"SAVEPOINT_1\""
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (what) VALUES ($1)",
+        "parameters": "$1 = 'z'",
+        "raw": "execute S_15: INSERT INTO audit (what) VALUES ($1)"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance) VALUES (1, 'dup', 1)",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO account (id, owner, balance) VALUES (1, 'dup', 1)"
+      },
+      {
+        "conn": 1,
+        "error": "duplicate key value violates unique constraint \"account_pkey\"",
+        "sql_state": "23505",
+        "raw": "duplicate key value violates unique constraint \"account_pkey\""
+      },
+      {
+        "conn": 1,
+        "sql": "ROLLBACK TO SAVEPOINT \"SAVEPOINT_1\"",
+        "raw": "execute \u003cunnamed\u003e: ROLLBACK TO SAVEPOINT \"SAVEPOINT_1\""
+      },
+      {
+        "conn": 1,
+        "sql": "RELEASE SAVEPOINT \"SAVEPOINT_1\"",
+        "raw": "execute \u003cunnamed\u003e: RELEASE SAVEPOINT \"SAVEPOINT_1\""
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (what) VALUES ($1)",
+        "parameters": "$1 = 'z-after'",
+        "raw": "execute S_15: INSERT INTO audit (what) VALUES ($1)"
+      },
+      {
+        "conn": 1,
+        "sql": "COMMIT",
+        "raw": "execute S_1: COMMIT"
+      },
+      {
+        "conn": 1,
+        "sql": "BEGIN",
+        "simple": true,
+        "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (what) VALUES ($1)",
+        "parameters": "$1 = 'n0'",
+        "raw": "execute S_15: INSERT INTO audit (what) VALUES ($1)"
+      },
+      {
+        "conn": 1,
+        "sql": "SAVEPOINT \"SAVEPOINT_1\"",
+        "raw": "execute \u003cunnamed\u003e: SAVEPOINT \"SAVEPOINT_1\""
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (what) VALUES ($1)",
+        "parameters": "$1 = 'n1'",
+        "raw": "execute S_15: INSERT INTO audit (what) VALUES ($1)"
+      },
+      {
+        "conn": 1,
+        "sql": "SAVEPOINT \"SAVEPOINT_2\"",
+        "raw": "execute \u003cunnamed\u003e: SAVEPOINT \"SAVEPOINT_2\""
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance) VALUES (1, 'dup', 1)",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO account (id, owner, balance) VALUES (1, 'dup', 1)"
+      },
+      {
+        "conn": 1,
+        "error": "duplicate key value violates unique constraint \"account_pkey\"",
+        "sql_state": "23505",
+        "raw": "duplicate key value violates unique constraint \"account_pkey\""
+      },
+      {
+        "conn": 1,
+        "error": "current transaction is aborted, commands ignored until end of transaction block",
+        "sql_state": "25P02",
+        "raw": "current transaction is aborted, commands ignored until end of transaction block"
+      },
+      {
+        "conn": 1,
+        "error": "current transaction is aborted, commands ignored until end of transaction block",
+        "sql_state": "25P02",
+        "raw": "current transaction is aborted, commands ignored until end of transaction block"
+      },
+      {
+        "conn": 1,
+        "sql": "COMMIT",
+        "raw": "execute S_1: COMMIT"
+      },
+      {
+        "conn": 1,
+        "sql": "BEGIN",
+        "simple": true,
+        "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (what) VALUES ('raw-1')",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO audit (what) VALUES ('raw-1')"
+      },
+      {
+        "conn": 1,
+        "sql": "SAVEPOINT JDBC_SAVEPOINT_0",
+        "raw": "execute \u003cunnamed\u003e: SAVEPOINT JDBC_SAVEPOINT_0"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance) VALUES (1, 'dup', 1)",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO account (id, owner, balance) VALUES (1, 'dup', 1)"
+      },
+      {
+        "conn": 1,
+        "error": "duplicate key value violates unique constraint \"account_pkey\"",
+        "sql_state": "23505",
+        "raw": "duplicate key value violates unique constraint \"account_pkey\""
+      },
+      {
+        "conn": 1,
+        "error": "current transaction is aborted, commands ignored until end of transaction block",
+        "sql_state": "25P02",
+        "raw": "current transaction is aborted, commands ignored until end of transaction block"
+      },
+      {
+        "conn": 1,
+        "sql": "ROLLBACK TO SAVEPOINT JDBC_SAVEPOINT_0",
+        "raw": "execute \u003cunnamed\u003e: ROLLBACK TO SAVEPOINT JDBC_SAVEPOINT_0"
+      },
+      {
+        "conn": 1,
+        "sql": "ROLLBACK TO SAVEPOINT JDBC_SAVEPOINT_0",
+        "raw": "execute \u003cunnamed\u003e: ROLLBACK TO SAVEPOINT JDBC_SAVEPOINT_0"
+      },
+      {
+        "conn": 1,
+        "sql": "RELEASE SAVEPOINT JDBC_SAVEPOINT_0",
+        "raw": "execute \u003cunnamed\u003e: RELEASE SAVEPOINT JDBC_SAVEPOINT_0"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (what) VALUES ('raw-2')",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO audit (what) VALUES ('raw-2')"
+      },
+      {
+        "conn": 1,
+        "sql": "COMMIT",
+        "raw": "execute S_1: COMMIT"
+      }
+    ],
+    "housekeeping": [
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'jago-peer'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'jago-peer'"
+      }
+    ]
+  }
+}

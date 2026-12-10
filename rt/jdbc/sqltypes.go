@@ -169,7 +169,7 @@ func (t *Timestamp) SetNanos(n int32) {
 	t.nanos = n
 }
 
-func (t *Timestamp) time() time.Time { return time.Unix(t.sec, int64(t.nanos)).In(DefaultZone) }
+func (t *Timestamp) time() civil { return inZone(time.Unix(t.sec, int64(t.nanos)), DefaultZone) }
 
 // ToString is Timestamp.toString: "yyyy-mm-dd hh:mm:ss.fffffffff" in
 // the default zone, with at least one fraction digit.
@@ -179,13 +179,19 @@ func (t *Timestamp) ToString() string {
 	if t.nanos != 0 {
 		frac = strings.TrimRight(fmt.Sprintf("%09d", t.nanos), "0")
 	}
-	return fmt.Sprintf("%s %02d:%02d:%02d.%s", javaDate(at), at.Hour(), at.Minute(), at.Second(), frac)
+	return fmt.Sprintf("%s %02d:%02d:%02d.%s", timestampDate(at), at.Hour(), at.Minute(), at.Second(), frac)
 }
 
-// javaDate prints the date of java.sql.Date/Timestamp.toString, whose
-// year is at least four digits.
-func javaDate(at time.Time) string {
-	return fmt.Sprintf("%04d-%02d-%02d", at.Year(), int(at.Month()), at.Day())
+// timestampDate prints the date of Timestamp.toString: the year of the
+// era, zero-filled to four digits, in full when longer.
+func timestampDate(at civil) string {
+	return fmt.Sprintf("%04d-%02d-%02d", at.eraYear(), at.month, at.day)
+}
+
+// sqlDateString is java.sql.Date.toString: the last four digits of the
+// year of the era.
+func sqlDateString(at civil) string {
+	return fmt.Sprintf("%04d-%02d-%02d", at.eraYear()%10000, at.month, at.day)
 }
 
 // Equals is Timestamp.equals.
@@ -269,13 +275,13 @@ func TimestampValueOf(s string) *Timestamp {
 		}
 		nanos = v
 	}
-	return newTimestampAt(time.Date(n[0], time.Month(n[1]), n[2], n[3], n[4], n[5], nanos, DefaultZone))
+	return newTimestampAt(wallTime(n[0], time.Month(n[1]), n[2], n[3], n[4], n[5], nanos, DefaultZone))
 }
 
 // TimestampValueOfLocalDateTime is Timestamp.valueOf(LocalDateTime).
 func TimestampValueOfLocalDateTime(ldt any) *Timestamp {
 	p := parseISO(java.ToString(ldt))
-	return newTimestampAt(time.Date(p.year, time.Month(p.month), p.day, p.hour, p.minute, p.second, p.nanos, DefaultZone))
+	return newTimestampAt(wallTime(p.year, time.Month(p.month), p.day, p.hour, p.minute, p.second, p.nanos, DefaultZone))
 }
 
 // TimestampFrom is Timestamp.from(Instant).
@@ -309,10 +315,10 @@ func NewDate(millis int64) *Date {
 // GetTime is getTime.
 func (d *Date) GetTime() int64 { return d.millis }
 
-func (d *Date) time() time.Time { return time.UnixMilli(d.millis).In(DefaultZone) }
+func (d *Date) time() civil { return inZone(time.UnixMilli(d.millis), DefaultZone) }
 
 // ToString is Date.toString: "yyyy-mm-dd" in the default zone.
-func (d *Date) ToString() string { return javaDate(d.time()) }
+func (d *Date) ToString() string { return sqlDateString(d.time()) }
 
 // Equals is java.util.Date.equals.
 func (d *Date) Equals(other any) bool {
@@ -340,13 +346,13 @@ func DateValueOf(s string) *Date {
 		}
 		n[i] = v
 	}
-	return NewDate(time.Date(n[0], time.Month(n[1]), n[2], 0, 0, 0, 0, DefaultZone).UnixMilli())
+	return NewDate(wallTime(n[0], time.Month(n[1]), n[2], 0, 0, 0, 0, DefaultZone).UnixMilli())
 }
 
 // DateValueOfLocalDate is Date.valueOf(LocalDate).
 func DateValueOfLocalDate(ld any) *Date {
 	p := parseISO(java.ToString(ld))
-	return NewDate(time.Date(p.year, time.Month(p.month), p.day, 0, 0, 0, 0, DefaultZone).UnixMilli())
+	return NewDate(wallTime(p.year, time.Month(p.month), p.day, 0, 0, 0, 0, DefaultZone).UnixMilli())
 }
 
 // Time is java.sql.Time: a time of day, held as an instant on
@@ -371,7 +377,7 @@ func NewTime(millis int64) *Time {
 // GetTime is getTime.
 func (t *Time) GetTime() int64 { return t.millis }
 
-func (t *Time) time() time.Time { return time.UnixMilli(t.millis).In(DefaultZone) }
+func (t *Time) time() civil { return inZone(time.UnixMilli(t.millis), DefaultZone) }
 
 // ToString is Time.toString: "hh:mm:ss" in the default zone.
 func (t *Time) ToString() string {
@@ -408,7 +414,7 @@ func TimeValueOf(s string) *Time {
 		}
 		n[i] = v
 	}
-	return NewTime(time.Date(1970, 1, 1, n[0], n[1], n[2], 0, DefaultZone).UnixMilli())
+	return NewTime(wallTime(1970, 1, 1, n[0], n[1], n[2], 0, DefaultZone).UnixMilli())
 }
 
 // PGobject is org.postgresql.util.PGobject: a value of a type the
@@ -569,7 +575,7 @@ func parseISO(s string) isoParts {
 	return p
 }
 
-func isoLocalDate(at time.Time) string {
+func isoLocalDate(at clock) string {
 	y := at.Year()
 	switch {
 	case y > 9999:
@@ -588,7 +594,7 @@ func isoLocalTime(hour, minute, second, nanos int) string {
 	return s
 }
 
-func isoLocalDateTime(at time.Time) string {
+func isoLocalDateTime(at clock) string {
 	return isoLocalDate(at) + "T" + isoLocalTime(at.Hour(), at.Minute(), at.Second(), at.Nanosecond())
 }
 

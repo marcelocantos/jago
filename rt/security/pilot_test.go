@@ -16,6 +16,7 @@ import (
 
 	"github.com/marcelocantos/jago/rt/java"
 	"github.com/marcelocantos/jago/rt/jdbc"
+	"github.com/marcelocantos/jago/rt/jdbc/jdbctest"
 	"github.com/marcelocantos/jago/rt/security"
 	"github.com/marcelocantos/jago/rt/security/sectest"
 )
@@ -158,7 +159,10 @@ func buildPilot(db *sectest.Database, line bootLine, advice bool) (*sectest.Cont
 	if err := security.UseVersion(line.security); err != nil {
 		return nil, nil, err
 	}
-	ds, err := jdbc.NewDataSource(mapEnv{
+	// The data source is configured from properties as a generated
+	// service configures it (the JDBC pack's test environment builds
+	// the real rt/config Environment from them).
+	ds, err := jdbc.NewDataSource(jdbctest.Env{
 		"spring.datasource.url": db.JDBCURL(), "spring.datasource.username": db.User, "spring.datasource.password": db.Password,
 	})
 	if err != nil {

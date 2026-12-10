@@ -5,22 +5,79 @@ package pgwire
 
 import (
 	"context"
-	"fmt"
+	"time"
 )
 
 // ExecuteFailed is Statement.EXECUTE_FAILED.
 const ExecuteFailed = -3
 
-// batchSyncEvery is how many batch entries pgjdbc sends between Sync
-// messages (MAX_BUFFERED_RECV_BYTES / NODATA_QUERY_RESPONSE_SIZE_BYTES).
-// In auto-commit each such group is its own implicit transaction.
-const batchSyncEvery = 256
+// Driver selects which pgjdbc release's behaviour is reproduced where
+// releases differ. Each value is a release the fixtures were recorded
+// from.
+type Driver int
+
+const (
+	// PgJDBC42_7_11 is pgjdbc 42.7.11 (Spring Boot 3.5.16).
+	PgJDBC42_7_11 Driver = iota
+	// PgJDBC42_7_14 is pgjdbc 42.7.14 (Spring Boot 4.2.0).
+	PgJDBC42_7_14
+)
+
+// CurrentDriver is the release reproduced. Set once, before the first
+// connection, by rt/jdbc.
+var CurrentDriver = PgJDBC42_7_11
+
+// pgjdbc's estimate of what a batch entry sends back, and the buffer it
+// allows to fill before it sends a Sync and reads the replies
+// (QueryExecutorImpl: NODATA_QUERY_RESPONSE_SIZE_BYTES,
+// MAX_BUFFERED_RECV_BYTES).
+const (
+	batchReplyBytes  = 250
+	batchBufferBytes = 64000
+)
+
+// batchGroups cuts n batch entries into the groups pgjdbc sends between
+// Sync messages; in auto-commit each group is its own implicit
+// transaction. Both releases put the first Sync before entry 255.
+// 42.7.11 then starts counting from nothing, so later groups hold 256
+// entries (Syncs before 255, 511, 767); 42.7.14 counts the entry it is
+// about to send, so every group holds 255 (before 255, 510, 765).
+// Fixture: jdbc/batch-boundaries on both Boot lines.
+func batchGroups(n int) [][2]int {
+	var groups [][2]int
+	start, estimate := 0, 0
+	for i := 0; i < n; i++ {
+		switch CurrentDriver {
+		case PgJDBC42_7_14:
+			if i == 0 || estimate+batchReplyBytes < batchBufferBytes {
+				estimate += batchReplyBytes
+			} else {
+				groups = append(groups, [2]int{start, i})
+				start, estimate = i, batchReplyBytes
+			}
+		default:
+			estimate += batchReplyBytes
+			if estimate >= batchBufferBytes {
+				groups = append(groups, [2]int{start, i})
+				start, estimate = i, 0
+			}
+		}
+	}
+	if start < n {
+		groups = append(groups, [2]int{start, n})
+	}
+	return groups
+}
 
 // Session is the connection a statement runs on. *Conn is one; the
 // pool's connection proxy is another.
 type Session interface {
 	Run(ctx context.Context, queries []Bound, suppressBegin bool) ([]*Result, *SQLError)
 	AutoCommit() bool
+	NewPortal() string
+	Fetch(ctx context.Context, portal string, rows int32) (*Result, *SQLError)
+	ClosePortal(portal string)
+	Cancel()
 }
 
 // Statement is a java.sql.Statement or PreparedStatement on pgjdbc:
@@ -39,6 +96,81 @@ type Statement struct {
 
 	batchParams [][]Param
 	batchStatic []Native
+
+	// QueryTimeout is setQueryTimeout: after it the driver asks the
+	// server to cancel the statement. Zero is none.
+	QueryTimeout time.Duration
+	// MaxRows is setMaxRows and FetchSize setFetchSize; zero is none.
+	MaxRows   int32
+	FetchSize int32
+}
+
+// timed runs an exchange under the statement's query timeout: when it
+// expires the driver sends a cancel request on a second connection
+// (PgStatement.startTimer and cancel), and the server ends the
+// statement with SQL state 57014.
+func (st *Statement) timed(run func()) {
+	if st.QueryTimeout <= 0 {
+		run()
+		return
+	}
+	timer := time.AfterFunc(st.QueryTimeout, st.session.Cancel)
+	defer timer.Stop()
+	run()
+}
+
+// Cursor is the rest of a result whose rows are fetched in parts.
+type Cursor struct {
+	session Session
+	portal  string
+	closed  bool
+}
+
+// Fetch reads up to rows more rows; done says the result is complete.
+func (c *Cursor) Fetch(ctx context.Context, rows int32) (res *Result, done bool, err *SQLError) {
+	res, err = c.session.Fetch(ctx, c.portal, rows)
+	if err != nil {
+		return nil, true, err
+	}
+	return res, !res.Suspended, nil
+}
+
+// Close is ResultCursor.close: the portal is closed with the
+// connection's next exchange.
+func (c *Cursor) Close() {
+	if !c.closed {
+		c.closed = true
+		c.session.ClosePortal(c.portal)
+	}
+}
+
+// CursorOf returns the cursor of a suspended result, nil when the
+// result is complete or was cut by a row limit alone.
+func (st *Statement) CursorOf(r *Result) *Cursor {
+	if r == nil || !r.Suspended || r.Portal == "" {
+		return nil
+	}
+	return &Cursor{session: st.session, portal: r.Portal}
+}
+
+// limits applies setMaxRows and setFetchSize to the statements of one
+// execution, as QueryExecutorImpl.sendOneQuery does. Rows are fetched
+// through a cursor only for a single statement, outside auto-commit,
+// with a fetch size.
+func (st *Statement) limits(queries []Bound) {
+	cursor := st.FetchSize > 0 && !st.session.AutoCommit() && len(queries) == 1
+	for i := range queries {
+		switch {
+		case !cursor:
+			queries[i].MaxRows = st.MaxRows
+		case st.MaxRows != 0 && st.FetchSize > st.MaxRows:
+			queries[i].MaxRows = st.MaxRows
+			queries[i].Portal = st.session.NewPortal()
+		default:
+			queries[i].MaxRows = st.FetchSize
+			queries[i].Portal = st.session.NewPortal()
+		}
+	}
 }
 
 // Prepare is Connection.prepareStatement. returning is nil, {"*"} for
@@ -64,7 +196,7 @@ func (st *Statement) NumParams() int { return len(st.params) }
 // SetParam binds parameter index (from 1).
 func (st *Statement) SetParam(index int, p Param) *SQLError {
 	if index < 1 || index > len(st.params) {
-		return PSQL(fmt.Sprintf("The column index is out of range: %d, number of columns: %d.", index, len(st.params)), "22023")
+		return PSQL("The column index is out of range: "+FormatInt(int64(index))+", number of columns: "+FormatInt(int64(len(st.params)))+".", "22023")
 	}
 	st.params[index-1] = p
 	st.isSet[index-1] = true
@@ -74,7 +206,7 @@ func (st *Statement) SetParam(index int, p Param) *SQLError {
 func (st *Statement) checkAllSet() *SQLError {
 	for i, ok := range st.isSet {
 		if !ok {
-			return PSQL(fmt.Sprintf("No value specified for parameter %d.", i+1), "22023")
+			return PSQL("No value specified for parameter "+FormatInt(int64(i+1))+".", "22023")
 		}
 	}
 	return nil
@@ -110,7 +242,11 @@ func (st *Statement) run(ctx context.Context, sql string) ([]*Result, *SQLError)
 		// pgjdbc executes an empty query for blank text.
 		queries = []Bound{{SQL: ""}}
 	}
-	return st.session.Run(ctx, queries, st.session.AutoCommit())
+	st.limits(queries)
+	var results []*Result
+	var failure *SQLError
+	st.timed(func() { results, failure = st.session.Run(ctx, queries, st.session.AutoCommit()) })
+	return results, failure
 }
 
 // ExecuteUpdate is executeUpdate: the update count of the first result.
@@ -222,33 +358,36 @@ func (st *Statement) ExecuteBatch(ctx context.Context) ([]int32, *SQLError) {
 	autoCommit := st.session.AutoCommit()
 	var failure *SQLError
 	committed := 0
-	for start := 0; start < len(entries); start += batchSyncEvery {
-		end := min(start+batchSyncEvery, len(entries))
+	for _, group := range batchGroups(len(entries)) {
+		start, end := group[0], group[1]
 		queries := make([]Bound, 0, end-start)
 		for _, e := range entries[start:end] {
 			queries = append(queries, e.bound)
 		}
-		results, err := st.session.Run(ctx, queries, autoCommit)
+		var results []*Result
+		var err *SQLError
+		st.timed(func() { results, err = st.session.Run(ctx, queries, autoCommit) })
 		for i, r := range results {
 			if start+i < len(counts) {
 				counts[start+i] = int32(r.Count)
 			}
 		}
 		if err != nil {
-			if failure == nil {
-				for i := committed; i < len(counts); i++ {
-					counts[i] = ExecuteFailed
-				}
-				index := start + len(results)
-				literal := "<unknown>"
-				if index < len(entries) {
-					literal = entries[index].literal
-				}
-				failure = &SQLError{Class: ClassBatchUpdateException, SQLState: err.SQLState, Cause: err, Next: err,
-					Message: fmt.Sprintf("Batch entry %d %s was aborted: %s  Call getNextException to see other errors in the batch.",
-						index, literal, err.Message)}
+			for i := committed; i < len(counts); i++ {
+				counts[i] = ExecuteFailed
 			}
-		} else if autoCommit {
+			index := start + len(results)
+			literal := "<unknown>"
+			if index < len(entries) {
+				literal = entries[index].literal
+			}
+			failure = &SQLError{Class: ClassBatchUpdateException, SQLState: err.SQLState, Cause: err, Next: err,
+				Message: "Batch entry " + FormatInt(int64(index)) + " " + literal + " was aborted: " + err.Message +
+					"  Call getNextException to see other errors in the batch."}
+			// The driver sends nothing after the group that failed.
+			break
+		}
+		if autoCommit {
 			// A group that reached its Sync in auto-commit is
 			// committed whatever happens later.
 			committed = end

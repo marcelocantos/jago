@@ -1,0 +1,3782 @@
+{
+  "scenario": "jdbc/number-edges",
+  "steps": [
+    {
+      "name": "numeric 1.9",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1.9"
+          },
+          {
+            "type": "java.lang.Byte",
+            "value": "1"
+          },
+          {
+            "type": "java.lang.Short",
+            "value": "1"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "1"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "1"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "3ff33333",
+            "text": "1.9"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "3ffe666666666666",
+            "text": "1.9"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "1.9"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"1.9\""
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "1.9"
+          }
+        ]
+      }
+    },
+    {
+      "name": "numeric -1.9",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "-1.9"
+          },
+          {
+            "type": "java.lang.Byte",
+            "value": "-1"
+          },
+          {
+            "type": "java.lang.Short",
+            "value": "-1"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "-1"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "-1"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "bff33333",
+            "text": "-1.9"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "bffe666666666666",
+            "text": "-1.9"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "-1.9"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"-1.9\""
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "-1.9"
+          }
+        ]
+      }
+    },
+    {
+      "name": "numeric 0.5",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "0.5"
+          },
+          {
+            "type": "java.lang.Byte",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Short",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "3f000000",
+            "text": "0.5"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "3fe0000000000000",
+            "text": "0.5"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "0.5"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"0.5\""
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "0.5"
+          }
+        ]
+      }
+    },
+    {
+      "name": "numeric 2147483647",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "2147483647"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type byte : 2147483647"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type short : 2147483647"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "2147483647"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "2147483647"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "4f000000",
+            "text": "2.1474836E9"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "41dfffffffc00000",
+            "text": "2.147483647E9"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "2147483647"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"2147483647\""
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "2147483647"
+          }
+        ]
+      }
+    },
+    {
+      "name": "numeric 2147483648",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "2147483648"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type byte : 2147483648"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type short : 2147483648"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type int : 2147483648"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "2147483648"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "4f000000",
+            "text": "2.1474836E9"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "41e0000000000000",
+            "text": "2.147483648E9"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "2147483648"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"2147483648\""
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "2147483648"
+          }
+        ]
+      }
+    },
+    {
+      "name": "numeric -2147483649",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "-2147483649"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type byte : -2,147,483,649"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type short : -2,147,483,649"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type int : -2,147,483,649"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "-2147483649"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "cf000000",
+            "text": "-2.1474836E9"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "c1e0000000200000",
+            "text": "-2.147483649E9"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "-2147483649"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"-2.147483649E9\""
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "-2147483649"
+          }
+        ]
+      }
+    },
+    {
+      "name": "numeric 32768",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "32768"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type byte : 32,768"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type short : 32,768"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "32768"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "32768"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "47000000",
+            "text": "32768.0"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "40e0000000000000",
+            "text": "32768.0"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "32768"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"32768.0\""
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "32768"
+          }
+        ]
+      }
+    },
+    {
+      "name": "numeric 128",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "128"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type byte : 128"
+          },
+          {
+            "type": "java.lang.Short",
+            "value": "128"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "128"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "128"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "43000000",
+            "text": "128.0"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "4060000000000000",
+            "text": "128.0"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "128"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"128.0\""
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "128"
+          }
+        ]
+      }
+    },
+    {
+      "name": "numeric -129",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "-129"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type byte : -129"
+          },
+          {
+            "type": "java.lang.Short",
+            "value": "-129"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "-129"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "-129"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "c3010000",
+            "text": "-129.0"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "c060200000000000",
+            "text": "-129.0"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "-129"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"-129.0\""
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "-129"
+          }
+        ]
+      }
+    },
+    {
+      "name": "numeric 9223372036854775807",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "9223372036854775807"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type byte : 9,223,372,036,854,775,807"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type short : 9,223,372,036,854,775,807"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type int : 9,223,372,036,854,775,807"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "9223372036854775807"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "5f000000",
+            "text": "9.223372E18"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "43e0000000000000",
+            "text": "9.223372036854776E18"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "9223372036854775807"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"9.223372036854776E18\""
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "9223372036854775807"
+          }
+        ]
+      }
+    },
+    {
+      "name": "numeric 9223372036854775808",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "9223372036854775808"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type long : 9,223,372,036,854,775,808"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type long : 9,223,372,036,854,775,808"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type long : 9,223,372,036,854,775,808"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type long : 9,223,372,036,854,775,808"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "5f000000",
+            "text": "9.223372E18"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "43e0000000000000",
+            "text": "9.223372036854776E18"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "9223372036854775808"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"9.223372036854776E18\""
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "9223372036854775808"
+          }
+        ]
+      }
+    },
+    {
+      "name": "numeric 1e30",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1000000000000000000000000000000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type long : 1,000,000,000,000,000,000,000,000,000,000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type long : 1,000,000,000,000,000,000,000,000,000,000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type long : 1,000,000,000,000,000,000,000,000,000,000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type long : 1,000,000,000,000,000,000,000,000,000,000"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "7149f2ca",
+            "text": "1.0E30"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "46293e5939a08cea",
+            "text": "1.0E30"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "1000000000000000000000000000000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"1.0E30\""
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "1000000000000000000000000000000"
+          }
+        ]
+      }
+    },
+    {
+      "name": "numeric 0.000001",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "0.000001"
+          },
+          {
+            "type": "java.lang.Byte",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Short",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "358637bd",
+            "text": "1.0E-6"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "3eb0c6f7a0b5ed8d",
+            "text": "1.0E-6"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "0.000001"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"1.0E-6\""
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "0.000001"
+          }
+        ]
+      }
+    },
+    {
+      "name": "numeric NaN",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "NaN"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "java.lang.ClassCastException: class java.lang.Double cannot be cast to class java.math.BigDecimal (java.lang.Double and java.math.BigDecimal are in module java.base of loader 'bootstrap')"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "java.lang.ClassCastException: class java.lang.Double cannot be cast to class java.math.BigDecimal (java.lang.Double and java.math.BigDecimal are in module java.base of loader 'bootstrap')"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "java.lang.ClassCastException: class java.lang.Double cannot be cast to class java.math.BigDecimal (java.lang.Double and java.math.BigDecimal are in module java.base of loader 'bootstrap')"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "java.lang.ClassCastException: class java.lang.Double cannot be cast to class java.math.BigDecimal (java.lang.Double and java.math.BigDecimal are in module java.base of loader 'bootstrap')"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "7fc00000",
+            "text": "NaN"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "7ff8000000000000",
+            "text": "NaN"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type BigDecimal : NaN"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"NaN\""
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "7ff8000000000000",
+            "text": "NaN"
+          }
+        ]
+      }
+    },
+    {
+      "name": "numeric 1e-400",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1E-400"
+          },
+          {
+            "type": "java.lang.Byte",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Short",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "1E-400"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "1E-400"
+          }
+        ]
+      }
+    },
+    {
+      "name": "numeric -0.0",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "0.0"
+          },
+          {
+            "type": "java.lang.Byte",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Short",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "0.0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "0.0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "float8 1e20",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1e+20"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type byte : 1e+20"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type short : 1e+20"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type int : 1e+20"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type long : 1e+20"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "60ad78ec",
+            "text": "1.0E20"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "4415af1d78b58c40",
+            "text": "1.0E20"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "1E+20"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"1e+20\""
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "4415af1d78b58c40",
+            "text": "1.0E20"
+          }
+        ]
+      }
+    },
+    {
+      "name": "float8-string 1e20",
+      "value": {
+        "type": "java.lang.String",
+        "value": "1.0E20|1.0E20"
+      }
+    },
+    {
+      "name": "float4 1e20",
+      "value": {
+        "type": "java.lang.String",
+        "value": "1e+20|1.0E20|1.0E20"
+      }
+    },
+    {
+      "name": "float8 -1e20",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "-1e+20"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type byte : -1e+20"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type short : -1e+20"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type int : -1e+20"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type long : -1e+20"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "e0ad78ec",
+            "text": "-1.0E20"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "c415af1d78b58c40",
+            "text": "-1.0E20"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "-1E+20"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"-1e+20\""
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "c415af1d78b58c40",
+            "text": "-1.0E20"
+          }
+        ]
+      }
+    },
+    {
+      "name": "float8-string -1e20",
+      "value": {
+        "type": "java.lang.String",
+        "value": "-1.0E20|-1.0E20"
+      }
+    },
+    {
+      "name": "float4 -1e20",
+      "value": {
+        "type": "java.lang.String",
+        "value": "-1e+20|-1.0E20|-1.0E20"
+      }
+    },
+    {
+      "name": "float8 NaN",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "NaN"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type byte : NaN"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type short : NaN"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type int : NaN"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type long : NaN"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "7fc00000",
+            "text": "NaN"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "7ff8000000000000",
+            "text": "NaN"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type BigDecimal : NaN"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"NaN\""
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "7ff8000000000000",
+            "text": "NaN"
+          }
+        ]
+      }
+    },
+    {
+      "name": "float8-string NaN",
+      "value": {
+        "type": "java.lang.String",
+        "value": "NaN|NaN"
+      }
+    },
+    {
+      "name": "float4 NaN",
+      "value": {
+        "type": "java.lang.String",
+        "value": "NaN|NaN|NaN"
+      }
+    },
+    {
+      "name": "float8 Infinity",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "Infinity"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type byte : ∞"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type short : ∞"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type int : ∞"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type long : ∞"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "7f800000",
+            "text": "Infinity"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "7ff0000000000000",
+            "text": "Infinity"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type BigDecimal : Infinity"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"Infinity\""
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "7ff0000000000000",
+            "text": "Infinity"
+          }
+        ]
+      }
+    },
+    {
+      "name": "float8-string Infinity",
+      "value": {
+        "type": "java.lang.String",
+        "value": "Infinity|Infinity"
+      }
+    },
+    {
+      "name": "float4 Infinity",
+      "value": {
+        "type": "java.lang.String",
+        "value": "Infinity|Infinity|Infinity"
+      }
+    },
+    {
+      "name": "float8 -Infinity",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "-Infinity"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type byte : -∞"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type short : -∞"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type int : -∞"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type long : -∞"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "ff800000",
+            "text": "-Infinity"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "fff0000000000000",
+            "text": "-Infinity"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type BigDecimal : -Infinity"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"-Infinity\""
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "fff0000000000000",
+            "text": "-Infinity"
+          }
+        ]
+      }
+    },
+    {
+      "name": "float8-string -Infinity",
+      "value": {
+        "type": "java.lang.String",
+        "value": "-Infinity|-Infinity"
+      }
+    },
+    {
+      "name": "float4 -Infinity",
+      "value": {
+        "type": "java.lang.String",
+        "value": "-Infinity|-Infinity|-Infinity"
+      }
+    },
+    {
+      "name": "float8 1.5",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1.5"
+          },
+          {
+            "type": "java.lang.Byte",
+            "value": "1"
+          },
+          {
+            "type": "java.lang.Short",
+            "value": "1"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "1"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "1"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "3fc00000",
+            "text": "1.5"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "3ff8000000000000",
+            "text": "1.5"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "1.5"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"1.5\""
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "3ff8000000000000",
+            "text": "1.5"
+          }
+        ]
+      }
+    },
+    {
+      "name": "float8-string 1.5",
+      "value": {
+        "type": "java.lang.String",
+        "value": "1.5|1.5"
+      }
+    },
+    {
+      "name": "float4 1.5",
+      "value": {
+        "type": "java.lang.String",
+        "value": "1.5|1.5|1.5"
+      }
+    },
+    {
+      "name": "float8 -2.5",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "-2.5"
+          },
+          {
+            "type": "java.lang.Byte",
+            "value": "-2"
+          },
+          {
+            "type": "java.lang.Short",
+            "value": "-2"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "-2"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "-2"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "c0200000",
+            "text": "-2.5"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "c004000000000000",
+            "text": "-2.5"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "-2.5"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"-2.5\""
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "c004000000000000",
+            "text": "-2.5"
+          }
+        ]
+      }
+    },
+    {
+      "name": "float8-string -2.5",
+      "value": {
+        "type": "java.lang.String",
+        "value": "-2.5|-2.5"
+      }
+    },
+    {
+      "name": "float4 -2.5",
+      "value": {
+        "type": "java.lang.String",
+        "value": "-2.5|-2.5|-2.5"
+      }
+    },
+    {
+      "name": "float8 2147483647.5",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "2.1474836475E9"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type byte : 2,147,483,647"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type short : 2,147,483,647"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "2147483647"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "2147483647"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "4f000000",
+            "text": "2.1474836E9"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "41dfffffffe00000",
+            "text": "2.1474836475E9"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "2147483647.5"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"2.1474836475E9\""
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "41dfffffffe00000",
+            "text": "2.1474836475E9"
+          }
+        ]
+      }
+    },
+    {
+      "name": "float8-string 2147483647.5",
+      "value": {
+        "type": "java.lang.String",
+        "value": "2.1474836475E9|2.1474836E9"
+      }
+    },
+    {
+      "name": "float4 2147483647.5",
+      "value": {
+        "type": "java.lang.String",
+        "value": "2.1474836E9|2.1474836E9|2.147483648E9"
+      }
+    },
+    {
+      "name": "float8 1e-320",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1.0E-320"
+          },
+          {
+            "type": "java.lang.Byte",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Short",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "7e8",
+            "text": "1.0E-320"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "1.0E-320"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"1.0E-320\""
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "7e8",
+            "text": "1.0E-320"
+          }
+        ]
+      }
+    },
+    {
+      "name": "float8-string 1e-320",
+      "value": {
+        "type": "java.lang.String",
+        "value": "1.0E-320|0.0"
+      }
+    },
+    {
+      "name": "float4 1e-320",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "PreparedStatementCallback; SQL [SELECT ?::float4]; ERROR: \"1e-320\" is out of range for type real",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: \"1e-320\" is out of range for type real",
+          "sql_state": "22003"
+        }
+      }
+    },
+    {
+      "name": "float8 0.1",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "0.1"
+          },
+          {
+            "type": "java.lang.Byte",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Short",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "3dcccccd",
+            "text": "0.1"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "3fb999999999999a",
+            "text": "0.1"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "0.1"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"0.1\""
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "3fb999999999999a",
+            "text": "0.1"
+          }
+        ]
+      }
+    },
+    {
+      "name": "float8-string 0.1",
+      "value": {
+        "type": "java.lang.String",
+        "value": "0.1|0.1"
+      }
+    },
+    {
+      "name": "float4 0.1",
+      "value": {
+        "type": "java.lang.String",
+        "value": "0.1|0.1|0.10000000149011612"
+      }
+    },
+    {
+      "name": "float8 100",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "100.0"
+          },
+          {
+            "type": "java.lang.Byte",
+            "value": "100"
+          },
+          {
+            "type": "java.lang.Short",
+            "value": "100"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "100"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "100"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "42c80000",
+            "text": "100.0"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "4059000000000000",
+            "text": "100.0"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "100.0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"100.0\""
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "4059000000000000",
+            "text": "100.0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "float8-string 100",
+      "value": {
+        "type": "java.lang.String",
+        "value": "100.0|100.0"
+      }
+    },
+    {
+      "name": "float4 100",
+      "value": {
+        "type": "java.lang.String",
+        "value": "100.0|100.0|100.0"
+      }
+    },
+    {
+      "name": "float8 1e7",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1.0E7"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type byte : 10,000,000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type short : 10,000,000"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "10000000"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "10000000"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "4b189680",
+            "text": "1.0E7"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "416312d000000000",
+            "text": "1.0E7"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "1.0E+7"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"1.0E7\""
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "416312d000000000",
+            "text": "1.0E7"
+          }
+        ]
+      }
+    },
+    {
+      "name": "float8-string 1e7",
+      "value": {
+        "type": "java.lang.String",
+        "value": "1.0E7|1.0E7"
+      }
+    },
+    {
+      "name": "float4 1e7",
+      "value": {
+        "type": "java.lang.String",
+        "value": "1.0E7|1.0E7|1.0E7"
+      }
+    },
+    {
+      "name": "float8 1.0E-5",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1.0E-5"
+          },
+          {
+            "type": "java.lang.Byte",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Short",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "3727c5ac",
+            "text": "1.0E-5"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "3ee4f8b588e368f1",
+            "text": "1.0E-5"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "0.000010"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"1.0E-5\""
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "3ee4f8b588e368f1",
+            "text": "1.0E-5"
+          }
+        ]
+      }
+    },
+    {
+      "name": "float8-string 1.0E-5",
+      "value": {
+        "type": "java.lang.String",
+        "value": "1.0E-5|1.0E-5"
+      }
+    },
+    {
+      "name": "float4 1.0E-5",
+      "value": {
+        "type": "java.lang.String",
+        "value": "1.0E-5|1.0E-5|9.999999747378752E-6"
+      }
+    },
+    {
+      "name": "float8 123456789.125",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "1.23456789125E8"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type byte : 123,456,789"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type short : 123,456,789"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "123456789"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "123456789"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "4ceb79a3",
+            "text": "1.2345679E8"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "419d6f3454800000",
+            "text": "1.23456789125E8"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "123456789.125"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"1.23456789125E8\""
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "419d6f3454800000",
+            "text": "1.23456789125E8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "float8-string 123456789.125",
+      "value": {
+        "type": "java.lang.String",
+        "value": "1.23456789125E8|1.2345679E8"
+      }
+    },
+    {
+      "name": "float4 123456789.125",
+      "value": {
+        "type": "java.lang.String",
+        "value": "1.2345679E8|1.2345679E8|1.23456792E8"
+      }
+    },
+    {
+      "name": "float8 3.4028235e38",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "3.4028235E38"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type byte : 340,282,350,000,000,000,000,000,000,000,000,000,000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type short : 340,282,350,000,000,000,000,000,000,000,000,000,000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type int : 340,282,350,000,000,000,000,000,000,000,000,000,000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type long : 340,282,350,000,000,000,000,000,000,000,000,000,000"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "7f7fffff",
+            "text": "3.4028235E38"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "47efffffe54daff8",
+            "text": "3.4028235E38"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "3.4028235E+38"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"3.4028235E38\""
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "47efffffe54daff8",
+            "text": "3.4028235E38"
+          }
+        ]
+      }
+    },
+    {
+      "name": "float8-string 3.4028235e38",
+      "value": {
+        "type": "java.lang.String",
+        "value": "3.4028235E38|3.4028235E38"
+      }
+    },
+    {
+      "name": "float4 3.4028235e38",
+      "value": {
+        "type": "java.lang.String",
+        "value": "3.4028235E38|3.4028235E38|3.4028234663852886E38"
+      }
+    },
+    {
+      "name": "float8 9007199254740993",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "9.007199254740992E15"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type byte : 9,007,199,254,740,992"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type short : 9,007,199,254,740,992"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type int : 9,007,199,254,740,992"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "9007199254740992"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "5a000000",
+            "text": "9.007199E15"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "4340000000000000",
+            "text": "9.007199254740992E15"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "9007199254740992"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"9.007199254740992E15\""
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "4340000000000000",
+            "text": "9.007199254740992E15"
+          }
+        ]
+      }
+    },
+    {
+      "name": "float8-string 9007199254740993",
+      "value": {
+        "type": "java.lang.String",
+        "value": "9.007199254740992E15|9.007199E15"
+      }
+    },
+    {
+      "name": "float4 9007199254740993",
+      "value": {
+        "type": "java.lang.String",
+        "value": "9.007199E15|9.007199E15|9.007199254740992E15"
+      }
+    },
+    {
+      "name": "text [12]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "12"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "12"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "4028000000000000",
+            "text": "12.0"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "12"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"12\""
+          }
+        ]
+      }
+    },
+    {
+      "name": "text [ 12 ]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "12"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "12"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "4028000000000000",
+            "text": "12.0"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "12"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \" 12 \""
+          }
+        ]
+      }
+    },
+    {
+      "name": "text [+12]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "12"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "12"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "4028000000000000",
+            "text": "12.0"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "12"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"+12\""
+          }
+        ]
+      }
+    },
+    {
+      "name": "text [12.0]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "12"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "12"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "4028000000000000",
+            "text": "12.0"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "12.0"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"12.0\""
+          }
+        ]
+      }
+    },
+    {
+      "name": "text [1e2]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "100"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "100"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "4059000000000000",
+            "text": "100.0"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "1E+2"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"1e2\""
+          }
+        ]
+      }
+    },
+    {
+      "name": "text [0x10]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type int : 0x10"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type long : 0x10"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type double : 0x10"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type BigDecimal : 0x10"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"0x10\""
+          }
+        ]
+      }
+    },
+    {
+      "name": "text []",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type int : "
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type long : "
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type double : "
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type BigDecimal : "
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"\""
+          }
+        ]
+      }
+    },
+    {
+      "name": "text [true]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type int : true"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type long : true"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type double : true"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type BigDecimal : true"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "text [TRUE]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type int : TRUE"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type long : TRUE"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type double : TRUE"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type BigDecimal : TRUE"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "text [t]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type int : t"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type long : t"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type double : t"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type BigDecimal : t"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "text [yes]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type int : yes"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type long : yes"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type double : yes"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type BigDecimal : yes"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "text [on]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type int : on"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type long : on"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type double : on"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type BigDecimal : on"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "text [1]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "1"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "1"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "3ff0000000000000",
+            "text": "1.0"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "1"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "text [0]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "0",
+            "text": "0.0"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "0"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "text [false]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type int : false"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type long : false"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type double : false"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type BigDecimal : false"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "text [f]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type int : f"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type long : f"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type double : f"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type BigDecimal : f"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "text [no]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type int : no"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type long : no"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type double : no"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type BigDecimal : no"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "text [off]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type int : off"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type long : off"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type double : off"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type BigDecimal : off"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "text [2]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "2"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "2"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "4000000000000000",
+            "text": "2.0"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "2"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"2\""
+          }
+        ]
+      }
+    },
+    {
+      "name": "text [y]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type int : y"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type long : y"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type double : y"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type BigDecimal : y"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "true"
+          }
+        ]
+      }
+    },
+    {
+      "name": "text [１２]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "12"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "12"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type double : １２"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "12"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"１２\""
+          }
+        ]
+      }
+    },
+    {
+      "name": "text [9223372036854775808]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type int : 9223372036854775808"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type long : 9223372036854775808"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "43e0000000000000",
+            "text": "9.223372036854776E18"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "9223372036854775808"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"9223372036854775808\""
+          }
+        ]
+      }
+    },
+    {
+      "name": "text [1_000]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type int : 1_000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type long : 1_000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type double : 1_000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type BigDecimal : 1_000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"1_000\""
+          }
+        ]
+      }
+    },
+    {
+      "name": "text [١٢]",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "12"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "12"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Bad value for type double : ١٢"
+          },
+          {
+            "type": "java.math.BigDecimal",
+            "value": "12"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.util.PSQLException: Cannot cast to boolean: \"١٢\""
+          }
+        ]
+      }
+    },
+    {
+      "name": "SELECT 2147483648::bigint as Integer",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "StatementCallback; SQL [SELECT 2147483648::bigint]; Bad value for type int : 2147483648",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "Bad value for type int : 2147483648",
+          "sql_state": "22003"
+        }
+      }
+    },
+    {
+      "name": "SELECT 40000 as Short",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "StatementCallback; SQL [SELECT 40000]; Bad value for type short : 40000",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "Bad value for type short : 40000",
+          "sql_state": "22003"
+        }
+      }
+    },
+    {
+      "name": "SELECT 200 as Byte",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "StatementCallback; SQL [SELECT 200]; Bad value for type byte : 200",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "Bad value for type byte : 200",
+          "sql_state": "22003"
+        }
+      }
+    },
+    {
+      "name": "SELECT 1.9::numeric as Integer",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "SELECT 1.9::float8 as Long",
+      "value": {
+        "type": "java.lang.Long",
+        "value": "1"
+      }
+    },
+    {
+      "name": "SELECT 'NaN'::float8 as Integer",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "StatementCallback; SQL [SELECT 'NaN'::float8]; Bad value for type int : NaN",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "Bad value for type int : NaN",
+          "sql_state": "22003"
+        }
+      }
+    },
+    {
+      "name": "SELECT 1e20::float8 as Long",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "StatementCallback; SQL [SELECT 1e20::float8]; Bad value for type long : 1e+20",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "Bad value for type long : 1e+20",
+          "sql_state": "22003"
+        }
+      }
+    },
+    {
+      "name": "SELECT 1e400::numeric as Double",
+      "value": {
+        "type": "java.lang.Double",
+        "value": "7ff0000000000000",
+        "text": "Infinity"
+      }
+    },
+    {
+      "name": "SELECT 16777217 as Float",
+      "value": {
+        "type": "java.lang.Float",
+        "value": "4b800000",
+        "text": "1.6777216E7"
+      }
+    },
+    {
+      "name": "SELECT 9223372036854775807 as Double",
+      "value": {
+        "type": "java.lang.Double",
+        "value": "43e0000000000000",
+        "text": "9.223372036854776E18"
+      }
+    },
+    {
+      "name": "SELECT 1.10::numeric as String",
+      "value": {
+        "type": "java.lang.String",
+        "value": "1.10"
+      }
+    },
+    {
+      "name": "SELECT 1e10::float8 as String",
+      "value": {
+        "type": "java.lang.String",
+        "value": "10000000000"
+      }
+    },
+    {
+      "name": "SELECT 0.1::float4 as Double",
+      "value": {
+        "type": "java.lang.Double",
+        "value": "3fb999999999999a",
+        "text": "0.1"
+      }
+    },
+    {
+      "name": "SELECT 0.1::float4 as BigDecimal",
+      "value": {
+        "type": "java.math.BigDecimal",
+        "value": "0.1"
+      }
+    },
+    {
+      "name": "SELECT 1e10::float8 as BigDecimal",
+      "value": {
+        "type": "java.math.BigDecimal",
+        "value": "10000000000"
+      }
+    },
+    {
+      "name": "SELECT 255 as BigInteger",
+      "value": {
+        "type": "java.math.BigInteger",
+        "value": "255"
+      }
+    },
+    {
+      "name": "SELECT 1.5::numeric as BigInteger",
+      "value": {
+        "type": "java.math.BigInteger",
+        "value": "1"
+      }
+    },
+    {
+      "name": "SELECT 3 as Number",
+      "value": {
+        "type": "java.lang.Double",
+        "value": "4008000000000000",
+        "text": "3.0"
+      }
+    },
+    {
+      "name": "SELECT 3::int8 as Number",
+      "value": {
+        "type": "java.lang.Double",
+        "value": "4008000000000000",
+        "text": "3.0"
+      }
+    },
+    {
+      "name": "SELECT 1.5::float4 as Number",
+      "value": {
+        "type": "java.lang.Double",
+        "value": "3ff8000000000000",
+        "text": "1.5"
+      }
+    },
+    {
+      "name": "SELECT '12' as Integer",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "12"
+      }
+    },
+    {
+      "name": "SELECT ' 12 ' as Integer",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "12"
+      }
+    },
+    {
+      "name": "SELECT '0x1F' as Integer",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "StatementCallback; SQL [SELECT '0x1F']; Bad value for type int : 0x1F",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "Bad value for type int : 0x1F",
+          "sql_state": "22003"
+        }
+      }
+    },
+    {
+      "name": "SELECT '1e2' as Double",
+      "value": {
+        "type": "java.lang.Double",
+        "value": "4059000000000000",
+        "text": "100.0"
+      }
+    },
+    {
+      "name": "SELECT '1_0' as Long",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "StatementCallback; SQL [SELECT '1_0']; Bad value for type long : 1_0",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "Bad value for type long : 1_0",
+          "sql_state": "22003"
+        }
+      }
+    },
+    {
+      "name": "SELECT '' as Integer",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "StatementCallback; SQL [SELECT '']; Bad value for type int : ",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "Bad value for type int : ",
+          "sql_state": "22003"
+        }
+      }
+    },
+    {
+      "name": "SELECT '#FF' as Integer",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "StatementCallback; SQL [SELECT '#FF']; Bad value for type int : #FF",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "Bad value for type int : #FF",
+          "sql_state": "22003"
+        }
+      }
+    },
+    {
+      "name": "SELECT '-0x10' as Long",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "StatementCallback; SQL [SELECT '-0x10']; Bad value for type long : -0x10",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "Bad value for type long : -0x10",
+          "sql_state": "22003"
+        }
+      }
+    },
+    {
+      "name": "SELECT '010' as Integer",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "10"
+      }
+    },
+    {
+      "name": "long as INTEGER",
+      "value": {
+        "type": "java.lang.String",
+        "value": "integer|410065408"
+      }
+    },
+    {
+      "name": "int as SMALLINT",
+      "value": {
+        "type": "java.lang.String",
+        "value": "smallint|4464"
+      }
+    },
+    {
+      "name": "double as INTEGER",
+      "value": {
+        "type": "java.lang.String",
+        "value": "integer|1"
+      }
+    },
+    {
+      "name": "decimal as BIGINT",
+      "value": {
+        "type": "java.lang.String",
+        "value": "bigint|12"
+      }
+    },
+    {
+      "name": "string as DOUBLE",
+      "value": {
+        "type": "java.lang.String",
+        "value": "double precision|1000"
+      }
+    },
+    {
+      "name": "nan as NUMERIC",
+      "exception": {
+        "class": "org.springframework.jdbc.BadSqlGrammarException",
+        "message": "PreparedStatementCallback; bad SQL grammar [SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT ? AS v) t]",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "Cannot convert an instance of java.lang.Double to type BigDecimal",
+          "sql_state": "07006",
+          "cause": {
+            "class": "java.lang.NumberFormatException",
+            "message": "Character N is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark."
+          }
+        }
+      }
+    },
+    {
+      "name": "float bind",
+      "value": {
+        "type": "java.lang.String",
+        "value": "real|0.1"
+      }
+    },
+    {
+      "name": "double bind",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "double precision|10000000000"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "double precision|1e-05"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "double precision|100"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "double precision|5e-324"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "double precision|1.7976931348623157e+308"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "double precision|-0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "float specials bind",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "NaN"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "Infinity"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "-Infinity"
+          }
+        ]
+      }
+    },
+    {
+      "name": "int4 overflow in column",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "PreparedStatementCallback; SQL [UPDATE typed SET c_int4 = ? WHERE id = 1]; ERROR: integer out of range",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: integer out of range",
+          "sql_state": "22003"
+        }
+      }
+    },
+    {
+      "name": "int2 overflow in column",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "PreparedStatementCallback; SQL [UPDATE typed SET c_int2 = ? WHERE id = 1]; ERROR: smallint out of range",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: smallint out of range",
+          "sql_state": "22003"
+        }
+      }
+    }
+  ],
+  "tables": {
+    "account": [
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":100.00,\"active\":true,\"note\":null}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"second\"}",
+      "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"closed\"}"
+    ],
+    "audit": [],
+    "deferred_ref": [],
+    "entry": [
+      "{\"id\":1,\"account_id\":1,\"amount\":10.00,\"memo\":\"open\",\"created_at\":\"2024-03-01T09:30:00\"}",
+      "{\"id\":2,\"account_id\":1,\"amount\":-2.50,\"memo\":null,\"created_at\":\"2024-03-02T10:00:00\"}",
+      "{\"id\":3,\"account_id\":2,\"amount\":50.50,\"memo\":\"open\",\"created_at\":\"2024-03-03T11:15:30.123456\"}"
+    ],
+    "gadget": [],
+    "owners": [
+      "{\"id\":1,\"first_name\":\"George\",\"last_name\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}",
+      "{\"id\":2,\"first_name\":\"Betty\",\"last_name\":\"Davis\",\"address\":\"638 Cardinal Ave.\",\"city\":\"Sun Prairie\",\"telephone\":\"6085551749\"}",
+      "{\"id\":3,\"first_name\":\"Eduardo\",\"last_name\":\"Rodriquez\",\"address\":\"2693 Commerce St.\",\"city\":\"McFarland\",\"telephone\":\"6085558763\"}"
+    ],
+    "person": [
+      "{\"id\":1,\"name\":\"ann\",\"mood\":\"happy\",\"tags\":[\"a\",\"b\"]}",
+      "{\"id\":2,\"name\":\"ben\",\"mood\":null,\"tags\":null}"
+    ],
+    "pets": [
+      "{\"id\":1,\"name\":\"Leo\",\"birth_date\":\"2010-09-07\",\"type_id\":1,\"owner_id\":1}",
+      "{\"id\":2,\"name\":\"Basil\",\"birth_date\":\"2012-08-06\",\"type_id\":3,\"owner_id\":2}",
+      "{\"id\":3,\"name\":\"Rosy\",\"birth_date\":\"2011-04-17\",\"type_id\":2,\"owner_id\":3}",
+      "{\"id\":4,\"name\":\"Jewel\",\"birth_date\":\"2010-03-07\",\"type_id\":2,\"owner_id\":3}"
+    ],
+    "side.gadget": [],
+    "side.only_here": [],
+    "typed": [
+      "{\"id\":1,\"c_bool\":true,\"c_int2\":7,\"c_int4\":42,\"c_int8\":9000000000,\"c_float4\":1.5,\"c_float8\":2.25,\"c_numeric\":1234.560000,\"c_text\":\"text value\",\"c_varchar\":\"varchar value\",\"c_char\":\"ab   \",\"c_date\":\"2024-02-29\",\"c_time\":\"13:45:10\",\"c_ts\":\"2024-02-29T13:45:10.5\",\"c_tstz\":\"2024-02-29T13:45:10.5+00:00\",\"c_uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"c_bytea\":\"\\\\x00017f80ff\",\"c_jsonb\":{\"k\": [1, 2]},\"c_ints\":[1,2,3]}",
+      "{\"id\":2,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}"
+    ],
+    "types": [
+      "{\"id\":1,\"name\":\"cat\"}",
+      "{\"id\":2,\"name\":\"dog\"}",
+      "{\"id\":3,\"name\":\"lizard\"}"
+    ],
+    "visits": [
+      "{\"id\":1,\"pet_id\":3,\"visit_date\":\"2013-01-01\",\"description\":\"rabies shot\"}",
+      "{\"id\":2,\"pet_id\":4,\"visit_date\":\"2013-01-02\",\"description\":\"rabies shot\"}",
+      "{\"id\":3,\"pet_id\":4,\"visit_date\":\"2013-01-03\",\"description\":\"neutered\"}",
+      "{\"id\":4,\"pet_id\":3,\"visit_date\":\"2013-01-04\",\"description\":\"spayed\"}"
+    ]
+  },
+  "transcript": {
+    "entries": [
+      {
+        "conn": 1,
+        "sql": "SELECT $1::numeric",
+        "parameters": "$1 = '1.9'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::numeric"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::numeric",
+        "parameters": "$1 = '-1.9'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::numeric"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::numeric",
+        "parameters": "$1 = '0.5'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::numeric"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::numeric",
+        "parameters": "$1 = '2147483647'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::numeric"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::numeric",
+        "parameters": "$1 = '2147483648'",
+        "raw": "execute S_37: SELECT $1::numeric"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::numeric",
+        "parameters": "$1 = '-2147483649'",
+        "raw": "execute S_37: SELECT $1::numeric"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::numeric",
+        "parameters": "$1 = '32768'",
+        "raw": "execute S_37: SELECT $1::numeric"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::numeric",
+        "parameters": "$1 = '128'",
+        "raw": "execute S_37: SELECT $1::numeric"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::numeric",
+        "parameters": "$1 = '-129'",
+        "raw": "execute S_37: SELECT $1::numeric"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::numeric",
+        "parameters": "$1 = '9223372036854775807'",
+        "raw": "execute S_37: SELECT $1::numeric"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::numeric",
+        "parameters": "$1 = '9223372036854775808'",
+        "raw": "execute S_37: SELECT $1::numeric"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::numeric",
+        "parameters": "$1 = '1e30'",
+        "raw": "execute S_37: SELECT $1::numeric"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::numeric",
+        "parameters": "$1 = '0.000001'",
+        "raw": "execute S_37: SELECT $1::numeric"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::numeric",
+        "parameters": "$1 = 'NaN'",
+        "raw": "execute S_37: SELECT $1::numeric"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::numeric",
+        "parameters": "$1 = '1e-400'",
+        "raw": "execute S_37: SELECT $1::numeric"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::numeric",
+        "parameters": "$1 = '-0.0'",
+        "raw": "execute S_37: SELECT $1::numeric"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '1e20'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '1e20'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float4",
+        "parameters": "$1 = '1e20'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::float4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '-1e20'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '-1e20'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float4",
+        "parameters": "$1 = '-1e20'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::float4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = 'NaN'",
+        "raw": "execute S_38: SELECT $1::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = 'NaN'",
+        "raw": "execute S_38: SELECT $1::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float4",
+        "parameters": "$1 = 'NaN'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::float4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = 'Infinity'",
+        "raw": "execute S_38: SELECT $1::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = 'Infinity'",
+        "raw": "execute S_38: SELECT $1::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float4",
+        "parameters": "$1 = 'Infinity'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::float4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '-Infinity'",
+        "raw": "execute S_38: SELECT $1::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '-Infinity'",
+        "raw": "execute S_38: SELECT $1::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float4",
+        "parameters": "$1 = '-Infinity'",
+        "raw": "execute S_39: SELECT $1::float4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '1.5'",
+        "raw": "execute S_38: SELECT $1::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '1.5'",
+        "raw": "execute S_38: SELECT $1::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float4",
+        "parameters": "$1 = '1.5'",
+        "raw": "execute S_39: SELECT $1::float4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '-2.5'",
+        "raw": "execute S_38: SELECT $1::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '-2.5'",
+        "raw": "execute S_38: SELECT $1::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float4",
+        "parameters": "$1 = '-2.5'",
+        "raw": "execute S_39: SELECT $1::float4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '2147483647.5'",
+        "raw": "execute S_38: SELECT $1::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '2147483647.5'",
+        "raw": "execute S_38: SELECT $1::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float4",
+        "parameters": "$1 = '2147483647.5'",
+        "raw": "execute S_39: SELECT $1::float4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '1e-320'",
+        "raw": "execute S_38: SELECT $1::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '1e-320'",
+        "raw": "execute S_38: SELECT $1::float8"
+      },
+      {
+        "conn": 1,
+        "error": "\"1e-320\" is out of range for type real",
+        "sql_state": "22003",
+        "raw": "\"1e-320\" is out of range for type real"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '0.1'",
+        "raw": "execute S_38: SELECT $1::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '0.1'",
+        "raw": "execute S_38: SELECT $1::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float4",
+        "parameters": "$1 = '0.1'",
+        "raw": "execute S_39: SELECT $1::float4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '100'",
+        "raw": "execute S_38: SELECT $1::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '100'",
+        "raw": "execute S_38: SELECT $1::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float4",
+        "parameters": "$1 = '100'",
+        "raw": "execute S_39: SELECT $1::float4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '1e7'",
+        "raw": "execute S_38: SELECT $1::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '1e7'",
+        "raw": "execute S_38: SELECT $1::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float4",
+        "parameters": "$1 = '1e7'",
+        "raw": "execute S_39: SELECT $1::float4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '1.0E-5'",
+        "raw": "execute S_38: SELECT $1::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '1.0E-5'",
+        "raw": "execute S_38: SELECT $1::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float4",
+        "parameters": "$1 = '1.0E-5'",
+        "raw": "execute S_39: SELECT $1::float4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '123456789.125'",
+        "raw": "execute S_38: SELECT $1::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '123456789.125'",
+        "raw": "execute S_38: SELECT $1::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float4",
+        "parameters": "$1 = '123456789.125'",
+        "raw": "execute S_39: SELECT $1::float4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '3.4028235e38'",
+        "raw": "execute S_38: SELECT $1::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '3.4028235e38'",
+        "raw": "execute S_38: SELECT $1::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float4",
+        "parameters": "$1 = '3.4028235e38'",
+        "raw": "execute S_39: SELECT $1::float4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '9007199254740993'",
+        "raw": "execute S_38: SELECT $1::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float8",
+        "parameters": "$1 = '9007199254740993'",
+        "raw": "execute S_38: SELECT $1::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::float4",
+        "parameters": "$1 = '9007199254740993'",
+        "raw": "execute S_39: SELECT $1::float4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = '12'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = ' 12 '",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = '+12'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = '12.0'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = '1e2'",
+        "raw": "execute S_40: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = '0x10'",
+        "raw": "execute S_40: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = ''",
+        "raw": "execute S_40: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = 'true'",
+        "raw": "execute S_40: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = 'TRUE'",
+        "raw": "execute S_40: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = 't'",
+        "raw": "execute S_40: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = 'yes'",
+        "raw": "execute S_40: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = 'on'",
+        "raw": "execute S_40: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = '1'",
+        "raw": "execute S_40: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = '0'",
+        "raw": "execute S_40: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = 'false'",
+        "raw": "execute S_40: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = 'f'",
+        "raw": "execute S_40: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = 'no'",
+        "raw": "execute S_40: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = 'off'",
+        "raw": "execute S_40: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = '2'",
+        "raw": "execute S_40: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = 'y'",
+        "raw": "execute S_40: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = '１２'",
+        "raw": "execute S_40: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = '9223372036854775808'",
+        "raw": "execute S_40: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = '1_000'",
+        "raw": "execute S_40: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = '١٢'",
+        "raw": "execute S_40: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 2147483648::bigint",
+        "raw": "execute \u003cunnamed\u003e: SELECT 2147483648::bigint"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 40000",
+        "raw": "execute \u003cunnamed\u003e: SELECT 40000"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 200",
+        "raw": "execute \u003cunnamed\u003e: SELECT 200"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 1.9::numeric",
+        "raw": "execute \u003cunnamed\u003e: SELECT 1.9::numeric"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 1.9::float8",
+        "raw": "execute \u003cunnamed\u003e: SELECT 1.9::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 'NaN'::float8",
+        "raw": "execute \u003cunnamed\u003e: SELECT 'NaN'::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 1e20::float8",
+        "raw": "execute \u003cunnamed\u003e: SELECT 1e20::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 1e400::numeric",
+        "raw": "execute \u003cunnamed\u003e: SELECT 1e400::numeric"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 16777217",
+        "raw": "execute \u003cunnamed\u003e: SELECT 16777217"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 9223372036854775807",
+        "raw": "execute \u003cunnamed\u003e: SELECT 9223372036854775807"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 1.10::numeric",
+        "raw": "execute \u003cunnamed\u003e: SELECT 1.10::numeric"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 1e10::float8",
+        "raw": "execute \u003cunnamed\u003e: SELECT 1e10::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 0.1::float4",
+        "raw": "execute \u003cunnamed\u003e: SELECT 0.1::float4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 0.1::float4",
+        "raw": "execute \u003cunnamed\u003e: SELECT 0.1::float4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 1e10::float8",
+        "raw": "execute \u003cunnamed\u003e: SELECT 1e10::float8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 255",
+        "raw": "execute \u003cunnamed\u003e: SELECT 255"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 1.5::numeric",
+        "raw": "execute \u003cunnamed\u003e: SELECT 1.5::numeric"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 3",
+        "raw": "execute \u003cunnamed\u003e: SELECT 3"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 3::int8",
+        "raw": "execute \u003cunnamed\u003e: SELECT 3::int8"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 1.5::float4",
+        "raw": "execute \u003cunnamed\u003e: SELECT 1.5::float4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT '12'",
+        "raw": "execute \u003cunnamed\u003e: SELECT '12'"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT ' 12 '",
+        "raw": "execute \u003cunnamed\u003e: SELECT ' 12 '"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT '0x1F'",
+        "raw": "execute \u003cunnamed\u003e: SELECT '0x1F'"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT '1e2'",
+        "raw": "execute \u003cunnamed\u003e: SELECT '1e2'"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT '1_0'",
+        "raw": "execute \u003cunnamed\u003e: SELECT '1_0'"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT ''",
+        "raw": "execute \u003cunnamed\u003e: SELECT ''"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT '#FF'",
+        "raw": "execute \u003cunnamed\u003e: SELECT '#FF'"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT '-0x10'",
+        "raw": "execute \u003cunnamed\u003e: SELECT '-0x10'"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT '010'",
+        "raw": "execute \u003cunnamed\u003e: SELECT '010'"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '410065408'",
+        "raw": "execute \u003cunnamed\u003e: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '4464'",
+        "raw": "execute \u003cunnamed\u003e: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '1'",
+        "raw": "execute \u003cunnamed\u003e: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '12'",
+        "raw": "execute S_41: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '1000'",
+        "raw": "execute S_42: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '0.1'",
+        "raw": "execute S_43: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || v::text FROM unnest(ARRAY[$1, $2, $3, $4, $5, $6]) v",
+        "parameters": "$1 = '10000000000', $2 = '1e-05', $3 = '100', $4 = '5e-324', $5 = '1.7976931348623157e+308', $6 = '-0'",
+        "raw": "execute \u003cunnamed\u003e: SELECT pg_typeof(v)::text || '|' || v::text FROM unnest(ARRAY[$1, $2, $3, $4, $5, $6]) v"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT v::text FROM unnest(ARRAY[$1, $2, $3]) v",
+        "parameters": "$1 = 'NaN', $2 = 'Infinity', $3 = '-Infinity'",
+        "raw": "execute \u003cunnamed\u003e: SELECT v::text FROM unnest(ARRAY[$1, $2, $3]) v"
+      },
+      {
+        "conn": 1,
+        "error": "integer out of range",
+        "sql_state": "22003",
+        "raw": "integer out of range"
+      },
+      {
+        "conn": 1,
+        "error": "smallint out of range",
+        "sql_state": "22003",
+        "raw": "smallint out of range"
+      }
+    ],
+    "housekeeping": [
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'jago-peer'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'jago-peer'"
+      },
+      {
+        "conn": 1,
+        "simple": true,
+        "raw": "statement: "
+      }
+    ]
+  }
+}

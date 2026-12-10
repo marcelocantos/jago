@@ -247,10 +247,29 @@ func (o *transactionObject) RollbackToSavepoint(th *java.Thread, savepoint any) 
 	}
 }
 
-// ReleaseSavepoint is releaseSavepoint; Spring logs and ignores a
-// failure.
+// ReleaseSavepoint is JdbcTransactionObjectSupport.releaseSavepoint.
+// Spring ignores a driver that cannot release savepoints
+// (SQLFeatureNotSupportedException, SQL state 3B001, or a message that
+// says so) and raises TransactionSystemException for any other
+// failure, such as releasing in a transaction a failed statement has
+// aborted. Fixtures: tx/review-savepoint-release-order,
+// tx/savepoint-failures.
 func (o *transactionObject) ReleaseSavepoint(th *java.Thread, savepoint any) {
-	catch(func() { o.holder.con.ReleaseSavepoint(savepoint.(*Savepoint)) })
+	thrown := catch(func() { o.holder.con.ReleaseSavepoint(savepoint.(*Savepoint)) })
+	if thrown == nil {
+		return
+	}
+	failure := java.Caught(thrown)
+	if sq := asSQLException(thrown); sq != nil {
+		if isFeatureNotSupported(failure) || sq.GetSQLState() == "3B001" {
+			return
+		}
+		message := failure.GetMessage()
+		if message != java.NullString && (strings.Contains(message, "not supported") || strings.Contains(message, "3B001")) {
+			return
+		}
+	}
+	throwJava(tx.NewTransactionSystemException("Could not explicitly release JDBC savepoint", failure))
 }
 
 // resourceManager is DataSourceTransactionManager (and
@@ -393,6 +412,13 @@ func (m *resourceManager) DoCleanupAfterCompletion(th *java.Thread, transaction 
 	o.holder.clear()
 }
 
+// transactionKeys is what the pack knows below spring.transaction
+// (Spring Boot's TransactionProperties).
+var transactionKeys = &keyTable{
+	prefix:      "spring.transaction",
+	implemented: []string{"default-timeout", "rollback-on-commit-failure"},
+}
+
 // TransactionManagerArgs configures NewTransactionManagerArgs.
 type TransactionManagerArgs struct {
 	DataSource *DataSource
@@ -418,37 +444,35 @@ func NewTransactionManagerArgs(args *TransactionManagerArgs) (*tx.Manager, error
 	margs := &tx.ManagerArgs{Resources: rm, NestedTransactionAllowed: true}
 	if args.Env != nil {
 		// Boot creates a JdbcTransactionManager unless exception
-		// translation is switched off.
-		for _, key := range []string{"spring.dao.exceptiontranslation.enabled", "spring.dao.exceptiontranslation.enable"} {
-			if v, ok := args.Env.Get(key); ok && v != "" {
-				switch strings.ToLower(strings.TrimSpace(v)) {
-				case "false":
-					rm.translating = false
-				case "true":
-				default:
-					return nil, fmtError("%s=%s is not a boolean", key, v)
-				}
+		// translation is switched off
+		// (DataSourceTransactionManagerAutoConfiguration reads the one
+		// property; nothing else under spring.dao is bound).
+		if v, ok := args.Env.Get("spring.dao.exceptiontranslation.enabled"); ok && strings.TrimSpace(v) != "" {
+			on, ok := springBool(v)
+			if !ok {
+				return nil, fmtError("spring.dao.exceptiontranslation.enabled=%s is not a boolean", v)
 			}
+			rm.translating = on
 		}
-		for _, key := range []string{"default-timeout", "defaultTimeout"} {
-			if v, ok := args.Env.Get("spring.transaction." + key); ok && v != "" {
-				secs, err := springSeconds(v)
-				if err != nil {
-					return nil, err
-				}
-				margs.DefaultTimeout = secs
-			}
+		conf, err := transactionKeys.bind(args.Env)
+		if err != nil {
+			return nil, err
 		}
-		for _, key := range []string{"rollback-on-commit-failure", "rollbackOnCommitFailure"} {
-			if v, ok := args.Env.Get("spring.transaction." + key); ok && v != "" {
-				switch v {
-				case "true":
-					margs.RollbackOnCommitFailure = true
-				case "false":
-				default:
-					return nil, fmtError("spring.transaction.rollback-on-commit-failure=%s is not a boolean", v)
-				}
+		if v, ok := conf.get("default-timeout"); ok && strings.TrimSpace(v) != "" {
+			// TransactionProperties: the whole seconds of the
+			// duration, so half a second is a timeout of zero, which
+			// expires at once.
+			secs, err := springSeconds(v)
+			if err != nil {
+				return nil, err
 			}
+			if secs < tx.TimeoutDefault {
+				return nil, fmtError("spring.transaction.default-timeout=%s: Invalid default timeout", v)
+			}
+			margs.DefaultTimeout = &secs
+		}
+		if margs.RollbackOnCommitFailure, err = conf.boolean("rollback-on-commit-failure", false); err != nil {
+			return nil, err
 		}
 	}
 	return tx.NewManager(margs), nil
@@ -461,4 +485,13 @@ func DataSourceOf(m *tx.Manager) *DataSource {
 		return rm.ds
 	}
 	return nil
+}
+
+// isFeatureNotSupported reports whether a throwable is a
+// java.sql.SQLFeatureNotSupportedException or a subclass.
+func isFeatureNotSupported(t java.Throwable) bool {
+	_, ok := t.(interface {
+		As_SQLFeatureNotSupportedException() *SQLFeatureNotSupportedException
+	})
+	return ok
 }

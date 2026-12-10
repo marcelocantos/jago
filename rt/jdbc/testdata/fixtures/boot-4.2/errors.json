@@ -1,0 +1,663 @@
+{
+  "scenario": "jdbc/errors",
+  "steps": [
+    {
+      "name": "bad-grammar",
+      "exception": {
+        "class": "org.springframework.jdbc.BadSqlGrammarException",
+        "message": "PreparedStatementCallback; bad SQL grammar [UPDATE acount SET note = ? WHERE id = ?]",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: relation \"acount\" does not exist\n  Position: 8",
+          "sql_state": "42P01"
+        }
+      }
+    },
+    {
+      "name": "bad-grammar-static",
+      "exception": {
+        "class": "org.springframework.jdbc.BadSqlGrammarException",
+        "message": "StatementCallback; bad SQL grammar [SELEC 1]",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: syntax error at or near \"SELEC\"\n  Position: 1",
+          "sql_state": "42601"
+        }
+      }
+    },
+    {
+      "name": "undefined-column",
+      "exception": {
+        "class": "org.springframework.jdbc.BadSqlGrammarException",
+        "message": "StatementCallback; bad SQL grammar [SELECT nope FROM account]",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: column \"nope\" does not exist\n  Hint: Perhaps you meant to reference the column \"account.note\".\n  Position: 8",
+          "sql_state": "42703"
+        }
+      }
+    },
+    {
+      "name": "duplicate-key",
+      "exception": {
+        "class": "org.springframework.dao.DuplicateKeyException",
+        "message": "PreparedStatementCallback; SQL [INSERT INTO account (id, owner, balance) VALUES (?, ?, ?)]; ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists.",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists.",
+          "sql_state": "23505"
+        }
+      }
+    },
+    {
+      "name": "unique-constraint",
+      "exception": {
+        "class": "org.springframework.dao.DuplicateKeyException",
+        "message": "PreparedStatementCallback; SQL [INSERT INTO account (id, owner, balance) VALUES (?, ?, ?)]; ERROR: duplicate key value violates unique constraint \"owner_unique\"\n  Detail: Key (owner)=(alice) already exists.",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: duplicate key value violates unique constraint \"owner_unique\"\n  Detail: Key (owner)=(alice) already exists.",
+          "sql_state": "23505"
+        }
+      }
+    },
+    {
+      "name": "not-null",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "PreparedStatementCallback; SQL [INSERT INTO account (id, owner, balance) VALUES (?, ?, ?)]; ERROR: null value in column \"owner\" of relation \"account\" violates not-null constraint\n  Detail: Failing row contains (51, null, 1.00, t, null).",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: null value in column \"owner\" of relation \"account\" violates not-null constraint\n  Detail: Failing row contains (51, null, 1.00, t, null).",
+          "sql_state": "23502"
+        }
+      }
+    },
+    {
+      "name": "check",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "PreparedStatementCallback; SQL [UPDATE account SET balance = ? WHERE id = ?]; ERROR: new row for relation \"account\" violates check constraint \"balance_nonneg\"\n  Detail: Failing row contains (1, alice, -1.00, t, null).",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: new row for relation \"account\" violates check constraint \"balance_nonneg\"\n  Detail: Failing row contains (1, alice, -1.00, t, null).",
+          "sql_state": "23514"
+        }
+      }
+    },
+    {
+      "name": "foreign-key",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "PreparedStatementCallback; SQL [INSERT INTO entry (account_id, amount) VALUES (?, ?)]; ERROR: insert or update on table \"entry\" violates foreign key constraint \"entry_account_id_fkey\"\n  Detail: Key (account_id)=(999) is not present in table \"account\".",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: insert or update on table \"entry\" violates foreign key constraint \"entry_account_id_fkey\"\n  Detail: Key (account_id)=(999) is not present in table \"account\".",
+          "sql_state": "23503"
+        }
+      }
+    },
+    {
+      "name": "value-too-long",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "PreparedStatementCallback; SQL [UPDATE entry SET memo = ? WHERE id = 1]; ERROR: value too long for type character varying(20)",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: value too long for type character varying(20)",
+          "sql_state": "22001"
+        }
+      }
+    },
+    {
+      "name": "division-by-zero",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "PreparedStatementCallback; SQL [SELECT 1 / ?]; ERROR: division by zero",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: division by zero",
+          "sql_state": "22012"
+        }
+      }
+    },
+    {
+      "name": "invalid-text",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "PreparedStatementCallback; SQL [SELECT ?::integer]; ERROR: invalid input syntax for type integer: \"abc\"",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: invalid input syntax for type integer: \"abc\"",
+          "sql_state": "22P02"
+        }
+      }
+    },
+    {
+      "name": "type-mismatch",
+      "exception": {
+        "class": "org.springframework.jdbc.BadSqlGrammarException",
+        "message": "PreparedStatementCallback; bad SQL grammar [UPDATE account SET balance = ? WHERE id = ?]",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: column \"balance\" is of type numeric but expression is of type character varying\n  Hint: You will need to rewrite or cast the expression.\n  Position: 30",
+          "sql_state": "42804"
+        }
+      }
+    },
+    {
+      "name": "too-few-args",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "PreparedStatementCallback; SQL [UPDATE account SET note = ? WHERE id = ?]; No value specified for parameter 2.",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "No value specified for parameter 2.",
+          "sql_state": "22023"
+        }
+      }
+    },
+    {
+      "name": "too-many-args",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "PreparedStatementCallback; SQL [UPDATE account SET note = ? WHERE id = ?]; The column index is out of range: 3, number of columns: 2.",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "The column index is out of range: 3, number of columns: 2.",
+          "sql_state": "22023"
+        }
+      }
+    },
+    {
+      "name": "static-duplicate",
+      "exception": {
+        "class": "org.springframework.dao.DuplicateKeyException",
+        "message": "StatementCallback; SQL [INSERT INTO account (id, owner, balance) VALUES (1, 'x', 1)]; ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists.",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists.",
+          "sql_state": "23505"
+        }
+      }
+    },
+    {
+      "name": "numeric-overflow",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "PreparedStatementCallback; SQL [UPDATE account SET balance = ? WHERE id = ?]; ERROR: numeric field overflow\n  Detail: A field with precision 12, scale 2 must round to an absolute value less than 10^10.",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: numeric field overflow\n  Detail: A field with precision 12, scale 2 must round to an absolute value less than 10^10.",
+          "sql_state": "22003"
+        }
+      }
+    },
+    {
+      "name": "update-returns-rows",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "StatementCallback; SQL [SELECT 1]; A result was returned when none was expected.",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "A result was returned when none was expected.",
+          "sql_state": "0100E"
+        }
+      }
+    },
+    {
+      "name": "query-returns-no-rows",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "PreparedStatementCallback; SQL [UPDATE account SET note = 'q' WHERE id = ?]; No results were returned by the query.",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "No results were returned by the query.",
+          "sql_state": "02000"
+        }
+      }
+    },
+    {
+      "name": "raise",
+      "exception": {
+        "class": "org.springframework.jdbc.UncategorizedSQLException",
+        "message": "StatementCallback; uncategorized SQLException for SQL [DO $$ BEGIN RAISE EXCEPTION 'custom failure' USING ERRCODE = 'P0001'; END $$]; SQL state [P0001]; error code [0]; ERROR: custom failure\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: custom failure\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE",
+          "sql_state": "P0001"
+        }
+      }
+    },
+    {
+      "name": "serialization-code",
+      "exception": {
+        "class": "org.springframework.dao.CannotAcquireLockException",
+        "message": "StatementCallback; SQL [DO $$ BEGIN RAISE EXCEPTION 'retry me' USING ERRCODE = '40001'; END $$]; ERROR: retry me\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: retry me\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE",
+          "sql_state": "40001"
+        }
+      }
+    },
+    {
+      "name": "deadlock-code",
+      "exception": {
+        "class": "org.springframework.dao.PessimisticLockingFailureException",
+        "message": "StatementCallback; SQL [DO $$ BEGIN RAISE EXCEPTION 'deadlock' USING ERRCODE = '40P01'; END $$]; ERROR: deadlock\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: deadlock\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE",
+          "sql_state": "40P01"
+        }
+      }
+    },
+    {
+      "name": "lock-not-available-code",
+      "exception": {
+        "class": "org.springframework.jdbc.UncategorizedSQLException",
+        "message": "StatementCallback; uncategorized SQLException for SQL [DO $$ BEGIN RAISE EXCEPTION 'locked' USING ERRCODE = '55P03'; END $$]; SQL state [55P03]; error code [0]; ERROR: locked\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: locked\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE",
+          "sql_state": "55P03"
+        }
+      }
+    },
+    {
+      "name": "query-canceled-code",
+      "exception": {
+        "class": "org.springframework.dao.QueryTimeoutException",
+        "message": "StatementCallback; SQL [DO $$ BEGIN RAISE EXCEPTION 'cancelled' USING ERRCODE = '57014'; END $$]; ERROR: cancelled\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: cancelled\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE",
+          "sql_state": "57014"
+        }
+      }
+    },
+    {
+      "name": "connection-code",
+      "exception": {
+        "class": "org.springframework.dao.DataAccessResourceFailureException",
+        "message": "StatementCallback; SQL [DO $$ BEGIN RAISE EXCEPTION 'conn' USING ERRCODE = '08006'; END $$]; ERROR: conn\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: conn\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE",
+          "sql_state": "08006"
+        }
+      }
+    },
+    {
+      "name": "insufficient-resources-code",
+      "exception": {
+        "class": "org.springframework.dao.DataAccessResourceFailureException",
+        "message": "StatementCallback; SQL [DO $$ BEGIN RAISE EXCEPTION 'res' USING ERRCODE = '53000'; END $$]; ERROR: res\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: res\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE",
+          "sql_state": "53000"
+        }
+      }
+    },
+    {
+      "name": "read-only-code",
+      "exception": {
+        "class": "org.springframework.jdbc.UncategorizedSQLException",
+        "message": "StatementCallback; uncategorized SQLException for SQL [DO $$ BEGIN RAISE EXCEPTION 'ro' USING ERRCODE = '25006'; END $$]; SQL state [25006]; error code [0]; ERROR: ro\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: ro\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE",
+          "sql_state": "25006"
+        }
+      }
+    },
+    {
+      "name": "with-check-code",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "StatementCallback; SQL [DO $$ BEGIN RAISE EXCEPTION 'wc' USING ERRCODE = '44000'; END $$]; ERROR: wc\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: wc\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE",
+          "sql_state": "44000"
+        }
+      }
+    },
+    {
+      "name": "detail-and-hint",
+      "exception": {
+        "class": "org.springframework.jdbc.UncategorizedSQLException",
+        "message": "StatementCallback; uncategorized SQLException for SQL [DO $$ BEGIN RAISE EXCEPTION 'with extras' USING DETAIL = 'the detail', HINT = 'the hint'; END $$]; SQL state [P0001]; error code [0]; ERROR: with extras\n  Detail: the detail\n  Hint: the hint\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: with extras\n  Detail: the detail\n  Hint: the hint\n  Where: PL/pgSQL function inline_code_block line 1 at RAISE",
+          "sql_state": "P0001"
+        }
+      }
+    },
+    {
+      "name": "still-usable",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "3"
+      }
+    }
+  ],
+  "tables": {
+    "account": [
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":100.00,\"active\":true,\"note\":\"q\"}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"second\"}",
+      "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"closed\"}"
+    ],
+    "audit": [],
+    "deferred_ref": [],
+    "entry": [
+      "{\"id\":1,\"account_id\":1,\"amount\":10.00,\"memo\":\"open\",\"created_at\":\"2024-03-01T09:30:00\"}",
+      "{\"id\":2,\"account_id\":1,\"amount\":-2.50,\"memo\":null,\"created_at\":\"2024-03-02T10:00:00\"}",
+      "{\"id\":3,\"account_id\":2,\"amount\":50.50,\"memo\":\"open\",\"created_at\":\"2024-03-03T11:15:30.123456\"}"
+    ],
+    "gadget": [],
+    "owners": [
+      "{\"id\":1,\"first_name\":\"George\",\"last_name\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}",
+      "{\"id\":2,\"first_name\":\"Betty\",\"last_name\":\"Davis\",\"address\":\"638 Cardinal Ave.\",\"city\":\"Sun Prairie\",\"telephone\":\"6085551749\"}",
+      "{\"id\":3,\"first_name\":\"Eduardo\",\"last_name\":\"Rodriquez\",\"address\":\"2693 Commerce St.\",\"city\":\"McFarland\",\"telephone\":\"6085558763\"}"
+    ],
+    "person": [
+      "{\"id\":1,\"name\":\"ann\",\"mood\":\"happy\",\"tags\":[\"a\",\"b\"]}",
+      "{\"id\":2,\"name\":\"ben\",\"mood\":null,\"tags\":null}"
+    ],
+    "pets": [
+      "{\"id\":1,\"name\":\"Leo\",\"birth_date\":\"2010-09-07\",\"type_id\":1,\"owner_id\":1}",
+      "{\"id\":2,\"name\":\"Basil\",\"birth_date\":\"2012-08-06\",\"type_id\":3,\"owner_id\":2}",
+      "{\"id\":3,\"name\":\"Rosy\",\"birth_date\":\"2011-04-17\",\"type_id\":2,\"owner_id\":3}",
+      "{\"id\":4,\"name\":\"Jewel\",\"birth_date\":\"2010-03-07\",\"type_id\":2,\"owner_id\":3}"
+    ],
+    "side.gadget": [],
+    "side.only_here": [],
+    "typed": [
+      "{\"id\":1,\"c_bool\":true,\"c_int2\":7,\"c_int4\":42,\"c_int8\":9000000000,\"c_float4\":1.5,\"c_float8\":2.25,\"c_numeric\":1234.560000,\"c_text\":\"text value\",\"c_varchar\":\"varchar value\",\"c_char\":\"ab   \",\"c_date\":\"2024-02-29\",\"c_time\":\"13:45:10\",\"c_ts\":\"2024-02-29T13:45:10.5\",\"c_tstz\":\"2024-02-29T13:45:10.5+00:00\",\"c_uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"c_bytea\":\"\\\\x00017f80ff\",\"c_jsonb\":{\"k\": [1, 2]},\"c_ints\":[1,2,3]}",
+      "{\"id\":2,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}"
+    ],
+    "types": [
+      "{\"id\":1,\"name\":\"cat\"}",
+      "{\"id\":2,\"name\":\"dog\"}",
+      "{\"id\":3,\"name\":\"lizard\"}"
+    ],
+    "visits": [
+      "{\"id\":1,\"pet_id\":3,\"visit_date\":\"2013-01-01\",\"description\":\"rabies shot\"}",
+      "{\"id\":2,\"pet_id\":4,\"visit_date\":\"2013-01-02\",\"description\":\"rabies shot\"}",
+      "{\"id\":3,\"pet_id\":4,\"visit_date\":\"2013-01-03\",\"description\":\"neutered\"}",
+      "{\"id\":4,\"pet_id\":3,\"visit_date\":\"2013-01-04\",\"description\":\"spayed\"}"
+    ]
+  },
+  "transcript": {
+    "entries": [
+      {
+        "conn": 1,
+        "error": "relation \"acount\" does not exist",
+        "sql_state": "42P01",
+        "raw": "relation \"acount\" does not exist"
+      },
+      {
+        "conn": 1,
+        "error": "syntax error at or near \"SELEC\"",
+        "sql_state": "42601",
+        "raw": "syntax error at or near \"SELEC\""
+      },
+      {
+        "conn": 1,
+        "error": "column \"nope\" does not exist",
+        "sql_state": "42703",
+        "raw": "column \"nope\" does not exist"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)",
+        "parameters": "$1 = '1', $2 = 'x', $3 = '1'",
+        "raw": "execute S_4: INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)"
+      },
+      {
+        "conn": 1,
+        "error": "duplicate key value violates unique constraint \"account_pkey\"",
+        "sql_state": "23505",
+        "raw": "duplicate key value violates unique constraint \"account_pkey\""
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)",
+        "parameters": "$1 = '50', $2 = 'alice', $3 = '1'",
+        "raw": "execute S_4: INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)"
+      },
+      {
+        "conn": 1,
+        "error": "duplicate key value violates unique constraint \"owner_unique\"",
+        "sql_state": "23505",
+        "raw": "duplicate key value violates unique constraint \"owner_unique\""
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)",
+        "parameters": "$1 = '51', $2 = NULL, $3 = '1'",
+        "raw": "execute S_7: INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)"
+      },
+      {
+        "conn": 1,
+        "error": "null value in column \"owner\" of relation \"account\" violates not-null constraint",
+        "sql_state": "23502",
+        "raw": "null value in column \"owner\" of relation \"account\" violates not-null constraint"
+      },
+      {
+        "conn": 1,
+        "sql": "UPDATE account SET balance = $1 WHERE id = $2",
+        "parameters": "$1 = '-1', $2 = '1'",
+        "raw": "execute \u003cunnamed\u003e: UPDATE account SET balance = $1 WHERE id = $2"
+      },
+      {
+        "conn": 1,
+        "error": "new row for relation \"account\" violates check constraint \"balance_nonneg\"",
+        "sql_state": "23514",
+        "raw": "new row for relation \"account\" violates check constraint \"balance_nonneg\""
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO entry (account_id, amount) VALUES ($1, $2)",
+        "parameters": "$1 = '999', $2 = '1'",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO entry (account_id, amount) VALUES ($1, $2)"
+      },
+      {
+        "conn": 1,
+        "error": "insert or update on table \"entry\" violates foreign key constraint \"entry_account_id_fkey\"",
+        "sql_state": "23503",
+        "raw": "insert or update on table \"entry\" violates foreign key constraint \"entry_account_id_fkey\""
+      },
+      {
+        "conn": 1,
+        "error": "value too long for type character varying(20)",
+        "sql_state": "22001",
+        "raw": "value too long for type character varying(20)"
+      },
+      {
+        "conn": 1,
+        "error": "division by zero",
+        "sql_state": "22012",
+        "raw": "division by zero"
+      },
+      {
+        "conn": 1,
+        "error": "invalid input syntax for type integer: \"abc\"",
+        "sql_state": "22P02",
+        "raw": "invalid input syntax for type integer: \"abc\""
+      },
+      {
+        "conn": 1,
+        "error": "column \"balance\" is of type numeric but expression is of type character varying",
+        "sql_state": "42804",
+        "raw": "column \"balance\" is of type numeric but expression is of type character varying"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance) VALUES (1, 'x', 1)",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO account (id, owner, balance) VALUES (1, 'x', 1)"
+      },
+      {
+        "conn": 1,
+        "error": "duplicate key value violates unique constraint \"account_pkey\"",
+        "sql_state": "23505",
+        "raw": "duplicate key value violates unique constraint \"account_pkey\""
+      },
+      {
+        "conn": 1,
+        "error": "numeric field overflow",
+        "sql_state": "22003",
+        "raw": "numeric field overflow"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 1",
+        "raw": "execute \u003cunnamed\u003e: SELECT 1"
+      },
+      {
+        "conn": 1,
+        "sql": "UPDATE account SET note = 'q' WHERE id = $1",
+        "parameters": "$1 = '1'",
+        "raw": "execute \u003cunnamed\u003e: UPDATE account SET note = 'q' WHERE id = $1"
+      },
+      {
+        "conn": 1,
+        "sql": "DO $$ BEGIN RAISE EXCEPTION 'custom failure' USING ERRCODE = 'P0001'; END $$",
+        "raw": "execute \u003cunnamed\u003e: DO $$ BEGIN RAISE EXCEPTION 'custom failure' USING ERRCODE = 'P0001'; END $$"
+      },
+      {
+        "conn": 1,
+        "error": "custom failure",
+        "sql_state": "P0001",
+        "raw": "custom failure"
+      },
+      {
+        "conn": 1,
+        "sql": "DO $$ BEGIN RAISE EXCEPTION 'retry me' USING ERRCODE = '40001'; END $$",
+        "raw": "execute \u003cunnamed\u003e: DO $$ BEGIN RAISE EXCEPTION 'retry me' USING ERRCODE = '40001'; END $$"
+      },
+      {
+        "conn": 1,
+        "error": "retry me",
+        "sql_state": "40001",
+        "raw": "retry me"
+      },
+      {
+        "conn": 1,
+        "sql": "DO $$ BEGIN RAISE EXCEPTION 'deadlock' USING ERRCODE = '40P01'; END $$",
+        "raw": "execute \u003cunnamed\u003e: DO $$ BEGIN RAISE EXCEPTION 'deadlock' USING ERRCODE = '40P01'; END $$"
+      },
+      {
+        "conn": 1,
+        "error": "deadlock",
+        "sql_state": "40P01",
+        "raw": "deadlock"
+      },
+      {
+        "conn": 1,
+        "sql": "DO $$ BEGIN RAISE EXCEPTION 'locked' USING ERRCODE = '55P03'; END $$",
+        "raw": "execute \u003cunnamed\u003e: DO $$ BEGIN RAISE EXCEPTION 'locked' USING ERRCODE = '55P03'; END $$"
+      },
+      {
+        "conn": 1,
+        "error": "locked",
+        "sql_state": "55P03",
+        "raw": "locked"
+      },
+      {
+        "conn": 1,
+        "sql": "DO $$ BEGIN RAISE EXCEPTION 'cancelled' USING ERRCODE = '57014'; END $$",
+        "raw": "execute \u003cunnamed\u003e: DO $$ BEGIN RAISE EXCEPTION 'cancelled' USING ERRCODE = '57014'; END $$"
+      },
+      {
+        "conn": 1,
+        "error": "cancelled",
+        "sql_state": "57014",
+        "raw": "cancelled"
+      },
+      {
+        "conn": 1,
+        "sql": "DO $$ BEGIN RAISE EXCEPTION 'conn' USING ERRCODE = '08006'; END $$",
+        "raw": "execute \u003cunnamed\u003e: DO $$ BEGIN RAISE EXCEPTION 'conn' USING ERRCODE = '08006'; END $$"
+      },
+      {
+        "conn": 1,
+        "error": "conn",
+        "sql_state": "08006",
+        "raw": "conn"
+      },
+      {
+        "conn": 2,
+        "sql": "DO $$ BEGIN RAISE EXCEPTION 'res' USING ERRCODE = '53000'; END $$",
+        "raw": "execute \u003cunnamed\u003e: DO $$ BEGIN RAISE EXCEPTION 'res' USING ERRCODE = '53000'; END $$"
+      },
+      {
+        "conn": 2,
+        "error": "res",
+        "sql_state": "53000",
+        "raw": "res"
+      },
+      {
+        "conn": 2,
+        "sql": "DO $$ BEGIN RAISE EXCEPTION 'ro' USING ERRCODE = '25006'; END $$",
+        "raw": "execute \u003cunnamed\u003e: DO $$ BEGIN RAISE EXCEPTION 'ro' USING ERRCODE = '25006'; END $$"
+      },
+      {
+        "conn": 2,
+        "error": "ro",
+        "sql_state": "25006",
+        "raw": "ro"
+      },
+      {
+        "conn": 2,
+        "sql": "DO $$ BEGIN RAISE EXCEPTION 'wc' USING ERRCODE = '44000'; END $$",
+        "raw": "execute \u003cunnamed\u003e: DO $$ BEGIN RAISE EXCEPTION 'wc' USING ERRCODE = '44000'; END $$"
+      },
+      {
+        "conn": 2,
+        "error": "wc",
+        "sql_state": "44000",
+        "raw": "wc"
+      },
+      {
+        "conn": 2,
+        "sql": "DO $$ BEGIN RAISE EXCEPTION 'with extras' USING DETAIL = 'the detail', HINT = 'the hint'; END $$",
+        "raw": "execute \u003cunnamed\u003e: DO $$ BEGIN RAISE EXCEPTION 'with extras' USING DETAIL = 'the detail', HINT = 'the hint'; END $$"
+      },
+      {
+        "conn": 2,
+        "error": "with extras",
+        "sql_state": "P0001",
+        "raw": "with extras"
+      },
+      {
+        "conn": 2,
+        "sql": "SELECT count(*) FROM account",
+        "raw": "execute \u003cunnamed\u003e: SELECT count(*) FROM account"
+      }
+    ],
+    "housekeeping": [
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'jago-peer'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'jago-peer'"
+      },
+      {
+        "conn": 2,
+        "simple": true,
+        "raw": "statement: "
+      },
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'PostgreSQL JDBC Driver'"
+      }
+    ]
+  }
+}

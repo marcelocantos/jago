@@ -104,3 +104,43 @@ CENSUS_WORK := $(shell scratch-root)/jago-census
 census:
 	go build -o bin/jago ./cmd/jago
 	bin/jago census -corpus corpus/corpus.yaml -work $(CENSUS_WORK) -o docs/census
+
+# --- pilot reference (target T10; see corpus/pilot/README.md) ----------
+# Rebuilds spring-petclinic-rest at the frozen revision under scratch,
+# with a private Maven cache, then re-records the JVM reference:
+# record, noise from two control runs, and three fresh-JVM replays.
+# Long: cv -d -pool default -label pilot-reference pilot-reference.
+PILOT_REV := 476026ae8bc519b197bc70d55f936b3c6449972d
+PILOT_REPO := https://github.com/spring-petclinic/spring-petclinic-rest
+PILOT_JAR_NAME := spring-petclinic-rest-4.0.2.jar
+
+.PHONY: pilot-jar pilot-reference
+
+pilot-jar:
+	root="$$(scratch-root)/jago-clerk-pilot"; \
+	mkdir -p "$$root/cache/m2"; \
+	if [ ! -d "$$root/.git" ]; then \
+		git clone --filter=blob:none $(PILOT_REPO) "$$root"; \
+	fi; \
+	git -C "$$root" fetch origin $(PILOT_REV); \
+	git -C "$$root" checkout --detach $(PILOT_REV); \
+	export JAVA_HOME="$$(/usr/libexec/java_home -v 21)"; \
+	export JAGO_CACHE="$$root/cache"; \
+	cd "$$root" && chmod +x mvnw && ./mvnw -B -DskipTests package -Dmaven.repo.local="$$JAGO_CACHE/m2" && \
+	test -f "$$root/target/$(PILOT_JAR_NAME)"
+
+pilot-reference: pilot-jar oracle-bin
+	root="$$(scratch-root)/jago-clerk-pilot"; \
+	export JAVA_HOME="$$(/usr/libexec/java_home -v 21)"; \
+	export PILOT_JAR="$$root/target/$(PILOT_JAR_NAME)"; \
+	test -f "$$PILOT_JAR"; \
+	$(ORACLE_BIN) record --suite corpus/pilot/suite.yaml --stand corpus/pilot/stand-jvm.yaml --out corpus/pilot/reference; \
+	$(ORACLE_BIN) noise --suite corpus/pilot/suite.yaml --stand corpus/pilot/stand-jvm.yaml --ref corpus/pilot/reference --out corpus/pilot/reference/noise.json --controls 2; \
+	rm -rf corpus/pilot/reference/noise.json.controls; \
+	mkdir -p corpus/pilot/reports; \
+	$(ORACLE_BIN) replay --suite corpus/pilot/suite.yaml --stand corpus/pilot/stand-jvm.yaml --ref corpus/pilot/reference --noise corpus/pilot/reference/noise.json --report corpus/pilot/reports/replay-1.json; \
+	rm -rf corpus/pilot/reports/replay-1.json.recording; \
+	$(ORACLE_BIN) replay --suite corpus/pilot/suite.yaml --stand corpus/pilot/stand-jvm.yaml --ref corpus/pilot/reference --noise corpus/pilot/reference/noise.json --report corpus/pilot/reports/replay-2.json; \
+	rm -rf corpus/pilot/reports/replay-2.json.recording; \
+	$(ORACLE_BIN) replay --suite corpus/pilot/suite.yaml --stand corpus/pilot/stand-jvm.yaml --ref corpus/pilot/reference --noise corpus/pilot/reference/noise.json --report corpus/pilot/reports/replay-3.json; \
+	rm -rf corpus/pilot/reports/replay-3.json.recording

@@ -8,6 +8,7 @@
 package pgwire
 
 import (
+	"strconv"
 	"strings"
 
 	"github.com/jackc/pgx/v5/pgconn"
@@ -78,4 +79,23 @@ func serverError(m *pgproto3.ErrorResponse) *SQLError {
 func pgError(e *pgconn.PgError) *SQLError {
 	return serverError(&pgproto3.ErrorResponse{Severity: e.Severity, Code: e.Code, Message: e.Message, Detail: e.Detail,
 		Hint: e.Hint, Position: e.Position, Where: e.Where})
+}
+
+// FormatInt prints an integer as pgjdbc's messages do. They are
+// java.text.MessageFormat patterns, which group the digits of a number
+// in threes ("Unsupported Types value: 2,013").
+func FormatInt(n int64) string {
+	digits := strconv.FormatInt(n, 10)
+	sign := ""
+	if n < 0 {
+		sign, digits = "-", digits[1:]
+	}
+	var b strings.Builder
+	for i, d := range digits {
+		if i > 0 && (len(digits)-i)%3 == 0 {
+			b.WriteByte(',')
+		}
+		b.WriteRune(d)
+	}
+	return sign + b.String()
 }

@@ -1,0 +1,231 @@
+{
+  "scenario": "jdbc/review-bytea-and-strings",
+  "steps": [
+    {
+      "name": "ins-empty-bytea",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "ins-all256-bytea",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "read-empty-bytea",
+      "value": {
+        "type": "byte[]",
+        "value": ""
+      }
+    },
+    {
+      "name": "read-all256-bytea",
+      "value": {
+        "type": "byte[]",
+        "value": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"
+      }
+    },
+    {
+      "name": "ins-nul-adj",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "ins-quotes",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "ins-nonbmp",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "ins-embedded-nul",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "PreparedStatementCallback; SQL [INSERT INTO typed (id, c_text) VALUES (?, ?)]; ERROR: invalid byte sequence for encoding \"UTF8\": 0x00\n  Where: unnamed portal parameter $2",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: invalid byte sequence for encoding \"UTF8\": 0x00\n  Where: unnamed portal parameter $2",
+          "sql_state": "22021"
+        }
+      }
+    },
+    {
+      "name": "read-strings",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "\u0001\u0002"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "a'b''c\\d\\n"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "hi 😀🎉 𠀀 é"
+          }
+        ]
+      }
+    },
+    {
+      "name": "nonbmp-literal-and-param",
+      "value": {
+        "type": "java.lang.String",
+        "value": "😀𠀀"
+      }
+    },
+    {
+      "name": "nonbmp-as-character",
+      "exception": {
+        "class": "org.springframework.core.convert.ConversionFailedException",
+        "message": "Failed to convert from type [java.lang.String] to type [java.lang.Character] for value [😀]",
+        "cause": {
+          "class": "java.lang.IllegalArgumentException",
+          "message": "Can only convert a [String] with length of 1 to a [Character]; string value '😀'  has length of 2"
+        }
+      }
+    }
+  ],
+  "tables": {
+    "account": [
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":100.00,\"active\":true,\"note\":null}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"second\"}",
+      "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"closed\"}"
+    ],
+    "audit": [],
+    "deferred_ref": [],
+    "entry": [
+      "{\"id\":1,\"account_id\":1,\"amount\":10.00,\"memo\":\"open\",\"created_at\":\"2024-03-01T09:30:00\"}",
+      "{\"id\":2,\"account_id\":1,\"amount\":-2.50,\"memo\":null,\"created_at\":\"2024-03-02T10:00:00\"}",
+      "{\"id\":3,\"account_id\":2,\"amount\":50.50,\"memo\":\"open\",\"created_at\":\"2024-03-03T11:15:30.123456\"}"
+    ],
+    "gadget": [],
+    "owners": [
+      "{\"id\":1,\"first_name\":\"George\",\"last_name\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}",
+      "{\"id\":2,\"first_name\":\"Betty\",\"last_name\":\"Davis\",\"address\":\"638 Cardinal Ave.\",\"city\":\"Sun Prairie\",\"telephone\":\"6085551749\"}",
+      "{\"id\":3,\"first_name\":\"Eduardo\",\"last_name\":\"Rodriquez\",\"address\":\"2693 Commerce St.\",\"city\":\"McFarland\",\"telephone\":\"6085558763\"}"
+    ],
+    "person": [
+      "{\"id\":1,\"name\":\"ann\",\"mood\":\"happy\",\"tags\":[\"a\",\"b\"]}",
+      "{\"id\":2,\"name\":\"ben\",\"mood\":null,\"tags\":null}"
+    ],
+    "pets": [
+      "{\"id\":1,\"name\":\"Leo\",\"birth_date\":\"2010-09-07\",\"type_id\":1,\"owner_id\":1}",
+      "{\"id\":2,\"name\":\"Basil\",\"birth_date\":\"2012-08-06\",\"type_id\":3,\"owner_id\":2}",
+      "{\"id\":3,\"name\":\"Rosy\",\"birth_date\":\"2011-04-17\",\"type_id\":2,\"owner_id\":3}",
+      "{\"id\":4,\"name\":\"Jewel\",\"birth_date\":\"2010-03-07\",\"type_id\":2,\"owner_id\":3}"
+    ],
+    "side.gadget": [],
+    "side.only_here": [],
+    "typed": [
+      "{\"id\":1,\"c_bool\":true,\"c_int2\":7,\"c_int4\":42,\"c_int8\":9000000000,\"c_float4\":1.5,\"c_float8\":2.25,\"c_numeric\":1234.560000,\"c_text\":\"text value\",\"c_varchar\":\"varchar value\",\"c_char\":\"ab   \",\"c_date\":\"2024-02-29\",\"c_time\":\"13:45:10\",\"c_ts\":\"2024-02-29T13:45:10.5\",\"c_tstz\":\"2024-02-29T13:45:10.5+00:00\",\"c_uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"c_bytea\":\"\\\\x00017f80ff\",\"c_jsonb\":{\"k\": [1, 2]},\"c_ints\":[1,2,3]}",
+      "{\"id\":2,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}",
+      "{\"id\":40,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":\"\\\\x\",\"c_jsonb\":null,\"c_ints\":null}",
+      "{\"id\":41,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":\"\\\\x000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff\",\"c_jsonb\":null,\"c_ints\":null}",
+      "{\"id\":42,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":\"\\u0001\\u0002\",\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}",
+      "{\"id\":43,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":\"a'b''c\\\\d\\\\n\",\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}",
+      "{\"id\":44,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":\"hi 😀🎉 𠀀 é\",\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}"
+    ],
+    "types": [
+      "{\"id\":1,\"name\":\"cat\"}",
+      "{\"id\":2,\"name\":\"dog\"}",
+      "{\"id\":3,\"name\":\"lizard\"}"
+    ],
+    "visits": [
+      "{\"id\":1,\"pet_id\":3,\"visit_date\":\"2013-01-01\",\"description\":\"rabies shot\"}",
+      "{\"id\":2,\"pet_id\":4,\"visit_date\":\"2013-01-02\",\"description\":\"rabies shot\"}",
+      "{\"id\":3,\"pet_id\":4,\"visit_date\":\"2013-01-03\",\"description\":\"neutered\"}",
+      "{\"id\":4,\"pet_id\":3,\"visit_date\":\"2013-01-04\",\"description\":\"spayed\"}"
+    ]
+  },
+  "transcript": {
+    "entries": [
+      {
+        "conn": 1,
+        "sql": "INSERT INTO typed (id, c_bytea) VALUES ($1, $2)",
+        "parameters": "$1 = '40', $2 = '\\x'",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO typed (id, c_bytea) VALUES ($1, $2)"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO typed (id, c_bytea) VALUES ($1, $2)",
+        "parameters": "$1 = '41', $2 = '\\x000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff'",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO typed (id, c_bytea) VALUES ($1, $2)"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT c_bytea FROM typed WHERE id = 40",
+        "raw": "execute \u003cunnamed\u003e: SELECT c_bytea FROM typed WHERE id = 40"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT c_bytea FROM typed WHERE id = 41",
+        "raw": "execute \u003cunnamed\u003e: SELECT c_bytea FROM typed WHERE id = 41"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO typed (id, c_text) VALUES ($1, $2)",
+        "parameters": "$1 = '42', $2 = '\u0001\u0002'",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO typed (id, c_text) VALUES ($1, $2)"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO typed (id, c_text) VALUES ($1, $2)",
+        "parameters": "$1 = '43', $2 = 'a''b''''c\\d\\n'",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO typed (id, c_text) VALUES ($1, $2)"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO typed (id, c_text) VALUES ($1, $2)",
+        "parameters": "$1 = '44', $2 = 'hi 😀🎉 𠀀 é'",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO typed (id, c_text) VALUES ($1, $2)"
+      },
+      {
+        "conn": 1,
+        "error": "invalid byte sequence for encoding \"UTF8\": 0x00",
+        "sql_state": "22021",
+        "raw": "invalid byte sequence for encoding \"UTF8\": 0x00"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT c_text FROM typed WHERE id IN (42, 43, 44) ORDER BY id",
+        "raw": "execute \u003cunnamed\u003e: SELECT c_text FROM typed WHERE id IN (42, 43, 44) ORDER BY id"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT '😀' || $1",
+        "parameters": "$1 = '𠀀'",
+        "raw": "execute \u003cunnamed\u003e: SELECT '😀' || $1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT '😀'::text",
+        "raw": "execute \u003cunnamed\u003e: SELECT '😀'::text"
+      }
+    ],
+    "housekeeping": [
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'jago-peer'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'jago-peer'"
+      }
+    ]
+  }
+}

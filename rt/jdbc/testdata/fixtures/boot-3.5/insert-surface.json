@@ -1,0 +1,791 @@
+{
+  "scenario": "jdbc/insert-surface",
+  "steps": [
+    {
+      "name": "table-name",
+      "value": {
+        "type": "java.lang.String",
+        "value": "audit"
+      }
+    },
+    {
+      "name": "compiled-before",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "false"
+      }
+    },
+    {
+      "name": "insert-string-before",
+      "value": {
+        "type": "java.lang.String",
+        "value": ""
+      }
+    },
+    {
+      "name": "execute-map",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "PreparedStatementCallback; SQL [INSERT INTO audit (id, what) VALUES(?, ?)]; ERROR: null value in column \"id\" of relation \"audit\" violates not-null constraint\n  Detail: Failing row contains (null, m1).",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: null value in column \"id\" of relation \"audit\" violates not-null constraint\n  Detail: Failing row contains (null, m1).",
+          "sql_state": "23502"
+        }
+      }
+    },
+    {
+      "name": "compiled-after",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "insert-string",
+      "value": {
+        "type": "java.lang.String",
+        "value": "INSERT INTO audit (id, what) VALUES(?, ?)"
+      }
+    },
+    {
+      "name": "insert-types",
+      "value": {
+        "type": "int[]",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "4"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "12"
+          }
+        ]
+      }
+    },
+    {
+      "name": "execute-source",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "PreparedStatementCallback; SQL [INSERT INTO audit (id, what) VALUES(?, ?)]; ERROR: null value in column \"id\" of relation \"audit\" violates not-null constraint\n  Detail: Failing row contains (null, m2).",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: null value in column \"id\" of relation \"audit\" violates not-null constraint\n  Detail: Failing row contains (null, m2).",
+          "sql_state": "23502"
+        }
+      }
+    },
+    {
+      "name": "execute-upper-key",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "PreparedStatementCallback; SQL [INSERT INTO audit (id, what) VALUES(?, ?)]; ERROR: null value in column \"id\" of relation \"audit\" violates not-null constraint\n  Detail: Failing row contains (null, m3).",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: null value in column \"id\" of relation \"audit\" violates not-null constraint\n  Detail: Failing row contains (null, m3).",
+          "sql_state": "23502"
+        }
+      }
+    },
+    {
+      "name": "execute-missing-value",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "PreparedStatementCallback; SQL [INSERT INTO audit (id, what) VALUES(?, ?)]; ERROR: null value in column \"id\" of relation \"audit\" violates not-null constraint\n  Detail: Failing row contains (null, null).",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: null value in column \"id\" of relation \"audit\" violates not-null constraint\n  Detail: Failing row contains (null, null).",
+          "sql_state": "23502"
+        }
+      }
+    },
+    {
+      "name": "alter-after-compile",
+      "exception": {
+        "class": "org.springframework.dao.InvalidDataAccessApiUsageException",
+        "message": "Configuration cannot be altered once the class has been compiled or used"
+      }
+    },
+    {
+      "name": "columns-after-compile",
+      "exception": {
+        "class": "org.springframework.dao.InvalidDataAccessApiUsageException",
+        "message": "Configuration cannot be altered once the class has been compiled or used"
+      }
+    },
+    {
+      "name": "key-without-key-columns",
+      "exception": {
+        "class": "org.springframework.dao.InvalidDataAccessApiUsageException",
+        "message": "Generated Key Name(s) not specified. Using the generated keys features requires specifying the name(s) of the generated column(s)."
+      }
+    },
+    {
+      "name": "key-map",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "key-source",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "2"
+      }
+    },
+    {
+      "name": "keyed-insert-string",
+      "value": {
+        "type": "java.lang.String",
+        "value": "INSERT INTO audit (what) VALUES(?)"
+      }
+    },
+    {
+      "name": "keyed-generated",
+      "value": {
+        "type": "java.lang.String[]",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "id"
+          }
+        ]
+      }
+    },
+    {
+      "name": "key-holder",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "3"
+          },
+          {
+            "type": "map",
+            "class": "org.springframework.util.LinkedCaseInsensitiveMap",
+            "entries": [
+              [
+                {
+                  "type": "java.lang.String",
+                  "value": "id"
+                },
+                {
+                  "type": "java.lang.Integer",
+                  "value": "3"
+                }
+              ]
+            ]
+          },
+          {
+            "type": "list",
+            "class": "java.util.ArrayList",
+            "items": [
+              {
+                "type": "map",
+                "class": "org.springframework.util.LinkedCaseInsensitiveMap",
+                "entries": [
+                  [
+                    {
+                      "type": "java.lang.String",
+                      "value": "id"
+                    },
+                    {
+                      "type": "java.lang.Integer",
+                      "value": "3"
+                    }
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "key-holder-source",
+      "value": {
+        "type": "map",
+        "class": "org.springframework.util.LinkedCaseInsensitiveMap",
+        "entries": [
+          [
+            {
+              "type": "java.lang.String",
+              "value": "id"
+            },
+            {
+              "type": "java.lang.Integer",
+              "value": "4"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "two-keys-holder",
+      "value": {
+        "type": "map",
+        "class": "org.springframework.util.LinkedCaseInsensitiveMap",
+        "entries": [
+          [
+            {
+              "type": "java.lang.String",
+              "value": "id"
+            },
+            {
+              "type": "java.lang.Long",
+              "value": "4"
+            }
+          ],
+          [
+            {
+              "type": "java.lang.String",
+              "value": "created_at"
+            },
+            {
+              "type": "java.sql.Timestamp",
+              "value": "2024-01-01 00:00:00.0"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "two-keys-number",
+      "exception": {
+        "class": "org.springframework.dao.InvalidDataAccessApiUsageException",
+        "message": "The getKey method should only be used when a single key is returned. The current key entry contains multiple keys: [{id=5, created_at=2024-01-01 00:00:00.0}]"
+      }
+    },
+    {
+      "name": "two-keys-string",
+      "value": {
+        "type": "java.lang.String",
+        "value": "INSERT INTO entry (account_id, amount, memo) VALUES(?, ?, ?)"
+      }
+    },
+    {
+      "name": "two-keys-types",
+      "value": {
+        "type": "int[]",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "4"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "2"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "12"
+          }
+        ]
+      }
+    },
+    {
+      "name": "declared-columns",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "declared-string",
+      "value": {
+        "type": "java.lang.String",
+        "value": "INSERT INTO account (id, owner, balance) VALUES(?, ?, ?)"
+      }
+    },
+    {
+      "name": "declared-types",
+      "value": {
+        "type": "int[]",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "4"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "12"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "2"
+          }
+        ]
+      }
+    },
+    {
+      "name": "declared-names",
+      "value": {
+        "type": "list",
+        "class": "java.util.Collections$UnmodifiableRandomAccessList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "id"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "owner"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "balance"
+          }
+        ]
+      }
+    },
+    {
+      "name": "declared-duplicate",
+      "exception": {
+        "class": "org.springframework.dao.DuplicateKeyException",
+        "message": "PreparedStatementCallback; SQL [INSERT INTO account (id, owner, balance) VALUES(?, ?, ?)]; ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(10) already exists.",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(10) already exists.",
+          "sql_state": "23505"
+        }
+      }
+    },
+    {
+      "name": "batch-maps",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "PreparedStatementCallback; SQL [INSERT INTO audit (id, what) VALUES(?, ?)]; ERROR: null value in column \"id\" of relation \"audit\" violates not-null constraint\n  Detail: Failing row contains (null, b1).",
+        "cause": {
+          "class": "java.sql.BatchUpdateException",
+          "message": "Batch entry 0 INSERT INTO audit (id, what) VALUES((NULL), ('b1')) was aborted: ERROR: null value in column \"id\" of relation \"audit\" violates not-null constraint\n  Detail: Failing row contains (null, b1).  Call getNextException to see other errors in the batch.",
+          "sql_state": "23502",
+          "update_counts": {
+            "type": "int[]",
+            "items": [
+              {
+                "type": "java.lang.Integer",
+                "value": "-3"
+              },
+              {
+                "type": "java.lang.Integer",
+                "value": "-3"
+              },
+              {
+                "type": "java.lang.Integer",
+                "value": "-3"
+              }
+            ]
+          },
+          "cause": {
+            "class": "org.postgresql.util.PSQLException",
+            "message": "ERROR: null value in column \"id\" of relation \"audit\" violates not-null constraint\n  Detail: Failing row contains (null, b1).",
+            "sql_state": "23502"
+          }
+        }
+      }
+    },
+    {
+      "name": "batch-sources",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "PreparedStatementCallback; SQL [INSERT INTO audit (id, what) VALUES(?, ?)]; ERROR: null value in column \"id\" of relation \"audit\" violates not-null constraint\n  Detail: Failing row contains (null, b4).",
+        "cause": {
+          "class": "java.sql.BatchUpdateException",
+          "message": "Batch entry 0 INSERT INTO audit (id, what) VALUES((NULL), ('b4')) was aborted: ERROR: null value in column \"id\" of relation \"audit\" violates not-null constraint\n  Detail: Failing row contains (null, b4).  Call getNextException to see other errors in the batch.",
+          "sql_state": "23502",
+          "update_counts": {
+            "type": "int[]",
+            "items": [
+              {
+                "type": "java.lang.Integer",
+                "value": "-3"
+              },
+              {
+                "type": "java.lang.Integer",
+                "value": "-3"
+              }
+            ]
+          },
+          "cause": {
+            "class": "org.postgresql.util.PSQLException",
+            "message": "ERROR: null value in column \"id\" of relation \"audit\" violates not-null constraint\n  Detail: Failing row contains (null, b4).",
+            "sql_state": "23502"
+          }
+        }
+      }
+    },
+    {
+      "name": "batch-fails",
+      "exception": {
+        "class": "org.springframework.dao.DuplicateKeyException",
+        "message": "PreparedStatementCallback; SQL [INSERT INTO account (id, owner, balance) VALUES(?, ?, ?)]; ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists.",
+        "cause": {
+          "class": "java.sql.BatchUpdateException",
+          "message": "Batch entry 1 INSERT INTO account (id, owner, balance) VALUES(('1'::int4), ('dup'), ('1'::numeric)) was aborted: ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists.  Call getNextException to see other errors in the batch.",
+          "sql_state": "23505",
+          "update_counts": {
+            "type": "int[]",
+            "items": [
+              {
+                "type": "java.lang.Integer",
+                "value": "-3"
+              },
+              {
+                "type": "java.lang.Integer",
+                "value": "-3"
+              }
+            ]
+          },
+          "cause": {
+            "class": "org.postgresql.util.PSQLException",
+            "message": "ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists.",
+            "sql_state": "23505"
+          }
+        }
+      }
+    },
+    {
+      "name": "no-table",
+      "exception": {
+        "class": "org.springframework.dao.InvalidDataAccessApiUsageException",
+        "message": "Table name is required"
+      }
+    },
+    {
+      "name": "no-metadata-access",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "no-metadata-no-columns",
+      "exception": {
+        "class": "org.springframework.dao.InvalidDataAccessApiUsageException",
+        "message": "Unable to locate columns for table 'audit' so an insert statement can't be generated."
+      }
+    },
+    {
+      "name": "in-transaction",
+      "exception": {
+        "class": "jago.recorder.TxService$AppRuntimeProblem",
+        "message": "rolled back after key 7"
+      }
+    },
+    {
+      "name": "peer-end",
+      "peer": [
+        "k1",
+        "k2",
+        "k3",
+        "k4",
+        "nm1"
+      ]
+    }
+  ],
+  "tables": {
+    "account": [
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":100.00,\"active\":true,\"note\":null}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"second\"}",
+      "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"closed\"}",
+      "{\"id\":10,\"owner\":\"ten\",\"balance\":1.50,\"active\":true,\"note\":null}"
+    ],
+    "audit": [
+      "{\"id\":1,\"what\":\"k1\"}",
+      "{\"id\":2,\"what\":\"k2\"}",
+      "{\"id\":3,\"what\":\"k3\"}",
+      "{\"id\":4,\"what\":\"k4\"}",
+      "{\"id\":5,\"what\":\"nm1\"}"
+    ],
+    "deferred_ref": [],
+    "entry": [
+      "{\"id\":1,\"account_id\":1,\"amount\":10.00,\"memo\":\"open\",\"created_at\":\"2024-03-01T09:30:00\"}",
+      "{\"id\":2,\"account_id\":1,\"amount\":-2.50,\"memo\":null,\"created_at\":\"2024-03-02T10:00:00\"}",
+      "{\"id\":3,\"account_id\":2,\"amount\":50.50,\"memo\":\"open\",\"created_at\":\"2024-03-03T11:15:30.123456\"}",
+      "{\"id\":4,\"account_id\":1,\"amount\":3.25,\"memo\":\"two\",\"created_at\":\"2024-01-01T00:00:00\"}",
+      "{\"id\":5,\"account_id\":1,\"amount\":3.25,\"memo\":\"two\",\"created_at\":\"2024-01-01T00:00:00\"}"
+    ],
+    "gadget": [],
+    "owners": [
+      "{\"id\":1,\"first_name\":\"George\",\"last_name\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}",
+      "{\"id\":2,\"first_name\":\"Betty\",\"last_name\":\"Davis\",\"address\":\"638 Cardinal Ave.\",\"city\":\"Sun Prairie\",\"telephone\":\"6085551749\"}",
+      "{\"id\":3,\"first_name\":\"Eduardo\",\"last_name\":\"Rodriquez\",\"address\":\"2693 Commerce St.\",\"city\":\"McFarland\",\"telephone\":\"6085558763\"}"
+    ],
+    "person": [
+      "{\"id\":1,\"name\":\"ann\",\"mood\":\"happy\",\"tags\":[\"a\",\"b\"]}",
+      "{\"id\":2,\"name\":\"ben\",\"mood\":null,\"tags\":null}"
+    ],
+    "pets": [
+      "{\"id\":1,\"name\":\"Leo\",\"birth_date\":\"2010-09-07\",\"type_id\":1,\"owner_id\":1}",
+      "{\"id\":2,\"name\":\"Basil\",\"birth_date\":\"2012-08-06\",\"type_id\":3,\"owner_id\":2}",
+      "{\"id\":3,\"name\":\"Rosy\",\"birth_date\":\"2011-04-17\",\"type_id\":2,\"owner_id\":3}",
+      "{\"id\":4,\"name\":\"Jewel\",\"birth_date\":\"2010-03-07\",\"type_id\":2,\"owner_id\":3}"
+    ],
+    "side.gadget": [],
+    "side.only_here": [],
+    "typed": [
+      "{\"id\":1,\"c_bool\":true,\"c_int2\":7,\"c_int4\":42,\"c_int8\":9000000000,\"c_float4\":1.5,\"c_float8\":2.25,\"c_numeric\":1234.560000,\"c_text\":\"text value\",\"c_varchar\":\"varchar value\",\"c_char\":\"ab   \",\"c_date\":\"2024-02-29\",\"c_time\":\"13:45:10\",\"c_ts\":\"2024-02-29T13:45:10.5\",\"c_tstz\":\"2024-02-29T13:45:10.5+00:00\",\"c_uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"c_bytea\":\"\\\\x00017f80ff\",\"c_jsonb\":{\"k\": [1, 2]},\"c_ints\":[1,2,3]}",
+      "{\"id\":2,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}"
+    ],
+    "types": [
+      "{\"id\":1,\"name\":\"cat\"}",
+      "{\"id\":2,\"name\":\"dog\"}",
+      "{\"id\":3,\"name\":\"lizard\"}"
+    ],
+    "visits": [
+      "{\"id\":1,\"pet_id\":3,\"visit_date\":\"2013-01-01\",\"description\":\"rabies shot\"}",
+      "{\"id\":2,\"pet_id\":4,\"visit_date\":\"2013-01-02\",\"description\":\"rabies shot\"}",
+      "{\"id\":3,\"pet_id\":4,\"visit_date\":\"2013-01-03\",\"description\":\"neutered\"}",
+      "{\"id\":4,\"pet_id\":3,\"visit_date\":\"2013-01-04\",\"description\":\"spayed\"}"
+    ]
+  },
+  "transcript": {
+    "entries": [
+      {
+        "conn": 1,
+        "sql": "SELECT current_database() AS \"TABLE_CAT\", n.nspname AS \"TABLE_SCHEM\", c.relname AS \"TABLE_NAME\",  CASE n.nspname ~ '^pg_' OR n.nspname = 'information_schema'  WHEN true THEN CASE  WHEN n.nspname = 'pg_catalog' OR n.nspname = 'information_schema' THEN CASE c.relkind   WHEN 'r' THEN 'SYSTEM TABLE'   WHEN 'v' THEN 'SYSTEM VIEW'   WHEN 'i' THEN 'SYSTEM INDEX'   ELSE NULL   END  WHEN n.nspname = 'pg_toast' THEN CASE c.relkind   WHEN 'r' THEN 'SYSTEM TOAST TABLE'   WHEN 'i' THEN 'SYSTEM TOAST INDEX'   ELSE NULL   END  ELSE CASE c.relkind   WHEN 'r' THEN 'TEMPORARY TABLE'   WHEN 'p' THEN 'TEMPORARY TABLE'   WHEN 'i' THEN 'TEMPORARY INDEX'   WHEN 'S' THEN 'TEMPORARY SEQUENCE'   WHEN 'v' THEN 'TEMPORARY VIEW'   ELSE NULL   END  END  WHEN false THEN CASE c.relkind  WHEN 'r' THEN 'TABLE'  WHEN 'p' THEN 'PARTITIONED TABLE'  WHEN 'i' THEN 'INDEX'  WHEN 'P' then 'PARTITIONED INDEX'  WHEN 'S' THEN 'SEQUENCE'  WHEN 'v' THEN 'VIEW'  WHEN 'c' THEN 'TYPE'  WHEN 'f' THEN 'FOREIGN TABLE'  WHEN 'm' THEN 'MATERIALIZED VIEW'  ELSE NULL  END  ELSE NULL  END  AS \"TABLE_TYPE\", d.description AS \"REMARKS\",  '' as \"TYPE_CAT\", '' as \"TYPE_SCHEM\", '' as \"TYPE_NAME\", '' AS \"SELF_REFERENCING_COL_NAME\", '' AS \"REF_GENERATION\"  FROM pg_catalog.pg_namespace n, pg_catalog.pg_class c  LEFT JOIN pg_catalog.pg_description d ON (c.oid = d.objoid AND d.objsubid = 0  and d.classoid = 'pg_class'::regclass)  WHERE c.relnamespace = n.oid  AND c.relname LIKE $1 ORDER BY \"TABLE_TYPE\",\"TABLE_SCHEM\",\"TABLE_NAME\" ",
+        "parameters": "$1 = 'audit'",
+        "raw": "execute \u003cunnamed\u003e: SELECT current_database() AS \"TABLE_CAT\", n.nspname AS \"TABLE_SCHEM\", c.relname AS \"TABLE_NAME\",  CASE n.nspname ~ '^pg_' OR n.nspname = 'information_schema'  WHEN true THEN CASE  WHEN n.nspname = 'pg_catalog' OR n.nspname = 'information_schema' THEN CASE c.relkind   WHEN 'r' THEN 'SYSTEM TABLE'   WHEN 'v' THEN 'SYSTEM VIEW'   WHEN 'i' THEN 'SYSTEM INDEX'   ELSE NULL   END  WHEN n.nspname = 'pg_toast' THEN CASE c.relkind   WHEN 'r' THEN 'SYSTEM TOAST TABLE'   WHEN 'i' THEN 'SYSTEM TOAST INDEX'   ELSE NULL   END  ELSE CASE c.relkind   WHEN 'r' THEN 'TEMPORARY TABLE'   WHEN 'p' THEN 'TEMPORARY TABLE'   WHEN 'i' THEN 'TEMPORARY INDEX'   WHEN 'S' THEN 'TEMPORARY SEQUENCE'   WHEN 'v' THEN 'TEMPORARY VIEW'   ELSE NULL   END  END  WHEN false THEN CASE c.relkind  WHEN 'r' THEN 'TABLE'  WHEN 'p' THEN 'PARTITIONED TABLE'  WHEN 'i' THEN 'INDEX'  WHEN 'P' then 'PARTITIONED INDEX'  WHEN 'S' THEN 'SEQUENCE'  WHEN 'v' THEN 'VIEW'  WHEN 'c' THEN 'TYPE'  WHEN 'f' THEN 'FOREIGN TABLE'  WHEN 'm' THEN 'MATERIALIZED VIEW'  ELSE NULL  END  ELSE NULL  END  AS \"TABLE_TYPE\", d.description AS \"REMARKS\",  '' as \"TYPE_CAT\", '' as \"TYPE_SCHEM\", '' as \"TYPE_NAME\", '' AS \"SELF_REFERENCING_COL_NAME\", '' AS \"REF_GENERATION\"  FROM pg_catalog.pg_namespace n, pg_catalog.pg_class c  LEFT JOIN pg_catalog.pg_description d ON (c.oid = d.objoid AND d.objsubid = 0  and d.classoid = 'pg_class'::regclass)  WHERE c.relnamespace = n.oid  AND c.relname LIKE $1 ORDER BY \"TABLE_TYPE\",\"TABLE_SCHEM\",\"TABLE_NAME\" "
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM (SELECT current_database() AS current_database, n.nspname,c.relname,a.attname,a.atttypid,a.attnotnull  OR (t.typtype = 'd' AND t.typnotnull) AS attnotnull,a.atttypmod,a.attlen,t.typtypmod,row_number() OVER (PARTITION BY a.attrelid ORDER BY a.attnum) AS attnum, nullif(a.attidentity, '') as attidentity,nullif(a.attgenerated, '') as attgenerated,pg_catalog.pg_get_expr(def.adbin, def.adrelid) AS adsrc,dsc.description,t.typbasetype,t.typtype  FROM pg_catalog.pg_namespace n  JOIN pg_catalog.pg_class c ON (c.relnamespace = n.oid)  JOIN pg_catalog.pg_attribute a ON (a.attrelid=c.oid)  JOIN pg_catalog.pg_type t ON (a.atttypid = t.oid)  LEFT JOIN pg_catalog.pg_attrdef def ON (a.attrelid=def.adrelid AND a.attnum = def.adnum)  LEFT JOIN pg_catalog.pg_description dsc ON (c.oid=dsc.objoid AND a.attnum = dsc.objsubid)  LEFT JOIN pg_catalog.pg_class dc ON (dc.oid=dsc.classoid AND dc.relname='pg_class')  LEFT JOIN pg_catalog.pg_namespace dn ON (dc.relnamespace=dn.oid AND dn.nspname='pg_catalog')  WHERE c.relkind in ('r','p','v','f','m') and a.attnum \u003e 0 AND NOT a.attisdropped  AND n.nspname LIKE $1 AND c.relname LIKE $2) c WHERE true  ORDER BY nspname,c.relname,attnum ",
+        "parameters": "$1 = 'public', $2 = 'audit'",
+        "raw": "execute \u003cunnamed\u003e: SELECT * FROM (SELECT current_database() AS current_database, n.nspname,c.relname,a.attname,a.atttypid,a.attnotnull  OR (t.typtype = 'd' AND t.typnotnull) AS attnotnull,a.atttypmod,a.attlen,t.typtypmod,row_number() OVER (PARTITION BY a.attrelid ORDER BY a.attnum) AS attnum, nullif(a.attidentity, '') as attidentity,nullif(a.attgenerated, '') as attgenerated,pg_catalog.pg_get_expr(def.adbin, def.adrelid) AS adsrc,dsc.description,t.typbasetype,t.typtype  FROM pg_catalog.pg_namespace n  JOIN pg_catalog.pg_class c ON (c.relnamespace = n.oid)  JOIN pg_catalog.pg_attribute a ON (a.attrelid=c.oid)  JOIN pg_catalog.pg_type t ON (a.atttypid = t.oid)  LEFT JOIN pg_catalog.pg_attrdef def ON (a.attrelid=def.adrelid AND a.attnum = def.adnum)  LEFT JOIN pg_catalog.pg_description dsc ON (c.oid=dsc.objoid AND a.attnum = dsc.objsubid)  LEFT JOIN pg_catalog.pg_class dc ON (dc.oid=dsc.classoid AND dc.relname='pg_class')  LEFT JOIN pg_catalog.pg_namespace dn ON (dc.relnamespace=dn.oid AND dn.nspname='pg_catalog')  WHERE c.relkind in ('r','p','v','f','m') and a.attnum \u003e 0 AND NOT a.attisdropped  AND n.nspname LIKE $1 AND c.relname LIKE $2) c WHERE true  ORDER BY nspname,c.relname,attnum "
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (id, what) VALUES($1, $2)",
+        "parameters": "$1 = NULL, $2 = 'm1'",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO audit (id, what) VALUES($1, $2)"
+      },
+      {
+        "conn": 1,
+        "error": "null value in column \"id\" of relation \"audit\" violates not-null constraint",
+        "sql_state": "23502",
+        "raw": "null value in column \"id\" of relation \"audit\" violates not-null constraint"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (id, what) VALUES($1, $2)",
+        "parameters": "$1 = NULL, $2 = 'm2'",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO audit (id, what) VALUES($1, $2)"
+      },
+      {
+        "conn": 1,
+        "error": "null value in column \"id\" of relation \"audit\" violates not-null constraint",
+        "sql_state": "23502",
+        "raw": "null value in column \"id\" of relation \"audit\" violates not-null constraint"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (id, what) VALUES($1, $2)",
+        "parameters": "$1 = NULL, $2 = 'm3'",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO audit (id, what) VALUES($1, $2)"
+      },
+      {
+        "conn": 1,
+        "error": "null value in column \"id\" of relation \"audit\" violates not-null constraint",
+        "sql_state": "23502",
+        "raw": "null value in column \"id\" of relation \"audit\" violates not-null constraint"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (id, what) VALUES($1, $2)",
+        "parameters": "$1 = NULL, $2 = NULL",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO audit (id, what) VALUES($1, $2)"
+      },
+      {
+        "conn": 1,
+        "error": "null value in column \"id\" of relation \"audit\" violates not-null constraint",
+        "sql_state": "23502",
+        "raw": "null value in column \"id\" of relation \"audit\" violates not-null constraint"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT current_database() AS \"TABLE_CAT\", n.nspname AS \"TABLE_SCHEM\", c.relname AS \"TABLE_NAME\",  CASE n.nspname ~ '^pg_' OR n.nspname = 'information_schema'  WHEN true THEN CASE  WHEN n.nspname = 'pg_catalog' OR n.nspname = 'information_schema' THEN CASE c.relkind   WHEN 'r' THEN 'SYSTEM TABLE'   WHEN 'v' THEN 'SYSTEM VIEW'   WHEN 'i' THEN 'SYSTEM INDEX'   ELSE NULL   END  WHEN n.nspname = 'pg_toast' THEN CASE c.relkind   WHEN 'r' THEN 'SYSTEM TOAST TABLE'   WHEN 'i' THEN 'SYSTEM TOAST INDEX'   ELSE NULL   END  ELSE CASE c.relkind   WHEN 'r' THEN 'TEMPORARY TABLE'   WHEN 'p' THEN 'TEMPORARY TABLE'   WHEN 'i' THEN 'TEMPORARY INDEX'   WHEN 'S' THEN 'TEMPORARY SEQUENCE'   WHEN 'v' THEN 'TEMPORARY VIEW'   ELSE NULL   END  END  WHEN false THEN CASE c.relkind  WHEN 'r' THEN 'TABLE'  WHEN 'p' THEN 'PARTITIONED TABLE'  WHEN 'i' THEN 'INDEX'  WHEN 'P' then 'PARTITIONED INDEX'  WHEN 'S' THEN 'SEQUENCE'  WHEN 'v' THEN 'VIEW'  WHEN 'c' THEN 'TYPE'  WHEN 'f' THEN 'FOREIGN TABLE'  WHEN 'm' THEN 'MATERIALIZED VIEW'  ELSE NULL  END  ELSE NULL  END  AS \"TABLE_TYPE\", d.description AS \"REMARKS\",  '' as \"TYPE_CAT\", '' as \"TYPE_SCHEM\", '' as \"TYPE_NAME\", '' AS \"SELF_REFERENCING_COL_NAME\", '' AS \"REF_GENERATION\"  FROM pg_catalog.pg_namespace n, pg_catalog.pg_class c  LEFT JOIN pg_catalog.pg_description d ON (c.oid = d.objoid AND d.objsubid = 0  and d.classoid = 'pg_class'::regclass)  WHERE c.relnamespace = n.oid  AND c.relname LIKE $1 ORDER BY \"TABLE_TYPE\",\"TABLE_SCHEM\",\"TABLE_NAME\" ",
+        "parameters": "$1 = 'audit'",
+        "raw": "execute \u003cunnamed\u003e: SELECT current_database() AS \"TABLE_CAT\", n.nspname AS \"TABLE_SCHEM\", c.relname AS \"TABLE_NAME\",  CASE n.nspname ~ '^pg_' OR n.nspname = 'information_schema'  WHEN true THEN CASE  WHEN n.nspname = 'pg_catalog' OR n.nspname = 'information_schema' THEN CASE c.relkind   WHEN 'r' THEN 'SYSTEM TABLE'   WHEN 'v' THEN 'SYSTEM VIEW'   WHEN 'i' THEN 'SYSTEM INDEX'   ELSE NULL   END  WHEN n.nspname = 'pg_toast' THEN CASE c.relkind   WHEN 'r' THEN 'SYSTEM TOAST TABLE'   WHEN 'i' THEN 'SYSTEM TOAST INDEX'   ELSE NULL   END  ELSE CASE c.relkind   WHEN 'r' THEN 'TEMPORARY TABLE'   WHEN 'p' THEN 'TEMPORARY TABLE'   WHEN 'i' THEN 'TEMPORARY INDEX'   WHEN 'S' THEN 'TEMPORARY SEQUENCE'   WHEN 'v' THEN 'TEMPORARY VIEW'   ELSE NULL   END  END  WHEN false THEN CASE c.relkind  WHEN 'r' THEN 'TABLE'  WHEN 'p' THEN 'PARTITIONED TABLE'  WHEN 'i' THEN 'INDEX'  WHEN 'P' then 'PARTITIONED INDEX'  WHEN 'S' THEN 'SEQUENCE'  WHEN 'v' THEN 'VIEW'  WHEN 'c' THEN 'TYPE'  WHEN 'f' THEN 'FOREIGN TABLE'  WHEN 'm' THEN 'MATERIALIZED VIEW'  ELSE NULL  END  ELSE NULL  END  AS \"TABLE_TYPE\", d.description AS \"REMARKS\",  '' as \"TYPE_CAT\", '' as \"TYPE_SCHEM\", '' as \"TYPE_NAME\", '' AS \"SELF_REFERENCING_COL_NAME\", '' AS \"REF_GENERATION\"  FROM pg_catalog.pg_namespace n, pg_catalog.pg_class c  LEFT JOIN pg_catalog.pg_description d ON (c.oid = d.objoid AND d.objsubid = 0  and d.classoid = 'pg_class'::regclass)  WHERE c.relnamespace = n.oid  AND c.relname LIKE $1 ORDER BY \"TABLE_TYPE\",\"TABLE_SCHEM\",\"TABLE_NAME\" "
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM (SELECT current_database() AS current_database, n.nspname,c.relname,a.attname,a.atttypid,a.attnotnull  OR (t.typtype = 'd' AND t.typnotnull) AS attnotnull,a.atttypmod,a.attlen,t.typtypmod,row_number() OVER (PARTITION BY a.attrelid ORDER BY a.attnum) AS attnum, nullif(a.attidentity, '') as attidentity,nullif(a.attgenerated, '') as attgenerated,pg_catalog.pg_get_expr(def.adbin, def.adrelid) AS adsrc,dsc.description,t.typbasetype,t.typtype  FROM pg_catalog.pg_namespace n  JOIN pg_catalog.pg_class c ON (c.relnamespace = n.oid)  JOIN pg_catalog.pg_attribute a ON (a.attrelid=c.oid)  JOIN pg_catalog.pg_type t ON (a.atttypid = t.oid)  LEFT JOIN pg_catalog.pg_attrdef def ON (a.attrelid=def.adrelid AND a.attnum = def.adnum)  LEFT JOIN pg_catalog.pg_description dsc ON (c.oid=dsc.objoid AND a.attnum = dsc.objsubid)  LEFT JOIN pg_catalog.pg_class dc ON (dc.oid=dsc.classoid AND dc.relname='pg_class')  LEFT JOIN pg_catalog.pg_namespace dn ON (dc.relnamespace=dn.oid AND dn.nspname='pg_catalog')  WHERE c.relkind in ('r','p','v','f','m') and a.attnum \u003e 0 AND NOT a.attisdropped  AND n.nspname LIKE $1 AND c.relname LIKE $2) c WHERE true  ORDER BY nspname,c.relname,attnum ",
+        "parameters": "$1 = 'public', $2 = 'audit'",
+        "raw": "execute \u003cunnamed\u003e: SELECT * FROM (SELECT current_database() AS current_database, n.nspname,c.relname,a.attname,a.atttypid,a.attnotnull  OR (t.typtype = 'd' AND t.typnotnull) AS attnotnull,a.atttypmod,a.attlen,t.typtypmod,row_number() OVER (PARTITION BY a.attrelid ORDER BY a.attnum) AS attnum, nullif(a.attidentity, '') as attidentity,nullif(a.attgenerated, '') as attgenerated,pg_catalog.pg_get_expr(def.adbin, def.adrelid) AS adsrc,dsc.description,t.typbasetype,t.typtype  FROM pg_catalog.pg_namespace n  JOIN pg_catalog.pg_class c ON (c.relnamespace = n.oid)  JOIN pg_catalog.pg_attribute a ON (a.attrelid=c.oid)  JOIN pg_catalog.pg_type t ON (a.atttypid = t.oid)  LEFT JOIN pg_catalog.pg_attrdef def ON (a.attrelid=def.adrelid AND a.attnum = def.adnum)  LEFT JOIN pg_catalog.pg_description dsc ON (c.oid=dsc.objoid AND a.attnum = dsc.objsubid)  LEFT JOIN pg_catalog.pg_class dc ON (dc.oid=dsc.classoid AND dc.relname='pg_class')  LEFT JOIN pg_catalog.pg_namespace dn ON (dc.relnamespace=dn.oid AND dn.nspname='pg_catalog')  WHERE c.relkind in ('r','p','v','f','m') and a.attnum \u003e 0 AND NOT a.attisdropped  AND n.nspname LIKE $1 AND c.relname LIKE $2) c WHERE true  ORDER BY nspname,c.relname,attnum "
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (what) VALUES($1)\nRETURNING \"id\"",
+        "parameters": "$1 = 'k1'",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO audit (what) VALUES($1)\nRETURNING \"id\""
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (what) VALUES($1)\nRETURNING \"id\"",
+        "parameters": "$1 = 'k2'",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO audit (what) VALUES($1)\nRETURNING \"id\""
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (what) VALUES($1)\nRETURNING \"id\"",
+        "parameters": "$1 = 'k3'",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO audit (what) VALUES($1)\nRETURNING \"id\""
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (what) VALUES($1)\nRETURNING \"id\"",
+        "parameters": "$1 = 'k4'",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO audit (what) VALUES($1)\nRETURNING \"id\""
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT current_database() AS \"TABLE_CAT\", n.nspname AS \"TABLE_SCHEM\", c.relname AS \"TABLE_NAME\",  CASE n.nspname ~ '^pg_' OR n.nspname = 'information_schema'  WHEN true THEN CASE  WHEN n.nspname = 'pg_catalog' OR n.nspname = 'information_schema' THEN CASE c.relkind   WHEN 'r' THEN 'SYSTEM TABLE'   WHEN 'v' THEN 'SYSTEM VIEW'   WHEN 'i' THEN 'SYSTEM INDEX'   ELSE NULL   END  WHEN n.nspname = 'pg_toast' THEN CASE c.relkind   WHEN 'r' THEN 'SYSTEM TOAST TABLE'   WHEN 'i' THEN 'SYSTEM TOAST INDEX'   ELSE NULL   END  ELSE CASE c.relkind   WHEN 'r' THEN 'TEMPORARY TABLE'   WHEN 'p' THEN 'TEMPORARY TABLE'   WHEN 'i' THEN 'TEMPORARY INDEX'   WHEN 'S' THEN 'TEMPORARY SEQUENCE'   WHEN 'v' THEN 'TEMPORARY VIEW'   ELSE NULL   END  END  WHEN false THEN CASE c.relkind  WHEN 'r' THEN 'TABLE'  WHEN 'p' THEN 'PARTITIONED TABLE'  WHEN 'i' THEN 'INDEX'  WHEN 'P' then 'PARTITIONED INDEX'  WHEN 'S' THEN 'SEQUENCE'  WHEN 'v' THEN 'VIEW'  WHEN 'c' THEN 'TYPE'  WHEN 'f' THEN 'FOREIGN TABLE'  WHEN 'm' THEN 'MATERIALIZED VIEW'  ELSE NULL  END  ELSE NULL  END  AS \"TABLE_TYPE\", d.description AS \"REMARKS\",  '' as \"TYPE_CAT\", '' as \"TYPE_SCHEM\", '' as \"TYPE_NAME\", '' AS \"SELF_REFERENCING_COL_NAME\", '' AS \"REF_GENERATION\"  FROM pg_catalog.pg_namespace n, pg_catalog.pg_class c  LEFT JOIN pg_catalog.pg_description d ON (c.oid = d.objoid AND d.objsubid = 0  and d.classoid = 'pg_class'::regclass)  WHERE c.relnamespace = n.oid  AND c.relname LIKE $1 ORDER BY \"TABLE_TYPE\",\"TABLE_SCHEM\",\"TABLE_NAME\" ",
+        "parameters": "$1 = 'entry'",
+        "raw": "execute S_17: SELECT current_database() AS \"TABLE_CAT\", n.nspname AS \"TABLE_SCHEM\", c.relname AS \"TABLE_NAME\",  CASE n.nspname ~ '^pg_' OR n.nspname = 'information_schema'  WHEN true THEN CASE  WHEN n.nspname = 'pg_catalog' OR n.nspname = 'information_schema' THEN CASE c.relkind   WHEN 'r' THEN 'SYSTEM TABLE'   WHEN 'v' THEN 'SYSTEM VIEW'   WHEN 'i' THEN 'SYSTEM INDEX'   ELSE NULL   END  WHEN n.nspname = 'pg_toast' THEN CASE c.relkind   WHEN 'r' THEN 'SYSTEM TOAST TABLE'   WHEN 'i' THEN 'SYSTEM TOAST INDEX'   ELSE NULL   END  ELSE CASE c.relkind   WHEN 'r' THEN 'TEMPORARY TABLE'   WHEN 'p' THEN 'TEMPORARY TABLE'   WHEN 'i' THEN 'TEMPORARY INDEX'   WHEN 'S' THEN 'TEMPORARY SEQUENCE'   WHEN 'v' THEN 'TEMPORARY VIEW'   ELSE NULL   END  END  WHEN false THEN CASE c.relkind  WHEN 'r' THEN 'TABLE'  WHEN 'p' THEN 'PARTITIONED TABLE'  WHEN 'i' THEN 'INDEX'  WHEN 'P' then 'PARTITIONED INDEX'  WHEN 'S' THEN 'SEQUENCE'  WHEN 'v' THEN 'VIEW'  WHEN 'c' THEN 'TYPE'  WHEN 'f' THEN 'FOREIGN TABLE'  WHEN 'm' THEN 'MATERIALIZED VIEW'  ELSE NULL  END  ELSE NULL  END  AS \"TABLE_TYPE\", d.description AS \"REMARKS\",  '' as \"TYPE_CAT\", '' as \"TYPE_SCHEM\", '' as \"TYPE_NAME\", '' AS \"SELF_REFERENCING_COL_NAME\", '' AS \"REF_GENERATION\"  FROM pg_catalog.pg_namespace n, pg_catalog.pg_class c  LEFT JOIN pg_catalog.pg_description d ON (c.oid = d.objoid AND d.objsubid = 0  and d.classoid = 'pg_class'::regclass)  WHERE c.relnamespace = n.oid  AND c.relname LIKE $1 ORDER BY \"TABLE_TYPE\",\"TABLE_SCHEM\",\"TABLE_NAME\" "
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM (SELECT current_database() AS current_database, n.nspname,c.relname,a.attname,a.atttypid,a.attnotnull  OR (t.typtype = 'd' AND t.typnotnull) AS attnotnull,a.atttypmod,a.attlen,t.typtypmod,row_number() OVER (PARTITION BY a.attrelid ORDER BY a.attnum) AS attnum, nullif(a.attidentity, '') as attidentity,nullif(a.attgenerated, '') as attgenerated,pg_catalog.pg_get_expr(def.adbin, def.adrelid) AS adsrc,dsc.description,t.typbasetype,t.typtype  FROM pg_catalog.pg_namespace n  JOIN pg_catalog.pg_class c ON (c.relnamespace = n.oid)  JOIN pg_catalog.pg_attribute a ON (a.attrelid=c.oid)  JOIN pg_catalog.pg_type t ON (a.atttypid = t.oid)  LEFT JOIN pg_catalog.pg_attrdef def ON (a.attrelid=def.adrelid AND a.attnum = def.adnum)  LEFT JOIN pg_catalog.pg_description dsc ON (c.oid=dsc.objoid AND a.attnum = dsc.objsubid)  LEFT JOIN pg_catalog.pg_class dc ON (dc.oid=dsc.classoid AND dc.relname='pg_class')  LEFT JOIN pg_catalog.pg_namespace dn ON (dc.relnamespace=dn.oid AND dn.nspname='pg_catalog')  WHERE c.relkind in ('r','p','v','f','m') and a.attnum \u003e 0 AND NOT a.attisdropped  AND n.nspname LIKE $1 AND c.relname LIKE $2) c WHERE true  ORDER BY nspname,c.relname,attnum ",
+        "parameters": "$1 = 'public', $2 = 'entry'",
+        "raw": "execute S_18: SELECT * FROM (SELECT current_database() AS current_database, n.nspname,c.relname,a.attname,a.atttypid,a.attnotnull  OR (t.typtype = 'd' AND t.typnotnull) AS attnotnull,a.atttypmod,a.attlen,t.typtypmod,row_number() OVER (PARTITION BY a.attrelid ORDER BY a.attnum) AS attnum, nullif(a.attidentity, '') as attidentity,nullif(a.attgenerated, '') as attgenerated,pg_catalog.pg_get_expr(def.adbin, def.adrelid) AS adsrc,dsc.description,t.typbasetype,t.typtype  FROM pg_catalog.pg_namespace n  JOIN pg_catalog.pg_class c ON (c.relnamespace = n.oid)  JOIN pg_catalog.pg_attribute a ON (a.attrelid=c.oid)  JOIN pg_catalog.pg_type t ON (a.atttypid = t.oid)  LEFT JOIN pg_catalog.pg_attrdef def ON (a.attrelid=def.adrelid AND a.attnum = def.adnum)  LEFT JOIN pg_catalog.pg_description dsc ON (c.oid=dsc.objoid AND a.attnum = dsc.objsubid)  LEFT JOIN pg_catalog.pg_class dc ON (dc.oid=dsc.classoid AND dc.relname='pg_class')  LEFT JOIN pg_catalog.pg_namespace dn ON (dc.relnamespace=dn.oid AND dn.nspname='pg_catalog')  WHERE c.relkind in ('r','p','v','f','m') and a.attnum \u003e 0 AND NOT a.attisdropped  AND n.nspname LIKE $1 AND c.relname LIKE $2) c WHERE true  ORDER BY nspname,c.relname,attnum "
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO entry (account_id, amount, memo) VALUES($1, $2, $3)\nRETURNING \"id\", \"created_at\"",
+        "parameters": "$1 = '1', $2 = '3.25', $3 = 'two'",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO entry (account_id, amount, memo) VALUES($1, $2, $3)\nRETURNING \"id\", \"created_at\""
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO entry (account_id, amount, memo) VALUES($1, $2, $3)\nRETURNING \"id\", \"created_at\"",
+        "parameters": "$1 = '1', $2 = '3.25', $3 = 'two'",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO entry (account_id, amount, memo) VALUES($1, $2, $3)\nRETURNING \"id\", \"created_at\""
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT current_database() AS \"TABLE_CAT\", n.nspname AS \"TABLE_SCHEM\", c.relname AS \"TABLE_NAME\",  CASE n.nspname ~ '^pg_' OR n.nspname = 'information_schema'  WHEN true THEN CASE  WHEN n.nspname = 'pg_catalog' OR n.nspname = 'information_schema' THEN CASE c.relkind   WHEN 'r' THEN 'SYSTEM TABLE'   WHEN 'v' THEN 'SYSTEM VIEW'   WHEN 'i' THEN 'SYSTEM INDEX'   ELSE NULL   END  WHEN n.nspname = 'pg_toast' THEN CASE c.relkind   WHEN 'r' THEN 'SYSTEM TOAST TABLE'   WHEN 'i' THEN 'SYSTEM TOAST INDEX'   ELSE NULL   END  ELSE CASE c.relkind   WHEN 'r' THEN 'TEMPORARY TABLE'   WHEN 'p' THEN 'TEMPORARY TABLE'   WHEN 'i' THEN 'TEMPORARY INDEX'   WHEN 'S' THEN 'TEMPORARY SEQUENCE'   WHEN 'v' THEN 'TEMPORARY VIEW'   ELSE NULL   END  END  WHEN false THEN CASE c.relkind  WHEN 'r' THEN 'TABLE'  WHEN 'p' THEN 'PARTITIONED TABLE'  WHEN 'i' THEN 'INDEX'  WHEN 'P' then 'PARTITIONED INDEX'  WHEN 'S' THEN 'SEQUENCE'  WHEN 'v' THEN 'VIEW'  WHEN 'c' THEN 'TYPE'  WHEN 'f' THEN 'FOREIGN TABLE'  WHEN 'm' THEN 'MATERIALIZED VIEW'  ELSE NULL  END  ELSE NULL  END  AS \"TABLE_TYPE\", d.description AS \"REMARKS\",  '' as \"TYPE_CAT\", '' as \"TYPE_SCHEM\", '' as \"TYPE_NAME\", '' AS \"SELF_REFERENCING_COL_NAME\", '' AS \"REF_GENERATION\"  FROM pg_catalog.pg_namespace n, pg_catalog.pg_class c  LEFT JOIN pg_catalog.pg_description d ON (c.oid = d.objoid AND d.objsubid = 0  and d.classoid = 'pg_class'::regclass)  WHERE c.relnamespace = n.oid  AND c.relname LIKE $1 ORDER BY \"TABLE_TYPE\",\"TABLE_SCHEM\",\"TABLE_NAME\" ",
+        "parameters": "$1 = 'account'",
+        "raw": "execute S_17: SELECT current_database() AS \"TABLE_CAT\", n.nspname AS \"TABLE_SCHEM\", c.relname AS \"TABLE_NAME\",  CASE n.nspname ~ '^pg_' OR n.nspname = 'information_schema'  WHEN true THEN CASE  WHEN n.nspname = 'pg_catalog' OR n.nspname = 'information_schema' THEN CASE c.relkind   WHEN 'r' THEN 'SYSTEM TABLE'   WHEN 'v' THEN 'SYSTEM VIEW'   WHEN 'i' THEN 'SYSTEM INDEX'   ELSE NULL   END  WHEN n.nspname = 'pg_toast' THEN CASE c.relkind   WHEN 'r' THEN 'SYSTEM TOAST TABLE'   WHEN 'i' THEN 'SYSTEM TOAST INDEX'   ELSE NULL   END  ELSE CASE c.relkind   WHEN 'r' THEN 'TEMPORARY TABLE'   WHEN 'p' THEN 'TEMPORARY TABLE'   WHEN 'i' THEN 'TEMPORARY INDEX'   WHEN 'S' THEN 'TEMPORARY SEQUENCE'   WHEN 'v' THEN 'TEMPORARY VIEW'   ELSE NULL   END  END  WHEN false THEN CASE c.relkind  WHEN 'r' THEN 'TABLE'  WHEN 'p' THEN 'PARTITIONED TABLE'  WHEN 'i' THEN 'INDEX'  WHEN 'P' then 'PARTITIONED INDEX'  WHEN 'S' THEN 'SEQUENCE'  WHEN 'v' THEN 'VIEW'  WHEN 'c' THEN 'TYPE'  WHEN 'f' THEN 'FOREIGN TABLE'  WHEN 'm' THEN 'MATERIALIZED VIEW'  ELSE NULL  END  ELSE NULL  END  AS \"TABLE_TYPE\", d.description AS \"REMARKS\",  '' as \"TYPE_CAT\", '' as \"TYPE_SCHEM\", '' as \"TYPE_NAME\", '' AS \"SELF_REFERENCING_COL_NAME\", '' AS \"REF_GENERATION\"  FROM pg_catalog.pg_namespace n, pg_catalog.pg_class c  LEFT JOIN pg_catalog.pg_description d ON (c.oid = d.objoid AND d.objsubid = 0  and d.classoid = 'pg_class'::regclass)  WHERE c.relnamespace = n.oid  AND c.relname LIKE $1 ORDER BY \"TABLE_TYPE\",\"TABLE_SCHEM\",\"TABLE_NAME\" "
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM (SELECT current_database() AS current_database, n.nspname,c.relname,a.attname,a.atttypid,a.attnotnull  OR (t.typtype = 'd' AND t.typnotnull) AS attnotnull,a.atttypmod,a.attlen,t.typtypmod,row_number() OVER (PARTITION BY a.attrelid ORDER BY a.attnum) AS attnum, nullif(a.attidentity, '') as attidentity,nullif(a.attgenerated, '') as attgenerated,pg_catalog.pg_get_expr(def.adbin, def.adrelid) AS adsrc,dsc.description,t.typbasetype,t.typtype  FROM pg_catalog.pg_namespace n  JOIN pg_catalog.pg_class c ON (c.relnamespace = n.oid)  JOIN pg_catalog.pg_attribute a ON (a.attrelid=c.oid)  JOIN pg_catalog.pg_type t ON (a.atttypid = t.oid)  LEFT JOIN pg_catalog.pg_attrdef def ON (a.attrelid=def.adrelid AND a.attnum = def.adnum)  LEFT JOIN pg_catalog.pg_description dsc ON (c.oid=dsc.objoid AND a.attnum = dsc.objsubid)  LEFT JOIN pg_catalog.pg_class dc ON (dc.oid=dsc.classoid AND dc.relname='pg_class')  LEFT JOIN pg_catalog.pg_namespace dn ON (dc.relnamespace=dn.oid AND dn.nspname='pg_catalog')  WHERE c.relkind in ('r','p','v','f','m') and a.attnum \u003e 0 AND NOT a.attisdropped  AND n.nspname LIKE $1 AND c.relname LIKE $2) c WHERE true  ORDER BY nspname,c.relname,attnum ",
+        "parameters": "$1 = 'public', $2 = 'account'",
+        "raw": "execute S_18: SELECT * FROM (SELECT current_database() AS current_database, n.nspname,c.relname,a.attname,a.atttypid,a.attnotnull  OR (t.typtype = 'd' AND t.typnotnull) AS attnotnull,a.atttypmod,a.attlen,t.typtypmod,row_number() OVER (PARTITION BY a.attrelid ORDER BY a.attnum) AS attnum, nullif(a.attidentity, '') as attidentity,nullif(a.attgenerated, '') as attgenerated,pg_catalog.pg_get_expr(def.adbin, def.adrelid) AS adsrc,dsc.description,t.typbasetype,t.typtype  FROM pg_catalog.pg_namespace n  JOIN pg_catalog.pg_class c ON (c.relnamespace = n.oid)  JOIN pg_catalog.pg_attribute a ON (a.attrelid=c.oid)  JOIN pg_catalog.pg_type t ON (a.atttypid = t.oid)  LEFT JOIN pg_catalog.pg_attrdef def ON (a.attrelid=def.adrelid AND a.attnum = def.adnum)  LEFT JOIN pg_catalog.pg_description dsc ON (c.oid=dsc.objoid AND a.attnum = dsc.objsubid)  LEFT JOIN pg_catalog.pg_class dc ON (dc.oid=dsc.classoid AND dc.relname='pg_class')  LEFT JOIN pg_catalog.pg_namespace dn ON (dc.relnamespace=dn.oid AND dn.nspname='pg_catalog')  WHERE c.relkind in ('r','p','v','f','m') and a.attnum \u003e 0 AND NOT a.attisdropped  AND n.nspname LIKE $1 AND c.relname LIKE $2) c WHERE true  ORDER BY nspname,c.relname,attnum "
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance) VALUES($1, $2, $3)",
+        "parameters": "$1 = '10', $2 = 'ten', $3 = '1.50'",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO account (id, owner, balance) VALUES($1, $2, $3)"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance) VALUES($1, $2, $3)",
+        "parameters": "$1 = '10', $2 = 'ten', $3 = '1'",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO account (id, owner, balance) VALUES($1, $2, $3)"
+      },
+      {
+        "conn": 1,
+        "error": "duplicate key value violates unique constraint \"account_pkey\"",
+        "sql_state": "23505",
+        "raw": "duplicate key value violates unique constraint \"account_pkey\""
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (id, what) VALUES($1, $2)",
+        "parameters": "$1 = NULL, $2 = 'b1'",
+        "raw": "execute S_19: INSERT INTO audit (id, what) VALUES($1, $2)"
+      },
+      {
+        "conn": 1,
+        "error": "null value in column \"id\" of relation \"audit\" violates not-null constraint",
+        "sql_state": "23502",
+        "raw": "null value in column \"id\" of relation \"audit\" violates not-null constraint"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (id, what) VALUES($1, $2)",
+        "parameters": "$1 = NULL, $2 = 'b4'",
+        "raw": "execute S_19: INSERT INTO audit (id, what) VALUES($1, $2)"
+      },
+      {
+        "conn": 1,
+        "error": "null value in column \"id\" of relation \"audit\" violates not-null constraint",
+        "sql_state": "23502",
+        "raw": "null value in column \"id\" of relation \"audit\" violates not-null constraint"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance) VALUES($1, $2, $3)",
+        "parameters": "$1 = '20', $2 = 'b20', $3 = '1'",
+        "raw": "execute S_20: INSERT INTO account (id, owner, balance) VALUES($1, $2, $3)"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance) VALUES($1, $2, $3)",
+        "parameters": "$1 = '1', $2 = 'dup', $3 = '1'",
+        "raw": "execute S_20: INSERT INTO account (id, owner, balance) VALUES($1, $2, $3)"
+      },
+      {
+        "conn": 1,
+        "error": "duplicate key value violates unique constraint \"account_pkey\"",
+        "sql_state": "23505",
+        "raw": "duplicate key value violates unique constraint \"account_pkey\""
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (what) VALUES($1)",
+        "parameters": "$1 = 'nm1'",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO audit (what) VALUES($1)"
+      },
+      {
+        "conn": 1,
+        "sql": "BEGIN",
+        "simple": true,
+        "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (what) VALUES ($1)",
+        "parameters": "$1 = 'tx-before'",
+        "raw": "execute S_15: INSERT INTO audit (what) VALUES ($1)"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT current_database() AS \"TABLE_CAT\", n.nspname AS \"TABLE_SCHEM\", c.relname AS \"TABLE_NAME\",  CASE n.nspname ~ '^pg_' OR n.nspname = 'information_schema'  WHEN true THEN CASE  WHEN n.nspname = 'pg_catalog' OR n.nspname = 'information_schema' THEN CASE c.relkind   WHEN 'r' THEN 'SYSTEM TABLE'   WHEN 'v' THEN 'SYSTEM VIEW'   WHEN 'i' THEN 'SYSTEM INDEX'   ELSE NULL   END  WHEN n.nspname = 'pg_toast' THEN CASE c.relkind   WHEN 'r' THEN 'SYSTEM TOAST TABLE'   WHEN 'i' THEN 'SYSTEM TOAST INDEX'   ELSE NULL   END  ELSE CASE c.relkind   WHEN 'r' THEN 'TEMPORARY TABLE'   WHEN 'p' THEN 'TEMPORARY TABLE'   WHEN 'i' THEN 'TEMPORARY INDEX'   WHEN 'S' THEN 'TEMPORARY SEQUENCE'   WHEN 'v' THEN 'TEMPORARY VIEW'   ELSE NULL   END  END  WHEN false THEN CASE c.relkind  WHEN 'r' THEN 'TABLE'  WHEN 'p' THEN 'PARTITIONED TABLE'  WHEN 'i' THEN 'INDEX'  WHEN 'P' then 'PARTITIONED INDEX'  WHEN 'S' THEN 'SEQUENCE'  WHEN 'v' THEN 'VIEW'  WHEN 'c' THEN 'TYPE'  WHEN 'f' THEN 'FOREIGN TABLE'  WHEN 'm' THEN 'MATERIALIZED VIEW'  ELSE NULL  END  ELSE NULL  END  AS \"TABLE_TYPE\", d.description AS \"REMARKS\",  '' as \"TYPE_CAT\", '' as \"TYPE_SCHEM\", '' as \"TYPE_NAME\", '' AS \"SELF_REFERENCING_COL_NAME\", '' AS \"REF_GENERATION\"  FROM pg_catalog.pg_namespace n, pg_catalog.pg_class c  LEFT JOIN pg_catalog.pg_description d ON (c.oid = d.objoid AND d.objsubid = 0  and d.classoid = 'pg_class'::regclass)  WHERE c.relnamespace = n.oid  AND c.relname LIKE $1 ORDER BY \"TABLE_TYPE\",\"TABLE_SCHEM\",\"TABLE_NAME\" ",
+        "parameters": "$1 = 'audit'",
+        "raw": "execute S_17: SELECT current_database() AS \"TABLE_CAT\", n.nspname AS \"TABLE_SCHEM\", c.relname AS \"TABLE_NAME\",  CASE n.nspname ~ '^pg_' OR n.nspname = 'information_schema'  WHEN true THEN CASE  WHEN n.nspname = 'pg_catalog' OR n.nspname = 'information_schema' THEN CASE c.relkind   WHEN 'r' THEN 'SYSTEM TABLE'   WHEN 'v' THEN 'SYSTEM VIEW'   WHEN 'i' THEN 'SYSTEM INDEX'   ELSE NULL   END  WHEN n.nspname = 'pg_toast' THEN CASE c.relkind   WHEN 'r' THEN 'SYSTEM TOAST TABLE'   WHEN 'i' THEN 'SYSTEM TOAST INDEX'   ELSE NULL   END  ELSE CASE c.relkind   WHEN 'r' THEN 'TEMPORARY TABLE'   WHEN 'p' THEN 'TEMPORARY TABLE'   WHEN 'i' THEN 'TEMPORARY INDEX'   WHEN 'S' THEN 'TEMPORARY SEQUENCE'   WHEN 'v' THEN 'TEMPORARY VIEW'   ELSE NULL   END  END  WHEN false THEN CASE c.relkind  WHEN 'r' THEN 'TABLE'  WHEN 'p' THEN 'PARTITIONED TABLE'  WHEN 'i' THEN 'INDEX'  WHEN 'P' then 'PARTITIONED INDEX'  WHEN 'S' THEN 'SEQUENCE'  WHEN 'v' THEN 'VIEW'  WHEN 'c' THEN 'TYPE'  WHEN 'f' THEN 'FOREIGN TABLE'  WHEN 'm' THEN 'MATERIALIZED VIEW'  ELSE NULL  END  ELSE NULL  END  AS \"TABLE_TYPE\", d.description AS \"REMARKS\",  '' as \"TYPE_CAT\", '' as \"TYPE_SCHEM\", '' as \"TYPE_NAME\", '' AS \"SELF_REFERENCING_COL_NAME\", '' AS \"REF_GENERATION\"  FROM pg_catalog.pg_namespace n, pg_catalog.pg_class c  LEFT JOIN pg_catalog.pg_description d ON (c.oid = d.objoid AND d.objsubid = 0  and d.classoid = 'pg_class'::regclass)  WHERE c.relnamespace = n.oid  AND c.relname LIKE $1 ORDER BY \"TABLE_TYPE\",\"TABLE_SCHEM\",\"TABLE_NAME\" "
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM (SELECT current_database() AS current_database, n.nspname,c.relname,a.attname,a.atttypid,a.attnotnull  OR (t.typtype = 'd' AND t.typnotnull) AS attnotnull,a.atttypmod,a.attlen,t.typtypmod,row_number() OVER (PARTITION BY a.attrelid ORDER BY a.attnum) AS attnum, nullif(a.attidentity, '') as attidentity,nullif(a.attgenerated, '') as attgenerated,pg_catalog.pg_get_expr(def.adbin, def.adrelid) AS adsrc,dsc.description,t.typbasetype,t.typtype  FROM pg_catalog.pg_namespace n  JOIN pg_catalog.pg_class c ON (c.relnamespace = n.oid)  JOIN pg_catalog.pg_attribute a ON (a.attrelid=c.oid)  JOIN pg_catalog.pg_type t ON (a.atttypid = t.oid)  LEFT JOIN pg_catalog.pg_attrdef def ON (a.attrelid=def.adrelid AND a.attnum = def.adnum)  LEFT JOIN pg_catalog.pg_description dsc ON (c.oid=dsc.objoid AND a.attnum = dsc.objsubid)  LEFT JOIN pg_catalog.pg_class dc ON (dc.oid=dsc.classoid AND dc.relname='pg_class')  LEFT JOIN pg_catalog.pg_namespace dn ON (dc.relnamespace=dn.oid AND dn.nspname='pg_catalog')  WHERE c.relkind in ('r','p','v','f','m') and a.attnum \u003e 0 AND NOT a.attisdropped  AND n.nspname LIKE $1 AND c.relname LIKE $2) c WHERE true  ORDER BY nspname,c.relname,attnum ",
+        "parameters": "$1 = 'public', $2 = 'audit'",
+        "raw": "execute S_18: SELECT * FROM (SELECT current_database() AS current_database, n.nspname,c.relname,a.attname,a.atttypid,a.attnotnull  OR (t.typtype = 'd' AND t.typnotnull) AS attnotnull,a.atttypmod,a.attlen,t.typtypmod,row_number() OVER (PARTITION BY a.attrelid ORDER BY a.attnum) AS attnum, nullif(a.attidentity, '') as attidentity,nullif(a.attgenerated, '') as attgenerated,pg_catalog.pg_get_expr(def.adbin, def.adrelid) AS adsrc,dsc.description,t.typbasetype,t.typtype  FROM pg_catalog.pg_namespace n  JOIN pg_catalog.pg_class c ON (c.relnamespace = n.oid)  JOIN pg_catalog.pg_attribute a ON (a.attrelid=c.oid)  JOIN pg_catalog.pg_type t ON (a.atttypid = t.oid)  LEFT JOIN pg_catalog.pg_attrdef def ON (a.attrelid=def.adrelid AND a.attnum = def.adnum)  LEFT JOIN pg_catalog.pg_description dsc ON (c.oid=dsc.objoid AND a.attnum = dsc.objsubid)  LEFT JOIN pg_catalog.pg_class dc ON (dc.oid=dsc.classoid AND dc.relname='pg_class')  LEFT JOIN pg_catalog.pg_namespace dn ON (dc.relnamespace=dn.oid AND dn.nspname='pg_catalog')  WHERE c.relkind in ('r','p','v','f','m') and a.attnum \u003e 0 AND NOT a.attisdropped  AND n.nspname LIKE $1 AND c.relname LIKE $2) c WHERE true  ORDER BY nspname,c.relname,attnum "
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (what) VALUES($1)\nRETURNING \"id\"",
+        "parameters": "$1 = 'tx-insert'",
+        "raw": "execute S_21: INSERT INTO audit (what) VALUES($1)\nRETURNING \"id\""
+      },
+      {
+        "conn": 1,
+        "sql": "ROLLBACK",
+        "raw": "execute S_13: ROLLBACK"
+      }
+    ],
+    "housekeeping": [
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'jago-peer'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'jago-peer'"
+      }
+    ]
+  }
+}

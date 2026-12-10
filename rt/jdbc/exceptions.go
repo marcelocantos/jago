@@ -17,10 +17,24 @@ type SQLException struct {
 	next     SQLThrowable
 }
 
-// SQLThrowable is satisfied by SQLException and its subclasses.
+// SQLThrowable is the Go type of an expression whose static type is
+// java.sql.SQLException or a subclass without accessors of its own:
+// the throwable with SQLException's accessors.
 type SQLThrowable interface {
 	java.Throwable
 	As_SQLException() *SQLException
+	GetSQLState() string
+	GetErrorCode() int32
+	GetNextException() SQLThrowable
+	SetNextException(next SQLThrowable)
+}
+
+// BatchUpdateThrowable is the Go type of an expression whose static
+// type is java.sql.BatchUpdateException.
+type BatchUpdateThrowable interface {
+	SQLThrowable
+	As_BatchUpdateException() *BatchUpdateException
+	GetUpdateCounts() []int32
 }
 
 var sqlExceptionClass = java.JDKClass("java.sql.SQLException")
@@ -94,6 +108,51 @@ func (e *BatchUpdateException) Class_() *java.Class                            {
 
 // GetUpdateCounts is getUpdateCounts.
 func (e *BatchUpdateException) GetUpdateCounts() []int32 { return e.counts }
+
+// AggregatedBatchUpdateException is Spring's exception of that name
+// (org.springframework.jdbc.core): the BatchUpdateException of a batch
+// that failed after earlier batches of the same call succeeded,
+// carrying their update counts. Fixture:
+// jdbc/review-batch-failure-tx-and-autocommit.
+type AggregatedBatchUpdateException struct {
+	BatchUpdateException
+	successful [][]int32
+	original   BatchUpdateThrowable
+}
+
+var aggregatedBatchUpdateExceptionClass = java.JDKClass("org.springframework.jdbc.core.AggregatedBatchUpdateException")
+
+func (e *AggregatedBatchUpdateException) As_AggregatedBatchUpdateException() *AggregatedBatchUpdateException {
+	return e
+}
+func (e *AggregatedBatchUpdateException) Class_() *java.Class {
+	return aggregatedBatchUpdateExceptionClass
+}
+
+// GetSuccessfulUpdateCounts is getSuccessfulUpdateCounts.
+func (e *AggregatedBatchUpdateException) GetSuccessfulUpdateCounts() [][]int32 { return e.successful }
+
+// GetOriginalException is getOriginalException.
+func (e *AggregatedBatchUpdateException) GetOriginalException() BatchUpdateThrowable {
+	return e.original
+}
+
+// newAggregatedBatchUpdateException is new
+// AggregatedBatchUpdateException(successfulUpdateCounts, original).
+func newAggregatedBatchUpdateException(successful [][]int32, original BatchUpdateThrowable) *AggregatedBatchUpdateException {
+	base := original.As_BatchUpdateException()
+	e := &AggregatedBatchUpdateException{successful: successful, original: original}
+	e.counts = base.counts
+	e.sqlState = base.sqlState
+	e.next = base.next
+	e.SetSelf(e)
+	if cause := original.GetCause(); cause != nil {
+		e.InitMC(original.GetMessage(), cause)
+	} else {
+		e.InitM(original.GetMessage())
+	}
+	return e
+}
 
 // SQLTransientException and SQLTransientConnectionException are what
 // the pool throws when no connection becomes available.

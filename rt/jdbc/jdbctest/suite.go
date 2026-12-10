@@ -15,7 +15,9 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unicode/utf16"
 
+	"github.com/marcelocantos/jago/rt/config"
 	"github.com/marcelocantos/jago/rt/java"
 	"github.com/marcelocantos/jago/rt/jdbc"
 	"github.com/marcelocantos/jago/rt/tx"
@@ -40,9 +42,86 @@ const SkipEnv = "JAGO_SKIP_DOCKER_TESTS"
 type Env map[string]string
 
 // Get is Environment.getProperty.
-func (e Env) Get(key string) (string, bool) {
-	v, ok := e[key]
-	return v, ok
+func (e Env) Get(key string) (string, bool) { return e.Load().Get(key) }
+
+// Bind lists the names set below a prefix.
+func (e Env) Bind(prefix string) (map[string]string, error) { return e.Load().Bind(prefix) }
+
+// Load turns the pairs into the Environment the real rt/config builds
+// from an application.properties file holding them, so that the packs
+// are configured in the tests the way a generated service configures
+// them. Extra arguments are KEY=VALUE environment variables.
+func (e Env) Load(environ ...string) *config.Environment {
+	dir, err := os.MkdirTemp("", "jago-jdbc-env-")
+	if err != nil {
+		panic(err)
+	}
+	defer os.RemoveAll(dir)
+	keys := make([]string, 0, len(e))
+	for k := range e {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	var b strings.Builder
+	for _, k := range keys {
+		b.WriteString(propertiesEscape(k, true) + "=" + propertiesEscape(e[k], false) + "\n")
+	}
+	if err := os.WriteFile(filepath.Join(dir, "application.properties"), []byte(b.String()), 0o644); err != nil {
+		panic(err)
+	}
+	env, err := config.Load(&config.Args{Dir: dir, Environ: environ})
+	if err != nil {
+		panic(fmt.Sprintf("jdbctest: rt/config could not load %v: %v", e, err))
+	}
+	return env
+}
+
+// propertiesEscape writes text for a .properties file.
+func propertiesEscape(text string, key bool) string {
+	var b strings.Builder
+	for i, r := range text {
+		switch {
+		case r == '\\':
+			b.WriteString(`\\\\`)
+		case r == '\n':
+			b.WriteString(`\\n`)
+		case r == '\t':
+			b.WriteString(`\\t`)
+		case r == ' ' && (key || i == 0):
+			b.WriteString(`\\ `)
+		case key && (r == '=' || r == ':'):
+			b.WriteString(`\\` + string(r))
+		case (r == '#' || r == '!') && i == 0:
+			b.WriteString(`\\` + string(r))
+		case r > 0x7e:
+			for _, u := range utf16.Encode([]rune{r}) {
+				fmt.Fprintf(&b, `\\u%04x`, u)
+			}
+		default:
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
+}
+
+// LibraryVersions reads, from the provenance file of the fixtures
+// being replayed, the versions of Spring Framework and pgjdbc they
+// were recorded from.
+func LibraryVersions() (*jdbc.LibraryVersions, error) {
+	data, err := os.ReadFile(filepath.Join(FixtureDir("jdbc", BootLine()), "RECORDED.txt"))
+	if err != nil {
+		return nil, err
+	}
+	v := &jdbc.LibraryVersions{}
+	for _, line := range strings.Split(string(data), "\n") {
+		if rest, ok := strings.CutPrefix(line, "spring-jdbc: "); ok {
+			v.SpringFramework = strings.TrimSpace(rest)
+		}
+		if rest, ok := strings.CutPrefix(line, "postgresql: "); ok {
+			v.PgJDBC = strings.TrimSpace(rest)
+		}
+	}
+	return v, nil
 }
 
 // LoadEnv reads testdata/datasource.properties and adds the database
@@ -197,6 +276,14 @@ func Start(t *testing.T) *Suite {
 	}
 	// The recording JVM ran with this default zone.
 	jdbc.DefaultZone = zone
+	// The packs reproduce the library generation of the fixtures.
+	versions, err := LibraryVersions()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := jdbc.UseLibraryVersions(versions); err != nil {
+		t.Fatal(err)
+	}
 	ds, err := jdbc.NewDataSourceArgs(&jdbc.DataSourceArgs{Env: env, Zone: zone})
 	if err != nil {
 		t.Fatal(err)

@@ -1,0 +1,695 @@
+{
+  "scenario": "jdbc/string-edges",
+  "steps": [
+    {
+      "name": "char of [é]",
+      "value": {
+        "type": "java.lang.Character",
+        "value": "é"
+      }
+    },
+    {
+      "name": "char type of [é]",
+      "value": {
+        "type": "java.lang.Character",
+        "value": "é"
+      }
+    },
+    {
+      "name": "char of [é]",
+      "exception": {
+        "class": "org.springframework.core.convert.ConversionFailedException",
+        "message": "Failed to convert from type [java.lang.String] to type [java.lang.Character] for value [é]",
+        "cause": {
+          "class": "java.lang.IllegalArgumentException",
+          "message": "Can only convert a [String] with length of 1 to a [Character]; string value 'é'  has length of 2"
+        }
+      }
+    },
+    {
+      "name": "char type of [é]",
+      "exception": {
+        "class": "org.springframework.core.convert.ConversionFailedException",
+        "message": "Failed to convert from type [java.lang.String] to type [java.lang.Character] for value [é]",
+        "cause": {
+          "class": "java.lang.IllegalArgumentException",
+          "message": "Can only convert a [String] with length of 1 to a [Character]; string value 'é'  has length of 2"
+        }
+      }
+    },
+    {
+      "name": "char of [😀]",
+      "exception": {
+        "class": "org.springframework.core.convert.ConversionFailedException",
+        "message": "Failed to convert from type [java.lang.String] to type [java.lang.Character] for value [😀]",
+        "cause": {
+          "class": "java.lang.IllegalArgumentException",
+          "message": "Can only convert a [String] with length of 1 to a [Character]; string value '😀'  has length of 2"
+        }
+      }
+    },
+    {
+      "name": "char type of [😀]",
+      "exception": {
+        "class": "org.springframework.core.convert.ConversionFailedException",
+        "message": "Failed to convert from type [java.lang.String] to type [java.lang.Character] for value [😀]",
+        "cause": {
+          "class": "java.lang.IllegalArgumentException",
+          "message": "Can only convert a [String] with length of 1 to a [Character]; string value '😀'  has length of 2"
+        }
+      }
+    },
+    {
+      "name": "char of [ß]",
+      "value": {
+        "type": "java.lang.Character",
+        "value": "ß"
+      }
+    },
+    {
+      "name": "char type of [ß]",
+      "value": {
+        "type": "java.lang.Character",
+        "value": "ß"
+      }
+    },
+    {
+      "name": "char of [İ]",
+      "value": {
+        "type": "java.lang.Character",
+        "value": "İ"
+      }
+    },
+    {
+      "name": "char type of [İ]",
+      "value": {
+        "type": "java.lang.Character",
+        "value": "İ"
+      }
+    },
+    {
+      "name": "char of [ǅ]",
+      "value": {
+        "type": "java.lang.Character",
+        "value": "ǅ"
+      }
+    },
+    {
+      "name": "char type of [ǅ]",
+      "value": {
+        "type": "java.lang.Character",
+        "value": "ǅ"
+      }
+    },
+    {
+      "name": "char of [a]",
+      "value": {
+        "type": "java.lang.Character",
+        "value": "a"
+      }
+    },
+    {
+      "name": "char type of [a]",
+      "value": {
+        "type": "java.lang.Character",
+        "value": "a"
+      }
+    },
+    {
+      "name": "char of []",
+      "value": {
+        "type": "null"
+      }
+    },
+    {
+      "name": "char type of []",
+      "value": {
+        "type": "null"
+      }
+    },
+    {
+      "name": "char of [ab]",
+      "exception": {
+        "class": "org.springframework.core.convert.ConversionFailedException",
+        "message": "Failed to convert from type [java.lang.String] to type [java.lang.Character] for value [ab]",
+        "cause": {
+          "class": "java.lang.IllegalArgumentException",
+          "message": "Can only convert a [String] with length of 1 to a [Character]; string value 'ab'  has length of 2"
+        }
+      }
+    },
+    {
+      "name": "char type of [ab]",
+      "exception": {
+        "class": "org.springframework.core.convert.ConversionFailedException",
+        "message": "Failed to convert from type [java.lang.String] to type [java.lang.Character] for value [ab]",
+        "cause": {
+          "class": "java.lang.IllegalArgumentException",
+          "message": "Can only convert a [String] with length of 1 to a [Character]; string value 'ab'  has length of 2"
+        }
+      }
+    },
+    {
+      "name": "char of [\t]",
+      "value": {
+        "type": "java.lang.Character",
+        "value": "\t"
+      }
+    },
+    {
+      "name": "char type of [\t]",
+      "value": {
+        "type": "java.lang.Character",
+        "value": "\t"
+      }
+    },
+    {
+      "name": "character-param",
+      "value": {
+        "type": "java.lang.String",
+        "value": "character varying|é"
+      }
+    },
+    {
+      "name": "character-as-char",
+      "value": {
+        "type": "java.lang.String",
+        "value": "character|x"
+      }
+    },
+    {
+      "name": "varchar-length",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "varchar-length-21",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "PreparedStatementCallback; SQL [UPDATE entry SET memo = ? WHERE id = 1]; ERROR: value too long for type character varying(20)",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: value too long for type character varying(20)",
+          "sql_state": "22001"
+        }
+      }
+    },
+    {
+      "name": "map-keys",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "İD"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "straße"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "ΣΊΣΥΦΟΣ"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "ǅ"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "i"
+          }
+        ]
+      }
+    },
+    {
+      "name": "map-get İD",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "map-get i̇d",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "map-get id",
+      "value": {
+        "type": "null"
+      }
+    },
+    {
+      "name": "map-get ID",
+      "value": {
+        "type": "null"
+      }
+    },
+    {
+      "name": "map-get STRASSE",
+      "value": {
+        "type": "null"
+      }
+    },
+    {
+      "name": "map-get STRAßE",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "2"
+      }
+    },
+    {
+      "name": "map-get σίσυφος",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "3"
+      }
+    },
+    {
+      "name": "map-get σίσυφοσ",
+      "value": {
+        "type": "null"
+      }
+    },
+    {
+      "name": "map-get ǆ",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "4"
+      }
+    },
+    {
+      "name": "map-get Ǆ",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "4"
+      }
+    },
+    {
+      "name": "map-get I",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "5"
+      }
+    },
+    {
+      "name": "map-get ı",
+      "value": {
+        "type": "null"
+      }
+    },
+    {
+      "name": "find-column-unicode",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "1"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "1"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "The column name id was not found in this ResultSet."
+          },
+          {
+            "type": "java.lang.String",
+            "value": "The column name STRASSE was not found in this ResultSet."
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "2"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "3"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "4"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "4"
+          }
+        ]
+      }
+    },
+    {
+      "name": "named-unicode",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "11"
+      }
+    },
+    {
+      "name": "named-dotted",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "4"
+      }
+    },
+    {
+      "name": "named-braced",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "6"
+      }
+    },
+    {
+      "name": "named-adjacent",
+      "exception": {
+        "class": "org.springframework.dao.DataIntegrityViolationException",
+        "message": "PreparedStatementCallback; SQL [SELECT ??]; The column index is out of range: 1, number of columns: 0.",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "The column index is out of range: 1, number of columns: 0.",
+          "sql_state": "22023"
+        }
+      }
+    },
+    {
+      "name": "named-emoji-literal",
+      "value": {
+        "type": "java.lang.String",
+        "value": "😀:x12"
+      }
+    },
+    {
+      "name": "batch-literals",
+      "exception": {
+        "class": "org.springframework.dao.DuplicateKeyException",
+        "message": "PreparedStatementCallback; SQL [INSERT INTO account (id, owner, balance, note) VALUES (?, ?, ?, ?)]; ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists.",
+        "cause": {
+          "class": "java.sql.BatchUpdateException",
+          "message": "Batch entry 0 INSERT INTO account (id, owner, balance, note) VALUES (('1'::int4), ('o''q\\b😀'), ('1.50'::numeric), ('line\nbreak\ttab')) was aborted: ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists.  Call getNextException to see other errors in the batch.",
+          "sql_state": "23505",
+          "update_counts": {
+            "type": "int[]",
+            "items": [
+              {
+                "type": "java.lang.Integer",
+                "value": "-3"
+              }
+            ]
+          },
+          "cause": {
+            "class": "org.postgresql.util.PSQLException",
+            "message": "ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists.",
+            "sql_state": "23505"
+          }
+        }
+      }
+    },
+    {
+      "name": "upper-lower",
+      "value": {
+        "type": "java.lang.String",
+        "value": "STRAßEi"
+      }
+    },
+    {
+      "name": "bytea-escape",
+      "value": {
+        "type": "java.lang.String",
+        "value": "bytea|\\x00275cff"
+      }
+    }
+  ],
+  "tables": {
+    "account": [
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":100.00,\"active\":true,\"note\":null}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"second\"}",
+      "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"closed\"}"
+    ],
+    "audit": [],
+    "deferred_ref": [],
+    "entry": [
+      "{\"id\":1,\"account_id\":1,\"amount\":10.00,\"memo\":\"😀😀😀😀😀😀😀😀😀😀😀\",\"created_at\":\"2024-03-01T09:30:00\"}",
+      "{\"id\":2,\"account_id\":1,\"amount\":-2.50,\"memo\":null,\"created_at\":\"2024-03-02T10:00:00\"}",
+      "{\"id\":3,\"account_id\":2,\"amount\":50.50,\"memo\":\"open\",\"created_at\":\"2024-03-03T11:15:30.123456\"}"
+    ],
+    "gadget": [],
+    "owners": [
+      "{\"id\":1,\"first_name\":\"George\",\"last_name\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}",
+      "{\"id\":2,\"first_name\":\"Betty\",\"last_name\":\"Davis\",\"address\":\"638 Cardinal Ave.\",\"city\":\"Sun Prairie\",\"telephone\":\"6085551749\"}",
+      "{\"id\":3,\"first_name\":\"Eduardo\",\"last_name\":\"Rodriquez\",\"address\":\"2693 Commerce St.\",\"city\":\"McFarland\",\"telephone\":\"6085558763\"}"
+    ],
+    "person": [
+      "{\"id\":1,\"name\":\"ann\",\"mood\":\"happy\",\"tags\":[\"a\",\"b\"]}",
+      "{\"id\":2,\"name\":\"ben\",\"mood\":null,\"tags\":null}"
+    ],
+    "pets": [
+      "{\"id\":1,\"name\":\"Leo\",\"birth_date\":\"2010-09-07\",\"type_id\":1,\"owner_id\":1}",
+      "{\"id\":2,\"name\":\"Basil\",\"birth_date\":\"2012-08-06\",\"type_id\":3,\"owner_id\":2}",
+      "{\"id\":3,\"name\":\"Rosy\",\"birth_date\":\"2011-04-17\",\"type_id\":2,\"owner_id\":3}",
+      "{\"id\":4,\"name\":\"Jewel\",\"birth_date\":\"2010-03-07\",\"type_id\":2,\"owner_id\":3}"
+    ],
+    "side.gadget": [],
+    "side.only_here": [],
+    "typed": [
+      "{\"id\":1,\"c_bool\":true,\"c_int2\":7,\"c_int4\":42,\"c_int8\":9000000000,\"c_float4\":1.5,\"c_float8\":2.25,\"c_numeric\":1234.560000,\"c_text\":\"text value\",\"c_varchar\":\"varchar value\",\"c_char\":\"ab   \",\"c_date\":\"2024-02-29\",\"c_time\":\"13:45:10\",\"c_ts\":\"2024-02-29T13:45:10.5\",\"c_tstz\":\"2024-02-29T13:45:10.5+00:00\",\"c_uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"c_bytea\":\"\\\\x00017f80ff\",\"c_jsonb\":{\"k\": [1, 2]},\"c_ints\":[1,2,3]}",
+      "{\"id\":2,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}"
+    ],
+    "types": [
+      "{\"id\":1,\"name\":\"cat\"}",
+      "{\"id\":2,\"name\":\"dog\"}",
+      "{\"id\":3,\"name\":\"lizard\"}"
+    ],
+    "visits": [
+      "{\"id\":1,\"pet_id\":3,\"visit_date\":\"2013-01-01\",\"description\":\"rabies shot\"}",
+      "{\"id\":2,\"pet_id\":4,\"visit_date\":\"2013-01-02\",\"description\":\"rabies shot\"}",
+      "{\"id\":3,\"pet_id\":4,\"visit_date\":\"2013-01-03\",\"description\":\"neutered\"}",
+      "{\"id\":4,\"pet_id\":3,\"visit_date\":\"2013-01-04\",\"description\":\"spayed\"}"
+    ]
+  },
+  "transcript": {
+    "entries": [
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = 'é'",
+        "raw": "execute S_39: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = 'é'",
+        "raw": "execute S_39: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = 'é'",
+        "raw": "execute S_39: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = 'é'",
+        "raw": "execute S_39: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = '😀'",
+        "raw": "execute S_39: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = '😀'",
+        "raw": "execute S_39: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = 'ß'",
+        "raw": "execute S_39: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = 'ß'",
+        "raw": "execute S_39: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = 'İ'",
+        "raw": "execute S_39: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = 'İ'",
+        "raw": "execute S_39: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = 'ǅ'",
+        "raw": "execute S_39: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = 'ǅ'",
+        "raw": "execute S_39: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = 'a'",
+        "raw": "execute S_39: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = 'a'",
+        "raw": "execute S_39: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = ''",
+        "raw": "execute S_39: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = ''",
+        "raw": "execute S_39: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = 'ab'",
+        "raw": "execute S_39: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = 'ab'",
+        "raw": "execute S_39: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = '\t'",
+        "raw": "execute S_39: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text",
+        "parameters": "$1 = '\t'",
+        "raw": "execute S_39: SELECT $1::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = 'é'",
+        "raw": "execute S_43: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = 'x'",
+        "raw": "execute S_44: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      },
+      {
+        "conn": 1,
+        "sql": "UPDATE entry SET memo = $1 WHERE id = 1",
+        "parameters": "$1 = '😀😀😀😀😀😀😀😀😀😀😀'",
+        "raw": "execute \u003cunnamed\u003e: UPDATE entry SET memo = $1 WHERE id = 1"
+      },
+      {
+        "conn": 1,
+        "error": "value too long for type character varying(20)",
+        "sql_state": "22001",
+        "raw": "value too long for type character varying(20)"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 1 AS \"İD\", 2 AS \"straße\", 3 AS \"ΣΊΣΥΦΟΣ\", 4 AS \"ǅ\", 5 AS \"i\"",
+        "raw": "execute \u003cunnamed\u003e: SELECT 1 AS \"İD\", 2 AS \"straße\", 3 AS \"ΣΊΣΥΦΟΣ\", 4 AS \"ǅ\", 5 AS \"i\""
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 1 AS \"İD\", 2 AS \"straße\", 3 AS \"ΣΊΣΥΦΟΣ\", 4 AS \"K\"",
+        "raw": "execute \u003cunnamed\u003e: SELECT 1 AS \"İD\", 2 AS \"straße\", 3 AS \"ΣΊΣΥΦΟΣ\", 4 AS \"K\""
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1 + $2 + $3 + $4",
+        "parameters": "$1 = '1', $2 = '2', $3 = '3', $4 = '5'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1 + $2 + $3 + $4"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1 + 0",
+        "parameters": "$1 = '4'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1 + 0"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1 + $2",
+        "parameters": "$1 = '4', $2 = '2'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1 + $2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT '😀:x1' || $1",
+        "parameters": "$1 = '2'",
+        "raw": "execute \u003cunnamed\u003e: SELECT '😀:x1' || $1"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)",
+        "parameters": "$1 = '1', $2 = 'o''q\\b😀', $3 = '1.50', $4 = 'line\nbreak\ttab'",
+        "raw": "execute S_12: INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)"
+      },
+      {
+        "conn": 1,
+        "error": "duplicate key value violates unique constraint \"account_pkey\"",
+        "sql_state": "23505",
+        "raw": "duplicate key value violates unique constraint \"account_pkey\""
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT upper($1) || lower($2)",
+        "parameters": "$1 = 'straße', $2 = 'İ'",
+        "raw": "execute \u003cunnamed\u003e: SELECT upper($1) || lower($2)"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t",
+        "parameters": "$1 = '\\x00275cff'",
+        "raw": "execute S_45: SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT $1 AS v) t"
+      }
+    ],
+    "housekeeping": [
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'jago-peer'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'jago-peer'"
+      },
+      {
+        "conn": 1,
+        "simple": true,
+        "raw": "statement: "
+      }
+    ]
+  }
+}

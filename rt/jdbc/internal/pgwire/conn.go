@@ -59,6 +59,10 @@ type ConnConfig struct {
 	// database, as pgjdbc sends them.
 	Startup        map[string]string
 	ConnectTimeout time.Duration
+	// LoginTimeout bounds the whole connection attempt, the
+	// authentication included (pgjdbc's loginTimeout); zero is no
+	// bound.
+	LoginTimeout time.Duration
 }
 
 // Conn is one physical connection that behaves as a pgjdbc
@@ -73,6 +77,13 @@ type Conn struct {
 	// pgjdbc chains it as the cause of later errors in it.
 	failCause *SQLError
 	lastUsed  time.Time
+	// savepointID numbers the unnamed savepoints of this connection
+	// (PgConnection.savepointId): it is never reset.
+	savepointID int
+	// portalID numbers cursors ("C_n"); closePortals are cursors to
+	// close with the next exchange, as pgjdbc does.
+	portalID     int
+	closePortals []string
 }
 
 // Dial opens a connection.
@@ -101,8 +112,16 @@ func Dial(ctx context.Context, cfg *ConnConfig) (*Conn, *SQLError) {
 		pcfg.RuntimeParams[k] = v
 	}
 	pcfg.ConnectTimeout = cfg.ConnectTimeout
+	if cfg.LoginTimeout > 0 {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, cfg.LoginTimeout)
+		defer cancel()
+	}
 	pc, err := pgconn.ConnectConfig(ctx, pcfg)
 	if err != nil {
+		if cfg.LoginTimeout > 0 && ctx.Err() == context.DeadlineExceeded {
+			return nil, PSQL("Connection attempt timed out.", "08001")
+		}
 		return nil, connectError(cfg, err)
 	}
 	return &Conn{pc: pc, autoCommit: true, lastUsed: time.Now()}, nil
@@ -211,7 +230,7 @@ func (c *Conn) SetTransactionIsolation(ctx context.Context, level int) *SQLError
 	}
 	name := IsolationName(level)
 	if name == "" {
-		return PSQL(fmt.Sprintf("Transaction isolation level %d not supported.", level), "0A000")
+		return PSQL("Transaction isolation level "+FormatInt(int64(level))+" not supported.", "0A000")
 	}
 	_, err := c.Run(ctx, []Bound{{SQL: "SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL " + name}}, true)
 	return err
@@ -242,25 +261,33 @@ func (c *Conn) Rollback(ctx context.Context) *SQLError {
 	return nil
 }
 
-// SetSavepoint is Connection.setSavepoint(name). Unlike the other
-// transaction commands it starts the transaction if none is open.
-func (c *Conn) SetSavepoint(ctx context.Context, name string) *SQLError {
+// NextSavepointID is the id of the next unnamed savepoint.
+func (c *Conn) NextSavepointID() int {
+	id := c.savepointID
+	c.savepointID++
+	return id
+}
+
+// SetSavepoint is Connection.setSavepoint: pgName is the savepoint's
+// name as it is written in SQL. Unlike the other transaction commands
+// it starts the transaction if none is open.
+func (c *Conn) SetSavepoint(ctx context.Context, pgName string) *SQLError {
 	if c.autoCommit {
 		return PSQL("Cannot establish a savepoint in auto-commit mode.", "25P01")
 	}
-	_, err := c.Run(ctx, []Bound{{SQL: "SAVEPOINT " + EscapeIdentifier(name)}}, false)
+	_, err := c.Run(ctx, []Bound{{SQL: "SAVEPOINT " + pgName}}, false)
 	return err
 }
 
 // RollbackToSavepoint is Connection.rollback(Savepoint).
-func (c *Conn) RollbackToSavepoint(ctx context.Context, name string) *SQLError {
-	_, err := c.Run(ctx, []Bound{{SQL: "ROLLBACK TO SAVEPOINT " + EscapeIdentifier(name)}}, true)
+func (c *Conn) RollbackToSavepoint(ctx context.Context, pgName string) *SQLError {
+	_, err := c.Run(ctx, []Bound{{SQL: "ROLLBACK TO SAVEPOINT " + pgName}}, true)
 	return err
 }
 
 // ReleaseSavepoint is Connection.releaseSavepoint.
-func (c *Conn) ReleaseSavepoint(ctx context.Context, name string) *SQLError {
-	_, err := c.Run(ctx, []Bound{{SQL: "RELEASE SAVEPOINT " + EscapeIdentifier(name)}}, true)
+func (c *Conn) ReleaseSavepoint(ctx context.Context, pgName string) *SQLError {
+	_, err := c.Run(ctx, []Bound{{SQL: "RELEASE SAVEPOINT " + pgName}}, true)
 	return err
 }
 
@@ -290,6 +317,11 @@ type Param struct {
 type Bound struct {
 	SQL    string
 	Params []Param
+	// MaxRows is the row limit of the Execute message; 0 is no limit.
+	MaxRows int32
+	// Portal names the portal the statement is bound to when its rows
+	// are fetched in parts (a cursor); empty for the unnamed portal.
+	Portal string
 }
 
 // Field describes one result column.
@@ -312,6 +344,10 @@ type Result struct {
 	Tag string
 	// Count is the row count from the tag.
 	Count int64
+	// Suspended says the Execute stopped at its row limit with rows
+	// left; Portal is the portal they can be fetched from, if named.
+	Suspended bool
+	Portal    string
 }
 
 // HasRows reports whether the statement produced a row set (possibly
@@ -340,7 +376,9 @@ func (c *Conn) Run(ctx context.Context, queries []Bound, suppressBegin bool) ([]
 		fe.SendQuery(&pgproto3.Query{String: sql})
 		readies++
 	}
-	for _, q := range queries {
+	c.sendPortalCloses(fe)
+	portals := make([]string, len(queries))
+	for i, q := range queries {
 		oids := make([]uint32, len(q.Params))
 		values := make([][]byte, len(q.Params))
 		for i, p := range q.Params {
@@ -349,13 +387,66 @@ func (c *Conn) Run(ctx context.Context, queries []Bound, suppressBegin bool) ([]
 				values[i] = []byte(p.Text)
 			}
 		}
+		portals[i] = q.Portal
 		fe.SendParse(&pgproto3.Parse{Query: q.SQL, ParameterOIDs: oids})
-		fe.SendBind(&pgproto3.Bind{Parameters: values})
-		fe.SendDescribe(&pgproto3.Describe{ObjectType: 'P'})
-		fe.SendExecute(&pgproto3.Execute{})
+		fe.SendBind(&pgproto3.Bind{DestinationPortal: q.Portal, Parameters: values})
+		fe.SendDescribe(&pgproto3.Describe{ObjectType: 'P', Name: q.Portal})
+		fe.SendExecute(&pgproto3.Execute{Portal: q.Portal, MaxRows: uint32(q.MaxRows)})
 	}
 	fe.SendSync(&pgproto3.Sync{})
+	return c.exchange(ctx, readies, begin, portals)
+}
 
+// NewPortal names a cursor ("C_n", as pgjdbc numbers them).
+func (c *Conn) NewPortal() string {
+	c.portalID++
+	return "C_" + strconv.Itoa(c.portalID)
+}
+
+// Fetch reads up to rows more rows of a suspended portal: one Execute
+// and a Sync, which the server logs as "execute fetch from".
+func (c *Conn) Fetch(ctx context.Context, portal string, rows int32) (*Result, *SQLError) {
+	if c.pc.IsClosed() {
+		return nil, PSQL("This connection has been closed.", "08003")
+	}
+	c.lastUsed = time.Now()
+	fe := c.pc.Frontend()
+	fe.SendExecute(&pgproto3.Execute{Portal: portal, MaxRows: uint32(rows)})
+	fe.SendSync(&pgproto3.Sync{})
+	results, err := c.exchange(ctx, 1, false, []string{portal})
+	if err != nil {
+		return nil, err
+	}
+	if len(results) == 0 {
+		return &Result{}, nil
+	}
+	return results[0], nil
+}
+
+// ClosePortal queues a cursor to be closed with the next exchange.
+func (c *Conn) ClosePortal(portal string) { c.closePortals = append(c.closePortals, portal) }
+
+func (c *Conn) sendPortalCloses(fe *pgproto3.Frontend) {
+	for _, portal := range c.closePortals {
+		fe.SendClose(&pgproto3.Close{ObjectType: 'P', Name: portal})
+	}
+	c.closePortals = nil
+}
+
+// Cancel asks the server, over a second connection, to cancel what
+// this connection is running (PgConnection.cancelQuery, which a
+// statement's query timeout calls).
+func (c *Conn) Cancel() {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	_ = c.pc.CancelRequest(ctx)
+}
+
+// exchange flushes what was queued and reads the responses up to the
+// given number of ReadyForQuery messages. portals names the portal of
+// each statement sent, to label a suspended result.
+func (c *Conn) exchange(ctx context.Context, readies int, begin bool, portals []string) ([]*Result, *SQLError) {
+	fe := c.pc.Frontend()
 	// Write while reading: a long batch could otherwise fill both
 	// socket buffers.
 	flushed := make(chan error, 1)
@@ -394,6 +485,13 @@ func (c *Conn) Run(ctx context.Context, queries []Bound, suppressBegin bool) ([]
 			}
 			cur.Tag = string(m.CommandTag)
 			cur.Count = tagCount(cur.Tag)
+			results = append(results, cur)
+			cur = &Result{}
+		case *pgproto3.PortalSuspended:
+			cur.Suspended = true
+			if len(results) < len(portals) {
+				cur.Portal = portals[len(results)]
+			}
 			results = append(results, cur)
 			cur = &Result{}
 		case *pgproto3.EmptyQueryResponse:

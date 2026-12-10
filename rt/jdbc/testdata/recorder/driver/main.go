@@ -58,13 +58,16 @@ func run(boot, java, gradle string, only []string) error {
 	if err := os.MkdirAll(scratch, 0o755); err != nil {
 		return err
 	}
-	gradleArgs := []string{"-q", "-p", project, "-PrecorderBuildDir=" + buildDir,
+	gradleArgs := []string{"-q", "--no-daemon", "-p", project, "-PrecorderBuildDir=" + buildDir,
 		"--project-cache-dir", filepath.Join(scratch, "gradle-cache")}
 	if boot != "" {
 		gradleArgs = append(gradleArgs, "-PspringBootVersion="+boot)
 	}
 	fmt.Fprintln(os.Stderr, "driver: building the recorder")
 	build := exec.Command(gradle, append(gradleArgs, "bootJar", "recordedVersions")...)
+	// A Gradle cache of the recorder's own, inside the scratch
+	// directory, removed with it.
+	build.Env = append(os.Environ(), "GRADLE_USER_HOME="+filepath.Join(scratch, "gradle-home"))
 	build.Stderr = os.Stderr
 	out, err := build.Output()
 	if err != nil {

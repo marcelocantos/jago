@@ -1,0 +1,525 @@
+{
+  "scenario": "jdbc/bean-parameter-source",
+  "steps": [
+    {
+      "name": "readable",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "address"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "city"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "class"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "firstName"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "id"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "lastName"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "new"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "pets"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "telephone"
+          }
+        ]
+      }
+    },
+    {
+      "name": "parameter-names",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "address"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "city"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "class"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "firstName"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "id"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "lastName"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "new"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "pets"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "telephone"
+          }
+        ]
+      }
+    },
+    {
+      "name": "has-id",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "has-firstName",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "has-first_name",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "false"
+      }
+    },
+    {
+      "name": "has-FIRSTNAME",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "false"
+      }
+    },
+    {
+      "name": "has-new",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "has-pets",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "has-class",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "has-nothing",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "false"
+      }
+    },
+    {
+      "name": "value-id",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "7"
+      }
+    },
+    {
+      "name": "type-id",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "4"
+      }
+    },
+    {
+      "name": "value-firstName",
+      "value": {
+        "type": "java.lang.String",
+        "value": "Fn"
+      }
+    },
+    {
+      "name": "type-firstName",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "12"
+      }
+    },
+    {
+      "name": "value-new",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "false"
+      }
+    },
+    {
+      "name": "type-new",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "16"
+      }
+    },
+    {
+      "name": "value-pets",
+      "value": {
+        "type": "list",
+        "class": "java.util.Collections$UnmodifiableRandomAccessList"
+      }
+    },
+    {
+      "name": "type-pets",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "-2147483648"
+      }
+    },
+    {
+      "name": "value-telephone",
+      "value": {
+        "type": "java.lang.String",
+        "value": "123"
+      }
+    },
+    {
+      "name": "type-telephone",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "12"
+      }
+    },
+    {
+      "name": "value-nothing",
+      "exception": {
+        "class": "java.lang.IllegalArgumentException",
+        "message": "Invalid property 'nothing' of bean class [jago.recorder.Pets$Owner]: Bean property 'nothing' is not readable or has an invalid getter method: Does the return type of the getter match the parameter type of the setter?"
+      }
+    },
+    {
+      "name": "type-nothing",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "-2147483648"
+      }
+    },
+    {
+      "name": "type-registered",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "update",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "0"
+      }
+    },
+    {
+      "name": "unknown-param",
+      "exception": {
+        "class": "org.springframework.dao.InvalidDataAccessApiUsageException",
+        "message": "No value supplied for the SQL parameter 'town': Invalid property 'town' of bean class [jago.recorder.Pets$Owner]: Bean property 'town' is not readable or has an invalid getter method: Does the return type of the getter match the parameter type of the setter?"
+      }
+    },
+    {
+      "name": "boolean-property",
+      "value": {
+        "type": "java.lang.String",
+        "value": "false/7"
+      }
+    },
+    {
+      "name": "visit-readable",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "class"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "date"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "description"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "id"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "new"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "pet"
+          }
+        ]
+      }
+    },
+    {
+      "name": "visit-type-date",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "91"
+      }
+    },
+    {
+      "name": "visit-type-pet",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "-2147483648"
+      }
+    },
+    {
+      "name": "nested-property",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "3"
+      }
+    },
+    {
+      "name": "has-nested",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "insert-nested",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "gadget-type-id",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "4"
+      }
+    },
+    {
+      "name": "gadget-type-qty",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "4"
+      }
+    },
+    {
+      "name": "gadget-type-price",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "3"
+      }
+    },
+    {
+      "name": "gadget-type-made",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "91"
+      }
+    },
+    {
+      "name": "gadget-type-madeAt",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "93"
+      }
+    },
+    {
+      "name": "gadget-type-active",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "16"
+      }
+    },
+    {
+      "name": "gadget-type-weight",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "8"
+      }
+    },
+    {
+      "name": "gadget-type-big",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "-5"
+      }
+    },
+    {
+      "name": "gadget-type-small",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "5"
+      }
+    },
+    {
+      "name": "gadget-type-colour",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "-2147483648"
+      }
+    },
+    {
+      "name": "gadget-type-readOnlyNote",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "12"
+      }
+    },
+    {
+      "name": "enum-value",
+      "exception": {
+        "class": "org.springframework.jdbc.BadSqlGrammarException",
+        "message": "PreparedStatementCallback; bad SQL grammar [SELECT pg_typeof(v)::text || '|' || coalesce(v::text, '\u003cnull\u003e') FROM (SELECT ? AS v) t]",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "Can't infer the SQL type to use for an instance of jago.recorder.TypeScenarios$Colour. Use setObject() with an explicit Types value to specify the type to use.",
+          "sql_state": "07006"
+        }
+      }
+    },
+    {
+      "name": "insert-from-bean",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    }
+  ],
+  "tables": {
+    "account": [
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":100.00,\"active\":true,\"note\":null}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"second\"}",
+      "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"closed\"}"
+    ],
+    "audit": [],
+    "deferred_ref": [],
+    "entry": [
+      "{\"id\":1,\"account_id\":1,\"amount\":10.00,\"memo\":\"open\",\"created_at\":\"2024-03-01T09:30:00\"}",
+      "{\"id\":2,\"account_id\":1,\"amount\":-2.50,\"memo\":null,\"created_at\":\"2024-03-02T10:00:00\"}",
+      "{\"id\":3,\"account_id\":2,\"amount\":50.50,\"memo\":\"open\",\"created_at\":\"2024-03-03T11:15:30.123456\"}"
+    ],
+    "gadget": [
+      "{\"id\":1,\"name\":\"g\",\"Qty\":1,\"price\":9.99,\"made\":null,\"made_at\":\"2024-03-04T05:06:07\",\"seen_at\":null,\"active\":false,\"weight\":0,\"ratio\":null,\"big\":0,\"small\":0,\"code\":null,\"payload\":null,\"uid\":null,\"doc\":null,\"tags\":null,\"alarm\":null}"
+    ],
+    "owners": [
+      "{\"id\":1,\"first_name\":\"George\",\"last_name\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}",
+      "{\"id\":2,\"first_name\":\"Betty\",\"last_name\":\"Davis\",\"address\":\"638 Cardinal Ave.\",\"city\":\"Sun Prairie\",\"telephone\":\"6085551749\"}",
+      "{\"id\":3,\"first_name\":\"Eduardo\",\"last_name\":\"Rodriquez\",\"address\":\"2693 Commerce St.\",\"city\":\"McFarland\",\"telephone\":\"6085558763\"}"
+    ],
+    "person": [
+      "{\"id\":1,\"name\":\"ann\",\"mood\":\"happy\",\"tags\":[\"a\",\"b\"]}",
+      "{\"id\":2,\"name\":\"ben\",\"mood\":null,\"tags\":null}"
+    ],
+    "pets": [
+      "{\"id\":1,\"name\":\"Leo\",\"birth_date\":\"2010-09-07\",\"type_id\":1,\"owner_id\":1}",
+      "{\"id\":2,\"name\":\"Basil\",\"birth_date\":\"2012-08-06\",\"type_id\":3,\"owner_id\":2}",
+      "{\"id\":3,\"name\":\"Rosy\",\"birth_date\":\"2011-04-17\",\"type_id\":2,\"owner_id\":3}",
+      "{\"id\":4,\"name\":\"Jewel\",\"birth_date\":\"2010-03-07\",\"type_id\":2,\"owner_id\":3}"
+    ],
+    "side.gadget": [],
+    "side.only_here": [],
+    "typed": [
+      "{\"id\":1,\"c_bool\":true,\"c_int2\":7,\"c_int4\":42,\"c_int8\":9000000000,\"c_float4\":1.5,\"c_float8\":2.25,\"c_numeric\":1234.560000,\"c_text\":\"text value\",\"c_varchar\":\"varchar value\",\"c_char\":\"ab   \",\"c_date\":\"2024-02-29\",\"c_time\":\"13:45:10\",\"c_ts\":\"2024-02-29T13:45:10.5\",\"c_tstz\":\"2024-02-29T13:45:10.5+00:00\",\"c_uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"c_bytea\":\"\\\\x00017f80ff\",\"c_jsonb\":{\"k\": [1, 2]},\"c_ints\":[1,2,3]}",
+      "{\"id\":2,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}"
+    ],
+    "types": [
+      "{\"id\":1,\"name\":\"cat\"}",
+      "{\"id\":2,\"name\":\"dog\"}",
+      "{\"id\":3,\"name\":\"lizard\"}"
+    ],
+    "visits": [
+      "{\"id\":1,\"pet_id\":3,\"visit_date\":\"2013-01-01\",\"description\":\"rabies shot\"}",
+      "{\"id\":2,\"pet_id\":4,\"visit_date\":\"2013-01-02\",\"description\":\"rabies shot\"}",
+      "{\"id\":3,\"pet_id\":4,\"visit_date\":\"2013-01-03\",\"description\":\"neutered\"}",
+      "{\"id\":4,\"pet_id\":3,\"visit_date\":\"2013-01-04\",\"description\":\"spayed\"}",
+      "{\"id\":5,\"pet_id\":3,\"visit_date\":\"2024-01-02\",\"description\":\"desc\"}"
+    ]
+  },
+  "transcript": {
+    "entries": [
+      {
+        "conn": 1,
+        "sql": "UPDATE owners SET first_name=$1, last_name=$2, address=$3, city=$4, telephone=$5 WHERE id=$6",
+        "parameters": "$1 = 'Fn', $2 = 'Ln', $3 = 'Addr', $4 = 'City', $5 = '123', $6 = '7'",
+        "raw": "execute \u003cunnamed\u003e: UPDATE owners SET first_name=$1, last_name=$2, address=$3, city=$4, telephone=$5 WHERE id=$6"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT $1::text || '/' || $2::text",
+        "parameters": "$1 = 'f', $2 = '7'",
+        "raw": "execute \u003cunnamed\u003e: SELECT $1::text || '/' || $2::text"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO visits (pet_id, visit_date, description) VALUES ($1, $2, $3)",
+        "parameters": "$1 = '3', $2 = '2024-01-02', $3 = 'desc'",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO visits (pet_id, visit_date, description) VALUES ($1, $2, $3)"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT current_database() AS \"TABLE_CAT\", n.nspname AS \"TABLE_SCHEM\", c.relname AS \"TABLE_NAME\",  CASE n.nspname ~ '^pg_' OR n.nspname = 'information_schema'  WHEN true THEN CASE  WHEN n.nspname = 'pg_catalog' OR n.nspname = 'information_schema' THEN CASE c.relkind   WHEN 'r' THEN 'SYSTEM TABLE'   WHEN 'v' THEN 'SYSTEM VIEW'   WHEN 'i' THEN 'SYSTEM INDEX'   ELSE NULL   END  WHEN n.nspname = 'pg_toast' THEN CASE c.relkind   WHEN 'r' THEN 'SYSTEM TOAST TABLE'   WHEN 'i' THEN 'SYSTEM TOAST INDEX'   ELSE NULL   END  ELSE CASE c.relkind   WHEN 'r' THEN 'TEMPORARY TABLE'   WHEN 'p' THEN 'TEMPORARY TABLE'   WHEN 'i' THEN 'TEMPORARY INDEX'   WHEN 'S' THEN 'TEMPORARY SEQUENCE'   WHEN 'v' THEN 'TEMPORARY VIEW'   ELSE NULL   END  END  WHEN false THEN CASE c.relkind  WHEN 'r' THEN 'TABLE'  WHEN 'p' THEN 'PARTITIONED TABLE'  WHEN 'i' THEN 'INDEX'  WHEN 'P' then 'PARTITIONED INDEX'  WHEN 'S' THEN 'SEQUENCE'  WHEN 'v' THEN 'VIEW'  WHEN 'c' THEN 'TYPE'  WHEN 'f' THEN 'FOREIGN TABLE'  WHEN 'm' THEN 'MATERIALIZED VIEW'  ELSE NULL  END  ELSE NULL  END  AS \"TABLE_TYPE\", d.description AS \"REMARKS\",  '' as \"TYPE_CAT\", '' as \"TYPE_SCHEM\", '' as \"TYPE_NAME\", '' AS \"SELF_REFERENCING_COL_NAME\", '' AS \"REF_GENERATION\"  FROM pg_catalog.pg_namespace n, pg_catalog.pg_class c  LEFT JOIN pg_catalog.pg_description d ON (c.oid = d.objoid AND d.objsubid = 0  and d.classoid = 'pg_class'::regclass)  WHERE c.relnamespace = n.oid  AND c.relname LIKE $1 ORDER BY \"TABLE_TYPE\",\"TABLE_SCHEM\",\"TABLE_NAME\" ",
+        "parameters": "$1 = 'gadget'",
+        "raw": "execute S_18: SELECT current_database() AS \"TABLE_CAT\", n.nspname AS \"TABLE_SCHEM\", c.relname AS \"TABLE_NAME\",  CASE n.nspname ~ '^pg_' OR n.nspname = 'information_schema'  WHEN true THEN CASE  WHEN n.nspname = 'pg_catalog' OR n.nspname = 'information_schema' THEN CASE c.relkind   WHEN 'r' THEN 'SYSTEM TABLE'   WHEN 'v' THEN 'SYSTEM VIEW'   WHEN 'i' THEN 'SYSTEM INDEX'   ELSE NULL   END  WHEN n.nspname = 'pg_toast' THEN CASE c.relkind   WHEN 'r' THEN 'SYSTEM TOAST TABLE'   WHEN 'i' THEN 'SYSTEM TOAST INDEX'   ELSE NULL   END  ELSE CASE c.relkind   WHEN 'r' THEN 'TEMPORARY TABLE'   WHEN 'p' THEN 'TEMPORARY TABLE'   WHEN 'i' THEN 'TEMPORARY INDEX'   WHEN 'S' THEN 'TEMPORARY SEQUENCE'   WHEN 'v' THEN 'TEMPORARY VIEW'   ELSE NULL   END  END  WHEN false THEN CASE c.relkind  WHEN 'r' THEN 'TABLE'  WHEN 'p' THEN 'PARTITIONED TABLE'  WHEN 'i' THEN 'INDEX'  WHEN 'P' then 'PARTITIONED INDEX'  WHEN 'S' THEN 'SEQUENCE'  WHEN 'v' THEN 'VIEW'  WHEN 'c' THEN 'TYPE'  WHEN 'f' THEN 'FOREIGN TABLE'  WHEN 'm' THEN 'MATERIALIZED VIEW'  ELSE NULL  END  ELSE NULL  END  AS \"TABLE_TYPE\", d.description AS \"REMARKS\",  '' as \"TYPE_CAT\", '' as \"TYPE_SCHEM\", '' as \"TYPE_NAME\", '' AS \"SELF_REFERENCING_COL_NAME\", '' AS \"REF_GENERATION\"  FROM pg_catalog.pg_namespace n, pg_catalog.pg_class c  LEFT JOIN pg_catalog.pg_description d ON (c.oid = d.objoid AND d.objsubid = 0  and d.classoid = 'pg_class'::regclass)  WHERE c.relnamespace = n.oid  AND c.relname LIKE $1 ORDER BY \"TABLE_TYPE\",\"TABLE_SCHEM\",\"TABLE_NAME\" "
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT * FROM (SELECT current_database() AS current_database, n.nspname,c.relname,a.attname,a.atttypid,a.attnotnull  OR (t.typtype = 'd' AND t.typnotnull) AS attnotnull,a.atttypmod,a.attlen,t.typtypmod,row_number() OVER (PARTITION BY a.attrelid ORDER BY a.attnum) AS attnum, nullif(a.attidentity, '') as attidentity,nullif(a.attgenerated, '') as attgenerated,pg_catalog.pg_get_expr(def.adbin, def.adrelid) AS adsrc,dsc.description,t.typbasetype,t.typtype  FROM pg_catalog.pg_namespace n  JOIN pg_catalog.pg_class c ON (c.relnamespace = n.oid)  JOIN pg_catalog.pg_attribute a ON (a.attrelid=c.oid)  JOIN pg_catalog.pg_type t ON (a.atttypid = t.oid)  LEFT JOIN pg_catalog.pg_attrdef def ON (a.attrelid=def.adrelid AND a.attnum = def.adnum)  LEFT JOIN pg_catalog.pg_description dsc ON (c.oid=dsc.objoid AND a.attnum = dsc.objsubid)  LEFT JOIN pg_catalog.pg_class dc ON (dc.oid=dsc.classoid AND dc.relname='pg_class')  LEFT JOIN pg_catalog.pg_namespace dn ON (dc.relnamespace=dn.oid AND dn.nspname='pg_catalog')  WHERE c.relkind in ('r','p','v','f','m') and a.attnum \u003e 0 AND NOT a.attisdropped  AND n.nspname LIKE $1 AND c.relname LIKE $2) c WHERE true  ORDER BY nspname,c.relname,attnum ",
+        "parameters": "$1 = 'public', $2 = 'gadget'",
+        "raw": "execute S_19: SELECT * FROM (SELECT current_database() AS current_database, n.nspname,c.relname,a.attname,a.atttypid,a.attnotnull  OR (t.typtype = 'd' AND t.typnotnull) AS attnotnull,a.atttypmod,a.attlen,t.typtypmod,row_number() OVER (PARTITION BY a.attrelid ORDER BY a.attnum) AS attnum, nullif(a.attidentity, '') as attidentity,nullif(a.attgenerated, '') as attgenerated,pg_catalog.pg_get_expr(def.adbin, def.adrelid) AS adsrc,dsc.description,t.typbasetype,t.typtype  FROM pg_catalog.pg_namespace n  JOIN pg_catalog.pg_class c ON (c.relnamespace = n.oid)  JOIN pg_catalog.pg_attribute a ON (a.attrelid=c.oid)  JOIN pg_catalog.pg_type t ON (a.atttypid = t.oid)  LEFT JOIN pg_catalog.pg_attrdef def ON (a.attrelid=def.adrelid AND a.attnum = def.adnum)  LEFT JOIN pg_catalog.pg_description dsc ON (c.oid=dsc.objoid AND a.attnum = dsc.objsubid)  LEFT JOIN pg_catalog.pg_class dc ON (dc.oid=dsc.classoid AND dc.relname='pg_class')  LEFT JOIN pg_catalog.pg_namespace dn ON (dc.relnamespace=dn.oid AND dn.nspname='pg_catalog')  WHERE c.relkind in ('r','p','v','f','m') and a.attnum \u003e 0 AND NOT a.attisdropped  AND n.nspname LIKE $1 AND c.relname LIKE $2) c WHERE true  ORDER BY nspname,c.relname,attnum "
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO gadget (name, price, made, made_at, active, weight, big, small, code) VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9)\nRETURNING \"id\"",
+        "parameters": "$1 = 'g', $2 = '9.99', $3 = NULL, $4 = '2024-03-04 05:06:07', $5 = 'f', $6 = '0', $7 = '0', $8 = '0', $9 = NULL",
+        "raw": "execute \u003cunnamed\u003e: INSERT INTO gadget (name, price, made, made_at, active, weight, big, small, code) VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9)\nRETURNING \"id\""
+      }
+    ],
+    "housekeeping": [
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'jago-peer'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'jago-peer'"
+      }
+    ]
+  }
+}

@@ -94,6 +94,10 @@ types:
       "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;": {go: "java.ListOf([]any{$0, $1, $2, $3})"}
       "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;": {go: "java.ListOf([]any{$0, $1, $2, $3, $4})"}
       "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;": {go: "java.ListOf([]any{$0, $1, $2, $3, $4, $5})"}
+      "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;": {go: "java.ListOf([]any{$args})"}
+      "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;": {go: "java.ListOf([]any{$args})"}
+      "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;": {go: "java.ListOf([]any{$args})"}
+      "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;": {go: "java.ListOf([]any{$args})"}
       "of([Ljava/lang/Object;)Ljava/util/List;": {go: "java.ListOf(java.ObjectArray($0raw, $0conv))"}
       "copyOf(Ljava/util/Collection;)Ljava/util/List;": {go: "java.ListCopyOf($0)"}
 
@@ -170,6 +174,13 @@ types:
       "of(Ljava/lang/Object;)Ljava/util/Set;": {go: "java.SetOf([]any{$0})"}
       "of(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Set;": {go: "java.SetOf([]any{$0, $1})"}
       "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Set;": {go: "java.SetOf([]any{$0, $1, $2})"}
+      "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Set;": {go: "java.SetOf([]any{$args})"}
+      "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Set;": {go: "java.SetOf([]any{$args})"}
+      "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Set;": {go: "java.SetOf([]any{$args})"}
+      "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Set;": {go: "java.SetOf([]any{$args})"}
+      "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Set;": {go: "java.SetOf([]any{$args})"}
+      "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Set;": {go: "java.SetOf([]any{$args})"}
+      "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Set;": {go: "java.SetOf([]any{$args})"}
       "of([Ljava/lang/Object;)Ljava/util/Set;": {go: "java.SetOf(java.ObjectArray($0raw, $0conv))"}
       "copyOf(Ljava/util/Collection;)Ljava/util/Set;": {go: "java.SetCopyOf($0)"}
 
@@ -224,6 +235,7 @@ types:
     go: java.Map
     is: java.Map
     members:
+      "replace(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Z": {go: "java.MapReplaceEntry($recv, $0, $1, $2)"}
       "size()I": {go: Size}
       "isEmpty()Z": {go: IsEmpty}
       "get(Ljava/lang/Object;)Ljava/lang/Object;": {go: Get}
@@ -253,6 +265,13 @@ types:
       "of(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;": {go: "java.MapOf([]any{$0, $1})"}
       "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;": {go: "java.MapOf([]any{$0, $1, $2, $3})"}
       "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;": {go: "java.MapOf([]any{$0, $1, $2, $3, $4, $5})"}
+      "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;": {go: "java.MapOf([]any{$args})"}
+      "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;": {go: "java.MapOf([]any{$args})"}
+      "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;": {go: "java.MapOf([]any{$args})"}
+      "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;": {go: "java.MapOf([]any{$args})"}
+      "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;": {go: "java.MapOf([]any{$args})"}
+      "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;": {go: "java.MapOf([]any{$args})"}
+      "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;": {go: "java.MapOf([]any{$args})"}
       "entry(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map$Entry;": {go: "java.MapEntry(java.MapEntryOf($0, $1))"}
       "ofEntries([Ljava/util/Map$Entry;)Ljava/util/Map;": {go: "java.MapOfEntries(java.ObjectArray($0raw, $0conv))"}
       "copyOf(Ljava/util/Map;)Ljava/util/Map;": {go: "java.MapCopyOf($0)"}

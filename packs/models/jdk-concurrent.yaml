@@ -391,3 +391,25 @@ types:
       "<init>(Ljava/lang/String;)V": {go: InitM}
       "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
       "<init>(Ljava/lang/Throwable;)V": {go: InitC}
+
+  java/util/concurrent/ConcurrentMap:
+    go: java.Map
+    supers: [java/util/Map]
+
+  java/util/concurrent/ConcurrentHashMap:
+    go: java.Map
+    is: "*java.ConcurrentHashMap"
+    supers: [java/util/concurrent/ConcurrentMap]
+    members:
+      "<init>()V": {go: "java.NewConcurrentHashMap()"}
+      "<init>(I)V": {go: "java.NewConcurrentHashMapCap($0)"}
+      "<init>(IF)V": {go: "java.NewConcurrentHashMapCapLoad($0, $1)"}
+      "<init>(Ljava/util/Map;)V": {go: "java.NewConcurrentHashMapOf($0)"}
+      "mappingCount()J": {go: "$recv.(*java.ConcurrentHashMap).MappingCount()"}
+      "contains(Ljava/lang/Object;)Z": {go: "$recv.ContainsValue($0)"}
+      "newKeySet()Ljava/util/concurrent/ConcurrentHashMap$KeySetView;": {go: "java.NewConcurrentKeySet()"}
+      "keySet()Ljava/util/concurrent/ConcurrentHashMap$KeySetView;": {go: KeySet}
+
+  java/util/concurrent/ConcurrentHashMap$KeySetView:
+    go: java.Set
+    supers: [java/util/Set]

@@ -82,7 +82,20 @@ annotation_participants:
     - org/springframework/boot/context/properties/EnableConfigurationProperties
     - org/springframework/boot/context/properties/ConfigurationPropertiesScan
     - org/springframework/boot/context/properties/ConfigurationProperties
+    # A persistence mapping defines the provider's model at start-up.
+    - jakarta/persistence/Entity
+    - jakarta/persistence/MappedSuperclass
+    - jakarta/persistence/Embeddable
+    - jakarta/persistence/Converter
+    - javax/persistence/Entity
+    - javax/persistence/MappedSuperclass
+    - javax/persistence/Embeddable
+    - javax/persistence/Converter
   runtime-extension:
+    - jakarta/websocket/server/ServerEndpoint
+    - jakarta/websocket/ClientEndpoint
+    - javax/websocket/server/ServerEndpoint
+    - javax/websocket/ClientEndpoint
     - org/springframework/web/bind/annotation/ControllerAdvice
     - org/aspectj/lang/annotation/Aspect
     - jakarta/servlet/annotation/WebFilter
@@ -129,6 +142,41 @@ annotation_participants:
     - javax/annotation/security/RolesAllowed
     - org/springframework/validation/annotation/Validated
     - org/springframework/retry/annotation/Retryable
+    # A method the container calls while it populates the bean: an
+    # injected setter or configuration method. On a field or on a
+    # constructor these are ordinary injection and are not read here.
+    - org/springframework/beans/factory/annotation/Autowired
+    - org/springframework/beans/factory/annotation/Value
+    - jakarta/inject/Inject
+    - javax/inject/Inject
+    - jakarta/annotation/Resource
+    - javax/annotation/Resource
+    # WebSocket endpoint callbacks.
+    - jakarta/websocket/OnOpen
+    - jakarta/websocket/OnClose
+    - jakarta/websocket/OnMessage
+    - jakarta/websocket/OnError
+    - javax/websocket/OnOpen
+    - javax/websocket/OnClose
+    - javax/websocket/OnMessage
+    - javax/websocket/OnError
+    # Persistence lifecycle callbacks and the listeners a mapping names.
+    - jakarta/persistence/EntityListeners
+    - jakarta/persistence/PrePersist
+    - jakarta/persistence/PostPersist
+    - jakarta/persistence/PreUpdate
+    - jakarta/persistence/PostUpdate
+    - jakarta/persistence/PreRemove
+    - jakarta/persistence/PostRemove
+    - jakarta/persistence/PostLoad
+    - javax/persistence/EntityListeners
+    - javax/persistence/PrePersist
+    - javax/persistence/PostPersist
+    - javax/persistence/PreUpdate
+    - javax/persistence/PostUpdate
+    - javax/persistence/PreRemove
+    - javax/persistence/PostRemove
+    - javax/persistence/PostLoad
 
 # Annotations that make the framework scan packages for components.
 scan_annotations:

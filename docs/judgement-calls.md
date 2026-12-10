@@ -423,6 +423,29 @@ of the applications' own code missing. What it found, and what I did:
   and Gson objects created by Boot's own auto-configuration, with
   Netty calls inside): **not fixed; defined.** See J31.
 
+**After round 14 (`docs/reviews/T4-review-round14.md`, Astra):** the
+reviewer accepted J31's definition of kept code, on the condition
+that the application's handoff to the framework is reported and that
+the pack replacing the framework reproduces its observable behaviour
+or refuses the configuration; it traced all 26 excluded jars of
+mall-admin and all 11 of litemall and found no application reference
+into them that the sweep had missed. Three findings remained, fixed:
+
+- A scan string is read as the framework reads a list of packages: a
+  placeholder may be part of a name (`pan${review.tail:try}`), and
+  one string may list several packages. Only on a class that carries
+  a scanning annotation: elsewhere a word of a query would keep a
+  package.
+- More start-up roles by annotation, measured on eladmin: a WebSocket
+  endpoint and its callbacks, a method the container calls while
+  populating a bean (`@Value` or `@Autowired` on a method, not on a
+  field or a constructor), persistence mappings and the entity
+  listeners they name.
+- A framework interface the catalogue does not classify is now named,
+  with the kind `unclassified`, beside whatever other kinds the class
+  has. Round 13's fix had let an annotation kind hide it (mall-admin's
+  `DynamicSecurityMetadataSource`).
+
 **Entry points the primitives list does not classify, by name**
 (round 3 and round 4 judged these disclosed limits; each now appears
 in `jdk_members` as open unless a model entry covers it): other `java.lang.Class` methods

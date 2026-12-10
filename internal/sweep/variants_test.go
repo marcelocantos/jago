@@ -1036,3 +1036,107 @@ func TestUnreferencedLibraryIsListed(t *testing.T) {
 		t.Error("a library no kept code leads to was swept")
 	}
 }
+
+// The cases of the round 14 review.
+
+// A scan string is read as the framework reads it: a placeholder may
+// be part of a name, and one string may list several packages.
+func TestScanStringIsReadAsAListOfPackages(t *testing.T) {
+	stubs := scanStubs(t)
+	lib := pantryJar(t, stubs)
+	for _, value := range []string{"pan${review.tail:try}", "unused,pantry", "unused; pantry.**"} {
+		app := compiled(t, map[string]string{
+			"entry/Start.java": `package entry; @org.springframework.context.annotation.Configuration @org.springframework.context.annotation.ComponentScan("` + value + `") public class Start { }`,
+		}, stubs)
+		rep := sweepJar(t, bootJar(t, app, "pantry.jar", lib))
+		if !contains(rep.KeptLibrary, "pantry/Pan") {
+			t.Errorf("@ComponentScan(%q): pantry/Pan is not kept: %v", value, rep.KeptLibrary)
+		}
+		if !memberListed(rep, "org/springframework/util/StringUtils.trimAllWhitespace", "pantry/Pan") {
+			t.Errorf("@ComponentScan(%q): the framework call in pantry/Pan is not a seam member", value)
+		}
+	}
+	// A word of an ordinary annotation string on a class that does not
+	// scan is not a package to keep.
+	app := compiled(t, map[string]string{
+		"entry/Repo.java": `package entry; public interface Repo { @org.springframework.data.jpa.repository.Query("select pantry from Larder pantry") Object find(); }`,
+	}, stubs)
+	if rep := sweepJar(t, bootJar(t, app, "pantry.jar", lib)); contains(rep.KeptLibrary, "pantry/Pan") {
+		t.Error("a word in a query on a class that does not scan kept a dependency package")
+	}
+}
+
+// Start-up roles measured on eladmin and mall-admin.
+func TestMoreStartupRolesAreParticipants(t *testing.T) {
+	stubs := scanStubs(t)
+	ann := func(pkg, name, body string) (string, string) {
+		return strings.ReplaceAll(pkg, ".", "/") + "/" + name + ".java",
+			"package " + pkg + "; import java.lang.annotation.*; @Retention(RetentionPolicy.RUNTIME) public @interface " + name + " { " + body + " }"
+	}
+	more := map[string]string{}
+	add := func(path, src string) { more[path] = src }
+	add(ann("jakarta.websocket.server", "ServerEndpoint", "String value();"))
+	add(ann("jakarta.websocket", "OnOpen", ""))
+	add(ann("org.springframework.beans.factory.annotation", "Value", "String value();"))
+	add(ann("org.springframework.beans.factory.annotation", "Autowired", ""))
+	add(ann("jakarta.persistence", "EntityListeners", "Class<?>[] value();"))
+	add(ann("jakarta.persistence", "MappedSuperclass", ""))
+	add("org/springframework/boot/web/embedded/tomcat/TomcatConnectorCustomizer.java", "package org.springframework.boot.web.embedded.tomcat; public interface TomcatConnectorCustomizer { void customize(Object connector); }")
+	add("org/springframework/security/web/access/intercept/FilterInvocationSecurityMetadataSource.java", "package org.springframework.security.web.access.intercept; public interface FilterInvocationSecurityMetadataSource { }")
+	moreDir := classDir(t, compiled(t, more, ""))
+	cp := stubs + string(os.PathListSeparator) + moreDir
+	app := compiled(t, map[string]string{
+		"ws/Socket.java":     `package ws; @jakarta.websocket.server.ServerEndpoint("/ws") public class Socket { @jakarta.websocket.OnOpen public void open() {} }`,
+		"ws/Rsa.java":        `package ws; public class Rsa { public static String key; @org.springframework.beans.factory.annotation.Value("${rsa.key}") public void setKey(String k) { key = k; } }`,
+		"ws/Built.java":      `package ws; public class Built { @org.springframework.beans.factory.annotation.Autowired public Built(String s) {} }`,
+		"ws/Customizer.java": `package ws; @org.springframework.context.annotation.Configuration public class Customizer implements org.springframework.boot.web.embedded.tomcat.TomcatConnectorCustomizer { public void customize(Object c) {} }`,
+		"ws/Base.java":       `package ws; @jakarta.persistence.MappedSuperclass @jakarta.persistence.EntityListeners(Object.class) public class Base { }`,
+		"ws/Order.java":      `package ws; public class Order extends Base { }`,
+		"ws/Source.java":     `package ws; public class Source implements org.springframework.security.web.access.intercept.FilterInvocationSecurityMetadataSource { @jakarta.annotation.PostConstruct public void load() {} }`,
+	}, cp)
+	entries := []zipEntry{{"META-INF/MANIFEST.MF", []byte("Manifest-Version: 1.0\r\n\r\n")}}
+	for name, data := range app {
+		entries = append(entries, zipEntry{"BOOT-INF/classes/" + name, data})
+	}
+	path := filepath.Join(t.TempDir(), "app.jar")
+	if err := os.WriteFile(path, zipOf(t, entries), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	rep := sweepJar(t, path)
+	by := map[string]Participant{}
+	for _, p := range rep.Participants {
+		by[p.Class] = p
+		t.Logf("%s: kind %s, kinds %v, via %v", p.Class, p.Kind, p.Kinds, p.Via)
+	}
+	has := func(class, kind string) bool {
+		p, ok := by[class]
+		return ok && (p.Kind == kind || contains(p.Kinds, kind))
+	}
+	for class, kind := range map[string]string{
+		"ws/Socket": "runtime-extension",
+		"ws/Rsa":    "annotated-callback",
+		"ws/Base":   "definition-phase",
+		"ws/Order":  "annotated-callback",
+	} {
+		if !has(class, kind) {
+			t.Errorf("%s is not a participant of kind %s", class, kind)
+		}
+	}
+	if _, ok := by["ws/Built"]; ok {
+		t.Error("ws/Built only has an annotated constructor, which is ordinary instantiation, and is a participant")
+	}
+	// A framework interface the catalogue does not classify is named
+	// beside whatever other kinds the class has.
+	for class, iface := range map[string]string{
+		"ws/Customizer": "org/springframework/boot/web/embedded/tomcat/TomcatConnectorCustomizer",
+		"ws/Source":     "org/springframework/security/web/access/intercept/FilterInvocationSecurityMetadataSource",
+	} {
+		p := by[class]
+		if !contains(p.Via, iface) || !has(class, "unclassified") {
+			t.Errorf("%s: kinds %v via %v: want the unclassified extension through %s kept beside its other kinds", class, append([]string{p.Kind}, p.Kinds...), p.Via, iface)
+		}
+	}
+	if !has("ws/Customizer", "definition-phase") || !has("ws/Source", "annotated-callback") {
+		t.Error("the other kinds of ws/Customizer or ws/Source were lost")
+	}
+}

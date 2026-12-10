@@ -839,8 +839,12 @@ func (s *sweeper) metaAnnotations(name string) []string {
 		visit(c.Annotations)
 		// A class is also what its methods' annotations make it: a
 		// component with @Bean methods is a configuration source.
+		// A constructor's annotations say how the class is built,
+		// which is ordinary instantiation.
 		for _, m := range c.Methods {
-			visit(m.Annotations)
+			if m.Name != "<init>" {
+				visit(m.Annotations)
+			}
 		}
 	}
 	return out
@@ -879,21 +883,39 @@ func (s *sweeper) participant(name string, extKind map[string]string) *Participa
 	if !any {
 		return nil
 	}
-	if len(kinds) == 0 {
-		kinds["unclassified"] = true
-		// Name the nearest framework supertypes.
-		for _, c := range s.bodies(name) {
+	// A framework supertype with no catalogued kind, of its own or
+	// through what it extends: the class extends the framework in a
+	// way the catalogue does not classify. That is said whatever other
+	// kinds the class has, and the supertype is named.
+	catalogued := func(d string) bool {
+		if _, ok := extKind[d]; ok {
+			return true
+		}
+		for _, sup := range s.supers(d) {
+			if _, ok := extKind[sup]; ok {
+				return true
+			}
+		}
+		return false
+	}
+	for _, owner := range append([]string{name}, s.supers(name)...) {
+		if owner != name && s.frameworkOf(owner) != "" {
+			continue
+		}
+		for _, c := range s.bodies(owner) {
 			for _, d := range append([]string{c.Super}, c.Interfaces...) {
-				if d != "" && s.frameworkOf(d) != "" {
+				if d != "" && s.frameworkOf(d) != "" && !catalogued(d) {
+					kinds["unclassified"] = true
 					via[d] = true
 				}
 			}
 		}
-		if len(via) == 0 {
-			for _, sup := range s.supers(name) {
-				if s.frameworkOf(sup) != "" {
-					via[sup] = true
-				}
+	}
+	if len(kinds) == 0 {
+		kinds["unclassified"] = true
+		for _, sup := range s.supers(name) {
+			if s.frameworkOf(sup) != "" {
+				via[sup] = true
 			}
 		}
 	}
@@ -1068,52 +1090,97 @@ func (s *sweeper) scans(name string) bool {
 	return false
 }
 
-// placeholderValues returns what the archive itself says a text's
-// ${key} and ${key:default} placeholders stand for: each default, and
-// each value a resource of the application gives the key as
-// "key=value" or "key: value". A value given only when the service is
-// started is not in the archive; the scan that uses it is reported as
-// an open primitive.
-func (s *sweeper) placeholderValues(text string) []string {
+// maxExpansions bounds the texts one annotation string expands to
+// when several placeholders each have several values in the archive.
+const maxExpansions = 64
+
+// packagesIn returns the package names a text may stand for, as the
+// framework reads a list of packages to scan: placeholders are
+// replaced by what the archive says they stand for, and the result is
+// split at commas, semicolons and white space. A trailing wildcard
+// (".*", ".**") is dropped.
+func (s *sweeper) packagesIn(text string) []string {
 	var out []string
-	for rest := text; ; {
-		i := strings.Index(rest, "${")
-		if i < 0 {
-			break
-		}
-		rest = rest[i+2:]
-		j := strings.IndexByte(rest, '}')
-		if j < 0 {
-			break
-		}
-		key, def, hasDefault := strings.Cut(rest[:j], ":")
-		rest = rest[j+1:]
-		if hasDefault {
-			out = append(out, strings.Split(def, ",")...)
-		}
-		if key == "" {
-			continue
-		}
-		for _, data := range s.app.Resources {
-			for from := 0; ; {
-				k := bytes.Index(data[from:], []byte(key))
-				if k < 0 {
-					break
-				}
-				from += k + len(key)
-				line := data[from:]
-				if n := bytes.IndexAny(line, "\r\n"); n >= 0 {
-					line = line[:n]
-				}
-				value := strings.TrimLeft(string(line), " \t")
-				if value == "" || (value[0] != '=' && value[0] != ':') {
-					continue
-				}
-				for _, v := range strings.Split(value[1:], ",") {
-					out = append(out, strings.Trim(v, " \t\"'"))
-				}
+	for _, expanded := range s.expand(text) {
+		for _, tok := range strings.FieldsFunc(expanded, func(r rune) bool { return strings.ContainsRune(",; \t\r\n", r) }) {
+			tok = strings.TrimRight(tok, ".*/")
+			if tok != "" {
+				out = append(out, tok)
 			}
 		}
+	}
+	return out
+}
+
+// expand replaces each ${key} and ${key:default} of a text by what
+// the archive itself says it stands for: the default, and each value
+// a resource of the application gives the key as "key=value" or
+// "key: value". A placeholder the archive gives no value for is
+// replaced by nothing; the scan that uses it is reported as an open
+// primitive, since its value comes when the service is started.
+func (s *sweeper) expand(text string) []string {
+	i := strings.Index(text, "${")
+	if i < 0 {
+		return []string{text}
+	}
+	j := strings.IndexByte(text[i:], '}')
+	if j < 0 {
+		return []string{text}
+	}
+	key, def, hasDefault := strings.Cut(text[i+2:i+j], ":")
+	values := s.packagedValues(key)
+	if hasDefault {
+		values = append(values, def)
+	}
+	if len(values) == 0 {
+		values = []string{""}
+	}
+	var out []string
+	for _, rest := range s.expand(text[i+j+1:]) {
+		for _, v := range values {
+			if len(out) == maxExpansions {
+				return out
+			}
+			out = append(out, text[:i]+v+rest)
+		}
+	}
+	return out
+}
+
+// packagedValues returns the values the application's resources give
+// a configuration key, as "key=value" or "key: value" on one line.
+func (s *sweeper) packagedValues(key string) []string {
+	if key == "" {
+		return nil
+	}
+	var out []string
+	for _, path := range sortedKeys(s.resourcePaths()) {
+		data := s.app.Resources[path]
+		for from := 0; ; {
+			k := bytes.Index(data[from:], []byte(key))
+			if k < 0 {
+				break
+			}
+			from += k + len(key)
+			line := data[from:]
+			if n := bytes.IndexAny(line, "\r\n"); n >= 0 {
+				line = line[:n]
+			}
+			value := strings.TrimLeft(string(line), " \t")
+			if value == "" || (value[0] != '=' && value[0] != ':') {
+				continue
+			}
+			out = append(out, strings.Trim(value[1:], " \t\"'"))
+		}
+	}
+	return out
+}
+
+// resourcePaths returns the application's resource paths as a set.
+func (s *sweeper) resourcePaths() map[string]bool {
+	out := make(map[string]bool, len(s.app.Resources))
+	for path := range s.app.Resources {
+		out[path] = true
 	}
 	return out
 }
@@ -1307,9 +1374,21 @@ func (s *sweeper) closeKept() {
 			// A string value of an annotation is not a string constant
 			// of the pool. It may name a class (@ConditionalOnClass)
 			// or a package the framework scans for components.
+			// On a class that carries a scanning annotation the string
+			// is read as the framework reads a list of packages:
+			// placeholders replaced, several packages in one string.
+			// Elsewhere only a string that is a package name as a whole
+			// counts, or any word of a query or a message would.
+			scanning := s.scans(name)
 			for _, str := range annotationStrings(body) {
 				refs = append(refs, s.classNamesIn([]byte(str))...)
-				refs = append(refs, s.underPackage(str)...)
+				if !scanning {
+					refs = append(refs, s.underPackage(str)...)
+					continue
+				}
+				for _, pkg := range s.packagesIn(str) {
+					refs = append(refs, s.underPackage(pkg)...)
+				}
 			}
 		}
 		// A class that carries a scanning annotation, directly or
@@ -1325,11 +1404,6 @@ func (s *sweeper) closeKept() {
 				for _, class := range annotationClasses(body.Annotations) {
 					if i := strings.LastIndexByte(class, '/'); i > 0 {
 						refs = append(refs, s.underPackage(class[:i])...)
-					}
-				}
-				for _, str := range annotationStrings(body) {
-					for _, value := range s.placeholderValues(str) {
-						refs = append(refs, s.underPackage(value)...)
 					}
 				}
 			}

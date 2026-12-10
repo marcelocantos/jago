@@ -77,3 +77,36 @@ The original thirteen programs ran on JDK 21 and through the frozen translator. 
 
 Round two's additional (b) judgements were the fair-lock constructors, locale-sensitive case mapping, polluted collections and the pattern, nested-list and array-component cases in the table. Both fairness variants diagnose the three constructors at Main.java line 14. Refusal is appropriate. In Turkish, Azeri and Lithuanian, both case-mapping variations produce locale-specific text on the JVM. Go refuses the operation at runtime in all six comparisons. This removes the silent English substitution but gives neither the JVM answer nor a translation-time diagnostic. The four additional polluted-collection challenges var1_polluted, var2_polluted, min_raw and max_raw matched. Round two supplied no failing program for the wider internal-cast claim, so these four matches do not establish a general fix. [Locale pairs](translator-round3/locale.json) · [raw-collection controls](translator-round3/pollution-results.json).
 
+
+## Generator evidence
+
+On OpenJDK 21.0.13.1 all eleven families regenerated their eight committed seeds with the maker's target. All 88 uncapped JVM transcript digests agreed with the repository. The official `translate-diff` replay and coverage gate passed. An independent checksum pass over the committed compressed data agreed with all 176 declared JDK 21 and 25 digests. The latter checks storage integrity only. This review did not run pre-repair commits to estimate the maker's historical defect counts. [Regeneration](translator-round3/evidence/genuine-foreground.log) · [replay](translator-round3/evidence/replay-foreground.log) · [digest inventory](translator-round3/trace-integrity.tsv).
+
+**Unseen maker seeds.** I chose consecutive integers 101 through 140 for every family and kept the committed operation count for that family. All 440 JVM reference runs completed. Go matched 428. Big numbers, concurrent collections, Formatter, misc, numbers, streams, strings and time each matched 40/40. Lists matched 39/40, maps 32/40 and queues 37/40. [Twelve first divergences with exact JVM and Go answers](translator-round3/fresh-divergences.tsv) · [full replay](translator-round3/evidence/fresh-replay.log) · [compressed references, seeds and digests](translator-round3/traces/maker-fresh).
+
+| Family and seed | First failing operation | JVM versus Go |
+| --- | --- | --- |
+| lists 114 | #4326 reversed sequenced addFirst | ConcurrentModificationException versus UnsupportedOperationException |
+| maps 101, 105, 106 | #286 EnumMap key-view bulk removal, #2073 entry-view toArray, #4237 entries compared | ArrayIndexOutOfBoundsException versus true, [RED=4] and false respectively |
+| maps 109 | #2531 Map.copyOf | NullPointerException versus duplicate-key IllegalArgumentException |
+| maps 112 | #4620 TreeSet constructor | Both throw ClassCastException. Go leaks its internal type name *java.unmodifiableEntry. |
+| maps 128 | #4569 Set.copyOf | JVM returns a set. Go throws duplicate-element IllegalArgumentException. |
+| maps 136, 140 | #2565 and #989 sequenced removeLast | Both throw ClassCastException. The source and destination class names are reversed. |
+| queues 113, 117, 135 | #4323, #1635 and #3045 reversed deque toArray | JVM returns arrays containing null slots. Go throws ConcurrentModificationException. |
+
+These are twelve trace counterexamples. They do not establish twelve independent specification violations. For example, the maker's maps key Ck tests equality by id but computes its hash modulo a separately chosen number. Equal keys can have unequal hashes. This matters for the copyOf cases. A claim about compliant keys or the earliest state corruption needs a reduced program with valid key contracts and valid iterator use. The Java-versus-Go observations stand for these generator inputs.
+
+**Independent distributions.** I replaced the input generators and JVM recordings, and ran the frozen TestGenerators entry point unchanged. The six directed families used six seeds at 128 operations each. Seven stateful programs used two seeds at 5,000 operations each. Three follow-up programs used the same two long seeds after narrowing the operations to supported overloads. Across 56 program/seed pairs, 31 matched, seven diverged and eighteen were excluded by a translation-time diagnostic on one of five generator programs. The official test rejects those programs before replay. Extra dumps of their diagnostic stubs are not semantic comparisons. [Directed programs](translator-round3/generators) · [stateful programs](translator-round3/stateful) · [stream follow-up](translator-round3/flow) · [list and decimal follow-ups](translator-round3/more).
+
+| Family | Inputs and observations |
+| --- | --- |
+| Lists | auditlists 6/6 and deeplists 2/2 matched while mutating nested views and retaining iterators. walklists was refused at line 21 for the indexed listIterator overload. |
+| Maps | auditmaps 6/6 and walkmaps 2/2 matched. The tested reversed-map compute, merge, putIfAbsent, putFirst and putLast sequences produced the JVM order. |
+| Formatter | auditformat 6/6 and walkformat 2/2 matched the generated flag and width combinations and exceptional paths. |
+| Time | audittime matched five seeds. Seed 5 first differed at #1, quarter then year in the JVM's exception versus year then quarter in Go. All 128 differences were field order. In walktime, seed 7717 first differed at #3, JVM xBC versus runtime refusal of G. Seed 7733 first differed at #1, JVM -70002AD01AD versus the same refusal. The counts were 2,654 and 2,642 runtime refusals, plus 494 and 310 field-order differences. |
+| Strings | auditstrings was refused at line 17 for insert(int, CharSequence). In walkstrings, seed 7717 first differed at #126, JVM hash -395765430, and 7733 at #50, JVM hash 1163399339. Go refused lowercasing a capital sigma alongside a supplementary character. All 398 and 438 differences respectively had that form. |
+| Streams | auditstreams was refused at lines 17, 20 and 21 for findFirst, onClose and limit overloads. walkstreams was refused at line 21 for onClose. The clean flowstreams program found 141 and 133 differing upstream callback traces. At #39 in 7717 the JVM called peek with -1, null, 0. At #12 in 7733 it called peek with 1, -2, 2, 0, 2. Go called neither sequence. |
+| Big numbers | walkbignum was refused at line 15 for remainder(BigDecimal, MathContext). The supported rounddecimal variation challenged all rounding modes and matched both seeds. |
+
+The compressed paired traces preserve every differing operation in the independent runs. The adjacent diff JSON files index those operations and the four official logs give the first JVM/Go pair on each diverging seed. I discarded an exploratory recording made without javac's parameter names and repeated the experiment with the maker's debug and parameter flags so exception-text differences have comparable provenance. [Traces and indices](translator-round3/traces) · [directed log](translator-round3/evidence/audit.log) · [stateful log](translator-round3/evidence/walk.log) · [clean stream log](translator-round3/evidence/flow.log) · [list and decimal log](translator-round3/evidence/more.log).
+

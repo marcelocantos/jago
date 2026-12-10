@@ -12,8 +12,15 @@ documentation: oracle/README.md; decisions: oracle/DECISIONS.md.
 
 Exit 0: no difference beyond noise. 1: differences (read the report).
 2: could not judge (the candidate did not start, a dependency failed, the
-SQL record had anomalies) or bad usage; never treat 2 as a pass. Runs
-take minutes; run them as a cv job.
+SQL record had anomalies, a value could not be canonicalised, the
+reference is not reproducible for a case, a timeout expired) or bad
+usage; never treat 2 as a pass. Runs take minutes; run them as a cv job.
+
+`noise` fails, naming case, channel and path, when identical runs of
+the reference differ in structure or outcome: fix the suite (or the
+service) before replaying. Defaults since 10 December 2026: SQL compared
+exactly (reads included), numbers with their scale, start-up SQL
+compared; see README "Changed defaults".
 
 ## Reading a report
 
@@ -22,8 +29,10 @@ Each case: `result` pass, fail or error. Each difference: `channel`
 diverging item on that channel, `step` ("<index>:<name>"), `path` inside
 the item, `expected`, `actual`, `more` (further differing positions on
 the channel), `note`, and for a SQL read-budget difference `detail` with
-both read lists. `info` lists header differences outside the contract
-(never a failure). The candidate's own recording is in `R.json.recording/`
+both read lists. `info` lists header and connection-setting differences
+outside the contract (never a failure). `lenient` lists what the case
+did not check, or checked loosely (masked values by class, opt-outs in
+force); read it before calling a pass a proof. The candidate's own recording is in `R.json.recording/`
 (`cases/<case>.json`, `logs/<case>.log`).
 
 ## Stand placeholders
@@ -49,11 +58,15 @@ client does (murmur2).
 
 ## Suite essentials
 
-Cases have `name`, `operation`, optional `setup` SQL, stub overrides,
-`sqlMode` (writes | exact) and `steps`. A step is one of `request`,
+Suite-level: `sqlMode` (exact | writes), `numbers` (exact | value),
+`compareStartup`, `timeouts` (settleQuiet, settleMax, messagesQuiet,
+messagesMax, holdWait, holdLimit, peerQuery, databaseStart, brokerStart,
+clockTolerance). Cases have `name`, `operation`, optional `setup` SQL,
+stub overrides, `sqlMode` and `steps`. A step is one of `request`,
 `group` (`schedule: parallel` or ops start/hold/awaitHeld/release/await/
 settle), `peer` (query now) or `pause`. A request has method, path,
 headers, auth (Basic or `none`), `json` or `body`, `capture`
 (body.<path> | header.<Name>, used as ${name}), `expect` (reference only),
 `during` (peer queries at before-commit | after-end) and `fail`
-(commit: drop-before-commit | drop-commit-ack, stubDown, brokerDown).
+(commit: drop-before-commit | drop-commit-ack, stubDown, brokerDown, with
+downFor for the last two).

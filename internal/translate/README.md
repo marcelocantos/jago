@@ -141,8 +141,12 @@ a call, a field read, a constructor (a superclass's too), a super call,
 a lambda or method value the runtime calls through the member's
 functional interface, or an application override the runtime calls
 through the member. Entering the method that contains a use is not
-evidence. The test fails when the committed table is stale or a member
-has no such program. Every other member was removed, so its use is an
+evidence. With `JAGO_WRITE_COVERAGE=1` the test searches for evidence
+(up to twelve programs per member, each skipped and perturbed: most of
+an hour) and writes the table; without it, it runs each member's named
+program once with the named mutation and fails unless the program uses
+the member and disagrees with the JVM (about a minute and a half), or
+when a member has no row. Every other member was removed, so its use is an
 `unmodelled-member` diagnostic; a JDK class's own `toString`, `equals`
 or `hashCode` without evidence is refused on every route, including
 `Object` dispatch, concatenation and collections, at run time

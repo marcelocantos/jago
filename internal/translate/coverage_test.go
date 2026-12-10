@@ -267,14 +267,25 @@ func TestJDKCoverage(t *testing.T) {
 		j.r.used = readCover(cover)
 	})
 
-	// Mutated: for each member, the cheapest programs that use it, until
-	// one disagrees.
 	users := map[string][]*covRun{}
 	for _, r := range runs {
 		for ref := range r.used {
 			users[ref] = append(users[ref], r)
 		}
 	}
+	if os.Getenv("JAGO_WRITE_COVERAGE") == "" {
+		checkCoverageTable(t, pm, runs, work, have25, parallelRuns(func(n int, do func(int)) {
+			jobs := make([]job, n)
+			for i := range jobs {
+				jobs[i].mode = strconv.Itoa(i)
+			}
+			parallel(jobs, func(j job) { i, _ := strconv.Atoi(j.mode); do(i) })
+		}))
+		return
+	}
+
+	// Mutated: for each member, the cheapest programs that use it, until
+	// one disagrees.
 	evidence := map[string]string{}
 	kindOf := map[string]string{}
 	var refs []string
@@ -385,17 +396,99 @@ func TestJDKCoverage(t *testing.T) {
 		t.Logf("wrote %s; %d members to remove listed in testdata/gen/prune.txt", coverageTable, len(prune))
 		return
 	}
-	old, _ := os.ReadFile(coverageTable)
-	if string(old) != table.String() {
-		t.Errorf("%s is not what the generators and cases show now: run with JAGO_WRITE_COVERAGE=1", coverageTable)
+}
+
+// parallelRuns runs do(0) to do(n-1) on the test's worker pool.
+type parallelRuns func(n int, do func(int))
+
+// checkCoverageTable is TestJDKCoverage without JAGO_WRITE_COVERAGE: the
+// search for evidence (up to twelve programs per member, each skipped
+// and perturbed) takes most of an hour, so the check runs, for every
+// member, only the program and mutation the committed table names, and
+// fails unless that program uses the member, agreed unmutated (above),
+// and disagrees mutated. A member without a row, or a row naming a
+// member the model no longer has, fails too.
+func checkCoverageTable(t *testing.T, pm *packs.Model, runs []*covRun, work string, have25 bool, par parallelRuns) {
+	data, err := os.ReadFile(coverageTable)
+	if err != nil {
+		t.Fatal(err)
 	}
-	if len(prune) > 0 {
-		show := prune
+	type row struct{ ref, kind, source, mode string }
+	rows := map[string]row{}
+	for _, l := range strings.Split(string(data), "\n") {
+		if l == "" || strings.HasPrefix(l, "#") {
+			continue
+		}
+		f := strings.Split(l, "\t")
+		if len(f) != 3 {
+			t.Fatalf("%s: bad row %q", coverageTable, l)
+		}
+		i := strings.LastIndexByte(f[2], ' ')
+		if i < 0 {
+			t.Errorf("%s: %s has no evidence (%s): run with JAGO_WRITE_COVERAGE=1", coverageTable, f[0], f[1])
+			continue
+		}
+		rows[f[0]] = row{f[0], f[1], f[2][:i], f[2][i+1:]}
+	}
+	bySource := map[string]*covRun{}
+	for _, r := range runs {
+		bySource[r.source] = r
+	}
+	members := modelMembers(pm)
+	inModel := map[string]bool{}
+	var check []row
+	for _, m := range members {
+		inModel[m.String()] = true
+		r, ok := rows[m.String()]
+		switch {
+		case !ok:
+			t.Errorf("%s has no row in %s (D82): run with JAGO_WRITE_COVERAGE=1", m, coverageTable)
+		case r.kind == "case25" && !have25:
+			// Its program needs JDK 25: the last run with it vouched.
+		default:
+			check = append(check, r)
+		}
+	}
+	for ref := range rows {
+		if !inModel[ref] {
+			t.Errorf("%s names %s, which the model no longer has: run with JAGO_WRITE_COVERAGE=1", coverageTable, ref)
+		}
+	}
+	var mu sync.Mutex
+	var bad []string
+	par(len(check), func(i int) {
+		r := check[i]
+		prog := bySource[r.source]
+		why := ""
+		switch {
+		case prog == nil:
+			why = "its program " + r.source + " did not run"
+		case !prog.used[r.ref]:
+			why = r.source + " no longer uses it"
+		default:
+			limit := max(20*time.Second, 10*prog.dur)
+			ok, err := prog.run(filepath.Join(work, "cover-check-"+strconv.Itoa(i)), r.ref, r.mode, limit)
+			if err != nil {
+				why = err.Error()
+			} else if ok {
+				why = r.source + " still agrees with the JVM when it is " + map[string]string{"skip": "skipped", "perturb": "perturbed"}[r.mode]
+			}
+		}
+		if why != "" {
+			mu.Lock()
+			bad = append(bad, r.ref+": "+why)
+			mu.Unlock()
+		}
+	})
+	sort.Strings(bad)
+	if len(bad) > 0 {
+		show := bad
 		if len(show) > 40 {
 			show = show[:40]
 		}
-		t.Errorf("%d modelled JDK members have no operation-level evidence (D58, D82); remove them or cover them:\n%s", len(prune), strings.Join(show, "\n"))
+		t.Errorf("%d rows of %s are no longer evidence (D82); run with JAGO_WRITE_COVERAGE=1:\n%s", len(bad), coverageTable, strings.Join(show, "\n"))
 	}
+	t.Logf("%d members' evidence checked (one mutated run each), %d vouched for by the last JDK 25 run", len(check), len(members)-len(check))
 }
 
 func sanitize(s string) string {

@@ -1,0 +1,30 @@
+# The second review's form-login flow (docs/reviews/rt-security-round2/variations/review-login.txt), unchanged.
+== normal-login
+GET /a/home
+Accept: text/html
+
+GET /a/form
+
+GET /a/csrf
+@ capture pre=json:token
+
+POST /a/enter
+Content-Type: application/x-www-form-urlencoded
+> account=user&secret=password&_csrf=${pre}
+
+GET /a/landing
+
+GET /a/form
+
+GET /a/csrf
+@ capture post=json:token
+
+POST /a/exit
+Content-Type: application/x-www-form-urlencoded
+> _csrf=${post}
+
+GET /a/form?finished
+==
+
+GET /a/home
+Accept: text/html

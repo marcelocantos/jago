@@ -1,0 +1,760 @@
+{
+ "recorded": {
+  "configuration": "pilot-form",
+  "spring-boot": "4.1.2",
+  "spring-security-config": "7.1.2",
+  "spring-security-crypto": "7.1.2",
+  "spring-security-web": "7.1.2",
+  "spring-webmvc": "7.0.10",
+  "tomcat-embed-core": "11.0.27"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "pilot-form.txt:7",
+    "flow": "login",
+    "method": "GET",
+    "path": "/user/home",
+    "headers": [
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Location": [
+      "http://recorder.test/login"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "pilot-form.txt:10",
+    "flow": "login",
+    "method": "GET",
+    "path": "/login"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":404,\"error\":\"Not Found\",\"message\":\"No static resource login.\",\"path\":\"/login\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot-form.txt:12",
+    "flow": "login",
+    "method": "GET",
+    "path": "/csrf",
+    "captures": [
+     {
+      "name": "t1",
+      "source": "json:token"
+     }
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "100"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"headerName\":\"X-XSRF-TOKEN\",\"parameterName\":\"_csrf\",\"token\":\"\u003cuuid\u003e\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot-form.txt:15",
+    "flow": "login",
+    "method": "POST",
+    "path": "/login",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body": "username=user&password=password&_csrf=${t1}",
+    "hasBody": true
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Location": [
+      "http://recorder.test/"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly",
+      "XSRF-TOKEN=; Expires=Thu, 01 Jan 1970 00:00:10 GMT; Path=/"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "pilot-form.txt:19",
+    "flow": "login",
+    "method": "GET",
+    "path": "/user/home"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "173"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /user/home name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot-form.txt:21",
+    "flow": "login",
+    "method": "GET",
+    "path": "/admin/panel"
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/admin/panel\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot-form.txt:23",
+    "flow": "login",
+    "method": "GET",
+    "path": "/csrf",
+    "captures": [
+     {
+      "name": "t2",
+      "source": "json:token"
+     }
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "100"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"headerName\":\"X-XSRF-TOKEN\",\"parameterName\":\"_csrf\",\"token\":\"\u003cuuid\u003e\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot-form.txt:26",
+    "flow": "login",
+    "method": "POST",
+    "path": "/logout",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body": "_csrf=${t2}",
+    "hasBody": true
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Location": [
+      "http://recorder.test/login?logout"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=; Expires=Thu, 01 Jan 1970 00:00:10 GMT; Path=/",
+      "remember-me=; Expires=Thu, 01 Jan 1970 00:00:10 GMT; Path=/",
+      "XSRF-TOKEN=; Expires=Thu, 01 Jan 1970 00:00:10 GMT; Path=/",
+      "XSRF-TOKEN=; Expires=Thu, 01 Jan 1970 00:00:10 GMT; Path=/"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "pilot-form.txt:30",
+    "flow": "login",
+    "method": "GET",
+    "path": "/user/home",
+    "headers": [
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Location": [
+      "http://recorder.test/login"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "pilot-form.txt:34",
+    "flow": "wrong",
+    "method": "GET",
+    "path": "/csrf",
+    "captures": [
+     {
+      "name": "t3",
+      "source": "json:token"
+     }
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "100"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"headerName\":\"X-XSRF-TOKEN\",\"parameterName\":\"_csrf\",\"token\":\"\u003cuuid\u003e\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot-form.txt:37",
+    "flow": "wrong",
+    "method": "POST",
+    "path": "/login",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body": "username=user&password=wrong&_csrf=${t3}",
+    "hasBody": true
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Location": [
+      "http://recorder.test/login?error"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "pilot-form.txt:41",
+    "flow": "wrong",
+    "method": "GET",
+    "path": "/login?error"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":404,\"error\":\"Not Found\",\"message\":\"No static resource login.\",\"path\":\"/login\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot-form.txt:44",
+    "flow": "nocsrf",
+    "method": "POST",
+    "path": "/login",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body": "username=user&password=password",
+    "hasBody": true
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/login\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot-form.txt:48",
+    "method": "GET",
+    "path": "/user/home"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Location": [
+      "http://recorder.test/login"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "pilot-form.txt:50",
+    "method": "GET",
+    "path": "/user/home",
+    "headers": [
+     [
+      "X-Requested-With",
+      "XMLHttpRequest"
+     ]
+    ]
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Location": [
+      "http://recorder.test/login"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "pilot-form.txt:53",
+    "method": "GET",
+    "path": "/user/home",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Location": [
+      "http://recorder.test/login"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "pilot-form.txt:56",
+    "method": "GET",
+    "path": "/api/data",
+    "headers": [
+     [
+      "Authorization",
+      "Basic dXNlcjpwYXNzd29yZA=="
+     ]
+    ]
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Location": [
+      "http://recorder.test/login"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  }
+ ]
+}

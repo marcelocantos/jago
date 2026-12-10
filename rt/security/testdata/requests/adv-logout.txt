@@ -51,3 +51,27 @@ X-CSRF-TOKEN: ${ktok2}
 # Session was NOT invalidated, auth was cleared from repository or kept?
 GET /keep/data
 ==
+# Added on 11 December 2026 from the second review's variations
+# (docs/reviews/rt-security-round2/variations/adv-logout.txt): the
+# logout destinations by HEAD and by explicit media type, which the
+# review compared on the test container and found its Content-Type
+# negotiation to differ (round 2, section 3).
+GET /after-logout
+
+HEAD /after-logout
+
+GET /after-logout
+Accept: text/plain
+
+GET /after-logout
+Accept: application/json
+
+GET /keep/done
+
+HEAD /keep/done
+
+GET /keep/done
+Accept: text/plain
+
+GET /keep/done
+Accept: application/json

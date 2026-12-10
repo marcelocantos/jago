@@ -1,0 +1,57 @@
+# The reitti-shaped form login (probe.PilotForm): the entry point for a
+# browser, the token in the XSRF-TOKEN cookie and the _csrf field, a
+# login through the application's success handler, a wrong password, a
+# role denial, logout with deleteCookies, and the requests that never
+# reach a login page.
+== login
+GET /user/home
+Accept: text/html
+
+GET /login
+
+GET /csrf
+@ capture t1=json:token
+
+POST /login
+Content-Type: application/x-www-form-urlencoded
+> username=user&password=password&_csrf=${t1}
+
+GET /user/home
+
+GET /admin/panel
+
+GET /csrf
+@ capture t2=json:token
+
+POST /logout
+Content-Type: application/x-www-form-urlencoded
+> _csrf=${t2}
+
+GET /user/home
+Accept: text/html
+==
+== wrong
+GET /csrf
+@ capture t3=json:token
+
+POST /login
+Content-Type: application/x-www-form-urlencoded
+> username=user&password=wrong&_csrf=${t3}
+
+GET /login?error
+==
+== nocsrf
+POST /login
+Content-Type: application/x-www-form-urlencoded
+> username=user&password=password
+==
+GET /user/home
+
+GET /user/home
+X-Requested-With: XMLHttpRequest
+
+GET /user/home
+Accept: application/json
+
+GET /api/data
+Authorization: Basic dXNlcjpwYXNzd29yZA==

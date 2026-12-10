@@ -38,6 +38,8 @@ types:
 
   java/lang/Record:
     go: any
+  java/lang/Void:
+    go: any
   java/io/Serializable:
     go: any
   java/lang/Cloneable:

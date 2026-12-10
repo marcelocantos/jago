@@ -1,0 +1,393 @@
+# Model entries for java.util.concurrent, its atomic and locks
+# packages. Members that block, or that Java defines by thread
+# identity, take the thread token.
+pack: jdk-concurrent
+imports:
+  java: rt/java
+
+types:
+  java/util/concurrent/TimeUnit:
+    go: "*java.TimeUnit"
+    supers: [java/lang/Enum]
+    members:
+      NANOSECONDS: {go: "java.TimeUnitNanoseconds"}
+      MICROSECONDS: {go: "java.TimeUnitMicroseconds"}
+      MILLISECONDS: {go: "java.TimeUnitMilliseconds"}
+      SECONDS: {go: "java.TimeUnitSeconds"}
+      MINUTES: {go: "java.TimeUnitMinutes"}
+      HOURS: {go: "java.TimeUnitHours"}
+      DAYS: {go: "java.TimeUnitDays"}
+      "values()[Ljava/util/concurrent/TimeUnit;": {go: "java.TimeUnitValues()"}
+      "valueOf(Ljava/lang/String;)Ljava/util/concurrent/TimeUnit;": {go: 'java.EnumValueOf(java.JDKClass("java.util.concurrent.TimeUnit"), $0).(*java.TimeUnit)'}
+      "toNanos(J)J": {go: ToNanos}
+      "toMicros(J)J": {go: ToMicros}
+      "toMillis(J)J": {go: ToMillis}
+      "toSeconds(J)J": {go: ToSeconds}
+      "toMinutes(J)J": {go: ToMinutes}
+      "toHours(J)J": {go: ToHours}
+      "toDays(J)J": {go: ToDays}
+      "convert(JLjava/util/concurrent/TimeUnit;)J": {go: Convert}
+      "sleep(J)V": {go: "$recv.Sleep($th, $0)", thread: true}
+      "toChronoUnit()Ljava/time/temporal/ChronoUnit;": {go: ToChronoUnit}
+
+  java/util/concurrent/atomic/AtomicInteger:
+    go: "*java.AtomicInteger"
+    members:
+      "<init>()V": {go: "java.NewAtomicInteger(0)"}
+      "<init>(I)V": {go: "java.NewAtomicInteger($0)"}
+      "get()I": {go: Get}
+      "set(I)V": {go: Set}
+      "lazySet(I)V": {go: Set}
+      "getPlain()I": {go: Get}
+      "setPlain(I)V": {go: Set}
+      "getAcquire()I": {go: Get}
+      "setRelease(I)V": {go: Set}
+      "intValue()I": {go: Get}
+      "longValue()J": {go: LongValue}
+      "doubleValue()D": {go: DoubleValue}
+      "getAndSet(I)I": {go: GetAndSet}
+      "incrementAndGet()I": {go: IncrementAndGet}
+      "decrementAndGet()I": {go: DecrementAndGet}
+      "getAndIncrement()I": {go: GetAndIncrement}
+      "getAndDecrement()I": {go: GetAndDecrement}
+      "addAndGet(I)I": {go: AddAndGet}
+      "getAndAdd(I)I": {go: GetAndAdd}
+      "compareAndSet(II)Z": {go: CompareAndSet}
+      "weakCompareAndSetPlain(II)Z": {go: CompareAndSet}
+      "updateAndGet(Ljava/util/function/IntUnaryOperator;)I": {go: UpdateAndGet}
+      "getAndUpdate(Ljava/util/function/IntUnaryOperator;)I": {go: GetAndUpdate}
+      "accumulateAndGet(ILjava/util/function/IntBinaryOperator;)I": {go: AccumulateAndGet}
+      "getAndAccumulate(ILjava/util/function/IntBinaryOperator;)I": {go: GetAndAccumulate}
+      "toString()Ljava/lang/String;": {go: ToString}
+
+  java/util/concurrent/atomic/AtomicLong:
+    go: "*java.AtomicLong"
+    members:
+      "<init>()V": {go: "java.NewAtomicLong(0)"}
+      "<init>(J)V": {go: "java.NewAtomicLong($0)"}
+      "get()J": {go: Get}
+      "set(J)V": {go: Set}
+      "lazySet(J)V": {go: Set}
+      "getPlain()J": {go: Get}
+      "setPlain(J)V": {go: Set}
+      "longValue()J": {go: Get}
+      "intValue()I": {go: IntValue}
+      "doubleValue()D": {go: DoubleValue}
+      "getAndSet(J)J": {go: GetAndSet}
+      "incrementAndGet()J": {go: IncrementAndGet}
+      "decrementAndGet()J": {go: DecrementAndGet}
+      "getAndIncrement()J": {go: GetAndIncrement}
+      "getAndDecrement()J": {go: GetAndDecrement}
+      "addAndGet(J)J": {go: AddAndGet}
+      "getAndAdd(J)J": {go: GetAndAdd}
+      "compareAndSet(JJ)Z": {go: CompareAndSet}
+      "updateAndGet(Ljava/util/function/LongUnaryOperator;)J": {go: UpdateAndGet}
+      "getAndUpdate(Ljava/util/function/LongUnaryOperator;)J": {go: GetAndUpdate}
+      "accumulateAndGet(JLjava/util/function/LongBinaryOperator;)J": {go: AccumulateAndGet}
+      "getAndAccumulate(JLjava/util/function/LongBinaryOperator;)J": {go: GetAndAccumulate}
+      "toString()Ljava/lang/String;": {go: ToString}
+
+  java/util/concurrent/atomic/AtomicBoolean:
+    go: "*java.AtomicBoolean"
+    members:
+      "<init>()V": {go: "java.NewAtomicBoolean(false)"}
+      "<init>(Z)V": {go: "java.NewAtomicBoolean($0)"}
+      "get()Z": {go: Get}
+      "set(Z)V": {go: Set}
+      "lazySet(Z)V": {go: Set}
+      "getPlain()Z": {go: Get}
+      "setPlain(Z)V": {go: Set}
+      "getAndSet(Z)Z": {go: GetAndSet}
+      "compareAndSet(ZZ)Z": {go: CompareAndSet}
+      "toString()Ljava/lang/String;": {go: ToString}
+
+  java/util/concurrent/atomic/AtomicReference:
+    go: "*java.AtomicReference"
+    members:
+      "<init>()V": {go: "java.NewAtomicReference(nil)"}
+      "<init>(Ljava/lang/Object;)V": {go: "java.NewAtomicReference($0)"}
+      "get()Ljava/lang/Object;": {go: Get}
+      "set(Ljava/lang/Object;)V": {go: Set}
+      "lazySet(Ljava/lang/Object;)V": {go: Set}
+      "getPlain()Ljava/lang/Object;": {go: Get}
+      "setPlain(Ljava/lang/Object;)V": {go: Set}
+      "getAndSet(Ljava/lang/Object;)Ljava/lang/Object;": {go: GetAndSet}
+      "compareAndSet(Ljava/lang/Object;Ljava/lang/Object;)Z": {go: CompareAndSet}
+      "updateAndGet(Ljava/util/function/UnaryOperator;)Ljava/lang/Object;": {go: UpdateAndGet}
+      "getAndUpdate(Ljava/util/function/UnaryOperator;)Ljava/lang/Object;": {go: GetAndUpdate}
+      "accumulateAndGet(Ljava/lang/Object;Ljava/util/function/BinaryOperator;)Ljava/lang/Object;": {go: AccumulateAndGet}
+      "getAndAccumulate(Ljava/lang/Object;Ljava/util/function/BinaryOperator;)Ljava/lang/Object;": {go: GetAndAccumulate}
+      "toString()Ljava/lang/String;": {go: ToString}
+
+  java/util/concurrent/atomic/LongAdder:
+    go: "*java.LongAdder"
+    members:
+      "<init>()V": {go: "java.NewLongAdder()"}
+      "add(J)V": {go: Add}
+      "increment()V": {go: Increment}
+      "decrement()V": {go: Decrement}
+      "sum()J": {go: Sum}
+      "reset()V": {go: Reset}
+      "sumThenReset()J": {go: SumThenReset}
+      "longValue()J": {go: Sum}
+      "intValue()I": {go: IntValue}
+      "doubleValue()D": {go: DoubleValue}
+      "toString()Ljava/lang/String;": {go: ToString}
+
+  java/util/concurrent/atomic/AtomicIntegerArray:
+    go: "*java.AtomicIntegerArray"
+    members:
+      "<init>(I)V": {go: "java.NewAtomicIntegerArray($0)"}
+      "<init>([I)V": {go: "java.NewAtomicIntegerArrayOf($0)"}
+      "length()I": {go: Length}
+      "get(I)I": {go: Get}
+      "set(II)V": {go: Set}
+      "getAndSet(II)I": {go: GetAndSet}
+      "incrementAndGet(I)I": {go: IncrementAndGet}
+      "decrementAndGet(I)I": {go: DecrementAndGet}
+      "getAndIncrement(I)I": {go: GetAndIncrement}
+      "getAndDecrement(I)I": {go: GetAndDecrement}
+      "addAndGet(II)I": {go: AddAndGet}
+      "getAndAdd(II)I": {go: GetAndAdd}
+      "compareAndSet(III)Z": {go: CompareAndSet}
+      "toString()Ljava/lang/String;": {go: ToString}
+
+  java/util/concurrent/atomic/AtomicLongArray:
+    go: "*java.AtomicLongArray"
+    members:
+      "<init>(I)V": {go: "java.NewAtomicLongArray($0)"}
+      "length()I": {go: Length}
+      "get(I)J": {go: Get}
+      "set(IJ)V": {go: Set}
+      "getAndSet(IJ)J": {go: GetAndSet}
+      "incrementAndGet(I)J": {go: IncrementAndGet}
+      "decrementAndGet(I)J": {go: DecrementAndGet}
+      "getAndIncrement(I)J": {go: GetAndIncrement}
+      "getAndDecrement(I)J": {go: GetAndDecrement}
+      "addAndGet(IJ)J": {go: AddAndGet}
+      "getAndAdd(IJ)J": {go: GetAndAdd}
+      "compareAndSet(IJJ)Z": {go: CompareAndSet}
+      "toString()Ljava/lang/String;": {go: ToString}
+
+  java/util/concurrent/locks/Lock:
+    go: java.Lock
+    members: &lock
+      "lock()V": {go: "$recv.Lock($th)", thread: true}
+      "unlock()V": {go: "$recv.Unlock($th)", thread: true}
+      "tryLock()Z": {go: "$recv.TryLock($th)", thread: true}
+      "tryLock(JLjava/util/concurrent/TimeUnit;)Z": {go: "$recv.TryLockFor($th, $0, $1)", thread: true}
+      "lockInterruptibly()V": {go: "$recv.LockInterruptibly($th)", thread: true}
+      "newCondition()Ljava/util/concurrent/locks/Condition;": {go: NewCondition}
+
+  java/util/concurrent/locks/ReentrantLock:
+    go: "*java.ReentrantLock"
+    supers: [java/util/concurrent/locks/Lock]
+    members:
+      "<init>()V": {go: "java.NewReentrantLock()"}
+      "<init>(Z)V": {go: "java.NewReentrantLock()"}
+      "isLocked()Z": {go: IsLocked}
+      "isHeldByCurrentThread()Z": {go: "$recv.IsHeldByCurrentThread($th)", thread: true}
+      "getHoldCount()I": {go: "$recv.GetHoldCount($th)", thread: true}
+
+  java/util/concurrent/locks/Condition:
+    go: "*java.Condition"
+    members:
+      "await()V": {go: "$recv.Await($th)", thread: true}
+      "await(JLjava/util/concurrent/TimeUnit;)Z": {go: "$recv.AwaitFor($th, $0, $1)", thread: true}
+      "awaitUninterruptibly()V": {go: "$recv.AwaitUninterruptibly($th)", thread: true}
+      "signal()V": {go: "$recv.Signal($th)", thread: true}
+      "signalAll()V": {go: "$recv.SignalAll($th)", thread: true}
+
+  java/util/concurrent/locks/ReadWriteLock:
+    go: "*java.ReentrantReadWriteLock"
+    members: &rwlock
+      "readLock()Ljava/util/concurrent/locks/Lock;": {go: ReadLock}
+      "writeLock()Ljava/util/concurrent/locks/Lock;": {go: WriteLock}
+
+  java/util/concurrent/locks/ReentrantReadWriteLock:
+    go: "*java.ReentrantReadWriteLock"
+    supers: [java/util/concurrent/locks/ReadWriteLock]
+    members:
+      "<init>()V": {go: "java.NewReentrantReadWriteLock()"}
+      "<init>(Z)V": {go: "java.NewReentrantReadWriteLock()"}
+      "readLock()Ljava/util/concurrent/locks/ReentrantReadWriteLock$ReadLock;": {go: ReadLock}
+      "writeLock()Ljava/util/concurrent/locks/ReentrantReadWriteLock$WriteLock;": {go: WriteLock}
+
+  java/util/concurrent/locks/ReentrantReadWriteLock$ReadLock:
+    go: java.Lock
+    supers: [java/util/concurrent/locks/Lock]
+  java/util/concurrent/locks/ReentrantReadWriteLock$WriteLock:
+    go: java.Lock
+    supers: [java/util/concurrent/locks/Lock]
+
+  java/util/concurrent/CountDownLatch:
+    go: "*java.CountDownLatch"
+    members:
+      "<init>(I)V": {go: "java.NewCountDownLatch($0)"}
+      "countDown()V": {go: CountDown}
+      "getCount()J": {go: GetCount}
+      "await()V": {go: "$recv.Await($th)", thread: true}
+      "await(JLjava/util/concurrent/TimeUnit;)Z": {go: "$recv.AwaitFor($th, $0, $1)", thread: true}
+
+  java/util/concurrent/Semaphore:
+    go: "*java.Semaphore"
+    members:
+      "<init>(I)V": {go: "java.NewSemaphore($0)"}
+      "<init>(IZ)V": {go: "java.NewSemaphore($0)"}
+      "acquire()V": {go: "$recv.Acquire($th)", thread: true}
+      "acquire(I)V": {go: "$recv.AcquireN($th, $0)", thread: true}
+      "acquireUninterruptibly()V": {go: "$recv.AcquireUninterruptibly($th)", thread: true}
+      "tryAcquire()Z": {go: "$recv.TryAcquire($th)", thread: true}
+      "tryAcquire(I)Z": {go: "$recv.TryAcquireN($th, $0)", thread: true}
+      "tryAcquire(JLjava/util/concurrent/TimeUnit;)Z": {go: "$recv.TryAcquireFor($th, $0, $1)", thread: true}
+      "release()V": {go: Release}
+      "release(I)V": {go: ReleaseN}
+      "availablePermits()I": {go: AvailablePermits}
+      "drainPermits()I": {go: DrainPermits}
+
+  java/util/concurrent/CyclicBarrier:
+    go: "*java.CyclicBarrier"
+    members:
+      "<init>(I)V": {go: "java.NewCyclicBarrier($0, nil)"}
+      "<init>(ILjava/lang/Runnable;)V": {go: "java.NewCyclicBarrier($0, $1)"}
+      "await()I": {go: "$recv.Await($th)", thread: true}
+      "getParties()I": {go: GetParties}
+
+  java/util/concurrent/Executor:
+    go: java.Executor
+    members:
+      "execute(Ljava/lang/Runnable;)V": {go: Execute}
+      "lambda:execute(Ljava/lang/Runnable;)V": {go: "java.ExecutorFn($0)"}
+
+  java/util/concurrent/ExecutorService:
+    go: "*java.ExecutorService"
+    supers: [java/util/concurrent/Executor]
+    members:
+      "submit(Ljava/util/concurrent/Callable;)Ljava/util/concurrent/Future;": {go: SubmitCallable}
+      "submit(Ljava/lang/Runnable;)Ljava/util/concurrent/Future;": {go: SubmitRunnable}
+      "submit(Ljava/lang/Runnable;Ljava/lang/Object;)Ljava/util/concurrent/Future;": {go: SubmitRunnableResult}
+      "invokeAll(Ljava/util/Collection;)Ljava/util/List;": {go: "$recv.InvokeAll($th, $0)", thread: true}
+      "shutdown()V": {go: Shutdown}
+      "shutdownNow()Ljava/util/List;": {go: ShutdownNow}
+      "isShutdown()Z": {go: IsShutdown}
+      "isTerminated()Z": {go: IsTerminated}
+      "awaitTermination(JLjava/util/concurrent/TimeUnit;)Z": {go: "$recv.AwaitTermination($th, $0, $1)", thread: true}
+      "close()V": {go: "$recv.Close($th)", thread: true}
+
+  java/util/concurrent/ForkJoinPool:
+    go: "*java.ExecutorService"
+    supers: [java/util/concurrent/ExecutorService]
+    members:
+      "commonPool()Ljava/util/concurrent/ForkJoinPool;": {go: "java.CommonPool()"}
+
+  java/util/concurrent/Executors:
+    members:
+      "newFixedThreadPool(I)Ljava/util/concurrent/ExecutorService;": {go: "java.NewFixedThreadPool($0)"}
+      "newSingleThreadExecutor()Ljava/util/concurrent/ExecutorService;": {go: "java.NewSingleThreadExecutor()"}
+      "newCachedThreadPool()Ljava/util/concurrent/ExecutorService;": {go: "java.NewCachedThreadPool()"}
+      "newVirtualThreadPerTaskExecutor()Ljava/util/concurrent/ExecutorService;": {go: "java.NewVirtualThreadPerTaskExecutor()"}
+
+  java/util/concurrent/Future:
+    go: java.Future
+    members:
+      "get()Ljava/lang/Object;": {go: "$recv.Get($th)", thread: true}
+      "get(JLjava/util/concurrent/TimeUnit;)Ljava/lang/Object;": {go: "$recv.GetFor($th, $0, $1)", thread: true}
+      "isDone()Z": {go: IsDone}
+      "isCancelled()Z": {go: IsCancelled}
+      "cancel(Z)Z": {go: Cancel}
+
+  java/util/concurrent/FutureTask:
+    go: "*java.FutureTask"
+    supers: [java/util/concurrent/Future]
+    members:
+      "<init>(Ljava/util/concurrent/Callable;)V": {go: "java.NewFutureTask($0)"}
+      "<init>(Ljava/lang/Runnable;Ljava/lang/Object;)V": {go: "java.NewFutureTaskRunnable($0, $1)"}
+      "run()V": {go: Run}
+
+  java/util/concurrent/CompletionStage:
+    go: "*java.CompletableFuture"
+    members: &stage
+      "thenApply(Ljava/util/function/Function;)Ljava/util/concurrent/CompletionStage;": {go: ThenApply}
+      "thenApplyAsync(Ljava/util/function/Function;)Ljava/util/concurrent/CompletionStage;": {go: ThenApplyAsync}
+      "thenApplyAsync(Ljava/util/function/Function;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletionStage;": {go: ThenApplyAsyncOn}
+      "thenAccept(Ljava/util/function/Consumer;)Ljava/util/concurrent/CompletionStage;": {go: ThenAccept}
+      "thenAcceptAsync(Ljava/util/function/Consumer;)Ljava/util/concurrent/CompletionStage;": {go: ThenAcceptAsync}
+      "thenRun(Ljava/lang/Runnable;)Ljava/util/concurrent/CompletionStage;": {go: ThenRun}
+      "thenRunAsync(Ljava/lang/Runnable;)Ljava/util/concurrent/CompletionStage;": {go: ThenRunAsync}
+      "thenCompose(Ljava/util/function/Function;)Ljava/util/concurrent/CompletionStage;": {go: ThenCompose}
+      "thenCombine(Ljava/util/concurrent/CompletionStage;Ljava/util/function/BiFunction;)Ljava/util/concurrent/CompletionStage;": {go: ThenCombine}
+      "thenAcceptBoth(Ljava/util/concurrent/CompletionStage;Ljava/util/function/BiConsumer;)Ljava/util/concurrent/CompletionStage;": {go: ThenAcceptBoth}
+      "runAfterBoth(Ljava/util/concurrent/CompletionStage;Ljava/lang/Runnable;)Ljava/util/concurrent/CompletionStage;": {go: RunAfterBoth}
+      "exceptionally(Ljava/util/function/Function;)Ljava/util/concurrent/CompletionStage;": {go: Exceptionally}
+      "handle(Ljava/util/function/BiFunction;)Ljava/util/concurrent/CompletionStage;": {go: Handle}
+      "handleAsync(Ljava/util/function/BiFunction;)Ljava/util/concurrent/CompletionStage;": {go: HandleAsync}
+      "whenComplete(Ljava/util/function/BiConsumer;)Ljava/util/concurrent/CompletionStage;": {go: WhenComplete}
+      "toCompletableFuture()Ljava/util/concurrent/CompletableFuture;": {go: ToCompletableFuture}
+
+  java/util/concurrent/CompletableFuture:
+    go: "*java.CompletableFuture"
+    supers: [java/util/concurrent/CompletionStage, java/util/concurrent/Future]
+    members:
+      "<init>()V": {go: "java.NewCompletableFuture()"}
+      "supplyAsync(Ljava/util/function/Supplier;)Ljava/util/concurrent/CompletableFuture;": {go: "java.SupplyAsync($0)"}
+      "supplyAsync(Ljava/util/function/Supplier;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;": {go: "java.SupplyAsyncOn($0, $1)"}
+      "runAsync(Ljava/lang/Runnable;)Ljava/util/concurrent/CompletableFuture;": {go: "java.RunAsync($0)"}
+      "runAsync(Ljava/lang/Runnable;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;": {go: "java.RunAsyncOn($0, $1)"}
+      "completedFuture(Ljava/lang/Object;)Ljava/util/concurrent/CompletableFuture;": {go: "java.CompletedFuture($0)"}
+      "failedFuture(Ljava/lang/Throwable;)Ljava/util/concurrent/CompletableFuture;": {go: "java.FailedFuture($0)"}
+      "allOf([Ljava/util/concurrent/CompletableFuture;)Ljava/util/concurrent/CompletableFuture;": {go: "java.AllOf($0)"}
+      "anyOf([Ljava/util/concurrent/CompletableFuture;)Ljava/util/concurrent/CompletableFuture;": {go: "java.AnyOf($0)"}
+      "complete(Ljava/lang/Object;)Z": {go: Complete}
+      "completeExceptionally(Ljava/lang/Throwable;)Z": {go: CompleteExceptionally}
+      "join()Ljava/lang/Object;": {go: Join}
+      "getNow(Ljava/lang/Object;)Ljava/lang/Object;": {go: GetNow}
+      "get()Ljava/lang/Object;": {go: "$recv.Get($th)", thread: true}
+      "get(JLjava/util/concurrent/TimeUnit;)Ljava/lang/Object;": {go: "$recv.GetFor($th, $0, $1)", thread: true}
+      "isDone()Z": {go: IsDone}
+      "isCancelled()Z": {go: IsCancelled}
+      "isCompletedExceptionally()Z": {go: IsCompletedExceptionally}
+      "cancel(Z)Z": {go: Cancel}
+      "orTimeout(JLjava/util/concurrent/TimeUnit;)Ljava/util/concurrent/CompletableFuture;": {go: OrTimeout}
+      "completeOnTimeout(Ljava/lang/Object;JLjava/util/concurrent/TimeUnit;)Ljava/util/concurrent/CompletableFuture;": {go: CompleteOnTimeout}
+      "thenApply(Ljava/util/function/Function;)Ljava/util/concurrent/CompletableFuture;": {go: ThenApply}
+      "thenApplyAsync(Ljava/util/function/Function;)Ljava/util/concurrent/CompletableFuture;": {go: ThenApplyAsync}
+      "thenApplyAsync(Ljava/util/function/Function;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;": {go: ThenApplyAsyncOn}
+      "thenAccept(Ljava/util/function/Consumer;)Ljava/util/concurrent/CompletableFuture;": {go: ThenAccept}
+      "thenAcceptAsync(Ljava/util/function/Consumer;)Ljava/util/concurrent/CompletableFuture;": {go: ThenAcceptAsync}
+      "thenRun(Ljava/lang/Runnable;)Ljava/util/concurrent/CompletableFuture;": {go: ThenRun}
+      "thenRunAsync(Ljava/lang/Runnable;)Ljava/util/concurrent/CompletableFuture;": {go: ThenRunAsync}
+      "thenCompose(Ljava/util/function/Function;)Ljava/util/concurrent/CompletableFuture;": {go: ThenCompose}
+      "thenCombine(Ljava/util/concurrent/CompletionStage;Ljava/util/function/BiFunction;)Ljava/util/concurrent/CompletableFuture;": {go: ThenCombine}
+      "thenAcceptBoth(Ljava/util/concurrent/CompletionStage;Ljava/util/function/BiConsumer;)Ljava/util/concurrent/CompletableFuture;": {go: ThenAcceptBoth}
+      "runAfterBoth(Ljava/util/concurrent/CompletionStage;Ljava/lang/Runnable;)Ljava/util/concurrent/CompletableFuture;": {go: RunAfterBoth}
+      "exceptionally(Ljava/util/function/Function;)Ljava/util/concurrent/CompletableFuture;": {go: Exceptionally}
+      "handle(Ljava/util/function/BiFunction;)Ljava/util/concurrent/CompletableFuture;": {go: Handle}
+      "handleAsync(Ljava/util/function/BiFunction;)Ljava/util/concurrent/CompletableFuture;": {go: HandleAsync}
+      "whenComplete(Ljava/util/function/BiConsumer;)Ljava/util/concurrent/CompletableFuture;": {go: WhenComplete}
+
+  java/util/concurrent/CompletionException:
+    go: java.Throwable
+    embed: java.CompletionException
+    supers: [java/lang/RuntimeException]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+      "<init>(Ljava/lang/Throwable;)V": {go: InitC}
+
+  java/util/concurrent/CancellationException:
+    go: java.Throwable
+    embed: java.CancellationException
+    supers: [java/lang/IllegalStateException]
+    members:
+      "<init>()V": {go: Init0}
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+
+  java/util/concurrent/RejectedExecutionException:
+    go: java.Throwable
+    embed: java.RejectedExecutionException
+    supers: [java/lang/RuntimeException]
+    members:
+      "<init>()V": {go: Init0}
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+      "<init>(Ljava/lang/Throwable;)V": {go: InitC}

@@ -303,29 +303,181 @@ func RunMainThread(main func(th *Thread)) {
 
 // Monitors.
 
+// rlock is a lock owned by a logical thread and re-entrant for it:
+// the core of object monitors and of ReentrantLock. Waiting for it
+// can be timed and interrupted.
+type rlock struct {
+	mu       sync.Mutex
+	owner    *Thread
+	count    int32
+	released chan struct{} // closed when the lock becomes free; nil when nobody waits
+}
+
+// acquire takes the lock count times. d < 0 waits without limit,
+// d == 0 only tries; it reports whether the lock was taken. When
+// interruptible, an interrupt ends the wait with InterruptedException.
+func (l *rlock) acquire(th *Thread, count int32, d time.Duration, interruptible bool) bool {
+	var deadline <-chan time.Time
+	for {
+		l.mu.Lock()
+		if l.owner == nil || l.owner == th {
+			l.owner = th
+			l.count += count
+			l.mu.Unlock()
+			return true
+		}
+		if d == 0 {
+			l.mu.Unlock()
+			return false
+		}
+		if l.released == nil {
+			l.released = make(chan struct{})
+		}
+		ch := l.released
+		l.mu.Unlock()
+		if d > 0 && deadline == nil {
+			timer := time.NewTimer(d)
+			defer timer.Stop()
+			deadline = timer.C
+		}
+		var wake <-chan struct{}
+		if interruptible {
+			wake = th.wakeCh()
+		}
+		select {
+		case <-ch:
+		case <-deadline:
+			return false
+		case <-wake:
+			th.interrupted.Store(false)
+			panic(New0((*InterruptedException).Init0))
+		}
+	}
+}
+
+// freeLocked marks the lock free and wakes the threads waiting for
+// it. l.mu is held.
+func (l *rlock) freeLocked() {
+	l.owner, l.count = nil, 0
+	if l.released != nil {
+		close(l.released)
+		l.released = nil
+	}
+}
+
+// release undoes one acquisition; it reports false when th is not the
+// owner.
+func (l *rlock) release(th *Thread) bool {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.owner != th {
+		return false
+	}
+	if l.count--; l.count == 0 {
+		l.freeLocked()
+	}
+	return true
+}
+
+func (l *rlock) heldBy(th *Thread) bool {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.owner == th
+}
+
+// waitSet is the threads waiting on a monitor or a Condition. It is
+// guarded by the lock's mu.
+type waitSet struct{ waiters []chan struct{} }
+
+// await releases the lock, waits to be signalled (or for d, when
+// d > 0, or for an interrupt), and takes the lock again. It reports
+// whether the thread was signalled; ok is false when th does not own
+// the lock.
+func (l *rlock) await(th *Thread, ws *waitSet, d time.Duration, interruptible bool) (signalled, ok bool) {
+	l.mu.Lock()
+	if l.owner != th {
+		l.mu.Unlock()
+		return false, false
+	}
+	if interruptible && th.interrupted.Swap(false) {
+		l.mu.Unlock()
+		panic(New0((*InterruptedException).Init0))
+	}
+	ch := make(chan struct{})
+	ws.waiters = append(ws.waiters, ch)
+	saved := l.count
+	l.freeLocked()
+	l.mu.Unlock()
+
+	var timeout <-chan time.Time
+	if d > 0 {
+		timer := time.NewTimer(d)
+		defer timer.Stop()
+		timeout = timer.C
+	}
+	var wake <-chan struct{}
+	if interruptible {
+		wake = th.wakeCh()
+	}
+	interrupted := false
+	select {
+	case <-ch:
+	case <-timeout:
+	case <-wake:
+		interrupted = true
+	}
+	l.mu.Lock()
+	select {
+	case <-ch:
+		signalled = true
+	default:
+		for i, w := range ws.waiters {
+			if w == ch {
+				ws.waiters = append(ws.waiters[:i], ws.waiters[i+1:]...)
+				break
+			}
+		}
+	}
+	l.mu.Unlock()
+	l.acquire(th, saved, -1, false)
+	if interrupted && !signalled {
+		th.interrupted.Store(false)
+		panic(New0((*InterruptedException).Init0))
+	}
+	return signalled, true
+}
+
+// signal wakes the longest waiter, or all of them.
+func (l *rlock) signal(th *Thread, ws *waitSet, all bool) bool {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.owner != th {
+		return false
+	}
+	for len(ws.waiters) > 0 {
+		close(ws.waiters[0])
+		ws.waiters = ws.waiters[1:]
+		if !all {
+			break
+		}
+	}
+	return true
+}
+
 // Monitor is an object's monitor: re-entrant for its owner, with a
 // wait set.
 type Monitor struct {
-	mu      sync.Mutex
-	free    *sync.Cond
-	owner   *Thread
-	count   int32
-	waiters []chan struct{}
-}
-
-func newMonitor() *Monitor {
-	m := &Monitor{}
-	m.free = sync.NewCond(&m.mu)
-	return m
+	rlock
+	ws waitSet
 }
 
 // monitor returns the object's monitor, created on first use.
 func (o *Object) monitor() *Monitor {
-	p := (*unsafe.Pointer)(unsafe.Pointer(&o.mon))
+	p := &o.mon
 	if m := (*Monitor)(atomic.LoadPointer(p)); m != nil {
 		return m
 	}
-	m := newMonitor()
+	m := &Monitor{}
 	if atomic.CompareAndSwapPointer(p, nil, unsafe.Pointer(m)) {
 		return m
 	}
@@ -349,7 +501,7 @@ func monitorOf(x any) *Monitor {
 	if m, ok := otherMonitors.Load(key); ok {
 		return m.(*Monitor)
 	}
-	m, _ := otherMonitors.LoadOrStore(key, newMonitor())
+	m, _ := otherMonitors.LoadOrStore(key, &Monitor{})
 	return m.(*Monitor)
 }
 
@@ -364,40 +516,19 @@ func MonitorEnter(th *Thread, x any, msg string) *Monitor {
 		panic(NewNullPointerException(msg))
 	}
 	m := monitorOf(x)
-	m.enter(th, 1)
+	m.acquire(th, 1, -1, false)
 	return m
-}
-
-func (m *Monitor) enter(th *Thread, count int32) {
-	m.mu.Lock()
-	for m.owner != nil && m.owner != th {
-		m.free.Wait()
-	}
-	m.owner = th
-	m.count += count
-	m.mu.Unlock()
 }
 
 // Exit leaves the monitor.
 func (m *Monitor) Exit(th *Thread) {
-	m.mu.Lock()
-	if m.owner != th {
-		m.mu.Unlock()
-		panic(New1((*IllegalMonitorStateException).InitM, "current thread is not owner"))
+	if !m.release(th) {
+		panic(notOwner())
 	}
-	m.count--
-	if m.count == 0 {
-		m.owner = nil
-		m.free.Signal()
-	}
-	m.mu.Unlock()
 }
 
-func (m *Monitor) owned(th *Thread) {
-	if m.owner != th {
-		m.mu.Unlock()
-		panic(New1((*IllegalMonitorStateException).InitM, "current thread is not owner"))
-	}
+func notOwner() Throwable {
+	return New1((*IllegalMonitorStateException).InitM, "current thread is not owner")
 }
 
 // Wait is Object.wait().
@@ -409,69 +540,25 @@ func WaitMillis(th *Thread, x any, millis int64) {
 		panic(NewIllegalArgumentException("timeout value is negative"))
 	}
 	m := monitorOf(x)
-	m.mu.Lock()
-	m.owned(th)
-	if th.interrupted.Swap(false) {
-		m.mu.Unlock()
-		panic(New0((*InterruptedException).Init0))
-	}
-	ch := make(chan struct{})
-	m.waiters = append(m.waiters, ch)
-	saved := m.count
-	m.count, m.owner = 0, nil
-	m.free.Signal()
-	m.mu.Unlock()
-
-	var timeout <-chan time.Time
-	if millis > 0 {
-		timer := time.NewTimer(time.Duration(millis) * time.Millisecond)
-		defer timer.Stop()
-		timeout = timer.C
-	}
-	interrupted := false
-	select {
-	case <-ch:
-	case <-timeout:
-	case <-th.wakeCh():
-		interrupted = true
-	}
-	m.mu.Lock()
-	for i, w := range m.waiters {
-		if w == ch {
-			m.waiters = append(m.waiters[:i], m.waiters[i+1:]...)
-			break
-		}
-	}
-	m.mu.Unlock()
-	m.enter(th, saved)
-	if interrupted {
-		th.interrupted.Store(false)
-		panic(New0((*InterruptedException).Init0))
+	if _, ok := m.await(th, &m.ws, time.Duration(millis)*time.Millisecond, true); !ok {
+		panic(notOwner())
 	}
 }
 
 // Notify is Object.notify: it wakes the longest waiter.
 func Notify(th *Thread, x any) {
 	m := monitorOf(x)
-	m.mu.Lock()
-	m.owned(th)
-	if len(m.waiters) > 0 {
-		close(m.waiters[0])
-		m.waiters = m.waiters[1:]
+	if !m.signal(th, &m.ws, false) {
+		panic(notOwner())
 	}
-	m.mu.Unlock()
 }
 
 // NotifyAll is Object.notifyAll.
 func NotifyAll(th *Thread, x any) {
 	m := monitorOf(x)
-	m.mu.Lock()
-	m.owned(th)
-	for _, w := range m.waiters {
-		close(w)
+	if !m.signal(th, &m.ws, true) {
+		panic(notOwner())
 	}
-	m.waiters = nil
-	m.mu.Unlock()
 }
 
 // HoldsLock is Thread.holdsLock.
@@ -479,10 +566,7 @@ func HoldsLock(th *Thread, x any) bool {
 	if x == nil {
 		panic(NewNullPointerException(NullString))
 	}
-	m := monitorOf(x)
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	return m.owner == th
+	return monitorOf(x).heldBy(th)
 }
 
 // Volatile fields. Go has no volatile; a volatile field is read and

@@ -1,0 +1,29 @@
+answer=42 answer=42 true false 6
+42 21
+true null first
+false absent []
+true false value 5
+[len:5, three, two:value, one:value]
+late:value
+join: CompletionException(java.lang.IllegalStateException: boom) <- IllegalStateException(boom)
+get: ExecutionException(java.lang.IllegalStateException: boom) <- IllegalStateException(boom)
+true true false
+-1 null/CompletionException(java.lang.IllegalStateException: boom) <- IllegalStateException(boom)
+downstream: CompletionException(java.lang.IllegalStateException: boom) <- IllegalStateException(boom)
+89
+direct join: CompletionException(java.lang.IllegalArgumentException: direct) <- IllegalArgumentException(direct)
+direct get: ExecutionException(java.lang.IllegalArgumentException: direct) <- IllegalArgumentException(direct)
+IllegalArgumentException(direct)
+CompletionException(java.lang.IllegalArgumentException: direct) <- IllegalArgumentException(direct)
+5 [5/null, null/RuntimeException(f)] true
+CompletionException(java.lang.ArithmeticException: / by zero) <- ArithmeticException(/ by zero)
+true true true true
+cancelled join
+cancelled get
+timeout false
+fallback
+orTimeout: TimeoutException
+true/true
+true
+true null
+2500

@@ -1405,6 +1405,11 @@ func (f *fn) lambda(n *frontend.Node) (string, *jtype) {
 		}
 	} else {
 		body = f.blockBody(b)
+		if tr.repOf(sig.result) != rVoid && !endsInJump(b) {
+			// Java knows the block cannot complete normally (it ends in
+			// a try whose every path returns); Go does not.
+			body += "panic(\"unreachable\")\n"
+		}
 	}
 	f.frames = f.frames[:len(f.frames)-1]
 	f.th = savedTh

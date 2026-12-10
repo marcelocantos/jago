@@ -1,0 +1,17 @@
+runnable on pool-1-thread-1
+6765 job-7@pool-1-thread-1 null done-marker true false
+java.lang.IllegalArgumentException: bad input | IllegalArgumentException | bad input
+timeout null false
+true true true false
+cancelled
+slow false
+true true true
+rejected
+31996000
+1,4,9,16,25,
+20
+pool-3-thread-1 pool-3-thread-2
+0 true
+2 interrupted true
+42
+true

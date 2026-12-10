@@ -1,6 +1,7 @@
 | Service | Clone | Build | Jar | Dependencies | Boot | Ready (HTTP) | First failure |
 |---|---|---|---|---|---|---|---|
 | alf.io | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |
+| jeecg | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |
 | mall-admin | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |
 | metersphere | FAIL | blocked | blocked | blocked | blocked | blocked | error: RPC failed; curl 56 Recv failure: Connection reset by peer |
 | reitti-oldest | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |

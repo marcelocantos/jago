@@ -1386,8 +1386,11 @@ measurement then took about eight minutes. And jeecg and novel, which
 the third freeze holds out, had been built and measured under earlier
 freezes: their outputs are deleted from the tree, but they remain in
 the repository's history, and the clerk's `corpus/DECISIONS.md` says
-so. No later claim about held-out families should be read as if those
-two were unseen.
+so. (Corrected by the census review: piggymetrics and xxl-job had
+census outputs too, under the first freeze, commit 885adf5f, removed
+in f6dd3ded. Of the five held-out families only alf.io has never had
+a census output in this repository.) No later claim about held-out
+families should be read as if those four were unseen.
 
 **Limits of the measure**, restated: it counts the framework seam and
 open JVM primitives; it assumes the faithful lane can translate every
@@ -1395,3 +1398,71 @@ application method and JDK call (optimistic: the translator's own
 reviews show it cannot yet); it takes the HTTP method as the sign of
 a write; and the closure counts start-up-time consumers as
 cross-cutting (pessimistic, bounded by the second reading).
+
+## J34. The census after its review: what stands, what was wrong, what is not decided
+
+**The review** ([reviews/T7-review.md](reviews/T7-review.md), GPT-6.2
+Astra) reproduced the committed census byte for byte, twice, and
+recomputed the criterion from the service files: the pre-registered
+result stands. It kept 🎯T7 open (criteria 4 and 5 met; 1, 2 and 3
+partly) and found defects in my tool, which I fixed and reran
+(commit below; this is the run now in `docs/census/`):
+
+- Twenty-one HTTP mappings were missed (handlers inherited from an
+  interface's default methods, as in ShenYu; a plugin jar of nacos
+  that mixes project classes with shaded dependencies) and three were
+  invented (a method with two mapping annotations gets one mapping in
+  Spring). Message entry points declared on the class (`@RabbitHandler`
+  under a class-level `@RabbitListener`), WebSocket endpoint callbacks
+  and listener interfaces were not operations. All fixed; module
+  adoption is now per class.
+- 667 of 1,085 primitive labels named a member that does not exist:
+  a call on a subtype of a wholly denied JDK type was named as the
+  supertype's member (`javax.naming.Referenceable.resetStat` for
+  Druid's own method). Fixed: the call is named by its real owner.
+  The reviewer showed that granting all 667 for free changes neither
+  reading.
+
+**The rerun.** 13 services, 3,544 operations (1,904 writes), 4,077
+distinct blockers; 364 common; with them supported 1 operation and no
+write closes; own-call-tree reading 229 operations and 119 writes
+(6.3%). The verdict is unchanged. This rerun has not been reviewed.
+
+**Not fixed, so T7 stays open.** Criterion 3's second half ("how
+often two environments of one service need different code") is not
+measured at all: the census does not compare reference
+configurations. Criterion 1's keys: a custom condition is recorded
+as opaque without tracing the keys it reads (the build pipeline's
+rework is adding that). The write classification by HTTP method errs
+both ways (the reviewer's sample: about 369 false writes and 236
+missed ones of 3,499 operations).
+
+**What the result does and does not decide (the reviewer's reading,
+which I adopt for the report).** Decided: supporting every
+individually common blocker closes no write on this corpus, and that
+holds for thresholds of 2 to 6 services, with the mislabelled
+primitives granted, and with everything the existing packs model
+credited. Not decided, because the result reverses: counting only
+each handler's own call tree, one write in ten closes at a threshold
+of four services (10.5%) and one in five on the corpus without its
+three largest services (19.5%); supporting whole framework families
+instead of single members, one in ten closes at the fifteenth family
+and half at the twenty-fifth; and 137 labels beyond the common set
+would cover every recorded write of two services (205 writes). The
+reviewer's sentence: "Supporting every individually common blocker
+fails the preregistered write-closure test on this freeze"; the
+unqualified "the lane ladder fails as the headline strategy" is too
+strong, because it folds in two open questions: which code really
+applies to an operation, and what a pack supplies as a whole. The
+generated report now says the first and points to the review for the
+rest. T7's own text, which is the owner's, says to record the outcome
+as a failure of the lane ladder as the headline strategy; I record it
+so, with this qualification beside it.
+
+**For the owner.** The census points at two changes of approach
+rather than at abandoning the ladder: build packs per family and
+measure closure per family; and choose cohorts of whole services
+(the nearest are small: the two PetClinics, kkfileview, then
+litemall and mall-admin) rather than the common head across all.
+Both are predictions about coverage, not conversions; the acceptance
+test for either is still a translated write matching a JVM recording.

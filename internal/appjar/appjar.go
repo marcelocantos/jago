@@ -431,6 +431,30 @@ func (app *App) AdoptModules(own func(jar string, classes []string) bool) []stri
 	return adopted
 }
 
+// AdoptClasses makes individual dependency classes the application's
+// own, whatever jar holds them: a module may be packaged with shaded
+// copies of its dependencies, and then only some of the jar's classes
+// are the project's. The jars that gave a class are returned, sorted,
+// and added to Modules.
+func (app *App) AdoptClasses(own func(class string) bool) []string {
+	jars := map[string]bool{}
+	for name, e := range app.Classes {
+		if e.Origin != OriginApp && own(name) {
+			jars[e.Origin] = true
+			e.Module = e.Origin
+			e.Origin = OriginApp
+		}
+	}
+	var out []string
+	for jar := range jars {
+		out = append(out, jar)
+	}
+	sort.Strings(out)
+	app.Modules = append(app.Modules, out...)
+	sort.Strings(app.Modules)
+	return out
+}
+
 // AppClasses returns the names of the application's own classes, sorted.
 func (app *App) AppClasses() []string {
 	var out []string

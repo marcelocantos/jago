@@ -55,7 +55,7 @@ func runCensus(args []string) error {
 			if err != nil {
 				return err
 			}
-			modules = app.AdoptModules(census.OwnModule(project))
+			modules = app.AdoptClasses(func(class string) bool { return project[class] })
 		}
 		m := census.Measure(filepath.Base(*jarFlag), app, cat, model)
 		m.Modules = modules
@@ -182,7 +182,7 @@ func measureService(s *census.CorpusService, jar, work string) (*census.Service,
 	if err != nil {
 		return nil, err
 	}
-	modules := app.AdoptModules(census.OwnModule(project))
+	modules := app.AdoptClasses(func(class string) bool { return project[class] })
 	m := census.Measure(s.Name, app, cat, model)
 	m.Modules = modules
 	m.BootMajor = s.BootMajor

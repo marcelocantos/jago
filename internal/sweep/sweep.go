@@ -629,14 +629,24 @@ func (s *sweeper) primitiveFor(m classfile.MemberRef, prims map[string]*packs.Pr
 		if s.benign[o+"."+m.Name] || s.benign[o+".*"] {
 			return nil
 		}
+		// The call is named by its own owner and member. When what is
+		// denied is a supertype, the member may be the subtype's own:
+		// naming it as the supertype's would invent a member the JDK
+		// does not have (the census review found 667 such names).
+		named := func(category string) *packs.Primitive {
+			if o == m.Owner {
+				return &packs.Primitive{Owner: o, Name: m.Name, Category: category, Static: "never"}
+			}
+			return &packs.Primitive{Owner: m.Owner, Name: m.Name + " (on a subtype of " + o + ")", Category: category, Static: "never"}
+		}
 		for _, t := range s.cat.DynamicTypes {
 			if o == t {
-				return &packs.Primitive{Owner: o, Name: m.Name, Category: "dynamic-type", Static: "never"}
+				return named("dynamic-type")
 			}
 		}
 		for _, pkg := range s.cat.DynamicPackages {
 			if strings.HasPrefix(o, pkg.Prefix) {
-				return &packs.Primitive{Owner: o, Name: m.Name, Category: pkg.Category, Static: "never"}
+				return named(pkg.Category)
 			}
 		}
 	}

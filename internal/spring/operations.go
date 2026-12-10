@@ -23,6 +23,8 @@ const (
 	AnnKafkaListener   = "org/springframework/kafka/annotation/KafkaListener"
 	AnnRabbitListener  = "org/springframework/amqp/rabbit/annotation/RabbitListener"
 	AnnJmsListener     = "org/springframework/jms/annotation/JmsListener"
+	AnnRabbitHandler   = "org/springframework/amqp/rabbit/annotation/RabbitHandler"
+	AnnKafkaHandler    = "org/springframework/kafka/annotation/KafkaHandler"
 	AnnTransactional   = "org/springframework/transaction/annotation/Transactional"
 	AnnConfiguration   = "org/springframework/context/annotation/Configuration"
 	AnnBean            = "org/springframework/context/annotation/Bean"
@@ -72,12 +74,54 @@ func (ix *Index) Operations() []Operation {
 		classMapping := ix.Find(typeAnns, AnnRequestMapping)
 		classBody := ix.Has(typeAnns, AnnResponseBody)
 
+		// A listener annotation on the class makes its handler methods
+		// the entry points; a WebSocket endpoint's are its message
+		// callbacks.
+		classListener := map[string]*Merged{AnnRabbitHandler: ix.Find(typeAnns, AnnRabbitListener), AnnKafkaHandler: ix.Find(typeAnns, AnnKafkaListener)}
+		var endpoint *Merged
+		for _, ann := range serverEndpoints {
+			if e := ix.Find(typeAnns, ann); e != nil {
+				endpoint = e
+			}
+		}
+		// Callbacks the application implements for a framework that
+		// delivers messages: the method is the entry point.
+		for iface, method := range messageCallbacks {
+			if !ix.IsA(name, iface) {
+				continue
+			}
+			for _, m := range ix.declaredAndInherited(name) {
+				if m.Name == method && m.Access&classfile.AccAbstract == 0 {
+					out = append(out, Operation{Name: "message " + name + "." + m.Name, Kind: "listener", Class: name, Method: m.Name + m.Descriptor})
+				}
+			}
+		}
+
 		for _, m := range ix.declaredAndInherited(name) {
 			anns := ix.MethodAnnotations(name, m)
 			handler := m.Name + m.Descriptor
 			if isController {
-				for _, rm := range ix.FindAll(anns, AnnRequestMapping) {
-					out = append(out, ix.httpOperations(name, handler, classMapping, rm, classBody || ix.Has(anns, AnnResponseBody))...)
+				// A method that carries two mapping annotations gets one
+				// mapping: Spring takes the first and logs the other.
+				if all := ix.FindAll(anns, AnnRequestMapping); len(all) > 0 {
+					out = append(out, ix.httpOperations(name, handler, classMapping, all[0], classBody || ix.Has(anns, AnnResponseBody))...)
+				}
+			}
+			for handlerAnn, listener := range classListener {
+				if listener != nil && ix.Has(anns, handlerAnn) {
+					src := strings.Join(append(listener.Attrs.Strings("topics"), listener.Attrs.Strings("queues")...), ",")
+					kind := "rabbit"
+					if handlerAnn == AnnKafkaHandler {
+						kind = "kafka"
+					}
+					out = append(out, Operation{Name: strings.TrimSpace(kind + " " + src + " " + name + "." + m.Name), Kind: "listener", Class: name, Method: handler})
+				}
+			}
+			if endpoint != nil {
+				for _, ann := range endpointMessages {
+					if ix.Has(anns, ann) {
+						out = append(out, Operation{Name: strings.TrimSpace("websocket " + strings.Join(endpoint.Attrs.Strings("value"), ",") + " " + name + "." + m.Name), Kind: "listener", Class: name, Method: handler})
+					}
 				}
 			}
 			if ix.Has(anns, AnnScheduled) {
@@ -97,18 +141,56 @@ func (ix *Index) Operations() []Operation {
 		}
 		return out[i].Class+out[i].Method < out[j].Class+out[j].Method
 	})
-	return out
+	// One entry point found by two rules (a handler that implements two
+	// callback interfaces naming the same method) is one operation.
+	unique := out[:0]
+	for i, op := range out {
+		if i > 0 && op.Name == out[i-1].Name && op.Class == out[i-1].Class && op.Method == out[i-1].Method {
+			continue
+		}
+		unique = append(unique, op)
+	}
+	return unique
 }
 
-// declaredAndInherited returns a class's methods and those it inherits
-// from application superclasses (a controller may inherit handlers),
-// most-derived first, without overridden duplicates.
+// serverEndpoints are the annotations that make a class a WebSocket
+// endpoint, and endpointMessages those that mark its message callback.
+var (
+	serverEndpoints  = []string{"jakarta/websocket/server/ServerEndpoint", "javax/websocket/server/ServerEndpoint"}
+	endpointMessages = []string{"jakarta/websocket/OnMessage", "javax/websocket/OnMessage"}
+)
+
+// messageCallbacks maps an interface a message framework calls to the
+// method it calls.
+var messageCallbacks = map[string]string{
+	"org/springframework/data/redis/connection/MessageListener":       "onMessage",
+	"org/apache/rocketmq/spring/core/RocketMQListener":                "onMessage",
+	"org/springframework/amqp/core/MessageListener":                   "onMessage",
+	"org/springframework/kafka/listener/MessageListener":              "onMessage",
+	"jakarta/jms/MessageListener":                                     "onMessage",
+	"javax/jms/MessageListener":                                       "onMessage",
+	"org/springframework/web/socket/WebSocketHandler":                 "handleMessage",
+	"org/springframework/web/socket/handler/TextWebSocketHandler":     "handleTextMessage",
+	"org/springframework/web/socket/handler/BinaryWebSocketHandler":   "handleBinaryMessage",
+	"org/springframework/web/socket/handler/AbstractWebSocketHandler": "handleTextMessage",
+	"org/springframework/messaging/MessageHandler":                    "handleMessage",
+	"org/eclipse/paho/client/mqttv3/MqttCallback":                     "messageArrived",
+}
+
+// declaredAndInherited returns a class's methods, those it inherits
+// from application superclasses (a controller may inherit handlers)
+// and the default methods of the application interfaces it implements
+// (a mapping may be declared once on an interface default), most
+// derived first, without overridden duplicates.
 func (ix *Index) declaredAndInherited(name string) []*classfile.Member {
 	var out []*classfile.Member
 	seen := map[string]bool{}
-	for e, ok := ix.App.Classes[name]; ok; e, ok = ix.App.Classes[e.Class.Super] {
-		for _, m := range e.Class.Methods {
+	take := func(c *classfile.Class, defaultsOnly bool) {
+		for _, m := range c.Methods {
 			if m.Name == "<init>" || m.Name == "<clinit>" || m.Access&(classfile.AccSynthetic|classfile.AccBridge|classfile.AccStatic) != 0 {
+				continue
+			}
+			if defaultsOnly && m.Access&classfile.AccAbstract != 0 {
 				continue
 			}
 			k := m.Name + m.Descriptor
@@ -116,6 +198,14 @@ func (ix *Index) declaredAndInherited(name string) []*classfile.Member {
 				seen[k] = true
 				out = append(out, m)
 			}
+		}
+	}
+	for e, ok := ix.App.Classes[name]; ok; e, ok = ix.App.Classes[e.Class.Super] {
+		take(e.Class, false)
+	}
+	for _, sup := range ix.Supers(name) {
+		if e, ok := ix.App.Classes[sup]; ok && e.Class.Access&classfile.AccInterface != 0 {
+			take(e.Class, true)
 		}
 	}
 	return out

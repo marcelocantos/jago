@@ -10,14 +10,14 @@
  ],
  "totals": {
   "services_measured": 13,
-  "operations": 3499,
-  "write_operations": 1863,
+  "operations": 3544,
+  "write_operations": 1904,
   "operations_closing": 0,
   "write_operations_closing": 0,
   "open_sites": 165620,
   "distinct_framework_types": 3719,
   "distinct_framework_members": 11518,
-  "distinct_blockers": 3887
+  "distinct_blockers": 4077
  },
  "framework_types_by_services": [
   {
@@ -61545,6 +61545,10 @@
    "count": 6
   },
   {
+   "name": "org/springframework/stereotype/Repository",
+   "count": 6
+  },
+  {
    "name": "io/netty/channel/ChannelFutureListener",
    "count": 5
   },
@@ -61698,6 +61702,10 @@
   },
   {
    "name": "net/bytebuddy/implementation/bind/annotation/RuntimeType",
+   "count": 4
+  },
+  {
+   "name": "org/apache/ibatis/annotations/Mapper",
    "count": 4
   },
   {
@@ -64989,6 +64997,10 @@
    "count": 1
   },
   {
+   "name": "org/springframework/context/annotation/Scope",
+   "count": 1
+  },
+  {
    "name": "org/springframework/context/event/EventListenerFactory",
    "count": 1
   },
@@ -65367,12 +65379,12 @@
    "count": 332
   },
   {
-   "name": "framework-type org/apache/commons/logging/Log",
-   "count": 221
+   "name": "framework-type org/apache/ibatis/annotations/Mapper",
+   "count": 223
   },
   {
-   "name": "framework-type org/apache/ibatis/annotations/Mapper",
-   "count": 207
+   "name": "framework-type org/apache/commons/logging/Log",
+   "count": 221
   },
   {
    "name": "framework-type org/springframework/core/env/ConfigurableEnvironment",
@@ -65380,7 +65392,7 @@
   },
   {
    "name": "framework-type org/springframework/boot/context/properties/ConfigurationProperties",
-   "count": 150
+   "count": 147
   },
   {
    "name": "framework-type io/swagger/annotations/Api",
@@ -65439,6 +65451,10 @@
    "count": 30
   },
   {
+   "name": "framework-type com/fasterxml/jackson/databind/ObjectMapper",
+   "count": 26
+  },
+  {
    "name": "framework-type jakarta/persistence/EntityManager",
    "count": 26
   },
@@ -65447,16 +65463,16 @@
    "count": 26
   },
   {
-   "name": "framework-type com/fasterxml/jackson/databind/ObjectMapper",
-   "count": 25
-  },
-  {
    "name": "framework-type org/apache/ibatis/session/SqlSessionFactory",
    "count": 25
   },
   {
    "name": "framework-type org/springframework/boot/CommandLineRunner",
    "count": 23
+  },
+  {
+   "name": "framework-type org/springframework/data/redis/connection/MessageListener",
+   "count": 21
   },
   {
    "name": "framework-type org/springframework/beans/BeanUtils",
@@ -65527,12 +65543,12 @@
    "count": 8
   },
   {
-   "name": "framework-type org/springframework/data/redis/connection/MessageListener",
+   "name": "framework-type org/springframework/security/core/CredentialsContainer",
    "count": 8
   },
   {
-   "name": "framework-type org/springframework/security/core/CredentialsContainer",
-   "count": 8
+   "name": "framework-type jakarta/websocket/server/ServerEndpoint",
+   "count": 7
   },
   {
    "name": "framework-type org/springframework/context/ApplicationContextInitializer",
@@ -65563,7 +65579,15 @@
    "count": 6
   },
   {
+   "name": "framework-type org/jspecify/annotations/NullMarked",
+   "count": 5
+  },
+  {
    "name": "framework-type org/springframework/data/mongodb/core/mapping/Document",
+   "count": 5
+  },
+  {
+   "name": "framework-type org/springframework/web/servlet/mvc/method/annotation/SseEmitter",
    "count": 5
   },
   {
@@ -65583,15 +65607,15 @@
    "count": 4
   },
   {
-   "name": "framework-type org/springframework/web/servlet/mvc/method/annotation/SseEmitter",
-   "count": 4
-  },
-  {
    "name": "jvm-primitive java/util/ServiceLoader.load",
    "count": 4
   },
   {
    "name": "framework-type jakarta/xml/bind/annotation/XmlElement",
+   "count": 3
+  },
+  {
+   "name": "framework-type org/springframework/amqp/rabbit/annotation/RabbitListener",
    "count": 3
   },
   {
@@ -65612,10 +65636,6 @@
   },
   {
    "name": "framework-type com/fasterxml/jackson/databind/node/ArrayNode",
-   "count": 2
-  },
-  {
-   "name": "framework-type jakarta/websocket/server/ServerEndpoint",
    "count": 2
   },
   {
@@ -65687,6 +65707,10 @@
    "count": 1
   },
   {
+   "name": "framework-type javax/websocket/server/ServerEndpoint",
+   "count": 1
+  },
+  {
    "name": "framework-type org/hibernate/validator/constraints/Length",
    "count": 1
   },
@@ -65711,7 +65735,15 @@
    "count": 1
   },
   {
+   "name": "framework-type org/springframework/web/socket/handler/TextWebSocketHandler",
+   "count": 1
+  },
+  {
    "name": "framework-type reactor/core/publisher/Sinks$One",
+   "count": 1
+  },
+  {
+   "name": "jvm-primitive com/alibaba/nacos/plugin/datasource/proxy/MapperProxy.createSingleProxy (on a subtype of java/lang/reflect/InvocationHandler)",
    "count": 1
   },
   {
@@ -65723,7 +65755,11 @@
    "count": 1
   },
   {
-   "name": "jvm-primitive java/lang/reflect/InvocationHandler.createSingleProxy",
+   "name": "missing-code cn/iocoder/yudao/framework/websocket/core/handler/JsonWebSocketMessageHandler.handleMessage(Lorg/springframework/web/socket/WebSocketSession;Lorg/springframework/web/socket/WebSocketMessage;)V",
+   "count": 1
+  },
+  {
+   "name": "missing-code cn/iocoder/yudao/framework/websocket/core/session/WebSocketSessionHandlerDecorator.handleMessage(Lorg/springframework/web/socket/WebSocketSession;Lorg/springframework/web/socket/WebSocketMessage;)V",
    "count": 1
   }
  ],
@@ -65808,28 +65844,28 @@
   },
   {
    "blockers_supported": 2400,
-   "operations_closing": 926,
-   "write_operations_closing": 560,
+   "operations_closing": 936,
+   "write_operations_closing": 570,
    "services_fully_closing": 0
   },
   {
-   "blockers_supported": 3887,
-   "operations_closing": 3499,
-   "write_operations_closing": 1863,
+   "blockers_supported": 4077,
+   "operations_closing": 3544,
+   "write_operations_closing": 1904,
    "services_fully_closing": 13
   }
  ],
  "verdict": {
   "dense_head": false,
-  "blockers_covering_half_of_uses": 733,
-  "blockers_needed_for_half_of_writes": 2456,
-  "blockers_needed_for_half_of_operations": 2665,
-  "common_blockers": 366,
+  "blockers_covering_half_of_uses": 762,
+  "blockers_needed_for_half_of_writes": 2867,
+  "blockers_needed_for_half_of_operations": 2867,
+  "common_blockers": 364,
   "write_operations_closing_with_common_supported": 0,
   "operations_closing_with_common_supported": 1,
   "lane_ladder_fails_as_headline": true,
   "write_operations_closing_with_common_supported_own_call_tree_only": 119,
   "operations_closing_with_common_supported_own_call_tree_only": 229,
-  "statement": "13 services measured, 3499 operations (1863 writes), 3887 distinct blockers. Today 0 operations close (0 writes). The distribution does not have a dense head: it takes 733 of 3887 blockers to account for half of all uses. 366 blockers are common (used by at least 5 of the 13 services). With all of them supported, 1 of 3499 operations and 0 of 1863 write operations close. Half of all operations close once the 2665 most widely used blockers are supported; half of the write operations once 2456 are. By the criterion fixed before the census, this is a failure of the lane ladder as the headline strategy: supporting what is common leaves more than nine write operations in ten on Java. For information, and not the criterion: counting only the blockers in each handler's own call tree, and none of the code Spring applies around every request, 229 of 3499 operations and 119 of 1863 write operations would close with the common blockers supported."
+  "statement": "13 services measured, 3544 operations (1904 writes), 4077 distinct blockers. Today 0 operations close (0 writes). The distribution does not have a dense head: it takes 762 of 4077 blockers to account for half of all uses. 364 blockers are common (used by at least 5 of the 13 services). With all of them supported, 1 of 3544 operations and 0 of 1904 write operations close. Half of all operations close once the 2867 most widely used blockers are supported; half of the write operations once 2867 are. Supporting every individually common blocker fails the write-closure test fixed before the census (fewer than one write in ten closing): it leaves more than nine write operations in ten on Java. Target T7 records that outcome as a failure of the lane ladder as the headline strategy; what the test does and does not decide is in the limits below. For information, and not the criterion: counting only the blockers in each handler's own call tree, and none of the code Spring applies around every request, 229 of 3544 operations and 119 of 1904 write operations would close with the common blockers supported."
  }
 }

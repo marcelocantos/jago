@@ -299,7 +299,7 @@ func Aggregate(r *Report) {
 	fmt.Fprintf(&sb, "%d blockers are common (used by at least %d of the %d services). With all of them supported, %d of %d operations and %d of %d write operations close. ", v.CommonBlockers, threshold, t.Services, v.OpsClosingWithCommon, t.Operations, v.WritesClosingWithCommon, t.WriteOperations)
 	fmt.Fprintf(&sb, "Half of all operations close once the %d most widely used blockers are supported; half of the write operations once %d are. ", v.ForHalfOfOps, v.ForHalfOfWrites)
 	if v.LadderFails {
-		sb.WriteString("By the criterion fixed before the census, this is a failure of the lane ladder as the headline strategy: supporting what is common leaves more than nine write operations in ten on Java.")
+		sb.WriteString("Supporting every individually common blocker fails the write-closure test fixed before the census (fewer than one write in ten closing): it leaves more than nine write operations in ten on Java. Target T7 records that outcome as a failure of the lane ladder as the headline strategy; what the test does and does not decide is in the limits below.")
 	} else {
 		sb.WriteString("By the criterion fixed before the census (fewer than one write in ten closing with every common blocker supported), the lane ladder is not refuted.")
 	}

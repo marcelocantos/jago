@@ -116,6 +116,7 @@
   "org/springframework/jmx/export/annotation/ManagedOperation",
   "org/springframework/jmx/export/annotation/ManagedResource",
   "org/springframework/security/access/prepost/PreAuthorize",
+  "org/springframework/stereotype/Repository",
   "org/springframework/transaction/annotation/Transactional",
   "org/springframework/validation/annotation/Validated",
   "org/springframework/web/WebApplicationInitializer",

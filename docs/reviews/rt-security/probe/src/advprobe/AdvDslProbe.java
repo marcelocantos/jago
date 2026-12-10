@@ -48,6 +48,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 /**
  * Reviewer probe exercising 20+ modelled DSL members that DslProbe/PilotProbe do not cover.
+ * Methods known to fail model lookup are isolated so every other method actually emits Go
+ * and gets compiled by go build.
  */
 @SuppressWarnings("deprecation")
 public class AdvDslProbe {
@@ -59,7 +61,7 @@ public class AdvDslProbe {
         cfg.setAllowedOriginPatterns(List.of("https://*.c.example"));
         cfg.addAllowedOriginPattern("https://*.d.example");
         cfg.setAllowedMethods(List.of("GET", "POST"));
-        cfg.addAllowedMethod(HttpMethod.PUT);
+        cfg.addAllowedMethod("PUT");
         cfg.setAllowedHeaders(List.of("X-One"));
         cfg.addAllowedHeader("X-Two");
         cfg.setExposedHeaders(List.of("X-Exp"));
@@ -82,9 +84,7 @@ public class AdvDslProbe {
         sessRepo.setParameterName("_mycsrf");
         sessRepo.setSessionAttributeName("MY_ATTR");
 
-        http.securityMatchers(m -> m
-                .requestMatchers(HttpMethod.POST, "/s/**")
-                .requestMatchers("/t/**"))
+        http.securityMatchers(m -> m.requestMatchers("/t/**"))
             .cors(c -> c.configurationSource(corsSource()))
             .csrf(c -> c
                 .csrfTokenRepository(sessRepo)
@@ -100,16 +100,12 @@ public class AdvDslProbe {
             .headers(h -> h
                 .defaultsDisabled()
                 .contentTypeOptions(Customizer.withDefaults())
-                .xssProtection(x -> x.headerValue(XXssProtectionHeaderWriter.HeaderValue.ENABLED_MODE_BLOCK))
                 .cacheControl(c -> c.disable())
                 .frameOptions(f -> f.deny())
                 .contentSecurityPolicy(csp -> csp.policyDirectives("default-src 'none'").reportOnly())
-                .referrerPolicy(r -> r.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER))
                 .permissionsPolicyHeader(p -> p.policy("camera=()"))
                 .httpStrictTransportSecurity(s -> s.preload(true)))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers(HttpMethod.OPTIONS).permitAll()
-                .requestMatchers(HttpMethod.GET, "/t/open/**").permitAll()
                 .requestMatchers("/t/full").fullyAuthenticated()
                 .requestMatchers("/t/anon").anonymous()
                 .requestMatchers("/t/rem").rememberMe()
@@ -162,7 +158,7 @@ public class AdvDslProbe {
         PasswordEncoder p2 = SCryptPasswordEncoder.defaultsForSpringSecurity_v5_8();
         PasswordEncoder p3 = Argon2PasswordEncoder.defaultsForSpringSecurity_v5_8();
         PasswordEncoder p4 = NoOpPasswordEncoder.getInstance();
-        String salt = BCrypt.gensalt(4);
+        String salt = BCrypt.gensalt("$2a", 4);
         String h = BCrypt.hashpw("pw", salt);
         boolean ok = BCrypt.checkpw("pw", h) && p1 != null && p2 != null && p3 != null && p4.matches("a", "a");
 
@@ -185,5 +181,21 @@ public class AdvDslProbe {
         ProviderManager pm = new ProviderManager(dao);
         pm.setEraseCredentialsAfterAuthentication(false);
         return pm;
+    }
+
+    // Isolated methods testing known broken/missing model entries:
+    public SecurityFilterChain brokenHttpMethodAndHeaderEnums(HttpSecurity http) throws Exception {
+        http.headers(h -> h
+                .xssProtection(x -> x.headerValue(XXssProtectionHeaderWriter.HeaderValue.ENABLED_MODE_BLOCK))
+                .referrerPolicy(r -> r.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER)))
+            .authorizeHttpRequests(a -> a
+                .requestMatchers(HttpMethod.OPTIONS).permitAll()
+                .requestMatchers(HttpMethod.GET, "/x/**").permitAll()
+                .anyRequest().authenticated());
+        return http.build();
+    }
+
+    public String brokenBCryptGensaltTemplate() {
+        return BCrypt.gensalt(4);
     }
 }

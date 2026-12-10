@@ -1,0 +1,33 @@
+# Commands run during independent review of rt/security (2026-12-10)
+
+# 1. Maker's test suite (via cv, timed out at 10m under concurrent load; then run directly with 20m timeout)
+id=$(cv -d -label review-sec-test security-test) && timeout 590 cv -wait "$id"
+GOWORK=off go vet ./rt/security/... && GOWORK=off go test -v -timeout 20m ./rt/security/...
+
+# 2. Fixture authenticity verification (re-recorded 4 whole configs on Boot 3.5.16 and Boot 4.0.2 into scratch and diffed)
+SCRATCH="$(scratch-root)/jago-review-security-reverify"
+mkdir -p "$SCRATCH/testdata"
+cp -R rt/security/testdata/recorder rt/security/testdata/requests rt/security/testdata/encoders "$SCRATCH/testdata/"
+GOWORK=off go run ./rt/security/testdata/recorder/driver -boot 3.5.16 -dir "$SCRATCH/testdata" -scratch "$SCRATCH/build" -profiles basic,csrf-session,cors,method
+GOWORK=off go run ./rt/security/testdata/recorder/driver -boot 4.0.2 -dir "$SCRATCH/testdata" -scratch "$SCRATCH/build" -profiles basic,csrf-session,cors,method
+for boot in 3.5 4.0; do
+  for p in basic cors csrf-session method; do
+    diff -u "rt/security/testdata/fixtures/boot-$boot/$p.json" "$SCRATCH/testdata/fixtures/boot-$boot/$p.json"
+    diff -u "rt/security/testdata/fixtures/boot-$boot/$p.chains.txt" "$SCRATCH/testdata/fixtures/boot-$boot/$p.chains.txt"
+  done
+done
+
+# 3. Record 13 adversarial configurations (356 HTTP exchanges + PostgreSQL SQL transcripts) + 848 password-encoder cases on Boot 4.0.2 and Boot 3.5.16
+GOWORK=off go run ./docs/reviews/rt-security/go/record -boot 4.0.2
+GOWORK=off go run ./docs/reviews/rt-security/go/record -boot 3.5.16
+
+# 4. Replay & verify against rt/security, check refusals/silent acceptances, and run translator probes
+GOWORK=off go run ./docs/reviews/rt-security/go/verify
+
+# 5. Inspect Spring Security 7.0.2 PasswordEncoder bytecode (AbstractValidatingPasswordEncoder)
+javap -c -cp "$(scratch-root)/jago-review-security-rec/boot-4.0/install/adv-recorder/lib/spring-security-crypto-7.0.2.jar" \
+  org.springframework.security.crypto.password.NoOpPasswordEncoder \
+  org.springframework.security.crypto.password.AbstractValidatingPasswordEncoder
+
+# 6. Run rt/web seam test
+GOWORK=off go test -v ./rt/web/webjava -run TestSecuritySeam

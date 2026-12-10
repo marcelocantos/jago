@@ -614,3 +614,121 @@ func IsRecord(x any) bool {
 	c := GetClass(x)
 	return c != nil && c.IsRecord()
 }
+
+// resetHeader makes a copied object header a new object's: its own
+// self pointer, no identity hash yet, no monitor.
+func (o *Object) resetHeader(self any) {
+	o.self, o.hash, o.mon = self, 0, nil
+}
+
+// Clone is Object.clone(): a shallow copy of the most-derived object,
+// for a class that implements Cloneable.
+func (o *Object) Clone() any { return Clone(o.self) }
+
+// Clone is Object.clone() on any object: an array is copied; an
+// application object is copied field for field when its class
+// implements Cloneable.
+func Clone(x any) any {
+	if x == nil {
+		panic(NewNullPointerException(NullString))
+	}
+	v := reflect.ValueOf(x)
+	switch v.Kind() {
+	case reflect.Slice:
+		c := reflect.MakeSlice(v.Type(), v.Len(), v.Len())
+		reflect.Copy(c, v)
+		return c.Interface()
+	case reflect.Pointer:
+		if _, ok := x.(interface{ Cloneable_() }); ok && v.Elem().Kind() == reflect.Struct {
+			c := reflect.New(v.Elem().Type())
+			c.Elem().Set(v.Elem())
+			fresh := c.Interface()
+			if h, ok := fresh.(interface{ resetHeader(any) }); ok {
+				h.resetHeader(fresh)
+			}
+			return fresh
+		}
+	}
+	panic(New1((*CloneNotSupportedException).InitM, GetClass(x).GetName()))
+}
+
+// IsObjectArray is `instanceof Object[]`: any array of references.
+func IsObjectArray(x any) bool {
+	if x == nil {
+		return false
+	}
+	t := reflect.TypeOf(x)
+	if t.Kind() != reflect.Slice {
+		return false
+	}
+	switch t.Elem().Kind() {
+	case reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64, reflect.Uint16, reflect.Float32, reflect.Float64, reflect.Bool:
+		return false
+	}
+	return true
+}
+
+// CastObjectArray is checkcast to Object[]. An array of a narrower
+// reference type is copied into a []any: writes through the result do
+// not reach the original.
+func CastObjectArray(x any) []any {
+	if x == nil {
+		return nil
+	}
+	if a, ok := x.([]any); ok {
+		return a
+	}
+	if !IsObjectArray(x) {
+		panic(classCast(x, JDKClass("[Ljava.lang.Object;")))
+	}
+	v := reflect.ValueOf(x)
+	out := make([]any, v.Len())
+	for i := range out {
+		e := v.Index(i)
+		switch e.Kind() {
+		case reflect.String:
+			out[i] = SAny(e.String())
+		case reflect.Slice, reflect.Pointer, reflect.Interface, reflect.Func, reflect.Map:
+			if !e.IsNil() {
+				out[i] = e.Interface()
+			}
+		default:
+			out[i] = e.Interface()
+		}
+	}
+	return out
+}
+
+// ObjectsCompare is Objects.compare.
+func ObjectsCompare(a, b any, c Comparator) int32 {
+	if Same(a, b) {
+		return 0
+	}
+	return c(a, b)
+}
+
+// ObjectsRequireNonNullElse is Objects.requireNonNullElse.
+func ObjectsRequireNonNullElse(x, def any) any {
+	if x != nil {
+		return x
+	}
+	if def == nil {
+		panic(NewNullPointerException("defaultObj"))
+	}
+	return def
+}
+
+// ObjectsRequireNonNullElseGet is Objects.requireNonNullElseGet.
+func ObjectsRequireNonNullElseGet(x any, s Supplier) any {
+	if x != nil {
+		return x
+	}
+	if s == nil {
+		panic(NewNullPointerException("supplier"))
+	}
+	v := s()
+	if v == nil {
+		panic(NewNullPointerException("supplier.get()"))
+	}
+	return v
+}

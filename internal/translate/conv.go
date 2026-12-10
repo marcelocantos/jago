@@ -70,6 +70,10 @@ func (f *fn) instanceTest(t *jtype) (assert, pred string) {
 	case rIface:
 		return tr.classes[t.name].goName, ""
 	case rArr:
+		if t.elem != nil && t.elem.isObject() {
+			// Every array of references is an Object[].
+			return "", "java.IsObjectArray"
+		}
 		return tr.goType(t), ""
 	case rAny, rPtr, rNamed:
 		if t.isObject() {
@@ -121,6 +125,11 @@ func (f *fn) castFromAny(code string, to *jtype, n *frontend.Node) string {
 	case rBox:
 		return "java.CastTo[" + g + "](" + code + ", " + strconv.Quote(dotted(to.name)) + ")"
 	case rArr:
+		if to.elem != nil && to.elem.isObject() {
+			// An array of a narrower reference type read as Object[]:
+			// the elements are copied (README, known differences).
+			return "java.CastObjectArray(" + code + ")"
+		}
 		return "java.CastTo[" + g + "](" + code + ", " + strconv.Quote(arrayClassName(to)) + ")"
 	case rPtr, rNamed, rFunc:
 		assert, pred := f.instanceTest(to)

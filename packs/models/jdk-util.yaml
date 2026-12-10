@@ -456,6 +456,9 @@ types:
 
   java/util/Objects:
     members:
+      "compare(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/Comparator;)I": {go: "java.ObjectsCompare($0, $1, $2)"}
+      "requireNonNullElse(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;": {go: "java.ObjectsRequireNonNullElse($0, $1)"}
+      "requireNonNullElseGet(Ljava/lang/Object;Ljava/util/function/Supplier;)Ljava/lang/Object;": {go: "java.ObjectsRequireNonNullElseGet($0, $1)"}
       "equals(Ljava/lang/Object;Ljava/lang/Object;)Z": {go: "java.ObjectsEquals($0, $1)"}
       "hash([Ljava/lang/Object;)I": {go: "java.ObjectsHash($0)"}
       "hashCode(Ljava/lang/Object;)I": {go: "java.ObjectsHashCode($0)"}

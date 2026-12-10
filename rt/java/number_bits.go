@@ -465,3 +465,76 @@ func MathCeilDivLong(x, y int64) int64 {
 	}
 	return q
 }
+
+// MathToDegrees is Math.toDegrees.
+func MathToDegrees(r float64) float64 { return r * (180 / math.Pi) }
+
+// MathToRadians is Math.toRadians.
+func MathToRadians(d float64) float64 { return d * (math.Pi / 180) }
+
+// MathAbsExact is Math.absExact(int).
+func MathAbsExact(a int32) int32 {
+	if a == math.MinInt32 {
+		panic(NewArithmeticException("Overflow to represent absolute value of Integer.MIN_VALUE"))
+	}
+	return MathAbsInt(a)
+}
+
+// MathAbsExactLong is Math.absExact(long).
+func MathAbsExactLong(a int64) int64 {
+	if a == math.MinInt64 {
+		panic(NewArithmeticException("Overflow to represent absolute value of Long.MIN_VALUE"))
+	}
+	return MathAbsLong(a)
+}
+
+// MathMultiplyHigh is Math.multiplyHigh.
+func MathMultiplyHigh(x, y int64) int64 {
+	hi, _ := bits.Mul64(uint64(x), uint64(y))
+	h := int64(hi)
+	if x < 0 {
+		h -= y
+	}
+	if y < 0 {
+		h -= x
+	}
+	return h
+}
+
+// MathUlp is Math.ulp(double).
+func MathUlp(d float64) float64 {
+	if math.IsNaN(d) {
+		return d
+	}
+	if math.IsInf(d, 0) {
+		return math.Inf(1)
+	}
+	d = math.Abs(d)
+	return math.Nextafter(d, math.Inf(1)) - d
+}
+
+// MathGetExponent is Math.getExponent(double).
+func MathGetExponent(d float64) int32 {
+	return int32((math.Float64bits(d)>>52)&0x7ff) - 1023
+}
+
+func MathClampInt(v int64, lo, hi int32) int32 {
+	if lo > hi {
+		panic(NewIllegalArgumentException(IntToString(lo) + " > " + IntToString(hi)))
+	}
+	return int32(min(int64(hi), max(v, int64(lo))))
+}
+
+func MathClampLong(v, lo, hi int64) int64 {
+	if lo > hi {
+		panic(NewIllegalArgumentException(LongToString(lo) + " > " + LongToString(hi)))
+	}
+	return min(hi, max(v, lo))
+}
+
+func MathClampDouble(v, lo, hi float64) float64 {
+	if !(lo <= hi) {
+		panic(NewIllegalArgumentException(DoubleToString(lo) + " > " + DoubleToString(hi)))
+	}
+	return MathMin(hi, MathMax(v, lo))
+}

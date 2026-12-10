@@ -31,6 +31,7 @@ types:
       "equals(Ljava/lang/Object;)Z": {go: "java.Equals($recv, $0)"}
       "hashCode()I": {go: "java.HashCode($recv)"}
       "getClass()Ljava/lang/Class;": {go: "java.GetClass($recv)"}
+      "clone()Ljava/lang/Object;": {go: "java.Clone($recv)"}
       "wait()V": {go: "java.Wait($th, $recv)", thread: true}
       "wait(J)V": {go: "java.WaitMillis($th, $recv, $0)", thread: true}
       "notify()V": {go: "java.Notify($th, $recv)", thread: true}
@@ -45,6 +46,7 @@ types:
     go: any
   java/lang/Cloneable:
     go: any
+    is: "interface{ Cloneable_() }"
   java/lang/Override:
     all_members: true
   java/lang/FunctionalInterface:
@@ -527,6 +529,48 @@ types:
 
   java/lang/Math:
     members:
+      "sin(D)D": {go: "math.Sin($0)"}
+      "cos(D)D": {go: "math.Cos($0)"}
+      "tan(D)D": {go: "math.Tan($0)"}
+      "asin(D)D": {go: "math.Asin($0)"}
+      "acos(D)D": {go: "math.Acos($0)"}
+      "atan(D)D": {go: "math.Atan($0)"}
+      "sinh(D)D": {go: "math.Sinh($0)"}
+      "cosh(D)D": {go: "math.Cosh($0)"}
+      "tanh(D)D": {go: "math.Tanh($0)"}
+      "exp(D)D": {go: "math.Exp($0)"}
+      "log(D)D": {go: "math.Log($0)"}
+      "log10(D)D": {go: "math.Log10($0)"}
+      "cbrt(D)D": {go: "math.Cbrt($0)"}
+      "log1p(D)D": {go: "math.Log1p($0)"}
+      "expm1(D)D": {go: "math.Expm1($0)"}
+      "atan2(DD)D": {go: "math.Atan2($0, $1)"}
+      "toDegrees(D)D": {go: "java.MathToDegrees($0)"}
+      "toRadians(D)D": {go: "java.MathToRadians($0)"}
+      "signum(F)F": {go: "float32(java.MathSignum(float64($0)))"}
+      "absExact(I)I": {go: "java.MathAbsExact($0)"}
+      "absExact(J)J": {go: "java.MathAbsExactLong($0)"}
+      "negateExact(I)I": {go: "java.MathSubtractExact(0, $0)"}
+      "negateExact(J)J": {go: "java.MathSubtractExactLong(0, $0)"}
+      "incrementExact(I)I": {go: "java.MathAddExact($0, 1)"}
+      "incrementExact(J)J": {go: "java.MathAddExactLong($0, 1)"}
+      "decrementExact(I)I": {go: "java.MathSubtractExact($0, 1)"}
+      "decrementExact(J)J": {go: "java.MathSubtractExactLong($0, 1)"}
+      "multiplyExact(JI)J": {go: "java.MathMultiplyExactLong($0, int64($1))"}
+      "multiplyHigh(JJ)J": {go: "java.MathMultiplyHigh($0, $1)"}
+      "fma(DDD)D": {go: "math.FMA($0, $1, $2)"}
+      "ulp(D)D": {go: "java.MathUlp($0)"}
+      "nextUp(D)D": {go: "math.Nextafter($0, math.Inf(1))"}
+      "nextDown(D)D": {go: "math.Nextafter($0, math.Inf(-1))"}
+      "nextUp(F)F": {go: "math.Nextafter32($0, float32(math.Inf(1)))"}
+      "nextDown(F)F": {go: "math.Nextafter32($0, float32(math.Inf(-1)))"}
+      "scalb(DI)D": {go: "math.Ldexp($0, int($1))"}
+      "getExponent(D)I": {go: "java.MathGetExponent($0)"}
+      "copySign(DD)D": {go: "math.Copysign($0, $1)"}
+      "clamp(JII)I": {go: "java.MathClampInt($0, $1, $2)"}
+      "clamp(JJJ)J": {go: "java.MathClampLong($0, $1, $2)"}
+      "clamp(DDD)D": {go: "java.MathClampDouble($0, $1, $2)"}
+      "IEEEremainder(DD)D": {go: "math.Remainder($0, $1)"}
       "ceilDiv(II)I": {go: "java.MathCeilDiv($0, $1)"}
       "ceilDiv(JJ)J": {go: "java.MathCeilDivLong($0, $1)"}
       "floorMod(JI)I": {go: "int32(java.MathFloorModLong($0, int64($1)))"}
@@ -804,3 +848,14 @@ types:
       "printf(Ljava/lang/String;[Ljava/lang/Object;)Ljava/io/PrintWriter;": {go: Printf}
       "format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/io/PrintWriter;": {go: Printf}
       "append(Ljava/lang/CharSequence;)Ljava/io/PrintWriter;": {go: Append}
+
+  java/lang/StrictMath:
+    members:
+      "sqrt(D)D": {go: "math.Sqrt($0)"}
+      "abs(I)I": {go: "java.MathAbsInt($0)"}
+      "abs(D)D": {go: "math.Abs($0)"}
+      "pow(DD)D": {go: "java.MathPow($0, $1)"}
+      "floor(D)D": {go: "math.Floor($0)"}
+      "ceil(D)D": {go: "math.Ceil($0)"}
+      "max(II)I": {go: "max($0, $1)"}
+      "min(II)I": {go: "min($0, $1)"}

@@ -86,6 +86,10 @@ func (tr *translator) emitClass(c *classInfo) string {
 		b.WriteString("func init() {\n" + c.goName + "_class = java.NewClass(" + lit(c.javaDotted()) + ", " + lit(c.simpleName()) + ", " + kind + ")" + describe + "\n}\n\n")
 	}
 	b.WriteString("func (this *" + c.goName + ") Class_() *java.Class { return " + c.goName + "_class }\n\n")
+	if tr.implements(c, "java/lang/Cloneable") && (c.super == nil || !tr.implements(c.super, "java/lang/Cloneable")) {
+		// The marker Object.clone() and `instanceof Cloneable` test.
+		b.WriteString("func (this *" + c.goName + ") Cloneable_() {}\n\n")
+	}
 	for k := c; k != nil; k = k.super {
 		target := "this"
 		if k != c {

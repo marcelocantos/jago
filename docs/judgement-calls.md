@@ -1791,3 +1791,77 @@ needed: 🎯T8 and 🎯T9 stay open and their criteria already say what is
 missing).
 
 **Reversal cost.** None; the verdict is not changed by the repair.
+
+## J40. The web and JSON packs are rejected a third time; the cycle ends, and the findings go back once to the two makers who own them
+
+**Question.** The third review of `rt/web` and `rt/json` (GPT-6.2
+Astra, `docs/reviews/rt-web-review-round3.md`, 6e8eb603, on the tree
+frozen at 5f52606f) says REJECT. J35 ends the review cycle here. What
+is done with the findings?
+
+**What the review measured.** Every round 1 and round 2 finding is
+fixed or refused by name. The reviewer's own seeds of the maker's
+generators found nothing (1,200 HTTP comparisons, 0 differences), and
+1,600 of 1,600 archived secured-route exchanges match. It rejects on
+silent differences in areas no fixture reached, on Boot 3.5 and 4.0:
+conditional GET gives the wrong status and body for five validators
+(Spring 304, Go 200; Spring 200, Go 304; Spring 412, Go 200); an
+integer path variable written in fullwidth or Arabic-Indic digits, or
+with an em space inside it, binds in Spring and is a 400 in Go;
+`spring.mandatory-file-encoding`, classed harmless, stops Spring at an
+incompatible value and not Go; a filter registered without dispatcher
+types runs a second time on the error dispatch; Tomcat chunks a small
+JSON response where Go sends a length. Three more are not in the packs
+but in the generator and the witness: the emitted binary serves on a
+bare listener, so every request for an operation left on Java gets 501
+(the hybrid, the centre of the design, does not work from an emitted
+binary); the emitted startup cannot see map-shaped property keys and
+silently accepts two settings the pack refuses; the production witness
+does not record message converters, so the pack's refusal of an
+unmodelled converter can never fire. The Jackson 3 "wording only"
+ratchet failed on 62 new ids under fresh seeds.
+
+**Choice.** The verdict stands; no fourth review. As in J38 and J39,
+the findings go back once: the pack's (conditional requests, binding,
+the property, filter dispatch, framing, stale witnesses, the Jackson 3
+statement) to its Sonnet 5.5 maker, and the generator's and witness's
+(listener, key enumeration, converter inventory) to the build
+pipeline's Opus 5.5 maker, who needs them fixed before any oracle run
+through the hybrid stand means anything. Each brief asks for the class
+and not the instance: Spring's conditional-request algorithm ported
+rather than five cases patched; every place Go's standard parsing
+stands in for a JDK or Spring routine found and either replaced by the
+port in `rt/java` or shown equal by recording; the harmless class
+re-derived over every allowed value, not one benign value. The check
+is the reviewer's cases, unmodified, rerun by someone other than the
+maker; reported as "repaired after rejection, not re-reviewed".
+
+**Routing.** This is the pack's second failed review under Sonnet.
+The standing rule escalates a twice-failed piece one tier. I have not
+escalated: the Sonnet maker fixed everything it was asked to fix in
+both rounds (the reviewer confirms it), and what failed was the reach
+of the evidence, which a stronger maker patching named cases would not
+change. The bounded items each come with a recorded reproduction,
+which is the kind of work the table gives to Sonnet. If the reviewer's
+cases still fail after this repair, that is the place to escalate.
+
+**What three rounds on four packs say about the method.** Each round,
+on each pack, an independent reviewer writing cases the maker had not
+seen has found silent differences, and each time in an area next to
+the previous one, not in it. The generators close the families they
+cover: the reviewers' fresh seeds now find nothing there. What they do
+not cover is found by the next reviewer. So the honest statement of
+these packs at the end of this pass is "correct on everything recorded,
+and on generated inputs within the generators' families; unknown
+elsewhere, with a measured history of defects found there every time
+anyone looked". That is a statement about coverage of Spring's
+behaviour, and it bears directly on 🎯T1: a converted service is only
+as right as the packs under it on the behaviours it uses, so
+conversion has to restrict a service to recorded behaviour (which the
+default-deny rules do for members and properties, and do not yet do
+for request shapes such as a conditional GET).
+
+**Alternatives.** A fourth review (rejected: J35); leaving the
+findings (rejected: finding 8 breaks the hybrid outright).
+
+**Reversal cost.** None.

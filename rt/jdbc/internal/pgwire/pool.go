@@ -36,10 +36,19 @@ type PoolConfig struct {
 	// run after it as a statement of its own.
 	Schema  string
 	InitSQL string
-	// NoFailFast is a negative initializationFailTimeout: a first
-	// connection that cannot be made is retried until the connection
-	// timeout like any other, instead of failing the pool's start.
-	NoFailFast bool
+	// InitializationFailTimeout is initializationFailTimeout in
+	// milliseconds: when the pool starts it tries one connection
+	// (positive: and fails the start if it cannot be made; zero: and
+	// carries on; negative: it does not try). Only 1, 0 and negative
+	// values are accepted by the data source.
+	InitializationFailTimeout int64
+	// MinIdle, IdleTimeout, MaxLifetime and KeepaliveTime are HikariCP's
+	// minimumIdle, idleTimeout, maxLifetime and keepaliveTime, after
+	// HikariConfig.validateNumerics (pool_lifecycle.go).
+	MinIdle       int
+	IdleTimeout   time.Duration
+	MaxLifetime   time.Duration
+	KeepaliveTime time.Duration
 }
 
 // aliveBypassWindow is HikariCP's: a connection idle for longer is
@@ -55,6 +64,9 @@ const (
 	entryNotInUse = iota
 	entryInUse
 	entryRemoved
+	// entryReserved is a connection the housekeeper or a keepalive
+	// task has taken aside: neither idle nor in use.
+	entryReserved
 )
 
 // entry is a PoolEntry in HikariCP's ConcurrentBag.
@@ -63,6 +75,10 @@ type entry struct {
 	state        int
 	lastAccessed time.Time
 	evicted      bool
+	// endOfLife and keepalive are the entry's maxLifetime and
+	// keepaliveTime tasks (PoolEntry.setFutureEol, setKeepalive).
+	endOfLife *time.Timer
+	keepalive *time.Timer
 }
 
 // Pool hands out connections as HikariCP's ConcurrentBag does
@@ -98,6 +114,15 @@ type Pool struct {
 	isolation   int
 	initialised bool
 	lastFailure *SQLError
+	// started is a HikariPool built (the first getConnection);
+	// housekeeping stops the housekeeper.
+	started      bool
+	starting     chan struct{}
+	housekeeping chan struct{}
+	// pendingAdds are PoolEntryCreator tasks queued for the single
+	// connection-adder; adderRunning says the adder is working.
+	pendingAdds  int
+	adderRunning bool
 }
 
 // NewPool validates nothing and opens nothing: HikariCP under Spring
@@ -123,6 +148,13 @@ func (p *Pool) Close() {
 		}
 	}
 	p.closed = true
+	if p.housekeeping != nil {
+		close(p.housekeeping)
+		p.housekeeping = nil
+	}
+	for _, e := range p.shared {
+		e.stopTasks()
+	}
 	p.mu.Unlock()
 	for _, e := range idle {
 		e.conn.Close()
@@ -180,6 +212,9 @@ func (p *Pool) SoftEvict(borrower any) {
 // that, idle for more than 500 ms, fails its check. borrower is the
 // calling java thread, or nil when the caller has none.
 func (p *Pool) Get(ctx context.Context, borrower any) (*PooledConn, *SQLError) {
+	if err := p.start(ctx); err != nil {
+		return nil, err
+	}
 	start := time.Now()
 	deadline := start.Add(p.cfg.ConnectionTimeout)
 	for {
@@ -238,19 +273,12 @@ func (p *Pool) borrow(ctx context.Context, borrower any, deadline, start time.Ti
 			if err == nil {
 				e := &entry{conn: conn, state: entryInUse, lastAccessed: time.Now()}
 				p.shared = append(p.shared, e)
+				p.scheduleTasks(e)
 				p.mu.Unlock()
 				return e, nil
 			}
 			p.lastFailure = err
 			p.mu.Unlock()
-			if first && !p.cfg.NoFailFast {
-				// HikariCP fails fast when its first connection cannot
-				// be made, with a PoolInitializationException that
-				// HikariDataSource.getConnection unwraps when its cause
-				// is an SQLException, as a connection failure's always
-				// is (fixture jdbc/r3-config-keys).
-				return nil, err
-			}
 			if time.Now().Before(deadline) {
 				time.Sleep(min(250*time.Millisecond, time.Until(deadline)))
 				continue
@@ -317,6 +345,7 @@ func (p *Pool) requite(e *entry, borrower any) {
 func (p *Pool) remove(e *entry, borrower any) {
 	p.mu.Lock()
 	e.state = entryRemoved
+	e.stopTasks()
 	for i, x := range p.shared {
 		if x == e {
 			p.shared = append(p.shared[:i], p.shared[i+1:]...)
@@ -332,8 +361,14 @@ func (p *Pool) remove(e *entry, borrower any) {
 			}
 		}
 	}
+	closed := p.closed
 	p.mu.Unlock()
 	e.conn.Close()
+	if !closed {
+		// closeConnection: fillPool(false) once the connection is
+		// closed.
+		p.fillPool()
+	}
 }
 
 func (p *Pool) alive(ctx context.Context, c *Conn) bool {

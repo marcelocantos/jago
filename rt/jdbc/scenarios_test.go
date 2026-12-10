@@ -514,5 +514,8 @@ func TestFixtures(t *testing.T) {
 	for name, s := range configScenarios {
 		all[name] = s
 	}
+	for name, s := range r4PoolScenarios {
+		all[name] = s
+	}
 	suite.Replay(t, "jdbc", all)
 }

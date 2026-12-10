@@ -28,6 +28,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -332,6 +333,57 @@ func run(boot, java, gradle, variant string, only []string) error {
 			if err := os.WriteFile(filepath.Join(dir, "RECORDED.txt"), []byte(b.String()), 0o644); err != nil {
 				return err
 			}
+		}
+		return nil
+	}
+	// A run of named scenarios adds them to the provenance file's list
+	// and says which were recorded alone, with what command.
+	for _, pack := range packs {
+		path := filepath.Join(harness.FixtureDir(pack, line), "RECORDED.txt")
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return fmt.Errorf("recording named scenarios needs a provenance file from a full run: %w", err)
+		}
+		var head, list, tail []string
+		section := 0
+		for _, l := range strings.Split(strings.TrimRight(string(data), "\n"), "\n") {
+			switch {
+			case section == 0 && strings.HasPrefix(l, "scenarios: "):
+				section = 1
+			case section == 1 && strings.HasPrefix(l, "  "):
+				list = append(list, l)
+			case section == 0:
+				head = append(head, l)
+			default:
+				section = 2
+				tail = append(tail, l)
+			}
+		}
+		var recorded []string
+		for p := range written {
+			if filepath.Dir(p) == harness.FixtureDir(pack, line) {
+				name := pack + "/" + strings.TrimSuffix(filepath.Base(p), ".json")
+				recorded = append(recorded, name)
+				if !slices.Contains(list, "  "+name) {
+					list = append(list, "  "+name)
+				}
+			}
+		}
+		if len(recorded) == 0 {
+			continue
+		}
+		sort.Strings(list)
+		sort.Strings(recorded)
+		command := "GOWORK=off go run ./rt/jdbc/testdata/recorder/driver -boot " + bootVersion
+		if variant != "" {
+			command += " -variant " + variant
+		}
+		tail = append(tail, "recorded alone: "+command+" "+strings.Join(recorded, " "))
+		out := append(head, fmt.Sprintf("scenarios: %d", len(list)))
+		out = append(out, list...)
+		out = append(out, tail...)
+		if err := os.WriteFile(path, []byte(strings.Join(out, "\n")+"\n"), 0o644); err != nil {
+			return err
 		}
 	}
 	return nil

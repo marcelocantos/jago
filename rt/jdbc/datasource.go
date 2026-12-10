@@ -52,6 +52,11 @@ var dataSourceKeys = &keyTable{
 		"hikari.maximum-pool-size", "hikari.connection-timeout", "hikari.validation-timeout", "hikari.pool-name",
 		"hikari.auto-commit", "hikari.read-only", "hikari.transaction-isolation", "hikari.connection-init-sql",
 		"hikari.schema", "hikari.initialization-fail-timeout",
+		// The pool's own name unless hikari.pool-name is set
+		// (DataSourceConfiguration.Hikari).
+		"name",
+		// Connection lifetimes (internal/pgwire/pool_lifecycle.go).
+		"hikari.minimum-idle", "hikari.idle-timeout", "hikari.max-lifetime", "hikari.keepalive-time",
 		// Boot 4.2: lazy wraps the pool in LazyConnectionDataSourceProxy,
 		// which is not implemented; eager is the default.
 		"connection-fetch",
@@ -62,9 +67,7 @@ var dataSourceKeys = &keyTable{
 	// (rt/jdbc/README.md lists each with its reason).
 	noEffect: []string{
 		// Names an embedded database; there is none.
-		"name", "generate-unique-name",
-		// When the pool opens and retires connections (DECISIONS D12).
-		"hikari.minimum-idle", "hikari.idle-timeout", "hikari.max-lifetime", "hikari.keepalive-time",
+		"generate-unique-name",
 		// A warning in HikariCP's log.
 		"hikari.leak-detection-threshold",
 		// HikariCP ignores it before the pool has started.
@@ -280,18 +283,54 @@ func NewDataSourceArgs(args *DataSourceArgs) (*DataSource, error) {
 	// negative case once that attempt has failed; 1 (the default)
 	// fails the first getConnection. A longer timeout retries the
 	// first connection for that long, which is not implemented.
+	cfg.InitializationFailTimeout = 1
 	if n, ok, err := conf.integer("hikari.initialization-fail-timeout"); err != nil {
 		return nil, err
-	} else if ok && n <= 0 {
-		cfg.NoFailFast = true
+	} else if ok && n <= 1 {
+		cfg.InitializationFailTimeout = n
 	} else if ok && n > 1 {
 		return nil, fmt.Errorf("rt/jdbc: spring.datasource.hikari.initialization-fail-timeout=%d is not supported (only 1, 0 or a negative value)", n)
 	}
+	// Boot names the pool after spring.datasource.name, and binding
+	// spring.datasource.hikari.pool-name afterwards replaces it
+	// (fixture: the round-three review's datasource-name-timeout).
 	name, named := get("hikari.pool-name")
+	if !named || name == "" {
+		name, named = get("name")
+	}
 	cfg.Name = name
 	if !named || cfg.Name == "" {
 		cfg.Name = "HikariPool-" + strconv.Itoa(int(poolSeq.Add(1)))
 	}
+
+	// The connection lifetimes, as HikariConfig validates them.
+	// HikariConfig refuses a negative minimumIdle or idleTimeout.
+	minIdle := -1
+	if n, ok, err := conf.integer("hikari.minimum-idle"); err != nil {
+		return nil, err
+	} else if ok {
+		if n < 0 {
+			return nil, fmt.Errorf("rt/jdbc: spring.datasource.hikari.minimum-idle=%d: minimumIdle cannot be negative", n)
+		}
+		minIdle = int(n)
+	}
+	lifetimes := map[string]time.Duration{"hikari.idle-timeout": pgwire.DefaultIdleTimeout,
+		"hikari.max-lifetime": pgwire.DefaultMaxLifetime, "hikari.keepalive-time": pgwire.DefaultKeepaliveTime}
+	for key := range lifetimes {
+		n, ok, err := conf.integer(key)
+		if err != nil {
+			return nil, err
+		}
+		if !ok {
+			continue
+		}
+		if n < 0 && key == "hikari.idle-timeout" {
+			return nil, fmt.Errorf("rt/jdbc: spring.datasource.hikari.idle-timeout=%d: idleTimeout cannot be negative", n)
+		}
+		lifetimes[key] = time.Duration(n) * time.Millisecond
+	}
+	cfg.MinIdle, cfg.IdleTimeout, cfg.MaxLifetime, cfg.KeepaliveTime = pgwire.ValidateNumerics(cfg.MaxSize, minIdle,
+		lifetimes["hikari.idle-timeout"], lifetimes["hikari.max-lifetime"], lifetimes["hikari.keepalive-time"])
 
 	ds := &DataSource{pool: pgwire.NewPool(cfg), opts: opts, zone: zone}
 	ds.SetSelf(ds)
@@ -606,7 +645,7 @@ func (c *Connection) PrepareStatementColumns(sql string, columns []string) *Prep
 
 // CreateStatement is createStatement.
 func (c *Connection) CreateStatement() *Statement {
-	s := &Statement{con: c, st: pgwire.NewStatement(c.pc)}
+	s := &Statement{con: c, st: pgwire.NewStatement(c.pc), updateCount: -1}
 	s.SetSelf(s)
 	c.open.track(s)
 	if c.onStatement != nil {
@@ -628,6 +667,7 @@ func (c *Connection) prepare(sql string, returning []string) *PreparedStatement 
 	requireNoEscapes(sql)
 	p := &PreparedStatement{}
 	p.con = c
+	p.updateCount = -1
 	p.sql = sql
 	p.st = pgwire.Prepare(c.pc, sql, returning)
 	p.SetSelf(p)

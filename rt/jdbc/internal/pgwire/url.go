@@ -6,7 +6,6 @@ package pgwire
 import (
 	"fmt"
 	"net/url"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -94,14 +93,9 @@ func ParseURL(raw string) (*URL, error) {
 // statements and binary transfer are not among them: they decide how
 // ResultSet getters read a statement that has been executed often
 // (warm.go), and are read below.
-// serverVersion is the form of a version pgjdbc's ServerVersion.from
-// reads.
-var serverVersion = regexp.MustCompile(`^\d+(\.\d+){0,2}$`)
-
+// ignoredProps change only the driver's own logging.
 var ignoredProps = map[string]bool{
-	"loggerLevel": true, "loggerFile": true, "logUnclosedConnections": true, "logServerErrorDetail": false,
-	"tcpKeepAlive": true, "tcpNoDelay": true, "databaseMetadataCacheFields": true,
-	"databaseMetadataCacheFieldsMiB": true, "sendBufferSize": true, "receiveBufferSize": true,
+	"loggerLevel": true, "loggerFile": true, "logUnclosedConnections": true,
 }
 
 // Driver properties accepted only with the value that is this pack's
@@ -133,6 +127,15 @@ var fixedProps = map[string][]string{
 	"stringtype": {"varchar", "unspecified"},
 	// true would make ResultSet.findColumn match labels exactly.
 	"disableColumnSanitiser": {"false"},
+	// Socket options change when a dead peer is noticed, and the
+	// metadata cache how often pgjdbc queries the catalogue: neither is
+	// measured, so only the defaults.
+	"tcpKeepAlive":                   {"false"},
+	"tcpNoDelay":                     {"true"},
+	"sendBufferSize":                 {"-1"},
+	"receiveBufferSize":              {"-1"},
+	"databaseMetadataCacheFields":    {"65536"},
+	"databaseMetadataCacheFieldsMiB": {"5"},
 }
 
 // Options is what the URL's properties ask of the driver.
@@ -262,17 +265,6 @@ func (u *URL) DriverOptions() (*Options, error) {
 				continue
 			}
 			if ignoredProps[k] {
-				continue
-			}
-			if k == "assumeMinServerVersion" {
-				// It decides whether application_name and
-				// extra_float_digits go in the startup packet or are
-				// set by statements after it (D13), which leaves the
-				// session the same; a value pgjdbc cannot read as a
-				// version is refused.
-				if !serverVersion.MatchString(v) {
-					return nil, fmt.Errorf("data source URL property assumeMinServerVersion=%s is not supported (a version such as 9.4 or 16)", v)
-				}
 				continue
 			}
 			return nil, fmt.Errorf("data source URL property %q is not supported", k)

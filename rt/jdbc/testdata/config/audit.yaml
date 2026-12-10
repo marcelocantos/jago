@@ -6,7 +6,10 @@
 # data-source-properties), on Boot 3.5 and 4.2, is in exactly one class:
 #
 #   honoured: [fixtures that show it]
-#   harmless: reason it changes nothing a service or the database observes
+#   harmless: reason it changes nothing a service or the database observes:
+#             either it provably has no effect under HikariCP with pgjdbc
+#             (the reason cites the source), or the observation it could
+#             change is named and a recording shows it does not
 #   refused:  reason; accepts lists values still accepted because they are
 #             the pack's own behaviour (the defaults)
 #
@@ -27,8 +30,8 @@ spring:
   spring.datasource.password: {honoured: [jdbc/r3-config-keys, jdbc/session]}
   spring.datasource.driver-class-name: {refused: "only the PostgreSQL driver", accepts: [org.postgresql.Driver]}
   spring.datasource.type: {refused: "only HikariCP", accepts: [com.zaxxer.hikari.HikariDataSource]}
-  spring.datasource.name: {harmless: "names an embedded database; the pack has none"}
-  spring.datasource.generate-unique-name: {harmless: "names an embedded database; the pack has none"}
+  spring.datasource.name: {honoured: [jdbc/r4-pool-lifetimes]}
+  spring.datasource.generate-unique-name: {harmless: "DataSourceProperties.determineDatabaseName reads it only to name an embedded database, when spring.datasource.url is unset, which the pack refuses"}
   spring.datasource.embedded-database-connection: {refused: "embedded databases are not supported"}
   spring.datasource.jndi-name: {refused: "a JNDI data source is not supported"}
   spring.datasource.connection-fetch: {refused: "lazy wraps the pool in LazyConnectionDataSourceProxy, not implemented", accepts: [eager], value: lazy, lines: ["4.2"]}
@@ -64,12 +67,12 @@ spring:
   spring.datasource.hikari.schema: {honoured: [jdbc/datasource-relaxed-keys, jdbc/review-datasource-pool-options]}
   spring.datasource.hikari.initialization-fail-timeout: {refused: "a value above 1 retries the first connection for that long, not implemented; 1, 0 and negative values are honoured (jdbc/r3-config-keys)", accepts: ["1", "0", "-1"], value: "7"}
   spring.datasource.hikari.validation-timeout: {refused: "bounds the alive check of a connection that does not answer; no fixture measures another value", accepts: ["5000"], value: "3000"}
-  spring.datasource.hikari.minimum-idle: &housekeeping {harmless: "pool housekeeping: when connections are opened and retired, not what a statement does; the pack opens on demand and never retires (DECISIONS D12)"}
-  spring.datasource.hikari.idle-timeout: *housekeeping
-  spring.datasource.hikari.max-lifetime: *housekeeping
-  spring.datasource.hikari.keepalive-time: *housekeeping
-  spring.datasource.hikari.leak-detection-threshold: {harmless: "a warning in HikariCP's log"}
-  spring.datasource.hikari.login-timeout: {harmless: "HikariDataSource.setLoginTimeout before the pool starts sets nothing the pool uses"}
+  spring.datasource.hikari.minimum-idle: {honoured: [jdbc/r4-pool-lifetimes]}
+  spring.datasource.hikari.idle-timeout: {honoured: [jdbc/r4-pool-lifetimes], value: "20000"}
+  spring.datasource.hikari.max-lifetime: {honoured: [jdbc/r4-pool-lifetimes], value: "60000"}
+  spring.datasource.hikari.keepalive-time: {honoured: [jdbc/r4-pool-lifetimes], value: "40000"}
+  spring.datasource.hikari.leak-detection-threshold: {harmless: "HikariCP's ProxyLeakTask only logs (a warning, and an info line when the connection comes back); the connection and the database see nothing"}
+  spring.datasource.hikari.login-timeout: {harmless: "HikariDataSource.setLoginTimeout does nothing while the pool does not exist (pool == null), which is when Boot binds it"}
   spring.datasource.hikari.register-mbeans: {refused: "JMX beans are not registered", accepts: ["false"]}
   spring.datasource.hikari.allow-pool-suspension: {refused: "pool suspension is not implemented", accepts: ["false"]}
   spring.datasource.hikari.isolate-internal-queries: {refused: "not implemented", accepts: ["false"]}
@@ -106,14 +109,14 @@ spring:
   # --- spring.sql.init -----------------------------------------------------
   spring.sql.init.mode: {refused: "always runs scripts, which is not implemented; never and embedded (against a database that is not embedded) run none", accepts: [never, embedded], value: always}
   spring.sql.init.enabled: *gone
-  spring.sql.init.schema-locations: &scripts {harmless: "read only when scripts run, which needs mode always (refused)"}
+  spring.sql.init.schema-locations: &scripts {harmless: "read only by the script initializer when it runs scripts (AbstractScriptDatabaseInitializer), which needs mode always (refused); never, and embedded against a database that is not embedded, run none"}
   spring.sql.init.data-locations: *scripts
   spring.sql.init.platform: *scripts
   spring.sql.init.username: *scripts
   spring.sql.init.password: *scripts
   spring.sql.init.continue-on-error: *scripts
   spring.sql.init.separator: *scripts
-  spring.sql.init.encoding: {harmless: "read only when scripts run, which needs mode always (refused)", value: UTF-8}
+  spring.sql.init.encoding: {harmless: "read only by the script initializer when it runs scripts, which needs mode always (refused)", value: UTF-8}
 
   # --- spring.jpa (JpaTransactionManager, DECISIONS D24) -------------------
   spring.jpa.open-in-view: {refused: "true registers OpenEntityManagerInViewInterceptor, not implemented", accepts: ["false"], value: "true"}
@@ -121,7 +124,7 @@ spring:
   spring.jpa.generate-ddl: {refused: "schema generation is not implemented", accepts: ["false"]}
   spring.jpa.defer-datasource-initialization: {refused: "SQL initialisation is not implemented", accepts: ["false"]}
   spring.jpa.bootstrap: {refused: "async bootstraps the EntityManagerFactory in the background, not implemented", accepts: [default], value: async, lines: ["4.2"]}
-  spring.jpa.show-sql: {harmless: "logs the SQL Hibernate generates; JDBC-only work generates none"}
+  spring.jpa.show-sql: {harmless: "sets hibernate.show_sql, Hibernate's logging of the SQL it generates itself; JDBC-only work runs through JdbcTemplate and Hibernate generates none"}
   spring.jpa.database: {refused: "Hibernate's dialect choice is not modelled"}
   spring.jpa.database-platform: {refused: "Hibernate's dialect choice is not modelled"}
   spring.jpa.mapping-resources: {refused: "entity mappings are not modelled"}
@@ -154,16 +157,16 @@ pgjdbc:
   preparedStatementCacheQueries: {honoured: [jdbc/r2-binary-threshold-bytea-uuid-arrays-bool], value: "2"}
   binaryTransfer: {honoured: [jdbc/r2-binary-threshold-bytea-uuid-arrays-bool], value: "false"}
   stringtype: {refused: "only varchar and unspecified (jdbc/review-datasource-pool-options)", accepts: [varchar, unspecified]}
-  assumeMinServerVersion: {harmless: "decides whether application_name and extra_float_digits go in the startup packet or in statements after it; the session ends the same (DECISIONS D13); a value that is not a version is refused", value: "9.4"}
-  loggerLevel: &logging {harmless: "the driver's own logging"}
+  assumeMinServerVersion: {refused: "decides whether application_name and extra_float_digits are startup parameters or statements after the connection opens; not measured", value: "9.4"}
+  loggerLevel: &logging {harmless: "the driver's own java.util.logging output"}
   loggerFile: *logging
   logUnclosedConnections: *logging
-  tcpKeepAlive: &socket {harmless: "socket tuning with no effect on what is sent or answered"}
-  tcpNoDelay: *socket
-  sendBufferSize: *socket
-  receiveBufferSize: *socket
-  databaseMetadataCacheFields: &metadata {harmless: "a cache of DatabaseMetaData, which is not modelled"}
-  databaseMetadataCacheFieldsMiB: *metadata
+  tcpKeepAlive: {refused: "changes when a dead peer is noticed; not measured", accepts: ["false"], value: "true"}
+  tcpNoDelay: {refused: "socket tuning; not measured", accepts: ["true"], value: "false"}
+  sendBufferSize: {refused: "socket tuning; not measured", accepts: ["-1"], value: "8192"}
+  receiveBufferSize: {refused: "socket tuning; not measured", accepts: ["-1"], value: "8192"}
+  databaseMetadataCacheFields: {refused: "changes how often pgjdbc queries the catalogue; not measured", accepts: ["65536"], value: "10"}
+  databaseMetadataCacheFieldsMiB: {refused: "changes how often pgjdbc queries the catalogue; not measured", accepts: ["5"], value: "1"}
   # Accepted at the pack's own behaviour only.
   reWriteBatchedInserts: {refused: "batches are not rewritten", accepts: ["false"]}
   preferQueryMode: {refused: "only the extended protocol", accepts: [extended]}

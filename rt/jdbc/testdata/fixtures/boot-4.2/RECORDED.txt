@@ -10,7 +10,7 @@ spring-orm: 7.1.0
 spring-tx: 7.1.0
 postgresql server: 16.15 (Debian 16.15-1.pgdg13+2) (postgres:16)
 jvm default time zone: America/New_York
-scenarios: 151
+scenarios: 175
   jdbc/batch-boundaries
   jdbc/batch-update
   jdbc/batch-update-failure
@@ -71,6 +71,9 @@ scenarios: 151
   jdbc/r3-batch-keys-boundaries
   jdbc/r3-batch-repeated-then-single
   jdbc/r3-batch-returning-no-keys
+  jdbc/r3-binary-matrix-bit-array
+  jdbc/r3-binary-matrix-bit1
+  jdbc/r3-binary-matrix-bit4
   jdbc/r3-binary-matrix-bool
   jdbc/r3-binary-matrix-bool-array
   jdbc/r3-binary-matrix-box
@@ -79,27 +82,38 @@ scenarios: 151
   jdbc/r3-binary-matrix-bytea
   jdbc/r3-binary-matrix-bytea-array
   jdbc/r3-binary-matrix-char1
+  jdbc/r3-binary-matrix-char1-array
   jdbc/r3-binary-matrix-date
   jdbc/r3-binary-matrix-date-array
+  jdbc/r3-binary-matrix-daterange
   jdbc/r3-binary-matrix-domain-int
   jdbc/r3-binary-matrix-domain-text
   jdbc/r3-binary-matrix-enum
+  jdbc/r3-binary-matrix-enum-array
   jdbc/r3-binary-matrix-float4
   jdbc/r3-binary-matrix-float4-array
   jdbc/r3-binary-matrix-float8
   jdbc/r3-binary-matrix-float8-array
+  jdbc/r3-binary-matrix-hstore
+  jdbc/r3-binary-matrix-hstore-array
   jdbc/r3-binary-matrix-int2
   jdbc/r3-binary-matrix-int2-array
   jdbc/r3-binary-matrix-int4
   jdbc/r3-binary-matrix-int4-array
   jdbc/r3-binary-matrix-int8
   jdbc/r3-binary-matrix-int8-array
+  jdbc/r3-binary-matrix-int8range
+  jdbc/r3-binary-matrix-int8range-array
   jdbc/r3-binary-matrix-interval
+  jdbc/r3-binary-matrix-interval-array
   jdbc/r3-binary-matrix-json
+  jdbc/r3-binary-matrix-json-array
   jdbc/r3-binary-matrix-jsonb
   jdbc/r3-binary-matrix-jsonb-array
   jdbc/r3-binary-matrix-money
+  jdbc/r3-binary-matrix-money-array
   jdbc/r3-binary-matrix-name
+  jdbc/r3-binary-matrix-name-array
   jdbc/r3-binary-matrix-numeric
   jdbc/r3-binary-matrix-numeric-10-2
   jdbc/r3-binary-matrix-numeric-5-neg2
@@ -107,18 +121,27 @@ scenarios: 151
   jdbc/r3-binary-matrix-oid
   jdbc/r3-binary-matrix-oid-array
   jdbc/r3-binary-matrix-point
+  jdbc/r3-binary-matrix-point-array
+  jdbc/r3-binary-matrix-refcursor
   jdbc/r3-binary-matrix-text
   jdbc/r3-binary-matrix-text-array
   jdbc/r3-binary-matrix-time
+  jdbc/r3-binary-matrix-time-array
   jdbc/r3-binary-matrix-timestamp
   jdbc/r3-binary-matrix-timestamp-array
   jdbc/r3-binary-matrix-timestamptz
   jdbc/r3-binary-matrix-timestamptz-array
   jdbc/r3-binary-matrix-timetz
+  jdbc/r3-binary-matrix-timetz-array
+  jdbc/r3-binary-matrix-tstzrange
   jdbc/r3-binary-matrix-uuid
   jdbc/r3-binary-matrix-uuid-array
+  jdbc/r3-binary-matrix-varbit
+  jdbc/r3-binary-matrix-varbit-array
   jdbc/r3-binary-matrix-varchar
   jdbc/r3-binary-matrix-varchar-array
+  jdbc/r3-binary-matrix-xml
+  jdbc/r3-binary-matrix-xml-array
   jdbc/r3-client-stream
   jdbc/r3-config-keys
   jdbc/r3-named-nested-paths
@@ -129,6 +152,7 @@ scenarios: 151
   jdbc/r3-pool-size-one
   jdbc/r3-pool-two-threads
   jdbc/r3-pool-waiters-fifo
+  jdbc/r4-pool-lifetimes
   jdbc/resultset-get-object-class
   jdbc/resultset-getters
   jdbc/resultset-navigation
@@ -162,3 +186,6 @@ scenarios: 151
   jdbc/warm-get-object-class
   jdbc/warm-getters
   jdbc/warm-threshold
+recorded alone: GOWORK=off go run ./rt/jdbc/testdata/recorder/driver -boot 4.2.0 jdbc/r3-config-keys
+recorded alone: GOWORK=off go run ./rt/jdbc/testdata/recorder/driver -boot 4.2.0 jdbc/r3-binary-matrix-bit-array jdbc/r3-binary-matrix-bit1 jdbc/r3-binary-matrix-bit4 jdbc/r3-binary-matrix-char1-array jdbc/r3-binary-matrix-daterange jdbc/r3-binary-matrix-enum-array jdbc/r3-binary-matrix-hstore jdbc/r3-binary-matrix-hstore-array jdbc/r3-binary-matrix-int8range jdbc/r3-binary-matrix-int8range-array jdbc/r3-binary-matrix-interval-array jdbc/r3-binary-matrix-json-array jdbc/r3-binary-matrix-money-array jdbc/r3-binary-matrix-name-array jdbc/r3-binary-matrix-point-array jdbc/r3-binary-matrix-refcursor jdbc/r3-binary-matrix-time-array jdbc/r3-binary-matrix-timetz-array jdbc/r3-binary-matrix-tstzrange jdbc/r3-binary-matrix-varbit jdbc/r3-binary-matrix-varbit-array jdbc/r3-binary-matrix-xml jdbc/r3-binary-matrix-xml-array
+recorded alone: GOWORK=off go run ./rt/jdbc/testdata/recorder/driver -boot 4.2.0 jdbc/r3-binary-matrix-bit-array jdbc/r3-binary-matrix-bit1 jdbc/r3-binary-matrix-bit4 jdbc/r3-binary-matrix-char1-array jdbc/r3-binary-matrix-daterange jdbc/r3-binary-matrix-enum-array jdbc/r3-binary-matrix-hstore jdbc/r3-binary-matrix-hstore-array jdbc/r3-binary-matrix-int8range jdbc/r3-binary-matrix-int8range-array jdbc/r3-binary-matrix-interval-array jdbc/r3-binary-matrix-json-array jdbc/r3-binary-matrix-money-array jdbc/r3-binary-matrix-name-array jdbc/r3-binary-matrix-point-array jdbc/r3-binary-matrix-refcursor jdbc/r3-binary-matrix-time-array jdbc/r3-binary-matrix-timetz-array jdbc/r3-binary-matrix-tstzrange jdbc/r3-binary-matrix-varbit jdbc/r3-binary-matrix-varbit-array jdbc/r3-binary-matrix-xml jdbc/r3-binary-matrix-xml-array jdbc/r4-pool-lifetimes

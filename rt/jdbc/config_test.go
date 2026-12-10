@@ -144,7 +144,7 @@ func TestURLProperties(t *testing.T) {
 		{"stringtype=varchar", ""},
 		{"prepareThreshold=5", ""},
 		{"loggerLevel=OFF", ""},
-		{"tcpKeepAlive=true", ""},
+		{"tcpKeepAlive=true", "tcpKeepAlive=true is not supported"},
 		{"disableColumnSanitiser=false", ""},
 		{"logServerErrorDetail=true", ""},
 		// Refused.

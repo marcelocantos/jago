@@ -29,6 +29,7 @@ public final class AllScenarios {
         BinaryMatrix.register(scenarios);
         R3Scenarios.register(scenarios, url, username, password);
         R3ConfigScenarios.register(scenarios, url, username, password);
+        R4PoolScenarios.register(scenarios, url, username, password);
         return scenarios;
     }
 }

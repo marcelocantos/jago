@@ -1,0 +1,599 @@
+{
+  "scenario": "jdbc/r4-pool-lifetimes",
+  "steps": [
+    {
+      "name": "terminate-0",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "terminate-30000",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "true"
+      }
+    },
+    {
+      "name": "exhausted-name",
+      "exception": {
+        "class": "org.springframework.jdbc.CannotGetJdbcConnectionException",
+        "message": "Failed to obtain JDBC Connection",
+        "cause": {
+          "class": "java.sql.SQLTransientConnectionException",
+          "message": "daily - Connection is not available, request timed out after 447ms (total=1, active=1, idle=0, waiting=0)"
+        }
+      }
+    },
+    {
+      "name": "exhausted-name-and-pool-name",
+      "exception": {
+        "class": "org.springframework.jdbc.CannotGetJdbcConnectionException",
+        "message": "Failed to obtain JDBC Connection",
+        "cause": {
+          "class": "java.sql.SQLTransientConnectionException",
+          "message": "explicit - Connection is not available, request timed out after 481ms (total=1, active=1, idle=0, waiting=0)"
+        }
+      }
+    },
+    {
+      "name": "sessions-min-idle-2",
+      "value": {
+        "type": "java.lang.String",
+        "value": "2"
+      }
+    },
+    {
+      "name": "sessions-min-idle-default",
+      "value": {
+        "type": "java.lang.String",
+        "value": "3"
+      }
+    },
+    {
+      "name": "sessions-min-idle-0",
+      "value": {
+        "type": "java.lang.String",
+        "value": "1"
+      }
+    },
+    {
+      "name": "token-idle-timeout",
+      "value": {
+        "type": "java.lang.String",
+        "value": "new"
+      }
+    },
+    {
+      "name": "token-idle-control",
+      "value": {
+        "type": "java.lang.String",
+        "value": "old"
+      }
+    },
+    {
+      "name": "token-max-lifetime",
+      "value": {
+        "type": "java.lang.String",
+        "value": "new"
+      }
+    },
+    {
+      "name": "token-lifetime-control",
+      "value": {
+        "type": "java.lang.String",
+        "value": "old"
+      }
+    },
+    {
+      "name": "idle-keepalive-0",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "1"
+      }
+    },
+    {
+      "name": "recovered-keepalive-0",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "42"
+      }
+    },
+    {
+      "name": "idle-keepalive-30000",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "0"
+      }
+    },
+    {
+      "name": "recovered-keepalive-30000",
+      "value": {
+        "type": "java.lang.Integer",
+        "value": "42"
+      }
+    }
+  ],
+  "tables": {
+    "account": [
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":100.00,\"active\":true,\"note\":null}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"second\"}",
+      "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"closed\"}"
+    ],
+    "audit": [],
+    "deferred_ref": [],
+    "entry": [
+      "{\"id\":1,\"account_id\":1,\"amount\":10.00,\"memo\":\"open\",\"created_at\":\"2024-03-01T09:30:00\"}",
+      "{\"id\":2,\"account_id\":1,\"amount\":-2.50,\"memo\":null,\"created_at\":\"2024-03-02T10:00:00\"}",
+      "{\"id\":3,\"account_id\":2,\"amount\":50.50,\"memo\":\"open\",\"created_at\":\"2024-03-03T11:15:30.123456\"}"
+    ],
+    "gadget": [],
+    "owners": [
+      "{\"id\":1,\"first_name\":\"George\",\"last_name\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}",
+      "{\"id\":2,\"first_name\":\"Betty\",\"last_name\":\"Davis\",\"address\":\"638 Cardinal Ave.\",\"city\":\"Sun Prairie\",\"telephone\":\"6085551749\"}",
+      "{\"id\":3,\"first_name\":\"Eduardo\",\"last_name\":\"Rodriquez\",\"address\":\"2693 Commerce St.\",\"city\":\"McFarland\",\"telephone\":\"6085558763\"}"
+    ],
+    "person": [
+      "{\"id\":1,\"name\":\"ann\",\"mood\":\"happy\",\"tags\":[\"a\",\"b\"]}",
+      "{\"id\":2,\"name\":\"ben\",\"mood\":null,\"tags\":null}"
+    ],
+    "pets": [
+      "{\"id\":1,\"name\":\"Leo\",\"birth_date\":\"2010-09-07\",\"type_id\":1,\"owner_id\":1}",
+      "{\"id\":2,\"name\":\"Basil\",\"birth_date\":\"2012-08-06\",\"type_id\":3,\"owner_id\":2}",
+      "{\"id\":3,\"name\":\"Rosy\",\"birth_date\":\"2011-04-17\",\"type_id\":2,\"owner_id\":3}",
+      "{\"id\":4,\"name\":\"Jewel\",\"birth_date\":\"2010-03-07\",\"type_id\":2,\"owner_id\":3}"
+    ],
+    "side.gadget": [],
+    "side.only_here": [],
+    "typed": [
+      "{\"id\":1,\"c_bool\":true,\"c_int2\":7,\"c_int4\":42,\"c_int8\":9000000000,\"c_float4\":1.5,\"c_float8\":2.25,\"c_numeric\":1234.560000,\"c_text\":\"text value\",\"c_varchar\":\"varchar value\",\"c_char\":\"ab   \",\"c_date\":\"2024-02-29\",\"c_time\":\"13:45:10\",\"c_ts\":\"2024-02-29T13:45:10.5\",\"c_tstz\":\"2024-02-29T13:45:10.5+00:00\",\"c_uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"c_bytea\":\"\\\\x00017f80ff\",\"c_jsonb\":{\"k\": [1, 2]},\"c_ints\":[1,2,3]}",
+      "{\"id\":2,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}"
+    ],
+    "types": [
+      "{\"id\":1,\"name\":\"cat\"}",
+      "{\"id\":2,\"name\":\"dog\"}",
+      "{\"id\":3,\"name\":\"lizard\"}"
+    ],
+    "visits": [
+      "{\"id\":1,\"pet_id\":3,\"visit_date\":\"2013-01-01\",\"description\":\"rabies shot\"}",
+      "{\"id\":2,\"pet_id\":4,\"visit_date\":\"2013-01-02\",\"description\":\"rabies shot\"}",
+      "{\"id\":3,\"pet_id\":4,\"visit_date\":\"2013-01-03\",\"description\":\"neutered\"}",
+      "{\"id\":4,\"pet_id\":3,\"visit_date\":\"2013-01-04\",\"description\":\"spayed\"}"
+    ]
+  },
+  "transcript": {
+    "entries": [
+      {
+        "conn": 1,
+        "sql": "SHOW TRANSACTION ISOLATION LEVEL",
+        "raw": "execute \u003cunnamed\u003e: SHOW TRANSACTION ISOLATION LEVEL"
+      },
+      {
+        "conn": 1,
+        "sql": "SET review.token = 'old'",
+        "raw": "execute \u003cunnamed\u003e: SET review.token = 'old'"
+      },
+      {
+        "conn": 2,
+        "sql": "SHOW TRANSACTION ISOLATION LEVEL",
+        "raw": "execute \u003cunnamed\u003e: SHOW TRANSACTION ISOLATION LEVEL"
+      },
+      {
+        "conn": 2,
+        "sql": "SET review.token = 'old'",
+        "raw": "execute \u003cunnamed\u003e: SET review.token = 'old'"
+      },
+      {
+        "conn": 3,
+        "sql": "SHOW TRANSACTION ISOLATION LEVEL",
+        "raw": "execute \u003cunnamed\u003e: SHOW TRANSACTION ISOLATION LEVEL"
+      },
+      {
+        "conn": 4,
+        "sql": "SET review.token = 'old'",
+        "raw": "execute \u003cunnamed\u003e: SET review.token = 'old'"
+      },
+      {
+        "conn": 5,
+        "sql": "SHOW TRANSACTION ISOLATION LEVEL",
+        "raw": "execute \u003cunnamed\u003e: SHOW TRANSACTION ISOLATION LEVEL"
+      },
+      {
+        "conn": 6,
+        "sql": "SET review.token = 'old'",
+        "raw": "execute \u003cunnamed\u003e: SET review.token = 'old'"
+      },
+      {
+        "conn": 7,
+        "sql": "SHOW TRANSACTION ISOLATION LEVEL",
+        "raw": "execute \u003cunnamed\u003e: SHOW TRANSACTION ISOLATION LEVEL"
+      },
+      {
+        "conn": 8,
+        "sql": "SET review.token = 'old'",
+        "raw": "execute \u003cunnamed\u003e: SET review.token = 'old'"
+      },
+      {
+        "conn": 9,
+        "sql": "SHOW TRANSACTION ISOLATION LEVEL",
+        "raw": "execute \u003cunnamed\u003e: SHOW TRANSACTION ISOLATION LEVEL"
+      },
+      {
+        "conn": 9,
+        "sql": "SET review.token = 'old'",
+        "raw": "execute \u003cunnamed\u003e: SET review.token = 'old'"
+      },
+      {
+        "conn": 10,
+        "sql": "SHOW TRANSACTION ISOLATION LEVEL",
+        "raw": "execute \u003cunnamed\u003e: SHOW TRANSACTION ISOLATION LEVEL"
+      },
+      {
+        "conn": 10,
+        "sql": "SET review.token = 'old'",
+        "raw": "execute \u003cunnamed\u003e: SET review.token = 'old'"
+      },
+      {
+        "conn": 11,
+        "sql": "SHOW TRANSACTION ISOLATION LEVEL",
+        "raw": "execute \u003cunnamed\u003e: SHOW TRANSACTION ISOLATION LEVEL"
+      },
+      {
+        "conn": 12,
+        "sql": "SELECT pg_backend_pid()",
+        "raw": "execute \u003cunnamed\u003e: SELECT pg_backend_pid()"
+      },
+      {
+        "conn": 13,
+        "sql": "SELECT pg_terminate_backend($1)",
+        "parameters": "$1 = '123'",
+        "raw": "execute \u003cunnamed\u003e: SELECT pg_terminate_backend($1)"
+      },
+      {
+        "conn": 12,
+        "error": "terminating connection due to administrator command",
+        "sql_state": "57P01",
+        "raw": "terminating connection due to administrator command"
+      },
+      {
+        "conn": 14,
+        "sql": "SHOW TRANSACTION ISOLATION LEVEL",
+        "raw": "execute \u003cunnamed\u003e: SHOW TRANSACTION ISOLATION LEVEL"
+      },
+      {
+        "conn": 15,
+        "sql": "SELECT pg_backend_pid()",
+        "raw": "execute \u003cunnamed\u003e: SELECT pg_backend_pid()"
+      },
+      {
+        "conn": 13,
+        "sql": "SELECT pg_terminate_backend($1)",
+        "parameters": "$1 = '125'",
+        "raw": "execute \u003cunnamed\u003e: SELECT pg_terminate_backend($1)"
+      },
+      {
+        "conn": 15,
+        "error": "terminating connection due to administrator command",
+        "sql_state": "57P01",
+        "raw": "terminating connection due to administrator command"
+      },
+      {
+        "conn": 16,
+        "sql": "SHOW TRANSACTION ISOLATION LEVEL",
+        "raw": "execute \u003cunnamed\u003e: SHOW TRANSACTION ISOLATION LEVEL"
+      },
+      {
+        "conn": 17,
+        "sql": "SHOW TRANSACTION ISOLATION LEVEL",
+        "raw": "execute \u003cunnamed\u003e: SHOW TRANSACTION ISOLATION LEVEL"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT count(*)::text FROM pg_stat_activity WHERE application_name = current_setting('application_name')",
+        "raw": "execute \u003cunnamed\u003e: SELECT count(*)::text FROM pg_stat_activity WHERE application_name = current_setting('application_name')"
+      },
+      {
+        "conn": 2,
+        "sql": "SELECT count(*)::text FROM pg_stat_activity WHERE application_name = current_setting('application_name')",
+        "raw": "execute \u003cunnamed\u003e: SELECT count(*)::text FROM pg_stat_activity WHERE application_name = current_setting('application_name')"
+      },
+      {
+        "conn": 4,
+        "sql": "SELECT count(*)::text FROM pg_stat_activity WHERE application_name = current_setting('application_name')",
+        "raw": "execute \u003cunnamed\u003e: SELECT count(*)::text FROM pg_stat_activity WHERE application_name = current_setting('application_name')"
+      },
+      {
+        "conn": 18,
+        "sql": "SELECT coalesce(current_setting('review.token', true), 'new')",
+        "raw": "execute \u003cunnamed\u003e: SELECT coalesce(current_setting('review.token', true), 'new')"
+      },
+      {
+        "conn": 8,
+        "sql": "SELECT coalesce(current_setting('review.token', true), 'new')",
+        "raw": "execute \u003cunnamed\u003e: SELECT coalesce(current_setting('review.token', true), 'new')"
+      },
+      {
+        "conn": 19,
+        "sql": "SELECT coalesce(current_setting('review.token', true), 'new')",
+        "raw": "execute \u003cunnamed\u003e: SELECT coalesce(current_setting('review.token', true), 'new')"
+      },
+      {
+        "conn": 10,
+        "sql": "SELECT coalesce(current_setting('review.token', true), 'new')",
+        "raw": "execute \u003cunnamed\u003e: SELECT coalesce(current_setting('review.token', true), 'new')"
+      },
+      {
+        "conn": 20,
+        "sql": "SELECT 42",
+        "raw": "execute \u003cunnamed\u003e: SELECT 42"
+      },
+      {
+        "conn": 21,
+        "sql": "SELECT 42",
+        "raw": "execute \u003cunnamed\u003e: SELECT 42"
+      }
+    ],
+    "housekeeping": [
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'jago-peer'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'jago-peer'"
+      },
+      {
+        "conn": 1,
+        "sql": "SET application_name = 'r4-min-idle-2'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'r4-min-idle-2'"
+      },
+      {
+        "conn": 1,
+        "simple": true,
+        "raw": "statement: "
+      },
+      {
+        "conn": 2,
+        "sql": "SET application_name = 'r4-min-idle-default'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'r4-min-idle-default'"
+      },
+      {
+        "conn": 2,
+        "simple": true,
+        "raw": "statement: "
+      },
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'r4-min-idle-2'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'r4-min-idle-2'"
+      },
+      {
+        "conn": 3,
+        "sql": "SET application_name = 'r4-min-idle-0'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'r4-min-idle-0'"
+      },
+      {
+        "conn": 3,
+        "simple": true,
+        "raw": "statement: "
+      },
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'r4-min-idle-default'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'r4-min-idle-default'"
+      },
+      {
+        "conn": 4,
+        "sql": "SET application_name = 'r4-min-idle-0'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'r4-min-idle-0'"
+      },
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'r4-min-idle-default'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'r4-min-idle-default'"
+      },
+      {
+        "conn": 5,
+        "sql": "SET application_name = 'r4-idle-timeout'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'r4-idle-timeout'"
+      },
+      {
+        "conn": 5,
+        "simple": true,
+        "raw": "statement: "
+      },
+      {
+        "conn": 6,
+        "sql": "SET application_name = 'r4-idle-timeout'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'r4-idle-timeout'"
+      },
+      {
+        "conn": 7,
+        "sql": "SET application_name = 'r4-idle-control'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'r4-idle-control'"
+      },
+      {
+        "conn": 7,
+        "simple": true,
+        "raw": "statement: "
+      },
+      {
+        "conn": 8,
+        "sql": "SET application_name = 'r4-idle-control'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'r4-idle-control'"
+      },
+      {
+        "conn": 9,
+        "sql": "SET application_name = 'r4-max-lifetime'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'r4-max-lifetime'"
+      },
+      {
+        "conn": 9,
+        "simple": true,
+        "raw": "statement: "
+      },
+      {
+        "conn": 10,
+        "sql": "SET application_name = 'r4-lifetime-control'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'r4-lifetime-control'"
+      },
+      {
+        "conn": 10,
+        "simple": true,
+        "raw": "statement: "
+      },
+      {
+        "conn": 11,
+        "sql": "SET application_name = 'r4-keepalive-0'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'r4-keepalive-0'"
+      },
+      {
+        "conn": 11,
+        "simple": true,
+        "raw": "statement: "
+      },
+      {
+        "conn": 12,
+        "sql": "SET application_name = 'r4-keepalive-0'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'r4-keepalive-0'"
+      },
+      {
+        "conn": 13,
+        "simple": true,
+        "raw": "statement: "
+      },
+      {
+        "conn": 0,
+        "simple": true,
+        "raw": "statement: "
+      },
+      {
+        "conn": 14,
+        "sql": "SET application_name = 'r4-keepalive-30000'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'r4-keepalive-30000'"
+      },
+      {
+        "conn": 14,
+        "simple": true,
+        "raw": "statement: "
+      },
+      {
+        "conn": 15,
+        "sql": "SET application_name = 'r4-keepalive-30000'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'r4-keepalive-30000'"
+      },
+      {
+        "conn": 13,
+        "simple": true,
+        "raw": "statement: "
+      },
+      {
+        "conn": 16,
+        "sql": "SET application_name = 'r4-name'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'r4-name'"
+      },
+      {
+        "conn": 16,
+        "simple": true,
+        "raw": "statement: "
+      },
+      {
+        "conn": 17,
+        "sql": "SET application_name = 'r4-name-and-pool-name'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'r4-name-and-pool-name'"
+      },
+      {
+        "conn": 17,
+        "simple": true,
+        "raw": "statement: "
+      },
+      {
+        "conn": 0,
+        "simple": true,
+        "raw": "statement: "
+      },
+      {
+        "conn": 1,
+        "simple": true,
+        "raw": "statement: "
+      },
+      {
+        "conn": 2,
+        "simple": true,
+        "raw": "statement: "
+      },
+      {
+        "conn": 4,
+        "simple": true,
+        "raw": "statement: "
+      },
+      {
+        "conn": 0,
+        "simple": true,
+        "raw": "statement: "
+      },
+      {
+        "conn": 13,
+        "simple": true,
+        "raw": "statement: "
+      },
+      {
+        "conn": 19,
+        "sql": "SET application_name = 'r4-max-lifetime'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'r4-max-lifetime'"
+      },
+      {
+        "conn": 18,
+        "sql": "SET application_name = 'r4-idle-timeout'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'r4-idle-timeout'"
+      },
+      {
+        "conn": 8,
+        "simple": true,
+        "raw": "statement: "
+      },
+      {
+        "conn": 19,
+        "simple": true,
+        "raw": "statement: "
+      },
+      {
+        "conn": 10,
+        "simple": true,
+        "raw": "statement: "
+      },
+      {
+        "conn": 20,
+        "sql": "SET application_name = 'r4-keepalive-0'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'r4-keepalive-0'"
+      },
+      {
+        "conn": 21,
+        "sql": "SET application_name = 'r4-keepalive-30000'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'r4-keepalive-30000'"
+      }
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+=== RUN   TestSecuritySeam
+=== RUN   TestSecuritySeam/basic
+    seam_test.go:416: basic: 155 exchanges, 0 differ; 0 carry the error body Boot negotiates from Accept; 2 were refused by Go's HTTP server itself
+=== RUN   TestSecuritySeam/extra
+    seam_test.go:416: extra: 86 exchanges, 0 differ; 4 carry the error body Boot negotiates from Accept; 0 were refused by Go's HTTP server itself
+--- PASS: TestSecuritySeam (4.41s)
+    --- PASS: TestSecuritySeam/basic (3.52s)
+    --- PASS: TestSecuritySeam/extra (0.89s)
+PASS
+ok  	github.com/marcelocantos/jago/rt/web/webjava	4.778s

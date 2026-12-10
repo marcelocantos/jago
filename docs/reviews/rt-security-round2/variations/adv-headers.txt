@@ -1,0 +1,9 @@
+GET /hdr/cached
+
+HEAD /hdr/cached
+
+GET /hdr/cached?view=compact
+Accept: text/plain
+
+GET /hdr/cached
+Authorization: ${basic:user:password}

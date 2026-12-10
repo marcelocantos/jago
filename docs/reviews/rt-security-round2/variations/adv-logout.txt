@@ -1,0 +1,19 @@
+GET /after-logout
+
+HEAD /after-logout
+
+GET /after-logout
+Accept: text/plain
+
+GET /after-logout
+Accept: application/json
+
+GET /keep/done
+
+HEAD /keep/done
+
+GET /keep/done
+Accept: text/plain
+
+GET /keep/done
+Accept: application/json

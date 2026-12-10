@@ -1,0 +1,160 @@
+{
+ "recorded": {
+  "boot": "4.2.0",
+  "jackson": "3.1.8",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "bodyadvice",
+  "profiles": "bodyadvice",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.1.0",
+  "timezone": "UTC",
+  "validator": "9.1.6.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "viewadvice.txt:6",
+    "method": "GET",
+    "path": "/rv/va/ok"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 2,
+    "body": "ok"
+   }
+  },
+  {
+   "request": {
+    "id": "viewadvice.txt:8",
+    "method": "GET",
+    "path": "/rv/va/state"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "14"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 14,
+    "body": "annotated:boom"
+   }
+  },
+  {
+   "request": {
+    "id": "viewadvice.txt:10",
+    "method": "GET",
+    "path": "/rv/va/state",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "14"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 14,
+    "body": "annotated:boom"
+   }
+  },
+  {
+   "request": {
+    "id": "viewadvice.txt:13",
+    "method": "GET",
+    "path": "/rv/va/arith"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "8"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 8,
+    "body": "rest:div"
+   }
+  },
+  {
+   "request": {
+    "id": "viewadvice.txt:15",
+    "method": "GET",
+    "path": "/rv/va/illegal"
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"Rest.onIllegal\",\"message\":\"arg\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "viewadvice.txt:17",
+    "method": "GET",
+    "path": "/rv/va/nosuch"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:50:55.910Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/va/nosuch\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "viewadvice.txt:19",
+    "method": "POST",
+    "path": "/rv/va/ok"
+   },
+   "response": {
+    "status": 405,
+    "headers": {
+     "Allow": [
+      "GET"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:50:55.915Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/rv/va/ok\"}"
+   }
+  }
+ ]
+}

@@ -1,0 +1,1469 @@
+{
+ "recorded": {
+  "boot": "4.2.0",
+  "jackson": "3.1.8",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "errors",
+  "profiles": "errors",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.1.0",
+  "timezone": "UTC",
+  "validator": "9.1.6.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "bind-path.txt:4",
+    "method": "GET",
+    "path": "/bind/path/string/abc"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "[abc]"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:6",
+    "method": "GET",
+    "path": "/bind/path/string/a%20b%2Bc"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 7,
+    "body": "[a b+c]"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:8",
+    "method": "GET",
+    "path": "/bind/path/string/%E2%82%AC"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "[€]"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:10",
+    "method": "GET",
+    "path": "/bind/path/string/%20lead"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 7,
+    "body": "[ lead]"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:12",
+    "method": "GET",
+    "path": "/bind/path/int/42"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 2,
+    "body": "42"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:14",
+    "method": "GET",
+    "path": "/bind/path/int/-7"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 2,
+    "body": "-7"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:16",
+    "method": "GET",
+    "path": "/bind/path/int/+7"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 1,
+    "body": "7"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:18",
+    "method": "GET",
+    "path": "/bind/path/int/007"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 1,
+    "body": "7"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:20",
+    "method": "GET",
+    "path": "/bind/path/int/0x1F"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 2,
+    "body": "31"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:22",
+    "method": "GET",
+    "path": "/bind/path/int/%2310"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 2,
+    "body": "16"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:24",
+    "method": "GET",
+    "path": "/bind/path/int/%2042%20"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 2,
+    "body": "42"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:26",
+    "method": "GET",
+    "path": "/bind/path/int/2147483647"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "10"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 10,
+    "body": "2147483647"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:28",
+    "method": "GET",
+    "path": "/bind/path/int/2147483648"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.277Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"2147483648\\\"\",\"path\":\"/bind/path/int/2147483648\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:30",
+    "method": "GET",
+    "path": "/bind/path/int/abc"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.278Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"abc\\\"\",\"path\":\"/bind/path/int/abc\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:32",
+    "method": "GET",
+    "path": "/bind/path/int/1.5"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Disposition": [
+      "inline;filename=f.txt"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.279Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"1.5\\\"\",\"path\":\"/bind/path/int/1.5\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:34",
+    "method": "GET",
+    "path": "/bind/path/int/1e3"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.288Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"1e3\\\"\",\"path\":\"/bind/path/int/1e3\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:36",
+    "method": "GET",
+    "path": "/bind/path/int/1_000"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.289Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"1_000\\\"\",\"path\":\"/bind/path/int/1_000\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:38",
+    "method": "GET",
+    "path": "/bind/path/int/"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.290Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource bind/path/int.\",\"path\":\"/bind/path/int/\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:40",
+    "method": "GET",
+    "path": "/bind/path/long/9223372036854775807"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "19"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 19,
+    "body": "9223372036854775807"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:42",
+    "method": "GET",
+    "path": "/bind/path/long/9223372036854775808"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.292Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'long'; For input string: \\\"9223372036854775808\\\"\",\"path\":\"/bind/path/long/9223372036854775808\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:44",
+    "method": "GET",
+    "path": "/bind/path/long/12L"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.293Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'long'; For input string: \\\"12L\\\"\",\"path\":\"/bind/path/long/12L\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:46",
+    "method": "GET",
+    "path": "/bind/path/long/-0"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 1,
+    "body": "0"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:48",
+    "method": "GET",
+    "path": "/bind/path/integer/5"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 1,
+    "body": "5"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:50",
+    "method": "GET",
+    "path": "/bind/path/integer/x"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.295Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.lang.Integer'; For input string: \\\"x\\\"\",\"path\":\"/bind/path/integer/x\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:52",
+    "method": "GET",
+    "path": "/bind/path/short/32767"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "32767"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:54",
+    "method": "GET",
+    "path": "/bind/path/short/32768"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.297Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'short'; Value out of range. Value:\\\"32768\\\" Radix:10\",\"path\":\"/bind/path/short/32768\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:56",
+    "method": "GET",
+    "path": "/bind/path/bool/true"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "true"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:58",
+    "method": "GET",
+    "path": "/bind/path/bool/TRUE"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "true"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:60",
+    "method": "GET",
+    "path": "/bind/path/bool/on"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "true"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:62",
+    "method": "GET",
+    "path": "/bind/path/bool/yes"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "true"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:64",
+    "method": "GET",
+    "path": "/bind/path/bool/1"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "true"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:66",
+    "method": "GET",
+    "path": "/bind/path/bool/false"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "false"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:68",
+    "method": "GET",
+    "path": "/bind/path/bool/off"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "false"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:70",
+    "method": "GET",
+    "path": "/bind/path/bool/no"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "false"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:72",
+    "method": "GET",
+    "path": "/bind/path/bool/0"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "false"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:74",
+    "method": "GET",
+    "path": "/bind/path/bool/maybe"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.304Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'boolean'; Invalid boolean value [maybe]\",\"path\":\"/bind/path/bool/maybe\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:76",
+    "method": "GET",
+    "path": "/bind/path/bool/2"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.306Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'boolean'; Invalid boolean value [2]\",\"path\":\"/bind/path/bool/2\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:78",
+    "method": "GET",
+    "path": "/bind/path/bool/%20true"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "true"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:80",
+    "method": "GET",
+    "path": "/bind/path/double/1.5"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Disposition": [
+      "inline;filename=f.txt"
+     ],
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 3,
+    "body": "1.5"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:82",
+    "method": "GET",
+    "path": "/bind/path/double/1"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 3,
+    "body": "1.0"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:84",
+    "method": "GET",
+    "path": "/bind/path/double/1e3"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 6,
+    "body": "1000.0"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:86",
+    "method": "GET",
+    "path": "/bind/path/double/-0.0"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Disposition": [
+      "inline;filename=f.txt"
+     ],
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "-0.0"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:88",
+    "method": "GET",
+    "path": "/bind/path/double/NaN"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 3,
+    "body": "NaN"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:90",
+    "method": "GET",
+    "path": "/bind/path/double/Infinity"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "8"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 8,
+    "body": "Infinity"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:92",
+    "method": "GET",
+    "path": "/bind/path/double/1.0E-5"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Disposition": [
+      "inline;filename=f.txt"
+     ],
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 6,
+    "body": "1.0E-5"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:94",
+    "method": "GET",
+    "path": "/bind/path/double/123456789.123"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Disposition": [
+      "inline;filename=f.txt"
+     ],
+     "Content-Length": [
+      "15"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 15,
+    "body": "1.23456789123E8"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:96",
+    "method": "GET",
+    "path": "/bind/path/double/0.1f"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Disposition": [
+      "inline;filename=f.txt"
+     ],
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 3,
+    "body": "0.1"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:98",
+    "method": "GET",
+    "path": "/bind/path/double/1,5"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.316Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'double'; For input string: \\\"1,5\\\"\",\"path\":\"/bind/path/double/1,5\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:100",
+    "method": "GET",
+    "path": "/bind/path/double/abc"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.318Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'double'; For input string: \\\"abc\\\"\",\"path\":\"/bind/path/double/abc\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:102",
+    "method": "GET",
+    "path": "/bind/path/decimal/1.50"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Disposition": [
+      "inline;filename=f.txt"
+     ],
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 6,
+    "body": "1.50/2"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:104",
+    "method": "GET",
+    "path": "/bind/path/decimal/1E+3"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 7,
+    "body": "1E+3/-3"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:106",
+    "method": "GET",
+    "path": "/bind/path/decimal/-0.000"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Disposition": [
+      "inline;filename=f.txt"
+     ],
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 7,
+    "body": "0.000/3"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:108",
+    "method": "GET",
+    "path": "/bind/path/decimal/abc"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.321Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.math.BigDecimal'; Character a is neither a decimal digit number, decimal point, nor \\\"e\\\" notation exponential mark.\",\"path\":\"/bind/path/decimal/abc\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:110",
+    "method": "GET",
+    "path": "/bind/path/uuid/123e4567-e89b-12d3-a456-426614174000"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "36"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 36,
+    "body": "123e4567-e89b-12d3-a456-426614174000"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:112",
+    "method": "GET",
+    "path": "/bind/path/uuid/123E4567-E89B-12D3-A456-426614174000"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "36"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 36,
+    "body": "123e4567-e89b-12d3-a456-426614174000"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:114",
+    "method": "GET",
+    "path": "/bind/path/uuid/1-2-3-4-5"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "36"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 36,
+    "body": "00000001-0002-0003-0004-000000000005"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:116",
+    "method": "GET",
+    "path": "/bind/path/uuid/not-a-uuid"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.325Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.util.UUID'; Invalid UUID string: not-a-uuid\",\"path\":\"/bind/path/uuid/not-a-uuid\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:118",
+    "method": "GET",
+    "path": "/bind/path/uuid/123e4567e89b12d3a456426614174000"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.327Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.util.UUID'; Invalid UUID string: 123e4567e89b12d3a456426614174000\",\"path\":\"/bind/path/uuid/123e4567e89b12d3a456426614174000\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:120",
+    "method": "GET",
+    "path": "/bind/path/enum/RED"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 3,
+    "body": "RED"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:122",
+    "method": "GET",
+    "path": "/bind/path/enum/red"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.329Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'recorder.web.Color'; Failed to convert from type [java.lang.String] to type [@org.springframework.web.bind.annotation.PathVariable recorder.web.Color] for value [red]\",\"path\":\"/bind/path/enum/red\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:124",
+    "method": "GET",
+    "path": "/bind/path/enum/PURPLE"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.330Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'recorder.web.Color'; Failed to convert from type [java.lang.String] to type [@org.springframework.web.bind.annotation.PathVariable recorder.web.Color] for value [PURPLE]\",\"path\":\"/bind/path/enum/PURPLE\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:126",
+    "method": "GET",
+    "path": "/bind/path/enum/%20GREEN%20"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "GREEN"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:128",
+    "method": "GET",
+    "path": "/bind/path/date/2024-02-29"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "10"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 10,
+    "body": "2024-02-29"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:130",
+    "method": "GET",
+    "path": "/bind/path/date/2023-02-29"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.332Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.time.LocalDate'; Failed to convert from type [java.lang.String] to type [@org.springframework.web.bind.annotation.PathVariable @org.springframework.format.annotation.DateTimeFormat java.time.LocalDate] for value [2023-02-29]\",\"path\":\"/bind/path/date/2023-02-29\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:132",
+    "method": "GET",
+    "path": "/bind/path/date/2024-2-9"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.334Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.time.LocalDate'; Failed to convert from type [java.lang.String] to type [@org.springframework.web.bind.annotation.PathVariable @org.springframework.format.annotation.DateTimeFormat java.time.LocalDate] for value [2024-2-9]\",\"path\":\"/bind/path/date/2024-2-9\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:134",
+    "method": "GET",
+    "path": "/bind/path/date/20240229"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.334Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.time.LocalDate'; Failed to convert from type [java.lang.String] to type [@org.springframework.web.bind.annotation.PathVariable @org.springframework.format.annotation.DateTimeFormat java.time.LocalDate] for value [20240229]\",\"path\":\"/bind/path/date/20240229\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:136",
+    "method": "GET",
+    "path": "/bind/path/date/tomorrow"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.335Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.time.LocalDate'; Failed to convert from type [java.lang.String] to type [@org.springframework.web.bind.annotation.PathVariable @org.springframework.format.annotation.DateTimeFormat java.time.LocalDate] for value [tomorrow]\",\"path\":\"/bind/path/date/tomorrow\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:138",
+    "method": "GET",
+    "path": "/bind/path/named/77"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 2,
+    "body": "77"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:140",
+    "method": "GET",
+    "path": "/bind/path/named/x"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.336Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'item-id': Failed to convert value of type 'java.lang.String' to required type 'long'; For input string: \\\"x\\\"\",\"path\":\"/bind/path/named/x\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:142",
+    "method": "GET",
+    "path": "/bind/path/optional"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "null"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:144",
+    "method": "GET",
+    "path": "/bind/path/optional/3"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 1,
+    "body": "3"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:146",
+    "method": "GET",
+    "path": "/bind/path/optional/x"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.339Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.lang.Integer'; For input string: \\\"x\\\"\",\"path\":\"/bind/path/optional/x\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-path.txt:148",
+    "method": "GET",
+    "path": "/bind/path/missing"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.340Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"org.springframework.web.bind.MissingPathVariableException\",\"message\":\"Required path variable 'nope' is not present.\",\"path\":\"/bind/path/missing\"}"
+   }
+  }
+ ]
+}

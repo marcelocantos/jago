@@ -1,0 +1,132 @@
+{
+ "recorded": {
+  "boot": "4.2.0",
+  "jackson": "3.1.8",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "removed",
+  "profiles": "removed",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.1.0",
+  "timezone": "UTC",
+  "validator": "9.1.6.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "removed.txt:6",
+    "method": "GET",
+    "path": "/routing",
+    "headers": [
+     [
+      "X-Pad",
+      "${repeat:a:9000}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Language": [
+      "en"
+     ],
+     "Content-Length": [
+      "435"
+     ],
+     "Content-Type": [
+      "text/html;charset=utf-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 435,
+    "body": "\u003c!doctype html\u003e\u003chtml lang=\"en\"\u003e\u003chead\u003e\u003ctitle\u003eHTTP Status 400 – Bad Request\u003c/title\u003e\u003cstyle type=\"text/css\"\u003ebody {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}\u003c/style\u003e\u003c/head\u003e\u003cbody\u003e\u003ch1\u003eHTTP Status 400 – Bad Request\u003c/h1\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "removed.txt:9",
+    "method": "GET",
+    "path": "/routing",
+    "headers": [
+     [
+      "X-Pad",
+      "${repeat:a:8118}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "root"
+   }
+  },
+  {
+   "request": {
+    "id": "removed.txt:12",
+    "method": "GET",
+    "path": "/nosuch"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:53:12.406Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/nosuch\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "removed.txt:14",
+    "method": "GET",
+    "path": "/resp/string-unicode"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "18"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 18,
+    "body": "héllo 世界 😀"
+   }
+  },
+  {
+   "request": {
+    "id": "removed.txt:16",
+    "method": "GET",
+    "path": "/resp/person"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "182"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 182,
+    "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
+   }
+  }
+ ]
+}

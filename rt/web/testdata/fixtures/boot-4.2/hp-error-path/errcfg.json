@@ -1,0 +1,247 @@
+{
+ "recorded": {
+  "boot": "4.2.0",
+  "jackson": "3.1.8",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "hp-error-path",
+  "profiles": "hp-error-path",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.1.0",
+  "timezone": "UTC",
+  "validator": "9.1.6.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "errcfg.txt:4",
+    "method": "GET",
+    "path": "/nosuch"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:52:11.819Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/nosuch\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errcfg.txt:6",
+    "method": "GET",
+    "path": "/nosuch",
+    "headers": [
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "275"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 275,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:52:11 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Found, status=404).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "errcfg.txt:9",
+    "method": "GET",
+    "path": "/nosuch",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:52:11.832Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/nosuch\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errcfg.txt:12",
+    "method": "GET",
+    "path": "/err/runtime"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:52:11.836Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/runtime\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errcfg.txt:14",
+    "method": "GET",
+    "path": "/err/runtime",
+    "headers": [
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "287"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 287,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:52:11 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Internal Server Error, status=500).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "errcfg.txt:17",
+    "method": "GET",
+    "path": "/fail"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:52:11.841Z\",\"status\":999,\"error\":\"None\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errcfg.txt:19",
+    "method": "GET",
+    "path": "/fail",
+    "headers": [
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "270"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 270,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:52:11 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=None, status=999).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "errcfg.txt:22",
+    "method": "GET",
+    "path": "/error"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:52:11.844Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/error\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errcfg.txt:24",
+    "method": "GET",
+    "path": "/routing/nope",
+    "headers": [
+     [
+      "Accept",
+      "text/html,application/xhtml+xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "275"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 275,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:52:11 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Found, status=404).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "errcfg.txt:27",
+    "method": "DELETE",
+    "path": "/bind/path/string/x"
+   },
+   "response": {
+    "status": 405,
+    "headers": {
+     "Allow": [
+      "GET"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:52:11.849Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/bind/path/string/x\"}"
+   }
+  }
+ ]
+}

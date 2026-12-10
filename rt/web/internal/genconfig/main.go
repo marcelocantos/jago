@@ -156,7 +156,7 @@ func generate() error {
 		fmt.Fprintf(&b, "\t%q,\n", p)
 	}
 	b.WriteString("}\n\n// bindable is, for each Boot line, every property under ownedPrefixes that the\n// Boot jars' spring-configuration-metadata.json declares. deprecation is the\n// level when deprecated: \"error\" means Boot no longer binds the property.\nvar bindable = map[string]map[string]bindableProperty{\n")
-	for _, line := range []string{"3.5", "4.0"} {
+	for _, line := range []string{"3.5", "4.0", "4.1", "4.2"} {
 		data, err := os.ReadFile(filepath.Join("testdata/configmeta", "boot-"+line+".json"))
 		if err != nil {
 			return err

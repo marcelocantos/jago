@@ -28,9 +28,11 @@
       "text/plain;charset=UTF-8"
      ],
      "Set-Cookie": [
-      "JSESSIONID=0916F9A2E3A451D4FD4104B6DF717AC2; Path=/; HttpOnly; SameSite=Lax"
+      "JSESSIONID=8C58B1E8AAC80B55CAC6AB78D35C5F13; Path=/; HttpOnly; SameSite=Lax"
      ]
     },
+    "framing": "length",
+    "contentLength": 17,
     "body": "new=true max=1800"
    }
   },
@@ -56,9 +58,11 @@
       "text/plain;charset=UTF-8"
      ],
      "Set-Cookie": [
-      "JSESSIONID=A6C13E2AC7FAB417DF2F95454126C83B; Path=/; HttpOnly; SameSite=Lax"
+      "JSESSIONID=A1CBC1169F4E9C03A1F43BD0326C9BFF; Path=/; HttpOnly; SameSite=Lax"
      ]
     },
+    "framing": "length",
+    "contentLength": 17,
     "body": "new=true max=1800"
    }
   },
@@ -84,9 +88,11 @@
       "text/plain;charset=UTF-8"
      ],
      "Set-Cookie": [
-      "JSESSIONID=69D4170C05C7339319B58BCC58FE9A29; Path=/; HttpOnly; SameSite=Lax"
+      "JSESSIONID=D92639EE86F138D0C5634C1E72B95607; Path=/; HttpOnly; SameSite=Lax"
      ]
     },
+    "framing": "length",
+    "contentLength": 17,
     "body": "new=true max=1800"
    }
   },
@@ -106,6 +112,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "none"
    }
   },
@@ -131,6 +139,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "none"
    }
   },
@@ -150,9 +160,11 @@
       "text/plain;charset=UTF-8"
      ],
      "Set-Cookie": [
-      "JSESSIONID=EF3D477C25D8470095285B29C3B6DE86; Path=/; HttpOnly; SameSite=Lax"
+      "JSESSIONID=D50B6D6CB4E554563866EE224937AB5B; Path=/; HttpOnly; SameSite=Lax"
      ]
     },
+    "framing": "length",
+    "contentLength": 25,
     "body": "id-length=32 secure=false"
    }
   },
@@ -178,9 +190,11 @@
       "text/plain;charset=UTF-8"
      ],
      "Set-Cookie": [
-      "JSESSIONID=A20843783BC79AAEA5B4FFA485CBDEE8; Path=/; HttpOnly; SameSite=Lax"
+      "JSESSIONID=FB3C9BF52E88E954215259AD18F9E787; Path=/; HttpOnly; SameSite=Lax"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "set"
    }
   },
@@ -200,6 +214,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "none"
    }
   },
@@ -219,9 +235,11 @@
       "text/plain;charset=UTF-8"
      ],
      "Set-Cookie": [
-      "JSESSIONID=072DF3BC116329F14F555B86B51E7EC8; Path=/; HttpOnly; SameSite=Lax"
+      "JSESSIONID=1C0FCBED408BBA03DDF27C5EB0AA74E1; Path=/; HttpOnly; SameSite=Lax"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": "changed"
    }
   },
@@ -241,6 +259,7 @@
       "/a"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -260,6 +279,7 @@
       "/a/b?x=1"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -279,6 +299,7 @@
       "b"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -298,6 +319,7 @@
       "./c"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -317,6 +339,7 @@
       "../d"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -336,6 +359,7 @@
       "../../e"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -355,6 +379,7 @@
       ""
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -374,6 +399,7 @@
       "?q=1"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -393,6 +419,7 @@
       "#frag"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -412,6 +439,7 @@
       "http://other.test/x"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -431,6 +459,7 @@
       "https://other.test:8443/x"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -450,6 +479,7 @@
       "//other.test/x"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -469,6 +499,7 @@
       "/a b"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -488,6 +519,7 @@
       "a b"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -507,6 +539,7 @@
       "/a b c"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -526,6 +559,7 @@
       "/a/./b/../c"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -545,6 +579,7 @@
       "//"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -564,6 +599,7 @@
       "/"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -583,6 +619,7 @@
       "."
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -602,6 +639,7 @@
       ""
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -621,6 +659,7 @@
       "mailto:a@b"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -640,6 +679,7 @@
       "/a;jsessionid=1"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -659,6 +699,7 @@
       "/a?b"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -678,6 +719,7 @@
       "../../../x"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -697,6 +739,7 @@
       "/../x"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -716,6 +759,7 @@
       "/a/../../x"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -735,6 +779,7 @@
       "/a/../b/.."
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -754,6 +799,7 @@
       "/a/b/.."
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -773,6 +819,7 @@
       "/a/."
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -792,6 +839,7 @@
       "/."
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -811,6 +859,7 @@
       "x/../../../y"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -833,6 +882,7 @@
       "http://recorder.test/a"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -855,6 +905,7 @@
       "http://recorder.test/rv/session/b"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   }

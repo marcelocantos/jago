@@ -1,0 +1,2390 @@
+{
+ "cases": [
+  {
+   "id": "property-effects.txt:8",
+   "json": "{}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":null,\"alpha\":null,\"aliased\":null,\"always\":null,\"computed\":\"null/null\",\"noNullValues\":null,\"readOnly\":\"ro\",\"renamed\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:9",
+   "json": "{\"alpha\":\"a\",\"zeta\":\"z\",\"renamed\":\"r\",\"aliased\":\"x\",\"nonNull\":\"n\",\"always\":\"y\"}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":\"z\",\"alpha\":\"a\",\"aliased\":\"x\",\"always\":\"y\",\"computed\":\"a/z\",\"noNullValues\":null,\"nonNull\":\"n\",\"readOnly\":\"ro\",\"renamed\":\"r\"}"
+   }
+  },
+  {
+   "id": "property-effects.txt:10",
+   "json": "{\"original\":\"ignored name\",\"renamed\":\"kept\"}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":null,\"alpha\":null,\"aliased\":null,\"always\":null,\"computed\":\"null/null\",\"noNullValues\":null,\"readOnly\":\"ro\",\"renamed\":\"kept\"}"
+   }
+  },
+  {
+   "id": "property-effects.txt:11",
+   "json": "{\"secret\":\"new secret\",\"dropped\":\"d\",\"alsoDropped\":1}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":null,\"alpha\":null,\"aliased\":null,\"always\":null,\"computed\":\"null/null\",\"noNullValues\":null,\"readOnly\":\"ro\",\"renamed\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:12",
+   "json": "{\"readOnly\":\"attempt\",\"writeOnly\":\"w\"}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":null,\"alpha\":null,\"aliased\":null,\"always\":null,\"computed\":\"null/null\",\"noNullValues\":null,\"readOnly\":\"ro\",\"renamed\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:13",
+   "json": "{\"aka\":\"one\"}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":null,\"alpha\":null,\"aliased\":\"one\",\"always\":null,\"computed\":\"null/null\",\"noNullValues\":null,\"readOnly\":\"ro\",\"renamed\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:14",
+   "json": "{\"alias\":\"two\"}",
+   "type": "recorder.json.Annotated",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":null,\"alpha\":null,\"aliased\":\"two\",\"always\":null,\"computed\":\"null/null\",\"noNullValues\":null,\"readOnly\":\"ro\",\"renamed\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:17",
+   "json": "{}",
+   "type": "recorder.json.NonNullBean",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"d\":0}"
+   }
+  },
+  {
+   "id": "property-effects.txt:18",
+   "json": "{\"a\":\"x\",\"b\":1,\"c\":[\"y\"],\"d\":2}",
+   "type": "recorder.json.NonNullBean",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"a\":\"x\",\"b\":1,\"c\":[\"y\"],\"d\":2}"
+   }
+  },
+  {
+   "id": "property-effects.txt:19",
+   "json": "{\"a\":null,\"b\":null,\"c\":null}",
+   "type": "recorder.json.NonNullBean",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"d\":0}"
+   }
+  },
+  {
+   "id": "property-effects.txt:20",
+   "json": "{\"c\":[]}",
+   "type": "recorder.json.NonNullBean",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"c\":[],\"d\":0}"
+   }
+  },
+  {
+   "id": "property-effects.txt:21",
+   "json": "{\"c\":[null]}",
+   "type": "recorder.json.NonNullBean",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"c\":[null],\"d\":0}"
+   }
+  },
+  {
+   "id": "property-effects.txt:24",
+   "json": "{\"amount\":12.50,\"currency\":\"AUD\",\"minorUnits\":2}",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"amount\":12.50,\"currency\":\"AUD\",\"minorUnits\":2,\"memo\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:25",
+   "json": "{\"amount\":1}",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Money[\"minorUnits\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Money[\"minorUnits\"])"
+   }
+  },
+  {
+   "id": "property-effects.txt:26",
+   "json": "{\"currency\":\"AUD\"}",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Missing required creator property 'amount' (index 0)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Missing required creator property 'amount' (index 0)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #17] (through reference chain: recorder.json.Money[\"amount\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Missing required creator property 'amount' (index 0)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #17] (through reference chain: recorder.json.Money[\"amount\"])"
+   }
+  },
+  {
+   "id": "property-effects.txt:27",
+   "json": "{}",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Missing required creator property 'amount' (index 0)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Missing required creator property 'amount' (index 0)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1] (through reference chain: recorder.json.Money[\"amount\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Missing required creator property 'amount' (index 0)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1] (through reference chain: recorder.json.Money[\"amount\"])"
+   }
+  },
+  {
+   "id": "property-effects.txt:28",
+   "json": "{\"amount\":null}",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #14] (through reference chain: recorder.json.Money[\"minorUnits\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #14] (through reference chain: recorder.json.Money[\"minorUnits\"])"
+   }
+  },
+  {
+   "id": "property-effects.txt:29",
+   "json": "{\"amount\":\"x\"}",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.math.BigDecimal` from String \"x\": not a valid representation",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.math.BigDecimal` from String \"x\": not a valid representation\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Money[\"amount\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.math.BigDecimal` from String \"x\": not a valid representation\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Money[\"amount\"])"
+   }
+  },
+  {
+   "id": "property-effects.txt:30",
+   "json": "{\"amount\":1,\"minorUnits\":null}",
+   "type": "recorder.json.Money",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #25] (through reference chain: recorder.json.Money[\"minorUnits\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #25] (through reference chain: recorder.json.Money[\"minorUnits\"])"
+   }
+  },
+  {
+   "id": "property-effects.txt:33",
+   "json": "{\"x\":1,\"y\":2,\"label\":\"p\",\"z-index\":3}",
+   "type": "recorder.json.Point",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"x\":1,\"y\":2,\"label\":\"p\",\"z-index\":3}"
+   }
+  },
+  {
+   "id": "property-effects.txt:34",
+   "json": "{\"x\":1}",
+   "type": "recorder.json.Point",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #6] (through reference chain: recorder.json.Point[\"y\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #6] (through reference chain: recorder.json.Point[\"y\"])"
+   }
+  },
+  {
+   "id": "property-effects.txt:35",
+   "json": "{}",
+   "type": "recorder.json.Point",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1] (through reference chain: recorder.json.Point[\"x\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1] (through reference chain: recorder.json.Point[\"x\"])"
+   }
+  },
+  {
+   "id": "property-effects.txt:36",
+   "json": "{\"x\":\"1\",\"y\":null}",
+   "type": "recorder.json.Point",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Point[\"y\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Point[\"y\"])"
+   }
+  },
+  {
+   "id": "property-effects.txt:37",
+   "json": "{\"x\":1,\"z\":5}",
+   "type": "recorder.json.Point",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Point[\"y\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Point[\"y\"])"
+   }
+  },
+  {
+   "id": "property-effects.txt:38",
+   "json": "{\"label\":5}",
+   "type": "recorder.json.Point",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Point[\"x\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Point[\"x\"])"
+   }
+  },
+  {
+   "id": "property-effects.txt:39",
+   "json": "{\"x\":1.5}",
+   "type": "recorder.json.Point",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8] (through reference chain: recorder.json.Point[\"y\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8] (through reference chain: recorder.json.Point[\"y\"])"
+   }
+  },
+  {
+   "id": "property-effects.txt:42",
+   "json": "{\"id\":1,\"createdBy\":\"me\",\"extra\":\"e\",\"flagged\":true}",
+   "type": "recorder.json.Derived",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"createdBy\":\"me\",\"extra\":\"e\",\"flagged\":true,\"id\":1}"
+   }
+  },
+  {
+   "id": "property-effects.txt:43",
+   "json": "{}",
+   "type": "recorder.json.Derived",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"createdBy\":null,\"extra\":null,\"flagged\":false,\"id\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:44",
+   "json": "{\"flagged\":\"true\",\"id\":\"5\"}",
+   "type": "recorder.json.Derived",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"createdBy\":null,\"extra\":null,\"flagged\":true,\"id\":5}"
+   }
+  },
+  {
+   "id": "property-effects.txt:47",
+   "json": "{\"id\":2,\"extra\":\"not here\"}",
+   "type": "recorder.json.Base",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"createdBy\":null,\"id\":2}"
+   }
+  },
+  {
+   "id": "property-effects.txt:50",
+   "json": "{}",
+   "type": "recorder.json.Naming",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"URL\":null,\"count\":0,\"enabled\":false,\"notBoolean\":true,\"publicField\":\"pf\",\"verified\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:51",
+   "json": "{\"url\":\"u\",\"enabled\":true,\"verified\":false,\"xCoord\":\"x\",\"count\":3,\"publicField\":\"q\"}",
+   "type": "recorder.json.Naming",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"URL\":null,\"count\":3,\"enabled\":true,\"notBoolean\":true,\"publicField\":\"q\",\"verified\":false}"
+   }
+  },
+  {
+   "id": "property-effects.txt:52",
+   "json": "{\"URL\":\"u\",\"xcoord\":\"y\",\"transientField\":\"x\",\"staticField\":\"y\",\"packagePrivate\":\"z\"}",
+   "type": "recorder.json.Naming",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"URL\":\"u\",\"count\":0,\"enabled\":false,\"notBoolean\":true,\"publicField\":\"pf\",\"verified\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:53",
+   "json": "{\"notBoolean\":false,\"string\":\"x\"}",
+   "type": "recorder.json.Naming",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"URL\":null,\"count\":0,\"enabled\":false,\"notBoolean\":true,\"publicField\":\"pf\",\"verified\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:56",
+   "json": "{\"name\":\"root\",\"next\":{\"name\":\"n1\",\"next\":{\"name\":\"n2\"}},\"children\":[{\"name\":\"c1\",\"children\":[]},{\"name\":\"c2\",\"children\":[{\"name\":\"g\"}]}]}",
+   "type": "recorder.json.Node",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"children\":[{\"children\":[],\"name\":\"c1\",\"next\":null},{\"children\":[{\"children\":null,\"name\":\"g\",\"next\":null}],\"name\":\"c2\",\"next\":null}],\"name\":\"root\",\"next\":{\"children\":null,\"name\":\"n1\",\"next\":{\"children\":null,\"name\":\"n2\",\"next\":null}}}"
+   }
+  },
+  {
+   "id": "property-effects.txt:57",
+   "json": "{\"name\":\"r\",\"next\":null,\"children\":null}",
+   "type": "recorder.json.Node",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"children\":null,\"name\":\"r\",\"next\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:58",
+   "json": "{\"next\":{\"next\":{\"next\":{\"name\":5,\"children\":[{\"children\":\"x\"}]}}}}",
+   "type": "recorder.json.Node",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.ArrayList<recorder.json.Node>` from String value (token `JsonToken.VALUE_STRING`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.ArrayList<recorder.json.Node>` from String value (token `JsonToken.VALUE_STRING`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #58] (through reference chain: recorder.json.Node[\"next\"]->recorder.json.Node[\"next\"]->recorder.json.Node[\"next\"]->recorder.json.Node[\"children\"]->java.util.ArrayList[0]->recorder.json.Node[\"children\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.ArrayList<recorder.json.Node>` from String value (token `JsonToken.VALUE_STRING`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #58] (through reference chain: recorder.json.Node[\"next\"]->recorder.json.Node[\"next\"]->recorder.json.Node[\"next\"]->recorder.json.Node[\"children\"]->java.util.ArrayList[0]->recorder.json.Node[\"children\"])"
+   }
+  },
+  {
+   "id": "property-effects.txt:59",
+   "json": "{\"children\":[{\"name\":\"a\"},{\"next\":[]}]}",
+   "type": "recorder.json.Node",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.json.Node` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `recorder.json.Node` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #34] (through reference chain: recorder.json.Node[\"children\"]->java.util.ArrayList[1]->recorder.json.Node[\"next\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `recorder.json.Node` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #34] (through reference chain: recorder.json.Node[\"children\"]->java.util.ArrayList[1]->recorder.json.Node[\"next\"])"
+   }
+  },
+  {
+   "id": "property-effects.txt:60",
+   "json": "{\"name\":\"deep\",\"next\":{\"children\":[{\"next\":{\"name\":\"x\"}},{\"children\":[{\"name\":\"y\",\"next\":{\"next\":tru}}]}]}}",
+   "type": "recorder.json.Node",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized token 'tru': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unrecognized token 'tru': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #97] (through reference chain: recorder.json.Node[\"next\"]->recorder.json.Node[\"children\"]->java.util.ArrayList[1]->recorder.json.Node[\"children\"]->java.util.ArrayList[0]->recorder.json.Node[\"next\"])",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unrecognized token 'tru': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #97] (through reference chain: recorder.json.Node[\"next\"]->recorder.json.Node[\"children\"]->java.util.ArrayList[1]->recorder.json.Node[\"children\"]->java.util.ArrayList[0]->recorder.json.Node[\"next\"])"
+   }
+  },
+  {
+   "id": "property-effects.txt:63",
+   "json": "{\"content\":[{\"name\":\"a\"},{\"name\":\"b\",\"age\":3}],\"total\":2,\"first\":{\"name\":\"a\"}}",
+   "type": "recorder.json.Page\u003crecorder.web.Person\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"content\":[{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":\"a\",\"tags\":null},{\"active\":null,\"address\":null,\"age\":3,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":\"b\",\"tags\":null}],\"first\":{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":\"a\",\"tags\":null},\"total\":2}"
+   }
+  },
+  {
+   "id": "property-effects.txt:64",
+   "json": "{\"content\":[],\"total\":0}",
+   "type": "recorder.json.Page\u003crecorder.web.Person\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"content\":[],\"first\":null,\"total\":0}"
+   }
+  },
+  {
+   "id": "property-effects.txt:65",
+   "json": "{\"content\":[{\"age\":\"x\"}]}",
+   "type": "recorder.json.Page\u003crecorder.web.Person\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `int` from String \"x\": not a valid `int` value",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `int` from String \"x\": not a valid `int` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #19] (through reference chain: recorder.json.Page[\"content\"]->java.util.ArrayList[0]->recorder.web.Person[\"age\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `int` from String \"x\": not a valid `int` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #19] (through reference chain: recorder.json.Page[\"content\"]->java.util.ArrayList[0]->recorder.web.Person[\"age\"])"
+   }
+  },
+  {
+   "id": "property-effects.txt:66",
+   "json": "{\"first\":{\"address\":{\"city\":5}}}",
+   "type": "recorder.json.Page\u003crecorder.web.Person\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"content\":null,\"first\":{\"active\":null,\"address\":{\"street\":null,\"city\":\"5\",\"postcode\":null},\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":null,\"tags\":null},\"total\":0}"
+   }
+  },
+  {
+   "id": "property-effects.txt:69",
+   "json": "{\"content\":[\"a\"],\"first\":\"f\",\"total\":1}",
+   "type": "recorder.json.Page\u003cjava.lang.String\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"content\":[\"a\"],\"first\":\"f\",\"total\":1}"
+   }
+  },
+  {
+   "id": "property-effects.txt:72",
+   "json": "{\"content\":[1,\"2\"],\"first\":\"x\"}",
+   "type": "recorder.json.Page\u003cjava.lang.Integer\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #27] (through reference chain: recorder.json.Page[\"first\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #27] (through reference chain: recorder.json.Page[\"first\"])"
+   }
+  },
+  {
+   "id": "property-effects.txt:75",
+   "json": "{\"id\":1,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":1,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "id": "property-effects.txt:76",
+   "json": "{}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":null,\"tags\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:77",
+   "json": "{\"name\":\"a\",\"name\":\"b\"}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":\"b\",\"tags\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:78",
+   "json": "null",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": false,
+    "exception": "java.lang.NullPointerException",
+    "message": "Cannot invoke \"Object.getClass()\" because \"object\" is null",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.lang.NullPointerException",
+    "rootMessage": "Cannot invoke \"Object.getClass()\" because \"object\" is null"
+   }
+  },
+  {
+   "id": "property-effects.txt:79",
+   "json": "[]",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.web.Person` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `recorder.web.Person` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `recorder.web.Person` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "property-effects.txt:80",
+   "json": "[{\"name\":\"in array\"}]",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.web.Person` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `recorder.web.Person` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `recorder.web.Person` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "property-effects.txt:81",
+   "json": "\"\"",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot coerce empty String (\"\") to `recorder.web.Person` value (but could if coercion was enabled using `CoercionConfig`)",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot coerce empty String (\"\") to `recorder.web.Person` value (but could if coercion was enabled using `CoercionConfig`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot coerce empty String (\"\") to `recorder.web.Person` value (but could if coercion was enabled using `CoercionConfig`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "property-effects.txt:84",
+   "json": "[{\"name\":\"a\"},null,{}]",
+   "type": "java.util.List\u003crecorder.web.Person\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "[{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":\"a\",\"tags\":null},null,{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":null,\"tags\":null}]"
+   }
+  },
+  {
+   "id": "property-effects.txt:85",
+   "json": "[{\"address\":{\"street\":[\"x\"]}}]",
+   "type": "java.util.List\u003crecorder.web.Person\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #22] (through reference chain: java.util.ArrayList[0]->recorder.web.Person[\"address\"]->recorder.web.Address[\"street\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #22] (through reference chain: java.util.ArrayList[0]->recorder.web.Person[\"address\"]->recorder.web.Address[\"street\"])"
+   }
+  },
+  {
+   "id": "property-effects.txt:86",
+   "json": "{\"name\":\"a\"}",
+   "type": "java.util.List\u003crecorder.web.Person\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.ArrayList<recorder.web.Person>` from Object value (token `JsonToken.START_OBJECT`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.ArrayList<recorder.web.Person>` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.ArrayList<recorder.web.Person>` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "property-effects.txt:89",
+   "json": "[]",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.json.Scalars` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `recorder.json.Scalars` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `recorder.json.Scalars` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "property-effects.txt:90",
+   "json": "[{}]",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.json.Scalars` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `recorder.json.Scalars` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `recorder.json.Scalars` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "property-effects.txt:91",
+   "json": "\"\"",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot coerce empty String (\"\") to `recorder.json.Scalars` value (but could if coercion was enabled using `CoercionConfig`)",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot coerce empty String (\"\") to `recorder.json.Scalars` value (but could if coercion was enabled using `CoercionConfig`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot coerce empty String (\"\") to `recorder.json.Scalars` value (but could if coercion was enabled using `CoercionConfig`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "property-effects.txt:94",
+   "json": "{\"date\":\"2024-02-29\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":\"2024-02-29\",\"dateTime\":null,\"duration\":null,\"instant\":null,\"legacy\":null,\"offset\":null,\"time\":null,\"uuid\":null,\"zoned\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:95",
+   "json": "{\"date\":\"2023-02-29\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.time.LocalDate` from String \"2023-02-29\": Failed to deserialize `java.time.LocalDate` (with format 'Value(Year,4,10,EXCEEDS_PAD)'-'Value(MonthOfYear,2)'-'Value(DayOfMonth,2)'): (java.time.format.DateTimeParseException) Text '2023-02-29' could not be parsed: Invalid date 'February 29' as '2023' is not a leap year",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.time.LocalDate` from String \"2023-02-29\": Failed to deserialize `java.time.LocalDate` (with format 'Value(Year,4,10,EXCEEDS_PAD)'-'Value(MonthOfYear,2)'-'Value(DayOfMonth,2)'): (java.time.format.DateTimeParseException) Text '2023-02-29' could not be parsed: Invalid date 'February 29' as '2023' is not a leap year\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8] (through reference chain: recorder.json.Temporals[\"date\"])",
+    "root": "java.time.DateTimeException",
+    "rootMessage": "Invalid date 'February 29' as '2023' is not a leap year"
+   }
+  },
+  {
+   "id": "property-effects.txt:96",
+   "json": "{\"date\":\"0001-01-01\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":\"0001-01-01\",\"dateTime\":null,\"duration\":null,\"instant\":null,\"legacy\":null,\"offset\":null,\"time\":null,\"uuid\":null,\"zoned\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:97",
+   "json": "{\"date\":\"9999-12-31\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":\"9999-12-31\",\"dateTime\":null,\"duration\":null,\"instant\":null,\"legacy\":null,\"offset\":null,\"time\":null,\"uuid\":null,\"zoned\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:98",
+   "json": "{\"date\":\"+10000-01-01\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":\"+10000-01-01\",\"dateTime\":null,\"duration\":null,\"instant\":null,\"legacy\":null,\"offset\":null,\"time\":null,\"uuid\":null,\"zoned\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:99",
+   "json": "{\"date\":\"10000-01-01\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.time.LocalDate` from String \"10000-01-01\": Failed to deserialize `java.time.LocalDate` (with format 'Value(Year,4,10,EXCEEDS_PAD)'-'Value(MonthOfYear,2)'-'Value(DayOfMonth,2)'): (java.time.format.DateTimeParseException) Text '10000-01-01' could not be parsed at index 0",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.time.LocalDate` from String \"10000-01-01\": Failed to deserialize `java.time.LocalDate` (with format 'Value(Year,4,10,EXCEEDS_PAD)'-'Value(MonthOfYear,2)'-'Value(DayOfMonth,2)'): (java.time.format.DateTimeParseException) Text '10000-01-01' could not be parsed at index 0\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8] (through reference chain: recorder.json.Temporals[\"date\"])",
+    "root": "java.time.format.DateTimeParseException",
+    "rootMessage": "Text '10000-01-01' could not be parsed at index 0"
+   }
+  },
+  {
+   "id": "property-effects.txt:100",
+   "json": "{\"date\":\"-0001-01-01\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":\"-0001-01-01\",\"dateTime\":null,\"duration\":null,\"instant\":null,\"legacy\":null,\"offset\":null,\"time\":null,\"uuid\":null,\"zoned\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:103",
+   "json": "\"2024-02-29\"",
+   "type": "java.time.LocalDate",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"2024-02-29\""
+   }
+  },
+  {
+   "id": "property-effects.txt:104",
+   "json": "null",
+   "type": "java.time.LocalDate",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": false,
+    "exception": "java.lang.NullPointerException",
+    "message": "Cannot invoke \"Object.getClass()\" because \"object\" is null",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.lang.NullPointerException",
+    "rootMessage": "Cannot invoke \"Object.getClass()\" because \"object\" is null"
+   }
+  },
+  {
+   "id": "property-effects.txt:105",
+   "json": "\"x\"",
+   "type": "java.time.LocalDate",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.time.LocalDate` from String \"x\": Failed to deserialize `java.time.LocalDate` (with format 'Value(Year,4,10,EXCEEDS_PAD)'-'Value(MonthOfYear,2)'-'Value(DayOfMonth,2)'): (java.time.format.DateTimeParseException) Text 'x' could not be parsed at index 0",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.time.LocalDate` from String \"x\": Failed to deserialize `java.time.LocalDate` (with format 'Value(Year,4,10,EXCEEDS_PAD)'-'Value(MonthOfYear,2)'-'Value(DayOfMonth,2)'): (java.time.format.DateTimeParseException) Text 'x' could not be parsed at index 0\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "java.time.format.DateTimeParseException",
+    "rootMessage": "Text 'x' could not be parsed at index 0"
+   }
+  },
+  {
+   "id": "property-effects.txt:108",
+   "json": "\"2024-02-29T10:15:30Z\"",
+   "type": "java.time.Instant",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"2024-02-29T10:15:30Z\""
+   }
+  },
+  {
+   "id": "property-effects.txt:111",
+   "json": "[\"2024-02-29\",\"2025-01-01\",null]",
+   "type": "java.util.List\u003cjava.time.LocalDate\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "[\"2024-02-29\",\"2025-01-01\",null]"
+   }
+  },
+  {
+   "id": "property-effects.txt:114",
+   "json": "{\"2024-02-29\":\"leap\"}",
+   "type": "java.util.Map\u003cjava.time.LocalDate,java.lang.String\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"2024-02-29\":\"leap\"}"
+   }
+  },
+  {
+   "id": "property-effects.txt:117",
+   "json": "{}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"byLevel\":null,\"bySuit\":null,\"color\":null,\"colorArray\":null,\"colors\":null,\"level\":null,\"status\":null,\"suit\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:118",
+   "json": "{\"color\":\"RED\",\"level\":5,\"status\":\"in-progress\",\"suit\":\"H\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"byLevel\":null,\"bySuit\":null,\"color\":\"RED\",\"colorArray\":null,\"colors\":null,\"level\":5,\"status\":\"in-progress\",\"suit\":\"H\"}"
+   }
+  },
+  {
+   "id": "property-effects.txt:119",
+   "json": "{\"color\":\"GREEN\",\"colors\":[\"RED\",null,\"BLUE\"],\"colorArray\":[\"BLUE\"]}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"byLevel\":null,\"bySuit\":null,\"color\":\"GREEN\",\"colorArray\":[\"BLUE\"],\"colors\":[\"RED\",null,\"BLUE\"],\"level\":null,\"status\":null,\"suit\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:120",
+   "json": "{\"color\":\"red\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.web.Color` from String \"red\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `recorder.web.Color` from String \"red\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"color\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `recorder.web.Color` from String \"red\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"color\"])"
+   }
+  },
+  {
+   "id": "property-effects.txt:121",
+   "json": "{\"color\":\"Red\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.web.Color` from String \"Red\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `recorder.web.Color` from String \"Red\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"color\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `recorder.web.Color` from String \"Red\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"color\"])"
+   }
+  },
+  {
+   "id": "property-effects.txt:122",
+   "json": "{\"color\":\" RED \"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"byLevel\":null,\"bySuit\":null,\"color\":\"RED\",\"colorArray\":null,\"colors\":null,\"level\":null,\"status\":null,\"suit\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:123",
+   "json": "{\"color\":\"\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot coerce empty String (\"\") to `recorder.web.Color` value (but could if coercion was enabled using `CoercionConfig`)",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot coerce empty String (\"\") to `recorder.web.Color` value (but could if coercion was enabled using `CoercionConfig`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"color\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot coerce empty String (\"\") to `recorder.web.Color` value (but could if coercion was enabled using `CoercionConfig`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"color\"])"
+   }
+  },
+  {
+   "id": "property-effects.txt:126",
+   "json": "\"BLUE\"",
+   "type": "recorder.web.Color",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"BLUE\""
+   }
+  },
+  {
+   "id": "property-effects.txt:127",
+   "json": "\"blue\"",
+   "type": "recorder.web.Color",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.web.Color` from String \"blue\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `recorder.web.Color` from String \"blue\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `recorder.web.Color` from String \"blue\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "property-effects.txt:128",
+   "json": "1",
+   "type": "recorder.web.Color",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"GREEN\""
+   }
+  },
+  {
+   "id": "property-effects.txt:129",
+   "json": "null",
+   "type": "recorder.web.Color",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": false,
+    "exception": "java.lang.NullPointerException",
+    "message": "Cannot invoke \"Object.getClass()\" because \"object\" is null",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.lang.NullPointerException",
+    "rootMessage": "Cannot invoke \"Object.getClass()\" because \"object\" is null"
+   }
+  },
+  {
+   "id": "property-effects.txt:132",
+   "json": "\"done\"",
+   "type": "recorder.json.Status",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"done\""
+   }
+  },
+  {
+   "id": "property-effects.txt:133",
+   "json": "\"nope\"",
+   "type": "recorder.json.Status",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot construct instance of `recorder.json.Status`, problem: unknown status nope",
+    "cause": "tools.jackson.databind.exc.ValueInstantiationException",
+    "causeMessage": "Cannot construct instance of `recorder.json.Status`, problem: unknown status nope\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "java.lang.IllegalArgumentException",
+    "rootMessage": "unknown status nope"
+   }
+  },
+  {
+   "id": "property-effects.txt:136",
+   "json": "5",
+   "type": "recorder.json.Level",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "5"
+   }
+  },
+  {
+   "id": "property-effects.txt:137",
+   "json": "\"5\"",
+   "type": "recorder.json.Level",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "5"
+   }
+  },
+  {
+   "id": "property-effects.txt:138",
+   "json": "7",
+   "type": "recorder.json.Level",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.json.Level` from String \"7\": not one of the values accepted for Enum class: [1, 5, 10]",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `recorder.json.Level` from String \"7\": not one of the values accepted for Enum class: [1, 5, 10]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `recorder.json.Level` from String \"7\": not one of the values accepted for Enum class: [1, 5, 10]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "property-effects.txt:141",
+   "json": "[\"H\",\"S\",\"CLUBS\"]",
+   "type": "java.util.List\u003crecorder.json.Suit\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.json.Suit` from String \"CLUBS\": not one of the values accepted for Enum class: [H, pik, S, clubs, spade]",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `recorder.json.Suit` from String \"CLUBS\": not one of the values accepted for Enum class: [H, pik, S, clubs, spade]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: java.util.ArrayList[2])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `recorder.json.Suit` from String \"CLUBS\": not one of the values accepted for Enum class: [H, pik, S, clubs, spade]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: java.util.ArrayList[2])"
+   }
+  },
+  {
+   "id": "property-effects.txt:144",
+   "json": "{\"GREEN\":\"g\",\"RED\":\"r\"}",
+   "type": "java.util.Map\u003crecorder.web.Color,java.lang.String\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"RED\":\"r\",\"GREEN\":\"g\"}"
+   }
+  },
+  {
+   "id": "property-effects.txt:147",
+   "json": "{}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"legacyDay\":null,\"legacyTokyo\":null,\"millisOffset\":null,\"numericDate\":null,\"numericInstant\":null,\"shortTime\":null,\"slashDate\":null,\"spaceDateTime\":null,\"stringDecimal\":null,\"stringInt\":\"0\",\"utcInstant\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:148",
+   "json": "{\"slashDate\":\"29/02/2024\"}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"legacyDay\":null,\"legacyTokyo\":null,\"millisOffset\":null,\"numericDate\":null,\"numericInstant\":null,\"shortTime\":null,\"slashDate\":\"29/02/2024\",\"spaceDateTime\":null,\"stringDecimal\":null,\"stringInt\":\"0\",\"utcInstant\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:149",
+   "json": "{\"slashDate\":\"2024-02-29\"}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.time.LocalDate` from String \"2024-02-29\": Failed to deserialize `java.time.LocalDate` (with format 'Value(DayOfMonth,2)'/'Value(MonthOfYear,2)'/'Value(YearOfEra,4,19,EXCEEDS_PAD)'): (java.time.format.DateTimeParseException) Text '2024-02-29' could not be parsed at index 2",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.time.LocalDate` from String \"2024-02-29\": Failed to deserialize `java.time.LocalDate` (with format 'Value(DayOfMonth,2)'/'Value(MonthOfYear,2)'/'Value(YearOfEra,4,19,EXCEEDS_PAD)'): (java.time.format.DateTimeParseException) Text '2024-02-29' could not be parsed at index 2\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Formats[\"slashDate\"])",
+    "root": "java.time.format.DateTimeParseException",
+    "rootMessage": "Text '2024-02-29' could not be parsed at index 2"
+   }
+  },
+  {
+   "id": "property-effects.txt:150",
+   "json": "{\"slashDate\":\"1/2/2024\"}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.time.LocalDate` from String \"1/2/2024\": Failed to deserialize `java.time.LocalDate` (with format 'Value(DayOfMonth,2)'/'Value(MonthOfYear,2)'/'Value(YearOfEra,4,19,EXCEEDS_PAD)'): (java.time.format.DateTimeParseException) Text '1/2/2024' could not be parsed at index 0",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.time.LocalDate` from String \"1/2/2024\": Failed to deserialize `java.time.LocalDate` (with format 'Value(DayOfMonth,2)'/'Value(MonthOfYear,2)'/'Value(YearOfEra,4,19,EXCEEDS_PAD)'): (java.time.format.DateTimeParseException) Text '1/2/2024' could not be parsed at index 0\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Formats[\"slashDate\"])",
+    "root": "java.time.format.DateTimeParseException",
+    "rootMessage": "Text '1/2/2024' could not be parsed at index 0"
+   }
+  },
+  {
+   "id": "property-effects.txt:151",
+   "json": "{\"slashDate\":\"31/02/2024\"}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"legacyDay\":null,\"legacyTokyo\":null,\"millisOffset\":null,\"numericDate\":null,\"numericInstant\":null,\"shortTime\":null,\"slashDate\":\"29/02/2024\",\"spaceDateTime\":null,\"stringDecimal\":null,\"stringInt\":\"0\",\"utcInstant\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:152",
+   "json": "{\"slashDate\":\"\"}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"legacyDay\":null,\"legacyTokyo\":null,\"millisOffset\":null,\"numericDate\":null,\"numericInstant\":null,\"shortTime\":null,\"slashDate\":null,\"spaceDateTime\":null,\"stringDecimal\":null,\"stringInt\":\"0\",\"utcInstant\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:153",
+   "json": "{\"slashDate\":[2024,2,29]}",
+   "type": "recorder.json.Formats",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"legacyDay\":null,\"legacyTokyo\":null,\"millisOffset\":null,\"numericDate\":null,\"numericInstant\":null,\"shortTime\":null,\"slashDate\":\"29/02/2024\",\"spaceDateTime\":null,\"stringDecimal\":null,\"stringInt\":\"0\",\"utcInstant\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:156",
+   "json": "{}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"addressArray\":null,\"addressBook\":null,\"addresses\":null,\"any\":null,\"anys\":null,\"anything\":null,\"byColor\":null,\"byInt\":null,\"bytes\":null,\"chars\":null,\"counts\":null,\"doubles\":null,\"hashMap\":null,\"hashSet\":null,\"intArray\":null,\"ints\":null,\"linked\":null,\"matrix\":null,\"maybe\":null,\"stringArray\":null,\"stringSet\":null,\"strings\":null,\"treeMap\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:157",
+   "json": "{\"strings\":[\"a\",\"b\"]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"addressArray\":null,\"addressBook\":null,\"addresses\":null,\"any\":null,\"anys\":null,\"anything\":null,\"byColor\":null,\"byInt\":null,\"bytes\":null,\"chars\":null,\"counts\":null,\"doubles\":null,\"hashMap\":null,\"hashSet\":null,\"intArray\":null,\"ints\":null,\"linked\":null,\"matrix\":null,\"maybe\":null,\"stringArray\":null,\"stringSet\":null,\"strings\":[\"a\",\"b\"],\"treeMap\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:158",
+   "json": "{\"strings\":[]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"addressArray\":null,\"addressBook\":null,\"addresses\":null,\"any\":null,\"anys\":null,\"anything\":null,\"byColor\":null,\"byInt\":null,\"bytes\":null,\"chars\":null,\"counts\":null,\"doubles\":null,\"hashMap\":null,\"hashSet\":null,\"intArray\":null,\"ints\":null,\"linked\":null,\"matrix\":null,\"maybe\":null,\"stringArray\":null,\"stringSet\":null,\"strings\":[],\"treeMap\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:159",
+   "json": "{\"strings\":null}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"addressArray\":null,\"addressBook\":null,\"addresses\":null,\"any\":null,\"anys\":null,\"anything\":null,\"byColor\":null,\"byInt\":null,\"bytes\":null,\"chars\":null,\"counts\":null,\"doubles\":null,\"hashMap\":null,\"hashSet\":null,\"intArray\":null,\"ints\":null,\"linked\":null,\"matrix\":null,\"maybe\":null,\"stringArray\":null,\"stringSet\":null,\"strings\":null,\"treeMap\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:160",
+   "json": "{\"strings\":[null,\"x\",null]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"addressArray\":null,\"addressBook\":null,\"addresses\":null,\"any\":null,\"anys\":null,\"anything\":null,\"byColor\":null,\"byInt\":null,\"bytes\":null,\"chars\":null,\"counts\":null,\"doubles\":null,\"hashMap\":null,\"hashSet\":null,\"intArray\":null,\"ints\":null,\"linked\":null,\"matrix\":null,\"maybe\":null,\"stringArray\":null,\"stringSet\":null,\"strings\":[null,\"x\",null],\"treeMap\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:161",
+   "json": "{\"strings\":\"single\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.ArrayList<java.lang.String>` from String value (token `JsonToken.VALUE_STRING`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.ArrayList<java.lang.String>` from String value (token `JsonToken.VALUE_STRING`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Containers[\"strings\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.ArrayList<java.lang.String>` from String value (token `JsonToken.VALUE_STRING`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Containers[\"strings\"])"
+   }
+  },
+  {
+   "id": "property-effects.txt:162",
+   "json": "{\"strings\":[1,2.5,true]}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"addressArray\":null,\"addressBook\":null,\"addresses\":null,\"any\":null,\"anys\":null,\"anything\":null,\"byColor\":null,\"byInt\":null,\"bytes\":null,\"chars\":null,\"counts\":null,\"doubles\":null,\"hashMap\":null,\"hashSet\":null,\"intArray\":null,\"ints\":null,\"linked\":null,\"matrix\":null,\"maybe\":null,\"stringArray\":null,\"stringSet\":null,\"strings\":[\"1\",\"2.5\",\"true\"],\"treeMap\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:165",
+   "json": "[\"a\",\"b\"]",
+   "type": "java.util.List\u003cjava.lang.String\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "[\"a\",\"b\"]"
+   }
+  },
+  {
+   "id": "property-effects.txt:166",
+   "json": "[]",
+   "type": "java.util.List\u003cjava.lang.String\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "[]"
+   }
+  },
+  {
+   "id": "property-effects.txt:167",
+   "json": "null",
+   "type": "java.util.List\u003cjava.lang.String\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": false,
+    "exception": "java.lang.NullPointerException",
+    "message": "Cannot invoke \"Object.getClass()\" because \"object\" is null",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.lang.NullPointerException",
+    "rootMessage": "Cannot invoke \"Object.getClass()\" because \"object\" is null"
+   }
+  },
+  {
+   "id": "property-effects.txt:170",
+   "json": "[1,2,null]",
+   "type": "java.util.List\u003cjava.lang.Integer\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "[1,2,null]"
+   }
+  },
+  {
+   "id": "property-effects.txt:171",
+   "json": "[1,\"x\",3]",
+   "type": "java.util.List\u003cjava.lang.Integer\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #3] (through reference chain: java.util.ArrayList[1])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #3] (through reference chain: java.util.ArrayList[1])"
+   }
+  },
+  {
+   "id": "property-effects.txt:174",
+   "json": "{\"a\":1,\"b\":[true,null],\"c\":{\"d\":\"e\"}}",
+   "type": "java.util.Map\u003cjava.lang.String,java.lang.Object\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"a\":1,\"b\":[true,null],\"c\":{\"d\":\"e\"}}"
+   }
+  },
+  {
+   "id": "property-effects.txt:175",
+   "json": "{}",
+   "type": "java.util.Map\u003cjava.lang.String,java.lang.Object\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{}"
+   }
+  },
+  {
+   "id": "property-effects.txt:176",
+   "json": "[]",
+   "type": "java.util.Map\u003cjava.lang.String,java.lang.Object\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.LinkedHashMap<java.lang.String,java.lang.Object>` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.LinkedHashMap<java.lang.String,java.lang.Object>` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.LinkedHashMap<java.lang.String,java.lang.Object>` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "property-effects.txt:179",
+   "json": "{\"a\":[1,2],\"b\":[],\"c\":null}",
+   "type": "java.util.Map\u003cjava.lang.String,java.util.List\u003cjava.lang.Integer\u003e\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"a\":[1,2],\"b\":[],\"c\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:180",
+   "json": "{\"a\":[1,\"x\"]}",
+   "type": "java.util.Map\u003cjava.lang.String,java.util.List\u003cjava.lang.Integer\u003e\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8] (through reference chain: java.util.LinkedHashMap[\"a\"]->java.util.ArrayList[1])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8] (through reference chain: java.util.LinkedHashMap[\"a\"]->java.util.ArrayList[1])"
+   }
+  },
+  {
+   "id": "property-effects.txt:183",
+   "json": "{\"a\":[1,2.0,\"s\",null,true]}",
+   "type": "java.lang.Object",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"a\":[1,2.0,\"s\",null,true]}"
+   }
+  },
+  {
+   "id": "property-effects.txt:184",
+   "json": "[1]",
+   "type": "java.lang.Object",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "[1]"
+   }
+  },
+  {
+   "id": "property-effects.txt:185",
+   "json": "\"s\"",
+   "type": "java.lang.Object",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"s\""
+   }
+  },
+  {
+   "id": "property-effects.txt:188",
+   "json": "\"x\"",
+   "type": "java.util.Optional\u003cjava.lang.String\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"x\""
+   }
+  },
+  {
+   "id": "property-effects.txt:189",
+   "json": "null",
+   "type": "java.util.Optional\u003cjava.lang.String\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "null"
+   }
+  },
+  {
+   "id": "property-effects.txt:192",
+   "json": "5",
+   "type": "java.util.Optional\u003cjava.lang.Integer\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "5"
+   }
+  },
+  {
+   "id": "property-effects.txt:193",
+   "json": "\"x\"",
+   "type": "java.util.Optional\u003cjava.lang.Integer\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.lang.Integer` from String \"x\": not a valid `java.lang.Integer` value\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "property-effects.txt:196",
+   "json": "\"root string\"",
+   "type": "java.lang.String",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"root string\""
+   }
+  },
+  {
+   "id": "property-effects.txt:197",
+   "json": "123",
+   "type": "java.lang.String",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"123\""
+   }
+  },
+  {
+   "id": "property-effects.txt:198",
+   "json": "null",
+   "type": "java.lang.String",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": false,
+    "exception": "java.lang.NullPointerException",
+    "message": "Cannot invoke \"Object.getClass()\" because \"object\" is null",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.lang.NullPointerException",
+    "rootMessage": "Cannot invoke \"Object.getClass()\" because \"object\" is null"
+   }
+  },
+  {
+   "id": "property-effects.txt:201",
+   "json": "5",
+   "type": "int",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "5"
+   }
+  },
+  {
+   "id": "property-effects.txt:202",
+   "json": "\"5\"",
+   "type": "int",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "5"
+   }
+  },
+  {
+   "id": "property-effects.txt:203",
+   "json": "null",
+   "type": "int",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "property-effects.txt:206",
+   "json": "5",
+   "type": "java.lang.Integer",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "5"
+   }
+  },
+  {
+   "id": "property-effects.txt:207",
+   "json": "null",
+   "type": "java.lang.Integer",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": false,
+    "exception": "java.lang.NullPointerException",
+    "message": "Cannot invoke \"Object.getClass()\" because \"object\" is null",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.lang.NullPointerException",
+    "rootMessage": "Cannot invoke \"Object.getClass()\" because \"object\" is null"
+   }
+  },
+  {
+   "id": "property-effects.txt:208",
+   "json": "\"\"",
+   "type": "java.lang.Integer",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": false,
+    "exception": "java.lang.NullPointerException",
+    "message": "Cannot invoke \"Object.getClass()\" because \"object\" is null",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.lang.NullPointerException",
+    "rootMessage": "Cannot invoke \"Object.getClass()\" because \"object\" is null"
+   }
+  },
+  {
+   "id": "property-effects.txt:211",
+   "json": "true",
+   "type": "boolean",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "true"
+   }
+  },
+  {
+   "id": "property-effects.txt:212",
+   "json": "\"true\"",
+   "type": "boolean",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "true"
+   }
+  },
+  {
+   "id": "property-effects.txt:213",
+   "json": "null",
+   "type": "boolean",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `boolean` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `boolean` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `boolean` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "property-effects.txt:216",
+   "json": "[\"b\",\"a\",\"b\"]",
+   "type": "java.util.Set\u003cjava.lang.String\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "[\"a\",\"b\"]"
+   }
+  },
+  {
+   "id": "property-effects.txt:219",
+   "json": "[{\"a\":1},{},null]",
+   "type": "java.util.List\u003cjava.util.Map\u003cjava.lang.String,java.lang.Integer\u003e\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "[{\"a\":1},{},null]"
+   }
+  },
+  {
+   "id": "property-effects.txt:222",
+   "json": "{}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"bigInt\":null,\"boolBox\":null,\"boolVal\":false,\"byteBox\":null,\"byteVal\":0,\"charBox\":null,\"charVal\":\"\\u0000\",\"decimal\":null,\"doubleBox\":null,\"doubleVal\":0.0,\"floatBox\":null,\"floatVal\":0.0,\"intBox\":null,\"intVal\":0,\"longBox\":null,\"longVal\":0,\"shortBox\":null,\"shortVal\":0,\"str\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:223",
+   "json": "{\"str\":\"plain\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"bigInt\":null,\"boolBox\":null,\"boolVal\":false,\"byteBox\":null,\"byteVal\":0,\"charBox\":null,\"charVal\":\"\\u0000\",\"decimal\":null,\"doubleBox\":null,\"doubleVal\":0.0,\"floatBox\":null,\"floatVal\":0.0,\"intBox\":null,\"intVal\":0,\"longBox\":null,\"longVal\":0,\"shortBox\":null,\"shortVal\":0,\"str\":\"plain\"}"
+   }
+  },
+  {
+   "id": "property-effects.txt:224",
+   "json": "{\"str\":\"\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"bigInt\":null,\"boolBox\":null,\"boolVal\":false,\"byteBox\":null,\"byteVal\":0,\"charBox\":null,\"charVal\":\"\\u0000\",\"decimal\":null,\"doubleBox\":null,\"doubleVal\":0.0,\"floatBox\":null,\"floatVal\":0.0,\"intBox\":null,\"intVal\":0,\"longBox\":null,\"longVal\":0,\"shortBox\":null,\"shortVal\":0,\"str\":\"\"}"
+   }
+  },
+  {
+   "id": "property-effects.txt:225",
+   "json": "{\"str\":null}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"bigInt\":null,\"boolBox\":null,\"boolVal\":false,\"byteBox\":null,\"byteVal\":0,\"charBox\":null,\"charVal\":\"\\u0000\",\"decimal\":null,\"doubleBox\":null,\"doubleVal\":0.0,\"floatBox\":null,\"floatVal\":0.0,\"intBox\":null,\"intVal\":0,\"longBox\":null,\"longVal\":0,\"shortBox\":null,\"shortVal\":0,\"str\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:226",
+   "json": "{\"str\":\"quote \\\" backslash \\\\ slash \\/ tab \\t newline \\n return \\r feed \\f back \\b\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"bigInt\":null,\"boolBox\":null,\"boolVal\":false,\"byteBox\":null,\"byteVal\":0,\"charBox\":null,\"charVal\":\"\\u0000\",\"decimal\":null,\"doubleBox\":null,\"doubleVal\":0.0,\"floatBox\":null,\"floatVal\":0.0,\"intBox\":null,\"intVal\":0,\"longBox\":null,\"longVal\":0,\"shortBox\":null,\"shortVal\":0,\"str\":\"quote \\\" backslash \\\\ slash / tab \\t newline \\n return \\r feed \\f back \\b\"}"
+   }
+  },
+  {
+   "id": "property-effects.txt:227",
+   "json": "{\"str\":\"\\u0000\\u0001\\u001f\\u007f\\u0080\\u009f\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"bigInt\":null,\"boolBox\":null,\"boolVal\":false,\"byteBox\":null,\"byteVal\":0,\"charBox\":null,\"charVal\":\"\\u0000\",\"decimal\":null,\"doubleBox\":null,\"doubleVal\":0.0,\"floatBox\":null,\"floatVal\":0.0,\"intBox\":null,\"intVal\":0,\"longBox\":null,\"longVal\":0,\"shortBox\":null,\"shortVal\":0,\"str\":\"\\u0000\\u0001\\u001F\"}"
+   }
+  },
+  {
+   "id": "property-effects.txt:228",
+   "json": "{\"str\":\"é ü ß 世界 😀 😀\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"bigInt\":null,\"boolBox\":null,\"boolVal\":false,\"byteBox\":null,\"byteVal\":0,\"charBox\":null,\"charVal\":\"\\u0000\",\"decimal\":null,\"doubleBox\":null,\"doubleVal\":0.0,\"floatBox\":null,\"floatVal\":0.0,\"intBox\":null,\"intVal\":0,\"longBox\":null,\"longVal\":0,\"shortBox\":null,\"shortVal\":0,\"str\":\"é ü ß 世界 😀 😀\"}"
+   }
+  },
+  {
+   "id": "property-effects.txt:231",
+   "json": "{\"doubleVal\":0}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"bigInt\":null,\"boolBox\":null,\"boolVal\":false,\"byteBox\":null,\"byteVal\":0,\"charBox\":null,\"charVal\":\"\\u0000\",\"decimal\":null,\"doubleBox\":null,\"doubleVal\":0.0,\"floatBox\":null,\"floatVal\":0.0,\"intBox\":null,\"intVal\":0,\"longBox\":null,\"longVal\":0,\"shortBox\":null,\"shortVal\":0,\"str\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:232",
+   "json": "{\"doubleVal\":-0}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"bigInt\":null,\"boolBox\":null,\"boolVal\":false,\"byteBox\":null,\"byteVal\":0,\"charBox\":null,\"charVal\":\"\\u0000\",\"decimal\":null,\"doubleBox\":null,\"doubleVal\":0.0,\"floatBox\":null,\"floatVal\":0.0,\"intBox\":null,\"intVal\":0,\"longBox\":null,\"longVal\":0,\"shortBox\":null,\"shortVal\":0,\"str\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:233",
+   "json": "{\"doubleVal\":0.0}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"bigInt\":null,\"boolBox\":null,\"boolVal\":false,\"byteBox\":null,\"byteVal\":0,\"charBox\":null,\"charVal\":\"\\u0000\",\"decimal\":null,\"doubleBox\":null,\"doubleVal\":0.0,\"floatBox\":null,\"floatVal\":0.0,\"intBox\":null,\"intVal\":0,\"longBox\":null,\"longVal\":0,\"shortBox\":null,\"shortVal\":0,\"str\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:234",
+   "json": "{\"doubleVal\":-0.0}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"bigInt\":null,\"boolBox\":null,\"boolVal\":false,\"byteBox\":null,\"byteVal\":0,\"charBox\":null,\"charVal\":\"\\u0000\",\"decimal\":null,\"doubleBox\":null,\"doubleVal\":-0.0,\"floatBox\":null,\"floatVal\":0.0,\"intBox\":null,\"intVal\":0,\"longBox\":null,\"longVal\":0,\"shortBox\":null,\"shortVal\":0,\"str\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:235",
+   "json": "{\"doubleVal\":1}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"bigInt\":null,\"boolBox\":null,\"boolVal\":false,\"byteBox\":null,\"byteVal\":0,\"charBox\":null,\"charVal\":\"\\u0000\",\"decimal\":null,\"doubleBox\":null,\"doubleVal\":1.0,\"floatBox\":null,\"floatVal\":0.0,\"intBox\":null,\"intVal\":0,\"longBox\":null,\"longVal\":0,\"shortBox\":null,\"shortVal\":0,\"str\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:236",
+   "json": "{\"doubleVal\":1.0}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"bigInt\":null,\"boolBox\":null,\"boolVal\":false,\"byteBox\":null,\"byteVal\":0,\"charBox\":null,\"charVal\":\"\\u0000\",\"decimal\":null,\"doubleBox\":null,\"doubleVal\":1.0,\"floatBox\":null,\"floatVal\":0.0,\"intBox\":null,\"intVal\":0,\"longBox\":null,\"longVal\":0,\"shortBox\":null,\"shortVal\":0,\"str\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:237",
+   "json": "{\"doubleVal\":1.5}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"bigInt\":null,\"boolBox\":null,\"boolVal\":false,\"byteBox\":null,\"byteVal\":0,\"charBox\":null,\"charVal\":\"\\u0000\",\"decimal\":null,\"doubleBox\":null,\"doubleVal\":1.5,\"floatBox\":null,\"floatVal\":0.0,\"intBox\":null,\"intVal\":0,\"longBox\":null,\"longVal\":0,\"shortBox\":null,\"shortVal\":0,\"str\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:240",
+   "json": "1.5",
+   "type": "double",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "1.5"
+   }
+  },
+  {
+   "id": "property-effects.txt:241",
+   "json": "\"1.5\"",
+   "type": "double",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "1.5"
+   }
+  },
+  {
+   "id": "property-effects.txt:242",
+   "json": "null",
+   "type": "double",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `double` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `double` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `double` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "property-effects.txt:245",
+   "json": "null",
+   "type": "java.lang.Double",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": false,
+    "exception": "java.lang.NullPointerException",
+    "message": "Cannot invoke \"Object.getClass()\" because \"object\" is null",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.lang.NullPointerException",
+    "rootMessage": "Cannot invoke \"Object.getClass()\" because \"object\" is null"
+   }
+  },
+  {
+   "id": "property-effects.txt:246",
+   "json": "1e400",
+   "type": "java.lang.Double",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"Infinity\""
+   }
+  },
+  {
+   "id": "property-effects.txt:249",
+   "json": "1.500",
+   "type": "java.math.BigDecimal",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "1.500"
+   }
+  },
+  {
+   "id": "property-effects.txt:250",
+   "json": "\"1.500\"",
+   "type": "java.math.BigDecimal",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "1.500"
+   }
+  },
+  {
+   "id": "property-effects.txt:251",
+   "json": "1e1000",
+   "type": "java.math.BigDecimal",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "1E+1000"
+   }
+  },
+  {
+   "id": "property-effects.txt:254",
+   "json": "0.1",
+   "type": "float",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "0.1"
+   }
+  },
+  {
+   "id": "property-effects.txt:257",
+   "json": "3.4028235E38",
+   "type": "java.lang.Float",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "3.4028235E38"
+   }
+  },
+  {
+   "id": "property-effects.txt:260",
+   "json": "{}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":\"z\",\"alpha\":\"a\",\"boxed\":5,\"count\":7,\"flag\":null,\"renamed\":\"o\",\"tags\":[\"t\"]}"
+   }
+  },
+  {
+   "id": "property-effects.txt:261",
+   "json": "{\"alpha\":\"x\"}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":\"z\",\"alpha\":\"x\",\"boxed\":5,\"count\":7,\"flag\":null,\"renamed\":\"o\",\"tags\":[\"t\"]}"
+   }
+  },
+  {
+   "id": "property-effects.txt:262",
+   "json": "{\"alpha\":null,\"zeta\":null}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":null,\"alpha\":null,\"boxed\":5,\"count\":7,\"flag\":null,\"renamed\":\"o\",\"tags\":[\"t\"]}"
+   }
+  },
+  {
+   "id": "property-effects.txt:263",
+   "json": "{\"renamed\":null,\"alpha\":null}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":\"z\",\"alpha\":null,\"boxed\":5,\"count\":7,\"flag\":null,\"renamed\":null,\"tags\":[\"t\"]}"
+   }
+  },
+  {
+   "id": "property-effects.txt:264",
+   "json": "{\"renamed\":\"r\",\"count\":1,\"boxed\":2,\"flag\":false}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":\"z\",\"alpha\":\"a\",\"boxed\":2,\"count\":1,\"flag\":false,\"renamed\":\"r\",\"tags\":[\"t\"]}"
+   }
+  },
+  {
+   "id": "property-effects.txt:265",
+   "json": "{\"count\":null}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Init[\"count\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Init[\"count\"])"
+   }
+  },
+  {
+   "id": "property-effects.txt:266",
+   "json": "{\"boxed\":null}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":\"z\",\"alpha\":\"a\",\"boxed\":null,\"count\":7,\"flag\":null,\"renamed\":\"o\",\"tags\":[\"t\"]}"
+   }
+  },
+  {
+   "id": "property-effects.txt:269",
+   "json": "{}",
+   "type": "recorder.json.Computed",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"kind\":\"computed\",\"log\":[\"ctor\"],\"name\":null,\"size\":0,\"slug\":\"new\"}"
+   }
+  },
+  {
+   "id": "property-effects.txt:270",
+   "json": "{\"name\":\"Hello World\"}",
+   "type": "recorder.json.Computed",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"kind\":\"computed\",\"log\":[\"ctor\",\"setName\"],\"name\":\"Hello World\",\"size\":0,\"slug\":\"hello-world\"}"
+   }
+  },
+  {
+   "id": "property-effects.txt:271",
+   "json": "{\"name\":null}",
+   "type": "recorder.json.Computed",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"kind\":\"computed\",\"log\":[\"ctor\",\"setName\"],\"name\":null,\"size\":0,\"slug\":\"none\"}"
+   }
+  },
+  {
+   "id": "property-effects.txt:272",
+   "json": "{\"size\":4}",
+   "type": "recorder.json.Computed",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"kind\":\"computed\",\"log\":[\"ctor\",\"setSize\"],\"name\":null,\"size\":8,\"slug\":\"new\"}"
+   }
+  },
+  {
+   "id": "property-effects.txt:273",
+   "json": "{\"name\":\"A B\",\"size\":1}",
+   "type": "recorder.json.Computed",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"kind\":\"computed\",\"log\":[\"ctor\",\"setName\",\"setSize\"],\"name\":\"A B\",\"size\":2,\"slug\":\"a-b\"}"
+   }
+  },
+  {
+   "id": "property-effects.txt:274",
+   "json": "{\"kind\":\"other\"}",
+   "type": "recorder.json.Computed",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"kind\":\"computed\",\"log\":[\"ctor\"],\"name\":null,\"size\":0,\"slug\":\"new\"}"
+   }
+  },
+  {
+   "id": "property-effects.txt:275",
+   "json": "{\"log\":[\"x\"]}",
+   "type": "recorder.json.Computed",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"kind\":\"computed\",\"log\":[\"ctor\"],\"name\":null,\"size\":0,\"slug\":\"new\"}"
+   }
+  },
+  {
+   "id": "property-effects.txt:278",
+   "json": "{}",
+   "type": "recorder.json.Tag",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1] (through reference chain: recorder.json.Tag[\"weight\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1] (through reference chain: recorder.json.Tag[\"weight\"])"
+   }
+  },
+  {
+   "id": "property-effects.txt:279",
+   "json": "{\"name\":\"x\"}",
+   "type": "recorder.json.Tag",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Tag[\"weight\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Tag[\"weight\"])"
+   }
+  },
+  {
+   "id": "property-effects.txt:280",
+   "json": "{\"name\":\"x\",\"weight\":3,\"note\":\"n\"}",
+   "type": "recorder.json.Tag",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"name\":\"x\",\"weight\":3,\"note\":\"n\"}"
+   }
+  },
+  {
+   "id": "property-effects.txt:281",
+   "json": "{\"name\":null,\"note\":null}",
+   "type": "recorder.json.Tag",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #24] (through reference chain: recorder.json.Tag[\"weight\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #24] (through reference chain: recorder.json.Tag[\"weight\"])"
+   }
+  },
+  {
+   "id": "property-effects.txt:282",
+   "json": "{\"weight\":-1}",
+   "type": "recorder.json.Tag",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot construct instance of `recorder.json.Tag`, problem: weight must not be negative: -1",
+    "cause": "tools.jackson.databind.exc.ValueInstantiationException",
+    "causeMessage": "Cannot construct instance of `recorder.json.Tag`, problem: weight must not be negative: -1\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12]",
+    "root": "java.lang.IllegalArgumentException",
+    "rootMessage": "weight must not be negative: -1"
+   }
+  },
+  {
+   "id": "property-effects.txt:283",
+   "json": "{\"weight\":\"7\"}",
+   "type": "recorder.json.Tag",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"name\":\"untagged\",\"weight\":7,\"note\":\"untagged!\"}"
+   }
+  },
+  {
+   "id": "property-effects.txt:284",
+   "json": "{\"weight\":null}",
+   "type": "recorder.json.Tag",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Tag[\"weight\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Tag[\"weight\"])"
+   }
+  },
+  {
+   "id": "property-effects.txt:287",
+   "json": "{}",
+   "type": "recorder.json.Holder",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"computed\":null,\"inner\":{\"zeta\":\"z\",\"alpha\":\"a\",\"boxed\":5,\"count\":7,\"flag\":null,\"renamed\":\"o\",\"tags\":[\"t\"]},\"items\":[]}"
+   }
+  },
+  {
+   "id": "property-effects.txt:288",
+   "json": "{\"inner\":null}",
+   "type": "recorder.json.Holder",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"computed\":null,\"inner\":null,\"items\":[]}"
+   }
+  },
+  {
+   "id": "property-effects.txt:289",
+   "json": "{\"inner\":{\"alpha\":\"q\"}}",
+   "type": "recorder.json.Holder",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"computed\":null,\"inner\":{\"zeta\":\"z\",\"alpha\":\"q\",\"boxed\":5,\"count\":7,\"flag\":null,\"renamed\":\"o\",\"tags\":[\"t\"]},\"items\":[]}"
+   }
+  },
+  {
+   "id": "property-effects.txt:290",
+   "json": "{\"items\":[{},{\"alpha\":\"w\"}]}",
+   "type": "recorder.json.Holder",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"computed\":null,\"inner\":{\"zeta\":\"z\",\"alpha\":\"a\",\"boxed\":5,\"count\":7,\"flag\":null,\"renamed\":\"o\",\"tags\":[\"t\"]},\"items\":[{\"zeta\":\"z\",\"alpha\":\"a\",\"boxed\":5,\"count\":7,\"flag\":null,\"renamed\":\"o\",\"tags\":[\"t\"]},{\"zeta\":\"z\",\"alpha\":\"w\",\"boxed\":5,\"count\":7,\"flag\":null,\"renamed\":\"o\",\"tags\":[\"t\"]}]}"
+   }
+  },
+  {
+   "id": "property-effects.txt:291",
+   "json": "{\"items\":null}",
+   "type": "recorder.json.Holder",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"computed\":null,\"inner\":{\"zeta\":\"z\",\"alpha\":\"a\",\"boxed\":5,\"count\":7,\"flag\":null,\"renamed\":\"o\",\"tags\":[\"t\"]},\"items\":null}"
+   }
+  },
+  {
+   "id": "property-effects.txt:292",
+   "json": "{\"computed\":{\"name\":\"A B\"}}",
+   "type": "recorder.json.Holder",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"computed\":{\"kind\":\"computed\",\"log\":[\"ctor\",\"setName\"],\"name\":\"A B\",\"size\":0,\"slug\":\"a-b\"},\"inner\":{\"zeta\":\"z\",\"alpha\":\"a\",\"boxed\":5,\"count\":7,\"flag\":null,\"renamed\":\"o\",\"tags\":[\"t\"]},\"items\":[]}"
+   }
+  },
+  {
+   "id": "property-effects.txt:293",
+   "json": "{\"computed\":null}",
+   "type": "recorder.json.Holder",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"computed\":null,\"inner\":{\"zeta\":\"z\",\"alpha\":\"a\",\"boxed\":5,\"count\":7,\"flag\":null,\"renamed\":\"o\",\"tags\":[\"t\"]},\"items\":[]}"
+   }
+  }
+ ],
+ "recorded": {
+  "boot": "4.1.2",
+  "jackson": "3.1.7",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "jp-modules",
+  "profiles": "jp-modules",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.0.10",
+  "timezone": "UTC",
+  "validator": "9.1.5.Final"
+ }
+}

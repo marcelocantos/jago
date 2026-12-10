@@ -16,7 +16,7 @@ import (
 	"github.com/marcelocantos/jago/rt/web/internal/fixture"
 )
 
-var lines = []string{"3.5", "4.0"}
+var lines = []string{"3.5", "4.0", "4.1", "4.2"}
 
 func bootOf(line string) string { return line }
 
@@ -429,7 +429,10 @@ func TestReviewedSilentAcceptances(t *testing.T) {
 	}
 	for name, class := range want {
 		for _, line := range lines {
-			if line == "4.0" && strings.HasPrefix(name, "server.servlet.encoding.") {
+			if class == classHarmless && !harmlessShown[line] {
+				continue // refused there until a recording shows otherwise
+			}
+			if line != "3.5" && strings.HasPrefix(name, "server.servlet.encoding.") {
 				// Boot 4 binds spring.servlet.encoding.* and has dropped these
 				// (deprecation level error): the latin profile shows it ignores them.
 				continue

@@ -142,6 +142,12 @@ func ConfigFromProperties(boot string, get func(key string) (string, bool)) (*Co
 // propertyLine is the Boot line whose property table applies to a Boot
 // version ("3.5.16" and "3.5" are "3.5"; "4.0.2" is "4.0").
 func propertyLine(boot string) string {
+	if strings.HasPrefix(boot, "4.1") {
+		return "4.1"
+	}
+	if strings.HasPrefix(boot, "4.2") {
+		return "4.2"
+	}
 	if strings.HasPrefix(boot, "4.") {
 		return "4.0"
 	}
@@ -288,7 +294,7 @@ type App struct {
 	proxy  *proxy
 	// foreign are the media types of the converters this pack does not
 	// model, and foreignNames their classes.
-	foreign      []MediaType
+	foreign      []MessageConverter
 	foreignNames []string
 	sessions     *sessions
 	// conditionHeaders are the header names the mappings' headers
@@ -439,6 +445,8 @@ type Ctx struct {
 	// foreignWhy says why a converted operation is not answered here: an
 	// unmodelled message converter may be selected (converters.go).
 	foreignWhy string
+	// entityBody is set while a ResponseEntity or a ProblemDetail is written.
+	entityBody bool
 	route      *Route
 	vars       map[string]string
 	pattern    string
@@ -1396,3 +1404,13 @@ func sessionConfig(cfg *Config, get func(string) (string, bool), boot string) er
 	}
 	return nil
 }
+
+// spring71 is what Boot 4.1 and 4.2 share: a JSON body the handler returned is
+// complete before it is sent, and an entity's headers are set before its body
+// is written.
+func (a *App) spring71() bool { return a.boot4 && a.bootMinor() >= 1 }
+
+// boot42 is what only Boot 4.2 has: an unset ProblemDetail instance left out of
+// the body, a wildcard Content-Type no longer an error, a form read into a Map,
+// "+0x10" read as 16.
+func (a *App) boot42() bool { return a.boot4 && a.bootMinor() >= 2 }

@@ -1,0 +1,2302 @@
+{
+ "recorded": {
+  "boot": "4.2.0",
+  "jackson": "3.1.8",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "pilot",
+  "profiles": "pilot",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.1.0",
+  "timezone": "UTC",
+  "validator": "9.1.6.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "pilot.txt:8",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Location": [
+      "/petclinic/api/things/11"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[],\"id\":11}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:12",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Location": [
+      "/petclinic/api/things/12"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[],\"id\":12}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:17",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Accept",
+      "*/*"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Location": [
+      "/petclinic/api/things/13"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[],\"id\":13}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:22",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Accept",
+      "text/html"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"An unexpected error occurred while processing your request\",\"status\":500,\"title\":\"HttpMediaTypeNotAcceptableException\",\"type\":\"http://recorder.test/petclinic/api/things\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[],\"where\":\"POST /petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:27",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Accept",
+      "application/xml, application/json;q=0.5"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Location": [
+      "/petclinic/api/things/14"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[],\"id\":14}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:32",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json;charset=UTF-8"
+     ]
+    ],
+    "body": "{\"firstName\":\"Zoë\",\"lastName\":\"O'Brien-Smith\",\"address\":\"1 Main St\",\"city\":\"Köln\",\"telephone\":\"0123456789\"}"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Location": [
+      "/petclinic/api/things/15"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"firstName\":\"Zoë\",\"lastName\":\"O'Brien-Smith\",\"address\":\"1 Main St\",\"city\":\"Köln\",\"telephone\":\"0123456789\",\"parts\":[],\"id\":15}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:36",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin.\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"unknown\":true}"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Location": [
+      "/petclinic/api/things/16"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin.\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[],\"id\":16}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:40",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"The request contains invalid or missing parameters\",\"status\":400,\"title\":\"MethodArgumentNotValidException\",\"type\":\"http://recorder.test/petclinic/api/things\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[{\"message\":\"Field 'telephone' must not be null (rejected value: null)\",\"field\":\"telephone\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'firstName' must not be null (rejected value: null)\",\"field\":\"firstName\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'address' must not be null (rejected value: null)\",\"field\":\"address\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'city' must not be null (rejected value: null)\",\"field\":\"city\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'lastName' must not be null (rejected value: null)\",\"field\":\"lastName\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"}]}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:45",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"firstName\":\"\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"The request contains invalid or missing parameters\",\"status\":400,\"title\":\"MethodArgumentNotValidException\",\"type\":\"http://recorder.test/petclinic/api/things\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[{\"message\":\"Field 'firstName' size must be between 1 and 30 (rejected value: )\",\"field\":\"firstName\",\"defaultMessage\":\"size must be between 1 and 30\",\"rejectedValue\":\"\"},{\"message\":\"Field 'firstName' must match \\\"^[\\\\p{L}]+([ '-][\\\\p{L}]+){0,2}$\\\" (rejected value: )\",\"field\":\"firstName\",\"defaultMessage\":\"must match \\\"^[\\\\p{L}]+([ '-][\\\\p{L}]+){0,2}$\\\"\",\"rejectedValue\":\"\"}]}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:50",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":\"G3orge\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"The request contains invalid or missing parameters\",\"status\":400,\"title\":\"MethodArgumentNotValidException\",\"type\":\"http://recorder.test/petclinic/api/things\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[{\"message\":\"Field 'firstName' must match \\\"^[\\\\p{L}]+([ '-][\\\\p{L}]+){0,2}$\\\" (rejected value: G3orge)\",\"field\":\"firstName\",\"defaultMessage\":\"must match \\\"^[\\\\p{L}]+([ '-][\\\\p{L}]+){0,2}$\\\"\",\"rejectedValue\":\"G3orge\"}]}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:54",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"123\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"The request contains invalid or missing parameters\",\"status\":400,\"title\":\"MethodArgumentNotValidException\",\"type\":\"http://recorder.test/petclinic/api/things\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[{\"message\":\"Field 'telephone' size must be between 10 and 10 (rejected value: 123)\",\"field\":\"telephone\",\"defaultMessage\":\"size must be between 10 and 10\",\"rejectedValue\":\"123\"},{\"message\":\"Field 'telephone' must match \\\"^[0-9]{10}$\\\" (rejected value: 123)\",\"field\":\"telephone\",\"defaultMessage\":\"must match \\\"^[0-9]{10}$\\\"\",\"rejectedValue\":\"123\"}]}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:59",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"   \",\"city\":\"Madison Madison Madison Madison Madison Madison Madison Madison Madison Madison Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"The request contains invalid or missing parameters\",\"status\":400,\"title\":\"MethodArgumentNotValidException\",\"type\":\"http://recorder.test/petclinic/api/things\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[{\"message\":\"Field 'city' size must be between 1 and 80 (rejected value: Madison Madison Madison Madison Madison Madison Madison Madison Madison Madison Madison)\",\"field\":\"city\",\"defaultMessage\":\"size must be between 1 and 80\",\"rejectedValue\":\"Madison Madison Madison Madison Madison Madison Madison Madison Madison Madison Madison\"},{\"message\":\"Field 'address' must match \\\"[\\\\s\\\\S]*\\\\S[\\\\s\\\\S]*\\\" (rejected value:    )\",\"field\":\"address\",\"defaultMessage\":\"must match \\\"[\\\\s\\\\S]*\\\\S[\\\\s\\\\S]*\\\"\",\"rejectedValue\":\"   \"}]}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:64",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":null,\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"The request contains invalid or missing parameters\",\"status\":400,\"title\":\"MethodArgumentNotValidException\",\"type\":\"http://recorder.test/petclinic/api/things\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[{\"message\":\"Field 'firstName' must not be null (rejected value: null)\",\"field\":\"firstName\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"}]}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:68",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":\"Anne Marie de la Tour\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"The request contains invalid or missing parameters\",\"status\":400,\"title\":\"MethodArgumentNotValidException\",\"type\":\"http://recorder.test/petclinic/api/things\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[{\"message\":\"Field 'firstName' must match \\\"^[\\\\p{L}]+([ '-][\\\\p{L}]+){0,2}$\\\" (rejected value: Anne Marie de la Tour)\",\"field\":\"firstName\",\"defaultMessage\":\"must match \\\"^[\\\\p{L}]+([ '-][\\\\p{L}]+){0,2}$\\\"\",\"rejectedValue\":\"Anne Marie de la Tour\"}]}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:72",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"An unexpected error occurred while processing your request\",\"status\":500,\"title\":\"HttpMessageNotReadableException\",\"type\":\"http://recorder.test/petclinic/api/things\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[],\"where\":\"POST /petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:76",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":{\"a\":1}}"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"An unexpected error occurred while processing your request\",\"status\":500,\"title\":\"HttpMessageNotReadableException\",\"type\":\"http://recorder.test/petclinic/api/things\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[],\"where\":\"POST /petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:80",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"An unexpected error occurred while processing your request\",\"status\":500,\"title\":\"HttpMessageNotReadableException\",\"type\":\"http://recorder.test/petclinic/api/things\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[],\"where\":\"POST /petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:83",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"An unexpected error occurred while processing your request\",\"status\":500,\"title\":\"HttpMediaTypeNotSupportedException\",\"type\":\"http://recorder.test/petclinic/api/things\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[],\"where\":\"POST /petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:87",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"An unexpected error occurred while processing your request\",\"status\":500,\"title\":\"HttpMediaTypeNotSupportedException\",\"type\":\"http://recorder.test/petclinic/api/things\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[],\"where\":\"POST /petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:90",
+    "method": "GET",
+    "path": "/petclinic/api/things"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "[{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":1}],\"id\":1},{\"firstName\":\"George\",\"lastName\":\"Davis\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":2}],\"id\":2}]"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:92",
+    "method": "GET",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "[{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":1}],\"id\":1},{\"firstName\":\"George\",\"lastName\":\"Davis\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":2}],\"id\":2}]"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:95",
+    "method": "GET",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"An unexpected error occurred while processing your request\",\"status\":500,\"title\":\"HttpMediaTypeNotAcceptableException\",\"type\":\"http://recorder.test/petclinic/api/things\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[],\"where\":\"GET /petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:98",
+    "method": "GET",
+    "path": "/petclinic/api/things?lastName=Franklin"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "[{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":1}],\"id\":1}]"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:100",
+    "method": "GET",
+    "path": "/petclinic/api/things?lastName=Nobody"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:102",
+    "method": "GET",
+    "path": "/petclinic/api/things/1"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":1}],\"id\":1}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:104",
+    "method": "GET",
+    "path": "/petclinic/api/things/101"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:106",
+    "method": "GET",
+    "path": "/petclinic/api/things/-1"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"An unexpected error occurred while processing your request\",\"status\":500,\"title\":\"ConstraintViolationException\",\"type\":\"http://recorder.test/petclinic/api/things/-1\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[],\"where\":\"GET /petclinic/api/things/-1\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:108",
+    "method": "GET",
+    "path": "/petclinic/api/things/abc"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"An unexpected error occurred while processing your request\",\"status\":500,\"title\":\"MethodArgumentTypeMismatchException\",\"type\":\"http://recorder.test/petclinic/api/things/abc\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[],\"where\":\"GET /petclinic/api/things/abc\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:110",
+    "method": "HEAD",
+    "path": "/petclinic/api/things"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "close",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:112",
+    "method": "POST",
+    "path": "/petclinic/api/things/1/parts/5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"date\":\"2024-01-15\",\"description\":\"rabies shot\"}"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Location": [
+      "/petclinic/api/notes/17"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"date\":\"2024-01-15\",\"description\":\"rabies shot\",\"id\":17,\"partId\":5}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:116",
+    "method": "POST",
+    "path": "/petclinic/api/things/1/parts/999/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"date\":\"2024-01-15\",\"description\":\"rabies shot\"}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"The requested resource could not be processed due to a data constraint violation\",\"status\":404,\"title\":\"DataIntegrityViolationException\",\"type\":\"http://recorder.test/petclinic/api/things/1/parts/999/notes\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[]}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:120",
+    "method": "POST",
+    "path": "/petclinic/api/things/-1/parts/5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"date\":\"2024-01-15\",\"description\":\"rabies shot\"}"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"An unexpected error occurred while processing your request\",\"status\":500,\"title\":\"ConstraintViolationException\",\"type\":\"http://recorder.test/petclinic/api/things/-1/parts/5/notes\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[],\"where\":\"POST /petclinic/api/things/-1/parts/5/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:124",
+    "method": "POST",
+    "path": "/petclinic/api/things/-1/parts/-5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"date\":\"2024-01-15\",\"description\":\"rabies shot\"}"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"An unexpected error occurred while processing your request\",\"status\":500,\"title\":\"ConstraintViolationException\",\"type\":\"http://recorder.test/petclinic/api/things/-1/parts/-5/notes\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[],\"where\":\"POST /petclinic/api/things/-1/parts/-5/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:129",
+    "method": "POST",
+    "path": "/petclinic/api/things/-1/parts/5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"The request contains invalid or missing parameters\",\"status\":400,\"title\":\"MethodArgumentNotValidException\",\"type\":\"http://recorder.test/petclinic/api/things/-1/parts/5/notes\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[{\"message\":\"Field 'description' must not be null (rejected value: null)\",\"field\":\"description\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'date' must not be null (rejected value: null)\",\"field\":\"date\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"}]}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:133",
+    "method": "POST",
+    "path": "/petclinic/api/things/1/parts/5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"The request contains invalid or missing parameters\",\"status\":400,\"title\":\"MethodArgumentNotValidException\",\"type\":\"http://recorder.test/petclinic/api/things/1/parts/5/notes\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[{\"message\":\"Field 'date' must not be null (rejected value: null)\",\"field\":\"date\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'description' must not be null (rejected value: null)\",\"field\":\"description\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"}]}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:138",
+    "method": "POST",
+    "path": "/petclinic/api/things/1/parts/5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"date\":\"2024-13-01\",\"description\":\"x\"}"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"An unexpected error occurred while processing your request\",\"status\":500,\"title\":\"HttpMessageNotReadableException\",\"type\":\"http://recorder.test/petclinic/api/things/1/parts/5/notes\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[],\"where\":\"POST /petclinic/api/things/1/parts/5/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:142",
+    "method": "POST",
+    "path": "/petclinic/api/things/1/parts/5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"date\":\"15/01/2024\",\"description\":\"x\"}"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"An unexpected error occurred while processing your request\",\"status\":500,\"title\":\"HttpMessageNotReadableException\",\"type\":\"http://recorder.test/petclinic/api/things/1/parts/5/notes\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[],\"where\":\"POST /petclinic/api/things/1/parts/5/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:146",
+    "method": "POST",
+    "path": "/petclinic/api/things/1/parts/5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"date\":\"2024-01-15\",\"description\":\" \"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"The request contains invalid or missing parameters\",\"status\":400,\"title\":\"MethodArgumentNotValidException\",\"type\":\"http://recorder.test/petclinic/api/things/1/parts/5/notes\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[{\"message\":\"Field 'description' must match \\\"[\\\\s\\\\S]*\\\\S[\\\\s\\\\S]*\\\" (rejected value:  )\",\"field\":\"description\",\"defaultMessage\":\"must match \\\"[\\\\s\\\\S]*\\\\S[\\\\s\\\\S]*\\\"\",\"rejectedValue\":\" \"}]}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:151",
+    "method": "POST",
+    "path": "/petclinic/api/things/1/parts",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Leo\",\"birthDate\":\"2010-09-07\",\"notes\":[]}"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Location": [
+      "/petclinic/api/parts/18"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"birthDate\":\"2010-09-07\",\"id\":18,\"name\":\"Leo\",\"notes\":[],\"thingId\":1}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:155",
+    "method": "POST",
+    "path": "/petclinic/api/things/1/parts",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Leo\",\"birthDate\":\"2999-01-01\",\"notes\":[]}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"The request contains invalid or missing parameters\",\"status\":400,\"title\":\"MethodArgumentNotValidException\",\"type\":\"http://recorder.test/petclinic/api/things/1/parts\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[{\"message\":\"Field 'birthDate' Birth date cannot be in the future (rejected value: 2999-01-01)\",\"field\":\"birthDate\",\"defaultMessage\":\"Birth date cannot be in the future\",\"rejectedValue\":\"2999-01-01\"}]}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:159",
+    "method": "POST",
+    "path": "/petclinic/api/things/1/parts",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Leo\",\"birthDate\":\"1900-01-01\",\"notes\":[]}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"The request contains invalid or missing parameters\",\"status\":400,\"title\":\"MethodArgumentNotValidException\",\"type\":\"http://recorder.test/petclinic/api/things/1/parts\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[{\"message\":\"Field 'birthDate' Birth date cannot be older than 50 years (rejected value: 1900-01-01)\",\"field\":\"birthDate\",\"defaultMessage\":\"Birth date cannot be older than 50 years\",\"rejectedValue\":\"1900-01-01\"}]}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:163",
+    "method": "POST",
+    "path": "/petclinic/api/things/1/parts",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Leo\",\"birthDate\":\"2000-06-01\",\"notes\":[]}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"The request contains invalid or missing parameters\",\"status\":400,\"title\":\"MethodArgumentNotValidException\",\"type\":\"http://recorder.test/petclinic/api/things/1/parts\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[{\"message\":\"Field 'birthDate' Birth date must not be in the future or older than 50 years (rejected value: 2000-06-01)\",\"field\":\"birthDate\",\"defaultMessage\":\"Birth date must not be in the future or older than 50 years\",\"rejectedValue\":\"2000-06-01\"}]}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:167",
+    "method": "POST",
+    "path": "/petclinic/api/things/1/parts",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"name\":\"Leo\",\"notes\":[]}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"The request contains invalid or missing parameters\",\"status\":400,\"title\":\"MethodArgumentNotValidException\",\"type\":\"http://recorder.test/petclinic/api/things/1/parts\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[{\"message\":\"Field 'birthDate' must not be null (rejected value: null)\",\"field\":\"birthDate\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"}]}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:172",
+    "method": "POST",
+    "path": "/petclinic/api/things/1/parts",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"name\":\"Leo\",\"birthDate\":\"2010-09-07\",\"notes\":[{\"date\":\"2024-01-15\",\"description\":\"ok\",\"petId\":1},{\"description\":\"\",\"id\":-4}]}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"The request contains invalid or missing parameters\",\"status\":400,\"title\":\"MethodArgumentNotValidException\",\"type\":\"http://recorder.test/petclinic/api/things/1/parts\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[{\"message\":\"Field 'notes[1].id' must be greater than or equal to 0 (rejected value: -4)\",\"field\":\"notes[1].id\",\"defaultMessage\":\"must be greater than or equal to 0\",\"rejectedValue\":\"-4\"},{\"message\":\"Field 'notes[1].description' must match \\\"[\\\\s\\\\S]*\\\\S[\\\\s\\\\S]*\\\" (rejected value: )\",\"field\":\"notes[1].description\",\"defaultMessage\":\"must match \\\"[\\\\s\\\\S]*\\\\S[\\\\s\\\\S]*\\\"\",\"rejectedValue\":\"\"},{\"message\":\"Field 'notes[1].date' must not be null (rejected value: null)\",\"field\":\"notes[1].date\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'notes[0].partId' must not be null (rejected value: null)\",\"field\":\"notes[0].partId\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'notes[1].partId' must not be null (rejected value: null)\",\"field\":\"notes[1].partId\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'notes[1].description' size must be between 1 and 255 (rejected value: )\",\"field\":\"notes[1].description\",\"defaultMessage\":\"size must be between 1 and 255\",\"rejectedValue\":\"\"}]}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:177",
+    "method": "POST",
+    "path": "/petclinic/api/things/1/parts",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Leo\",\"birthDate\":\"2010-09-07\",\"notes\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"The request contains invalid or missing parameters\",\"status\":400,\"title\":\"MethodArgumentNotValidException\",\"type\":\"http://recorder.test/petclinic/api/things/1/parts\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[{\"message\":\"Field 'notes' must not be null (rejected value: null)\",\"field\":\"notes\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"}]}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:181",
+    "method": "DELETE",
+    "path": "/petclinic/api/things/1"
+   },
+   "response": {
+    "status": 501,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:183",
+    "method": "PUT",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"An unexpected error occurred while processing your request\",\"status\":500,\"title\":\"HttpRequestMethodNotSupportedException\",\"type\":\"http://recorder.test/petclinic/api/things\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[],\"where\":\"PUT /petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:187",
+    "method": "GET",
+    "path": "/petclinic/api/nothing"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"An unexpected error occurred while processing your request\",\"status\":500,\"title\":\"NoResourceFoundException\",\"type\":\"http://recorder.test/petclinic/api/nothing\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[],\"where\":\"GET /petclinic/api/nothing\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:189",
+    "method": "GET",
+    "path": "/petclinic/api/things/"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"An unexpected error occurred while processing your request\",\"status\":500,\"title\":\"NoResourceFoundException\",\"type\":\"http://recorder.test/petclinic/api/things/\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[],\"where\":\"GET /petclinic/api/things/\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:191",
+    "method": "OPTIONS",
+    "path": "/petclinic/api/things"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Accept-Query": [
+      ""
+     ],
+     "Allow": [
+      "POST,GET,HEAD,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:194",
+    "method": "GET",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "[{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":1}],\"id\":1},{\"firstName\":\"George\",\"lastName\":\"Davis\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":2}],\"id\":2}]"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:197",
+    "method": "GET",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Origin",
+      "http://recorder.test"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "[{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":1}],\"id\":1},{\"firstName\":\"George\",\"lastName\":\"Davis\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":2}],\"id\":2}]"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:200",
+    "method": "GET",
+    "path": "/petclinic/api/things/101",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:203",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Location": [
+      "/petclinic/api/things/19"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[],\"id\":19}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:208",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"The request contains invalid or missing parameters\",\"status\":400,\"title\":\"MethodArgumentNotValidException\",\"type\":\"http://recorder.test/petclinic/api/things\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[{\"message\":\"Field 'address' must not be null (rejected value: null)\",\"field\":\"address\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'city' must not be null (rejected value: null)\",\"field\":\"city\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'telephone' must not be null (rejected value: null)\",\"field\":\"telephone\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'firstName' must not be null (rejected value: null)\",\"field\":\"firstName\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'lastName' must not be null (rejected value: null)\",\"field\":\"lastName\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"}]}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:214",
+    "method": "POST",
+    "path": "/petclinic/api/things/1/parts/999/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ],
+    "body": "{\"date\":\"2024-01-15\",\"description\":\"rabies shot\"}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"The requested resource could not be processed due to a data constraint violation\",\"status\":404,\"title\":\"DataIntegrityViolationException\",\"type\":\"http://recorder.test/petclinic/api/things/1/parts/999/notes\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[]}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:219",
+    "method": "GET",
+    "path": "/petclinic/api/nothing",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"An unexpected error occurred while processing your request\",\"status\":500,\"title\":\"NoResourceFoundException\",\"type\":\"http://recorder.test/petclinic/api/nothing\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[],\"where\":\"GET /petclinic/api/nothing\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:222",
+    "method": "DELETE",
+    "path": "/petclinic/api/things/1",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 501,
+    "headers": {
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:225",
+    "method": "PUT",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"An unexpected error occurred while processing your request\",\"status\":500,\"title\":\"HttpRequestMethodNotSupportedException\",\"type\":\"http://recorder.test/petclinic/api/things\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[],\"where\":\"PUT /petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:230",
+    "method": "OPTIONS",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "POST"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Methods": [
+      "POST"
+     ],
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Access-Control-Max-Age": [
+      "1800"
+     ],
+     "Allow": [
+      "GET, HEAD, PATCH, POST, PUT, DELETE, OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:234",
+    "method": "OPTIONS",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "POST"
+     ],
+     [
+      "Access-Control-Request-Headers",
+      "content-type, x-custom"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Headers": [
+      "content-type, x-custom"
+     ],
+     "Access-Control-Allow-Methods": [
+      "POST"
+     ],
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Access-Control-Max-Age": [
+      "1800"
+     ],
+     "Allow": [
+      "GET, HEAD, PATCH, POST, PUT, DELETE, OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:239",
+    "method": "OPTIONS",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Methods": [
+      "GET"
+     ],
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Access-Control-Max-Age": [
+      "1800"
+     ],
+     "Allow": [
+      "GET, HEAD, PATCH, POST, PUT, DELETE, OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:243",
+    "method": "OPTIONS",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "PUT"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Allow": [
+      "GET, HEAD, PATCH, POST, PUT, DELETE, OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:247",
+    "method": "OPTIONS",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "DELETE"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Allow": [
+      "GET, HEAD, PATCH, POST, PUT, DELETE, OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:251",
+    "method": "OPTIONS",
+    "path": "/petclinic/api/things/1",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "DELETE"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Methods": [
+      "DELETE"
+     ],
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Access-Control-Max-Age": [
+      "1800"
+     ],
+     "Allow": [
+      "GET, HEAD, PATCH, POST, PUT, DELETE, OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:255",
+    "method": "OPTIONS",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Accept-Query": [
+      ""
+     ],
+     "Allow": [
+      "POST,GET,HEAD,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:258",
+    "method": "OPTIONS",
+    "path": "/petclinic/api/nothing",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Allow": [
+      "GET, HEAD, PATCH, POST, PUT, DELETE, OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:262",
+    "method": "OPTIONS",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Origin",
+      "null"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "POST"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Methods": [
+      "POST"
+     ],
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Access-Control-Max-Age": [
+      "1800"
+     ],
+     "Allow": [
+      "GET, HEAD, PATCH, POST, PUT, DELETE, OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:266",
+    "method": "GET",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Origin",
+      "not a url"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "[{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":1}],\"id\":1},{\"firstName\":\"George\",\"lastName\":\"Davis\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":2}],\"id\":2}]"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:270",
+    "method": "GET",
+    "path": "/petclinic/"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"An unexpected error occurred while processing your request\",\"status\":500,\"title\":\"NoResourceFoundException\",\"type\":\"http://recorder.test/petclinic/\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[],\"where\":\"GET /petclinic/\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:272",
+    "method": "GET",
+    "path": "/petclinic"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Location": [
+      "/petclinic/"
+     ]
+    },
+    "framing": "chunked",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:274",
+    "method": "GET",
+    "path": "/"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Language": [
+      "en"
+     ],
+     "Content-Length": [
+      "431"
+     ],
+     "Content-Type": [
+      "text/html;charset=utf-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 431,
+    "body": "\u003c!doctype html\u003e\u003chtml lang=\"en\"\u003e\u003chead\u003e\u003ctitle\u003eHTTP Status 404 – Not Found\u003c/title\u003e\u003cstyle type=\"text/css\"\u003ebody {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}\u003c/style\u003e\u003c/head\u003e\u003cbody\u003e\u003ch1\u003eHTTP Status 404 – Not Found\u003c/h1\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:276",
+    "method": "GET",
+    "path": "/api/things"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Language": [
+      "en"
+     ],
+     "Content-Length": [
+      "431"
+     ],
+     "Content-Type": [
+      "text/html;charset=utf-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 431,
+    "body": "\u003c!doctype html\u003e\u003chtml lang=\"en\"\u003e\u003chead\u003e\u003ctitle\u003eHTTP Status 404 – Not Found\u003c/title\u003e\u003cstyle type=\"text/css\"\u003ebody {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}\u003c/style\u003e\u003c/head\u003e\u003cbody\u003e\u003ch1\u003eHTTP Status 404 – Not Found\u003c/h1\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:278",
+    "method": "GET",
+    "path": "/petclinicx/api/things"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Language": [
+      "en"
+     ],
+     "Content-Length": [
+      "431"
+     ],
+     "Content-Type": [
+      "text/html;charset=utf-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 431,
+    "body": "\u003c!doctype html\u003e\u003chtml lang=\"en\"\u003e\u003chead\u003e\u003ctitle\u003eHTTP Status 404 – Not Found\u003c/title\u003e\u003cstyle type=\"text/css\"\u003ebody {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}\u003c/style\u003e\u003c/head\u003e\u003cbody\u003e\u003ch1\u003eHTTP Status 404 – Not Found\u003c/h1\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:280",
+    "method": "GET",
+    "path": "/petclinic/error"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:53:06.512Z\",\"status\":999,\"error\":\"None\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:282",
+    "method": "GET",
+    "path": "/PETCLINIC/api/things"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Language": [
+      "en"
+     ],
+     "Content-Length": [
+      "431"
+     ],
+     "Content-Type": [
+      "text/html;charset=utf-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 431,
+    "body": "\u003c!doctype html\u003e\u003chtml lang=\"en\"\u003e\u003chead\u003e\u003ctitle\u003eHTTP Status 404 – Not Found\u003c/title\u003e\u003cstyle type=\"text/css\"\u003ebody {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}\u003c/style\u003e\u003c/head\u003e\u003cbody\u003e\u003ch1\u003eHTTP Status 404 – Not Found\u003c/h1\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:284",
+    "method": "TRACE",
+    "path": "/petclinic/api/things"
+   },
+   "response": {
+    "status": 405,
+    "headers": {
+     "Allow": [
+      "HEAD, DELETE, POST, GET, OPTIONS, PUT"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:53:06.518Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:286",
+    "method": "GET",
+    "path": "/petclinic/api/things%2F1"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Language": [
+      "en"
+     ],
+     "Content-Length": [
+      "435"
+     ],
+     "Content-Type": [
+      "text/html;charset=utf-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 435,
+    "body": "\u003c!doctype html\u003e\u003chtml lang=\"en\"\u003e\u003chead\u003e\u003ctitle\u003eHTTP Status 400 – Bad Request\u003c/title\u003e\u003cstyle type=\"text/css\"\u003ebody {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}\u003c/style\u003e\u003c/head\u003e\u003cbody\u003e\u003ch1\u003eHTTP Status 400 – Bad Request\u003c/h1\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  }
+ ]
+}

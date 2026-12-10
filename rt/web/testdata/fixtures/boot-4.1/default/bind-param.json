@@ -1,0 +1,2606 @@
+{
+ "recorded": {
+  "boot": "4.1.2",
+  "jackson": "3.1.7",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "default",
+  "profiles": "",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.0.10",
+  "timezone": "UTC",
+  "validator": "9.1.5.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "bind-param.txt:4",
+    "method": "GET",
+    "path": "/bind/param/required?name=bob"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "[bob]"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:6",
+    "method": "GET",
+    "path": "/bind/param/required?name="
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 2,
+    "body": "[]"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:8",
+    "method": "GET",
+    "path": "/bind/param/required?name"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 2,
+    "body": "[]"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:10",
+    "method": "GET",
+    "path": "/bind/param/required"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.151Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/required\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:12",
+    "method": "GET",
+    "path": "/bind/param/required?name=a\u0026name=b"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "[a,b]"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:14",
+    "method": "GET",
+    "path": "/bind/param/required?name=a%20b+c%2Bd"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "9"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 9,
+    "body": "[a b c+d]"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:16",
+    "method": "GET",
+    "path": "/bind/param/required?name=%E4%B8%96%E7%95%8C"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "8"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 8,
+    "body": "[世界]"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:18",
+    "method": "GET",
+    "path": "/bind/param/required?Name=bob"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.154Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/required\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:20",
+    "method": "GET",
+    "path": "/bind/param/required?name=%zz"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.155Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/required\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:22",
+    "method": "GET",
+    "path": "/bind/param/optional"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "null"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:24",
+    "method": "GET",
+    "path": "/bind/param/optional?name=x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 1,
+    "body": "x"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:26",
+    "method": "GET",
+    "path": "/bind/param/optional?name="
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:28",
+    "method": "GET",
+    "path": "/bind/param/default"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 2,
+    "body": "10"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:30",
+    "method": "GET",
+    "path": "/bind/param/default?size=5"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 1,
+    "body": "5"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:32",
+    "method": "GET",
+    "path": "/bind/param/default?size="
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 2,
+    "body": "10"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:34",
+    "method": "GET",
+    "path": "/bind/param/default?size=abc"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.157Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/default\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:36",
+    "method": "GET",
+    "path": "/bind/param/default-string"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 6,
+    "body": "[anon]"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:38",
+    "method": "GET",
+    "path": "/bind/param/default-string?name="
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 6,
+    "body": "[anon]"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:40",
+    "method": "GET",
+    "path": "/bind/param/default-string?name=z"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 3,
+    "body": "[z]"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:42",
+    "method": "GET",
+    "path": "/bind/param/named?q=find"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "9"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 9,
+    "body": "find/null"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:44",
+    "method": "GET",
+    "path": "/bind/param/named?q=find\u0026p=3"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 6,
+    "body": "find/3"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:46",
+    "method": "GET",
+    "path": "/bind/param/named?query=find"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.160Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/named\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:48",
+    "method": "GET",
+    "path": "/bind/param/named?q=find\u0026p=x"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.161Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/named\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:50",
+    "method": "GET",
+    "path": "/bind/param/int?n=12"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 2,
+    "body": "12"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:52",
+    "method": "GET",
+    "path": "/bind/param/int?n=-12"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 3,
+    "body": "-12"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:54",
+    "method": "GET",
+    "path": "/bind/param/int?n=%2B12"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 2,
+    "body": "12"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:56",
+    "method": "GET",
+    "path": "/bind/param/int?n=+12"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 2,
+    "body": "12"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:58",
+    "method": "GET",
+    "path": "/bind/param/int?n="
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.164Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/int\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:60",
+    "method": "GET",
+    "path": "/bind/param/int"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.165Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/int\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:62",
+    "method": "GET",
+    "path": "/bind/param/int?n=abc"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.166Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/int\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:64",
+    "method": "GET",
+    "path": "/bind/param/int?n=1\u0026n=2"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 1,
+    "body": "1"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:66",
+    "method": "GET",
+    "path": "/bind/param/int?n=99999999999"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.168Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/int\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:68",
+    "method": "GET",
+    "path": "/bind/param/int?n=0x10"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 2,
+    "body": "16"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:70",
+    "method": "GET",
+    "path": "/bind/param/int?n=1.0"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.170Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/int\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:72",
+    "method": "GET",
+    "path": "/bind/param/integer"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "null"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:74",
+    "method": "GET",
+    "path": "/bind/param/integer?n="
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "null"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:76",
+    "method": "GET",
+    "path": "/bind/param/integer?n=8"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 1,
+    "body": "8"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:78",
+    "method": "GET",
+    "path": "/bind/param/integer?n=eight"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.172Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/integer\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:80",
+    "method": "GET",
+    "path": "/bind/param/integer-required"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.173Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/integer-required\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:82",
+    "method": "GET",
+    "path": "/bind/param/integer-required?n="
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.174Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/integer-required\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:84",
+    "method": "GET",
+    "path": "/bind/param/integer-required?n=3"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 1,
+    "body": "3"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:86",
+    "method": "GET",
+    "path": "/bind/param/primitive-optional"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.176Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/bind/param/primitive-optional\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:88",
+    "method": "GET",
+    "path": "/bind/param/primitive-optional?n=4"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 1,
+    "body": "4"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:90",
+    "method": "GET",
+    "path": "/bind/param/primitive-optional?n="
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.178Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/primitive-optional\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:92",
+    "method": "GET",
+    "path": "/bind/param/long?n=5000000000"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "10"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 10,
+    "body": "5000000000"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:94",
+    "method": "GET",
+    "path": "/bind/param/long?n=5000000000L"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.179Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/long\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:96",
+    "method": "GET",
+    "path": "/bind/param/double?n=2.50"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 3,
+    "body": "2.5"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:98",
+    "method": "GET",
+    "path": "/bind/param/double?n=1e400"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "8"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 8,
+    "body": "Infinity"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:100",
+    "method": "GET",
+    "path": "/bind/param/double?n=.5"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 3,
+    "body": "0.5"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:102",
+    "method": "GET",
+    "path": "/bind/param/double?n=5."
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 3,
+    "body": "5.0"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:104",
+    "method": "GET",
+    "path": "/bind/param/double?n=0x1p3"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 3,
+    "body": "8.0"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:106",
+    "method": "GET",
+    "path": "/bind/param/double?n=x"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.183Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/double\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:108",
+    "method": "GET",
+    "path": "/bind/param/bool?flag=true"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "true"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:110",
+    "method": "GET",
+    "path": "/bind/param/bool?flag=False"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "false"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:112",
+    "method": "GET",
+    "path": "/bind/param/bool?flag=ON"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "true"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:114",
+    "method": "GET",
+    "path": "/bind/param/bool?flag="
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.185Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/bool\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:116",
+    "method": "GET",
+    "path": "/bind/param/bool?flag=nope"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.186Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/bool\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:118",
+    "method": "GET",
+    "path": "/bind/param/bool"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.187Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/bool\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:120",
+    "method": "GET",
+    "path": "/bind/param/boolean-box"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "null"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:122",
+    "method": "GET",
+    "path": "/bind/param/boolean-box?flag="
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "null"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:124",
+    "method": "GET",
+    "path": "/bind/param/boolean-box?flag=yes"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "true"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:126",
+    "method": "GET",
+    "path": "/bind/param/boolean-box?flag=y"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.188Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/boolean-box\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:128",
+    "method": "GET",
+    "path": "/bind/param/decimal?amount=10.00"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 7,
+    "body": "10.00/2"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:130",
+    "method": "GET",
+    "path": "/bind/param/decimal?amount=1e2"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 7,
+    "body": "1E+2/-2"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:132",
+    "method": "GET",
+    "path": "/bind/param/decimal?amount="
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.190Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/decimal\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:134",
+    "method": "GET",
+    "path": "/bind/param/decimal?amount=ten"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.191Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/decimal\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:136",
+    "method": "GET",
+    "path": "/bind/param/uuid?id=123e4567-e89b-12d3-a456-426614174000"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "36"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 36,
+    "body": "123e4567-e89b-12d3-a456-426614174000"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:138",
+    "method": "GET",
+    "path": "/bind/param/uuid?id=xyz"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.192Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/uuid\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:140",
+    "method": "GET",
+    "path": "/bind/param/enum?color=BLUE"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "BLUE"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:142",
+    "method": "GET",
+    "path": "/bind/param/enum?color=blue"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.195Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/enum\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:144",
+    "method": "GET",
+    "path": "/bind/param/enum?color="
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.196Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/enum\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:146",
+    "method": "GET",
+    "path": "/bind/param/enum"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.197Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/enum\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:148",
+    "method": "GET",
+    "path": "/bind/param/enum-optional"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "null"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:150",
+    "method": "GET",
+    "path": "/bind/param/enum-optional?color="
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "null"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:152",
+    "method": "GET",
+    "path": "/bind/param/enum-optional?color=MAUVE"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.199Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/enum-optional\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:154",
+    "method": "GET",
+    "path": "/bind/param/date?day=2024-12-31"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "10"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 10,
+    "body": "2024-12-31"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:156",
+    "method": "GET",
+    "path": "/bind/param/date?day=2024-13-01"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.201Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/date\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:158",
+    "method": "GET",
+    "path": "/bind/param/date?day=31/12/2024"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.201Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/date\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:160",
+    "method": "GET",
+    "path": "/bind/param/date?day="
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.202Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/date\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:162",
+    "method": "GET",
+    "path": "/bind/param/datetime?at=2024-12-31T23:59:59"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "19"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 19,
+    "body": "2024-12-31T23:59:59"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:164",
+    "method": "GET",
+    "path": "/bind/param/datetime?at=2024-12-31T23:59"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "16"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 16,
+    "body": "2024-12-31T23:59"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:166",
+    "method": "GET",
+    "path": "/bind/param/datetime?at=2024-12-31T23:59:59.123456789"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "29"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 29,
+    "body": "2024-12-31T23:59:59.123456789"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:168",
+    "method": "GET",
+    "path": "/bind/param/datetime?at=2024-12-31T23:59:59Z"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "19"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 19,
+    "body": "2024-12-31T23:59:59"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:170",
+    "method": "GET",
+    "path": "/bind/param/datetime?at=2024-12-31"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.204Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/datetime\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:172",
+    "method": "GET",
+    "path": "/bind/param/date-pattern?day=31/12/2024"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "10"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 10,
+    "body": "2024-12-31"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:174",
+    "method": "GET",
+    "path": "/bind/param/date-pattern?day=2024-12-31"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "10"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 10,
+    "body": "2024-12-31"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:176",
+    "method": "GET",
+    "path": "/bind/param/date-pattern?day=1/2/2024"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.206Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/date-pattern\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:178",
+    "method": "GET",
+    "path": "/bind/param/date-plain?day=2024-12-31"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "10"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 10,
+    "body": "2024-12-31"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:180",
+    "method": "GET",
+    "path": "/bind/param/date-plain?day=12/31/24"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "10"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 10,
+    "body": "2024-12-31"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:182",
+    "method": "GET",
+    "path": "/bind/param/instant?at=2024-12-31T23:59:59Z"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "20"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 20,
+    "body": "2024-12-31T23:59:59Z"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:184",
+    "method": "GET",
+    "path": "/bind/param/instant?at=2024-12-31T23:59:59.5%2B02:00"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "24"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 24,
+    "body": "2024-12-31T21:59:59.500Z"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:186",
+    "method": "GET",
+    "path": "/bind/param/instant?at=1700000000"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "20"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 20,
+    "body": "1970-01-20T16:13:20Z"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:188",
+    "method": "GET",
+    "path": "/bind/param/instant?at=yesterday"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.209Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/instant\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:190",
+    "method": "GET",
+    "path": "/bind/param/list?tag=a\u0026tag=b"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "2:a|b"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:192",
+    "method": "GET",
+    "path": "/bind/param/list?tag=a,b,c"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 7,
+    "body": "3:a|b|c"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:194",
+    "method": "GET",
+    "path": "/bind/param/list?tag=a,b\u0026tag=c"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 7,
+    "body": "2:a,b|c"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:196",
+    "method": "GET",
+    "path": "/bind/param/list?tag="
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 2,
+    "body": "0:"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:198",
+    "method": "GET",
+    "path": "/bind/param/list?tag=a,,b"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 6,
+    "body": "3:a||b"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:200",
+    "method": "GET",
+    "path": "/bind/param/list?tag=%20a%20,b"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "2:a|b"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:202",
+    "method": "GET",
+    "path": "/bind/param/list"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.212Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/list\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:204",
+    "method": "GET",
+    "path": "/bind/param/list-optional"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "null"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:206",
+    "method": "GET",
+    "path": "/bind/param/list-optional?tag=x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 3,
+    "body": "[x]"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:208",
+    "method": "GET",
+    "path": "/bind/param/intlist?id=1\u0026id=2\u0026id=3"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 3,
+    "body": "3:6"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:210",
+    "method": "GET",
+    "path": "/bind/param/intlist?id=1,2,3"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 3,
+    "body": "3:6"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:212",
+    "method": "GET",
+    "path": "/bind/param/intlist?id=1,x"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.214Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/intlist\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:214",
+    "method": "GET",
+    "path": "/bind/param/intlist?id="
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 3,
+    "body": "0:0"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:216",
+    "method": "GET",
+    "path": "/bind/param/array?tag=a\u0026tag=b"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "2:a|b"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:218",
+    "method": "GET",
+    "path": "/bind/param/array?tag=a,b"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "2:a|b"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:220",
+    "method": "GET",
+    "path": "/bind/param/array"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.216Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/array\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:222",
+    "method": "GET",
+    "path": "/bind/param/intarray?id=4,5"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 3,
+    "body": "2:9"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:224",
+    "method": "GET",
+    "path": "/bind/param/intarray?id=4\u0026id=x"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.217Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/intarray\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:226",
+    "method": "GET",
+    "path": "/bind/param/optional-type"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "none"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:228",
+    "method": "GET",
+    "path": "/bind/param/optional-type?n=9"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 6,
+    "body": "some:9"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:230",
+    "method": "GET",
+    "path": "/bind/param/optional-type?n="
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "none"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:232",
+    "method": "GET",
+    "path": "/bind/param/optional-type?n=x"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.219Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/optional-type\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:234",
+    "method": "GET",
+    "path": "/bind/param/map"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:236",
+    "method": "GET",
+    "path": "/bind/param/map?a=1\u0026b=2\u0026a=3"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "8"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 8,
+    "body": "a=1;b=2;"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:238",
+    "method": "GET",
+    "path": "/bind/param/map?z=\u0026y"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 6,
+    "body": "z=;y=;"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:240",
+    "method": "GET",
+    "path": "/bind/param/multi?q=x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "14"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 14,
+    "body": "x/0/null/false"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:242",
+    "method": "GET",
+    "path": "/bind/param/multi?q=x\u0026page=2\u0026size=50\u0026desc=true"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "11"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 11,
+    "body": "x/2/50/true"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:244",
+    "method": "GET",
+    "path": "/bind/param/multi?page=2"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.223Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/multi\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:246",
+    "method": "GET",
+    "path": "/bind/param/multi?q=x\u0026page=two"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.224Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/multi\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:248",
+    "method": "GET",
+    "path": "/bind/param/multi?q=x\u0026size=big\u0026page=two"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.225Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/multi\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:250",
+    "method": "POST",
+    "path": "/bind/param/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body": "name=widget\u0026qty=3"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "8"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 8,
+    "body": "widgetx3"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:254",
+    "method": "POST",
+    "path": "/bind/param/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body": "name=a+b%21"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 6,
+    "body": "a b!x1"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:258",
+    "method": "POST",
+    "path": "/bind/param/form?name=fromquery",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body": "qty=2"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "11"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 11,
+    "body": "fromqueryx2"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:262",
+    "method": "POST",
+    "path": "/bind/param/form?name=q",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body": "name=body"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "8"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 8,
+    "body": "q,bodyx1"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:266",
+    "method": "POST",
+    "path": "/bind/param/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body": "qty=2"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.228Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:270",
+    "method": "POST",
+    "path": "/bind/param/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"x\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:09.229Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-param.txt:274",
+    "method": "POST",
+    "path": "/bind/param/form?name=noct"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 6,
+    "body": "noctx1"
+   }
+  }
+ ]
+}

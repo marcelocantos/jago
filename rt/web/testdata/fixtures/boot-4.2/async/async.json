@@ -1,0 +1,130 @@
+{
+ "recorded": {
+  "boot": "4.2.0",
+  "jackson": "3.1.8",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "async",
+  "profiles": "async",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.1.0",
+  "timezone": "UTC",
+  "validator": "9.1.6.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "async.txt:6",
+    "method": "GET",
+    "path": "/rv/async/callable"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "8"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 8,
+    "body": "callable"
+   }
+  },
+  {
+   "request": {
+    "id": "async.txt:8",
+    "method": "GET",
+    "path": "/rv/async/deferred"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "8"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 8,
+    "body": "deferred"
+   }
+  },
+  {
+   "request": {
+    "id": "async.txt:10",
+    "method": "GET",
+    "path": "/rv/async/future"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 6,
+    "body": "future"
+   }
+  },
+  {
+   "request": {
+    "id": "async.txt:12",
+    "method": "GET",
+    "path": "/rv/async/stream"
+   },
+   "response": {
+    "status": 200,
+    "headers": {},
+    "framing": "chunked",
+    "body": "stream"
+   }
+  },
+  {
+   "request": {
+    "id": "async.txt:14",
+    "method": "GET",
+    "path": "/rv/async/sse"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "text/event-stream"
+     ]
+    },
+    "framing": "chunked",
+    "body": "data: one\n\n"
+   }
+  },
+  {
+   "request": {
+    "id": "async.txt:16",
+    "method": "GET",
+    "path": "/rv/async/plain"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 5,
+    "body": "plain"
+   }
+  }
+ ]
+}

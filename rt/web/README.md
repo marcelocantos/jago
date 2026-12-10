@@ -10,6 +10,24 @@ converted is proxied to the original Java service.
 JSON is [rt/json](../json/README.md). Spring Security is
 [rt/security](../security/README.md); it plugs into the filter hook.
 
+## What each line claims
+
+`Config.Boot` takes the Boot line. Each line is claimed for the profile
+families recorded on it, and for no others; a configuration the line was
+not recorded with is refused by name or, for a property, refused unless
+it is the default.
+
+| Line | Spring Boot / Framework / Tomcat / Jackson | Claimed for |
+|---|---|---|
+| 3.5 | 3.5.16 / 6.2.19 / 10.1.55 / 2.21.4 | every profile family (61 replayed), the property classification, the harmless rounds |
+| 4.0 | 4.0.2 / 7.0.3 / 11.0.15 / 3.0.4 | every profile family (59 replayed), the property classification, the harmless rounds |
+| 4.1 | 4.1.2 / 7.0.10 / 11.0.27 / 3.1.7 | every profile family except `harmless-4*` and `jp-removed` (52 replayed, 5 refused as a whole); the property classification, with harmless properties refused unless they are the default |
+| 4.2 | 4.2.0 / 7.1.0 / 11.0.27 / 3.1.8 | the same as 4.1 |
+
+Jackson on 4.1 and 4.2 is Jackson 3.1: [rt/json](../json/README.md)
+claims it, with its nine new features and `maxStringLength` refused by
+name for any value but the default.
+
 ## Evidence
 
 Everything below is **measured** unless marked otherwise. The oracle is
@@ -18,23 +36,16 @@ real Spring Boot: the recorder under
 [testdata/fixtures](testdata/fixtures) holds what it answered. No
 fixture is written or edited by hand.
 
-| Line | Recorded from | Exchanges | Replayed |
+| Line | Recorded from | Exchanges replayed | Profiles |
 |---|---|---|---|
-| `boot-3.5` | Boot 3.5.16, Spring 6.2.19, Tomcat 10.1.55, Jackson 2.21.4, Hibernate Validator 8.0.3 | 37,024 (61 profiles), and 159 in `webjava` | all |
-| `boot-4.0` | Boot 4.0.2, Spring 7.0.3, Tomcat 11.0.15, Jackson 3.0.4, Hibernate Validator 9.0.1 | 37,024 (59 profiles), and 159 in `webjava` | all |
-| `boot-4.1` | Boot 4.1.2, Tomcat 11.0.27, Jackson 3.1 | 892 | the container profiles only (below) |
-| `boot-4.2` | Boot 4.2.0, Tomcat 11.0.27, Jackson 3.1 | 892 | the container profiles only (below) |
+| `boot-3.5` | Boot 3.5.16, Spring 6.2.19, Tomcat 10.1.55, Jackson 2.21.4, Hibernate Validator 8.0.3 | 37,024, and 159 in `webjava` | 61 |
+| `boot-4.0` | Boot 4.0.2, Spring 7.0.3, Tomcat 11.0.15, Jackson 3.0.4, Hibernate Validator 9.0.1 | 37,024, and 159 in `webjava` | 59 |
+| `boot-4.1` | Boot 4.1.2, Spring 7.0.10, Tomcat 11.0.27, Jackson 3.1.7, Hibernate Validator 9.1.5 | 35,252, and 159 in `webjava` | 52, and 5 refused whole |
+| `boot-4.2` | Boot 4.2.0, Spring 7.1.0, Tomcat 11.0.27, Jackson 3.1.8, Hibernate Validator 9.1.6 | 35,252, and 159 in `webjava` | 52, and 5 refused whole |
 
-The counts are what `TestFixtures` replays, summed over the profile directories; the profiles it leaves to `rt/web/webjava` (`wrap` 28, `dispatch` 16, `corserr` 115 per line) are the second figure. A recording also holds rows left on Java and rows kept for comparison, which the log line of each profile counts (the third review counted 25,409 rows in the committed files of the frozen tree, where this README said 19,312; each figure here names what it counts). The 4.1 and 4.2 lines are recorded for the profiles that exercise what
-changed in the container after 4.0: `session*` (the session cookie, with
-and without a context path), `wrap` (a filter that wraps the request and
-the response) and `xmlroute` (a refused XML mapping beside converted
-routes). Everything else about Boot 4 is held to 4.0. `rt/json` is held
-to Jackson 2.21 and 3.0.4 only: Jackson 3.1 has nine features it has no
-recording of, so these profiles replay with the 4.0 mapper and a JSON
-body that differed would fail the replay. Boot 4.1 and 4.2 are otherwise
-**not** claimed (`Config.Boot` takes the minor, and the differences the
-recordings found are in "Boot 4.0 against Boot 3.5" below).
+The counts are what `TestFixtures` replays, summed over the profile directories; the profiles it leaves to `rt/web/webjava` (`wrap` 28, `dispatch` 16, `corserr` 115 per line) are the second figure. A recording also holds rows left on Java and rows kept for comparison, which the log line of each profile counts. Every one of the 52 profiles of 4.1 and 4.2 replays with 0 exchanges differing; the profiles refused as a whole are `compress`, `latin`, `session-samesite`, `viewadvice` and `whitelabel` (the same refusals as on 3.5 and 4.0, replayed as the refusal). The 4.1 and 4.2 lines were recorded in the fifth repair, all profiles but `harmless-4*` and `jp-removed` (a property Boot 4.1 removed: the recorder does not start).
+
+**4.1 against 4.2.** The two lines were recorded separately and every difference of an exchange was kept: of 35,480 compared exchanges 137 differ in status, and the rest of what differs is headers and bodies. rt/web separates them with `Config.Boot`: Framework 7.1 (4.2) `Accept-Query` and `QUERY` on an `OPTIONS` answer, relative redirects by default, `Allow` and `Accept` listing in another order, no wildcard `Content-Type` 500, `+0x10` read as a hexadecimal integer, a form body bound to a `Map`, a JSON answer from a plain return framed by the buffer rule rather than chunked, `ProblemDetail.instance` left out, and a 302 where 4.1 answers 404 for a redirect to `/../x`. rt/json sees none of it: its 4.1 and 4.2 fixtures are identical (100 files, 0 differences once the version fields are set aside).
 
 `TestFixtures` builds the recorder's Go side for each recorded profile
 from the witness dumps recorded with it, the way generated code does
@@ -44,8 +55,8 @@ of that value, or neither: "Response framing"), the body as text, and
 whether the server dropped the connection mid-body. Only `Date`,
 `Connection` and `Keep-Alive` are never recorded. The framing was added in
 the third repair and every 3.5 and 4.0 recording was made again, so
-every profile of those lines has it; the 4.1 and 4.2 container profiles
-predate it and are compared without.
+every profile of those lines has it; the 4.1 and 4.2 recordings were made
+after it and have it too.
 The exchanges that belong to an operation the pack refuses by name
 (below), to a request it refuses, or to declared residue are not
 compared; the test's log line for each profile counts them, and a
@@ -466,11 +477,39 @@ equal to Spring's) and 244 are forwarded, among them every one whose
 answer an unmodelled converter wrote. Most forwards are not needed:
 Spring would not have chosen the converter (JAXB writes only
 `@XmlRootElement` classes). What would remove them is a fact the dump
-does not carry: for each handler return type and each `@RequestBody`
-type, whether each unmodelled converter `canWrite` / `canRead` it and its
-`getSupportedMediaTypes(type)`. `Config.Converters` is additive: a
-generator that does not set it keeps the earlier refusal at startup
-(`ConverterRefusal`).
+may carry (see below): for each handler return type and each
+`@RequestBody` type, whether each unmodelled converter `canWrite` /
+`canRead` it and its `getSupportedMediaTypes(type)`. `Config.Converters` is
+additive: a generator that does not set it keeps the earlier refusal at
+startup (`ConverterRefusal`).
+
+**Converter facts (reading side; the witness does not record them yet).**
+Each converter of `MessageConverters` may carry two optional objects,
+keyed by the type string the dump already uses (`MVCRoute.returns` for
+`canWrite`, the type of the `@RequestBody` `MVCParameter` for `canRead`):
+
+```json
+{ "class": "…Jaxb2RootElementHttpMessageConverter",
+  "mediaTypes": ["application/xml", "text/xml", "application/*+xml"],
+  "canWrite": { "java.lang.String": { "supported": false, "mediaTypes": [] },
+                "com.example.Person": { "supported": true,
+                  "mediaTypes": ["application/xml", "text/xml", "application/*+xml"] } },
+  "canRead":  { "com.example.PersonIn": { "supported": false, "mediaTypes": [] } } }
+```
+
+`supported` is `canWrite(type, null)` / `canRead(type, null)` and
+`mediaTypes` is `getSupportedMediaTypes(type)` (Spring's own call, which
+Spring 6.2 and 7 give per type). With the facts, `foreignConverter`
+(`converters.go`) narrows its unions: a converter that cannot write the
+return type adds nothing to the write rule (a `void` return skips it); one
+that cannot read the `@RequestBody` type adds nothing to the read rule (a
+mapping with no body parameter skips it); only an empty union serves a
+request here. A type with no entry, and a mapping whose `Returns` is
+unknown, keep the converter's own media types, as before. The 406 rule is
+unchanged: while any unmodelled converter can write the type, a request
+no acceptable type of which this pack can write is forwarded, since the
+406 lists that converter's types. `TestForeignConverterFacts` checks it
+with synthetic facts, on 3.5 and 4.2.
 
 ### Boot 4.0 against Boot 3.5
 
@@ -550,8 +589,10 @@ answers 501 with `X-Jago-Not-Converted` (without one):
   in a message template;
 - `@CrossOrigin(originPatterns)`, a headers condition this package
   cannot express, an upstream with a path prefix;
-- Boot lines other than 3.x and 4.x; 4.1 and 4.2 are recorded for the
-  container profiles only (Evidence), and `rt/json` has no Jackson 3.1;
+- Boot lines other than 3.5, 4.0, 4.1 and 4.2 (`Config.Boot` takes the
+  minor); on 4.1 and 4.2 the harmless properties are refused unless they
+  are the default, because `harmless-4*` was not recorded there, and
+  `jp-removed` (a property 4.1 removed) cannot be recorded;
 - a **servlet filter** that wraps the request or the response and then
   reads a part of the wrapper no recording covers (`getRequestURI`, the
   context path, the servlet path, the query string, `getParameter`), or

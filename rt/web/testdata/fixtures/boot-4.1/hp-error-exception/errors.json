@@ -1,0 +1,810 @@
+{
+ "recorded": {
+  "boot": "4.1.2",
+  "jackson": "3.1.7",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "hp-error-exception",
+  "profiles": "hp-error-exception",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.0.10",
+  "timezone": "UTC",
+  "validator": "9.1.5.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "errors.txt:4",
+    "method": "GET",
+    "path": "/err/runtime"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:58.876Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.RuntimeException\",\"path\":\"/err/runtime\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:6",
+    "method": "GET",
+    "path": "/err/runtime",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:58.883Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.RuntimeException\",\"path\":\"/err/runtime\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:9",
+    "method": "GET",
+    "path": "/err/runtime",
+    "headers": [
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:12",
+    "method": "GET",
+    "path": "/err/runtime",
+    "headers": [
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "287"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 287,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 21:03:58 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Internal Server Error, status=500).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:15",
+    "method": "GET",
+    "path": "/err/runtime",
+    "headers": [
+     [
+      "Accept",
+      "text/html, application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "287"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 287,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 21:03:58 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Internal Server Error, status=500).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:18",
+    "method": "GET",
+    "path": "/err/runtime",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:21",
+    "method": "GET",
+    "path": "/err/runtime",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:58.910Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.RuntimeException\",\"path\":\"/err/runtime\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:24",
+    "method": "GET",
+    "path": "/err/runtime?debug=1\u0026trace=true"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:58.913Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.RuntimeException\",\"path\":\"/err/runtime\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:26",
+    "method": "GET",
+    "path": "/err/runtime-no-message"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:58.916Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.RuntimeException\",\"path\":\"/err/runtime-no-message\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:28",
+    "method": "GET",
+    "path": "/err/checked"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:58.920Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.Exception\",\"path\":\"/err/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:30",
+    "method": "GET",
+    "path": "/err/npe"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:58.923Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.NullPointerException\",\"path\":\"/err/npe\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:32",
+    "method": "GET",
+    "path": "/err/arith"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:58.928Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.ArithmeticException\",\"path\":\"/err/arith\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:34",
+    "method": "GET",
+    "path": "/err/arith?d=3"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 1,
+    "body": "3"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:36",
+    "method": "GET",
+    "path": "/err/arith?d=x"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:58.931Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"path\":\"/err/arith\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:38",
+    "method": "GET",
+    "path": "/err/illegal-state"
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"ErrorsController\",\"message\":\"bad state\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:40",
+    "method": "GET",
+    "path": "/err/unsupported"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:58.934Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.UnsupportedOperationException\",\"path\":\"/err/unsupported\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:42",
+    "method": "GET",
+    "path": "/err/not-found"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:58.935Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"recorder.web.ItemNotFoundException\",\"path\":\"/err/not-found\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:44",
+    "method": "GET",
+    "path": "/err/duplicate"
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:58.937Z\",\"status\":409,\"error\":\"Conflict\",\"exception\":\"recorder.web.DuplicateItemException\",\"path\":\"/err/duplicate\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:46",
+    "method": "GET",
+    "path": "/err/wrapped-not-found"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:58.938Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"java.lang.RuntimeException\",\"path\":\"/err/wrapped-not-found\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:48",
+    "method": "GET",
+    "path": "/err/rse?code=404"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:58.940Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.server.ResponseStatusException\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:50",
+    "method": "GET",
+    "path": "/err/rse?code=404\u0026reason=gone+away"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:58.941Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.server.ResponseStatusException\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:52",
+    "method": "GET",
+    "path": "/err/rse?code=400\u0026reason="
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:58.942Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.server.ResponseStatusException\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:54",
+    "method": "GET",
+    "path": "/err/rse?code=418\u0026reason=tea%20%22time%22"
+   },
+   "response": {
+    "status": 418,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:58.943Z\",\"status\":418,\"error\":\"I'm a teapot\",\"exception\":\"org.springframework.web.server.ResponseStatusException\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:56",
+    "method": "GET",
+    "path": "/err/rse?code=503\u0026reason=down"
+   },
+   "response": {
+    "status": 503,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:58.945Z\",\"status\":503,\"error\":\"Service Unavailable\",\"exception\":\"org.springframework.web.server.ResponseStatusException\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:58",
+    "method": "GET",
+    "path": "/err/rse?code=200\u0026reason=fine"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:58.946Z\",\"status\":200,\"error\":\"OK\",\"exception\":\"org.springframework.web.server.ResponseStatusException\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:60",
+    "method": "GET",
+    "path": "/err/rse?code=204"
+   },
+   "response": {
+    "status": 204,
+    "headers": {},
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:62",
+    "method": "GET",
+    "path": "/err/rse?code=302\u0026reason=moved"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:58.948Z\",\"status\":302,\"error\":\"Found\",\"exception\":\"org.springframework.web.server.ResponseStatusException\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:64",
+    "method": "GET",
+    "path": "/err/rse?code=999"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:58.949Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.IllegalArgumentException\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:66",
+    "method": "GET",
+    "path": "/err/rse"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:58.951Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MissingServletRequestParameterException\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:68",
+    "method": "GET",
+    "path": "/err/rse-plain"
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:58.952Z\",\"status\":403,\"error\":\"Forbidden\",\"exception\":\"org.springframework.web.server.ResponseStatusException\",\"path\":\"/err/rse-plain\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:70",
+    "method": "GET",
+    "path": "/err/rse-cause"
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"ErrorsController\",\"message\":\"io\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:72",
+    "method": "GET",
+    "path": "/err/error-response"
+   },
+   "response": {
+    "status": 402,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:58.957Z\",\"status\":402,\"error\":\"Payment Required\",\"exception\":\"org.springframework.web.ErrorResponseException\",\"path\":\"/err/error-response\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:74",
+    "method": "GET",
+    "path": "/err/problem-return"
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"version clash\",\"instance\":\"/err/problem-return\",\"status\":409,\"title\":\"Conflict\",\"expected\":4}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:76",
+    "method": "GET",
+    "path": "/err/problem-return",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"version clash\",\"instance\":\"/err/problem-return\",\"status\":409,\"title\":\"Conflict\",\"expected\":4}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:79",
+    "method": "GET",
+    "path": "/err/problem-return",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"version clash\",\"instance\":\"/err/problem-return\",\"status\":409,\"title\":\"Conflict\",\"expected\":4}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:82",
+    "method": "GET",
+    "path": "/err/problem-return",
+    "headers": [
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"version clash\",\"instance\":\"/err/problem-return\",\"status\":409,\"title\":\"Conflict\",\"expected\":4}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:85",
+    "method": "GET",
+    "path": "/err/problem-entity"
+   },
+   "response": {
+    "status": 410,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"instance\":\"/err/problem-entity\",\"status\":410,\"title\":\"Gone\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:87",
+    "method": "GET",
+    "path": "/err/nothing-here"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:58.974Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"path\":\"/err/nothing-here\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:89",
+    "method": "POST",
+    "path": "/err/runtime"
+   },
+   "response": {
+    "status": 405,
+    "headers": {
+     "Allow": [
+      "GET"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:03:58.976Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"exception\":\"org.springframework.web.HttpRequestMethodNotSupportedException\",\"path\":\"/err/runtime\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:91",
+    "method": "GET",
+    "path": "/err/not-found",
+    "headers": [
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "275"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 275,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 21:03:58 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Found, status=404).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:94",
+    "method": "GET",
+    "path": "/err/rse?code=404\u0026reason=gone",
+    "headers": [
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "275"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 275,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 21:03:58 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Found, status=404).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  }
+ ]
+}

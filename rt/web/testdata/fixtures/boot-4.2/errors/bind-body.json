@@ -1,0 +1,2368 @@
+{
+ "recorded": {
+  "boot": "4.2.0",
+  "jackson": "3.1.8",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "errors",
+  "profiles": "errors",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.1.0",
+  "timezone": "UTC",
+  "validator": "9.1.6.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "bind-body.txt:4",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"id\":1,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "182"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 182,
+    "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":1,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:8",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "116"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 116,
+    "body": "{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":null,\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:12",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":null,\"age\":0,\"tags\":[],\"address\":{}}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "153"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 153,
+    "body": "{\"active\":null,\"address\":{\"street\":null,\"city\":null,\"postcode\":null},\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":null,\"tags\":[]}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:16",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"x\",\"unknown\":1,\"nested\":{\"a\":[1,2,{\"b\":null}]}}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "115"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 115,
+    "body": "{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":\"x\",\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:20",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json;charset=UTF-8"
+     ]
+    ],
+    "body": "{\"name\":\"Zoë\"}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "118"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 118,
+    "body": "{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":\"Zoë\",\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:24",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json; charset=utf-8"
+     ]
+    ],
+    "body": "{\"name\":\"spaced\"}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "120"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 120,
+    "body": "{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":\"spaced\",\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:28",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/vnd.acme+json"
+     ]
+    ],
+    "body": "{\"name\":\"vendor\"}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "120"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 120,
+    "body": "{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":\"vendor\",\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:32",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/*+json"
+     ]
+    ],
+    "body": "{\"name\":\"wild\"}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "118"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 118,
+    "body": "{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":\"wild\",\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:36",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "APPLICATION/JSON"
+     ]
+    ],
+    "body": "{\"name\":\"upper\"}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "119"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 119,
+    "body": "{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":\"upper\",\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:40",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.972Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"Required request body is missing: public recorder.web.Person recorder.web.BindController.bodyPerson(recorder.web.Person)\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:43",
+    "method": "POST",
+    "path": "/bind/body/person"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.975Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"Required request body is missing: public recorder.web.Person recorder.web.BindController.bodyPerson(recorder.web.Person)\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:45",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": ""
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.976Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"Required request body is missing: public recorder.web.Person recorder.web.BindController.bodyPerson(recorder.web.Person)\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:49",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "   "
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.978Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: No content to map due to end-of-input\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:53",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "null"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.980Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"Required request body is missing: public recorder.web.Person recorder.web.BindController.bodyPerson(recorder.web.Person)\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:57",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ]
+    ],
+    "body": "{\"name\":\"x\"}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.983Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'text/plain;charset=UTF-8' is not supported.\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:61",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/xml"
+     ]
+    ],
+    "body": "\u003cperson/\u003e"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.986Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'application/xml;charset=UTF-8' is not supported.\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:65",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body": "name=x"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.989Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'application/x-www-form-urlencoded;charset=UTF-8' is not supported.\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:69",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "body": "{\"name\":\"no content type\"}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.992Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'application/octet-stream' is not supported.\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:72",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "nonsense"
+     ]
+    ],
+    "body": "{}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.995Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Could not parse Content-Type.\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:76",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.997Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Unexpected end-of-input within/between Object entries\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:80",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"x\",}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.998Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Unexpected character ('}' (code 125)): was expecting double-quote to start property name\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:84",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{name:\"x\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.000Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Unexpected character ('n' (code 110)): was expecting double-quote to start property name\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:88",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{'name':'x'}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.001Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Unexpected character (''' (code 39)): was expecting double-quote to start property name\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:92",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"x\"} trailing"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.003Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Unrecognized token 'trailing': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:96",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"x\"}{\"name\":\"y\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.004Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Trailing token (`JsonToken.START_OBJECT`) found after value (bound as `recorder.web.Person`): not allowed as per `DeserializationFeature.FAIL_ON_TRAILING_TOKENS`\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:100",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "[{\"name\":\"x\"}]"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.008Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `recorder.web.Person` from Array value (token `JsonToken.START_ARRAY`)\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:104",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "\"just a string\""
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.009Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot construct instance of `recorder.web.Person` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('just a string')\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:108",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "42"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.011Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot construct instance of `recorder.web.Person` (although at least one Creator exists): no int/Int-argument constructor/factory method to deserialize from Number value (42)\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:112",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "true"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.013Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot construct instance of `recorder.web.Person` (although at least one Creator exists): no boolean/Boolean-argument constructor/factory method to deserialize from boolean value (true)\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:116",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"age\":\"x\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.015Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `int` from String \\\"x\\\": not a valid `int` value\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:120",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"age\":\"12\"}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "117"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 117,
+    "body": "{\"active\":null,\"address\":null,\"age\":12,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":null,\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:124",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"age\":1.5}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "116"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 116,
+    "body": "{\"active\":null,\"address\":null,\"age\":1,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":null,\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:128",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"age\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.020Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:132",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"age\":2147483648}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.022Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Numeric value (2147483648) out of range of `int` (-2147483648 - 2147483647)\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:136",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"id\":\"7\",\"active\":\"true\",\"balance\":\"3.10\"}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "113"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 113,
+    "body": "{\"active\":true,\"address\":null,\"age\":0,\"balance\":3.10,\"born\":null,\"favourite\":null,\"id\":7,\"name\":null,\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:140",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"active\":1}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "116"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 116,
+    "body": "{\"active\":true,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":null,\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:144",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"active\":\"yes\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.026Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.lang.Boolean` from String \\\"yes\\\": only \\\"true\\\" or \\\"false\\\" recognized\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:148",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"born\":\"2024-02-30\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.029Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.time.LocalDate` from String \\\"2024-02-30\\\": Failed to deserialize `java.time.LocalDate` (with format 'Value(Year,4,10,EXCEEDS_PAD)'-'Value(MonthOfYear,2)'-'Value(DayOfMonth,2)'): (java.time.format.DateTimeParseException) Text '2024-02-30' could not be parsed: Invalid date 'FEBRUARY 30'\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:152",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"born\":\"10/12/1815\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.031Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.time.LocalDate` from String \\\"10/12/1815\\\": Failed to deserialize `java.time.LocalDate` (with format 'Value(Year,4,10,EXCEEDS_PAD)'-'Value(MonthOfYear,2)'-'Value(DayOfMonth,2)'): (java.time.format.DateTimeParseException) Text '10/12/1815' could not be parsed at index 0\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:156",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"born\":[1815,12,10]}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "124"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 124,
+    "body": "{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":\"1815-12-10\",\"favourite\":null,\"id\":null,\"name\":null,\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:160",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"born\":20000}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "124"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 124,
+    "body": "{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":\"2024-10-04\",\"favourite\":null,\"id\":null,\"name\":null,\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:164",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"favourite\":\"PURPLE\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.035Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `recorder.web.Color` from String \\\"PURPLE\\\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:168",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"favourite\":1}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "119"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 119,
+    "body": "{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":\"GREEN\",\"id\":null,\"name\":null,\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:172",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"favourite\":\"\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.037Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot coerce empty String (\\\"\\\") to `recorder.web.Color` value (but could if coercion was enabled using `CoercionConfig`)\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:176",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"address\":\"nowhere\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.039Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot construct instance of `recorder.web.Address` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('nowhere')\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:180",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"address\":[]}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.041Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `recorder.web.Address` from Array value (token `JsonToken.START_ARRAY`)\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:184",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"address\":{\"city\":{\"name\":\"x\"}}}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.042Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:188",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"tags\":\"single\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.043Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.util.ArrayList\u003cjava.lang.String\u003e` from String value (token `JsonToken.VALUE_STRING`)\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:192",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"tags\":[1,true,null,\"s\"]}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "133"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 133,
+    "body": "{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":null,\"tags\":[\"1\",\"true\",null,\"s\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:196",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"tags\":[[\"nested\"]]}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.047Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `recorder.web.Person` from Array value (token `JsonToken.END_ARRAY`)\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:200",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"tags\":{\"a\":1}}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.048Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.util.ArrayList\u003cjava.lang.String\u003e` from Object value (token `JsonToken.START_OBJECT`)\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:204",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":{\"first\":\"x\"}}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.049Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:208",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":[\"x\"]}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.051Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:212",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":123,\"balance\":1e3}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "117"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 117,
+    "body": "{\"active\":null,\"address\":null,\"age\":0,\"balance\":1E+3,\"born\":null,\"favourite\":null,\"id\":null,\"name\":\"123\",\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:216",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\n  \"name\": \"multi\",\n  \"age\": \"bad\"\n}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.053Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `int` from String \\\"bad\\\": not a valid `int` value\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:223",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"tab\there\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.055Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Illegal unquoted character ((CTRL-CHAR, code 9)): has to be escaped using backslash to be included in string value\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:227",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"bad \\q escape\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.056Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Unrecognized character escape 'q' (code 113)\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:231",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"\\ud83d\\ude00 \\u00e9\"}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "121"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 121,
+    "body": "{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":\"😀 é\",\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:235",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "﻿{\"name\":\"bom\"}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "117"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 117,
+    "body": "{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":\"bom\",\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:239",
+    "method": "POST",
+    "path": "/bind/body/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "bodyBase64": "eyJuYW1lIjoi//4ifQ=="
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.061Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Invalid UTF-8 start byte 0xff\",\"path\":\"/bind/body/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:243",
+    "method": "PUT",
+    "path": "/bind/body/person/5",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"put\"}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "114"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 114,
+    "body": "{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":5,\"name\":\"put\",\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:247",
+    "method": "PUT",
+    "path": "/bind/body/person/x",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"put\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.064Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'id': Failed to convert value of type 'java.lang.String' to required type 'long'; For input string: \\\"x\\\"\",\"path\":\"/bind/body/person/x\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:251",
+    "method": "PUT",
+    "path": "/bind/body/person/5",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.067Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Unexpected end-of-input within/between Object entries\",\"path\":\"/bind/body/person/5\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:255",
+    "method": "POST",
+    "path": "/bind/body/list",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "[{\"name\":\"a\"},{\"name\":\"b\",\"age\":2}]"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "233"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 233,
+    "body": "[{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":\"a\",\"tags\":null},{\"active\":null,\"address\":null,\"age\":2,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":\"b\",\"tags\":null}]"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:259",
+    "method": "POST",
+    "path": "/bind/body/list",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "[]"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 2,
+    "body": "[]"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:263",
+    "method": "POST",
+    "path": "/bind/body/list",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "[null]"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 6,
+    "body": "[null]"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:267",
+    "method": "POST",
+    "path": "/bind/body/list",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"not a list\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.073Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.util.ArrayList\u003crecorder.web.Person\u003e` from Object value (token `JsonToken.START_OBJECT`)\",\"path\":\"/bind/body/list\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:271",
+    "method": "POST",
+    "path": "/bind/body/list",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "[{\"name\":\"a\"},{\"age\":\"x\"}]"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.074Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `int` from String \\\"x\\\": not a valid `int` value\",\"path\":\"/bind/body/list\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:275",
+    "method": "POST",
+    "path": "/bind/body/map",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"s\":\"x\",\"i\":1,\"l\":5000000000,\"d\":1.5,\"e\":1e2,\"b\":true,\"n\":null,\"a\":[1,[2],{\"k\":\"v\"}],\"o\":{\"z\":1,\"a\":2},\"big\":123456789012345678901234567890,\"dec\":0.10}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "153"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 153,
+    "body": "{\"s\":\"x\",\"i\":1,\"l\":5000000000,\"d\":1.5,\"e\":100.0,\"b\":true,\"n\":null,\"a\":[1,[2],{\"k\":\"v\"}],\"o\":{\"z\":1,\"a\":2},\"big\":123456789012345678901234567890,\"dec\":0.1}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:279",
+    "method": "POST",
+    "path": "/bind/body/map",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"dup\":1,\"dup\":2}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "9"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 9,
+    "body": "{\"dup\":2}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:283",
+    "method": "POST",
+    "path": "/bind/body/map",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "[]"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.083Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.util.LinkedHashMap\u003cjava.lang.String,java.lang.Object\u003e` from Array value (token `JsonToken.START_ARRAY`)\",\"path\":\"/bind/body/map\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:287",
+    "method": "POST",
+    "path": "/bind/body/map",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"\":\"empty key\",\"a b\":\"space\",\"é\":\"accent\"}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "44"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 44,
+    "body": "{\"\":\"empty key\",\"a b\":\"space\",\"é\":\"accent\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:291",
+    "method": "POST",
+    "path": "/bind/body/string",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ]
+    ],
+    "body": "plain text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "13"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 13,
+    "body": "10:plain text"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:295",
+    "method": "POST",
+    "path": "/bind/body/string",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"kept\":\"as text\"}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "21"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 21,
+    "body": "18:{\"kept\":\"as text\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:299",
+    "method": "POST",
+    "path": "/bind/body/string",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain;charset=ISO-8859-1"
+     ]
+    ],
+    "bodyBase64": "Y2Fm6Q=="
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 7,
+    "body": "4:café"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:303",
+    "method": "POST",
+    "path": "/bind/body/string",
+    "body": "no content type"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "18"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 18,
+    "body": "15:no content type"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:306",
+    "method": "POST",
+    "path": "/bind/body/string"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.090Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"Required request body is missing: public java.lang.String recorder.web.BindController.bodyString(java.lang.String)\",\"path\":\"/bind/body/string\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:308",
+    "method": "POST",
+    "path": "/bind/body/string",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ]
+    ],
+    "body": ""
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.091Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"Required request body is missing: public java.lang.String recorder.web.BindController.bodyString(java.lang.String)\",\"path\":\"/bind/body/string\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:312",
+    "method": "POST",
+    "path": "/bind/body/optional"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "none"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:314",
+    "method": "POST",
+    "path": "/bind/body/optional",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "none"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:317",
+    "method": "POST",
+    "path": "/bind/body/optional",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"present\"}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 7,
+    "body": "present"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:321",
+    "method": "POST",
+    "path": "/bind/body/optional",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "null"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "none"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:325",
+    "method": "POST",
+    "path": "/bind/body/optional",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.096Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'text/plain;charset=UTF-8' is not supported.\",\"path\":\"/bind/body/optional\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:329",
+    "method": "POST",
+    "path": "/bind/body/optional-type"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 4,
+    "body": "none"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:331",
+    "method": "POST",
+    "path": "/bind/body/optional-type",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"opt\"}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "8"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 8,
+    "body": "some:opt"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:335",
+    "method": "POST",
+    "path": "/bind/body/int",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "5"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 1,
+    "body": "5"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:339",
+    "method": "POST",
+    "path": "/bind/body/int",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "\"5\""
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 1,
+    "body": "5"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:343",
+    "method": "POST",
+    "path": "/bind/body/int",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "five"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.101Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Unrecognized token 'five': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\",\"path\":\"/bind/body/int\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:347",
+    "method": "POST",
+    "path": "/bind/body/int",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "5.0"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 1,
+    "body": "5"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:351",
+    "method": "POST",
+    "path": "/bind/body/int",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "5.5"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 1,
+    "body": "5"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:355",
+    "method": "POST",
+    "path": "/bind/body/strings",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "[\"a\",1,null,true]"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "18"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 18,
+    "body": "[a, 1, null, true]"
+   }
+  },
+  {
+   "request": {
+    "id": "bind-body.txt:359",
+    "method": "POST",
+    "path": "/bind/body/strings",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "\"a\""
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:14.105Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.util.ArrayList\u003cjava.lang.String\u003e` from String value (token `JsonToken.VALUE_STRING`)\",\"path\":\"/bind/body/strings\"}"
+   }
+  }
+ ]
+}

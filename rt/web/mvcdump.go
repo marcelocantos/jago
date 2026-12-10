@@ -37,6 +37,21 @@ type MVCDump struct {
 type MVCConverter struct {
 	Class      string   `json:"class"`
 	MediaTypes []string `json:"mediaTypes"`
+	// CanWrite and CanRead are what the witness may record of the types
+	// the application's handlers return and read (each key is the type as
+	// the dump spells it in a route's returns and a parameter's type):
+	// whether the converter can write or read it, and the media types it
+	// then supports for it (getSupportedMediaTypes(type)). Absent, they
+	// say nothing, and the converter is assumed to read and write any type
+	// its media types allow.
+	CanWrite map[string]MVCConverterType `json:"canWrite,omitempty"`
+	CanRead  map[string]MVCConverterType `json:"canRead,omitempty"`
+}
+
+// MVCConverterType is a converter's answer for one type.
+type MVCConverterType struct {
+	Supported  bool     `json:"supported"`
+	MediaTypes []string `json:"mediaTypes"`
 }
 
 // modelledConverters are the converters this pack models: the ones whose

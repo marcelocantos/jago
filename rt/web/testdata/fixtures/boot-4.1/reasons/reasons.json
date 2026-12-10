@@ -1,0 +1,662 @@
+{
+ "recorded": {
+  "boot": "4.1.2",
+  "jackson": "3.1.7",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "reasons",
+  "profiles": "reasons",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.0.10",
+  "timezone": "UTC",
+  "validator": "9.1.5.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "reasons.txt:7",
+    "method": "GET",
+    "path": "/err/rse?code=400"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.248Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:9",
+    "method": "GET",
+    "path": "/err/rse?code=401"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.253Z\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:11",
+    "method": "GET",
+    "path": "/err/rse?code=404"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.255Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:13",
+    "method": "GET",
+    "path": "/err/rse?code=405"
+   },
+   "response": {
+    "status": 405,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.256Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:15",
+    "method": "GET",
+    "path": "/err/rse?code=406"
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.258Z\",\"status\":406,\"error\":\"Not Acceptable\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:17",
+    "method": "GET",
+    "path": "/err/rse?code=409"
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.259Z\",\"status\":409,\"error\":\"Conflict\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:19",
+    "method": "GET",
+    "path": "/err/rse?code=410"
+   },
+   "response": {
+    "status": 410,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.262Z\",\"status\":410,\"error\":\"Gone\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:21",
+    "method": "GET",
+    "path": "/err/rse?code=413"
+   },
+   "response": {
+    "status": 413,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.263Z\",\"status\":413,\"error\":\"Content Too Large\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:23",
+    "method": "GET",
+    "path": "/err/rse?code=414"
+   },
+   "response": {
+    "status": 414,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.265Z\",\"status\":414,\"error\":\"URI Too Long\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:25",
+    "method": "GET",
+    "path": "/err/rse?code=415"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.266Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:27",
+    "method": "GET",
+    "path": "/err/rse?code=416"
+   },
+   "response": {
+    "status": 416,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.267Z\",\"status\":416,\"error\":\"Requested range not satisfiable\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:29",
+    "method": "GET",
+    "path": "/err/rse?code=417"
+   },
+   "response": {
+    "status": 417,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.269Z\",\"status\":417,\"error\":\"Expectation Failed\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:31",
+    "method": "GET",
+    "path": "/err/rse?code=418"
+   },
+   "response": {
+    "status": 418,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.270Z\",\"status\":418,\"error\":\"I'm a teapot\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:33",
+    "method": "GET",
+    "path": "/err/rse?code=421"
+   },
+   "response": {
+    "status": 421,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.271Z\",\"status\":421,\"error\":\"Misdirected Request\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:35",
+    "method": "GET",
+    "path": "/err/rse?code=422"
+   },
+   "response": {
+    "status": 422,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.272Z\",\"status\":422,\"error\":\"Unprocessable Content\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:37",
+    "method": "GET",
+    "path": "/err/rse?code=423"
+   },
+   "response": {
+    "status": 423,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.274Z\",\"status\":423,\"error\":\"Locked\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:39",
+    "method": "GET",
+    "path": "/err/rse?code=424"
+   },
+   "response": {
+    "status": 424,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.275Z\",\"status\":424,\"error\":\"Failed Dependency\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:41",
+    "method": "GET",
+    "path": "/err/rse?code=425"
+   },
+   "response": {
+    "status": 425,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.277Z\",\"status\":425,\"error\":\"Too Early\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:43",
+    "method": "GET",
+    "path": "/err/rse?code=426"
+   },
+   "response": {
+    "status": 426,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.278Z\",\"status\":426,\"error\":\"Upgrade Required\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:45",
+    "method": "GET",
+    "path": "/err/rse?code=428"
+   },
+   "response": {
+    "status": 428,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.279Z\",\"status\":428,\"error\":\"Precondition Required\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:47",
+    "method": "GET",
+    "path": "/err/rse?code=429"
+   },
+   "response": {
+    "status": 429,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.281Z\",\"status\":429,\"error\":\"Too Many Requests\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:49",
+    "method": "GET",
+    "path": "/err/rse?code=431"
+   },
+   "response": {
+    "status": 431,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.282Z\",\"status\":431,\"error\":\"Request Header Fields Too Large\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:51",
+    "method": "GET",
+    "path": "/err/rse?code=451"
+   },
+   "response": {
+    "status": 451,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.283Z\",\"status\":451,\"error\":\"Unavailable For Legal Reasons\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:53",
+    "method": "GET",
+    "path": "/err/rse?code=500"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.284Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:55",
+    "method": "GET",
+    "path": "/err/rse?code=501"
+   },
+   "response": {
+    "status": 501,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.285Z\",\"status\":501,\"error\":\"Not Implemented\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:57",
+    "method": "GET",
+    "path": "/err/rse?code=502"
+   },
+   "response": {
+    "status": 502,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.287Z\",\"status\":502,\"error\":\"Bad Gateway\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:59",
+    "method": "GET",
+    "path": "/err/rse?code=503"
+   },
+   "response": {
+    "status": 503,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.288Z\",\"status\":503,\"error\":\"Service Unavailable\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:61",
+    "method": "GET",
+    "path": "/err/rse?code=504"
+   },
+   "response": {
+    "status": 504,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.289Z\",\"status\":504,\"error\":\"Gateway Timeout\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:63",
+    "method": "GET",
+    "path": "/err/rse?code=505"
+   },
+   "response": {
+    "status": 505,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.291Z\",\"status\":505,\"error\":\"HTTP Version not supported\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:65",
+    "method": "GET",
+    "path": "/err/rse?code=507"
+   },
+   "response": {
+    "status": 507,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.292Z\",\"status\":507,\"error\":\"Insufficient Storage\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:67",
+    "method": "GET",
+    "path": "/err/rse?code=508"
+   },
+   "response": {
+    "status": 508,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.293Z\",\"status\":508,\"error\":\"Loop Detected\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:69",
+    "method": "GET",
+    "path": "/err/rse?code=510"
+   },
+   "response": {
+    "status": 510,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.295Z\",\"status\":510,\"error\":\"Not Extended\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:71",
+    "method": "GET",
+    "path": "/err/rse?code=511"
+   },
+   "response": {
+    "status": 511,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.297Z\",\"status\":511,\"error\":\"Network Authentication Required\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:73",
+    "method": "GET",
+    "path": "/err/rse?code=419"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.300Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:75",
+    "method": "GET",
+    "path": "/err/rse?code=420"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.301Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:77",
+    "method": "GET",
+    "path": "/err/rse?code=599"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.303Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:79",
+    "method": "GET",
+    "path": "/err/rse?code=422\u0026reason=nope"
+   },
+   "response": {
+    "status": 422,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.305Z\",\"status\":422,\"error\":\"Unprocessable Content\",\"path\":\"/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "reasons.txt:81",
+    "method": "GET",
+    "path": "/err/rse?code=413\u0026reason=nope"
+   },
+   "response": {
+    "status": 413,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T21:04:54.306Z\",\"status\":413,\"error\":\"Content Too Large\",\"path\":\"/err/rse\"}"
+   }
+  }
+ ]
+}

@@ -1,0 +1,905 @@
+{
+ "recorded": {
+  "boot": "4.2.0",
+  "jackson": "3.1.8",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "errors",
+  "profiles": "errors",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.1.0",
+  "timezone": "UTC",
+  "validator": "9.1.6.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "advised.txt:4",
+    "method": "GET",
+    "path": "/adv/domain"
+   },
+   "response": {
+    "status": 422,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"FirstAdvice.onDomain\",\"code\":\"D1\",\"message\":\"domain failure\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:6",
+    "method": "GET",
+    "path": "/adv/sub-domain"
+   },
+   "response": {
+    "status": 410,
+    "headers": {
+     "Content-Length": [
+      "63"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 63,
+    "body": "{\"handledBy\":\"FirstAdvice.onSubDomain\",\"message\":\"sub failure\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:8",
+    "method": "GET",
+    "path": "/adv/illegal-arg"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"SecondAdvice.onIllegalArgument\",\"message\":\"bad argument\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:10",
+    "method": "GET",
+    "path": "/adv/illegal-state"
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"AdvisedController\",\"message\":\"bad state\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:12",
+    "method": "GET",
+    "path": "/adv/runtime"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"SecondAdvice.onRuntime\",\"type\":\"RuntimeException\",\"message\":\"plain runtime\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:14",
+    "method": "GET",
+    "path": "/adv/checked"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.539Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.Exception\",\"message\":\"plain checked\",\"path\":\"/adv/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:16",
+    "method": "GET",
+    "path": "/adv/wrapped-domain"
+   },
+   "response": {
+    "status": 422,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"FirstAdvice.onDomain\",\"code\":\"D2\",\"message\":\"inner domain\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:18",
+    "method": "GET",
+    "path": "/adv/wrapped-state"
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"AdvisedController\",\"message\":\"inner state\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:20",
+    "method": "GET",
+    "path": "/adv/annotated"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"SecondAdvice.onRuntime\",\"type\":\"ItemNotFoundException\",\"message\":\"annotated but advised\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:22",
+    "method": "GET",
+    "path": "/adv/teapot"
+   },
+   "response": {
+    "status": 418,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.550Z\",\"status\":418,\"error\":\"I'm a teapot\",\"exception\":\"recorder.web.advised.TeapotException\",\"message\":\"tea\",\"path\":\"/adv/teapot\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:24",
+    "method": "GET",
+    "path": "/adv/rse"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"SecondAdvice.onRuntime\",\"type\":\"ResponseStatusException\",\"message\":\"406 NOT_ACCEPTABLE \\\"rse in advised\\\"\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:26",
+    "method": "GET",
+    "path": "/adv/number-format"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"detail\":\"For input string: \\\"x1\\\"\",\"status\":400,\"title\":\"Not a number\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:28",
+    "method": "GET",
+    "path": "/adv/handler-throws"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.573Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.ArrayIndexOutOfBoundsException\",\"message\":\"trigger\",\"path\":\"/adv/handler-throws\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:30",
+    "method": "GET",
+    "path": "/adv/void-status"
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:32",
+    "method": "GET",
+    "path": "/adv/string-handler"
+   },
+   "response": {
+    "status": 502,
+    "headers": {
+     "Content-Length": [
+      "9"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 9,
+    "body": "cast:cast"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:34",
+    "method": "GET",
+    "path": "/adv/string-handler",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 502,
+    "headers": {
+     "Content-Length": [
+      "9"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 9,
+    "body": "cast:cast"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:37",
+    "method": "GET",
+    "path": "/adv/domain",
+    "headers": [
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:40",
+    "method": "GET",
+    "path": "/adv/domain",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:43",
+    "method": "GET",
+    "path": "/adv/item/5?qty=2"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 3,
+    "body": "5x2"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:45",
+    "method": "GET",
+    "path": "/adv/item/x?qty=2"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"FirstAdvice.onMismatch\",\"name\":\"id\",\"value\":\"x\",\"required\":\"int\",\"message\":\"Method parameter 'id': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"x\\\"\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:47",
+    "method": "GET",
+    "path": "/adv/item/5"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"FirstAdvice.onMissingParam\",\"name\":\"qty\",\"type\":\"int\",\"message\":\"Required request parameter 'qty' for method parameter type int is not present\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:49",
+    "method": "GET",
+    "path": "/adv/item/5?qty="
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"FirstAdvice.onMismatch\",\"name\":\"qty\",\"value\":\"\",\"required\":\"int\",\"message\":\"Method parameter 'qty': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"\\\"\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:51",
+    "method": "GET",
+    "path": "/adv/item/5?qty=many"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"FirstAdvice.onMismatch\",\"name\":\"qty\",\"value\":\"many\",\"required\":\"int\",\"message\":\"Method parameter 'qty': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"many\\\"\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:53",
+    "method": "POST",
+    "path": "/adv/item/5?qty=1"
+   },
+   "response": {
+    "status": 405,
+    "headers": {
+     "Allow": [
+      "GET"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.601Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"exception\":\"org.springframework.web.HttpRequestMethodNotSupportedException\",\"message\":\"Method 'POST' is not supported.\",\"path\":\"/adv/item/5\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:55",
+    "method": "GET",
+    "path": "/adv/nope"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.604Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource adv/nope.\",\"path\":\"/adv/nope\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:57",
+    "method": "POST",
+    "path": "/adv/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"ok\"}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "116"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 116,
+    "body": "{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":\"ok\",\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:61",
+    "method": "POST",
+    "path": "/adv/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"age\":\"x\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"FirstAdvice.onUnreadable\",\"message\":\"JSON parse error: Cannot deserialize value of type `int` from String \\\"x\\\": not a valid `int` value\",\"specific\":\"Cannot deserialize value of type `int` from String \\\"x\\\": not a valid `int` value\\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #7] (through reference chain: recorder.web.Person[\\\"age\\\"])\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:65",
+    "method": "POST",
+    "path": "/adv/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"FirstAdvice.onUnreadable\",\"message\":\"JSON parse error: Unexpected end-of-input within/between Object entries\",\"specific\":\"Unexpected end-of-input within/between Object entries\\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:69",
+    "method": "POST",
+    "path": "/adv/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"FirstAdvice.onUnreadable\",\"message\":\"Required request body is missing: public recorder.web.Person recorder.web.advised.AdvisedController.person(recorder.web.Person)\",\"specific\":\"Required request body is missing: public recorder.web.Person recorder.web.advised.AdvisedController.person(recorder.web.Person)\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:72",
+    "method": "POST",
+    "path": "/adv/person",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json, application/*+json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.634Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'text/plain;charset=UTF-8' is not supported.\",\"path\":\"/adv/person\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:76",
+    "method": "POST",
+    "path": "/adv/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"born\":\"soon\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"FirstAdvice.onUnreadable\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.time.LocalDate` from String \\\"soon\\\": Failed to deserialize `java.time.LocalDate` (with format 'Value(Year,4,10,EXCEEDS_PAD)'-'Value(MonthOfYear,2)'-'Value(DayOfMonth,2)'): (java.time.format.DateTimeParseException) Text 'soon' could not be parsed at index 0\",\"specific\":\"Text 'soon' could not be parsed at index 0\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:80",
+    "method": "POST",
+    "path": "/adv/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"favourite\":\"PURPLE\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"FirstAdvice.onUnreadable\",\"message\":\"JSON parse error: Cannot deserialize value of type `recorder.web.Color` from String \\\"PURPLE\\\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\",\"specific\":\"Cannot deserialize value of type `recorder.web.Color` from String \\\"PURPLE\\\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.web.Person[\\\"favourite\\\"])\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:84",
+    "method": "POST",
+    "path": "/adv/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"address\":{\"city\":[1]}}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"FirstAdvice.onUnreadable\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)\",\"specific\":\"Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)\\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #19] (through reference chain: recorder.web.Person[\\\"address\\\"]-\u003erecorder.web.Address[\\\"city\\\"])\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:88",
+    "method": "POST",
+    "path": "/adv/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"tags\":[{\"a\":1}]}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"FirstAdvice.onUnreadable\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\",\"specific\":\"Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.web.Person[\\\"tags\\\"]-\u003ejava.util.ArrayList[0])\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:92",
+    "method": "POST",
+    "path": "/adv/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "[1,2]"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"FirstAdvice.onUnreadable\",\"message\":\"JSON parse error: Cannot deserialize value of type `recorder.web.Person` from Array value (token `JsonToken.START_ARRAY`)\",\"specific\":\"Cannot deserialize value of type `recorder.web.Person` from Array value (token `JsonToken.START_ARRAY`)\\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:96",
+    "method": "POST",
+    "path": "/adv/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"x\"} extra"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"FirstAdvice.onUnreadable\",\"message\":\"JSON parse error: Unrecognized token 'extra': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\",\"specific\":\"Unrecognized token 'extra': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13]\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:100",
+    "method": "POST",
+    "path": "/adv/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"balance\":\"1,5\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"FirstAdvice.onUnreadable\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.math.BigDecimal` from String \\\"1,5\\\": not a valid representation\",\"specific\":\"Cannot deserialize value of type `java.math.BigDecimal` from String \\\"1,5\\\": not a valid representation\\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.web.Person[\\\"balance\\\"])\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:104",
+    "method": "POST",
+    "path": "/adv/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"id\":99999999999999999999}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"FirstAdvice.onUnreadable\",\"message\":\"JSON parse error: Numeric value (99999999999999999999) out of range of `long` (-9223372036854775808 - 9223372036854775807)\",\"specific\":\"Numeric value (99999999999999999999) out of range of `long` (-9223372036854775808 - 9223372036854775807)\\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #26] (through reference chain: recorder.web.Person[\\\"id\\\"])\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:108",
+    "method": "POST",
+    "path": "/adv/person",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"active\":\"maybe\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"FirstAdvice.onUnreadable\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.lang.Boolean` from String \\\"maybe\\\": only \\\"true\\\" or \\\"false\\\" recognized\",\"specific\":\"Cannot deserialize value of type `java.lang.Boolean` from String \\\"maybe\\\": only \\\"true\\\" or \\\"false\\\" recognized\\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.web.Person[\\\"active\\\"])\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:112",
+    "method": "POST",
+    "path": "/adv/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":\"\",\"quantity\":0}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"FirstAdvice.onInvalid\",\"object\":\"validatedOrder\",\"count\":8,\"errors\":[{\"field\":\"customer\",\"message\":\"must not be blank\",\"rejected\":\"\",\"code\":\"NotBlank\"},{\"field\":\"total\",\"message\":\"must not be null\",\"rejected\":null,\"code\":\"NotNull\"},{\"field\":\"accepted\",\"message\":\"terms must be accepted\",\"rejected\":false,\"code\":\"AssertTrue\"},{\"field\":\"priority\",\"message\":\"must not be null\",\"rejected\":null,\"code\":\"NotNull\"},{\"field\":\"tags\",\"message\":\"must not be empty\",\"rejected\":null,\"code\":\"NotEmpty\"},{\"field\":\"first\",\"message\":\"must not be null\",\"rejected\":null,\"code\":\"NotNull\"},{\"field\":\"quantity\",\"message\":\"must be greater than or equal to 1\",\"rejected\":0,\"code\":\"Min\"},{\"field\":\"email\",\"message\":\"must not be null\",\"rejected\":null,\"code\":\"NotNull\"}]}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:117",
+    "method": "POST",
+    "path": "/adv/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":\"c\",\"email\":\"a@b.co\",\"quantity\":1,\"priority\":1,\"total\":1.00,\"tags\":[\"t\"],\"first\":{\"sku\":\"s\",\"count\":1},\"accepted\":true}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "198"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 198,
+    "body": "{\"accepted\":true,\"code\":null,\"customer\":\"c\",\"discount\":0,\"email\":\"a@b.co\",\"first\":{\"count\":1,\"sku\":\"s\"},\"lines\":null,\"note\":\"ok\",\"priority\":1,\"quantity\":1,\"reference\":null,\"tags\":[\"t\"],\"total\":1.00}"
+   }
+  },
+  {
+   "request": {
+    "id": "advised.txt:122",
+    "method": "POST",
+    "path": "/adv/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":\"c\",\"email\":\"not-an-email\",\"code\":\"x\",\"reference\":\"bad\",\"quantity\":101,\"priority\":-1,\"discount\":-5,\"total\":12345.678,\"tags\":[\"a\",\"b\",\"c\",\"d\"],\"first\":{\"sku\":\"\",\"count\":0},\"lines\":[{\"sku\":\"ok\",\"count\":1},{\"sku\":null,\"count\":-1}],\"accepted\":false,\"note\":\"\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"FirstAdvice.onInvalid\",\"object\":\"validatedOrder\",\"count\":16,\"errors\":[{\"field\":\"note\",\"message\":\"note is required when present: {min}\",\"rejected\":\"\",\"code\":\"NotBlank\"},{\"field\":\"accepted\",\"message\":\"terms must be accepted\",\"rejected\":false,\"code\":\"AssertTrue\"},{\"field\":\"email\",\"message\":\"must be a well-formed email address\",\"rejected\":\"not-an-email\",\"code\":\"Email\"},{\"field\":\"total\",\"message\":\"numeric value out of bounds (\u003c4 digits\u003e.\u003c2 digits\u003e expected)\",\"rejected\":12345.678,\"code\":\"Digits\"},{\"field\":\"reference\",\"message\":\"must match \\\"[A-Z]{2}-[0-9]{3}\\\"\",\"rejected\":\"bad\",\"code\":\"Pattern\"},{\"field\":\"quantity\",\"message\":\"must be less than or equal to 100\",\"rejected\":101,\"code\":\"Max\"},{\"field\":\"first.sku\",\"message\":\"must not be blank\",\"rejected\":\"\",\"code\":\"NotBlank\"},{\"field\":\"total\",\"message\":\"must be less than or equal to 9999.99\",\"rejected\":12345.678,\"code\":\"DecimalMax\"},{\"field\":\"code\",\"message\":\"size must be between 2 and 8\",\"rejected\":\"x\",\"code\":\"Size\"},{\"field\":\"tags\",\"message\":\"size must be between 0 and 3\",\"rejected\":[\"a\",\"b\",\"c\",\"d\"],\"code\":\"Size\"},{\"field\":\"first.count\",\"message\":\"at least one\",\"rejected\":0,\"code\":\"Min\"},{\"field\":\"priority\",\"message\":\"must be greater than 0\",\"rejected\":-1,\"code\":\"Positive\"},{\"field\":\"discount\",\"message\":\"must be greater than or equal to 0\",\"rejected\":-5,\"code\":\"PositiveOrZero\"},{\"field\":\"note\",\"message\":\"note length must be 1..5\",\"rejected\":\"\",\"code\":\"Size\"},{\"field\":\"lines[1].sku\",\"message\":\"must not be blank\",\"rejected\":null,\"code\":\"NotBlank\"},{\"field\":\"lines[1].count\",\"message\":\"at least one\",\"rejected\":-1,\"code\":\"Min\"}]}"
+   }
+  }
+ ]
+}

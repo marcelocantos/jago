@@ -188,8 +188,20 @@ func (w *World) Register(app *web.App, d *web.MVCDump) {
 			Method: r.Method, Controller: controllers[r.Controller],
 			Methods: r.Methods, Paths: r.Paths, Params: r.Params, Headers: r.Headers,
 			Consumes: r.Consumes, Produces: r.Produces, Cors: r.Cors.Config(),
+			Returns: r.Returns,
 		}
 		for j := range r.Parameters {
+			// What may read the body through a converter: @RequestBody and
+			// @RequestPart, and the entity types. One such parameter names
+			// its type for the witness's facts; several, or any other
+			// reader, leave the type unknown (web.BodyAny).
+			if p := r.Parameters[j]; p.Annotation(requestBody) != nil || p.Annotation("org.springframework.web.bind.annotation.RequestPart") != nil || bodyEntities[raw(p.Type)] {
+				if route.BodyType == "" && p.Annotation(requestBody) != nil {
+					route.BodyType = p.Type
+				} else {
+					route.BodyType = web.BodyAny
+				}
+			}
 			if a := r.Parameters[j].Annotation(requestBody); a != nil && (!a.Bool("required") || raw(r.Parameters[j].Type) == "java.util.Optional") {
 				route.BodyOptional = true
 			}
@@ -526,4 +538,11 @@ func (w *World) writer(returns string) (func(c *web.Ctx, v any), error) {
 		return nil, err
 	}
 	return func(c *web.Ctx, v any) { c.Body(t, v) }, nil
+}
+
+// bodyEntities are the parameter types Spring fills by reading the body
+// through the converters.
+var bodyEntities = map[string]bool{
+	"org.springframework.http.HttpEntity":    true,
+	"org.springframework.http.RequestEntity": true,
 }

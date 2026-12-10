@@ -1,0 +1,492 @@
+{
+ "cases": [
+  {
+   "id": "construct.txt:7",
+   "json": "{}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"zeta\" : \"z\",\n  \"alpha\" : \"a\",\n  \"boxed\" : 5,\n  \"count\" : 7,\n  \"renamed\" : \"o\",\n  \"tags\" : [ \"t\" ]\n}"
+   }
+  },
+  {
+   "id": "construct.txt:8",
+   "json": "{\"alpha\":\"x\"}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"zeta\" : \"z\",\n  \"alpha\" : \"x\",\n  \"boxed\" : 5,\n  \"count\" : 7,\n  \"renamed\" : \"o\",\n  \"tags\" : [ \"t\" ]\n}"
+   }
+  },
+  {
+   "id": "construct.txt:9",
+   "json": "{\"alpha\":null,\"zeta\":null}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"boxed\" : 5,\n  \"count\" : 7,\n  \"renamed\" : \"o\",\n  \"tags\" : [ \"t\" ]\n}"
+   }
+  },
+  {
+   "id": "construct.txt:10",
+   "json": "{\"renamed\":null,\"alpha\":null}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"zeta\" : \"z\",\n  \"boxed\" : 5,\n  \"count\" : 7,\n  \"tags\" : [ \"t\" ]\n}"
+   }
+  },
+  {
+   "id": "construct.txt:11",
+   "json": "{\"renamed\":\"r\",\"count\":1,\"boxed\":2,\"flag\":false}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"zeta\" : \"z\",\n  \"alpha\" : \"a\",\n  \"boxed\" : 2,\n  \"count\" : 1,\n  \"flag\" : false,\n  \"renamed\" : \"r\",\n  \"tags\" : [ \"t\" ]\n}"
+   }
+  },
+  {
+   "id": "construct.txt:12",
+   "json": "{\"count\":null}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Init[\"count\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Init[\"count\"])"
+   }
+  },
+  {
+   "id": "construct.txt:13",
+   "json": "{\"boxed\":null}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"zeta\" : \"z\",\n  \"alpha\" : \"a\",\n  \"count\" : 7,\n  \"renamed\" : \"o\",\n  \"tags\" : [ \"t\" ]\n}"
+   }
+  },
+  {
+   "id": "construct.txt:14",
+   "json": "{\"tags\":null}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"zeta\" : \"z\",\n  \"alpha\" : \"a\",\n  \"boxed\" : 5,\n  \"count\" : 7,\n  \"renamed\" : \"o\"\n}"
+   }
+  },
+  {
+   "id": "construct.txt:15",
+   "json": "{\"tags\":[]}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"zeta\" : \"z\",\n  \"alpha\" : \"a\",\n  \"boxed\" : 5,\n  \"count\" : 7,\n  \"renamed\" : \"o\",\n  \"tags\" : [ ]\n}"
+   }
+  },
+  {
+   "id": "construct.txt:16",
+   "json": "{\"tags\":[\"x\",\"y\"]}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"zeta\" : \"z\",\n  \"alpha\" : \"a\",\n  \"boxed\" : 5,\n  \"count\" : 7,\n  \"renamed\" : \"o\",\n  \"tags\" : [ \"x\", \"y\" ]\n}"
+   }
+  },
+  {
+   "id": "construct.txt:17",
+   "json": "{\"flag\":true}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"zeta\" : \"z\",\n  \"alpha\" : \"a\",\n  \"boxed\" : 5,\n  \"count\" : 7,\n  \"flag\" : true,\n  \"renamed\" : \"o\",\n  \"tags\" : [ \"t\" ]\n}"
+   }
+  },
+  {
+   "id": "construct.txt:18",
+   "json": "{\"k\":\"v\"}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"k\" (class recorder.json.Init), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"k\" (class recorder.json.Init), not marked as ignorable (8 known properties: \"zeta\", \"alpha\", \"boxed\", \"count\", \"flag\", \"renamed\", \"tags\", \"extra\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #6] (through reference chain: recorder.json.Init[\"k\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"k\" (class recorder.json.Init), not marked as ignorable (8 known properties: \"zeta\", \"alpha\", \"boxed\", \"count\", \"flag\", \"renamed\", \"tags\", \"extra\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #6] (through reference chain: recorder.json.Init[\"k\"])"
+   }
+  },
+  {
+   "id": "construct.txt:19",
+   "json": "{\"extra\":{\"a\":\"b\"}}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"zeta\" : \"z\",\n  \"alpha\" : \"a\",\n  \"boxed\" : 5,\n  \"count\" : 7,\n  \"renamed\" : \"o\",\n  \"tags\" : [ \"t\" ],\n  \"a\" : \"b\"\n}"
+   }
+  },
+  {
+   "id": "construct.txt:20",
+   "json": "{\"secret\":\"changed\"}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"zeta\" : \"z\",\n  \"alpha\" : \"a\",\n  \"boxed\" : 5,\n  \"count\" : 7,\n  \"renamed\" : \"o\",\n  \"tags\" : [ \"t\" ]\n}"
+   }
+  },
+  {
+   "id": "construct.txt:21",
+   "json": "{\"alpha\":1}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"zeta\" : \"z\",\n  \"alpha\" : \"1\",\n  \"boxed\" : 5,\n  \"count\" : 7,\n  \"renamed\" : \"o\",\n  \"tags\" : [ \"t\" ]\n}"
+   }
+  },
+  {
+   "id": "construct.txt:22",
+   "json": "{\"count\":\"3\"}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"zeta\" : \"z\",\n  \"alpha\" : \"a\",\n  \"boxed\" : 5,\n  \"count\" : 3,\n  \"renamed\" : \"o\",\n  \"tags\" : [ \"t\" ]\n}"
+   }
+  },
+  {
+   "id": "construct.txt:24",
+   "json": "{}",
+   "type": "recorder.json.Computed",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"kind\" : \"computed\",\n  \"log\" : [ \"ctor\" ],\n  \"size\" : 0,\n  \"slug\" : \"new\"\n}"
+   }
+  },
+  {
+   "id": "construct.txt:25",
+   "json": "{\"name\":\"Hello World\"}",
+   "type": "recorder.json.Computed",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"kind\" : \"computed\",\n  \"log\" : [ \"ctor\", \"setName\" ],\n  \"name\" : \"Hello World\",\n  \"size\" : 0,\n  \"slug\" : \"hello-world\"\n}"
+   }
+  },
+  {
+   "id": "construct.txt:26",
+   "json": "{\"name\":null}",
+   "type": "recorder.json.Computed",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"kind\" : \"computed\",\n  \"log\" : [ \"ctor\", \"setName\" ],\n  \"size\" : 0,\n  \"slug\" : \"none\"\n}"
+   }
+  },
+  {
+   "id": "construct.txt:27",
+   "json": "{\"size\":4}",
+   "type": "recorder.json.Computed",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"kind\" : \"computed\",\n  \"log\" : [ \"ctor\", \"setSize\" ],\n  \"size\" : 8,\n  \"slug\" : \"new\"\n}"
+   }
+  },
+  {
+   "id": "construct.txt:28",
+   "json": "{\"name\":\"A B\",\"size\":1}",
+   "type": "recorder.json.Computed",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"kind\" : \"computed\",\n  \"log\" : [ \"ctor\", \"setName\", \"setSize\" ],\n  \"name\" : \"A B\",\n  \"size\" : 2,\n  \"slug\" : \"a-b\"\n}"
+   }
+  },
+  {
+   "id": "construct.txt:29",
+   "json": "{\"kind\":\"other\"}",
+   "type": "recorder.json.Computed",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"kind\" (class recorder.json.Computed), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"kind\" (class recorder.json.Computed), not marked as ignorable (3 known properties: \"name\", \"size\", \"slug\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Computed[\"kind\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"kind\" (class recorder.json.Computed), not marked as ignorable (3 known properties: \"name\", \"size\", \"slug\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Computed[\"kind\"])"
+   }
+  },
+  {
+   "id": "construct.txt:30",
+   "json": "{\"log\":[\"x\"]}",
+   "type": "recorder.json.Computed",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"log\" (class recorder.json.Computed), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"log\" (class recorder.json.Computed), not marked as ignorable (3 known properties: \"name\", \"size\", \"slug\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8] (through reference chain: recorder.json.Computed[\"log\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"log\" (class recorder.json.Computed), not marked as ignorable (3 known properties: \"name\", \"size\", \"slug\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8] (through reference chain: recorder.json.Computed[\"log\"])"
+   }
+  },
+  {
+   "id": "construct.txt:32",
+   "json": "{}",
+   "type": "recorder.json.Tag",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1] (through reference chain: recorder.json.Tag[\"weight\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1] (through reference chain: recorder.json.Tag[\"weight\"])"
+   }
+  },
+  {
+   "id": "construct.txt:33",
+   "json": "{\"name\":\"x\"}",
+   "type": "recorder.json.Tag",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Tag[\"weight\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Tag[\"weight\"])"
+   }
+  },
+  {
+   "id": "construct.txt:34",
+   "json": "{\"name\":\"x\",\"weight\":3,\"note\":\"n\"}",
+   "type": "recorder.json.Tag",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"name\" : \"x\",\n  \"weight\" : 3,\n  \"note\" : \"n\"\n}"
+   }
+  },
+  {
+   "id": "construct.txt:35",
+   "json": "{\"name\":null,\"note\":null}",
+   "type": "recorder.json.Tag",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #24] (through reference chain: recorder.json.Tag[\"weight\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #24] (through reference chain: recorder.json.Tag[\"weight\"])"
+   }
+  },
+  {
+   "id": "construct.txt:36",
+   "json": "{\"weight\":-1}",
+   "type": "recorder.json.Tag",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot construct instance of `recorder.json.Tag`, problem: weight must not be negative: -1",
+    "cause": "tools.jackson.databind.exc.ValueInstantiationException",
+    "causeMessage": "Cannot construct instance of `recorder.json.Tag`, problem: weight must not be negative: -1\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12]",
+    "root": "java.lang.IllegalArgumentException",
+    "rootMessage": "weight must not be negative: -1"
+   }
+  },
+  {
+   "id": "construct.txt:37",
+   "json": "{\"weight\":\"7\"}",
+   "type": "recorder.json.Tag",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"name\" : \"untagged\",\n  \"weight\" : 7,\n  \"note\" : \"untagged!\"\n}"
+   }
+  },
+  {
+   "id": "construct.txt:38",
+   "json": "{\"weight\":null}",
+   "type": "recorder.json.Tag",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Tag[\"weight\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Tag[\"weight\"])"
+   }
+  },
+  {
+   "id": "construct.txt:39",
+   "json": "{\"unknown\":1}",
+   "type": "recorder.json.Tag",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Tag[\"weight\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Tag[\"weight\"])"
+   }
+  },
+  {
+   "id": "construct.txt:41",
+   "json": "{}",
+   "type": "recorder.json.Holder",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"inner\" : {\n    \"zeta\" : \"z\",\n    \"alpha\" : \"a\",\n    \"boxed\" : 5,\n    \"count\" : 7,\n    \"renamed\" : \"o\",\n    \"tags\" : [ \"t\" ]\n  },\n  \"items\" : [ ]\n}"
+   }
+  },
+  {
+   "id": "construct.txt:42",
+   "json": "{\"inner\":null}",
+   "type": "recorder.json.Holder",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"items\" : [ ]\n}"
+   }
+  },
+  {
+   "id": "construct.txt:43",
+   "json": "{\"inner\":{\"alpha\":\"q\"}}",
+   "type": "recorder.json.Holder",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"inner\" : {\n    \"zeta\" : \"z\",\n    \"alpha\" : \"q\",\n    \"boxed\" : 5,\n    \"count\" : 7,\n    \"renamed\" : \"o\",\n    \"tags\" : [ \"t\" ]\n  },\n  \"items\" : [ ]\n}"
+   }
+  },
+  {
+   "id": "construct.txt:44",
+   "json": "{\"items\":[{},{\"alpha\":\"w\"}]}",
+   "type": "recorder.json.Holder",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"inner\" : {\n    \"zeta\" : \"z\",\n    \"alpha\" : \"a\",\n    \"boxed\" : 5,\n    \"count\" : 7,\n    \"renamed\" : \"o\",\n    \"tags\" : [ \"t\" ]\n  },\n  \"items\" : [ {\n    \"zeta\" : \"z\",\n    \"alpha\" : \"a\",\n    \"boxed\" : 5,\n    \"count\" : 7,\n    \"renamed\" : \"o\",\n    \"tags\" : [ \"t\" ]\n  }, {\n    \"zeta\" : \"z\",\n    \"alpha\" : \"w\",\n    \"boxed\" : 5,\n    \"count\" : 7,\n    \"renamed\" : \"o\",\n    \"tags\" : [ \"t\" ]\n  } ]\n}"
+   }
+  },
+  {
+   "id": "construct.txt:45",
+   "json": "{\"items\":null}",
+   "type": "recorder.json.Holder",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"inner\" : {\n    \"zeta\" : \"z\",\n    \"alpha\" : \"a\",\n    \"boxed\" : 5,\n    \"count\" : 7,\n    \"renamed\" : \"o\",\n    \"tags\" : [ \"t\" ]\n  }\n}"
+   }
+  },
+  {
+   "id": "construct.txt:46",
+   "json": "{\"computed\":{\"name\":\"A B\"}}",
+   "type": "recorder.json.Holder",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"computed\" : {\n    \"kind\" : \"computed\",\n    \"log\" : [ \"ctor\", \"setName\" ],\n    \"name\" : \"A B\",\n    \"size\" : 0,\n    \"slug\" : \"a-b\"\n  },\n  \"inner\" : {\n    \"zeta\" : \"z\",\n    \"alpha\" : \"a\",\n    \"boxed\" : 5,\n    \"count\" : 7,\n    \"renamed\" : \"o\",\n    \"tags\" : [ \"t\" ]\n  },\n  \"items\" : [ ]\n}"
+   }
+  },
+  {
+   "id": "construct.txt:47",
+   "json": "{\"computed\":null}",
+   "type": "recorder.json.Holder",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"inner\" : {\n    \"zeta\" : \"z\",\n    \"alpha\" : \"a\",\n    \"boxed\" : 5,\n    \"count\" : 7,\n    \"renamed\" : \"o\",\n    \"tags\" : [ \"t\" ]\n  },\n  \"items\" : [ ]\n}"
+   }
+  }
+ ],
+ "recorded": {
+  "boot": "4.1.2",
+  "jackson": "3.1.7",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "jackson-a",
+  "profiles": "jackson-a",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.0.10",
+  "timezone": "UTC",
+  "validator": "9.1.5.Final"
+ }
+}

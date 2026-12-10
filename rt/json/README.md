@@ -9,6 +9,27 @@ application's mapper, in a real JVM, for the serializer and
 deserializer it built for each type and records their properties; this
 package executes those descriptors.
 
+## What each line claims
+
+| Line | Spring Boot | Jackson | Claimed for |
+|---|---|---|---|
+| 3.5 | 3.5.16 | 2.21.4 | the `ObjectMapper` configurations of every profile below |
+| 4.0 | 4.0.2 | 3.0.4 | the same profiles; the text of 3,410 failures is worded as Jackson 2 words them (see "Jackson 3") |
+| 4.1 | 4.1.2 | 3.1.7 | the same profiles and the Jackson 3.1 ones (`jp31`, `tail31`), with Spring Boot's default mapper (petclinic's) |
+| 4.2 | 4.2.0 | 3.1.8 | the same as 4.1; the two lines' fixtures are identical but for the version fields |
+
+A mapper that sets any of the ten Jackson 3.1 settings to a non-default
+value is **refused by name** at `witness.Build`: `APPLY_JSON_INCLUDE_FOR_CONTAINERS`,
+`IGNORE_ABSTRACT_TYPES_FOR_DEDUCTION`, `USE_NULL_FOR_EMPTY_UNWRAPPED`,
+`USE_NULL_FOR_MISSING_REFERENCE_VALUES`, `INFER_RECORD_GETTERS_FROM_COMPONENTS_ONLY`,
+`WRAPPERS_DEFAULT_TO_NULL`, `TRUNCATE_TO_MSECS_ON_READ`,
+`TRUNCATE_TO_MSECS_ON_WRITE`, `WRITE_UTC_AS_OFFSET` and
+`maxStringLength` (default 100,000,000). Each was recorded on and off
+from real Spring (the `jp-*` 3.1 profiles, `testdata/cases/jp31.txt`)
+and the effect of none is approximated. A creator property repeated
+after the object was built is refused by name (`ErrCreatorFallback`) on
+Jackson 3.1 as it is on Jackson 2.
+
 ## Evidence
 
 **Measured.** The oracle is real Jackson behind Spring's converter: the
@@ -21,14 +42,20 @@ alongside and replays every case.
 
 | Line | Mapper | Profiles | Cases | Types refused by name | Compared |
 |---|---|---|---|---|---|
-| `boot-3.5` | Jackson 2.21.4 | default, jackson-a, -b, -c, -zone, `jp-*` (one `spring.jackson.*` property each), `graphs`, `gen` to `gen4`, `classes`, `found-by-generator` | 36,951 | 355 cases | everything |
-| `boot-4.0` | Jackson 3.0.4 | the same profiles | 35,119 | 5,902 cases | everything except the text of 3,387 failures ("Jackson 3", below) |
+| `boot-3.5` | Jackson 2.21.4 | default, jackson-a, -b, -c, -zone, `jp-*` (one `spring.jackson.*` property each), `graphs`, `gen` to `gen6`, `classes`, `classes2`, `found-by-generator`, `tail31` | 37,093 | 392 cases | everything |
+| `boot-4.0` | Jackson 3.0.4 | the same profiles | 35,261 | 5,933 cases | everything except the text of 3,410 failures ("Jackson 3", below) |
+| `boot-4.1` | Jackson 3.1.7 | the same, and `jp-*` for the Jackson 3.1 settings | 50,210 | 8,247 cases | everything except the text of 6,481 failures |
+| `boot-4.2` | Jackson 3.1.8 | the same as 4.1 | 50,210 | 8,247 cases | everything except the text of 6,481 failures |
 
-Boot 4.1 and 4.2 (Jackson 3.1) are **not** held: Jackson 3.1 has nine
-features this package has no recording of, so a mapper configured by a
-Boot 4.1 or 4.2 application is refused by name at `witness.Build` (rt/web
-replays its 4.1 and 4.2 container profiles with the 4.0 mapper and
-claims nothing about JSON on those lines).
+What Jackson 3.1 changed from 3.0 and this package reproduces: a
+floating-point string that does not look like a number is refused by a
+primitive `double` too (`1.5f`, `0x1p3`, ` NaN `, ` Infinity`), `+INF`
+is read again, a negative fractional timestamp is read as Jackson 2 reads
+it, an out-of-range timestamp or epoch day fails as "Failed to deserialize
+T from timestamp value N" (or "decimal value D"), and a repeated creator
+property is the error above. Boot 4.1 and 4.2 default mappers (what
+spring-petclinic-rest uses, Boot 4.2.0 with Jackson 3.1.8) are accepted
+and replay with no unexplained difference.
 
 Per case the test compares: whether Jackson reads the input; when it
 does, the text written back, byte for byte; when it does not, which

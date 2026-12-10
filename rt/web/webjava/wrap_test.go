@@ -118,7 +118,7 @@ func wrapApp(t *testing.T, line string, filters ...webjava.Registered) *web.App 
 	t.Helper()
 	jdk := jsontest.JDK()
 	dir := filepath.Join("..", "testdata", "fixtures", "boot-"+line, "wrap")
-	if line == "4.1" || line == "4.2" {
+	if line == "4.1" {
 		// Jackson 3.1's mapper is not implemented (rt/json is held to
 		// 3.0.4): the container's behaviour is what is replayed.
 		dir = filepath.Join("..", "testdata", "fixtures", "boot-4.0", "wrap")

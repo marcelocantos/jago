@@ -95,7 +95,7 @@ func lacking(v any, path string, ref map[string]map[string]bool, out *[]string) 
 
 func TestWitnessesAreCurrent(t *testing.T) {
 	checked := 0
-	for _, line := range []string{"3.5", "4.0"} {
+	for _, line := range []string{"3.5", "4.0", "4.1", "4.2"} {
 		for _, kind := range []string{"witness-mvc.json", "witness-validation.json", "witness-json.json"} {
 			data, err := os.ReadFile(filepath.Join("testdata/fixtures/boot-"+line, "cond", kind))
 			if err != nil {
@@ -147,7 +147,7 @@ func TestWitnessReferenceIsFresh(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, line := range []string{"3.5", "4.0"} {
+	for _, line := range []string{"3.5", "4.0", "4.1", "4.2"} {
 		data, err := os.ReadFile(filepath.Join("testdata/fixtures/boot-"+line, "cond", "witness-mvc.json"))
 		if err != nil {
 			t.Fatal(err)

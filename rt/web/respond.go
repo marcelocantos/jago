@@ -51,6 +51,8 @@ func (c *Ctx) Problem(p *ProblemDetail) {
 	if p.Status != 0 {
 		c.setStatus(p.Status)
 	}
+	c.entityBody = true
+	defer func() { c.entityBody = false }()
 	c.writeProblem(p)
 }
 
@@ -61,6 +63,8 @@ func (c *Ctx) Entity(e *ResponseEntity, t *json.Type) {
 	if c.res.handled || e == nil {
 		return
 	}
+	c.entityBody = true
+	defer func() { c.entityBody = false }()
 	// The entity's headers reach the response only when its body is
 	// written (ServletServerHttpResponse.writeHeaders): a failure to
 	// write it (406, no converter) leaves them behind.
@@ -70,7 +74,9 @@ func (c *Ctx) Entity(e *ResponseEntity, t *json.Type) {
 	var validators http.Header
 	defer func() {
 		if r := recover(); r != nil {
-			if _, notAcceptable := r.(*HttpMediaTypeNotAcceptableException); notAcceptable {
+			if _, notAcceptable := r.(*HttpMediaTypeNotAcceptableException); notAcceptable && !c.app.spring71() {
+				// Before Spring 7.1 the entity's headers reach the response when its
+				// body is written, and a 406 leaves them behind; 7.1 sets them first.
 				c.res.header = saved
 				for name, values := range validators {
 					c.res.header[name] = values
@@ -324,6 +330,23 @@ func (c *Ctx) writeJSON(m MediaType, v any, t *json.Type) {
 		panic(newNotWritable(err.Error(), err))
 	}
 	c.commit(m, body)
+	c.jsonWritten()
+}
+
+// jsonWritten records how the Jackson converter delimited its body: Spring
+// 7.1 (Boot 4.2) writes it into a buffer first, so its length is known and sent;
+// before it the converter flushed after writing, and the response was
+// committed chunked.
+func (c *Ctx) jsonWritten() {
+	// A ResponseEntity or a ProblemDetail is written by HttpEntityMethodProcessor,
+	// which still commits it before the length is known (chunked); a body
+	// the handler returned as itself is written by the buffering converter.
+	if c.app.spring71() && !c.entityBody {
+		// Neither flushed nor given a length by the converter: complete when the
+		// handler returns, as any other body (Content-Length while it fits
+		// Tomcat's buffer).
+		return
+	}
 	c.res.flushed = true
 }
 
@@ -400,6 +423,8 @@ func boxInt(v int) *int32 {
 // application/problem+json and falls back to that type whatever the
 // client accepts.
 func (c *Ctx) writeProblem(p *ProblemDetail) {
+	c.entityBody = true // written by HttpEntityMethodProcessor
+	defer func() { c.entityBody = false }()
 	if s := c.res.status / 100; c.q.badAccept && (s == 4 || s == 5) {
 		// An Accept header that does not parse: Spring leaves the body of
 		// an error response out rather than fail again (see write).
@@ -408,7 +433,9 @@ func (c *Ctx) writeProblem(p *ProblemDetail) {
 	jdk := c.app.cfg.JSON.Config().JDK
 	m := jdk.NewMap("java.util.LinkedHashMap")
 	instance := p.Instance
-	if instance == NullString {
+	if instance == NullString && !c.app.boot42() {
+		// Boot 4.2 leaves an unset instance out of the body;
+		// before it the request path stood in.
 		instance = c.uri
 	}
 	// ProblemDetail is written NON_EMPTY: an empty title or detail is
@@ -421,7 +448,9 @@ func (c *Ctx) writeProblem(p *ProblemDetail) {
 		if hasDetail {
 			jdk.Put(m, "detail", detail)
 		}
-		jdk.Put(m, "instance", instance)
+		if instance != NullString {
+			jdk.Put(m, "instance", instance)
+		}
 		jdk.Put(m, "status", boxInt(p.Status))
 		if hasTitle {
 			jdk.Put(m, "title", title)
@@ -648,6 +677,8 @@ func (a *App) renderError(c *Ctx) {
 		}
 	}
 	c.commit(selected, body)
+	// Boot's error body is written on the error dispatch, after sendError:
+	// chunked on every line.
 	c.res.flushed = true
 }
 

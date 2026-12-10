@@ -1,0 +1,564 @@
+{
+ "cases": [
+  {
+   "id": "jp31.txt:5",
+   "json": "{\"instant\":\"2024-01-02T03:04:05.123456789Z\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"duration\":null,\"instant\":\"2024-01-02T03:04:05.123456789Z\",\"legacy\":null,\"offset\":null,\"time\":null,\"uuid\":null,\"zoned\":null}"
+   }
+  },
+  {
+   "id": "jp31.txt:6",
+   "json": "{\"instant\":1704164645.123456789}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"duration\":null,\"instant\":\"2024-01-02T03:04:05.123456789Z\",\"legacy\":null,\"offset\":null,\"time\":null,\"uuid\":null,\"zoned\":null}"
+   }
+  },
+  {
+   "id": "jp31.txt:7",
+   "json": "{\"instant\":\"2024-01-02T03:04:05Z\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"duration\":null,\"instant\":\"2024-01-02T03:04:05Z\",\"legacy\":null,\"offset\":null,\"time\":null,\"uuid\":null,\"zoned\":null}"
+   }
+  },
+  {
+   "id": "jp31.txt:8",
+   "json": "{\"offset\":\"2024-01-02T03:04:05.123456789Z\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"duration\":null,\"instant\":null,\"legacy\":null,\"offset\":\"2024-01-02T03:04:05.123456789Z\",\"time\":null,\"uuid\":null,\"zoned\":null}"
+   }
+  },
+  {
+   "id": "jp31.txt:9",
+   "json": "{\"offset\":\"2024-01-02T03:04:05Z\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"duration\":null,\"instant\":null,\"legacy\":null,\"offset\":\"2024-01-02T03:04:05Z\",\"time\":null,\"uuid\":null,\"zoned\":null}"
+   }
+  },
+  {
+   "id": "jp31.txt:10",
+   "json": "{\"offset\":\"2024-01-02T03:04:05+01:00\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"duration\":null,\"instant\":null,\"legacy\":null,\"offset\":\"2024-01-02T02:04:05Z\",\"time\":null,\"uuid\":null,\"zoned\":null}"
+   }
+  },
+  {
+   "id": "jp31.txt:11",
+   "json": "{\"offset\":1704164645.123456789}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"duration\":null,\"instant\":null,\"legacy\":null,\"offset\":\"2024-01-02T03:04:05.123456789Z\",\"time\":null,\"uuid\":null,\"zoned\":null}"
+   }
+  },
+  {
+   "id": "jp31.txt:12",
+   "json": "{\"zoned\":\"2024-01-02T03:04:05.123456789Z[UTC]\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"duration\":null,\"instant\":null,\"legacy\":null,\"offset\":null,\"time\":null,\"uuid\":null,\"zoned\":\"2024-01-02T03:04:05.123456789Z\"}"
+   }
+  },
+  {
+   "id": "jp31.txt:13",
+   "json": "{\"zoned\":\"2024-01-02T03:04:05.123456789+01:00[Europe/Paris]\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"duration\":null,\"instant\":null,\"legacy\":null,\"offset\":null,\"time\":null,\"uuid\":null,\"zoned\":\"2024-01-02T02:04:05.123456789Z\"}"
+   }
+  },
+  {
+   "id": "jp31.txt:14",
+   "json": "{\"dateTime\":\"2024-01-02T03:04:05.123456789\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":\"2024-01-02T03:04:05.123456789\",\"duration\":null,\"instant\":null,\"legacy\":null,\"offset\":null,\"time\":null,\"uuid\":null,\"zoned\":null}"
+   }
+  },
+  {
+   "id": "jp31.txt:15",
+   "json": "{\"dateTime\":[2024,1,2,3,4,5,123456789]}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":\"2024-01-02T03:04:05.123456789\",\"duration\":null,\"instant\":null,\"legacy\":null,\"offset\":null,\"time\":null,\"uuid\":null,\"zoned\":null}"
+   }
+  },
+  {
+   "id": "jp31.txt:16",
+   "json": "{\"legacy\":\"2024-01-02T03:04:05.123Z\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"duration\":null,\"instant\":null,\"legacy\":\"2024-01-02T03:04:05.123Z\",\"offset\":null,\"time\":null,\"uuid\":null,\"zoned\":null}"
+   }
+  },
+  {
+   "id": "jp31.txt:17",
+   "json": "{\"time\":\"03:04:05.123456789\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"duration\":null,\"instant\":null,\"legacy\":null,\"offset\":null,\"time\":\"03:04:05.123456789\",\"uuid\":null,\"zoned\":null}"
+   }
+  },
+  {
+   "id": "jp31.txt:18",
+   "json": "{\"duration\":\"PT1.123456789S\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"duration\":\"PT1.123456789S\",\"instant\":null,\"legacy\":null,\"offset\":null,\"time\":null,\"uuid\":null,\"zoned\":null}"
+   }
+  },
+  {
+   "id": "jp31.txt:19",
+   "json": "{\"instant\":null}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"duration\":null,\"instant\":null,\"legacy\":null,\"offset\":null,\"time\":null,\"uuid\":null,\"zoned\":null}"
+   }
+  },
+  {
+   "id": "jp31.txt:20",
+   "json": "{}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"duration\":null,\"instant\":null,\"legacy\":null,\"offset\":null,\"time\":null,\"uuid\":null,\"zoned\":null}"
+   }
+  },
+  {
+   "id": "jp31.txt:22",
+   "json": "{\"str\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"bigInt\":null,\"boolBox\":null,\"boolVal\":false,\"byteBox\":null,\"byteVal\":0,\"charBox\":null,\"charVal\":\"\\u0000\",\"decimal\":null,\"doubleBox\":null,\"doubleVal\":0.0,\"floatBox\":null,\"floatVal\":0.0,\"intBox\":null,\"intVal\":0,\"longBox\":null,\"longVal\":0,\"shortBox\":null,\"shortVal\":0,\"str\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}"
+   }
+  },
+  {
+   "id": "jp31.txt:23",
+   "json": "{\"str\":\"short\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"bigInt\":null,\"boolBox\":null,\"boolVal\":false,\"byteBox\":null,\"byteVal\":0,\"charBox\":null,\"charVal\":\"\\u0000\",\"decimal\":null,\"doubleBox\":null,\"doubleVal\":0.0,\"floatBox\":null,\"floatVal\":0.0,\"intBox\":null,\"intVal\":0,\"longBox\":null,\"longVal\":0,\"shortBox\":null,\"shortVal\":0,\"str\":\"short\"}"
+   }
+  },
+  {
+   "id": "jp31.txt:24",
+   "json": "{\"str\":null}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"bigInt\":null,\"boolBox\":null,\"boolVal\":false,\"byteBox\":null,\"byteVal\":0,\"charBox\":null,\"charVal\":\"\\u0000\",\"decimal\":null,\"doubleBox\":null,\"doubleVal\":0.0,\"floatBox\":null,\"floatVal\":0.0,\"intBox\":null,\"intVal\":0,\"longBox\":null,\"longVal\":0,\"shortBox\":null,\"shortVal\":0,\"str\":null}"
+   }
+  },
+  {
+   "id": "jp31.txt:25",
+   "json": "{\"boxedStr\":\"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"bigInt\":null,\"boolBox\":null,\"boolVal\":false,\"byteBox\":null,\"byteVal\":0,\"charBox\":null,\"charVal\":\"\\u0000\",\"decimal\":null,\"doubleBox\":null,\"doubleVal\":0.0,\"floatBox\":null,\"floatVal\":0.0,\"intBox\":null,\"intVal\":0,\"longBox\":null,\"longVal\":0,\"shortBox\":null,\"shortVal\":0,\"str\":null}"
+   }
+  },
+  {
+   "id": "jp31.txt:26",
+   "json": "{\"str\":\"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\"}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"bigInt\":null,\"boolBox\":null,\"boolVal\":false,\"byteBox\":null,\"byteVal\":0,\"charBox\":null,\"charVal\":\"\\u0000\",\"decimal\":null,\"doubleBox\":null,\"doubleVal\":0.0,\"floatBox\":null,\"floatVal\":0.0,\"intBox\":null,\"intVal\":0,\"longBox\":null,\"longVal\":0,\"shortBox\":null,\"shortVal\":0,\"str\":\"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\"}"
+   }
+  },
+  {
+   "id": "jp31.txt:28",
+   "json": "{\"name\":\"x\",\"weight\":3,\"note\":\"n\"}",
+   "type": "recorder.json.Tag",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"name\":\"x\",\"weight\":3,\"note\":\"n\"}"
+   }
+  },
+  {
+   "id": "jp31.txt:29",
+   "json": "{}",
+   "type": "recorder.json.Tag",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1] (through reference chain: recorder.json.Tag[\"weight\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1] (through reference chain: recorder.json.Tag[\"weight\"])"
+   }
+  },
+  {
+   "id": "jp31.txt:30",
+   "json": "{\"name\":\"x\"}",
+   "type": "recorder.json.Tag",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Tag[\"weight\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Tag[\"weight\"])"
+   }
+  },
+  {
+   "id": "jp31.txt:32",
+   "json": "{\"x\":1,\"y\":2}",
+   "type": "recorder.json.Point",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"x\":1,\"y\":2,\"label\":null,\"z-index\":null}"
+   }
+  },
+  {
+   "id": "jp31.txt:33",
+   "json": "{\"x\":1}",
+   "type": "recorder.json.Point",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #6] (through reference chain: recorder.json.Point[\"y\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #6] (through reference chain: recorder.json.Point[\"y\"])"
+   }
+  },
+  {
+   "id": "jp31.txt:34",
+   "json": "{}",
+   "type": "recorder.json.Point",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1] (through reference chain: recorder.json.Point[\"x\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1] (through reference chain: recorder.json.Point[\"x\"])"
+   }
+  },
+  {
+   "id": "jp31.txt:36",
+   "json": "\"x\"",
+   "type": "java.util.Optional\u003cjava.lang.String\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"x\""
+   }
+  },
+  {
+   "id": "jp31.txt:37",
+   "json": "null",
+   "type": "java.util.Optional\u003cjava.lang.String\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "null"
+   }
+  },
+  {
+   "id": "jp31.txt:39",
+   "json": "1",
+   "type": "java.util.Optional\u003cjava.lang.Integer\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "1"
+   }
+  },
+  {
+   "id": "jp31.txt:40",
+   "json": "null",
+   "type": "java.util.Optional\u003cjava.lang.Integer\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "null"
+   }
+  },
+  {
+   "id": "jp31.txt:42",
+   "json": "{\"maybe\":null}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"addressArray\":null,\"addressBook\":null,\"addresses\":null,\"any\":null,\"anys\":null,\"anything\":null,\"byColor\":null,\"byInt\":null,\"bytes\":null,\"chars\":null,\"counts\":null,\"doubles\":null,\"hashMap\":null,\"hashSet\":null,\"intArray\":null,\"ints\":null,\"linked\":null,\"matrix\":null,\"maybe\":null,\"stringArray\":null,\"stringSet\":null,\"strings\":null,\"treeMap\":null}"
+   }
+  },
+  {
+   "id": "jp31.txt:43",
+   "json": "{\"maybe\":\"x\"}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"addressArray\":null,\"addressBook\":null,\"addresses\":null,\"any\":null,\"anys\":null,\"anything\":null,\"byColor\":null,\"byInt\":null,\"bytes\":null,\"chars\":null,\"counts\":null,\"doubles\":null,\"hashMap\":null,\"hashSet\":null,\"intArray\":null,\"ints\":null,\"linked\":null,\"matrix\":null,\"maybe\":\"x\",\"stringArray\":null,\"stringSet\":null,\"strings\":null,\"treeMap\":null}"
+   }
+  },
+  {
+   "id": "jp31.txt:44",
+   "json": "{}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"addressArray\":null,\"addressBook\":null,\"addresses\":null,\"any\":null,\"anys\":null,\"anything\":null,\"byColor\":null,\"byInt\":null,\"bytes\":null,\"chars\":null,\"counts\":null,\"doubles\":null,\"hashMap\":null,\"hashSet\":null,\"intArray\":null,\"ints\":null,\"linked\":null,\"matrix\":null,\"maybe\":null,\"stringArray\":null,\"stringSet\":null,\"strings\":null,\"treeMap\":null}"
+   }
+  },
+  {
+   "id": "jp31.txt:45",
+   "json": "{\"names\":[],\"counts\":{}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"addressArray\":null,\"addressBook\":null,\"addresses\":null,\"any\":null,\"anys\":null,\"anything\":null,\"byColor\":null,\"byInt\":null,\"bytes\":null,\"chars\":null,\"counts\":{},\"doubles\":null,\"hashMap\":null,\"hashSet\":null,\"intArray\":null,\"ints\":null,\"linked\":null,\"matrix\":null,\"maybe\":null,\"stringArray\":null,\"stringSet\":null,\"strings\":null,\"treeMap\":null}"
+   }
+  },
+  {
+   "id": "jp31.txt:46",
+   "json": "{\"names\":[\"a\"],\"counts\":{\"a\":1}}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"addressArray\":null,\"addressBook\":null,\"addresses\":null,\"any\":null,\"anys\":null,\"anything\":null,\"byColor\":null,\"byInt\":null,\"bytes\":null,\"chars\":null,\"counts\":{\"a\":1},\"doubles\":null,\"hashMap\":null,\"hashSet\":null,\"intArray\":null,\"ints\":null,\"linked\":null,\"matrix\":null,\"maybe\":null,\"stringArray\":null,\"stringSet\":null,\"strings\":null,\"treeMap\":null}"
+   }
+  },
+  {
+   "id": "jp31.txt:47",
+   "json": "{\"names\":null}",
+   "type": "recorder.json.Containers",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"addressArray\":null,\"addressBook\":null,\"addresses\":null,\"any\":null,\"anys\":null,\"anything\":null,\"byColor\":null,\"byInt\":null,\"bytes\":null,\"chars\":null,\"counts\":null,\"doubles\":null,\"hashMap\":null,\"hashSet\":null,\"intArray\":null,\"ints\":null,\"linked\":null,\"matrix\":null,\"maybe\":null,\"stringArray\":null,\"stringSet\":null,\"strings\":null,\"treeMap\":null}"
+   }
+  },
+  {
+   "id": "jp31.txt:49",
+   "json": "{}",
+   "type": "recorder.json.Holder",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"computed\":null,\"inner\":{\"zeta\":\"z\",\"alpha\":\"a\",\"boxed\":5,\"count\":7,\"flag\":null,\"renamed\":\"o\",\"tags\":[\"t\"]},\"items\":[]}"
+   }
+  },
+  {
+   "id": "jp31.txt:50",
+   "json": "{\"value\":null}",
+   "type": "recorder.json.Holder",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"computed\":null,\"inner\":{\"zeta\":\"z\",\"alpha\":\"a\",\"boxed\":5,\"count\":7,\"flag\":null,\"renamed\":\"o\",\"tags\":[\"t\"]},\"items\":[]}"
+   }
+  },
+  {
+   "id": "jp31.txt:52",
+   "json": "{\"children\":[],\"label\":\"a\"}",
+   "type": "recorder.json.Node",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"children\":[],\"name\":null,\"next\":null}"
+   }
+  },
+  {
+   "id": "jp31.txt:53",
+   "json": "{\"label\":null}",
+   "type": "recorder.json.Node",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"children\":null,\"name\":null,\"next\":null}"
+   }
+  },
+  {
+   "id": "jp31.txt:54",
+   "json": "{}",
+   "type": "recorder.json.Node",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"children\":null,\"name\":null,\"next\":null}"
+   }
+  },
+  {
+   "id": "jp31.txt:56",
+   "json": "{}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":null,\"tags\":null}"
+   }
+  },
+  {
+   "id": "jp31.txt:57",
+   "json": "{\"name\":null,\"tags\":[]}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":null,\"tags\":[]}"
+   }
+  },
+  {
+   "id": "jp31.txt:58",
+   "json": "{\"tags\":null}",
+   "type": "recorder.web.Person",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":null,\"tags\":null}"
+   }
+  }
+ ],
+ "recorded": {
+  "boot": "4.1.2",
+  "jackson": "3.1.7",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "jp-base",
+  "profiles": "jp-base",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.0.10",
+  "timezone": "UTC",
+  "validator": "9.1.5.Final"
+ }
+}

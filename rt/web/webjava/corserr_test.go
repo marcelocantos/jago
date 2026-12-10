@@ -47,7 +47,7 @@ func TestCorsErrorDispatch(t *testing.T) {
 	defer func() { wrapIncludeMessage = "always" }()
 	maxAge := int64(1800) // @CrossOrigin's default
 	open := &web.Cors{AllowedOrigins: []string{"https://app.example"}, MaxAge: &maxAge}
-	for _, line := range []string{"3.5", "4.0"} {
+	for _, line := range []string{"3.5", "4.0", "4.1", "4.2"} {
 		t.Run("boot-"+line, func(t *testing.T) {
 			app := wrapApp(t, line, webjava.Registered{Filter: corsErrorFilter{},
 				Registration: &webjava.Registration{Order: 1, URLPatterns: []string{"/rv/corserr/filter/*"}}})

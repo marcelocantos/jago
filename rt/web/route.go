@@ -34,6 +34,13 @@ type Route struct {
 	// required: a request without a body then matches any consumes
 	// condition.
 	BodyOptional bool
+	// Returns is the handler's generic return type and BodyType the type of
+	// its @RequestBody parameter, as the dump spells them (MVCRoute.Returns,
+	// MVCParameter.Type): the witness's per-type facts about unmodelled
+	// converters are looked up by them. Empty Returns says the mapping's
+	// types are not known.
+	Returns  string
+	BodyType string // BodyAny when the type that is read is not known
 	// Handler binds the arguments, calls the translated method and
 	// writes its result. Nil keeps the operation on Java.
 	Handler func(c *Ctx)
@@ -642,3 +649,7 @@ func removeSemicolonContent(path string) string {
 	}
 	return b.String()
 }
+
+// BodyAny is a Route.BodyType for a mapping whose body may be read through
+// the converters as a type the facts cannot name.
+const BodyAny = "*"

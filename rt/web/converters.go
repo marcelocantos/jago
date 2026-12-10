@@ -16,6 +16,9 @@ type MessageConverter struct {
 	// Modelled is set for the converters this pack reproduces; the rest are
 	// what a request may be routed to the Java service for.
 	Modelled bool
+	// CanWrite and CanRead are the witness's answers for the types of the
+	// handlers (MVCConverter); nil says nothing.
+	CanWrite, CanRead map[string]MVCConverterType
 }
 
 // Converters is the converter list of the dump for Config.Converters, each
@@ -29,26 +32,45 @@ func (d *MVCDump) ConverterPlan() ([]MessageConverter, error) {
 	}
 	out := make([]MessageConverter, len(d.MessageConverters))
 	for i, c := range d.MessageConverters {
-		out[i] = MessageConverter{Class: c.Class, MediaTypes: c.MediaTypes, Modelled: modelledConverters[c.Class]}
+		out[i] = MessageConverter{Class: c.Class, MediaTypes: c.MediaTypes, Modelled: modelledConverters[c.Class], CanWrite: c.CanWrite, CanRead: c.CanRead}
 	}
 	return out, nil
 }
 
-// foreign returns the media types and class names of the unmodelled
-// converters of a list.
-func foreignOf(list []MessageConverter) (types []MediaType, names []string) {
+// foreignOf returns the unmodelled converters of a list, and their class
+// names.
+func foreignOf(list []MessageConverter) (foreign []MessageConverter, names []string) {
 	for _, c := range list {
-		if c.Modelled {
-			continue
+		if !c.Modelled {
+			foreign = append(foreign, c)
+			names = append(names, c.Class)
 		}
-		names = append(names, c.Class)
-		for _, m := range c.MediaTypes {
-			if mt, err := ParseMediaType(m); err == nil {
-				types = append(types, mt)
+	}
+	return foreign, names
+}
+
+// mediaTypesOf are the media types an unmodelled converter may read or
+// write for a type: those the witness recorded for the type when it did
+// (none when the converter cannot), the converter's own otherwise.
+func mediaTypesOf(c MessageConverter, facts map[string]MVCConverterType, typ string) []MediaType {
+	list := c.MediaTypes
+	if typ != "" {
+		if f, ok := facts[typ]; ok {
+			if !f.Supported {
+				return nil
+			}
+			if len(f.MediaTypes) > 0 {
+				list = f.MediaTypes
 			}
 		}
 	}
-	return types, names
+	var out []MediaType
+	for _, m := range list {
+		if mt, err := ParseMediaType(m); err == nil {
+			out = append(out, mt)
+		}
+	}
+	return out
 }
 
 // foreignConverter says why a request to a converted operation must go to
@@ -69,16 +91,36 @@ func foreignOf(list []MessageConverter) (types []MediaType, names []string) {
 // condition leaves; or no acceptable type at all (the 406 lists the
 // types of every converter).
 func (a *App) foreignConverter(q *request, route *Route) string {
-	compatible := func(m MediaType) bool {
-		for _, f := range a.foreign {
-			if m.CompatibleWith(f) {
-				return true
-			}
+	// What each unmodelled converter may read and may write for this
+	// mapping's types.
+	var readTypes, writeTypes []MediaType
+	known := route != nil && route.Returns != ""
+	for _, f := range a.foreign {
+		body := ""
+		if route != nil {
+			body = route.BodyType
 		}
-		return false
+		if !known || body != "" {
+			readTypes = append(readTypes, mediaTypesOf(f, f.CanRead, body)...)
+		}
+		if !known || route.Returns != "void" {
+			writeTypes = append(writeTypes, mediaTypesOf(f, f.CanWrite, returnsOf(route))...)
+		}
 	}
+	compatibleWith := func(types []MediaType) func(MediaType) bool {
+		return func(m MediaType) bool {
+			for _, f := range types {
+				if m.CompatibleWith(f) {
+					return true
+				}
+			}
+			return false
+		}
+	}
+	compatible := compatibleWith(readTypes)
+	compatibleOut := compatibleWith(writeTypes)
 	names := strings.Join(a.foreignNames, ", ")
-	if q.hasBody {
+	if q.hasBody && len(readTypes) > 0 {
 		ct := MediaOctet
 		if q.contentType != nil {
 			ct = *q.contentType
@@ -87,6 +129,9 @@ func (a *App) foreignConverter(q *request, route *Route) string {
 		if q.badContent || !own || compatible(ct) {
 			return "the message converter " + names + " may read this body"
 		}
+	}
+	if len(writeTypes) == 0 {
+		return ""
 	}
 	if q.badAccept {
 		return "the message converter " + names + " is not shown to leave the Accept header's meaning alone"
@@ -118,7 +163,7 @@ func (a *App) foreignConverter(q *request, route *Route) string {
 			continue
 		}
 		any = true
-		if compatible(m) {
+		if compatibleOut(m) {
 			return "the message converter " + names + " may write the answer for Accept " + m.String()
 		}
 		if m.CompatibleWith(MediaJSON) || m.CompatibleWith(MediaJSONPlus) {
@@ -131,4 +176,11 @@ func (a *App) foreignConverter(q *request, route *Route) string {
 		return "an answer this pack cannot make would be a 406 naming the media types of " + names
 	}
 	return ""
+}
+
+func returnsOf(route *Route) string {
+	if route == nil {
+		return ""
+	}
+	return route.Returns
 }

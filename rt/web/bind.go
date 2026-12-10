@@ -40,6 +40,8 @@ type Converter struct {
 	// Editor marks a type with a default property editor: when the
 	// conversion fails the client sees the editor's exception message.
 	Editor bool
+	// Integral marks the converters of Byte, Short, Integer and Long.
+	Integral bool
 	// Service, when set, is the conversion service's own attempt: Convert
 	// then also holds the fallback editor's leniency (a text of nothing but
 	// whitespace is null), which a conversion of one element of an array does
@@ -98,7 +100,20 @@ func lenient(c *Converter, primitive bool) *Converter {
 }
 
 func integer(bits int, primitive bool, make func(int64) any) *Converter {
-	return lenient(integerService(bits, primitive, make), primitive)
+	c := lenient(integerService(bits, primitive, make), primitive)
+	c.Integral = true
+	return c
+}
+
+// plusHex is the text of a hexadecimal number whose sign is a plus, without
+// it: Spring 7.1's NumberUtils takes "+0x10" for 16 where Spring 7.0 and 6.2
+// fail on it (Integer.decode accepts the plus; isHexNumber did not look past it).
+func plusHex(text string) (string, bool) {
+	s := trimAllWhitespace(text)
+	if strings.HasPrefix(s, "+") && isHexNumber(s[1:]) {
+		return s[1:], true
+	}
+	return "", false
 }
 
 func integerService(bits int, primitive bool, make func(int64) any) *Converter {
@@ -596,6 +611,11 @@ func (c *Ctx) bind(p *Param, conv *Converter, values []string, present bool, src
 		sourceType, value = "java.lang.String[]", append([]string{}, values...)
 	}
 	v, null, fail := conv.Convert(text)
+	if fail != nil && conv.Integral && c.app.boot42() {
+		if plain, ok := plusHex(text); ok {
+			v, null, fail = conv.Convert(plain)
+		}
+	}
 	if len(values) > 1 && !conv.text {
 		// ArrayToObjectConverter converts the first element; when that
 		// fails, the property editor is given the joined text.
@@ -709,7 +729,7 @@ func RequestBody(c *Ctx, b *BodyArg) any {
 		}
 		ct = m
 	}
-	if _, has := ct.Param("charset"); !has && !noContentType && !ct.Concrete() {
+	if _, has := ct.Param("charset"); !has && !noContentType && !ct.Concrete() && !c.app.boot42() {
 		// ServletServerHttpRequest re-sets the Content-Type with the
 		// request's character encoding, and HttpHeaders refuses a wildcard.
 		what := "subtype"
@@ -720,6 +740,20 @@ func RequestBody(c *Ctx, b *BodyArg) any {
 	}
 	var value any
 	read := false
+	if c.app.boot42() && ct.EqualsTypeAndSubtype(MediaForm) && b.Type != nil && b.Type.Kind == json.KindMap && b.Type.Key != nil && b.Type.Key.Kind == json.KindString {
+		// Spring 7.1 reads a form into a Map<String, ...>: the first value of each
+		// name, as text (MultiValueMap.toSingleValueMap).
+		jdk := c.app.cfg.JSON.Config().JDK
+		m := jdk.NewMap("java.util.LinkedHashMap")
+		seen := map[string]bool{}
+		parseQuery(string(body), func(name, value string) {
+			if !seen[name] {
+				seen[name] = true
+				jdk.Put(m, name, value)
+			}
+		})
+		return m
+	}
 	switch {
 	case b.Type == nil:
 		// StringHttpMessageConverter reads any media type.

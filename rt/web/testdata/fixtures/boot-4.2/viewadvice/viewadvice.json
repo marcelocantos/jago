@@ -1,0 +1,154 @@
+{
+ "recorded": {
+  "boot": "4.2.0",
+  "jackson": "3.1.8",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "viewadvice",
+  "profiles": "viewadvice",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.1.0",
+  "timezone": "UTC",
+  "validator": "9.1.6.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "viewadvice.txt:6",
+    "method": "GET",
+    "path": "/rv/va/ok"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 2,
+    "body": "ok"
+   }
+  },
+  {
+   "request": {
+    "id": "viewadvice.txt:8",
+    "method": "GET",
+    "path": "/rv/va/state"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:53:48.947Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/va/state\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "viewadvice.txt:10",
+    "method": "GET",
+    "path": "/rv/va/state",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:53:48.954Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/va/state\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "viewadvice.txt:13",
+    "method": "GET",
+    "path": "/rv/va/arith"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:53:48.957Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/va/arith\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "viewadvice.txt:15",
+    "method": "GET",
+    "path": "/rv/va/illegal"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:53:48.959Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/va/illegal\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "viewadvice.txt:17",
+    "method": "GET",
+    "path": "/rv/va/nosuch"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:53:48.961Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/va/nosuch\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "viewadvice.txt:19",
+    "method": "POST",
+    "path": "/rv/va/ok"
+   },
+   "response": {
+    "status": 405,
+    "headers": {
+     "Allow": [
+      "GET"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:53:48.963Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/rv/va/ok\"}"
+   }
+  }
+ ]
+}

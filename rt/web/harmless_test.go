@@ -244,8 +244,11 @@ func harmlessProfile(t testing.TB, line string, round int) (profile, file, text 
 	return profile, file, b.String()
 }
 
+// harmlessLines are the Boot lines the harmless rounds are recorded on.
+var harmlessLines = []string{"3.5", "4.0"}
+
 func TestHarmlessProfileIsGenerated(t *testing.T) {
-	for _, line := range lines {
+	for _, line := range harmlessLines {
 		for round := 0; round <= harmlessRounds; round++ {
 			_, file, want := harmlessProfile(t, line, round)
 			if os.Getenv("JAGO_GENERATE") != "" {

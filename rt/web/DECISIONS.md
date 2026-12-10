@@ -518,3 +518,25 @@ requests per line.
 witness with the freshest recording (the `cond` profile) and fails for a
 missing one; every witness of 3.5 and 4.0 was recorded again, a dump with no
 converter list is refused (`ConverterRefusal`, `ConverterPlan`).
+
+## W45. Boot 4.1 and 4.2 are claimed for every profile family recorded on them
+
+**Choice.** `Config.Boot` takes "4.1" and "4.2" as lines of their own
+(`spring71()` for Boot 4.1 and later, `boot42()` for 4.2). Both were recorded
+for every profile except `harmless-4*` and `jp-removed`; the property
+classification is generated from each line's configuration metadata, and a
+property a line has no harmless recording for is refused unless it is the
+default. **Measured:** 35,252 exchanges per line, 0 differ; 137 exchanges
+differ in status between the two lines, all separated by `boot42()`.
+**Cost.** The harmless properties of 4.1 and 4.2 are not accepted; recording
+`harmless-4` on those lines would admit them.
+
+## W46. Converter facts are read when present and never required
+
+**Choice.** `MVCConverter.CanWrite` / `CanRead` (per type, `supported` and
+`mediaTypes`) narrow `foreignConverter`; absent, the converter's own media
+types stand and the request is forwarded as before. The witness does not
+record them yet: the generator's maker owns that (README, "Message
+converters"). **Measured:** only with synthetic facts
+(`TestForeignConverterFacts`); the 244 forwards of `converters` are
+unchanged until the witness records them.

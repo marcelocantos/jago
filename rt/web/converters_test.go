@@ -19,7 +19,7 @@ import (
 // serve is, with no upstream, refused by name for that request (501), and
 // the request it cannot serve is answered as Spring answers it.
 func TestForeignConverterWithoutUpstream(t *testing.T) {
-	for _, line := range []string{"3.5", "4.0"} {
+	for _, line := range []string{"3.5", "4.0", "4.1", "4.2"} {
 		t.Run("boot-"+line, func(t *testing.T) {
 			a := build(t, filepath.Join("testdata/fixtures", "boot-"+line, "converters"), nil)
 			server := httptest.NewUnstartedServer(a.app)
@@ -78,5 +78,65 @@ func TestConverterPlanNeedsTheInventory(t *testing.T) {
 	// The older check still refuses them, for a generator that does not use the plan.
 	if err := mvc.ConverterRefusal(); err == nil {
 		t.Error("ConverterRefusal should name an unmodelled converter")
+	}
+}
+
+// TestForeignConverterFacts: the witness's per-type answers of an
+// unmodelled converter narrow what is forwarded. Absent facts forward as
+// before (TestForeignConverterWithoutUpstream); a converter that cannot
+// write the handler's return type no longer makes the request its own;
+// one that can, for media types that do not meet the Accept header, still
+// does when no acceptable type is left (the 406 lists its types), but
+// not when the Accept header asks for JSON.
+func TestForeignConverterFacts(t *testing.T) {
+	for _, line := range []string{"3.5", "4.2"} {
+		t.Run("boot-"+line, func(t *testing.T) {
+			dir := filepath.Join("testdata/fixtures", "boot-"+line, "converters")
+			mvc, err := web.LoadMVCDump(filepath.Join(dir, "witness-mvc.json"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			returns := ""
+			for _, r := range mvc.Routes {
+				if len(r.Paths) == 1 && r.Paths[0] == "/rv/conv/person" {
+					returns = r.Returns
+				}
+			}
+			if returns == "" {
+				t.Fatal("no route /rv/conv/person in the dump")
+			}
+			for _, tc := range []struct {
+				name    string
+				fact    web.MVCConverterType
+				accept  string
+				foreign bool
+			}{
+				{"cannot write", web.MVCConverterType{}, "application/yaml", false},
+				{"writes other types, yaml asked", web.MVCConverterType{Supported: true, MediaTypes: []string{"application/x-none"}}, "application/yaml", true},
+				{"writes other types, json asked", web.MVCConverterType{Supported: true, MediaTypes: []string{"application/x-none"}}, "application/json", false},
+				{"writes other types, any asked", web.MVCConverterType{Supported: true, MediaTypes: []string{"application/x-none"}}, "*/*", true},
+				{"writes yaml", web.MVCConverterType{Supported: true, MediaTypes: []string{"application/yaml"}}, "application/yaml", true},
+			} {
+				a := build(t, dir, func(cfg *web.Config) {
+					for i := range cfg.Converters {
+						if !cfg.Converters[i].Modelled {
+							cfg.Converters[i].CanWrite = map[string]web.MVCConverterType{returns: tc.fact}
+						}
+					}
+				})
+				server := httptest.NewServer(a.app)
+				req, _ := http.NewRequest("GET", server.URL+"/rv/conv/person", nil)
+				req.Header.Set("Accept", tc.accept)
+				resp, err := http.DefaultClient.Do(req)
+				if err != nil {
+					t.Fatal(err)
+				}
+				resp.Body.Close()
+				server.Close()
+				if got := resp.Header.Get(web.NotConvertedHeader) != ""; got != tc.foreign {
+					t.Errorf("%s: forwarded = %v (status %d), want %v", tc.name, got, resp.StatusCode, tc.foreign)
+				}
+			}
+		})
 	}
 }

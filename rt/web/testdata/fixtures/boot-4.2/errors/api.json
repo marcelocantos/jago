@@ -1,0 +1,2136 @@
+{
+ "recorded": {
+  "boot": "4.2.0",
+  "jackson": "3.1.8",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "errors",
+  "profiles": "errors",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.1.0",
+  "timezone": "UTC",
+  "validator": "9.1.6.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "api.txt:8",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Location": [
+      "/api/things/11"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[],\"id\":11}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:12",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Location": [
+      "/api/things/12"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[],\"id\":12}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:17",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Accept",
+      "*/*"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Location": [
+      "/api/things/13"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[],\"id\":13}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:22",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Accept",
+      "text/html"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "338"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 338,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:51:13 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003cdiv\u003eAcceptable representations: [application/json].\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:27",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Accept",
+      "application/xml, application/json;q=0.5"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Location": [
+      "/api/things/14"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[],\"id\":14}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:32",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json;charset=UTF-8"
+     ]
+    ],
+    "body": "{\"firstName\":\"Zoë\",\"lastName\":\"O'Brien-Smith\",\"address\":\"1 Main St\",\"city\":\"Köln\",\"telephone\":\"0123456789\"}"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Location": [
+      "/api/things/15"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"firstName\":\"Zoë\",\"lastName\":\"O'Brien-Smith\",\"address\":\"1 Main St\",\"city\":\"Köln\",\"telephone\":\"0123456789\",\"parts\":[],\"id\":15}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:36",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin.\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"unknown\":true}"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Location": [
+      "/api/things/16"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin.\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[],\"id\":16}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:40",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.805Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='thingFieldsDto'. Error count: 5\",\"errors\":[{\"objectName\":\"thingFieldsDto\",\"field\":\"telephone\",\"rejectedValue\":null,\"codes\":[\"NotNull.thingFieldsDto.telephone\",\"NotNull.telephone\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"telephone\",\"codes\":[\"thingFieldsDto.telephone\",\"telephone\"],\"defaultMessage\":\"telephone\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"},{\"objectName\":\"thingFieldsDto\",\"field\":\"firstName\",\"rejectedValue\":null,\"codes\":[\"NotNull.thingFieldsDto.firstName\",\"NotNull.firstName\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"firstName\",\"codes\":[\"thingFieldsDto.firstName\",\"firstName\"],\"defaultMessage\":\"firstName\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"},{\"objectName\":\"thingFieldsDto\",\"field\":\"city\",\"rejectedValue\":null,\"codes\":[\"NotNull.thingFieldsDto.city\",\"NotNull.city\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"city\",\"codes\":[\"thingFieldsDto.city\",\"city\"],\"defaultMessage\":\"city\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"},{\"objectName\":\"thingFieldsDto\",\"field\":\"address\",\"rejectedValue\":null,\"codes\":[\"NotNull.thingFieldsDto.address\",\"NotNull.address\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"address\",\"codes\":[\"thingFieldsDto.address\",\"address\"],\"defaultMessage\":\"address\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"},{\"objectName\":\"thingFieldsDto\",\"field\":\"lastName\",\"rejectedValue\":null,\"codes\":[\"NotNull.thingFieldsDto.lastName\",\"NotNull.lastName\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"lastName\",\"codes\":[\"thingFieldsDto.lastName\",\"lastName\"],\"defaultMessage\":\"lastName\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"}],\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:45",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"firstName\":\"\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.813Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='thingFieldsDto'. Error count: 2\",\"errors\":[{\"objectName\":\"thingFieldsDto\",\"field\":\"firstName\",\"rejectedValue\":\"\",\"codes\":[\"Pattern.thingFieldsDto.firstName\",\"Pattern.firstName\",\"Pattern.java.lang.String\",\"Pattern\"],\"arguments\":[{\"arguments\":null,\"code\":\"firstName\",\"codes\":[\"thingFieldsDto.firstName\",\"firstName\"],\"defaultMessage\":\"firstName\"},[],{\"arguments\":null,\"codes\":[\"^[\\\\p{L}]+([ '-][\\\\p{L}]+){0,2}$\"],\"defaultMessage\":\"^[\\\\p{L}]+([ '-][\\\\p{L}]+){0,2}$\"}],\"bindingFailure\":false,\"code\":\"Pattern\",\"defaultMessage\":\"must match \\\"^[\\\\p{L}]+([ '-][\\\\p{L}]+){0,2}$\\\"\"},{\"objectName\":\"thingFieldsDto\",\"field\":\"firstName\",\"rejectedValue\":\"\",\"codes\":[\"Size.thingFieldsDto.firstName\",\"Size.firstName\",\"Size.java.lang.String\",\"Size\"],\"arguments\":[{\"arguments\":null,\"code\":\"firstName\",\"codes\":[\"thingFieldsDto.firstName\",\"firstName\"],\"defaultMessage\":\"firstName\"},30,1],\"bindingFailure\":false,\"code\":\"Size\",\"defaultMessage\":\"size must be between 1 and 30\"}],\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:50",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":\"G3orge\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.818Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='thingFieldsDto'. Error count: 1\",\"errors\":[{\"objectName\":\"thingFieldsDto\",\"field\":\"firstName\",\"rejectedValue\":\"G3orge\",\"codes\":[\"Pattern.thingFieldsDto.firstName\",\"Pattern.firstName\",\"Pattern.java.lang.String\",\"Pattern\"],\"arguments\":[{\"arguments\":null,\"code\":\"firstName\",\"codes\":[\"thingFieldsDto.firstName\",\"firstName\"],\"defaultMessage\":\"firstName\"},[],{\"arguments\":null,\"codes\":[\"^[\\\\p{L}]+([ '-][\\\\p{L}]+){0,2}$\"],\"defaultMessage\":\"^[\\\\p{L}]+([ '-][\\\\p{L}]+){0,2}$\"}],\"bindingFailure\":false,\"code\":\"Pattern\",\"defaultMessage\":\"must match \\\"^[\\\\p{L}]+([ '-][\\\\p{L}]+){0,2}$\\\"\"}],\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:54",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"123\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.820Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='thingFieldsDto'. Error count: 2\",\"errors\":[{\"objectName\":\"thingFieldsDto\",\"field\":\"telephone\",\"rejectedValue\":\"123\",\"codes\":[\"Size.thingFieldsDto.telephone\",\"Size.telephone\",\"Size.java.lang.String\",\"Size\"],\"arguments\":[{\"arguments\":null,\"code\":\"telephone\",\"codes\":[\"thingFieldsDto.telephone\",\"telephone\"],\"defaultMessage\":\"telephone\"},10,10],\"bindingFailure\":false,\"code\":\"Size\",\"defaultMessage\":\"size must be between 10 and 10\"},{\"objectName\":\"thingFieldsDto\",\"field\":\"telephone\",\"rejectedValue\":\"123\",\"codes\":[\"Pattern.thingFieldsDto.telephone\",\"Pattern.telephone\",\"Pattern.java.lang.String\",\"Pattern\"],\"arguments\":[{\"arguments\":null,\"code\":\"telephone\",\"codes\":[\"thingFieldsDto.telephone\",\"telephone\"],\"defaultMessage\":\"telephone\"},[],{\"arguments\":null,\"codes\":[\"^[0-9]{10}$\"],\"defaultMessage\":\"^[0-9]{10}$\"}],\"bindingFailure\":false,\"code\":\"Pattern\",\"defaultMessage\":\"must match \\\"^[0-9]{10}$\\\"\"}],\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:59",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"   \",\"city\":\"Madison Madison Madison Madison Madison Madison Madison Madison Madison Madison Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.822Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='thingFieldsDto'. Error count: 2\",\"errors\":[{\"objectName\":\"thingFieldsDto\",\"field\":\"address\",\"rejectedValue\":\"   \",\"codes\":[\"Pattern.thingFieldsDto.address\",\"Pattern.address\",\"Pattern.java.lang.String\",\"Pattern\"],\"arguments\":[{\"arguments\":null,\"code\":\"address\",\"codes\":[\"thingFieldsDto.address\",\"address\"],\"defaultMessage\":\"address\"},[],{\"arguments\":null,\"codes\":[\"[\\\\s\\\\S]*\\\\S[\\\\s\\\\S]*\"],\"defaultMessage\":\"[\\\\s\\\\S]*\\\\S[\\\\s\\\\S]*\"}],\"bindingFailure\":false,\"code\":\"Pattern\",\"defaultMessage\":\"must match \\\"[\\\\s\\\\S]*\\\\S[\\\\s\\\\S]*\\\"\"},{\"objectName\":\"thingFieldsDto\",\"field\":\"city\",\"rejectedValue\":\"Madison Madison Madison Madison Madison Madison Madison Madison Madison Madison Madison\",\"codes\":[\"Size.thingFieldsDto.city\",\"Size.city\",\"Size.java.lang.String\",\"Size\"],\"arguments\":[{\"arguments\":null,\"code\":\"city\",\"codes\":[\"thingFieldsDto.city\",\"city\"],\"defaultMessage\":\"city\"},80,1],\"bindingFailure\":false,\"code\":\"Size\",\"defaultMessage\":\"size must be between 1 and 80\"}],\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:64",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":null,\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.824Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='thingFieldsDto'. Error count: 1\",\"errors\":[{\"objectName\":\"thingFieldsDto\",\"field\":\"firstName\",\"rejectedValue\":null,\"codes\":[\"NotNull.thingFieldsDto.firstName\",\"NotNull.firstName\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"firstName\",\"codes\":[\"thingFieldsDto.firstName\",\"firstName\"],\"defaultMessage\":\"firstName\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"}],\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:68",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":\"Anne Marie de la Tour\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.826Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='thingFieldsDto'. Error count: 1\",\"errors\":[{\"objectName\":\"thingFieldsDto\",\"field\":\"firstName\",\"rejectedValue\":\"Anne Marie de la Tour\",\"codes\":[\"Pattern.thingFieldsDto.firstName\",\"Pattern.firstName\",\"Pattern.java.lang.String\",\"Pattern\"],\"arguments\":[{\"arguments\":null,\"code\":\"firstName\",\"codes\":[\"thingFieldsDto.firstName\",\"firstName\"],\"defaultMessage\":\"firstName\"},[],{\"arguments\":null,\"codes\":[\"^[\\\\p{L}]+([ '-][\\\\p{L}]+){0,2}$\"],\"defaultMessage\":\"^[\\\\p{L}]+([ '-][\\\\p{L}]+){0,2}$\"}],\"bindingFailure\":false,\"code\":\"Pattern\",\"defaultMessage\":\"must match \\\"^[\\\\p{L}]+([ '-][\\\\p{L}]+){0,2}$\\\"\"}],\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:72",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.828Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Unexpected end-of-input within/between Object entries\",\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:76",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":{\"a\":1}}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.830Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\",\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:80",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.832Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"Required request body is missing: public org.springframework.http.ResponseEntity\u003crecorder.pilot.ThingDto\u003e recorder.pilot.ThingController.addThing(recorder.pilot.ThingFieldsDto)\",\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:83",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.834Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'text/plain' is not supported.\",\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:87",
+    "method": "POST",
+    "path": "/api/things",
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.836Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'null' is not supported.\",\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:90",
+    "method": "GET",
+    "path": "/api/things"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "[{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":1}],\"id\":1},{\"firstName\":\"George\",\"lastName\":\"Davis\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":2}],\"id\":2}]"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:92",
+    "method": "GET",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "[{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":1}],\"id\":1},{\"firstName\":\"George\",\"lastName\":\"Davis\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":2}],\"id\":2}]"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:95",
+    "method": "GET",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:98",
+    "method": "GET",
+    "path": "/api/things?lastName=Franklin"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "[{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":1}],\"id\":1}]"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:100",
+    "method": "GET",
+    "path": "/api/things?lastName=Nobody"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:102",
+    "method": "GET",
+    "path": "/api/things/1"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":1}],\"id\":1}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:104",
+    "method": "GET",
+    "path": "/api/things/101"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:106",
+    "method": "GET",
+    "path": "/api/things/-1"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.861Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"jakarta.validation.ConstraintViolationException\",\"message\":\"getThing.thingId: must be greater than or equal to 0\",\"path\":\"/api/things/-1\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:108",
+    "method": "GET",
+    "path": "/api/things/abc"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.862Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'thingId': Failed to convert value of type 'java.lang.String' to required type 'java.lang.Integer'; For input string: \\\"abc\\\"\",\"path\":\"/api/things/abc\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:110",
+    "method": "HEAD",
+    "path": "/api/things"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "close",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:112",
+    "method": "POST",
+    "path": "/api/things/1/parts/5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"date\":\"2024-01-15\",\"description\":\"rabies shot\"}"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Location": [
+      "/api/notes/17"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"date\":\"2024-01-15\",\"description\":\"rabies shot\",\"id\":17,\"partId\":5}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:116",
+    "method": "POST",
+    "path": "/api/things/1/parts/999/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"date\":\"2024-01-15\",\"description\":\"rabies shot\"}"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.881Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"org.springframework.dao.DataIntegrityViolationException\",\"message\":\"PreparedStatementCallback; SQL [insert into notes (part_id) values (?)]; insert or update on table \\\"notes\\\" violates foreign key constraint \\\"fk_notes_parts\\\"\",\"path\":\"/api/things/1/parts/999/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:120",
+    "method": "POST",
+    "path": "/api/things/-1/parts/5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"date\":\"2024-01-15\",\"description\":\"rabies shot\"}"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.883Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"jakarta.validation.ConstraintViolationException\",\"message\":\"addNote.thingId: must be greater than or equal to 0\",\"path\":\"/api/things/-1/parts/5/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:124",
+    "method": "POST",
+    "path": "/api/things/-1/parts/-5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"date\":\"2024-01-15\",\"description\":\"rabies shot\"}"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.886Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"jakarta.validation.ConstraintViolationException\",\"message\":\"addNote.thingId: must be greater than or equal to 0, addNote.partId: must be greater than or equal to 0\",\"path\":\"/api/things/-1/parts/-5/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:129",
+    "method": "POST",
+    "path": "/api/things/-1/parts/5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.888Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='noteFieldsDto'. Error count: 2\",\"errors\":[{\"objectName\":\"noteFieldsDto\",\"field\":\"date\",\"rejectedValue\":null,\"codes\":[\"NotNull.noteFieldsDto.date\",\"NotNull.date\",\"NotNull.java.time.LocalDate\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"date\",\"codes\":[\"noteFieldsDto.date\",\"date\"],\"defaultMessage\":\"date\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"},{\"objectName\":\"noteFieldsDto\",\"field\":\"description\",\"rejectedValue\":null,\"codes\":[\"NotNull.noteFieldsDto.description\",\"NotNull.description\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"description\",\"codes\":[\"noteFieldsDto.description\",\"description\"],\"defaultMessage\":\"description\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"}],\"path\":\"/api/things/-1/parts/5/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:133",
+    "method": "POST",
+    "path": "/api/things/1/parts/5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.890Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='noteFieldsDto'. Error count: 2\",\"errors\":[{\"objectName\":\"noteFieldsDto\",\"field\":\"description\",\"rejectedValue\":null,\"codes\":[\"NotNull.noteFieldsDto.description\",\"NotNull.description\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"description\",\"codes\":[\"noteFieldsDto.description\",\"description\"],\"defaultMessage\":\"description\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"},{\"objectName\":\"noteFieldsDto\",\"field\":\"date\",\"rejectedValue\":null,\"codes\":[\"NotNull.noteFieldsDto.date\",\"NotNull.date\",\"NotNull.java.time.LocalDate\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"date\",\"codes\":[\"noteFieldsDto.date\",\"date\"],\"defaultMessage\":\"date\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"}],\"path\":\"/api/things/1/parts/5/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:138",
+    "method": "POST",
+    "path": "/api/things/1/parts/5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"date\":\"2024-13-01\",\"description\":\"x\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.892Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.time.LocalDate` from String \\\"2024-13-01\\\": Failed to deserialize `java.time.LocalDate` (with format 'Value(Year,4,10,EXCEEDS_PAD)'-'Value(MonthOfYear,2)'-'Value(DayOfMonth,2)'): (java.time.format.DateTimeParseException) Text '2024-13-01' could not be parsed: Invalid value for MonthOfYear (valid values 1 - 12): 13\",\"path\":\"/api/things/1/parts/5/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:142",
+    "method": "POST",
+    "path": "/api/things/1/parts/5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"date\":\"15/01/2024\",\"description\":\"x\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.893Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.time.LocalDate` from String \\\"15/01/2024\\\": Failed to deserialize `java.time.LocalDate` (with format 'Value(Year,4,10,EXCEEDS_PAD)'-'Value(MonthOfYear,2)'-'Value(DayOfMonth,2)'): (java.time.format.DateTimeParseException) Text '15/01/2024' could not be parsed at index 0\",\"path\":\"/api/things/1/parts/5/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:146",
+    "method": "POST",
+    "path": "/api/things/1/parts/5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"date\":\"2024-01-15\",\"description\":\" \"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.895Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='noteFieldsDto'. Error count: 1\",\"errors\":[{\"objectName\":\"noteFieldsDto\",\"field\":\"description\",\"rejectedValue\":\" \",\"codes\":[\"Pattern.noteFieldsDto.description\",\"Pattern.description\",\"Pattern.java.lang.String\",\"Pattern\"],\"arguments\":[{\"arguments\":null,\"code\":\"description\",\"codes\":[\"noteFieldsDto.description\",\"description\"],\"defaultMessage\":\"description\"},[],{\"arguments\":null,\"codes\":[\"[\\\\s\\\\S]*\\\\S[\\\\s\\\\S]*\"],\"defaultMessage\":\"[\\\\s\\\\S]*\\\\S[\\\\s\\\\S]*\"}],\"bindingFailure\":false,\"code\":\"Pattern\",\"defaultMessage\":\"must match \\\"[\\\\s\\\\S]*\\\\S[\\\\s\\\\S]*\\\"\"}],\"path\":\"/api/things/1/parts/5/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:151",
+    "method": "POST",
+    "path": "/api/things/1/parts",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Leo\",\"birthDate\":\"2010-09-07\",\"notes\":[]}"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Location": [
+      "/api/parts/18"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"birthDate\":\"2010-09-07\",\"id\":18,\"name\":\"Leo\",\"notes\":[],\"thingId\":1}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:155",
+    "method": "POST",
+    "path": "/api/things/1/parts",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Leo\",\"birthDate\":\"2999-01-01\",\"notes\":[]}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.905Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='partDto'. Error count: 1\",\"errors\":[{\"objectName\":\"partDto\",\"field\":\"birthDate\",\"rejectedValue\":\"2999-01-01\",\"codes\":[\"AgeValidation.partDto.birthDate\",\"AgeValidation.birthDate\",\"AgeValidation.java.time.LocalDate\",\"AgeValidation\"],\"arguments\":[{\"arguments\":null,\"code\":\"birthDate\",\"codes\":[\"partDto.birthDate\",\"birthDate\"],\"defaultMessage\":\"birthDate\"}],\"bindingFailure\":false,\"code\":\"AgeValidation\",\"defaultMessage\":\"Birth date cannot be in the future\"}],\"path\":\"/api/things/1/parts\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:159",
+    "method": "POST",
+    "path": "/api/things/1/parts",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Leo\",\"birthDate\":\"1900-01-01\",\"notes\":[]}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.907Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='partDto'. Error count: 1\",\"errors\":[{\"objectName\":\"partDto\",\"field\":\"birthDate\",\"rejectedValue\":\"1900-01-01\",\"codes\":[\"AgeValidation.partDto.birthDate\",\"AgeValidation.birthDate\",\"AgeValidation.java.time.LocalDate\",\"AgeValidation\"],\"arguments\":[{\"arguments\":null,\"code\":\"birthDate\",\"codes\":[\"partDto.birthDate\",\"birthDate\"],\"defaultMessage\":\"birthDate\"}],\"bindingFailure\":false,\"code\":\"AgeValidation\",\"defaultMessage\":\"Birth date cannot be older than 50 years\"}],\"path\":\"/api/things/1/parts\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:163",
+    "method": "POST",
+    "path": "/api/things/1/parts",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Leo\",\"birthDate\":\"2000-06-01\",\"notes\":[]}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.909Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='partDto'. Error count: 1\",\"errors\":[{\"objectName\":\"partDto\",\"field\":\"birthDate\",\"rejectedValue\":\"2000-06-01\",\"codes\":[\"AgeValidation.partDto.birthDate\",\"AgeValidation.birthDate\",\"AgeValidation.java.time.LocalDate\",\"AgeValidation\"],\"arguments\":[{\"arguments\":null,\"code\":\"birthDate\",\"codes\":[\"partDto.birthDate\",\"birthDate\"],\"defaultMessage\":\"birthDate\"}],\"bindingFailure\":false,\"code\":\"AgeValidation\",\"defaultMessage\":\"Birth date must not be in the future or older than 50 years\"}],\"path\":\"/api/things/1/parts\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:167",
+    "method": "POST",
+    "path": "/api/things/1/parts",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"name\":\"Leo\",\"notes\":[]}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.911Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='partDto'. Error count: 1\",\"errors\":[{\"objectName\":\"partDto\",\"field\":\"birthDate\",\"rejectedValue\":null,\"codes\":[\"NotNull.partDto.birthDate\",\"NotNull.birthDate\",\"NotNull.java.time.LocalDate\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"birthDate\",\"codes\":[\"partDto.birthDate\",\"birthDate\"],\"defaultMessage\":\"birthDate\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"}],\"path\":\"/api/things/1/parts\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:172",
+    "method": "POST",
+    "path": "/api/things/1/parts",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"name\":\"Leo\",\"birthDate\":\"2010-09-07\",\"notes\":[{\"date\":\"2024-01-15\",\"description\":\"ok\",\"petId\":1},{\"description\":\"\",\"id\":-4}]}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.917Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='partDto'. Error count: 6\",\"errors\":[{\"objectName\":\"partDto\",\"field\":\"notes[1].partId\",\"rejectedValue\":null,\"codes\":[\"NotNull.partDto.notes[1].partId\",\"NotNull.partDto.notes.partId\",\"NotNull.notes[1].partId\",\"NotNull.notes.partId\",\"NotNull.partId\",\"NotNull.java.lang.Integer\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"notes[1].partId\",\"codes\":[\"partDto.notes[1].partId\",\"notes[1].partId\"],\"defaultMessage\":\"notes[1].partId\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"},{\"objectName\":\"partDto\",\"field\":\"notes[1].date\",\"rejectedValue\":null,\"codes\":[\"NotNull.partDto.notes[1].date\",\"NotNull.partDto.notes.date\",\"NotNull.notes[1].date\",\"NotNull.notes.date\",\"NotNull.date\",\"NotNull.java.time.LocalDate\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"notes[1].date\",\"codes\":[\"partDto.notes[1].date\",\"notes[1].date\"],\"defaultMessage\":\"notes[1].date\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"},{\"objectName\":\"partDto\",\"field\":\"notes[1].description\",\"rejectedValue\":\"\",\"codes\":[\"Pattern.partDto.notes[1].description\",\"Pattern.partDto.notes.description\",\"Pattern.notes[1].description\",\"Pattern.notes.description\",\"Pattern.description\",\"Pattern.java.lang.String\",\"Pattern\"],\"arguments\":[{\"arguments\":null,\"code\":\"notes[1].description\",\"codes\":[\"partDto.notes[1].description\",\"notes[1].description\"],\"defaultMessage\":\"notes[1].description\"},[],{\"arguments\":null,\"codes\":[\"[\\\\s\\\\S]*\\\\S[\\\\s\\\\S]*\"],\"defaultMessage\":\"[\\\\s\\\\S]*\\\\S[\\\\s\\\\S]*\"}],\"bindingFailure\":false,\"code\":\"Pattern\",\"defaultMessage\":\"must match \\\"[\\\\s\\\\S]*\\\\S[\\\\s\\\\S]*\\\"\"},{\"objectName\":\"partDto\",\"field\":\"notes[1].description\",\"rejectedValue\":\"\",\"codes\":[\"Size.partDto.notes[1].description\",\"Size.partDto.notes.description\",\"Size.notes[1].description\",\"Size.notes.description\",\"Size.description\",\"Size.java.lang.String\",\"Size\"],\"arguments\":[{\"arguments\":null,\"code\":\"notes[1].description\",\"codes\":[\"partDto.notes[1].description\",\"notes[1].description\"],\"defaultMessage\":\"notes[1].description\"},255,1],\"bindingFailure\":false,\"code\":\"Size\",\"defaultMessage\":\"size must be between 1 and 255\"},{\"objectName\":\"partDto\",\"field\":\"notes[1].id\",\"rejectedValue\":-4,\"codes\":[\"Min.partDto.notes[1].id\",\"Min.partDto.notes.id\",\"Min.notes[1].id\",\"Min.notes.id\",\"Min.id\",\"Min.java.lang.Integer\",\"Min\"],\"arguments\":[{\"arguments\":null,\"code\":\"notes[1].id\",\"codes\":[\"partDto.notes[1].id\",\"notes[1].id\"],\"defaultMessage\":\"notes[1].id\"},0],\"bindingFailure\":false,\"code\":\"Min\",\"defaultMessage\":\"must be greater than or equal to 0\"},{\"objectName\":\"partDto\",\"field\":\"notes[0].partId\",\"rejectedValue\":null,\"codes\":[\"NotNull.partDto.notes[0].partId\",\"NotNull.partDto.notes.partId\",\"NotNull.notes[0].partId\",\"NotNull.notes.partId\",\"NotNull.partId\",\"NotNull.java.lang.Integer\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"notes[0].partId\",\"codes\":[\"partDto.notes[0].partId\",\"notes[0].partId\"],\"defaultMessage\":\"notes[0].partId\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"}],\"path\":\"/api/things/1/parts\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:177",
+    "method": "POST",
+    "path": "/api/things/1/parts",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Leo\",\"birthDate\":\"2010-09-07\",\"notes\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.920Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='partDto'. Error count: 1\",\"errors\":[{\"objectName\":\"partDto\",\"field\":\"notes\",\"rejectedValue\":null,\"codes\":[\"NotNull.partDto.notes\",\"NotNull.notes\",\"NotNull.java.util.List\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"notes\",\"codes\":[\"partDto.notes\",\"notes\"],\"defaultMessage\":\"notes\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"}],\"path\":\"/api/things/1/parts\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:181",
+    "method": "DELETE",
+    "path": "/api/things/1"
+   },
+   "response": {
+    "status": 501,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:183",
+    "method": "PUT",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 405,
+    "headers": {
+     "Allow": [
+      "GET, POST"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.924Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"exception\":\"org.springframework.web.HttpRequestMethodNotSupportedException\",\"message\":\"Method 'PUT' is not supported.\",\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:187",
+    "method": "GET",
+    "path": "/api/nothing"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.926Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource api/nothing.\",\"path\":\"/api/nothing\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:189",
+    "method": "GET",
+    "path": "/api/things/"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.927Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource api/things.\",\"path\":\"/api/things/\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:191",
+    "method": "OPTIONS",
+    "path": "/api/things"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Accept-Query": [
+      ""
+     ],
+     "Allow": [
+      "GET,HEAD,POST,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:194",
+    "method": "GET",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "[{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":1}],\"id\":1},{\"firstName\":\"George\",\"lastName\":\"Davis\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":2}],\"id\":2}]"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:197",
+    "method": "GET",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Origin",
+      "http://recorder.test"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "[{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":1}],\"id\":1},{\"firstName\":\"George\",\"lastName\":\"Davis\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":2}],\"id\":2}]"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:200",
+    "method": "GET",
+    "path": "/api/things/101",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:203",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Location": [
+      "/api/things/19"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[],\"id\":19}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:208",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.938Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='thingFieldsDto'. Error count: 5\",\"errors\":[{\"objectName\":\"thingFieldsDto\",\"field\":\"address\",\"rejectedValue\":null,\"codes\":[\"NotNull.thingFieldsDto.address\",\"NotNull.address\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"address\",\"codes\":[\"thingFieldsDto.address\",\"address\"],\"defaultMessage\":\"address\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"},{\"objectName\":\"thingFieldsDto\",\"field\":\"city\",\"rejectedValue\":null,\"codes\":[\"NotNull.thingFieldsDto.city\",\"NotNull.city\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"city\",\"codes\":[\"thingFieldsDto.city\",\"city\"],\"defaultMessage\":\"city\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"},{\"objectName\":\"thingFieldsDto\",\"field\":\"telephone\",\"rejectedValue\":null,\"codes\":[\"NotNull.thingFieldsDto.telephone\",\"NotNull.telephone\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"telephone\",\"codes\":[\"thingFieldsDto.telephone\",\"telephone\"],\"defaultMessage\":\"telephone\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"},{\"objectName\":\"thingFieldsDto\",\"field\":\"firstName\",\"rejectedValue\":null,\"codes\":[\"NotNull.thingFieldsDto.firstName\",\"NotNull.firstName\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"firstName\",\"codes\":[\"thingFieldsDto.firstName\",\"firstName\"],\"defaultMessage\":\"firstName\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"},{\"objectName\":\"thingFieldsDto\",\"field\":\"lastName\",\"rejectedValue\":null,\"codes\":[\"NotNull.thingFieldsDto.lastName\",\"NotNull.lastName\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"lastName\",\"codes\":[\"thingFieldsDto.lastName\",\"lastName\"],\"defaultMessage\":\"lastName\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"}],\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:214",
+    "method": "POST",
+    "path": "/api/things/1/parts/999/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ],
+    "body": "{\"date\":\"2024-01-15\",\"description\":\"rabies shot\"}"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.940Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"org.springframework.dao.DataIntegrityViolationException\",\"message\":\"PreparedStatementCallback; SQL [insert into notes (part_id) values (?)]; insert or update on table \\\"notes\\\" violates foreign key constraint \\\"fk_notes_parts\\\"\",\"path\":\"/api/things/1/parts/999/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:219",
+    "method": "GET",
+    "path": "/api/nothing",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.941Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource api/nothing.\",\"path\":\"/api/nothing\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:222",
+    "method": "DELETE",
+    "path": "/api/things/1",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 501,
+    "headers": {
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:225",
+    "method": "PUT",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 405,
+    "headers": {
+     "Allow": [
+      "GET, POST"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:51:13.946Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"exception\":\"org.springframework.web.HttpRequestMethodNotSupportedException\",\"message\":\"Method 'PUT' is not supported.\",\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:230",
+    "method": "OPTIONS",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "POST"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Methods": [
+      "POST"
+     ],
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Access-Control-Max-Age": [
+      "1800"
+     ],
+     "Allow": [
+      "GET, HEAD, PATCH, POST, PUT, DELETE, OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:234",
+    "method": "OPTIONS",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "POST"
+     ],
+     [
+      "Access-Control-Request-Headers",
+      "content-type, x-custom"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Headers": [
+      "content-type, x-custom"
+     ],
+     "Access-Control-Allow-Methods": [
+      "POST"
+     ],
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Access-Control-Max-Age": [
+      "1800"
+     ],
+     "Allow": [
+      "GET, HEAD, PATCH, POST, PUT, DELETE, OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:239",
+    "method": "OPTIONS",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Methods": [
+      "GET"
+     ],
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Access-Control-Max-Age": [
+      "1800"
+     ],
+     "Allow": [
+      "GET, HEAD, PATCH, POST, PUT, DELETE, OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:243",
+    "method": "OPTIONS",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "PUT"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Allow": [
+      "GET, HEAD, PATCH, POST, PUT, DELETE, OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:247",
+    "method": "OPTIONS",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "DELETE"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Allow": [
+      "GET, HEAD, PATCH, POST, PUT, DELETE, OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:251",
+    "method": "OPTIONS",
+    "path": "/api/things/1",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "DELETE"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Methods": [
+      "DELETE"
+     ],
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Access-Control-Max-Age": [
+      "1800"
+     ],
+     "Allow": [
+      "GET, HEAD, PATCH, POST, PUT, DELETE, OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:255",
+    "method": "OPTIONS",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Accept-Query": [
+      ""
+     ],
+     "Allow": [
+      "GET,HEAD,POST,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:258",
+    "method": "OPTIONS",
+    "path": "/api/nothing",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Allow": [
+      "GET, HEAD, PATCH, POST, PUT, DELETE, OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:262",
+    "method": "OPTIONS",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Origin",
+      "null"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "POST"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Methods": [
+      "POST"
+     ],
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Access-Control-Max-Age": [
+      "1800"
+     ],
+     "Allow": [
+      "GET, HEAD, PATCH, POST, PUT, DELETE, OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:266",
+    "method": "GET",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Origin",
+      "not a url"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "[{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":1}],\"id\":1},{\"firstName\":\"George\",\"lastName\":\"Davis\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":2}],\"id\":2}]"
+   }
+  }
+ ]
+}

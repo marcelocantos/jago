@@ -82,7 +82,7 @@ func (r *propRule) appliesTo(line string) bool {
 var (
 	both  []string
 	boot3 = []string{"3.5"}
-	boot4 = []string{"4.0"}
+	boot4 = []string{"4.0", "4.1", "4.2"}
 )
 
 // propertyRules are tried in order; the first that matches decides.
@@ -111,8 +111,10 @@ var propertyRules = []propRule{
 	{match: "server.servlet.session.cookie.http-only", class: classHonoured, evidence: "session-httponly", baseline: "session", why: "the session cookie's HttpOnly"},
 	{match: "server.servlet.session.cookie.max-age", class: classHonoured, evidence: "session-maxage", baseline: "session", why: "the session cookie's Max-Age and Expires"},
 	{match: "server.servlet.session.cookie.partitioned", lines: boot3, class: classHonoured, evidence: "session-partitioned", baseline: "session", why: "Partitioned on Tomcat 10.1 (Tomcat 11 of Boot 4.0 writes none; Boot 4.1 and 4.2 write it again: recorded on each line)"},
-	{match: "server.servlet.session.cookie.partitioned", lines: boot4, class: classHarmless, why: "Tomcat 11 of Boot 4.0 writes no Partitioned attribute (recorded: session-partitioned answers as session); the Boot 4.1 and 4.2 lines, which do, are held to their recordings"},
-	{match: "server.tomcat.use-relative-redirects", class: classHonoured, evidence: "session-relative", baseline: "session", why: "sendRedirect leaves its location as given (true) or makes it absolute (false)"},
+	{match: "server.servlet.session.cookie.partitioned", lines: []string{"4.0"}, class: classHarmless, why: "Tomcat 11 of Boot 4.0 writes no Partitioned attribute (recorded: session-partitioned answers as session); the Boot 4.1 and 4.2 lines, which do, are held to their recordings"},
+	{match: "server.servlet.session.cookie.partitioned", lines: []string{"4.1", "4.2"}, class: classHonoured, evidence: "session-partitioned", baseline: "session", why: "Partitioned, which Tomcat 11.0.27 of Boot 4.1 and 4.2 writes again (Boot 4.0's Tomcat 11.0.15 did not)"},
+	{match: "server.tomcat.use-relative-redirects", lines: []string{"4.2"}, class: classHonoured, evidence: "session-absolute", baseline: "session", why: "relative redirects are Boot 4.2's default: setting false makes sendRedirect absolute"},
+	{match: "server.tomcat.use-relative-redirects", lines: []string{"3.5", "4.0", "4.1"}, class: classHonoured, evidence: "session-relative", baseline: "session", why: "sendRedirect leaves its location as given (true) or makes it absolute (false)"},
 
 	// The JSON mapper's own configuration reaches the pack through the
 	// witness, which reads the application's ObjectMapper after startup
@@ -287,6 +289,10 @@ func metaFor(line, name string) (bindableProperty, bool) {
 // binder ignores it whatever a rule says it once did, and setting it
 // changes nothing (the harmless-removed recording shows it). A property
 // the line's Boot never bound is ignored too.
+// harmlessShown are the lines whose harmless properties were set to every
+// value in the recordings (harmless_test.go, six rounds).
+var harmlessShown = map[string]bool{"3.5": true, "4.0": true}
+
 func classify(line, name string) (propClass, string) {
 	meta, known := metaFor(line, name)
 	if why, ok := stillRead[name]; ok {
@@ -302,6 +308,12 @@ func classify(line, name string) (propClass, string) {
 		}
 		if r.match == name || strings.HasPrefix(name, r.match+".") || (strings.HasSuffix(r.match, ".") && strings.HasPrefix(name, r.match)) ||
 			(!strings.HasSuffix(r.match, ".") && strings.HasSuffix(r.match, "-") && strings.HasPrefix(name, r.match)) {
+			if r.class == classHarmless && !harmlessShown[line] {
+				// No recording shows this property leaves startup and answers alone on
+				// this line (the rounds of values were recorded on 3.5 and 4.0): it is
+				// refused except at its default, not assumed.
+				return classRefused, "no recording on Boot " + line + " shows it harmless for every value (" + r.why + ")"
+			}
 			return r.class, r.why
 		}
 	}

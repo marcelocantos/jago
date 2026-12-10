@@ -86,7 +86,7 @@ func dispatchRegistrations() []webjava.Registered {
 func TestFilterDispatch(t *testing.T) {
 	wrapIncludeMessage = ""
 	defer func() { wrapIncludeMessage = "always" }()
-	for _, line := range []string{"3.5", "4.0"} {
+	for _, line := range []string{"3.5", "4.0", "4.1", "4.2"} {
 		t.Run("boot-"+line, func(t *testing.T) {
 			app := wrapApp(t, line, dispatchRegistrations()...)
 			app.Handle(&web.Route{Method: "recorder.rv.DispatchFilters$Controller.ok", Methods: []string{"GET"}, Paths: []string{"/rv/dispatch/ok"},

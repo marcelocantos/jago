@@ -74,3 +74,12 @@ case, whatever the seed: Jackson 3 reads or rejects it, the Spring exception
 messages and the class of the cause may differ, and their number is counted.
 **Why.** The third review's fresh seeds put 62 new ids outside the list: "wording
 only" was open-ended, and four of thirteen sampled had a different cause class.
+
+## J7. Jackson 3.1 is claimed with its defaults; a non-default value of its new settings is refused
+
+**Choice.** Boot 4.1 and 4.2 (Jackson 3.1.7 and 3.1.8) replay with their
+own default tables. Of the settings Jackson 3.1 added, the nine features and
+`maxStringLength` are each recorded on and off (`jp31`); none is approximated,
+and any non-default value is refused by name. **Measured:** 50,210 cases per
+line, 4.1 and 4.2 fixtures identical. **Cost.** A mapper that turns one of
+them on is refused until its effect is modelled.

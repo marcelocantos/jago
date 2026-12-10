@@ -97,3 +97,70 @@ func Hook(filters ...security.Filter) web.FilterHook {
 		run(0, request{rq}, response{rs})
 	}
 }
+
+// ---- what model templates need of rt/java
+
+// RequestURL is HttpServletRequest.getRequestURL(): a StringBuffer.
+func RequestURL(request security.HttpServletRequest) *java.StringBuilder {
+	return java.NewStringBuilderString(web.RequestURL(request))
+}
+
+// FieldErrors is BindingResult.getFieldErrors(): a java.util.List.
+func FieldErrors(r *web.BindingResult) java.List {
+	list := java.NewArrayList()
+	for _, e := range r.GetFieldErrors() {
+		list.Add(e)
+	}
+	return list
+}
+
+// SpringException is one of Spring MVC's own exceptions as translated
+// code sees it: a Java throwable with the class Spring raises, around
+// rt/web's value. Exception handlers declared for Exception or
+// Throwable are handed these.
+type SpringException struct {
+	java.Exception
+	class *java.Class
+	// Of is rt/web's exception.
+	Of web.Exception
+}
+
+func (e *SpringException) Class_() *java.Class { return e.class }
+
+// MethodArgumentNotValidException is
+// org.springframework.web.bind.MethodArgumentNotValidException.
+type MethodArgumentNotValidException struct{ SpringException }
+
+// GetBindingResult is getBindingResult().
+func (e *MethodArgumentNotValidException) GetBindingResult() *web.BindingResult {
+	return e.Of.(*web.MethodArgumentNotValidException).GetBindingResult()
+}
+
+func spring(target *SpringException, self any, of web.Exception) {
+	target.SetSelf(self)
+	target.InitM(of.GetMessage())
+	target.class = java.JDKClass(of.JavaClass())
+	target.Of = of
+	if cause, ok := of.GetCause().(java.Throwable); ok {
+		target.InitCause(cause)
+	}
+}
+
+// Throwable is the Java throwable of a value rt/web hands an exception
+// handler: an application or JDK throwable as it is, one of rt/web's
+// own exceptions wrapped. It returns nil for anything else.
+func Throwable(ex any) java.Throwable {
+	switch x := ex.(type) {
+	case java.Throwable:
+		return x
+	case *web.MethodArgumentNotValidException:
+		e := &MethodArgumentNotValidException{}
+		spring(&e.SpringException, e, x)
+		return e
+	case web.Exception:
+		e := &SpringException{}
+		spring(e, e, x)
+		return e
+	}
+	return nil
+}

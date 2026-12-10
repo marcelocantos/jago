@@ -1,0 +1,64 @@
+# Model entries for Jackson's annotations (jackson-annotations, the same
+# package under Jackson 2 and Jackson 3). The Go side is rt/json.
+#
+# Annotations are never values in translated code. What each one does to
+# a class is observed, not interpreted: the witness asks the
+# application's own ObjectMapper for the serializer and deserializer it
+# built and records their properties (rt/json/README.md, "For the
+# witness"). An annotation whose effect rt/json does not implement
+# (polymorphic type information, unwrapping, a filter, an object
+# identity, a custom serializer class) makes the witness's dump name a
+# class rt/json does not know, and the type is then refused by name:
+# the operation that reads or writes it stays on Java. Listing an
+# annotation here therefore never weakens behaviour.
+pack: jackson
+imports:
+  json: rt/json
+types:
+  com/fasterxml/jackson/annotation/JsonProperty: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonProperty$Access: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonTypeName: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonIgnore: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonIgnoreProperties: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonIgnoreType: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonAnyGetter: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonAnySetter: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonCreator: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonCreator$Mode: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonValue: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonInclude: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonInclude$Include: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonFormat: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonFormat$Shape: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonFormat$Feature: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonAlias: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonPropertyOrder: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonGetter: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonSetter: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonAutoDetect: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonAutoDetect$Visibility: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonRootName: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonView: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonUnwrapped: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonTypeInfo: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonTypeInfo$Id: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonTypeInfo$As: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonSubTypes: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonSubTypes$Type: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonIdentityInfo: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonManagedReference: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonBackReference: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonFilter: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonEnumDefaultValue: {all_members: true}
+  com/fasterxml/jackson/annotation/JsonRawValue: {all_members: true}
+  com/fasterxml/jackson/annotation/JacksonAnnotation: {all_members: true}
+  com/fasterxml/jackson/annotation/JacksonAnnotationsInside: {all_members: true}
+  com/fasterxml/jackson/annotation/Nulls: {all_members: true}
+  # The annotations that live in databind, under Jackson 2's package and
+  # Jackson 3's.
+  com/fasterxml/jackson/databind/annotation/JsonNaming: {all_members: true}
+  com/fasterxml/jackson/databind/annotation/JsonSerialize: {all_members: true}
+  com/fasterxml/jackson/databind/annotation/JsonDeserialize: {all_members: true}
+  tools/jackson/databind/annotation/JsonNaming: {all_members: true}
+  tools/jackson/databind/annotation/JsonSerialize: {all_members: true}
+  tools/jackson/databind/annotation/JsonDeserialize: {all_members: true}

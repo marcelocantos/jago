@@ -1,0 +1,62 @@
+# Model entries for Jakarta Bean Validation as Spring MVC applies it to a
+# @Valid request body and, under @Validated, to handler method
+# parameters. The Go side is rt/web (validation.go, constraints.go).
+#
+# The constraint annotations are consumed by the witness, which records
+# what Hibernate Validator resolved for each class. A custom constraint's
+# validator class is application code: it is translated, and plugs into
+# web.ConstraintValidator.
+pack: validation
+imports:
+  web: rt/web
+types:
+  # --- annotations the witness consumes -------------------------------------------
+  jakarta/validation/Valid: {all_members: true}
+  jakarta/validation/Constraint: {all_members: true}
+  jakarta/validation/Payload: {all_members: true}
+  jakarta/validation/ReportAsSingleViolation: {all_members: true}
+  jakarta/validation/OverridesAttribute: {all_members: true}
+  jakarta/validation/GroupSequence: {all_members: true}
+  jakarta/validation/groups/Default: {all_members: true}
+  jakarta/validation/constraints/AssertFalse: {all_members: true}
+  jakarta/validation/constraints/AssertTrue: {all_members: true}
+  jakarta/validation/constraints/DecimalMax: {all_members: true}
+  jakarta/validation/constraints/DecimalMin: {all_members: true}
+  jakarta/validation/constraints/Digits: {all_members: true}
+  jakarta/validation/constraints/Email: {all_members: true}
+  jakarta/validation/constraints/Future: {all_members: true}
+  jakarta/validation/constraints/FutureOrPresent: {all_members: true}
+  jakarta/validation/constraints/Max: {all_members: true}
+  jakarta/validation/constraints/Min: {all_members: true}
+  jakarta/validation/constraints/Negative: {all_members: true}
+  jakarta/validation/constraints/NegativeOrZero: {all_members: true}
+  jakarta/validation/constraints/NotBlank: {all_members: true}
+  jakarta/validation/constraints/NotEmpty: {all_members: true}
+  jakarta/validation/constraints/NotNull: {all_members: true}
+  jakarta/validation/constraints/Null: {all_members: true}
+  jakarta/validation/constraints/Past: {all_members: true}
+  jakarta/validation/constraints/PastOrPresent: {all_members: true}
+  jakarta/validation/constraints/Pattern: {all_members: true}
+  jakarta/validation/constraints/Pattern$Flag: {all_members: true}
+  jakarta/validation/constraints/Positive: {all_members: true}
+  jakarta/validation/constraints/PositiveOrZero: {all_members: true}
+  jakarta/validation/constraints/Size: {all_members: true}
+  org/springframework/validation/annotation/Validated: {all_members: true}
+
+  # --- a custom constraint's validator --------------------------------------------
+  # An application class implements it; its isValid is called through
+  # web.Custom(validator).
+  jakarta/validation/ConstraintValidator:
+    go: web.ConstraintValidator
+    members:
+      "isValid(Ljava/lang/Object;Ljakarta/validation/ConstraintValidatorContext;)Z": {go: "$recv.IsValid($0, $1)"}
+  jakarta/validation/ConstraintValidatorContext:
+    go: "*web.ConstraintValidatorContext"
+    members:
+      "disableDefaultConstraintViolation()V": {go: DisableDefaultConstraintViolation}
+      "getDefaultConstraintMessageTemplate()Ljava/lang/String;": {go: GetDefaultConstraintMessageTemplate}
+      "buildConstraintViolationWithTemplate(Ljava/lang/String;)Ljakarta/validation/ConstraintValidatorContext$ConstraintViolationBuilder;": {go: BuildConstraintViolationWithTemplate}
+  jakarta/validation/ConstraintValidatorContext$ConstraintViolationBuilder:
+    go: "*web.ConstraintViolationBuilder"
+    members:
+      "addConstraintViolation()Ljakarta/validation/ConstraintValidatorContext;": {go: AddConstraintViolation}

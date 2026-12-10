@@ -1,0 +1,301 @@
+# Model entries for Spring MVC (spring-web, spring-webmvc), the servlet
+# request as handlers see it, and the OpenAPI annotations generated API
+# interfaces carry. The Go side is rt/web, with rt/web/webjava where a
+# member's value is a type of rt/java; rt/web/README.md says what is
+# implemented, what is refused by name, and how it is held to exchanges
+# recorded from real Spring Boot.
+#
+# The mapping annotations are consumed by the witness and the generator:
+# they never appear as values in translated code. A member that is not
+# listed is not modelled, so code that calls it does not convert.
+#
+# Conventions (rt/web/README.md, "For the generator"):
+#  - HttpStatus and HttpStatusCode are web.HttpStatus, the status code.
+#  - A URI crosses as its text: setLocation(uri) is Set("Location", uri.toString()).
+#  - An exception of Spring MVC's own reaches translated code through
+#    webjava.Throwable, as a Java throwable with Spring's class.
+#  - HttpServletRequest is rt/security's interface of that name: the
+#    web pack's request satisfies it through webjava.Request.
+pack: spring-web
+imports:
+  java: rt/java
+  web: rt/web
+  webjava: rt/web/webjava
+  security: rt/security
+
+x-headers-builder: &headers-builder
+  "header(Ljava/lang/String;[Ljava/lang/String;)Lorg/springframework/http/ResponseEntity$HeadersBuilder;": {go: "$recv.Header($0, $1...)"}
+  "location(Ljava/net/URI;)Lorg/springframework/http/ResponseEntity$HeadersBuilder;": {go: "$recv.Location($0.ToString())"}
+  "eTag(Ljava/lang/String;)Lorg/springframework/http/ResponseEntity$HeadersBuilder;": {go: ETag}
+  "build()Lorg/springframework/http/ResponseEntity;": {go: Build}
+
+x-uri-builder: &uri-builder
+  "path(Ljava/lang/String;)Lorg/springframework/web/util/UriComponentsBuilder;": {go: Path}
+  "replacePath(Ljava/lang/String;)Lorg/springframework/web/util/UriComponentsBuilder;": {go: ReplacePath}
+  "build()Lorg/springframework/web/util/UriComponents;": {go: Build}
+  "buildAndExpand([Ljava/lang/Object;)Lorg/springframework/web/util/UriComponents;": {go: "$recv.BuildAndExpand($0...)"}
+
+types:
+  # --- annotations the witness and the generators consume -------------------
+  org/springframework/web/bind/annotation/RestController: {all_members: true}
+  org/springframework/web/bind/annotation/ControllerAdvice: {all_members: true}
+  org/springframework/web/bind/annotation/RestControllerAdvice: {all_members: true}
+  org/springframework/web/bind/annotation/RequestMapping: {all_members: true}
+  org/springframework/web/bind/annotation/GetMapping: {all_members: true}
+  org/springframework/web/bind/annotation/PostMapping: {all_members: true}
+  org/springframework/web/bind/annotation/PutMapping: {all_members: true}
+  org/springframework/web/bind/annotation/DeleteMapping: {all_members: true}
+  org/springframework/web/bind/annotation/PatchMapping: {all_members: true}
+  org/springframework/web/bind/annotation/RequestMethod: {all_members: true}
+  org/springframework/web/bind/annotation/PathVariable: {all_members: true}
+  org/springframework/web/bind/annotation/RequestParam: {all_members: true}
+  org/springframework/web/bind/annotation/RequestHeader: {all_members: true}
+  org/springframework/web/bind/annotation/CookieValue: {all_members: true}
+  org/springframework/web/bind/annotation/RequestBody: {all_members: true}
+  org/springframework/web/bind/annotation/ResponseBody: {all_members: true}
+  org/springframework/web/bind/annotation/ResponseStatus: {all_members: true}
+  org/springframework/web/bind/annotation/ExceptionHandler: {all_members: true}
+  org/springframework/web/bind/annotation/CrossOrigin: {all_members: true}
+  org/springframework/web/bind/annotation/ValueConstants: {all_members: true}
+  org/springframework/stereotype/Controller: {all_members: true}
+  org/springframework/format/annotation/DateTimeFormat: {all_members: true}
+  org/springframework/format/annotation/DateTimeFormat$ISO: {all_members: true}
+
+  # --- OpenAPI (Swagger) annotations: documentation only. springdoc reads
+  # them to publish the API description; nothing in request handling
+  # does, so they change no response this pack produces.
+  io/swagger/v3/oas/annotations/Operation: {all_members: true}
+  io/swagger/v3/oas/annotations/Parameter: {all_members: true}
+  io/swagger/v3/oas/annotations/Parameters: {all_members: true}
+  io/swagger/v3/oas/annotations/Hidden: {all_members: true}
+  io/swagger/v3/oas/annotations/OpenAPIDefinition: {all_members: true}
+  io/swagger/v3/oas/annotations/ExternalDocumentation: {all_members: true}
+  io/swagger/v3/oas/annotations/tags/Tag: {all_members: true}
+  io/swagger/v3/oas/annotations/tags/Tags: {all_members: true}
+  io/swagger/v3/oas/annotations/responses/ApiResponse: {all_members: true}
+  io/swagger/v3/oas/annotations/responses/ApiResponses: {all_members: true}
+  io/swagger/v3/oas/annotations/media/Content: {all_members: true}
+  io/swagger/v3/oas/annotations/media/Schema: {all_members: true}
+  io/swagger/v3/oas/annotations/media/Schema$RequiredMode: {all_members: true}
+  io/swagger/v3/oas/annotations/media/Schema$AccessMode: {all_members: true}
+  io/swagger/v3/oas/annotations/media/Schema$AdditionalPropertiesValue: {all_members: true}
+  io/swagger/v3/oas/annotations/media/ArraySchema: {all_members: true}
+  io/swagger/v3/oas/annotations/media/ExampleObject: {all_members: true}
+  io/swagger/v3/oas/annotations/media/Encoding: {all_members: true}
+  io/swagger/v3/oas/annotations/parameters/RequestBody: {all_members: true}
+  io/swagger/v3/oas/annotations/enums/ParameterIn: {all_members: true}
+  io/swagger/v3/oas/annotations/enums/ParameterStyle: {all_members: true}
+  io/swagger/v3/oas/annotations/enums/Explode: {all_members: true}
+  io/swagger/v3/oas/annotations/security/SecurityRequirement: {all_members: true}
+  io/swagger/v3/oas/annotations/security/SecurityRequirements: {all_members: true}
+  io/swagger/v3/oas/annotations/security/SecurityScheme: {all_members: true}
+  io/swagger/v3/oas/annotations/headers/Header: {all_members: true}
+  io/swagger/v3/oas/annotations/links/Link: {all_members: true}
+  io/swagger/v3/oas/annotations/extensions/Extension: {all_members: true}
+  io/swagger/v3/oas/annotations/extensions/ExtensionProperty: {all_members: true}
+
+  # --- status ------------------------------------------------------------------
+  org/springframework/http/HttpStatusCode:
+    go: web.HttpStatus
+    members:
+      "value()I": {go: Value}
+      "is1xxInformational()Z": {go: Is1xxInformational}
+      "is2xxSuccessful()Z": {go: Is2xxSuccessful}
+      "is3xxRedirection()Z": {go: Is3xxRedirection}
+      "is4xxClientError()Z": {go: Is4xxClientError}
+      "is5xxServerError()Z": {go: Is5xxServerError}
+      "isError()Z": {go: IsError}
+      "valueOf(I)Lorg/springframework/http/HttpStatusCode;": {go: "web.HttpStatus($0)"}
+  org/springframework/http/HttpStatus:
+    go: web.HttpStatus
+    supers: [org/springframework/http/HttpStatusCode]
+    members:
+      "value()I": {go: Value}
+      "getReasonPhrase()Ljava/lang/String;": {go: GetReasonPhrase}
+      "name()Ljava/lang/String;": {go: Name}
+      "toString()Ljava/lang/String;": {go: ToString}
+      "valueOf(I)Lorg/springframework/http/HttpStatus;": {go: "web.HttpStatusValueOf($0)"}
+      CONTINUE: {go: "web.HttpStatus(100)"}
+      SWITCHING_PROTOCOLS: {go: "web.HttpStatus(101)"}
+      PROCESSING: {go: "web.HttpStatus(102)"}
+      EARLY_HINTS: {go: "web.HttpStatus(103)"}
+      OK: {go: "web.HttpStatus(200)"}
+      CREATED: {go: "web.HttpStatus(201)"}
+      ACCEPTED: {go: "web.HttpStatus(202)"}
+      NON_AUTHORITATIVE_INFORMATION: {go: "web.HttpStatus(203)"}
+      NO_CONTENT: {go: "web.HttpStatus(204)"}
+      RESET_CONTENT: {go: "web.HttpStatus(205)"}
+      PARTIAL_CONTENT: {go: "web.HttpStatus(206)"}
+      MULTI_STATUS: {go: "web.HttpStatus(207)"}
+      ALREADY_REPORTED: {go: "web.HttpStatus(208)"}
+      IM_USED: {go: "web.HttpStatus(226)"}
+      MULTIPLE_CHOICES: {go: "web.HttpStatus(300)"}
+      MOVED_PERMANENTLY: {go: "web.HttpStatus(301)"}
+      FOUND: {go: "web.HttpStatus(302)"}
+      SEE_OTHER: {go: "web.HttpStatus(303)"}
+      NOT_MODIFIED: {go: "web.HttpStatus(304)"}
+      USE_PROXY: {go: "web.HttpStatus(305)"}
+      TEMPORARY_REDIRECT: {go: "web.HttpStatus(307)"}
+      PERMANENT_REDIRECT: {go: "web.HttpStatus(308)"}
+      BAD_REQUEST: {go: "web.HttpStatus(400)"}
+      UNAUTHORIZED: {go: "web.HttpStatus(401)"}
+      PAYMENT_REQUIRED: {go: "web.HttpStatus(402)"}
+      FORBIDDEN: {go: "web.HttpStatus(403)"}
+      NOT_FOUND: {go: "web.HttpStatus(404)"}
+      METHOD_NOT_ALLOWED: {go: "web.HttpStatus(405)"}
+      NOT_ACCEPTABLE: {go: "web.HttpStatus(406)"}
+      PROXY_AUTHENTICATION_REQUIRED: {go: "web.HttpStatus(407)"}
+      REQUEST_TIMEOUT: {go: "web.HttpStatus(408)"}
+      CONFLICT: {go: "web.HttpStatus(409)"}
+      GONE: {go: "web.HttpStatus(410)"}
+      LENGTH_REQUIRED: {go: "web.HttpStatus(411)"}
+      PRECONDITION_FAILED: {go: "web.HttpStatus(412)"}
+      PAYLOAD_TOO_LARGE: {go: "web.HttpStatus(413)"}
+      URI_TOO_LONG: {go: "web.HttpStatus(414)"}
+      UNSUPPORTED_MEDIA_TYPE: {go: "web.HttpStatus(415)"}
+      REQUESTED_RANGE_NOT_SATISFIABLE: {go: "web.HttpStatus(416)"}
+      EXPECTATION_FAILED: {go: "web.HttpStatus(417)"}
+      I_AM_A_TEAPOT: {go: "web.HttpStatus(418)"}
+      INSUFFICIENT_SPACE_ON_RESOURCE: {go: "web.HttpStatus(419)"}
+      METHOD_FAILURE: {go: "web.HttpStatus(420)"}
+      DESTINATION_LOCKED: {go: "web.HttpStatus(421)"}
+      UNPROCESSABLE_ENTITY: {go: "web.HttpStatus(422)"}
+      LOCKED: {go: "web.HttpStatus(423)"}
+      FAILED_DEPENDENCY: {go: "web.HttpStatus(424)"}
+      TOO_EARLY: {go: "web.HttpStatus(425)"}
+      UPGRADE_REQUIRED: {go: "web.HttpStatus(426)"}
+      PRECONDITION_REQUIRED: {go: "web.HttpStatus(428)"}
+      TOO_MANY_REQUESTS: {go: "web.HttpStatus(429)"}
+      REQUEST_HEADER_FIELDS_TOO_LARGE: {go: "web.HttpStatus(431)"}
+      UNAVAILABLE_FOR_LEGAL_REASONS: {go: "web.HttpStatus(451)"}
+      INTERNAL_SERVER_ERROR: {go: "web.HttpStatus(500)"}
+      NOT_IMPLEMENTED: {go: "web.HttpStatus(501)"}
+      BAD_GATEWAY: {go: "web.HttpStatus(502)"}
+      SERVICE_UNAVAILABLE: {go: "web.HttpStatus(503)"}
+      GATEWAY_TIMEOUT: {go: "web.HttpStatus(504)"}
+      HTTP_VERSION_NOT_SUPPORTED: {go: "web.HttpStatus(505)"}
+      VARIANT_ALSO_NEGOTIATES: {go: "web.HttpStatus(506)"}
+      INSUFFICIENT_STORAGE: {go: "web.HttpStatus(507)"}
+      LOOP_DETECTED: {go: "web.HttpStatus(508)"}
+      BANDWIDTH_LIMIT_EXCEEDED: {go: "web.HttpStatus(509)"}
+      NOT_EXTENDED: {go: "web.HttpStatus(510)"}
+      NETWORK_AUTHENTICATION_REQUIRED: {go: "web.HttpStatus(511)"}
+
+  # --- headers and entities --------------------------------------------------
+  org/springframework/http/HttpHeaders:
+    go: "*web.HttpHeaders"
+    members:
+      "<init>()V": {go: "web.NewHttpHeaders()"}
+      "add(Ljava/lang/String;Ljava/lang/String;)V": {go: Add}
+      "set(Ljava/lang/String;Ljava/lang/String;)V": {go: Set}
+      "getFirst(Ljava/lang/String;)Ljava/lang/String;": {go: GetFirst}
+      "setLocation(Ljava/net/URI;)V": {go: "$recv.Set(\"Location\", $0.ToString())"}
+  # Spring 6's HttpHeaders is a MultiValueMap and ResponseEntity's
+  # constructors take one; HttpHeaders is the only one this pack has.
+  org/springframework/util/MultiValueMap:
+    go: "*web.HttpHeaders"
+  org/springframework/http/ResponseEntity:
+    go: "*web.ResponseEntity"
+    members:
+      "<init>(Lorg/springframework/http/HttpStatusCode;)V": {go: "web.EntityOf(nil, nil, int($0))"}
+      "<init>(Ljava/lang/Object;Lorg/springframework/http/HttpStatusCode;)V": {go: "web.EntityOf($0, nil, int($1))"}
+      # Spring 6 declares the headers as a MultiValueMap, Spring 7 as HttpHeaders.
+      "<init>(Lorg/springframework/util/MultiValueMap;Lorg/springframework/http/HttpStatusCode;)V": {go: "web.EntityOf(nil, $0, int($1))"}
+      "<init>(Ljava/lang/Object;Lorg/springframework/util/MultiValueMap;Lorg/springframework/http/HttpStatusCode;)V": {go: "web.EntityOf($0, $1, int($2))"}
+      "<init>(Lorg/springframework/http/HttpHeaders;Lorg/springframework/http/HttpStatusCode;)V": {go: "web.EntityOf(nil, $0, int($1))"}
+      "<init>(Ljava/lang/Object;Lorg/springframework/http/HttpHeaders;Lorg/springframework/http/HttpStatusCode;)V": {go: "web.EntityOf($0, $1, int($2))"}
+      "status(Lorg/springframework/http/HttpStatusCode;)Lorg/springframework/http/ResponseEntity$BodyBuilder;": {go: "web.EntityStatus(int($0))"}
+      "status(I)Lorg/springframework/http/ResponseEntity$BodyBuilder;": {go: "web.EntityStatus(int($0))"}
+      "ok()Lorg/springframework/http/ResponseEntity$BodyBuilder;": {go: "web.EntityStatus(200)"}
+      "ok(Ljava/lang/Object;)Lorg/springframework/http/ResponseEntity;": {go: "web.EntityStatus(200).Body($0)"}
+      "created(Ljava/net/URI;)Lorg/springframework/http/ResponseEntity$BodyBuilder;": {go: "web.EntityStatus(201).Location($0.ToString())"}
+      "accepted()Lorg/springframework/http/ResponseEntity$BodyBuilder;": {go: "web.EntityStatus(202)"}
+      "noContent()Lorg/springframework/http/ResponseEntity$HeadersBuilder;": {go: "web.EntityStatus(204)"}
+      "badRequest()Lorg/springframework/http/ResponseEntity$BodyBuilder;": {go: "web.EntityStatus(400)"}
+      "notFound()Lorg/springframework/http/ResponseEntity$HeadersBuilder;": {go: "web.EntityStatus(404)"}
+      "unprocessableEntity()Lorg/springframework/http/ResponseEntity$BodyBuilder;": {go: "web.EntityStatus(422)"}
+      "internalServerError()Lorg/springframework/http/ResponseEntity$BodyBuilder;": {go: "web.EntityStatus(500)"}
+      "getStatusCode()Lorg/springframework/http/HttpStatusCode;": {go: GetStatusCode}
+      "getBody()Ljava/lang/Object;": {go: GetBody}
+      "getHeaders()Lorg/springframework/http/HttpHeaders;": {go: GetHeaders}
+  org/springframework/http/ResponseEntity$HeadersBuilder:
+    go: "*web.EntityBuilder"
+    members: *headers-builder
+  org/springframework/http/ResponseEntity$BodyBuilder:
+    go: "*web.EntityBuilder"
+    supers: [org/springframework/http/ResponseEntity$HeadersBuilder]
+    members:
+      <<: *headers-builder
+      "body(Ljava/lang/Object;)Lorg/springframework/http/ResponseEntity;": {go: Body}
+  org/springframework/http/ProblemDetail:
+    go: "*web.ProblemDetail"
+    members:
+      "forStatus(Lorg/springframework/http/HttpStatusCode;)Lorg/springframework/http/ProblemDetail;": {go: "web.ProblemForStatus(int($0))"}
+      "forStatus(I)Lorg/springframework/http/ProblemDetail;": {go: "web.ProblemForStatus(int($0))"}
+      "forStatusAndDetail(Lorg/springframework/http/HttpStatusCode;Ljava/lang/String;)Lorg/springframework/http/ProblemDetail;": {go: "web.ProblemForStatusAndDetail(int($0), $1)"}
+      "setType(Ljava/net/URI;)V": {go: "$recv.SetType($0.ToString())"}
+      "setTitle(Ljava/lang/String;)V": {go: SetTitle}
+      "setDetail(Ljava/lang/String;)V": {go: SetDetail}
+      "setStatus(I)V": {go: SetStatus}
+      "setInstance(Ljava/net/URI;)V": {go: "$recv.SetInstance($0.ToString())"}
+      "setProperty(Ljava/lang/String;Ljava/lang/Object;)V": {go: SetProperty}
+      "getTitle()Ljava/lang/String;": {go: GetTitle}
+      "getDetail()Ljava/lang/String;": {go: GetDetail}
+      "getStatus()I": {go: GetStatus}
+
+  # --- building a URI from the current request -----------------------------
+  org/springframework/web/util/UriComponentsBuilder:
+    go: "*web.UriComponentsBuilder"
+    members: *uri-builder
+  org/springframework/web/servlet/support/ServletUriComponentsBuilder:
+    go: "*web.UriComponentsBuilder"
+    supers: [org/springframework/web/util/UriComponentsBuilder]
+    members:
+      <<: *uri-builder
+      "fromCurrentContextPath()Lorg/springframework/web/servlet/support/ServletUriComponentsBuilder;": {go: "web.FromCurrentContextPath($th)", thread: true}
+      "fromCurrentRequestUri()Lorg/springframework/web/servlet/support/ServletUriComponentsBuilder;": {go: "web.FromCurrentRequestUri($th)", thread: true}
+  org/springframework/web/util/UriComponents:
+    go: "*web.UriComponents"
+    members:
+      "getPath()Ljava/lang/String;": {go: GetPath}
+      "toUriString()Ljava/lang/String;": {go: ToUriString}
+      "toUri()Ljava/net/URI;": {go: "java.URICreate($recv.ToUriString())"}
+
+  # --- binding errors, as exception handlers read them ------------------------
+  org/springframework/web/bind/MethodArgumentNotValidException:
+    go: "*webjava.MethodArgumentNotValidException"
+    supers: [java/lang/Exception]
+    members:
+      "getBindingResult()Lorg/springframework/validation/BindingResult;": {go: GetBindingResult}
+  org/springframework/validation/BindingResult:
+    go: "*web.BindingResult"
+    members:
+      "hasErrors()Z": {go: HasErrors}
+      "getErrorCount()I": {go: GetErrorCount}
+      "getObjectName()Ljava/lang/String;": {go: GetObjectName}
+      "getFieldErrors()Ljava/util/List;": {go: "webjava.FieldErrors($recv)"}
+  org/springframework/validation/FieldError:
+    go: "*web.FieldError"
+    members:
+      "getField()Ljava/lang/String;": {go: GetField}
+      "getRejectedValue()Ljava/lang/Object;": {go: GetRejectedValue}
+      "getDefaultMessage()Ljava/lang/String;": {go: GetDefaultMessage}
+      "getObjectName()Ljava/lang/String;": {go: GetObjectName}
+      "getCode()Ljava/lang/String;": {go: GetCode}
+
+  # --- the servlet request, as a handler parameter ----------------------------
+  jakarta/servlet/http/HttpServletRequest:
+    go: security.HttpServletRequest
+    members:
+      "getMethod()Ljava/lang/String;": {go: GetMethod}
+      "getRequestURI()Ljava/lang/String;": {go: GetRequestURI}
+      "getRequestURL()Ljava/lang/StringBuffer;": {go: "webjava.RequestURL($recv)"}
+      "getContextPath()Ljava/lang/String;": {go: GetContextPath}
+      "getServletPath()Ljava/lang/String;": {go: GetServletPath}
+      "getQueryString()Ljava/lang/String;": {go: GetQueryString}
+      "getHeader(Ljava/lang/String;)Ljava/lang/String;": {go: GetHeader}
+      "getParameter(Ljava/lang/String;)Ljava/lang/String;": {go: GetParameter}
+      "getScheme()Ljava/lang/String;": {go: GetScheme}
+      "getServerName()Ljava/lang/String;": {go: GetServerName}
+      "getServerPort()I": {go: GetServerPort}
+      "getRemoteAddr()Ljava/lang/String;": {go: GetRemoteAddr}

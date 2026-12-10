@@ -322,7 +322,19 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 	if sendBack {
 		return nil, errReplan
 	}
-	constrained, single := st.constrainQuestions(wplan, assertedKeys)
+	// With no operation converted nothing in the binary reads a key and
+	// the binary only proxies: a constrain decision is not asked (its
+	// fingerprint would be of an empty wiring) and keeps its place.
+	constrained, single := map[string][]string{}, ""
+	if len(opNames) > 0 {
+		constrained, single = st.constrainQuestions(wplan, assertedKeys)
+	} else {
+		for _, d := range st.decisionsFile.Decisions {
+			if strings.HasPrefix(d.ID, "key:") || d.ID == "region:single-point" {
+				st.Resolver.Used(d.ID)
+			}
+		}
+	}
 	for k, vs := range assertedKeys {
 		if prev, ok := constrained[k]; ok {
 			// Both a constrain decision and an assertion limit the key:

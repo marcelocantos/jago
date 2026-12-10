@@ -17,42 +17,47 @@ clerk's suite and reference are in
 | [stand-go.yaml](stand-go.yaml) | the candidate stand: `jago hybrid` with the generated binary in front of the jar |
 | [reports/reference-proxy-only.json](reports/reference-proxy-only.json) | the clerk's suite against that stand, nothing converted |
 | [reports/t8-wiring.json](reports/t8-wiring.json) | the wiring check against seven witness boots |
-| [experiment-jpa-tm/](experiment-jpa-tm) | an experiment with one replacement decision; not the reference build |
 
 ## Result
 
-All three operations stay on Java.
+Measured on 11 December 2026 with the decisions file set to convert the
+three operations under study (`jago build -provisional -inputs
+"$JAGO_INPUTS" pilots/petclinic-rest/jago.yaml`, JDK 21; provisional
+because of the two participant assertions in
+[decisions.yaml](decisions.yaml)):
 
-| Operation | Lane | First blocker |
+| Operation | Stage reached | Stop |
 |---|---|---|
-| `POST /api/owners` | java | under the reference configuration Spring's transaction manager is `org.springframework.orm.jpa.JpaTransactionManager` (`HibernateJpaConfiguration#transactionManager`), which no pack implements; the handler's `@Transactional` service method needs it |
-| `POST /api/owners/{ownerId}/pets/{petId}/visits` | java | the same |
-| `GET /api/owners` | java | the same (`findAllOwners` is `@Transactional(readOnly = true)`) |
+| `GET /api/owners` | 5 (generate) | rt/json refuses the application's `ObjectMapper`: `json: not implemented: SerializationFeature.APPLY_JSON_INCLUDE_FOR_CONTAINERS (a feature this pack has no record of)` |
+| `POST /api/owners` | 5 | the same |
+| `POST /api/owners/{ownerId}/pets/{petId}/visits` | 5 | the same |
 
-Behind that, every converted HTTP operation would stop at the
-application's `ObjectMapper`: rt/json has no record of Jackson 3.1's
-`SerializationFeature.APPLY_JSON_INCLUDE_FOR_CONTAINERS`,
+All three close at stage 1, their wiring holds under the reference
+configuration (the JPA transaction manager is `rt/jdbc`'s
+`NewJpaTransactionManager`), and their closures translate with no
+diagnostic (stage 4). The mapper's configuration is global, so rt/json's
+refusal keeps every converted HTTP operation on Java (G11); it is the
+first and only stop. Jackson 3.1's features rt/json has no record of
+(measured from the witness's dump): `SerializationFeature.APPLY_JSON_INCLUDE_FOR_CONTAINERS`,
 `DeserializationFeature.IGNORE_ABSTRACT_TYPES_FOR_DEDUCTION`,
 `USE_NULL_FOR_EMPTY_UNWRAPPED`, `USE_NULL_FOR_MISSING_REFERENCE_VALUES`,
 `MapperFeature.INFER_RECORD_GETTERS_FROM_COMPONENTS_ONLY`,
 `WRAPPERS_DEFAULT_TO_NULL`, `DateTimeFeature.TRUNCATE_TO_MSECS_ON_READ`,
-`TRUNCATE_TO_MSECS_ON_WRITE`, `WRITE_UTC_AS_OFFSET`, nor of
-`StreamReadConstraints.maxStringLength = 100000000` (measured by the
-experiment's build). rt/web was recorded on Boot 4.0 (Spring MVC 7.0);
-this jar is Spring MVC 7.1, whose differences rt/security's README
-names (`OPTIONS` and `QUERY`, a relative `Location`).
+`TRUNCATE_TO_MSECS_ON_WRITE`, `WRITE_UTC_AS_OFFSET`, and
+`StreamReadConstraints.maxStringLength = 100000000`.
 
-Before those, the closures of all three operations closed at stage 1
-once the region set the JPA repositories inactive, their wiring planned
-and their code translated with no diagnostic and compiled
-(experiment-jpa-tm, before the JSON check existed).
-
-The reference build therefore converts nothing; the binary is a proxy.
-The clerk's suite replayed against that stand: **PASS, 17 passed, 0
-failed, 0 errors** (cv job 1092,
-[reports/reference-proxy-only.json](reports/reference-proxy-only.json)).
-That shows the stand and the upstream proxy change nothing the oracle
-compares; it is not evidence about converted code.
+A diagnostic build with that one refusal switched off (a scratch copy,
+never committed, never given to the oracle) completed every stage and
+compiled; its binary built its wiring at startup (29 beans) and stopped
+only at rt/json's mapper. So the mapper is the one stop between these
+operations and an oracle verdict. Its wiring against Spring's (`jago
+wiringcheck -bin`): reference, virtual threads and management port
+differ only by the 21 application beans of operations left on Java and
+by `springSecurityFilterChain`'s factory (Spring 7.2 registers it with
+no factory method; the static universe reads
+`WebSecurityConfiguration#springSecurityFilterChain`);
+`spring.jpa.open-in-view=true` and `petclinic.security.enable=false`
+are refused at startup, naming the key.
 
 ## The wiring check (T8)
 
@@ -76,14 +81,8 @@ over the five witness boots of [witness-variants.sh](witness-variants.sh)
 The first check's "equal" on all of these was the artefact of comparing
 names in the intersection with the wiring's candidates (finding
 F-wiringcheck-intersection). T8 cannot be met here until operations
-convert. The experiment (`experiment-jpa-tm`, `-provisional`) stops at
-six open questions before any comparison: the three condition
-assertions (their conditions' reads are not derivable from their code,
-G15), `key:petclinic.security.enable` (its fingerprint now covers the
-guards that read it, which the experiment's wiring has), and two
-definition-phase participants no pack models
-(`JpaRepositoriesImportSelector`, the `webMvcObservationFilter`
-registration).
+convert; the Result section above says what the converting build's
+wiring compares as.
 
 ## Commands
 

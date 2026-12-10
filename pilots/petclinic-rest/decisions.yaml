@@ -1,16 +1,17 @@
 # Copyright 2026 Marcelo Cantos
 # SPDX-License-Identifier: Apache-2.0
 #
-# The decisions file of spring-petclinic-rest (a corpus service, J20).
-# Proposed by the generator maker. The keep-on-java and constrain
-# decisions are risk-free. The three assertions are risky and stale
-# while nothing converts: jago build honours one only with an oracle
-# report of this very build that covers every converted operation the
-# condition guards, accepted by a reviewer other than its author
-# (internal/gen/DECISIONS.md G19), and only for a condition whose reads
-# the build derives from its code (G15). The fingerprints were
-# re-recorded with `jago decide -refresh` after the class-file digest
-# came to cover bootstrap methods (commit 4b019085).
+# The decisions file of spring-petclinic-rest (a corpus service, J20),
+# set to convert the three operations under study: GET /api/owners,
+# POST /api/owners and POST /api/owners/{ownerId}/pets/{petId}/visits
+# carry no decision; every other operation is kept on Java (risk-free).
+# Proposed by the generator maker (Claude Opus 5.5); not accepted by it.
+# The two participant assertions are RISKY: jago build honours them only
+# with -provisional (and says so in the plan, REGION.md and the binary's
+# banner) until an oracle report of the build covers every converted
+# operation and a reviewer other than their author accepts them. The
+# three condition assertions are stale: the build now reads those
+# conditions itself (internal/gen/DECISIONS.md G27).
 schema: 1
 decisions:
     - id: condition:org.springframework.boot.autoconfigure.condition.OnJndiCondition
@@ -36,7 +37,7 @@ decisions:
       reason: Holds only when no SecurityFilterChain bean exists; the application declares one under petclinic.security.enable=true (BasicAuthenticationConfig) and under false (DisableSecurityConfig). Sound only with petclinic.security.enable constrained to the values that register a chain (key:petclinic.security.enable).
     - id: key:petclinic.security.enable
       kind: constrain
-      fingerprint: f0ec42372aeb54bff490cffac90700dda94e1248cf835c3110dc62f660fa1f6f
+      fingerprint: c016a32c1c4fe9f99fe91e0d19500e0ed3137a2d4c00ffd59d94859849988d2c
       answer:
         allowed:
             - "true"
@@ -77,11 +78,6 @@ decisions:
       fingerprint: 7962d0a2ad18e67ddfdbbd380984ce569c4d5c6be163604e1db9240efe7e2ba4
       by: generator maker (Claude Opus 5.5)
       reason: 'does not close: framework-type jakarta/transaction/Transactional'
-    - id: op:GET /api/owners
-      kind: keep-on-java
-      fingerprint: e0ed1af18b982b69da8f4965e7c1a0558b5d405c0e1a89fb0f67bb4e1cbf3c8b
-      by: generator maker (Claude Opus 5.5)
-      reason: 'blocked at stage 3: under the reference configuration Spring registers org.springframework.orm.jpa.JpaTransactionManager (HibernateJpaConfiguration#transactionManager, declared type PlatformTransactionManager) because spring-boot-starter-data-jpa is on the class path, and no pack implements that bean; the operation''s @Transactional service methods need it'
     - id: op:GET /api/owners/{ownerId}
       kind: keep-on-java
       fingerprint: 350089ca0f70f04b8da693a582a347b52d153b2747dc75e3529f106cc70242c0
@@ -152,21 +148,11 @@ decisions:
       fingerprint: 5e50f30376b0c055f025e535494f152feb87de1ed24c711610a59b33c4cbb8d1
       by: generator maker (Claude Opus 5.5)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
-    - id: op:POST /api/owners
-      kind: keep-on-java
-      fingerprint: d2d06e2a8d2ed9a5d9e6e932487132a3f6ccf77846efae9c7e8c5109ae028313
-      by: generator maker (Claude Opus 5.5)
-      reason: 'blocked at stage 3: under the reference configuration Spring registers org.springframework.orm.jpa.JpaTransactionManager (HibernateJpaConfiguration#transactionManager, declared type PlatformTransactionManager) because spring-boot-starter-data-jpa is on the class path, and no pack implements that bean; the operation''s @Transactional service methods need it'
     - id: op:POST /api/owners/{ownerId}/pets
       kind: keep-on-java
       fingerprint: 9afb5cb81e87fcfd30857a9fcd83b3a1746ce90538533227dd7305077c8918b7
       by: generator maker (Claude Opus 5.5)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
-    - id: op:POST /api/owners/{ownerId}/pets/{petId}/visits
-      kind: keep-on-java
-      fingerprint: d500bdb21b3a2040155b65f8ffac3f1f738f090b9e9a0dab3c189983a3fe878c
-      by: generator maker (Claude Opus 5.5)
-      reason: 'blocked at stage 3: under the reference configuration Spring registers org.springframework.orm.jpa.JpaTransactionManager (HibernateJpaConfiguration#transactionManager, declared type PlatformTransactionManager) because spring-boot-starter-data-jpa is on the class path, and no pack implements that bean; the operation''s @Transactional service methods need it'
     - id: op:POST /api/pettypes
       kind: keep-on-java
       fingerprint: d6d7d64f09e0bd496260ec0367a87f202952be28c60a8a222fc48bf54ec618ce
@@ -227,3 +213,17 @@ decisions:
       fingerprint: 63984144821a6dd27b05be65ce1411b6371103c8affff0ae492095a01bc64c09
       by: generator maker (Claude Opus 5.5)
       reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
+    - id: participant:org.springframework.boot.data.jpa.autoconfigure.DataJpaRepositoriesAutoConfiguration$JpaRepositoriesImportSelector
+      kind: assertion
+      fingerprint: 1aff5ee1a5cc47182f20c8894f3f63a892c6df768455c720b20a89b9398f290b
+      answer:
+        holds: true
+      by: generator maker (Claude Opus 5.5)
+      reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers every converted operation and another reviewer accepts it. Claim: the JPA repositories registrar changes nothing GET /api/owners, POST /api/owners or POST /api/owners/{ownerId}/pets/{petId}/visits do under the jdbc profile. Under the reference configuration the witness saw it register no repository (Spring logged "Found 0 JPA repository interfaces"; the spring-data-jpa repositories are @Profile("spring-data-jpa")) and six infrastructure beans (jpaContext, jpaMappingContext, jpaSharedEM_entityManagerFactory, JpaMetamodelCacheCleanup, JpaEvaluationContextExtension, data-jpa.repository-aot-processor#0) that the operations'' closures do not reach.'
+    - id: participant:org.springframework.boot.webmvc.autoconfigure.WebMvcObservationAutoConfiguration#webMvcObservationFilter
+      kind: assertion
+      fingerprint: 48712abf6140e9b9dec9802a49bedd7e3ed2641f341e5c179b6f31c2be5b1f55
+      answer:
+        holds: true
+      by: generator maker (Claude Opus 5.5)
+      reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers every converted operation and another reviewer accepts it. Claim: the FilterRegistrationBean of ServerHttpObservationFilter records an observation (metrics, traces) of each exchange and changes neither the request nor the response a client or the database sees, so the converted operations behave the same without it. No pack records this filter; the oracle''s replay of the suite is the check.'

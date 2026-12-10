@@ -114,6 +114,11 @@ func runWiringCheck(args []string) error {
 			outp, err := cmd.Output()
 			if err != nil {
 				c.Refused = strings.TrimSpace(stderr.String())
+				for _, line := range strings.Split(c.Refused, "\n") {
+					if strings.Contains(line, "refusing to start") {
+						c.Refused = strings.TrimSpace(line)
+					}
+				}
 				if c.Refused == "" {
 					c.Refused = err.Error()
 				}

@@ -206,6 +206,12 @@ func CompareBeans(c *WiringCase, ix *spring.Index, model *packs.Model, plan *gen
 		case inG && !inS:
 			gr := g
 			c.Differences = append(c.Differences, BeanDiff{Name: name, Go: &gr, Why: "registered by Go, not by Spring"})
+		case inWiring[name] != nil && strings.HasPrefix(inWiring[name].Source, "jago/witness#"):
+			// A bean the witness saw with no static candidate, added to
+			// the wiring as presence only when a participant's
+			// assertion is honoured (G25): its name is what Go
+			// registers; its type and factory are Spring's own.
+			c.Equal++
 		default:
 			sr, gr := s, g
 			var whys []string

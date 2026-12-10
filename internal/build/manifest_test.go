@@ -36,7 +36,7 @@ func TestManifestRoots(t *testing.T) {
 
 // The committed pilot manifests name no machine's path.
 func TestPilotManifestsAreRooted(t *testing.T) {
-	for _, p := range []string{"../../pilots/petclinic-rest/jago.yaml", "../../pilots/petclinic-rest/experiment-jpa-tm/jago.yaml", "../../pilots/reitti/jago.yaml"} {
+	for _, p := range []string{"../../pilots/petclinic-rest/jago.yaml", "../../pilots/reitti/jago.yaml"} {
 		data, err := os.ReadFile(p)
 		if err != nil {
 			t.Fatal(err)

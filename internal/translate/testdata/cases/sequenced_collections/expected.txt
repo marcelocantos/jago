@@ -1,0 +1,39 @@
+ac [c, b, a] [a, b, c]
+[z, a, b, c, y] zy [a, b, c]
+[end, a, b, c, last] [last, c, b, a, end] lastend
+[3, 2, 1] 13
+NoSuchElementException | NoSuchElementException | NoSuchElementException
+UnsupportedOperationException | 2
+[3, 2, 1] 31 31
+[0, 1, 2, 3, 9, 7] [7, 9, 3, 2, 1, 0] 7 0 [1, 2, 3, 9] 4true
+[1, 3, 9] [1, 3, 9] true
+931 99
+bc [c, a, b] [b, a, c]
+[z, c, a, b, q] [q, b, a, c, z]
+[back, z, c, a, b, q, front] [front, q, b, a, c, z, back] frontback true
+backfront qz [c, a, b] 3true
+[c, b, new] [new, b, c] true 109157 109157
+[new, b, c][new, b, c]
+cnew[new, b, c]
+NoSuchElementException | NoSuchElementException | NoSuchElementException
+a=1 c=3 {c=3, b=2, a=1} {a=1, b=2, c=3}
+3 {c=30, a=1, b=2} 30 {a=1, b=2, c=31} null {z=0, a=1, b=2, c=31} null {z=0, a=1, b=2, c=31, y=9}
+UnsupportedOperationException: not supported
+z=0 y=9 {a=1, b=2, c=31}
+[a, b, c] [1, 2, 31] [a=1, b=2, c=31]
+{v=7, a=1, b=2, c=31, w=8, u=6} {u=6, w=8, c=31, b=2, a=1, v=7} u=6 v=7 [u, w, c, b, a, v][6, 8, 31, 2, 1, 7][u=6, w=8, c=31, b=2, a=1, v=7]
+vu [u, w, c, b, a, v] [6, 8, 31, 2, 1, 7] [u=6, w=8, c=31, b=2, a=1, v=7]
+v 6 {a=1, b=2, c=31, w=8}
+w=8 a=1 {b=2, c=31} 2false31
+UnsupportedOperationException | UnsupportedOperationException
+null | null | NoSuchElementException | NoSuchElementException
+c31b2
+b=2 {c=31, b=2}
+{c=31, b=2}
+1 5 [5, 3, 1] 5
+1 5 [3]
+UnsupportedOperationException | UnsupportedOperationException | NoSuchElementException | NoSuchElementException
+[10, 3] [3, 10]
+{c=3, b=2, a=1} a=1 c=3
+a=1 c=3 {c=3, b=2, a=1} a=1 c=3 {b=2}
+UnsupportedOperationException | UnsupportedOperationException

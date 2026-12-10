@@ -1,0 +1,664 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+package java
+
+// Sequenced collections (Java 21): SequencedCollection, SequencedSet and
+// SequencedMap. List and Deque already carry getFirst, getLast,
+// removeFirst, removeLast, addFirst and addLast; this file adds them to
+// LinkedHashSet, LinkedHashMap, TreeSet and the views the JDK hands out,
+// with the exception and null behaviour of the JDK 21 sources
+// (LinkedHashMap, LinkedHashSet, SequencedMap, SortedSet).
+
+const (
+	putNorm int8 = iota
+	putFirst
+	putLast
+)
+
+func noSuchElement() Throwable { return New0((*NoSuchElementException).Init0) }
+
+// afterNodeAccess is LinkedHashMap.afterNodeAccess (without access
+// order): putFirst and putLast move an existing entry.
+func (m *hashMapBase) afterNodeAccess(e *hashNode) {
+	if !m.linked {
+		return
+	}
+	switch {
+	case m.putMode == putLast && m.tail != e:
+		b, a := e.before, e.after
+		e.after = nil
+		if b == nil {
+			m.head = a
+		} else {
+			b.after = a
+		}
+		last := m.tail
+		if a != nil {
+			a.before = b
+		} else {
+			last = b
+		}
+		if last == nil {
+			m.head = e
+		} else {
+			e.before = last
+			last.after = e
+		}
+		m.tail = e
+		m.modCount++
+	case m.putMode == putFirst && m.head != e:
+		b, a := e.before, e.after
+		e.before = nil
+		if a == nil {
+			m.tail = b
+		} else {
+			a.before = b
+		}
+		first := m.head
+		if b != nil {
+			b.after = a
+		} else {
+			first = a
+		}
+		if first == nil {
+			m.tail = e
+		} else {
+			e.after = first
+			first.before = e
+		}
+		m.head = e
+		m.modCount++
+	}
+}
+
+// PutFirst is LinkedHashMap.putFirst.
+func (m *LinkedHashMap) PutFirst(k, v any) any {
+	defer func() { m.putMode = putNorm }()
+	m.putMode = putFirst
+	return m.Put(k, v)
+}
+
+// PutLast is LinkedHashMap.putLast.
+func (m *LinkedHashMap) PutLast(k, v any) any {
+	defer func() { m.putMode = putNorm }()
+	m.putMode = putLast
+	return m.Put(k, v)
+}
+
+// keyValueHolder is the entry SequencedMap's default firstEntry,
+// lastEntry, pollFirstEntry and pollLastEntry return (the JDK's
+// NullableKeyValueHolder): a copy that refuses setValue with "not
+// supported".
+type keyValueHolder struct{ key, value any }
+
+func (h *keyValueHolder) GetKey() any      { return h.key }
+func (h *keyValueHolder) GetValue() any    { return h.value }
+func (h *keyValueHolder) SetValue(any) any { panic(NewUnsupportedOperationException("not supported")) }
+func (h *keyValueHolder) Equals(o any) bool {
+	return entryEquals(h, o)
+}
+func (h *keyValueHolder) HashCode() int32  { return entryHash(h.key, h.value) }
+func (h *keyValueHolder) ToString() string { return canonical(Str(h.key) + "=" + Str(h.value)) }
+
+func snapshot(n *hashNode) MapEntry {
+	if n == nil {
+		return nil
+	}
+	return &keyValueHolder{key: n.key, value: n.value}
+}
+
+// FirstEntry is SequencedMap.firstEntry: an immutable copy of the entry.
+func (m *LinkedHashMap) FirstEntry() MapEntry { return snapshot(m.head) }
+
+// LastEntry is SequencedMap.lastEntry.
+func (m *LinkedHashMap) LastEntry() MapEntry { return snapshot(m.tail) }
+
+// PollFirstEntry is SequencedMap.pollFirstEntry.
+func (m *LinkedHashMap) PollFirstEntry() MapEntry {
+	n := m.head
+	if n == nil {
+		return nil
+	}
+	e := snapshot(n)
+	m.removeNode(n.key, false, nil)
+	return e
+}
+
+// PollLastEntry is SequencedMap.pollLastEntry.
+func (m *LinkedHashMap) PollLastEntry() MapEntry {
+	n := m.tail
+	if n == nil {
+		return nil
+	}
+	e := snapshot(n)
+	m.removeNode(n.key, false, nil)
+	return e
+}
+
+// seqView is one of a LinkedHashMap's sequenced views: the key set, the
+// values or the entries, in either direction.
+type seqView struct {
+	*mapView
+	base *hashMapBase
+	rev  bool
+}
+
+var (
+	linkedKeySetClass   = jdkClass("java.util.LinkedHashMap$LinkedKeySet", KindClass)
+	linkedValuesClass   = jdkClass("java.util.LinkedHashMap$LinkedValues", KindClass)
+	linkedEntrySetClass = jdkClass("java.util.LinkedHashMap$LinkedEntrySet", KindClass)
+	reverseSetClass     = jdkClass("java.util.LinkedHashSet$1ReverseLinkedHashSetView", KindClass)
+)
+
+func (m *hashMapBase) seqView(kind int, rev bool) *seqView {
+	pick := pickKey
+	switch kind {
+	case viewValues:
+		pick = pickValue
+	case viewEntries:
+		pick = func(n *hashNode) any { return n }
+	}
+	mv := &mapView{m: m.self, kind: kind}
+	mv.iter = func() Iterator {
+		if rev {
+			return &hashIterator{m: m, back: true, next: m.tail, expected: m.modCount, pick: pick}
+		}
+		return m.iterator(pick)
+	}
+	return &seqView{mapView: mv, base: m, rev: rev}
+}
+
+func (v *seqView) Class_() *Class {
+	switch v.kind {
+	case viewKeys:
+		return linkedKeySetClass
+	case viewValues:
+		return linkedValuesClass
+	}
+	return linkedEntrySetClass
+}
+
+func (v *seqView) end(first bool) *hashNode {
+	if first != v.rev {
+		return v.base.head
+	}
+	return v.base.tail
+}
+
+func (v *seqView) pick(n *hashNode) any {
+	switch v.kind {
+	case viewKeys:
+		return n.key
+	case viewValues:
+		return n.value
+	}
+	// LinkedEntrySet hands out the entry itself.
+	return n
+}
+
+func (v *seqView) GetFirst() any {
+	n := v.end(true)
+	if n == nil {
+		panic(noSuchElement())
+	}
+	return v.pick(n)
+}
+
+func (v *seqView) GetLast() any {
+	n := v.end(false)
+	if n == nil {
+		panic(noSuchElement())
+	}
+	return v.pick(n)
+}
+
+func (v *seqView) RemoveFirst() any {
+	n := v.end(true)
+	if n == nil {
+		panic(noSuchElement())
+	}
+	r := v.pick(n)
+	v.base.removeNode(n.key, false, nil)
+	return r
+}
+
+func (v *seqView) RemoveLast() any {
+	n := v.end(false)
+	if n == nil {
+		panic(noSuchElement())
+	}
+	r := v.pick(n)
+	v.base.removeNode(n.key, false, nil)
+	return r
+}
+
+func (v *seqView) AddFirst(any) { panic(unsupported()) }
+func (v *seqView) AddLast(any)  { panic(unsupported()) }
+
+// Reversed is SequencedCollection.reversed of the view.
+func (v *seqView) Reversed() Collection { return v.base.seqView(v.kind, !v.rev) }
+
+// The ToString, ToArray, Stream and ForEach of the embedded view use its
+// own iterator, which is the reversed one for a reversed view.
+
+// SequencedKeySet, SequencedValues and SequencedEntrySet are the
+// LinkedHashMap views with the sequenced methods.
+func (m *LinkedHashMap) SequencedKeySet() Collection   { return m.seqView(viewKeys, false) }
+func (m *LinkedHashMap) SequencedValues() Collection   { return m.seqView(viewValues, false) }
+func (m *LinkedHashMap) SequencedEntrySet() Collection { return m.seqView(viewEntries, false) }
+
+// reverseMap is LinkedHashMap.reversed(): the same entries in the
+// opposite order, reading and writing through. The methods that do not
+// depend on the order are the base map's.
+type reverseMap struct{ *LinkedHashMap }
+
+var reverseMapClass = jdkClass("java.util.ReverseOrderLinkedHashMapView", KindClass)
+
+// Reversed is SequencedMap.reversed of a LinkedHashMap.
+func (m *LinkedHashMap) Reversed() Map { return &reverseMap{m} }
+
+func (r *reverseMap) Class_() *Class           { return reverseMapClass }
+func (r *reverseMap) Put(k, v any) any         { return r.PutFirst(k, v) }
+func (r *reverseMap) PutFirst(k, v any) any    { return r.LinkedHashMap.PutLast(k, v) }
+func (r *reverseMap) PutLast(k, v any) any     { return r.LinkedHashMap.PutFirst(k, v) }
+func (r *reverseMap) PutAll(m Map)             { putAllEach(r, m) }
+func (r *reverseMap) KeySet() Set              { return r.seqView(viewKeys, true) }
+func (r *reverseMap) Values() Collection       { return r.seqView(viewValues, true) }
+func (r *reverseMap) EntrySet() Set            { return r.seqView(viewEntries, true) }
+func (r *reverseMap) FirstEntry() MapEntry     { return r.LinkedHashMap.LastEntry() }
+func (r *reverseMap) LastEntry() MapEntry      { return r.LinkedHashMap.FirstEntry() }
+func (r *reverseMap) PollFirstEntry() MapEntry { return r.LinkedHashMap.PollLastEntry() }
+func (r *reverseMap) PollLastEntry() MapEntry  { return r.LinkedHashMap.PollFirstEntry() }
+func (r *reverseMap) Reversed() Map            { return r.LinkedHashMap }
+func (r *reverseMap) SequencedKeySet() Collection {
+	return r.seqView(viewKeys, true)
+}
+func (r *reverseMap) SequencedValues() Collection {
+	return r.seqView(viewValues, true)
+}
+func (r *reverseMap) SequencedEntrySet() Collection {
+	return r.seqView(viewEntries, true)
+}
+func (r *reverseMap) Equals(o any) bool { return o == any(r) || mapEquals(r, o) }
+func (r *reverseMap) HashCode() int32   { return mapHashCode(r) }
+func (r *reverseMap) ToString() string  { return mapToString(r) }
+func (r *reverseMap) ForEach(f BiConsumer) {
+	needFn(f == nil)
+	mc := r.modCount
+	for n := r.tail; n != nil; n = n.before {
+		f(n.key, n.value)
+	}
+	if r.modCount != mc {
+		panic(newConcurrentModification())
+	}
+}
+func (r *reverseMap) ReplaceAll(f BiFunction) {
+	needFn(f == nil)
+	r.writable()
+	mc := r.modCount
+	for n := r.tail; n != nil; n = n.before {
+		n.value = f(n.key, n.value)
+	}
+	if r.modCount != mc {
+		panic(newConcurrentModification())
+	}
+}
+
+func putAllEach(m Map, src Map) {
+	if src == nil {
+		panic(NewNullPointerException(NullString))
+	}
+	for it := src.EntrySet().Iterator(); it.HasNext(); {
+		e := it.Next().(MapEntry)
+		m.Put(e.GetKey(), e.GetValue())
+	}
+}
+
+// LinkedHashSet.
+
+func (s *LinkedHashSet) lhm() *LinkedHashMap { return s.m.(*LinkedHashMap) }
+
+// AddFirst is LinkedHashSet.addFirst.
+func (s *LinkedHashSet) AddFirst(e any) { s.writable(); s.lhm().PutFirst(e, present) }
+
+// AddLast is LinkedHashSet.addLast.
+func (s *LinkedHashSet) AddLast(e any) { s.writable(); s.lhm().PutLast(e, present) }
+
+// GetFirst is LinkedHashSet.getFirst.
+func (s *LinkedHashSet) GetFirst() any {
+	n := s.lhm().head
+	if n == nil {
+		panic(noSuchElement())
+	}
+	return n.key
+}
+
+// GetLast is LinkedHashSet.getLast.
+func (s *LinkedHashSet) GetLast() any {
+	n := s.lhm().tail
+	if n == nil {
+		panic(noSuchElement())
+	}
+	return n.key
+}
+
+// RemoveFirst is LinkedHashSet.removeFirst.
+func (s *LinkedHashSet) RemoveFirst() any {
+	k := s.GetFirst()
+	s.writable()
+	s.lhm().removeNode(k, false, nil)
+	return k
+}
+
+// RemoveLast is LinkedHashSet.removeLast.
+func (s *LinkedHashSet) RemoveLast() any {
+	k := s.GetLast()
+	s.writable()
+	s.lhm().removeNode(k, false, nil)
+	return k
+}
+
+// reverseSet is LinkedHashSet.reversed().
+type reverseSet struct{ *LinkedHashSet }
+
+// Reversed is SequencedSet.reversed of a LinkedHashSet.
+func (s *LinkedHashSet) Reversed() Set { return &reverseSet{s} }
+
+func (r *reverseSet) Class_() *Class { return reverseSetClass }
+func (r *reverseSet) Iterator() Iterator {
+	return r.lhm().seqView(viewKeys, true).Iterator()
+}
+func (r *reverseSet) AddFirst(e any)     { r.LinkedHashSet.AddLast(e) }
+func (r *reverseSet) AddLast(e any)      { r.LinkedHashSet.AddFirst(e) }
+func (r *reverseSet) GetFirst() any      { return r.LinkedHashSet.GetLast() }
+func (r *reverseSet) GetLast() any       { return r.LinkedHashSet.GetFirst() }
+func (r *reverseSet) RemoveFirst() any   { return r.LinkedHashSet.RemoveLast() }
+func (r *reverseSet) RemoveLast() any    { return r.LinkedHashSet.RemoveFirst() }
+func (r *reverseSet) Reversed() Set      { return r.LinkedHashSet }
+func (r *reverseSet) ToArray() []any     { return toArray(r) }
+func (r *reverseSet) Stream() *Stream    { return streamOfIterable(r) }
+func (r *reverseSet) ForEach(f Consumer) { forEach(r, f) }
+func (r *reverseSet) ToString() string   { return collectionToString(r) }
+func (r *reverseSet) Equals(o any) bool  { return o == any(r) || setEquals(r, o) }
+func (r *reverseSet) HashCode() int32    { return setHashCode(r) }
+
+// TreeSet (SortedSet's sequenced methods).
+
+// GetFirst is SortedSet.getFirst.
+func (s *TreeSet) GetFirst() any { return s.First() }
+
+// GetLast is SortedSet.getLast.
+func (s *TreeSet) GetLast() any { return s.Last() }
+
+// RemoveFirst is SortedSet.removeFirst: NoSuchElementException when empty.
+func (s *TreeSet) RemoveFirst() any {
+	if s.IsEmpty() {
+		panic(noSuchElement())
+	}
+	return s.PollFirst()
+}
+
+// RemoveLast is SortedSet.removeLast.
+func (s *TreeSet) RemoveLast() any {
+	if s.IsEmpty() {
+		panic(noSuchElement())
+	}
+	return s.PollLast()
+}
+
+// AddFirst and AddLast are SortedSet's: a sorted set has no position.
+func (s *TreeSet) AddFirst(any) { panic(unsupported()) }
+func (s *TreeSet) AddLast(any)  { panic(unsupported()) }
+
+// TreeMap (SortedMap's sequenced methods).
+
+// PutFirst and PutLast are SortedMap's.
+func (m *TreeMap) PutFirst(k, v any) any { panic(unsupported()) }
+func (m *TreeMap) PutLast(k, v any) any  { panic(unsupported()) }
+
+// Deque.reversed().
+
+// reverseDeque is Deque.reversed(): ReverseOrderDequeView.
+type reverseDeque struct{ base Deque }
+
+var reverseDequeClass = jdkClass("java.util.ReverseOrderDequeView", KindClass)
+
+// DequeReversed is Deque.reversed().
+func DequeReversed(d Deque) Deque {
+	if d == nil {
+		panic(NewNullPointerException(NullString))
+	}
+	if r, ok := d.(*reverseDeque); ok {
+		return r.base
+	}
+	return &reverseDeque{base: d}
+}
+
+func (r *reverseDeque) Class_() *Class               { return reverseDequeClass }
+func (r *reverseDeque) Iterator() Iterator           { return r.base.DescendingIterator() }
+func (r *reverseDeque) DescendingIterator() Iterator { return r.base.Iterator() }
+func (r *reverseDeque) Size() int32                  { return r.base.Size() }
+func (r *reverseDeque) IsEmpty() bool                { return r.base.IsEmpty() }
+func (r *reverseDeque) Contains(o any) bool          { return r.base.Contains(o) }
+func (r *reverseDeque) Add(e any) bool               { r.base.AddFirst(e); return true }
+func (r *reverseDeque) Remove(o any) bool {
+	for it := r.Iterator(); it.HasNext(); {
+		if ObjectsEquals(o, it.Next()) {
+			IteratorRemove(it)
+			return true
+		}
+	}
+	return false
+}
+func (r *reverseDeque) AddAll(c Collection) bool      { return addAll(r, c) }
+func (r *reverseDeque) RemoveAll(c Collection) bool   { return r.base.RemoveAll(c) }
+func (r *reverseDeque) RetainAll(c Collection) bool   { return r.base.RetainAll(c) }
+func (r *reverseDeque) ContainsAll(c Collection) bool { return r.base.ContainsAll(c) }
+func (r *reverseDeque) RemoveIf(p Predicate) bool     { return r.base.RemoveIf(p) }
+func (r *reverseDeque) Clear()                        { r.base.Clear() }
+func (r *reverseDeque) ToArray() []any                { return toArray(r) }
+func (r *reverseDeque) Stream() *Stream               { return streamOfIterable(r) }
+func (r *reverseDeque) ForEach(f Consumer)            { forEach(r, f) }
+func (r *reverseDeque) Equals(o any) bool             { return o == any(r) }
+func (r *reverseDeque) HashCode() int32               { return identityHash(r) }
+func (r *reverseDeque) ToString() string              { return collectionToString(r) }
+func (r *reverseDeque) Push(e any)                    { r.base.AddLast(e) }
+func (r *reverseDeque) Pop() any                      { return r.base.RemoveLast() }
+func (r *reverseDeque) Peek() any                     { return r.base.PeekLast() }
+func (r *reverseDeque) Poll() any                     { return r.base.PollLast() }
+func (r *reverseDeque) Offer(e any) bool              { return r.base.OfferLast(e) }
+func (r *reverseDeque) Element() any                  { return r.base.GetLast() }
+func (r *reverseDeque) RemoveHead() any               { return r.base.RemoveLast() }
+func (r *reverseDeque) AddFirst(e any)                { r.base.AddLast(e) }
+func (r *reverseDeque) AddLast(e any)                 { r.base.AddFirst(e) }
+func (r *reverseDeque) OfferFirst(e any) bool         { return r.base.OfferLast(e) }
+func (r *reverseDeque) OfferLast(e any) bool          { return r.base.OfferFirst(e) }
+func (r *reverseDeque) PollFirst() any                { return r.base.PollLast() }
+func (r *reverseDeque) PollLast() any                 { return r.base.PollFirst() }
+func (r *reverseDeque) PeekFirst() any                { return r.base.PeekLast() }
+func (r *reverseDeque) PeekLast() any                 { return r.base.PeekFirst() }
+func (r *reverseDeque) GetFirst() any                 { return r.base.GetLast() }
+func (r *reverseDeque) GetLast() any                  { return r.base.GetFirst() }
+func (r *reverseDeque) RemoveFirst() any              { return r.base.RemoveLast() }
+func (r *reverseDeque) RemoveLast() any               { return r.base.RemoveFirst() }
+
+// The members of SequencedCollection, SequencedSet and SequencedMap
+// called on a receiver typed as the interface (or as a class whose
+// Go type is the shared interface): dispatch on the concrete kind.
+
+type sequenced interface {
+	GetFirst() any
+	GetLast() any
+	RemoveFirst() any
+	RemoveLast() any
+	AddFirst(any)
+	AddLast(any)
+}
+
+func seq(c Collection) sequenced {
+	if c == nil {
+		panic(NewNullPointerException(NullString))
+	}
+	if s, ok := c.(sequenced); ok {
+		return s
+	}
+	panic(unsupported())
+}
+
+// SeqGetFirst, SeqGetLast, SeqRemoveFirst, SeqRemoveLast, SeqAddFirst
+// and SeqAddLast are the SequencedCollection methods.
+func SeqGetFirst(c Collection) any    { return seq(c).GetFirst() }
+func SeqGetLast(c Collection) any     { return seq(c).GetLast() }
+func SeqRemoveFirst(c Collection) any { return seq(c).RemoveFirst() }
+func SeqRemoveLast(c Collection) any  { return seq(c).RemoveLast() }
+func SeqAddFirst(c Collection, e any) { seq(c).AddFirst(e) }
+func SeqAddLast(c Collection, e any)  { seq(c).AddLast(e) }
+
+// SeqReversed is SequencedCollection.reversed().
+func SeqReversed(c Collection) Collection {
+	switch v := c.(type) {
+	case List:
+		return v.Reversed()
+	case *reverseSet:
+		return v.Reversed()
+	case *LinkedHashSet:
+		return v.Reversed()
+	case *TreeSet:
+		return v.DescendingSet()
+	case *seqView:
+		return v.Reversed()
+	case Deque:
+		return DequeReversed(v)
+	case nil:
+		panic(NewNullPointerException(NullString))
+	}
+	panic(unsupported())
+}
+
+// SeqSetReversed is SequencedSet.reversed().
+func SeqSetReversed(c Collection) Set { return SeqReversed(c).(Set) }
+
+// notModelled is the failure of a SequencedMap method called on a kind
+// of map the runtime does not give it: loud, never a wrong answer.
+func notModelled(what string) any {
+	return &NotTranslated{What: what}
+}
+
+// The SequencedMap methods of the maps that have them: LinkedHashMap and
+// its reversed view, and (the ones SortedMap gives) TreeMap.
+
+type linkedMap interface {
+	FirstEntry() MapEntry
+	LastEntry() MapEntry
+	PollFirstEntry() MapEntry
+	PollLastEntry() MapEntry
+	PutFirst(k, v any) any
+	PutLast(k, v any) any
+	Reversed() Map
+	SequencedKeySet() Collection
+	SequencedValues() Collection
+	SequencedEntrySet() Collection
+}
+
+func nn(m Map) Map {
+	if m == nil {
+		panic(NewNullPointerException(NullString))
+	}
+	return m
+}
+
+// MapFirstEntry, MapLastEntry, MapPollFirstEntry, MapPollLastEntry,
+// MapPutFirst, MapPutLast and MapReversed are SequencedMap's.
+func MapFirstEntry(m Map) MapEntry {
+	switch v := nn(m).(type) {
+	case linkedMap:
+		return v.FirstEntry()
+	case *TreeMap:
+		return v.FirstEntry()
+	}
+	panic(notModelled("SequencedMap.firstEntry of " + nn(m).Class_().name))
+}
+
+func MapLastEntry(m Map) MapEntry {
+	switch v := nn(m).(type) {
+	case linkedMap:
+		return v.LastEntry()
+	case *TreeMap:
+		return v.LastEntry()
+	}
+	panic(notModelled("SequencedMap.lastEntry of " + nn(m).Class_().name))
+}
+
+func MapPollFirstEntry(m Map) MapEntry {
+	switch v := nn(m).(type) {
+	case linkedMap:
+		return v.PollFirstEntry()
+	case *TreeMap:
+		return v.PollFirstEntry()
+	}
+	panic(notModelled("SequencedMap.pollFirstEntry of " + nn(m).Class_().name))
+}
+
+func MapPollLastEntry(m Map) MapEntry {
+	switch v := nn(m).(type) {
+	case linkedMap:
+		return v.PollLastEntry()
+	case *TreeMap:
+		return v.PollLastEntry()
+	}
+	panic(notModelled("SequencedMap.pollLastEntry of " + nn(m).Class_().name))
+}
+
+func MapPutFirst(m Map, k, v any) any {
+	switch x := nn(m).(type) {
+	case linkedMap:
+		return x.PutFirst(k, v)
+	case *TreeMap:
+		panic(unsupported())
+	}
+	panic(notModelled("SequencedMap.putFirst of " + nn(m).Class_().name))
+}
+
+func MapPutLast(m Map, k, v any) any {
+	switch x := nn(m).(type) {
+	case linkedMap:
+		return x.PutLast(k, v)
+	case *TreeMap:
+		panic(unsupported())
+	}
+	panic(notModelled("SequencedMap.putLast of " + nn(m).Class_().name))
+}
+
+func MapReversed(m Map) Map {
+	switch v := nn(m).(type) {
+	case linkedMap:
+		return v.Reversed()
+	case *TreeMap:
+		return v.DescendingMap()
+	}
+	panic(notModelled("SequencedMap.reversed of " + nn(m).Class_().name))
+}
+
+// MapSequencedKeySet, MapSequencedValues and MapSequencedEntrySet are
+// modelled for LinkedHashMap (and its reversed view) only.
+func MapSequencedKeySet(m Map) Collection {
+	if v, ok := nn(m).(linkedMap); ok {
+		return v.SequencedKeySet()
+	}
+	panic(notModelled("SequencedMap.sequencedKeySet of " + nn(m).Class_().name))
+}
+
+func MapSequencedValues(m Map) Collection {
+	if v, ok := nn(m).(linkedMap); ok {
+		return v.SequencedValues()
+	}
+	panic(notModelled("SequencedMap.sequencedValues of " + nn(m).Class_().name))
+}
+
+func MapSequencedEntrySet(m Map) Collection {
+	if v, ok := nn(m).(linkedMap); ok {
+		return v.SequencedEntrySet()
+	}
+	panic(notModelled("SequencedMap.sequencedEntrySet of " + nn(m).Class_().name))
+}

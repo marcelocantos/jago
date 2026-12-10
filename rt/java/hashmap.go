@@ -71,6 +71,9 @@ type hashMapBase struct {
 	class      *Class
 	self       Map
 	readOnly   bool
+	// putMode is LinkedHashMap.putMode: where putFirst and putLast
+	// place the entry (putNorm for every other call).
+	putMode int8
 }
 
 // HashMap is java.util.HashMap.
@@ -304,7 +307,16 @@ func (m *hashMapBase) treeifyBin() {
 
 func (m *hashMapBase) newNode(h int32, key, value any, next *hashNode) *hashNode {
 	n := &hashNode{hash: h, key: key, value: value, next: next}
-	if m.linked {
+	if m.linked && m.putMode == putFirst {
+		// LinkedHashMap.linkNodeAtEnd in PUT_FIRST mode.
+		if m.head == nil {
+			m.tail = n
+		} else {
+			n.after = m.head
+			m.head.before = n
+		}
+		m.head = n
+	} else if m.linked {
 		if m.tail == nil {
 			m.head = n
 		} else {
@@ -336,6 +348,7 @@ func (m *hashMapBase) putVal(key, value any, onlyIfAbsent bool) any {
 				if !onlyIfAbsent || old == nil {
 					p.value = value
 				}
+				m.afterNodeAccess(p)
 				return old
 			}
 			if p.next == nil {
@@ -649,6 +662,7 @@ func (m *hashMapBase) ToString() string  { return mapToString(m.self) }
 // hashIterator is HashMap.HashIterator: fail-fast.
 type hashIterator struct {
 	m        *hashMapBase
+	back     bool // walk a linked map from its tail
 	next     *hashNode
 	current  *hashNode
 	expected int32
@@ -670,7 +684,11 @@ func (it *hashIterator) Next() any {
 		panic(New0((*NoSuchElementException).Init0))
 	}
 	it.current = e
-	it.next = it.m.following(e)
+	if it.back {
+		it.next = e.before
+	} else {
+		it.next = it.m.following(e)
+	}
 	return it.pick(e)
 }
 

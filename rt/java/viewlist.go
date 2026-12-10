@@ -328,13 +328,15 @@ func (v *viewList) noResize() bool { return v.fixed() }
 func newReverseView(p List) *viewList {
 	n := func() int { return int(p.Size()) }
 	return &viewList{
-		size:       n,
-		get:        func(i int) any { return p.Get(int32(n() - 1 - i)) },
-		set:        func(i int, e any) { p.Set(int32(n()-1-i), e) },
-		addAt:      func(i int, e any) { p.AddAt(int32(n()-i), e) },
-		removeAt:   func(i int) any { return p.RemoveAt(int32(n() - 1 - i)) },
-		class:      reverseListClass,
-		outOfRange: func(i int) Throwable { return NewIndexOutOfBoundsException("Index " + IntToString(int32(i)) + " out of bounds for length " + IntToString(int32(n()))) },
+		size:     n,
+		get:      func(i int) any { return p.Get(int32(n() - 1 - i)) },
+		set:      func(i int, e any) { p.Set(int32(n()-1-i), e) },
+		addAt:    func(i int, e any) { p.AddAt(int32(n()-i), e) },
+		removeAt: func(i int) any { return p.RemoveAt(int32(n() - 1 - i)) },
+		class:    reverseListClass,
+		outOfRange: func(i int) Throwable {
+			return NewIndexOutOfBoundsException("Index " + IntToString(int32(i)) + " out of bounds for length " + IntToString(int32(n())))
+		},
 	}
 }
 

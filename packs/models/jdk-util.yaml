@@ -104,6 +104,33 @@ types:
   java/util/SequencedCollection:
     go: java.Collection
     supers: [java/util/Collection]
+    members:
+      "getFirst()Ljava/lang/Object;": {go: "java.SeqGetFirst($recv)"}
+      "getLast()Ljava/lang/Object;": {go: "java.SeqGetLast($recv)"}
+      "removeFirst()Ljava/lang/Object;": {go: "java.SeqRemoveFirst($recv)"}
+      "removeLast()Ljava/lang/Object;": {go: "java.SeqRemoveLast($recv)"}
+      "addFirst(Ljava/lang/Object;)V": {go: "java.SeqAddFirst($recv, $0)"}
+      "addLast(Ljava/lang/Object;)V": {go: "java.SeqAddLast($recv, $0)"}
+      "reversed()Ljava/util/SequencedCollection;": {go: "java.SeqReversed($recv)"}
+  java/util/SequencedSet:
+    go: java.Set
+    supers: [java/util/SequencedCollection, java/util/Set]
+    members:
+      "reversed()Ljava/util/SequencedSet;": {go: "java.SeqSetReversed($recv)"}
+  java/util/SequencedMap:
+    go: java.Map
+    supers: [java/util/Map]
+    members:
+      "firstEntry()Ljava/util/Map$Entry;": {go: "java.MapFirstEntry($recv)"}
+      "lastEntry()Ljava/util/Map$Entry;": {go: "java.MapLastEntry($recv)"}
+      "pollFirstEntry()Ljava/util/Map$Entry;": {go: "java.MapPollFirstEntry($recv)"}
+      "pollLastEntry()Ljava/util/Map$Entry;": {go: "java.MapPollLastEntry($recv)"}
+      "putFirst(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;": {go: "java.MapPutFirst($recv, $0, $1)"}
+      "putLast(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;": {go: "java.MapPutLast($recv, $0, $1)"}
+      "reversed()Ljava/util/SequencedMap;": {go: "java.MapReversed($recv)"}
+      "sequencedKeySet()Ljava/util/SequencedSet;": {go: "java.MapSequencedKeySet($recv).(java.Set)"}
+      "sequencedValues()Ljava/util/SequencedCollection;": {go: "java.MapSequencedValues($recv)"}
+      "sequencedEntrySet()Ljava/util/SequencedSet;": {go: "java.MapSequencedEntrySet($recv).(java.Set)"}
   java/util/AbstractList:
     go: java.List
     supers: [java/util/List]
@@ -158,6 +185,7 @@ types:
       "removeFirst()Ljava/lang/Object;": {go: RemoveFirst}
       "removeLast()Ljava/lang/Object;": {go: RemoveLast}
       "descendingIterator()Ljava/util/Iterator;": {go: DescendingIterator}
+      "reversed()Ljava/util/Deque;": {go: "java.DequeReversed($recv)"}
 
   java/util/ArrayDeque:
     go: java.Deque
@@ -199,7 +227,7 @@ types:
   java/util/LinkedHashSet:
     go: java.Set
     is: "*java.LinkedHashSet"
-    supers: [java/util/HashSet]
+    supers: [java/util/HashSet, java/util/SequencedSet]
     members:
       "<init>()V": {go: "java.NewLinkedHashSet()"}
       "<init>(I)V": {go: "java.NewLinkedHashSetCap($0)"}
@@ -207,8 +235,15 @@ types:
 
   java/util/SortedSet:
     go: "*java.TreeSet"
-    supers: [java/util/Set]
+    supers: [java/util/SequencedSet, java/util/Set]
     members: &sortedset
+      "getFirst()Ljava/lang/Object;": {go: GetFirst}
+      "getLast()Ljava/lang/Object;": {go: GetLast}
+      "removeFirst()Ljava/lang/Object;": {go: RemoveFirst}
+      "removeLast()Ljava/lang/Object;": {go: RemoveLast}
+      "addFirst(Ljava/lang/Object;)V": {go: AddFirst}
+      "addLast(Ljava/lang/Object;)V": {go: AddLast}
+      "reversed()Ljava/util/SortedSet;": {go: "$recv.DescendingSet().(*java.TreeSet)"}
       "comparator()Ljava/util/Comparator;": {go: Comparator}
       "first()Ljava/lang/Object;": {go: First}
       "last()Ljava/lang/Object;": {go: Last}
@@ -230,6 +265,7 @@ types:
       "pollLast()Ljava/lang/Object;": {go: PollLast}
       "descendingSet()Ljava/util/NavigableSet;": {go: "$recv.DescendingSet().(*java.TreeSet)"}
       "descendingIterator()Ljava/util/Iterator;": {go: DescendingIterator}
+      "reversed()Ljava/util/NavigableSet;": {go: "$recv.DescendingSet().(*java.TreeSet)"}
   java/util/TreeSet:
     go: "*java.TreeSet"
     supers: [java/util/NavigableSet]
@@ -320,7 +356,7 @@ types:
   java/util/LinkedHashMap:
     go: java.Map
     is: "*java.LinkedHashMap"
-    supers: [java/util/HashMap]
+    supers: [java/util/HashMap, java/util/SequencedMap]
     members:
       "<init>()V": {go: "java.NewLinkedHashMap()"}
       "<init>(I)V": {go: "java.NewLinkedHashMapCap($0)"}
@@ -328,7 +364,7 @@ types:
 
   java/util/SortedMap:
     go: "*java.TreeMap"
-    supers: [java/util/Map]
+    supers: [java/util/SequencedMap, java/util/Map]
     members: &sortedmap
       "comparator()Ljava/util/Comparator;": {go: Comparator}
       "firstKey()Ljava/lang/Object;": {go: FirstKey}
@@ -353,6 +389,7 @@ types:
       "lowerEntry(Ljava/lang/Object;)Ljava/util/Map$Entry;": {go: LowerEntry}
       "higherEntry(Ljava/lang/Object;)Ljava/util/Map$Entry;": {go: HigherEntry}
       "descendingMap()Ljava/util/NavigableMap;": {go: DescendingMap}
+      "reversed()Ljava/util/NavigableMap;": {go: DescendingMap}
       "descendingKeySet()Ljava/util/NavigableSet;": {go: "$recv.DescendingKeySet().(*java.TreeSet)"}
       "headMap(Ljava/lang/Object;Z)Ljava/util/NavigableMap;": {go: HeadMapInclusive}
       "tailMap(Ljava/lang/Object;Z)Ljava/util/NavigableMap;": {go: TailMapInclusive}

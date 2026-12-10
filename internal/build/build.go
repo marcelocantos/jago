@@ -223,6 +223,15 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 			a.later[name] = &LaterBlocker{Stage: "wiring", What: w.wiring.Unsupported[0].Error(), Count: len(w.wiring.Unsupported)}
 			return nil, errReplan
 		}
+		// The operation's wiring must hold under every reference
+		// configuration: a bean it needs that Go does not implement
+		// keeps it on Java.
+		for _, r := range a.refs {
+			if err := w.wiring.CheckConfig(r.env, wildcard(w.wiring.Universe, witnessAnswer(r.facts, assertedFrom(st)))); err != nil {
+				a.later[name] = &LaterBlocker{Stage: "region", What: fmt.Sprintf("under reference configuration %q: %v", r.rc.Name, err), Count: 1}
+				return nil, errReplan
+			}
+		}
 		// The code the wiring runs: constructors, bean methods,
 		// injection and lifecycle methods.
 		roots := wiringRoots(w.wiring)
@@ -498,6 +507,23 @@ type opReplan struct {
 }
 
 func (e *opReplan) Error() string { return e.op + ": " + e.blocker.What }
+
+// assertedFrom reads the condition assertions in the decisions file
+// whose fingerprint still matches, honoured or not: the per-operation
+// region check uses them as answers. The build honours them only after
+// the evidence check in convert.
+func assertedFrom(st *State) map[string]bool {
+	out := map[string]bool{}
+	for _, d := range st.decisionsFile.Decisions {
+		if d.Kind != decisions.KindAssertion || !strings.HasPrefix(d.ID, "condition:") {
+			continue
+		}
+		if v, ok := d.Answer["holds"].(bool); ok {
+			out[strings.ReplaceAll(strings.TrimPrefix(d.ID, "condition:"), ".", "/")] = v
+		}
+	}
+	return out
+}
 
 func mergeConds(a, b map[string]wiring.CustomCondition) map[string]wiring.CustomCondition {
 	out := map[string]wiring.CustomCondition{}

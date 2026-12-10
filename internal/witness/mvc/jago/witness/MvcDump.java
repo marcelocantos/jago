@@ -199,7 +199,8 @@ public final class MvcDump {
         for (Map.Entry<RequestMappingInfo, HandlerMethod> e : mapping.getHandlerMethods().entrySet()) {
             RequestMappingInfo info = e.getKey();
             HandlerMethod hm = e.getValue();
-            if (hm.getBeanType().getName().startsWith("org.springframework.")) {
+            if (isBootErrorController(hm.getBeanType())) {
+                // Boot's /error controller: rt/web implements Boot's error handling itself.
                 continue;
             }
             Map<String, Object> r = new LinkedHashMap<>();
@@ -264,7 +265,7 @@ public final class MvcDump {
         List<Object> advice = new ArrayList<>();
         for (ControllerAdviceBean bean : ControllerAdviceBean.findAnnotatedBeans(ctx)) {
             Class<?> type = bean.getBeanType();
-            if (type == null || type.getName().startsWith("org.springframework.")) {
+            if (type == null || (type.getName().startsWith("org.springframework.") && !isApplicationClass(type))) {
                 Map<String, Object> a = new LinkedHashMap<>();
                 a.put("class", type == null ? null : type.getName());
                 a.put("order", bean.getOrder());
@@ -430,6 +431,33 @@ public final class MvcDump {
         List<String> out = new ArrayList<>();
         for (Object o : in) { out.add(String.valueOf(o)); }
         return out;
+    }
+
+    /**
+     * Whether a class was loaded from the application's own classes
+     * (BOOT-INF/classes), not from a dependency jar. The recorder this
+     * comes from told Spring's classes by package; an application may
+     * live under org.springframework too (spring-petclinic-rest does).
+     */
+    static boolean isApplicationClass(Class<?> c) {
+        java.security.CodeSource cs = c.getProtectionDomain() == null ? null : c.getProtectionDomain().getCodeSource();
+        if (cs == null || cs.getLocation() == null) {
+            return false;
+        }
+        String loc = cs.getLocation().toString();
+        return loc.contains("BOOT-INF/classes") || loc.endsWith("/classes/");
+    }
+
+    /** Whether a controller is Spring Boot's error controller (Boot 3 or Boot 4 package). */
+    static boolean isBootErrorController(Class<?> c) {
+        for (Class<?> k = c; k != null; k = k.getSuperclass()) {
+            for (Class<?> i : org.springframework.util.ClassUtils.getAllInterfacesForClass(k)) {
+                if (i.getName().startsWith("org.springframework.boot.") && i.getSimpleName().equals("ErrorController")) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     // ---- entry point

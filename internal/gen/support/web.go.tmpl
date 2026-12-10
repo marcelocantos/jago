@@ -188,6 +188,18 @@ func (w *jagoWeb) advice(d *web.MVCDump) ([]*web.Advice, error) {
 			// web.Config.ProblemDetails stands for.
 			continue
 		}
+		if jagoSkipAdvice[a.Class] {
+			continue
+		}
+		applies := false
+		for class := range d.Controllers {
+			applies = applies || (w.controllerConverted(d, class) && jagoAdviceApplies(a, d, class))
+		}
+		if !applies {
+			// It advises only controllers left on Java, whose requests
+			// are proxied.
+			continue
+		}
 		hs, err := w.handlerList(d, a.Handlers)
 		if err != nil {
 			return nil, fmt.Errorf("advice %s: %w", a.Class, err)
@@ -526,4 +538,36 @@ func jagoLoadMVC() (*web.MVCDump, *web.ValidationDump, error) {
 		return nil, nil, fmt.Errorf("the embedded validation dump: %w", err)
 	}
 	return d, v, nil
+}
+
+// jagoAdviceApplies is ControllerAdviceBean.isApplicableToBeanType for a
+// controller class of the dump: no selector applies to every
+// controller; otherwise a base package, an assignable type or an
+// annotation must match.
+func jagoAdviceApplies(a *web.MVCAdvice, d *web.MVCDump, class string) bool {
+	pk, at, an := a.Packages(), a.AssignableTypes, a.Annotations
+	if len(pk)+len(at)+len(an) == 0 {
+		return true
+	}
+	for _, p := range pk {
+		if strings.HasPrefix(class, strings.TrimSuffix(p, ".")+".") {
+			return true
+		}
+	}
+	types := d.ControllerTypes[class]
+	for _, t := range at {
+		for _, x := range types.Assignable {
+			if x == t {
+				return true
+			}
+		}
+	}
+	for _, t := range an {
+		for _, x := range types.Annotations {
+			if x == t {
+				return true
+			}
+		}
+	}
+	return false
 }

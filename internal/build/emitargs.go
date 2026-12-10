@@ -306,8 +306,24 @@ func (st *State) emitArgs(in *emitInputs) (*gen.EmitArgs, error) {
 				}
 			}
 		}
-		for _, adv := range mvc.Advice {
+		for i := range mvc.Advice {
+			adv := &mvc.Advice[i]
 			if adv.Handlers == nil {
+				continue
+			}
+			applies := false
+			for _, c := range controllers {
+				applies = applies || adviceApplies(adv, mvc, c)
+			}
+			if !applies {
+				// It advises only controllers left on Java.
+				continue
+			}
+			if fam := st.Catalog.FrameworkOf(strings.ReplaceAll(adv.Class, ".", "/")); fam != "" && st.Catalog.IsSelfContained(fam) {
+				// A self-contained framework's advice (springdoc's)
+				// handles that framework's own exceptions, which only
+				// its own endpoints raise (J22, DECISIONS.md G2).
+				a.SkipAdvice = append(a.SkipAdvice, adv.Class)
 				continue
 			}
 			for _, h := range adv.Handlers {
@@ -602,4 +618,36 @@ func (st *State) regionDoc(in *emitInputs, a *gen.EmitArgs) *gen.RegionDoc {
 		d.Notes = append(d.Notes, "Decisions honoured: "+strings.Join(kinds, ", ")+".")
 	}
 	return d
+}
+
+// adviceApplies is ControllerAdviceBean.isApplicableToBeanType for a
+// controller class of the dump: no selector applies to every
+// controller; otherwise a base package, an assignable type or an
+// annotation must match.
+func adviceApplies(a *web.MVCAdvice, d *web.MVCDump, class string) bool {
+	pk, at, an := a.Packages(), a.AssignableTypes, a.Annotations
+	if len(pk)+len(at)+len(an) == 0 {
+		return true
+	}
+	for _, p := range pk {
+		if strings.HasPrefix(class, strings.TrimSuffix(p, ".")+".") {
+			return true
+		}
+	}
+	types := d.ControllerTypes[class]
+	for _, t := range at {
+		for _, x := range types.Assignable {
+			if x == t {
+				return true
+			}
+		}
+	}
+	for _, t := range an {
+		for _, x := range types.Annotations {
+			if x == t {
+				return true
+			}
+		}
+	}
+	return false
 }

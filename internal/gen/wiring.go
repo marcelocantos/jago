@@ -47,6 +47,8 @@ type BeanImpl struct {
 	// Pack: the pack's constructor and the dependencies its
 	// expression names.
 	Pack *packs.ModelBean
+	// IsConfig marks a @Configuration class.
+	IsConfig bool
 }
 
 // FieldInjection is one injected field.
@@ -99,6 +101,9 @@ type WiringPlan struct {
 	// registers; a configuration that registers one is outside the
 	// region.
 	Inactive map[string]bool
+	// NeedTypes and NeedNames are what the generated code asks for
+	// besides injections (PlanArgs).
+	NeedTypes, NeedNames []string
 }
 
 // OpaqueCondition is one condition class without an implementation.
@@ -139,7 +144,7 @@ func PlanWiring(args *PlanArgs) *WiringPlan {
 	u := &spring.Universe{}
 	*u = *args.Universe
 	u.Candidates = append([]*wiring.Candidate{}, args.Universe.Candidates...)
-	p := &WiringPlan{Universe: u, Impl: map[*wiring.Candidate]*BeanImpl{}, Gates: map[string]*wiring.Gate{}, Inactive: args.Inactive}
+	p := &WiringPlan{Universe: u, Impl: map[*wiring.Candidate]*BeanImpl{}, Gates: map[string]*wiring.Gate{}, Inactive: args.Inactive, NeedTypes: args.NeedTypes, NeedNames: args.NeedNames}
 	included := map[*wiring.Candidate]bool{}
 	bySource := map[string][]*wiring.Candidate{}
 	for _, c := range u.Candidates {
@@ -257,7 +262,7 @@ func PlanWiring(args *PlanArgs) *WiringPlan {
 		case isApp(class) && !isMethod && c.Type == class:
 			// A scanned component or a configuration class.
 			cls := ix.App.Classes[class].Class
-			impl := &BeanImpl{Kind: ImplComponent, Candidate: c, Class: class}
+			impl := &BeanImpl{Kind: ImplComponent, Candidate: c, Class: class, IsConfig: ix.Has(ix.ClassAnnotations(class), spring.AnnConfiguration)}
 			ctor, err := constructorOf(ix, cls)
 			if err != nil {
 				p.Unsupported = append(p.Unsupported, err.(Unsupported))
@@ -433,6 +438,27 @@ func PlanWiring(args *PlanArgs) *WiringPlan {
 	}
 	p.collect(args.Model)
 	return p
+}
+
+// Deferred reports whether a bean's @Autowired methods run as a pending
+// step after the bean is registered: a configuration class's, so that
+// its own @Bean methods can serve what those methods need, as Spring's
+// lazy lookups do (internal/gen/DECISIONS.md G8).
+func (b *BeanImpl) Deferred() bool {
+	return b.Kind == ImplComponent && b.IsConfig && len(b.Methods) > 0
+}
+
+// Immediate lists the injections resolved while the bean is built:
+// all of them, less a deferred bean's method injections.
+func (b *BeanImpl) Immediate() []Injection {
+	if !b.Deferred() {
+		return b.All()
+	}
+	ins := append([]Injection{}, b.Injections...)
+	for _, f := range b.Fields {
+		ins = append(ins, f.Injection)
+	}
+	return ins
 }
 
 // All lists every injection of a bean: constructor or bean-method

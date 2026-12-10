@@ -1,0 +1,35 @@
+# Copyright 2026 Marcelo Cantos
+# SPDX-License-Identifier: Apache-2.0
+#
+# spring-petclinic-rest, a corpus service (not the pilot: J20), at
+# 476026ae8bc519b197bc70d55f936b3c6449972d, carried through jago build as
+# a demonstration. Inputs are the census checkout (read only) and its jar;
+# the output goes under the scratch root, never into this repository.
+# README.md in this directory has the commands.
+name: petclinic
+jar: /Volumes/Storage/worktrees/jago-census/spring-petclinic-rest/src/target/spring-petclinic-rest-4.0.2.jar
+source_roots:
+  - /Volumes/Storage/worktrees/jago-census/spring-petclinic-rest/src/src/main/java
+  - /Volumes/Storage/worktrees/jago-census/spring-petclinic-rest/src/target/generated-sources/openapi/src/main/java
+classpath_file: /Volumes/Storage/worktrees/jago-census/spring-petclinic-rest/cp.txt
+release: "17"
+javac_args: [-Amapstruct.defaultComponentModel=spring]
+external_code: [none]
+# The clerk's reference configuration (corpus/suites/spring-petclinic-rest/
+# stand-jvm.yaml). The datasource values are the suite's; the oracle
+# supplies its own per case, and no guard consults them.
+reference_configs:
+  - name: reference
+    args:
+      - --spring.profiles.active=postgres,jdbc
+      - --petclinic.security.enable=true
+      - --spring.docker.compose.enabled=false
+      - --spring.sql.init.mode=never
+    env:
+      POSTGRES_URL: jdbc:postgresql://127.0.0.1:5432/petclinic
+      POSTGRES_USER: petclinic
+      POSTGRES_PASS: petclinic
+decisions: decisions.yaml
+output: /Volumes/Storage/worktrees/jago-gen-petclinic/out
+go_module: example.com/petclinic
+facts: facts

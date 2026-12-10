@@ -120,13 +120,56 @@ func (p *WiringPlan) CheckConfig(env wiring.Env, conditions map[string]wiring.Cu
 		}
 	}
 	factories := map[string]wiring.Factory{}
+	// A configuration class's @Autowired methods run once the bean is
+	// registered (internal/gen/DECISIONS.md G8): their injections are
+	// resolved after the factory returns.
+	pending := map[string][]Injection{}
+	resolve := func(k *wiring.Container, ins []Injection) error {
+		for _, in := range ins {
+			switch in.Kind {
+			case InjectDerived:
+				if _, err := k.Get(in.Type, "", "", false); err != nil {
+					return err
+				}
+			case InjectBean, InjectOptional:
+				if _, err := k.Get(in.Type, in.Name, in.Qualifier, in.Kind == InjectOptional); err != nil {
+					return err
+				}
+			case InjectAll:
+				if _, err := k.All(in.Type); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	}
+	finish := func(k *wiring.Container, source string) error {
+		ins, ok := pending[source]
+		if !ok {
+			return nil
+		}
+		delete(pending, source)
+		return resolve(k, ins)
+	}
 	for _, c := range p.Included {
 		impl := p.Impl[c]
 		if impl == nil {
 			continue
 		}
 		factories[c.Source] = func(k *wiring.Container) (any, error) {
-			for _, in := range impl.All() {
+			if impl.Deferred() {
+				var later []Injection
+				for _, m := range impl.Methods {
+					later = append(later, m.Injections...)
+				}
+				pending[c.Source] = later
+			}
+			if impl.Config != nil {
+				if _, err := k.Build(impl.Config, "configuration class "+impl.Config.Name); err != nil {
+					return nil, err
+				}
+			}
+			for _, in := range impl.Immediate() {
 				switch in.Kind {
 				case InjectDerived:
 					if _, err := k.Get(in.Type, "", "", false); err != nil {
@@ -142,11 +185,6 @@ func (p *WiringPlan) CheckConfig(env wiring.Env, conditions map[string]wiring.Cu
 					}
 				}
 			}
-			if impl.Config != nil {
-				if _, err := k.Build(impl.Config, "configuration class "+impl.Config.Name); err != nil {
-					return nil, err
-				}
-			}
 			return struct{}{}, nil
 		}
 	}
@@ -158,6 +196,28 @@ func (p *WiringPlan) CheckConfig(env wiring.Env, conditions map[string]wiring.Cu
 		}
 		// Application singletons are created eagerly, as Spring does.
 		if _, err := k.Build(t.Candidate, "bean "+t.Candidate.Name); err != nil {
+			return err
+		}
+		if err := finish(k, t.Candidate.Source); err != nil {
+			return err
+		}
+	}
+	// What the proxies and the web layer ask for: the transaction
+	// manager, the security filter chains, beans a security expression
+	// names.
+	for _, t := range p.NeedTypes {
+		var err error
+		if t == TypeSecurityFilterChain {
+			_, err = k.All(t)
+		} else {
+			_, err = k.Get(t, "", "", false)
+		}
+		if err != nil {
+			return err
+		}
+	}
+	for _, n := range p.NeedNames {
+		if _, err := k.ByName(n); err != nil {
 			return err
 		}
 	}

@@ -64,6 +64,9 @@ type EmitArgs struct {
 	ExceptionHandlers map[string]string
 	// Advised are the methods that get an m__proxy.
 	Advised []AdvisedMethod
+	// SkipAdvice are advice classes of self-contained frameworks, left
+	// out of the advice chain.
+	SkipAdvice []string
 	// SecurityChains is set when the application has Spring Security on
 	// its class path: the filter chain proxy is built from the
 	// SecurityFilterChain beans and installed in the web pack's hook.
@@ -558,6 +561,9 @@ func jagoRun(args []string) (status int) {
 			if _, err := k.Build(t.Candidate, "bean "+t.Candidate.Name); err != nil {
 				return jagoRefuse("%v", err)
 			}
+			if err := jagoFinish(t.Candidate.Source); err != nil {
+				return jagoRefuse("%v", err)
+			}
 		}
 	}
 	if err := jagoResolveProxies(k); err != nil {
@@ -668,6 +674,11 @@ type jagoStatus struct {
 var _ = sort.Strings
 var _ = strings.Cut
 `)
+	b.WriteString("\n// jagoSkipAdvice are advice beans of self-contained frameworks (J22).\nvar jagoSkipAdvice = map[string]bool{\n")
+	for _, c := range a.SkipAdvice {
+		fmt.Fprintf(&b, "\t%q: true,\n", c)
+	}
+	b.WriteString("}\n")
 	// @ResponseStatus classes
 	b.WriteString("\nvar jagoStatuses = map[string]jagoStatus{\n")
 	for _, c := range sortedKeys(a.ResponseStatus) {
@@ -727,15 +738,44 @@ func (e *emitter) useQualifiers(expr string) {
 }
 
 func (e *emitter) importBlock(extra ...string) string {
-	var lines []string
+	// By path: the alias, "" for the package's own name.
+	byPath := map[string]string{}
+	add := func(alias, path string) {
+		if alias == path[strings.LastIndexByte(path, '/')+1:] {
+			alias = ""
+		}
+		if old, ok := byPath[path]; ok && old != alias && old != "" {
+			return
+		}
+		byPath[path] = alias
+	}
 	for q := range e.imports {
-		lines = append(lines, fmt.Sprintf("\t%s %q", q, e.a.Module+"/"+e.a.Model.Imports[q]))
+		add(q, e.a.Module+"/"+e.a.Model.Imports[q])
 	}
 	for _, x := range extra {
-		lines = append(lines, "\t"+x)
+		alias, quoted := "", x
+		if i := strings.IndexByte(x, ' '); i >= 0 {
+			alias, quoted = x[:i], x[i+1:]
+		}
+		path, err := strconv.Unquote(quoted)
+		if err != nil {
+			continue
+		}
+		if alias == "" {
+			byPath[path] = byPath[path]
+			continue
+		}
+		add(alias, path)
 	}
-	sort.Strings(lines)
-	return "import (\n" + strings.Join(dedupe(lines), "\n") + "\n)\n"
+	var lines []string
+	for _, path := range sortedKeys(byPath) {
+		if alias := byPath[path]; alias != "" {
+			lines = append(lines, fmt.Sprintf("\t%s %q", alias, path))
+		} else {
+			lines = append(lines, fmt.Sprintf("\t%q", path))
+		}
+	}
+	return "import (\n" + strings.Join(lines, "\n") + "\n)\n"
 }
 
 func dedupe(in []string) []string {
@@ -925,6 +965,23 @@ func jagoDep[T any](k *wiring.Container, typ, name, qualifier string, optional b
 		panic(jagoWiringError{err})
 	}
 	return java.As[T](v)
+}
+
+// jagoPending are the @Autowired and lifecycle methods of configuration
+// classes still to run, by source; jagoFinish runs them once, before any
+// of the class's bean methods and after it is registered.
+var jagoPending = map[string]func() error{}
+var jagoFinishing = map[string]bool{}
+
+func jagoFinish(source string) error {
+	f := jagoPending[source]
+	if f == nil || jagoFinishing[source] {
+		return nil
+	}
+	jagoFinishing[source] = true
+	defer delete(jagoFinishing, source)
+	delete(jagoPending, source)
+	return f()
 }
 
 // jagoAll is an injected List<T>: every registered bean of the type.
@@ -1151,6 +1208,11 @@ func (e *emitter) componentFactory(b *strings.Builder, impl *BeanImpl) {
 		}
 		fmt.Fprintf(b, "\t\t\t%s.%s = %s\n", recv, name, e.injectionExpr(f.Injection, goType))
 	}
+	if impl.Deferred() {
+		// A configuration class's @Autowired methods and lifecycle
+		// methods run once it is registered (DECISIONS.md G8).
+		fmt.Fprintf(b, "\t\t\tjagoPending[%q] = func() (err error) {\n\t\t\t\tdefer jagoRecover(%q, &err)\n", impl.Candidate.Source, impl.Candidate.Name)
+	}
 	for _, mi := range impl.Methods {
 		key, ms, ok := e.method(mi.Class, mi.Method.Name+mi.Method.Descriptor)
 		if !ok || ms.Stub {
@@ -1177,6 +1239,9 @@ func (e *emitter) componentFactory(b *strings.Builder, impl *BeanImpl) {
 			continue
 		}
 		fmt.Fprintf(b, "\t\t\t%s\n", call("obj", ms, "jagoTh", nil))
+	}
+	if impl.Deferred() {
+		b.WriteString("\t\t\t\treturn nil\n\t\t\t}\n")
 	}
 	b.WriteString("\t\t\treturn obj, nil\n")
 }
@@ -1231,7 +1296,7 @@ func (e *emitter) beanMethodFactory(b *strings.Builder, impl *BeanImpl) {
 	recv := ""
 	if impl.Config != nil {
 		cs := e.sym.Classes[impl.Class]
-		fmt.Fprintf(b, "\t\t\tcfgBean, err := k.Build(jagoCandidate[%q], %q)\n\t\t\tif err != nil {\n\t\t\t\treturn nil, err\n\t\t\t}\n\t\t\tcfg := java.As[%s](cfgBean)\n", impl.Config.Source, "configuration class "+impl.Config.Name, cs.GoType)
+		fmt.Fprintf(b, "\t\t\tcfgBean, err := k.Build(jagoCandidate[%q], %q)\n\t\t\tif err != nil {\n\t\t\t\treturn nil, err\n\t\t\t}\n\t\t\tif err := jagoFinish(%q); err != nil {\n\t\t\t\treturn nil, err\n\t\t\t}\n\t\t\tcfg := java.As[%s](cfgBean)\n", impl.Config.Source, "configuration class "+impl.Config.Name, impl.Config.Source, cs.GoType)
 		recv = "cfg"
 	}
 	args := e.params(key, m, impl.Injections, b)

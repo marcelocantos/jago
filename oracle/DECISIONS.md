@@ -736,3 +736,66 @@ D20, closed or kept as a named limit:
   milliseconds: kept, with each window's width in the report (D23).
 - Work scheduled later than `settleQuiet` after the last activity: kept
   (D21).
+
+## D27. What a case covers is what it sent, not its label (11 December 2026)
+
+Prompted by the second review of the build pipeline
+(`docs/reviews/gen-review-round2.md`, finding 5, relayed by the
+orchestrator; not read here): the build decides whether a risky decision
+is covered by reading each case's operation in the oracle's report, and
+that operation was the suite's label, copied through unchecked. A case
+labelled `GET /api/owners` that only requested `/status` counted as
+covering `GET /api/owners`.
+
+**Question.** (a) Compute coverage from the requests dispatched, the
+label beside it, a mismatch failing the case by name; or (b) refuse to
+run a case whose label matches none of its requests?
+
+**Choice.** (a), as the authority. The suite format already carries a
+route template: every operation is `METHOD /path` with literal segments
+or `{name}` placeholders (both suites in the repository use that form).
+A request matches when its method is the operation's and its path, query
+removed, has the same segments, each literal equal and each placeholder
+non-empty; nothing else is inferred (no prefixes, no optional segments, a
+trailing slash is a segment). Each case in a report now carries
+`dispatched` (the requests the candidate run sent, a request the oracle
+did not send for want of a capture excluded) and `covered` (those that
+match the label). A case none of whose sent requests matches, in the
+candidate run or in the reference run, is an error naming the operation
+and listing what it sent, whatever else it compared. At load the suite
+only warns (`jago-oracle: warning: case …`): refusing the whole suite (b)
+would block every other case of a suite for one label, and the run is
+still needed to know what was sent.
+
+**Found at once.** `corpus/suites/spring-petclinic-rest/suite.yaml`, case
+`owner-create-trailing-slash`, declares `POST /petclinic/api/owners` and
+sends `POST /petclinic/api/owners/`, which Spring 6 routes as a different
+path. That suite belongs to another role; its reports now show the case
+as an error until it is relabelled (for example
+`POST /petclinic/api/owners/`, which the matcher reads as a trailing
+empty segment).
+
+**Tests.** `TestMislabelledOperationIsAnError` (compare: a case labelled
+`GET /api/owners` that requests `/status` is an error naming the
+operation; relabelled, it passes and lists its coverage; a placeholder
+matches one segment; an unsent request is not coverage),
+`TestMislabelledOperationWarns` (suite), `TestMatch` (route), and the
+fixture suite must load without a warning.
+
+**What a report does not establish.** Who ran the replay, on what
+machine, from which build of the oracle and of the candidate, and who
+accepted the result. The report names the stands and recordings it
+compared; it is a file anyone can write. A consumer that relies on a
+report takes its provenance as given: that is a trust assumption of the
+consumer, recorded here, not something the oracle checks.
+
+## D28. The self-check's one-second shift where windows are longer (11 December 2026)
+
+The first gate series at a load average near 400 (cv job 1655) had one
+self-check miss: in `transfer-decimal` the JVM took 1.6s between reading
+its clock and sending the INSERT that carried the value, so every
+instant shifted by a second still lay before its first sighting. That is
+D23's stated residual, not a comparator fault. The mutation now applies
+only when some instant of the run was first seen less than a second
+after it was generated, and is otherwise listed as not applicable with
+the run's shortest generation-to-sighting time.

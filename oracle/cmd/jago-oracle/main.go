@@ -149,6 +149,9 @@ func load(suitePath, standPath string) (*suite.Suite, *suite.Stand, error) {
 	if err != nil {
 		return nil, nil, err
 	}
+	for _, w := range s.Warnings {
+		fmt.Fprintf(os.Stderr, "jago-oracle: warning: %s; the case will be an error in every report\n", w)
+	}
 	if standPath == "" {
 		return s, nil, nil
 	}

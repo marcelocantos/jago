@@ -218,6 +218,9 @@ func Report(w io.Writer, r *model.Report) {
 	fmt.Fprintf(w, "suite %s\n  reference %s\n  candidate %s\n", r.Suite, r.Reference, r.Candidate)
 	for _, c := range r.Cases {
 		fmt.Fprintf(w, "%-5s %s [%s]\n", strings.ToUpper(c.Result), c.Case, c.Operation)
+		if len(c.Dispatched) > 0 {
+			fmt.Fprintf(w, "      covered: %s (sent: %s)\n", orNone(c.Covered), strings.Join(c.Dispatched, ", "))
+		}
 		if c.Error != "" {
 			fmt.Fprintf(w, "      %s\n", firstLines(c.Error, 6))
 		}
@@ -264,6 +267,13 @@ func Report(w io.Writer, r *model.Report) {
 		}
 	}
 	fmt.Fprintf(w, "result: %s (%d passed, %d failed, %d errors)\n", strings.ToUpper(r.Result), r.Passed, r.Failed, r.Errors)
+}
+
+func orNone(xs []string) string {
+	if len(xs) == 0 {
+		return "NONE"
+	}
+	return strings.Join(xs, ", ")
 }
 
 func orRoot(p string) string {

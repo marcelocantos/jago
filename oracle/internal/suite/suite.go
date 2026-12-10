@@ -15,6 +15,8 @@ import (
 	"time"
 
 	"gopkg.in/yaml.v3"
+
+	"github.com/marcelocantos/jago/oracle/internal/route"
 )
 
 // SQL comparison modes.
@@ -107,6 +109,9 @@ type Suite struct {
 	// Dir is the directory the suite file is in; relative paths resolve
 	// against it.
 	Dir string `yaml:"-"`
+	// Warnings are problems that do not stop the suite loading, such as a
+	// case whose declared operation none of its requests is.
+	Warnings []string `yaml:"-"`
 }
 
 // Postgres is the database every case gets a fresh copy of.
@@ -508,8 +513,41 @@ func (s *Suite) check() error {
 				return fmt.Errorf("case %s step %d: %w", c.Name, j, err)
 			}
 		}
+		if err := checkOperation(c); err != nil {
+			s.Warnings = append(s.Warnings, err.Error())
+		}
 	}
 	return nil
+}
+
+// checkOperation says when a case's declared operation is none of its
+// requests as the suite writes them. It is a warning when the suite
+// loads; the comparison decides, from the requests actually sent, and a
+// case whose operation none of them matched is an error in every report
+// (D27).
+func checkOperation(c *Case) error {
+	op, err := route.Parse(c.Operation)
+	if err != nil {
+		return fmt.Errorf("case %s: %w", c.Name, err)
+	}
+	var sent []string
+	for _, st := range c.Steps {
+		var reqs []*Request
+		if st.Request != nil {
+			reqs = append(reqs, st.Request)
+		}
+		if st.Group != nil {
+			reqs = append(reqs, st.Group.Requests...)
+		}
+		for _, r := range reqs {
+			if op.MatchesTemplate(r.Method, r.Path) {
+				return nil
+			}
+			sent = append(sent, strings.ToUpper(r.Method)+" "+r.Path)
+		}
+	}
+	return fmt.Errorf("case %s: declares operation %s, but none of its requests is that operation (it sends: %s)",
+		c.Name, c.Operation, strings.Join(sent, ", "))
 }
 
 func checkRoutes(rs []Route) error {

@@ -108,8 +108,18 @@ func semantic(name string, c *model.Case, n *model.CaseNoise, o project.Options)
 	}
 	mutant, ok := constantClock(c, n)
 	try("every generated instant replaced by 2020-01-01T00:00:00Z", mutant, n, ok)
-	mutant, ok = rewriteClock(c, n, func(t time.Time) string { return t.Add(time.Second).UTC().Format(time.RFC3339Nano) })
-	try("every generated instant one second later", mutant, n, ok)
+	// A shift of a second is caught only where some instant was seen less
+	// than a second after it was generated; on a starved machine the
+	// service can take longer than that between reading its clock and
+	// sending the value, and then the shift is inside the stated residual
+	// (D23), not a miss.
+	if tail, known := shortestTail(c, n, o); known && tail >= time.Second {
+		out = append(out, Mutation{Case: name, Channel: "semantic", NA: true,
+			What: fmt.Sprintf("every generated instant one second later: not applicable, every instant of this run was first seen at least %s after it was generated (the window's stated residual)", tail)})
+	} else {
+		mutant, ok = rewriteClock(c, n, func(t time.Time) string { return t.Add(time.Second).UTC().Format(time.RFC3339Nano) })
+		try("every generated instant one second later", mutant, n, ok)
+	}
 	// Truncation is judged by the replay-wide precision test.
 	if mutant, ok = rewriteClock(c, n, func(t time.Time) string { return t.Truncate(time.Second).UTC().Format(time.RFC3339) }); ok && hasDigits(n) {
 		// Judged by the replay-wide precision test, on this case alone.
@@ -180,6 +190,32 @@ func constantClock(c *model.Case, n *model.CaseNoise) (*model.Case, bool) {
 		return nil, false
 	}
 	return &cp, true
+}
+
+// shortestTail is, over the generated instants of a run bounded by their
+// first sighting, the least time between a value and that sighting.
+func shortestTail(c *model.Case, n *model.CaseNoise, o project.Options) (time.Duration, bool) {
+	views := project.Project(c, o)
+	cc := &caseCheck{idx: indexNoise(n)}
+	best, known := time.Duration(0), false
+	for i, e := range n.Entries {
+		if e.Class != project.ClassTime || e.Rule != RuleSeen {
+			continue
+		}
+		v, ok := valueAt(views[e.Channel], e.Path, e.Token)
+		if !ok {
+			continue
+		}
+		t, ok := InstantOf(v)
+		seen, _, ok2 := FirstSeen(views, cc.members(i))
+		if !ok || !ok2 {
+			continue
+		}
+		if d := seen.Sub(t); !known || d < best {
+			best, known = d, true
+		}
+	}
+	return best, known
 }
 
 // rewriteClock rewrites every instant the noise says was generated,

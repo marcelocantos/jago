@@ -15,6 +15,7 @@ import (
 	"github.com/marcelocantos/jago/oracle/internal/model"
 	"github.com/marcelocantos/jago/oracle/internal/pgwire"
 	"github.com/marcelocantos/jago/oracle/internal/project"
+	"github.com/marcelocantos/jago/oracle/internal/route"
 )
 
 // diff is one differing position on a channel.
@@ -159,6 +160,12 @@ func compareCase(ref, cand, repeat *model.Case, noise *model.CaseNoise, o projec
 		rep.Result = model.ResultError
 		rep.Error = "the noise file marks " + strings.Join(idx.unstable, ", ") +
 			" unstable (not comparable); the reference is not reproducible there. Fix the suite and derive the noise again"
+		return rep, nil, nil
+	}
+	rep.Dispatched, rep.Covered = Coverage(cand)
+	if msg := operationError(ref, cand, rep.Dispatched, rep.Covered); msg != "" {
+		rep.Result = model.ResultError
+		rep.Error = msg
 		return rep, nil, nil
 	}
 	rv, cv := project.Project(ref, o), project.Project(cand, o)
@@ -574,6 +581,49 @@ func lenient(ref *model.Case, idx *noiseIndex, o project.Options) []string {
 		out = append(out, fmt.Sprintf("%d driver housekeeping statements not compared", len(ref.Housekeeping)))
 	}
 	return out
+}
+
+// Coverage lists the requests a run dispatched and those that match its
+// declared operation. A request the oracle did not send (a capture it
+// needed was missing) is not dispatched.
+func Coverage(c *model.Case) (dispatched, covered []string) {
+	op, err := route.Parse(c.Operation)
+	seen := map[string]bool{}
+	for _, ex := range c.HTTP {
+		if strings.HasPrefix(ex.TransportError, "not sent") {
+			continue
+		}
+		path := ex.Path
+		if i := strings.IndexAny(path, "?#"); i >= 0 {
+			path = path[:i]
+		}
+		r := ex.Method + " " + path
+		if seen[r] {
+			continue
+		}
+		seen[r] = true
+		dispatched = append(dispatched, r)
+		if err == nil && op.Matches(ex.Method, path) {
+			covered = append(covered, r)
+		}
+	}
+	return dispatched, covered
+}
+
+// operationError names a case whose declared operation is not what it
+// sent: its pass would claim coverage of an operation it never called.
+func operationError(ref, cand *model.Case, dispatched, covered []string) string {
+	if _, err := route.Parse(cand.Operation); err != nil {
+		return "the case's operation cannot be matched against its requests: " + err.Error()
+	}
+	if len(covered) == 0 {
+		return fmt.Sprintf("the case declares operation %s, but no request the candidate sent matches it (sent: %s): it does not cover that operation",
+			cand.Operation, strings.Join(dispatched, ", "))
+	}
+	if _, refCovered := Coverage(ref); len(refCovered) == 0 {
+		return fmt.Sprintf("the case declares operation %s, but no request the reference run sent matches it", ref.Operation)
+	}
+	return ""
 }
 
 // CompareArgs are the inputs of a whole comparison.

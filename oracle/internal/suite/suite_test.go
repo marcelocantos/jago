@@ -18,6 +18,9 @@ func TestFixtureSuiteAndStandsLoad(t *testing.T) {
 	if s.Name != "ledger" || len(s.Cases) < 20 || s.Kafka == nil || s.Postgres == nil {
 		t.Fatalf("unexpected suite: %s, %d cases", s.Name, len(s.Cases))
 	}
+	if len(s.Warnings) > 0 {
+		t.Fatalf("the fixture suite must label every case with an operation it sends: %v", s.Warnings)
+	}
 	for _, f := range []string{"stand-jvm.yaml", "stand-negative.yaml"} {
 		if _, err := LoadStand(filepath.Join("../../fixture/ledger", f)); err != nil {
 			t.Error(err)
@@ -122,5 +125,25 @@ cases:
 		if _, err := LoadSuite(p); err == nil {
 			t.Errorf("%s: accepted", name)
 		}
+	}
+}
+
+// TestMislabelledOperationWarns: a case whose declared operation none of
+// its requests is loads with a warning naming it (the comparison makes it
+// an error, D27).
+func TestMislabelledOperationWarns(t *testing.T) {
+	dir := t.TempDir()
+	p := filepath.Join(dir, "suite.yaml")
+	src := "name: s\ncases:\n  - name: owners\n    operation: GET /api/owners\n    steps:\n      - request: {name: status, method: GET, path: /status}\n" +
+		"  - name: one\n    operation: GET /api/owners/{id}\n    steps:\n      - request: {name: get, method: GET, path: \"/api/owners/${id}\"}\n"
+	if err := os.WriteFile(p, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s, err := LoadSuite(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(s.Warnings) != 1 || !strings.Contains(s.Warnings[0], "case owners: declares operation GET /api/owners") {
+		t.Fatalf("want one warning naming case owners: %v", s.Warnings)
 	}
 }

@@ -332,6 +332,17 @@ separate, uncompared list and counted in the report. Work that happens
 after a step's answer and before the next step (or the settle period)
 belongs to that step; SQL before the first step is the `startup` step.
 
+Each case in a report names its declared `operation` and, computed from
+what the candidate run sent, `dispatched` (every request, query removed)
+and `covered` (those matching the operation's route template: `METHOD
+/path` with literal segments or `{name}`, one segment each). A case whose
+declared operation no sent request matches is an error naming it (D27);
+at load such a case is a warning.
+
+**What a report does not establish:** who ran it, on what machine, from
+which build of the oracle or the candidate, and who accepted it. It is a
+file; whoever relies on it takes its provenance as given.
+
 Each case in a report lists under `lenient` a summary of what it did not
 check, or checked loosely, and under `leniencies` one entry per varying
 position and per relaxed channel: what it is, the check applied instead

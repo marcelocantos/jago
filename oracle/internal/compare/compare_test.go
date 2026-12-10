@@ -215,6 +215,10 @@ func twoParallel(firstAmount, secondAmount string) *model.Case {
 	return &model.Case{
 		Case: "pair", Operation: "POST /x", SQLMode: suite.SQLWrites,
 		Steps: []model.StepInfo{{Index: 0, Kind: "group", Name: "g", Parallel: true}},
+		HTTP: []model.Exchange{
+			{Step: 0, Name: "first", Method: "POST", Path: "/x", RequestBody: model.Body{Kind: "empty"}, Status: 204, Body: model.Body{Kind: "empty"}},
+			{Step: 0, Name: "second", Method: "POST", Path: "/x", RequestBody: model.Body{Kind: "empty"}, Status: 204, Body: model.Body{Kind: "empty"}},
+		},
 		SQL: []model.Statement{
 			{Seq: 1, Step: 0, Tx: 1, Kind: "write", SQL: "UPDATE a SET v = v - $1", Params: []string{"num:" + firstAmount}, Tags: []string{"UPDATE 1"}},
 			{Seq: 2, Step: 0, Tx: 2, Kind: "write", SQL: "UPDATE a SET v = v - $1", Params: []string{"num:" + secondAmount}, Tags: []string{"UPDATE 1"}},
@@ -644,5 +648,47 @@ func TestEqualInstantsStayEqual(t *testing.T) {
 	rep := CompareCase(fixture(id1, us1), c, n, opts)
 	if rep.Result != model.ResultFail || !strings.Contains(fmt.Sprint(rep.Differences), "must equal") {
 		t.Fatalf("an instant split from its group must fail: %+v", rep.Differences)
+	}
+}
+
+// TestMislabelledOperationIsAnError: a case labelled GET /api/owners that
+// only requests /status covers nothing; its report is an error naming
+// the operation, whatever its channels compared (D27, from the second
+// build-pipeline review, finding 5).
+func TestMislabelledOperationIsAnError(t *testing.T) {
+	mk := func() *model.Case {
+		return &model.Case{
+			Case: "owners", Operation: "GET /api/owners",
+			Steps: []model.StepInfo{{Index: 0, Kind: "request", Name: "status"}},
+			HTTP: []model.Exchange{{Step: 0, Name: "status", Method: "GET", Path: "/status", RequestBody: model.Body{Kind: "empty"},
+				Status: 200, Body: model.Body{Kind: "empty"}}},
+			State: map[string]*model.Table{},
+		}
+	}
+	rep := CompareCase(mk(), mk(), &model.CaseNoise{}, opts)
+	if rep.Result != model.ResultError || !strings.Contains(rep.Error, "declares operation GET /api/owners") || len(rep.Covered) != 0 {
+		t.Fatalf("a mislabelled case must be an error naming its operation: %+v", rep)
+	}
+	if fmt.Sprint(rep.Dispatched) != "[GET /status]" {
+		t.Errorf("dispatched requests: %v", rep.Dispatched)
+	}
+	// The same case, labelled for what it sends, passes and lists its coverage.
+	ok := mk()
+	ok.Operation = "GET /status"
+	rep = CompareCase(ok, ok, &model.CaseNoise{}, opts)
+	if rep.Result != model.ResultPass || fmt.Sprint(rep.Covered) != "[GET /status]" {
+		t.Fatalf("a correctly labelled case: %+v", rep)
+	}
+	// A placeholder matches one segment; a request the oracle did not send
+	// (a missing capture) is not coverage.
+	tpl := mk()
+	tpl.Operation = "GET /api/owners/{id}"
+	tpl.HTTP[0].Path = "/api/owners/7?x=1"
+	if _, cov := Coverage(tpl); fmt.Sprint(cov) != "[GET /api/owners/7]" {
+		t.Errorf("template coverage: %v", cov)
+	}
+	tpl.HTTP[0].TransportError = "not sent: no captured value \"id\""
+	if _, cov := Coverage(tpl); len(cov) != 0 {
+		t.Errorf("an unsent request covered: %v", cov)
 	}
 }

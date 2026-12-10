@@ -418,8 +418,16 @@ const (
 
 // CaseReport is the verdict on one case.
 type CaseReport struct {
-	Case        string       `json:"case"`
-	Operation   string       `json:"operation"`
+	Case string `json:"case"`
+	// Operation is the operation the suite declares for the case. It is a
+	// label: what the case covers is Covered.
+	Operation string `json:"operation"`
+	// Dispatched lists the requests the candidate run sent ("METHOD
+	// /path", query removed, in order, repeats removed); Covered those of
+	// them that match Operation's route template. A case none of whose
+	// requests matched is an error, whatever else it compared (D27).
+	Dispatched  []string     `json:"dispatched,omitempty"`
+	Covered     []string     `json:"covered,omitempty"`
 	Result      string       `json:"result"`
 	Error       string       `json:"error,omitempty"`
 	Differences []Difference `json:"differences,omitempty"`

@@ -209,7 +209,7 @@ func (rs *ResultSet) GetObjectClass(index int32, class *java.Class) any {
 			throwJava(java.New1((*java.ClassCastException).InitM, "Cannot cast "+className(obj)+" to java.util.UUID"))
 		}
 		return obj
-	case "java.time.LocalDate", "java.time.LocalTime", "java.time.LocalDateTime", "java.time.OffsetDateTime":
+	case "java.time.LocalDate", "java.time.LocalTime", "java.time.LocalDateTime", "java.time.OffsetDateTime", "java.time.OffsetTime":
 		// For the java.time classes pgjdbc looks at the value first.
 		v := rs.raw(index)
 		if v == nil {
@@ -225,18 +225,31 @@ func (rs *ResultSet) GetObjectClass(index int32, class *java.Class) any {
 			ok = oid == oidTimestamp
 		case "java.time.OffsetDateTime":
 			ok = oid == oidTimestamp || oid == oidTimestamptz
+		case "java.time.OffsetTime":
+			ok = oid == oidTimetz
 		}
 		if !ok {
 			psql("Cannot convert the column of type "+oidConstantName(info.name)+" to requested type "+name+".", "42821")
 		}
-		p := parseBackendTimestamp(string(v))
+		text := string(v)
+		if text == "infinity" || text == "-infinity" {
+			return infinityJavaTime(name, text == "infinity")
+		}
+		p := parseBackendTimestamp(text)
 		switch name {
 		case "java.time.LocalDate":
 			return newValue(name, isoLocalDate(time.Date(p.calendarYear(), time.Month(p.month), p.day, 0, 0, 0, 0, time.UTC)))
 		case "java.time.LocalTime":
+			// "24:00:00" is LocalTime.MAX on both the text and the
+			// binary reader (TimestampUtils.toLocalTime).
+			if p.hour >= 24 {
+				return java.LocalTimeOf(23, 59, 59, 999999999)
+			}
 			return newValue(name, isoLocalTime(p.hour, p.minute, p.second, p.nanos))
 		case "java.time.LocalDateTime":
 			return newValue(name, isoLocalDateTime(time.Date(p.calendarYear(), time.Month(p.month), p.day, p.hour, p.minute, p.second, p.nanos, time.UTC)))
+		case "java.time.OffsetTime":
+			return rs.readOffsetTime(p)
 		}
 		// pgjdbc returns the instant at offset zero; a timestamp
 		// without zone is read as if it were UTC.
@@ -245,6 +258,69 @@ func (rs *ResultSet) GetObjectClass(index int32, class *java.Class) any {
 	}
 	unsupported()
 	return nil
+}
+
+// infinityJavaTime is the java.time value pgjdbc returns for the
+// words infinity and -infinity: the class's own maximum or minimum.
+// Fixture: jdbc/time-edges.
+func infinityJavaTime(class string, positive bool) any {
+	switch class {
+	case "java.time.LocalDate":
+		if positive {
+			return java.LocalDateOf(999999999, 12, 31)
+		}
+		return java.LocalDateOf(-999999999, 1, 1)
+	case "java.time.LocalDateTime":
+		if positive {
+			return java.LocalDateTimeOf(999999999, 12, 31, 23, 59, 59, 999999999)
+		}
+		return java.LocalDateTimeOf(-999999999, 1, 1, 0, 0, 0, 0)
+	case "java.time.OffsetDateTime":
+		if positive {
+			return java.OffsetDateTimeOfFields(999999999, 12, 31, 23, 59, 59, 999999999, java.ZoneOffsetOfTotalSeconds(-18*3600))
+		}
+		return java.OffsetDateTimeOfFields(-999999999, 1, 1, 0, 0, 0, 0, java.ZoneOffsetOfTotalSeconds(18*3600))
+	}
+	psql("conversion to class "+class+" from infinity not supported", "22023")
+	return nil
+}
+
+// offsetTime is java.time.OffsetTime. rt/java has no such type; the
+// observable parts are the class name and toString, which is the
+// local time's text followed by the offset's.
+type offsetTime struct {
+	java.Object
+	clock  *java.LocalTime
+	offset *java.ZoneOffset
+}
+
+var offsetTimeClass = java.JDKClass("java.time.OffsetTime")
+
+func (o *offsetTime) Class_() *java.Class { return offsetTimeClass }
+func (o *offsetTime) ToString() string    { return o.clock.ToString() + o.offset.ToString() }
+
+func newOffsetTime(clock *java.LocalTime, offset *java.ZoneOffset) *offsetTime {
+	o := &offsetTime{clock: clock, offset: offset}
+	o.SetSelf(o)
+	return o
+}
+
+// readOffsetTime is getObject(OffsetTime.class) of a timetz. The
+// binary reader rejects a nano-of-day of 24:00:00 with a raw
+// DateTimeException; the text reader returns OffsetTime.MAX.
+func (rs *ResultSet) readOffsetTime(p parsed) any {
+	nanos := (int64(p.hour)*3600+int64(p.minute)*60+int64(p.second))*1_000_000_000 + int64(p.nanos)
+	if rs.res != nil && rs.res.Binary && nanos > 86_399_999_999_999 {
+		throwJava(java.NewDateTimeException(fmt.Sprintf(
+			"Invalid value for NanoOfDay (valid values 0 - 86399999999999): %d", nanos)))
+	}
+	var clock *java.LocalTime
+	if p.hour >= 24 {
+		clock = java.LocalTimeOf(23, 59, 59, 999999999)
+	} else {
+		clock = java.LocalTimeOf(int32(p.hour), int32(p.minute), int32(p.second), int32(p.nanos))
+	}
+	return newOffsetTime(clock, java.ZoneOffsetOfTotalSeconds(int32(p.offset)))
 }
 
 // oidConstantName is pgjdbc's Oid.toString: the constant name of a type, with
@@ -660,7 +736,8 @@ func convertValueToRequiredType(value any, required *java.Class) any {
 					"Failed to convert from type [java.lang.String] to type ["+name+"] for value ["+v+"]", cause))
 			}
 			return constant
-		case name == "java.lang.Character":
+		case name == "java.lang.Character" || name == "char":
+			name = "java.lang.Character"
 			// StringToCharacterConverter: an empty string is null, and
 			// the length is counted in UTF-16 units, so a character
 			// outside the basic plane is two.
@@ -713,7 +790,7 @@ func singleColumn(rs *ResultSet, rowNum int32, required *java.Class) any {
 
 // SingleColumnRowMapper is new SingleColumnRowMapper<>(requiredType).
 func SingleColumnRowMapper(required *java.Class) RowMapper {
-	return func(th *java.Thread, rs *ResultSet, rowNum int32) any { return singleColumn(rs, rowNum, required) }
+	return RowMapperFunc(func(th *java.Thread, rs *ResultSet, rowNum int32) any { return singleColumn(rs, rowNum, required) })
 }
 
 // columnMap is ColumnMapRowMapper.mapRow: a case-insensitive map from
@@ -731,7 +808,7 @@ func columnMap(rs *ResultSet) java.Map {
 
 // ColumnMapRowMapper is new ColumnMapRowMapper().
 func ColumnMapRowMapper() RowMapper {
-	return func(th *java.Thread, rs *ResultSet, rowNum int32) any { return columnMap(rs) }
+	return RowMapperFunc(func(th *java.Thread, rs *ResultSet, rowNum int32) any { return columnMap(rs) })
 }
 
 // LinkedCaseInsensitiveMap is Spring's LinkedCaseInsensitiveMap: a

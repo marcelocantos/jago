@@ -192,6 +192,12 @@ func (e *InvalidTimeoutException) Class_() *java.Class                          
 // GetTimeout is getTimeout.
 func (e *InvalidTimeoutException) GetTimeout() int32 { return e.timeout }
 
+// InitTimeout is new InvalidTimeoutException(msg, timeout).
+func (e *InvalidTimeoutException) InitTimeout(message string, timeout int32) {
+	e.InitM(message)
+	e.timeout = timeout
+}
+
 // InvalidIsolationLevelException: an isolation level the resource
 // cannot provide.
 type InvalidIsolationLevelException struct{ TransactionUsageException }

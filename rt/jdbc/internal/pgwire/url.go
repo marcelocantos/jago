@@ -88,11 +88,12 @@ func ParseURL(raw string) (*URL, error) {
 }
 
 // Driver properties that change nothing the application or the server
-// can observe at the level this pack works at (how the driver caches,
-// logs or encodes), accepted and ignored.
+// can observe at the level this pack works at (how the driver logs
+// and buffers), accepted and ignored. The properties about preparing
+// statements and binary transfer are not among them: they decide how
+// ResultSet getters read a statement that has been executed often
+// (warm.go), and are read below.
 var ignoredProps = map[string]bool{
-	"prepareThreshold": true, "preparedStatementCacheQueries": true, "preparedStatementCacheSizeMiB": true,
-	"binaryTransfer": true, "binaryTransferEnable": true, "binaryTransferDisable": true,
 	"loggerLevel": true, "loggerFile": true, "logUnclosedConnections": true, "logServerErrorDetail": false,
 	"assumeMinServerVersion": true, "tcpKeepAlive": true, "tcpNoDelay": true, "databaseMetadataCacheFields": true,
 	"databaseMetadataCacheFieldsMiB": true, "sendBufferSize": true, "receiveBufferSize": true,
@@ -111,10 +112,17 @@ var fixedProps = map[string][]string{
 	"escapeSyntaxCallMode":      {"select"},
 	"quoteReturningIdentifiers": {"true"},
 	"socketTimeout":             {"0"},
-	"cancelSignalTimeout":       {"10"},
-	"logServerErrorDetail":      {"true"},
-	"gssEncMode":                {"allow", "disable", "prefer"},
-	"stringtype":                {"varchar", "unspecified"},
+	// Which column types are transferred in binary form after a
+	// statement is server-prepared: only pgjdbc's default set is
+	// implemented.
+	"binaryTransferEnable":  {""},
+	"binaryTransferDisable": {""},
+	// The statement cache is bounded by entries here, not by size.
+	"preparedStatementCacheSizeMiB": {"5"},
+	"cancelSignalTimeout":           {"10"},
+	"logServerErrorDetail":          {"true"},
+	"gssEncMode":                    {"allow", "disable", "prefer"},
+	"stringtype":                    {"varchar", "unspecified"},
 	// true would make ResultSet.findColumn match labels exactly.
 	"disableColumnSanitiser": {"false"},
 }
@@ -137,12 +145,21 @@ type Options struct {
 	// StringTypeUnspecified is stringtype=unspecified: strings are
 	// sent without a parameter type.
 	StringTypeUnspecified bool
+	// PrepareThreshold is prepareThreshold: how many executions of a
+	// PreparedStatement's text on a connection before pgjdbc prepares
+	// it on the server (0: never). CacheQueries is
+	// preparedStatementCacheQueries: how many statement texts a
+	// connection remembers. BinaryTransfer is binaryTransfer.
+	PrepareThreshold int
+	CacheQueries     int
+	BinaryTransfer   bool
 }
 
 // DriverOptions reads the URL's properties. A property this pack does
 // not implement is an error naming it.
 func (u *URL) DriverOptions() (*Options, error) {
-	o := &Options{SSLMode: "prefer", ApplicationName: "PostgreSQL JDBC Driver", ConnectTimeout: 10 * time.Second}
+	o := &Options{SSLMode: "prefer", ApplicationName: "PostgreSQL JDBC Driver", ConnectTimeout: 10 * time.Second,
+		PrepareThreshold: DefaultPrepareThreshold, CacheQueries: DefaultCacheQueries, BinaryTransfer: true}
 	keys := make([]string, 0, len(u.Props))
 	for k := range u.Props {
 		keys = append(keys, k)
@@ -193,6 +210,32 @@ func (u *URL) DriverOptions() (*Options, error) {
 				return nil, fmt.Errorf("data source URL property %s=%s is not a number of seconds", k, v)
 			}
 			o.ConnectTimeout = time.Duration(n) * time.Second
+		case "prepareThreshold":
+			n, err := strconv.Atoi(v)
+			if err != nil {
+				return nil, fmt.Errorf("data source URL property %s=%s is not a number", k, v)
+			}
+			if n < 0 {
+				// A negative threshold forces binary transfer from the
+				// first execution, with an extra round trip to describe
+				// each statement.
+				return nil, fmt.Errorf("data source URL property %s=%s is not supported (a negative threshold forces binary transfer)", k, v)
+			}
+			o.PrepareThreshold = n
+		case "preparedStatementCacheQueries":
+			n, err := strconv.Atoi(v)
+			if err != nil || n < 0 {
+				return nil, fmt.Errorf("data source URL property %s=%s is not a number of statements", k, v)
+			}
+			o.CacheQueries = n
+		case "binaryTransfer":
+			switch v {
+			case "true":
+			case "false":
+				o.BinaryTransfer = false
+			default:
+				return nil, fmt.Errorf("data source URL property %s=%s is not true or false", k, v)
+			}
 		case "loginTimeout":
 			// Seconds, with a fraction allowed (Driver.timeout).
 			f, err := strconv.ParseFloat(v, 32)

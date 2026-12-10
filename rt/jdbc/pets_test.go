@@ -272,10 +272,10 @@ func newPetVisitExtractorWith(root *jdbcPetRowMapper, child *jdbcVisitRowMapper,
 	e.SetSelf(e)
 	var rootMapper, childMapper jdbc.RowMapper
 	if root != nil {
-		rootMapper = root.MapRow
+		rootMapper = root
 	}
 	if child != nil {
-		childMapper = child.MapRow
+		childMapper = child
 	}
 	e.InitExpected(rootMapper, childMapper, expected)
 	return e

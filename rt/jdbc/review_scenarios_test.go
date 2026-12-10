@@ -336,12 +336,12 @@ func reviewJdbcScenarios(pg *jdbctest.Postgres) map[string]jdbctest.Scenario {
 				return d.ToString() + "(s=" + java.IntToString(d.Scale()) + ")"
 			}
 			c.Step("read-all", func() any {
-				return c.JDBC.Query(c.Th, "SELECT * FROM scratch ORDER BY id", func(th *java.Thread, rs *jdbc.ResultSet, n int32) any {
+				return c.JDBC.Query(c.Th, "SELECT * FROM scratch ORDER BY id", jdbc.RowMapperFunc(func(th *java.Thread, rs *jdbc.ResultSet, n int32) any {
 					return java.IntToString(rs.GetIntL("id")) + ":" +
 						fmtBD(rs.GetBigDecimalL("n_free")) + "|" +
 						fmtBD(rs.GetBigDecimalL("n_s2")) + "|" +
 						fmtBD(rs.GetBigDecimalL("n_s6"))
-				})
+				}))
 			})
 			c.Step("for-map-row4", func() any { return c.JDBC.QueryForMap(c.Th, "SELECT * FROM scratch WHERE id = 4") })
 			c.Run("drop", func() { c.JDBC.Execute(c.Th, "DROP TABLE scratch") })
@@ -388,7 +388,7 @@ func reviewJdbcScenarios(pg *jdbctest.Postgres) map[string]jdbctest.Scenario {
 				rowId := id
 				c.Step("read-"+strconv.Itoa(int(rowId)), func() any {
 					return c.JDBC.QueryForObjectArgs(c.Th, "SELECT c_ts, c_tstz FROM typed WHERE id = ?",
-						func(th *java.Thread, rs *jdbc.ResultSet, n int32) any {
+						jdbc.RowMapperFunc(func(th *java.Thread, rs *jdbc.ResultSet, n int32) any {
 							return list(
 								java.SAny(rs.GetString(1)),
 								nilIfNil(rs.GetTimestamp(1)),
@@ -397,7 +397,7 @@ func reviewJdbcScenarios(pg *jdbctest.Postgres) map[string]jdbctest.Scenario {
 								nilIfNil(rs.GetTimestamp(2)),
 								rs.GetObjectClass(2, odtClass),
 							)
-						}, args(I(rowId)))
+						}), args(I(rowId)))
 				})
 				c.Step("instant-"+strconv.Itoa(int(rowId)), func() any {
 					return c.JDBC.QueryForObjectTypeArgs(c.Th, "SELECT c_tstz FROM typed WHERE id = ?", instClass, args(I(rowId)))
@@ -416,9 +416,9 @@ func reviewJdbcScenarios(pg *jdbctest.Postgres) map[string]jdbctest.Scenario {
 				})
 				c.Step("read-ld-"+strconv.Itoa(int(id)), func() any {
 					return c.JDBC.QueryForObjectArgs(c.Th, "SELECT c_date FROM typed WHERE id = ?",
-						func(th *java.Thread, rs *jdbc.ResultSet, n int32) any {
+						jdbc.RowMapperFunc(func(th *java.Thread, rs *jdbc.ResultSet, n int32) any {
 							return list(java.SAny(rs.GetString(1)), nilIfNil(rs.GetDate(1)), rs.GetObjectClass(1, ldClass))
-						}, args(I(id)))
+						}), args(I(id)))
 				})
 				c.Step("qfo-ld-"+strconv.Itoa(int(id)), func() any {
 					return c.JDBC.QueryForObjectTypeArgs(c.Th, "SELECT c_date FROM typed WHERE id = ?", ldClass, args(I(id)))
@@ -429,9 +429,9 @@ func reviewJdbcScenarios(pg *jdbctest.Postgres) map[string]jdbctest.Scenario {
 			})
 			c.Step("read-sqldate-1500", func() any {
 				return c.JDBC.QueryForObject(c.Th, "SELECT c_date FROM typed WHERE id = 30",
-					func(th *java.Thread, rs *jdbc.ResultSet, n int32) any {
+					jdbc.RowMapperFunc(func(th *java.Thread, rs *jdbc.ResultSet, n int32) any {
 						return list(java.SAny(rs.GetString(1)), nilIfNil(rs.GetDate(1)), rs.GetObjectClass(1, ldClass))
-					})
+					}))
 			})
 		},
 
@@ -647,7 +647,7 @@ func reviewJdbcScenarios(pg *jdbctest.Postgres) map[string]jdbctest.Scenario {
 			c.Note("remove-case-insensitive", m.Remove("upper"))
 			c.Note("keys-after-remove", list(m.KeySet().ToArray()...))
 			c.Step("find-column-case", func() any {
-				return c.JDBC.QueryExtract(c.Th, `SELECT 1 AS x, 2 AS "X", 3 AS "Mixed"`, func(th *java.Thread, rs *jdbc.ResultSet) any {
+				return c.JDBC.QueryExtract(c.Th, `SELECT 1 AS x, 2 AS "X", 3 AS "Mixed"`, jdbc.ResultSetExtractorFunc(func(th *java.Thread, rs *jdbc.ResultSet) any {
 					rs.Next()
 					return list(
 						I(rs.FindColumn("x")),
@@ -656,7 +656,7 @@ func reviewJdbcScenarios(pg *jdbctest.Postgres) map[string]jdbctest.Scenario {
 						I(rs.FindColumn("MIXED")),
 						I(rs.FindColumn("Mixed")),
 					)
-				})
+				}))
 			})
 		},
 
@@ -712,42 +712,42 @@ func reviewJdbcScenarios(pg *jdbctest.Postgres) map[string]jdbctest.Scenario {
 
 		"jdbc/review-rowmapper-and-extractor-edge": func(c *Ctx) {
 			c.Step("mapper-sqlex-row2", func() any {
-				return c.JDBC.Query(c.Th, "SELECT id FROM account ORDER BY id", func(th *java.Thread, rs *jdbc.ResultSet, rowNum int32) any {
+				return c.JDBC.Query(c.Th, "SELECT id FROM account ORDER BY id", jdbc.RowMapperFunc(func(th *java.Thread, rs *jdbc.ResultSet, rowNum int32) any {
 					if rowNum == 2 {
 						jdbctest.Throw(jdbc.NewSQLExceptionState("boom-sql", "22000"))
 					}
 					return I(rs.GetInt(1))
-				})
+				}))
 			})
 			c.Step("mapper-runtime-in-tx", func() any {
 				return c.Tx(jdbctest.Required, func() any {
 					c.JDBC.UpdateArgs(c.Th, "INSERT INTO audit (what) VALUES (?)", args("before-mapper-fail"))
-					return c.JDBC.Query(c.Th, "SELECT id FROM account ORDER BY id", func(th *java.Thread, rs *jdbc.ResultSet, rowNum int32) any {
+					return c.JDBC.Query(c.Th, "SELECT id FROM account ORDER BY id", jdbc.RowMapperFunc(func(th *java.Thread, rs *jdbc.ResultSet, rowNum int32) any {
 						if rowNum == 1 {
 							jdbctest.Throw(jdbctest.New[jdbctest.AppRuntimeProblem]("mapper-rt-1"))
 						}
 						return I(rs.GetInt(1))
-					})
+					}))
 				})
 			})
 			c.Step("mapper-error-row0", func() any {
-				return c.JDBC.Query(c.Th, "SELECT id FROM account ORDER BY id", func(th *java.Thread, rs *jdbc.ResultSet, rowNum int32) any {
+				return c.JDBC.Query(c.Th, "SELECT id FROM account ORDER BY id", jdbc.RowMapperFunc(func(th *java.Thread, rs *jdbc.ResultSet, rowNum int32) any {
 					jdbctest.Throw(jdbctest.New[jdbctest.AppError]("mapper-err"))
 					return nil
-				})
+				}))
 			})
 			c.Step("extractor-early-stop", func() any {
-				return c.JDBC.QueryExtract(c.Th, "SELECT owner FROM account ORDER BY id", func(th *java.Thread, rs *jdbc.ResultSet) any {
+				return c.JDBC.QueryExtract(c.Th, "SELECT owner FROM account ORDER BY id", jdbc.ResultSetExtractorFunc(func(th *java.Thread, rs *jdbc.ResultSet) any {
 					if rs.Next() {
 						return java.SAny(rs.GetString(1))
 					}
 					return "empty"
-				})
+				}))
 			})
 			c.Step("extractor-zero-reads", func() any {
-				return c.JDBC.QueryExtract(c.Th, "SELECT owner FROM account ORDER BY id", func(th *java.Thread, rs *jdbc.ResultSet) any {
+				return c.JDBC.QueryExtract(c.Th, "SELECT owner FROM account ORDER BY id", jdbc.ResultSetExtractorFunc(func(th *java.Thread, rs *jdbc.ResultSet) any {
 					return "untouched"
-				})
+				}))
 			})
 			nested := java.NewArrayList()
 			c.Step("handler-nested-query-in-tx", func() any {
@@ -764,10 +764,12 @@ func reviewJdbcScenarios(pg *jdbctest.Postgres) map[string]jdbctest.Scenario {
 		},
 
 		"jdbc/review-real-exceptions": func(c *Ctx) {
-			// Real serialization failure (40001)
+			// Real serialization failure (40001). Sequenced as the Java
+			// side is: the second thread reads first, this one then
+			// reads, updates and commits, and the second thread's update
+			// fails.
 			c.Step("real-serialization-failure", func() any {
-				var bothRead sync.WaitGroup
-				bothRead.Add(2)
+				t2Read := make(chan struct{})
 				t1Committed := make(chan struct{})
 				var t2Err any
 				var wg sync.WaitGroup
@@ -782,16 +784,14 @@ func reviewJdbcScenarios(pg *jdbctest.Postgres) map[string]jdbctest.Scenario {
 					}()
 					tx.Run(th2, c.TM, jdbctest.Serializable, func() any {
 						c.JDBC.QueryForObjectType(th2, "SELECT balance FROM account WHERE id = 1", bigDecimalClass)
-						bothRead.Done()
-						bothRead.Wait()
+						close(t2Read)
 						<-t1Committed
 						return box(c.JDBC.Update(th2, "UPDATE account SET balance = balance + 1 WHERE id = 1"))
 					})
 				}()
+				<-t2Read
 				c.Tx(jdbctest.Serializable, func() any {
 					c.JDBC.QueryForObjectType(c.Th, "SELECT balance FROM account WHERE id = 1", bigDecimalClass)
-					bothRead.Done()
-					bothRead.Wait()
 					return box(c.JDBC.Update(c.Th, "UPDATE account SET balance = balance + 2 WHERE id = 1"))
 				})
 				close(t1Committed)
@@ -802,10 +802,14 @@ func reviewJdbcScenarios(pg *jdbctest.Postgres) map[string]jdbctest.Scenario {
 				return "no-conflict"
 			})
 
-			// Real deadlock (40P01)
+			// Real deadlock (40P01). The first thread locks row 1, the
+			// second row 2; the first then asks for row 2 and waits, and
+			// 300 ms later the second asks for row 1. The server's
+			// deadlock check fires first for the first thread.
 			c.Step("real-deadlock", func() any {
-				var lockedFirst sync.WaitGroup
-				lockedFirst.Add(2)
+				firstLocked := make(chan struct{})
+				secondLocked := make(chan struct{})
+				secondCommitted := make(chan struct{})
 				var err1, err2 any
 				var wg sync.WaitGroup
 				wg.Add(2)
@@ -815,28 +819,41 @@ func reviewJdbcScenarios(pg *jdbctest.Postgres) map[string]jdbctest.Scenario {
 					defer func() { err1 = recover() }()
 					tx.Run(th1, c.TM, jdbctest.Required, func() any {
 						c.JDBC.Update(th1, "UPDATE account SET note = 'd1' WHERE id = 1")
-						lockedFirst.Done()
-						lockedFirst.Wait()
-						return box(c.JDBC.Update(th1, "UPDATE account SET note = 'd1b' WHERE id = 2"))
+						close(firstLocked)
+						<-secondLocked
+						// The server aborts this transaction, and drops
+						// its locks, when it reports the deadlock. The
+						// client ROLLBACK is only the driver's reply.
+						// Spring's winner commits before that reply is
+						// logged; rolling back here first hands the
+						// pool's next connection to the other session.
+						thrown := try(func() {
+							c.JDBC.Update(th1, "UPDATE account SET note = 'd1b' WHERE id = 2")
+						})
+						if thrown != nil {
+							<-secondCommitted
+							jdbctest.Throw(thrown)
+						}
+						return nil
 					})
 				}()
 				go func() {
 					defer wg.Done()
+					defer close(secondCommitted)
 					th2 := java.NewThread(context.Background(), "dl2")
 					defer func() { err2 = recover() }()
+					<-firstLocked
 					tx.Run(th2, c.TM, jdbctest.Required, func() any {
 						c.JDBC.Update(th2, "UPDATE account SET note = 'd2' WHERE id = 2")
-						lockedFirst.Done()
-						lockedFirst.Wait()
+						close(secondLocked)
+						time.Sleep(300 * time.Millisecond)
 						return box(c.JDBC.Update(th2, "UPDATE account SET note = 'd2b' WHERE id = 1"))
 					})
 				}()
 				wg.Wait()
+				c.Note("second-thread-failed", B(err2 != nil))
 				if err1 != nil {
 					panic(err1)
-				}
-				if err2 != nil {
-					panic(err2)
 				}
 				return "no-deadlock"
 			})
@@ -940,10 +957,10 @@ func reviewJdbcScenarios(pg *jdbctest.Postgres) map[string]jdbctest.Scenario {
 					QueryClass(stringClass).Single(c.Th)
 			})
 			c.Step("positional-iterable", func() any {
-				return c.Client.Sql("SELECT ?").Param(list(I(1), I(2))).QueryClass(stringClass).List(c.Th)
+				return c.Client.Sql("SELECT ?").Param(listOf2(I(1), I(2))).QueryClass(stringClass).List(c.Th)
 			})
 			c.Step("params-list-with-iterable", func() any {
-				return c.Client.Sql("SELECT ?").ParamsList(list(list(I(1), I(2)))).QueryClass(stringClass).List(c.Th)
+				return c.Client.Sql("SELECT ?").ParamsList(list(listOf2(I(1), I(2)))).QueryClass(stringClass).List(c.Th)
 			})
 			c.Step("opt-val-0", func() any { return c.Client.Sql("SELECT note FROM account WHERE id = 999").Query().OptionalValue(c.Th) })
 			c.Step("opt-val-null", func() any { return c.Client.Sql("SELECT note FROM account WHERE id = 1").Query().OptionalValue(c.Th) })
@@ -1077,7 +1094,7 @@ func reviewJdbcScenarios(pg *jdbctest.Postgres) map[string]jdbctest.Scenario {
 			c.Step("float-specials", func() any {
 				return c.JDBC.QueryForObject(c.Th,
 					"SELECT 'NaN'::float8, 'Infinity'::float8, '-Infinity'::float8, 'NaN'::numeric",
-					func(th *java.Thread, rs *jdbc.ResultSet, n int32) any {
+					jdbc.RowMapperFunc(func(th *java.Thread, rs *jdbc.ResultSet, n int32) any {
 						return list(
 							java.BoxDouble(rs.GetDouble(1)),
 							java.BoxDouble(rs.GetDouble(2)),
@@ -1085,34 +1102,46 @@ func reviewJdbcScenarios(pg *jdbctest.Postgres) map[string]jdbctest.Scenario {
 							rs.GetObject(1),
 							rs.GetObject(4),
 						)
-					})
+					}))
 			})
 			c.Step("char-padding", func() any {
 				return c.JDBC.QueryForObject(c.Th, "SELECT c_char, length(c_char) FROM typed WHERE id = 1",
-					func(th *java.Thread, rs *jdbc.ResultSet, n int32) any {
+					jdbc.RowMapperFunc(func(th *java.Thread, rs *jdbc.ResultSet, n int32) any {
 						s := rs.GetString(1)
 						return "[" + s + "]|" + strconv.Itoa(len([]rune(s))) + "|" + java.IntToString(rs.GetInt(2))
-					})
+					}))
 			})
 			c.Step("get-bytes-on-text", func() any {
 				return c.JDBC.QueryForObject(c.Th, "SELECT c_text FROM typed WHERE id = 1",
-					func(th *java.Thread, rs *jdbc.ResultSet, n int32) any {
+					jdbc.RowMapperFunc(func(th *java.Thread, rs *jdbc.ResultSet, n int32) any {
 						return rs.GetBytes(1)
-					})
+					}))
 			})
 			c.Step("get-object-money-and-interval", func() any {
 				c.Step("money", func() any {
-					return c.JDBC.QueryForObject(c.Th, "SELECT 12.34::money", func(th *java.Thread, rs *jdbc.ResultSet, n int32) any {
+					return c.JDBC.QueryForObject(c.Th, "SELECT 12.34::money", jdbc.RowMapperFunc(func(th *java.Thread, rs *jdbc.ResultSet, n int32) any {
 						return rs.GetObject(1)
-					})
+					}))
 				})
 				c.Step("interval", func() any {
-					return c.JDBC.QueryForObject(c.Th, "SELECT interval '1 day 2 hours'", func(th *java.Thread, rs *jdbc.ResultSet, n int32) any {
+					return c.JDBC.QueryForObject(c.Th, "SELECT interval '1 day 2 hours'", jdbc.RowMapperFunc(func(th *java.Thread, rs *jdbc.ResultSet, n int32) any {
 						return rs.GetObject(1)
-					})
+					}))
 				})
 				return "done"
 			})
 		},
 	}
 }
+
+// list12 stands in for the JDK's two-element immutable list, the class
+// of List.of(a, b): rt/java's ListOf gives every immutable list the
+// class ImmutableCollections$ListN, and the messages this scenario
+// records quote the class name.
+type list12 struct{ java.List }
+
+var list12Class = java.JDKClass("java.util.ImmutableCollections$List12")
+
+func (l *list12) Class_() *java.Class { return list12Class }
+
+func listOf2(a, b any) java.List { return &list12{java.ListOf([]any{a, b})} }

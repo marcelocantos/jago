@@ -1245,6 +1245,7 @@ final class ReviewScenarios {
             c.step("real-deadlock", () -> {
                 CountDownLatch firstLocked = new CountDownLatch(1);
                 CountDownLatch secondLocked = new CountDownLatch(1);
+                CountDownLatch firstDone = new CountDownLatch(1);
                 AtomicReference<Throwable> err1 = new AtomicReference<>();
                 AtomicReference<Throwable> err2 = new AtomicReference<>();
                 Thread t1 = new Thread(() -> {
@@ -1257,6 +1258,8 @@ final class ReviewScenarios {
                         });
                     } catch (Throwable t) {
                         err1.set(t);
+                    } finally {
+                        firstDone.countDown();
                     }
                 });
                 Thread t2 = new Thread(() -> {
@@ -1266,7 +1269,10 @@ final class ReviewScenarios {
                             c.jdbc.update("UPDATE account SET note = 'd2' WHERE id = 2");
                             secondLocked.countDown();
                             Thread.sleep(300);
-                            return c.jdbc.update("UPDATE account SET note = 'd2b' WHERE id = 1");
+                            int n = c.jdbc.update("UPDATE account SET note = 'd2b' WHERE id = 1");
+                            // The first thread has rolled back before this one commits.
+                            firstDone.await(5, TimeUnit.SECONDS);
+                            return n;
                         });
                     } catch (Throwable t) {
                         err2.set(t);

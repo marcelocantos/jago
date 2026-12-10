@@ -104,6 +104,31 @@ func NewBeanPropertyMapper() *BeanPropertyMapper {
 	return m
 }
 
+// BeanPropertyRowMapperValue is the Go type of an expression whose
+// static type is BeanPropertyRowMapper: the mapper itself or an object
+// of an application class that extends it.
+type BeanPropertyRowMapperValue interface {
+	RowMapper
+	As_BeanPropertyMapper() *BeanPropertyMapper
+}
+
+// Init is new BeanPropertyRowMapper<>(): without a class until
+// SetMappedClass.
+func (m *BeanPropertyMapper) Init() {}
+
+// InitClass is new BeanPropertyRowMapper<>(mappedClass).
+func (m *BeanPropertyMapper) InitClass(mapped *java.Class) { m.initialize(mapped) }
+
+// InitChecked is new BeanPropertyRowMapper<>(mappedClass,
+// checkFullyPopulated).
+func (m *BeanPropertyMapper) InitChecked(mapped *java.Class, checkFullyPopulated bool) {
+	m.initialize(mapped)
+	m.checkFullyPopulated = checkFullyPopulated
+}
+
+// As_BeanPropertyMapper is the instanceof test of the class.
+func (m *BeanPropertyMapper) As_BeanPropertyMapper() *BeanPropertyMapper { return m }
+
 // NewBeanPropertyMapperClass is new BeanPropertyRowMapper<>(mappedClass)
 // and BeanPropertyRowMapper.newInstance(mappedClass).
 func NewBeanPropertyMapperClass(mapped *java.Class) *BeanPropertyMapper {
@@ -122,15 +147,15 @@ func NewBeanPropertyMapperChecked(mapped *java.Class, checkFullyPopulated bool) 
 
 // BeanPropertyRowMapper is BeanPropertyRowMapper.newInstance(mappedClass)
 // as a RowMapper value: what a generated call site passes on.
-func BeanPropertyRowMapper(mapped *java.Class) RowMapper {
-	return NewBeanPropertyMapperClass(mapped).MapRow
+func BeanPropertyRowMapper(mapped *java.Class) BeanPropertyRowMapperValue {
+	return NewBeanPropertyMapperClass(mapped)
 }
 
 // BeanPropertyRowMapperChecked is new
 // BeanPropertyRowMapper<>(mappedClass, checkFullyPopulated) as a
 // RowMapper value.
-func BeanPropertyRowMapperChecked(mapped *java.Class, checkFullyPopulated bool) RowMapper {
-	return NewBeanPropertyMapperChecked(mapped, checkFullyPopulated).MapRow
+func BeanPropertyRowMapperChecked(mapped *java.Class, checkFullyPopulated bool) BeanPropertyRowMapperValue {
+	return NewBeanPropertyMapperChecked(mapped, checkFullyPopulated)
 }
 
 func (m *BeanPropertyMapper) initialize(mapped *java.Class) {
@@ -381,17 +406,28 @@ func (e *OneToManyResultSetExtractor) InitExpected(rootMapper, childMapper RowMa
 	e.RootMapper, e.ChildMapper, e.ExpectedResults = rootMapper, childMapper, expected
 }
 
-// oneToManyHooks is what a subclass defines.
-type oneToManyHooks interface {
+// OneToManyExtractor is the Go type of an expression whose static type
+// is OneToManyResultSetExtractor: an object of an application class
+// that extends it, with the three methods the Java class leaves
+// abstract. It is a ResultSetExtractor.
+type OneToManyExtractor interface {
+	ResultSetExtractor
+	As_OneToManyResultSetExtractor() *OneToManyResultSetExtractor
 	MapPrimaryKey(th *java.Thread, rs *ResultSet) any
 	MapForeignKey(th *java.Thread, rs *ResultSet) any
 	AddChild(th *java.Thread, root, child any)
 }
 
-// ExtractData is extractData. Both mappers are given the number of the
-// row they read, counted from one.
-func (e *OneToManyResultSetExtractor) ExtractData(th *java.Thread, rs *ResultSet) java.List {
-	hooks, ok := e.Self().(oneToManyHooks)
+// ExtractData is extractData as ResultSetExtractor declares it.
+func (e *OneToManyResultSetExtractor) ExtractData(th *java.Thread, rs *ResultSet) any {
+	return e.ExtractDataList(th, rs)
+}
+
+// ExtractDataList is extractData with the class's own result type.
+// Both mappers are given the number of the row they read, counted
+// from one.
+func (e *OneToManyResultSetExtractor) ExtractDataList(th *java.Thread, rs *ResultSet) java.List {
+	hooks, ok := e.Self().(OneToManyExtractor)
 	if !ok {
 		throwJava(java.NewUnsupportedOperationException("rt/jdbc: " + className(e.Self()) +
 			" extends OneToManyResultSetExtractor without MapPrimaryKey, MapForeignKey and AddChild"))
@@ -403,12 +439,12 @@ func (e *OneToManyResultSetExtractor) ExtractData(th *java.Thread, rs *ResultSet
 		row++
 	}
 	for more {
-		root := e.RootMapper(th, rs, row)
+		root := e.RootMapper.MapRow(th, rs, row)
 		primaryKey := hooks.MapPrimaryKey(th, rs)
 		if hooks.MapForeignKey(th, rs) != nil {
 			for more && java.Equals(java.NN(primaryKey, `Cannot invoke "Object.equals(Object)" because "primaryKey" is null`),
 				hooks.MapForeignKey(th, rs)) {
-				hooks.AddChild(th, root, e.ChildMapper(th, rs, row))
+				hooks.AddChild(th, root, e.ChildMapper.MapRow(th, rs, row))
 				more = rs.Next()
 				if more {
 					row++
@@ -430,9 +466,4 @@ func (e *OneToManyResultSetExtractor) ExtractData(th *java.Thread, rs *ResultSet
 		throwJava(dao.NewIncorrectResultSize(1, 0))
 	}
 	return results
-}
-
-// Extractor is the object as a ResultSetExtractor value.
-func (e *OneToManyResultSetExtractor) Extractor() ResultSetExtractor {
-	return func(th *java.Thread, rs *ResultSet) any { return e.ExtractData(th, rs) }
 }

@@ -378,6 +378,95 @@ func pgLocalDateTime(p isoParts) string {
 	return s
 }
 
+// bindJavaTime is setObject of a java.time value. pgjdbc sends
+// infinity for a LocalDate at LocalDate.MAX or before 4713-01-01 BCE,
+// for a LocalDateTime or OffsetDateTime past
+// 999999999-12-31T23:59:59.499999999 or before that BCE date, and
+// 24:00:00 for a LocalTime past 23:59:59.999999499. Those values are
+// decided before time.Date, which cannot hold year 999999999.
+// Fixture: jdbc/time-edges.
+func (p *PreparedStatement) bindJavaTime(index int32, class, text string) {
+	d := parseISO(text)
+	switch class {
+	case "java.time.LocalTime", "java.time.OffsetTime":
+		body := timeText(d)
+		if class == "java.time.OffsetTime" {
+			p.bindString(index, body+pgOffset(d.offsetSeconds), oidTimetz, "time with time zone")
+		} else {
+			p.bindString(index, body, oidTime, "time")
+		}
+	case "java.time.LocalDate":
+		if inf, ok := dateInfinity(d, false); ok {
+			p.bindString(index, inf, oidDate, "date")
+			return
+		}
+		date, bc := pgDate(d.year, d.month, d.day)
+		if bc {
+			date += " BC"
+		}
+		p.bindString(index, date, oidDate, "date")
+	case "java.time.LocalDateTime":
+		if inf, ok := dateInfinity(d, true); ok {
+			p.bindString(index, inf, oidTimestamp, "timestamp")
+			return
+		}
+		p.bindString(index, pgLocalDateTime(d), oidTimestamp, "timestamp")
+	case "java.time.OffsetDateTime":
+		if inf, ok := dateInfinity(d, true); ok {
+			p.bindString(index, inf, oidTimestamptz, "timestamp with time zone")
+			return
+		}
+		s := pgLocalDateTime(d)
+		bc := strings.HasSuffix(s, " BC")
+		s = strings.TrimSuffix(s, " BC") + pgOffset(d.offsetSeconds)
+		if bc {
+			s += " BC"
+		}
+		p.bindString(index, s, oidTimestamptz, "timestamp with time zone")
+	default:
+		illegalArgument("rt/jdbc: cannot bind a " + class)
+	}
+}
+
+// timeText is the time of day pgjdbc binds. A LocalTime after
+// LocalTime.MAX.minus(500ns) is "24:00:00"; rounding that to
+// microseconds would roll it to the next midnight.
+func timeText(d isoParts) string {
+	if d.hour == 23 && d.minute == 59 && d.second == 59 && d.nanos > 999999499 {
+		return "24:00:00"
+	}
+	at := roundMicros(time.Date(2000, 1, 1, d.hour, d.minute, d.second, d.nanos, time.UTC))
+	return pgTime(at.Hour(), at.Minute(), at.Second(), at.Nanosecond())
+}
+
+// dateInfinity is the infinity word pgjdbc binds, if this value is
+// outside the range it sends as a date. withTime selects the
+// LocalDateTime threshold (half a millisecond before the maximum);
+// a LocalDate uses the date alone, so LocalDate.MAX is infinity.
+func dateInfinity(d isoParts, withTime bool) (string, bool) {
+	if afterPositiveInfinity(d, withTime) {
+		return "infinity", true
+	}
+	if d.year < -4712 {
+		// Before 4713-01-01 BCE, which is astronomical year -4712.
+		return "-infinity", true
+	}
+	return "", false
+}
+
+func afterPositiveInfinity(d isoParts, withTime bool) bool {
+	if d.year != 999999999 || d.month != 12 || d.day != 31 {
+		return false
+	}
+	if !withTime {
+		return true
+	}
+	if d.hour != 23 || d.minute != 59 || d.second != 59 {
+		return d.hour > 23 || (d.hour == 23 && (d.minute > 59 || (d.minute == 59 && d.second > 59)))
+	}
+	return d.nanos > 499999999
+}
+
 // SetTimestamp is setTimestamp(java.sql.Timestamp): sent without a
 // declared type, with the default zone's offset at that instant.
 func (p *PreparedStatement) SetTimestamp(index int32, v *Timestamp) {
@@ -488,32 +577,8 @@ func (p *PreparedStatement) SetObject(index int32, x any) {
 		switch className(x) {
 		case "java.util.UUID":
 			p.bindString(index, text, oidUUID, "uuid")
-		case "java.time.LocalDate":
-			d := parseISO(text)
-			date, bc := pgDate(d.year, d.month, d.day)
-			if bc {
-				date += " BC"
-			}
-			p.bindString(index, date, oidDate, "date")
-		case "java.time.LocalTime":
-			t := parseISO(text)
-			at := roundMicros(time.Date(2000, 1, 1, t.hour, t.minute, t.second, t.nanos, time.UTC))
-			p.bindString(index, pgTime(at.Hour(), at.Minute(), at.Second(), at.Nanosecond()), oidTime, "time")
-		case "java.time.LocalDateTime":
-			p.bindString(index, pgLocalDateTime(parseISO(text)), oidTimestamp, "timestamp")
-		case "java.time.OffsetDateTime":
-			d := parseISO(text)
-			s := pgLocalDateTime(d)
-			bc := strings.HasSuffix(s, " BC")
-			s = strings.TrimSuffix(s, " BC") + pgOffset(d.offsetSeconds)
-			if bc {
-				s += " BC"
-			}
-			p.bindString(index, s, oidTimestamptz, "timestamp with time zone")
-		case "java.time.OffsetTime":
-			t := parseISO(text)
-			at := roundMicros(time.Date(2000, 1, 1, t.hour, t.minute, t.second, t.nanos, time.UTC))
-			p.bindString(index, pgTime(at.Hour(), at.Minute(), at.Second(), at.Nanosecond())+pgOffset(t.offsetSeconds), oidTimetz, "time with time zone")
+		case "java.time.LocalDate", "java.time.LocalTime", "java.time.LocalDateTime", "java.time.OffsetDateTime", "java.time.OffsetTime":
+			p.bindJavaTime(index, className(x), text)
 		default:
 			cannotInfer(x)
 		}
@@ -609,9 +674,9 @@ func castToDecimalText(x any) string {
 	case *int32, *int64, *int16, *int8:
 		return strconv.FormatInt(castToLong(x, "BigDecimal"), 10)
 	case *float64:
-		return java.NewBigDecimalString(java.DoubleToString(*v)).ToString()
+		return bigDecimalText(x, java.DoubleToString(*v))
 	case *float32:
-		return java.NewBigDecimalString(java.DoubleToString(float64(*v))).ToString()
+		return bigDecimalText(x, java.DoubleToString(float64(*v)))
 	case *bool:
 		if *v {
 			return "1"
@@ -620,6 +685,27 @@ func castToDecimalText(x any) string {
 	}
 	cannotCast(x, "BigDecimal")
 	return ""
+}
+
+// bigDecimalText is new BigDecimal(Double.toString(f)). A NaN's text
+// is not a BigDecimal: pgjdbc catches that NumberFormatException and
+// raises PSQLException SQLState 07006 with the NumberFormatException
+// as its cause. Fixture: jdbc/number-edges, "nan as NUMERIC".
+func bigDecimalText(x any, s string) string {
+	defer func() {
+		r := recover()
+		if r == nil {
+			return
+		}
+		t := java.Caught(r)
+		if t == nil || t.Class_().GetName() != "java.lang.NumberFormatException" {
+			panic(r)
+		}
+		e := pgwire.PSQL("Cannot convert an instance of "+className(x)+" to type BigDecimal", "07006")
+		e.Cause = numberFormat(t.GetMessage())
+		throwSQL(e)
+	}()
+	return java.NewBigDecimalString(s).ToString()
 }
 
 func castToBoolean(x any) bool {

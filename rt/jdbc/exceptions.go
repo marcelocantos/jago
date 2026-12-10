@@ -38,6 +38,15 @@ type BatchUpdateThrowable interface {
 	GetUpdateCounts() []int32
 }
 
+// AggregatedBatchUpdateThrowable is the Go type of an expression whose
+// static type is AggregatedBatchUpdateException.
+type AggregatedBatchUpdateThrowable interface {
+	BatchUpdateThrowable
+	As_AggregatedBatchUpdateException() *AggregatedBatchUpdateException
+	GetSuccessfulUpdateCounts() [][]int32
+	GetOriginalException() BatchUpdateThrowable
+}
+
 var sqlExceptionClass = java.JDKClass("java.sql.SQLException")
 
 func (e *SQLException) As_SQLException() *SQLException { return e }
@@ -325,7 +334,7 @@ func (e *BadSqlGrammarException) Class_() *java.Class                           
 
 // InitTask is BadSqlGrammarException(String task, String sql,
 // SQLException ex).
-func (e *BadSqlGrammarException) InitTask(task, sql string, ex java.Throwable) {
+func (e *BadSqlGrammarException) InitTask(task, sql string, ex SQLThrowable) {
 	e.InitMC(task+"; bad SQL grammar ["+sql+"]", ex)
 	e.sql = sql
 }

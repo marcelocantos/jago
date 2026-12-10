@@ -795,6 +795,94 @@ final class MoreScenarios {
             c.step("index-zero", () -> c.jdbc.query("SELECT 1 AS a", (rs, n) -> rs.getInt(0)));
         });
 
+        // pgjdbc executes a statement text as a one-shot statement the first
+        // four times on a connection and as a named, server-prepared one from
+        // the fifth; from the sixth the results of most column types arrive
+        // in binary form, which several getters read differently. These are
+        // the getter matrices of jdbc/resultset-getters and
+        // jdbc/resultset-get-object-class on a statement that has been
+        // executed often enough.
+        s.put("jdbc/warm-getters", c -> {
+            String sql = "SELECT * FROM typed WHERE id = ? /* warm getters */";
+            for (int i = 0; i < 6; i++) {
+                c.jdbc.queryForList(sql, 1);
+            }
+            for (int id = 1; id <= 2; id++) {
+                int row = id;
+                c.jdbc.query(sql, rs -> {
+                    rs.next();
+                    for (String column : TypeScenarios.COLUMNS) {
+                        for (Map.Entry<String, TypeScenarios.Getter> g : TypeScenarios.GETTERS.entrySet()) {
+                            c.step("r" + row + "." + column + "." + g.getKey(),
+                                    () -> Arrays.asList(g.getValue().get(rs, column), rs.wasNull()));
+                        }
+                    }
+                    return null;
+                }, id);
+            }
+        });
+
+        s.put("jdbc/warm-get-object-class", c -> {
+            String sql = "SELECT * FROM typed WHERE id = ? /* warm classes */";
+            for (int i = 0; i < 6; i++) {
+                c.jdbc.queryForList(sql, 1);
+            }
+            for (int id = 1; id <= 2; id++) {
+                int row = id;
+                c.jdbc.query(sql, rs -> {
+                    rs.next();
+                    for (String column : TypeScenarios.COLUMNS) {
+                        for (Map.Entry<String, Class<?>> k : TypeScenarios.CLASSES.entrySet()) {
+                            c.step("r" + row + "." + column + "." + k.getKey(),
+                                    () -> Arrays.asList(rs.getObject(column, k.getValue()), rs.wasNull()));
+                        }
+                    }
+                    return null;
+                }, id);
+            }
+        });
+
+        // The count is per connection and per statement text: the same
+        // query, read after each of its first eight executions.
+        s.put("jdbc/warm-threshold", c -> {
+            // Values the two forms print differently: 100 as a double is
+            // "100" in the server's text and "100.0" from Java, and 0.1
+            // as a real widens to a different double than its text parses to.
+            c.jdbc.update("UPDATE typed SET c_float8 = 100, c_float4 = 0.1 WHERE id = 1");
+            for (int i = 1; i <= 8; i++) {
+                int n = i;
+                c.step("execution-" + n, () -> c.jdbc.queryForObject(
+                        "SELECT c_float8, c_float4, c_numeric, c_int4 FROM typed WHERE id = ? /* threshold */",
+                        (rs, row) -> rs.getString(1) + "|" + rs.getString(2) + "|" + rs.getBigDecimal(1) + "|" + rs.getDouble(2)
+                                + "|" + rs.getString(3) + "|" + rs.getString(4), 1));
+            }
+            // A static statement is never prepared on the server.
+            for (int i = 1; i <= 7; i++) {
+                int n = i;
+                c.step("static-" + n, () -> c.jdbc.queryForObject(
+                        "SELECT c_float8, c_float4 FROM typed WHERE id = 1 /* static */",
+                        (rs, row) -> rs.getString(1) + "|" + rs.getString(2) + "|" + rs.getBigDecimal(1)));
+            }
+            // In a transaction, and on the connection of another thread.
+            c.step("in-transaction", () -> c.tx.required(() -> c.jdbc.queryForObject(
+                    "SELECT c_float8, c_float4, c_numeric, c_int4 FROM typed WHERE id = ? /* threshold */",
+                    (rs, row) -> rs.getString(1) + "|" + rs.getBigDecimal(1), 1)));
+            c.step("requires-new-other-connection", () -> c.tx.required(() -> {
+                TxScenarios.audit(c, "hold");
+                return c.tx.requiresNew(() -> c.jdbc.queryForObject(
+                        "SELECT c_float8, c_float4, c_numeric, c_int4 FROM typed WHERE id = ? /* threshold */",
+                        (rs, row) -> rs.getString(1) + "|" + rs.getBigDecimal(1), 1));
+            }));
+            // The same text with a parameter of another type.
+            for (int i = 1; i <= 7; i++) {
+                int n = i;
+                Object arg = (n % 2 == 0) ? (Object) "1" : (Object) 1;
+                c.step("alternating-types-" + n, () -> c.jdbc.queryForObject(
+                        "SELECT c_float8 FROM typed WHERE id = ?::int /* alternating */",
+                        (rs, row) -> rs.getString(1), arg));
+            }
+        });
+
         s.put("jdbc/datasource-relaxed-keys", c -> {
             // Spring Boot's own binder, as it binds spring.datasource.hikari.* onto the pool.
             String[][] spellings = {

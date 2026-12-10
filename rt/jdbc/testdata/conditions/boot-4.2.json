@@ -1,0 +1,451 @@
+{
+  "conditions": {
+    "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnClassCondition",
+          "match": true,
+          "message": "@ConditionalOnClass found required classes 'javax.sql.DataSource', 'org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseType'"
+        },
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": true,
+          "message": "@ConditionalOnMissingBean (types: io.r2dbc.spi.ConnectionFactory; SearchStrategy: all) did not find any beans"
+        }
+      ]
+    },
+    "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration$EmbeddedDatabaseConfiguration": {
+      "match": false,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration$EmbeddedDatabaseCondition",
+          "match": false,
+          "message": "EmbeddedDataSource spring.datasource.url is set"
+        }
+      ]
+    },
+    "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration$PooledDataSourceConfiguration": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration$PooledDataSourceCondition",
+          "match": true,
+          "message": "AnyNestedCondition 1 matched 1 did not; NestedCondition on DataSourceAutoConfiguration.PooledDataSourceCondition.PooledDataSourceAvailable PooledDataSource found supported DataSource; NestedCondition on DataSourceAutoConfiguration.PooledDataSourceCondition.ExplicitType @ConditionalOnProperty (spring.datasource.type) did not find property 'spring.datasource.type'"
+        },
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": true,
+          "message": "@ConditionalOnMissingBean (types: javax.sql.DataSource,javax.sql.XADataSource; SearchStrategy: all) did not find any beans"
+        }
+      ]
+    },
+    "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration$PooledDataSourceConfiguration#jdbcConnectionDetails": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": true,
+          "message": "@ConditionalOnMissingBean (types: org.springframework.boot.jdbc.autoconfigure.JdbcConnectionDetails; SearchStrategy: all) did not find any beans"
+        }
+      ]
+    },
+    "org.springframework.boot.jdbc.autoconfigure.DataSourceCheckpointRestoreConfiguration": {
+      "match": false,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnClassCondition",
+          "match": false,
+          "message": "@ConditionalOnClass did not find required class 'org.crac.Resource'"
+        }
+      ]
+    },
+    "org.springframework.boot.jdbc.autoconfigure.DataSourceConfiguration$Dbcp2": {
+      "match": false,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnClassCondition",
+          "match": false,
+          "message": "@ConditionalOnClass did not find required class 'org.apache.commons.dbcp2.BasicDataSource'"
+        }
+      ]
+    },
+    "org.springframework.boot.jdbc.autoconfigure.DataSourceConfiguration$Generic": {
+      "match": false,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnPropertyCondition",
+          "match": false,
+          "message": "@ConditionalOnProperty (spring.datasource.type) did not find property 'spring.datasource.type'"
+        }
+      ]
+    },
+    "org.springframework.boot.jdbc.autoconfigure.DataSourceConfiguration$Hikari": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnClassCondition",
+          "match": true,
+          "message": "@ConditionalOnClass found required class 'com.zaxxer.hikari.HikariDataSource'"
+        },
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnPropertyCondition",
+          "match": true,
+          "message": "@ConditionalOnProperty (spring.datasource.type=com.zaxxer.hikari.HikariDataSource) matched"
+        },
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": true,
+          "message": "@ConditionalOnMissingBean (types: javax.sql.DataSource; SearchStrategy: all) did not find any beans"
+        }
+      ]
+    },
+    "org.springframework.boot.jdbc.autoconfigure.DataSourceConfiguration$OracleUcp": {
+      "match": false,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnClassCondition",
+          "match": false,
+          "message": "@ConditionalOnClass did not find required classes 'oracle.ucp.jdbc.PoolDataSourceImpl', 'oracle.jdbc.OracleConnection'"
+        }
+      ]
+    },
+    "org.springframework.boot.jdbc.autoconfigure.DataSourceConfiguration$Tomcat": {
+      "match": false,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnClassCondition",
+          "match": false,
+          "message": "@ConditionalOnClass did not find required class 'org.apache.tomcat.jdbc.pool.DataSource'"
+        }
+      ]
+    },
+    "org.springframework.boot.jdbc.autoconfigure.DataSourceInitializationAutoConfiguration": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnClassCondition",
+          "match": true,
+          "message": "@ConditionalOnClass found required class 'org.springframework.jdbc.datasource.init.DatabasePopulator'"
+        },
+        {
+          "condition": "org.springframework.boot.sql.autoconfigure.init.OnSqlInitializationCondition",
+          "match": true,
+          "message": "SQL InitializationDatabase Initialization default value is EMBEDDED"
+        },
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": true,
+          "message": "@ConditionalOnSingleCandidate (types: javax.sql.DataSource; SearchStrategy: all) found a single bean 'dataSource'; @ConditionalOnMissingBean (types: org.springframework.boot.sql.autoconfigure.init.ApplicationScriptDatabaseInitializer; SearchStrategy: all) did not find any beans"
+        }
+      ]
+    },
+    "org.springframework.boot.jdbc.autoconfigure.DataSourceJmxConfiguration": {
+      "match": false,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnPropertyCondition",
+          "match": false,
+          "message": "@ConditionalOnBooleanProperty (spring.jmx.enabled=true) did not find property 'spring.jmx.enabled'"
+        }
+      ]
+    },
+    "org.springframework.boot.jdbc.autoconfigure.DataSourcePoolMetadataProvidersConfiguration$CommonsDbcp2PoolDataSourceMetadataProviderConfiguration": {
+      "match": false,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnClassCondition",
+          "match": false,
+          "message": "@ConditionalOnClass did not find required class 'org.apache.commons.dbcp2.BasicDataSource'"
+        }
+      ]
+    },
+    "org.springframework.boot.jdbc.autoconfigure.DataSourcePoolMetadataProvidersConfiguration$HikariPoolDataSourceMetadataProviderConfiguration": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnClassCondition",
+          "match": true,
+          "message": "@ConditionalOnClass found required class 'com.zaxxer.hikari.HikariDataSource'"
+        }
+      ]
+    },
+    "org.springframework.boot.jdbc.autoconfigure.DataSourcePoolMetadataProvidersConfiguration$OracleUcpPoolDataSourceMetadataProviderConfiguration": {
+      "match": false,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnClassCondition",
+          "match": false,
+          "message": "@ConditionalOnClass did not find required classes 'oracle.ucp.jdbc.PoolDataSource', 'oracle.jdbc.OracleConnection'"
+        }
+      ]
+    },
+    "org.springframework.boot.jdbc.autoconfigure.DataSourcePoolMetadataProvidersConfiguration$TomcatDataSourcePoolMetadataProviderConfiguration": {
+      "match": false,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnClassCondition",
+          "match": false,
+          "message": "@ConditionalOnClass did not find required class 'org.apache.tomcat.jdbc.pool.DataSource'"
+        }
+      ]
+    },
+    "org.springframework.boot.jdbc.autoconfigure.DataSourceTransactionManagerAutoConfiguration": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnClassCondition",
+          "match": true,
+          "message": "@ConditionalOnClass found required classes 'javax.sql.DataSource', 'org.springframework.jdbc.core.JdbcTemplate', 'org.springframework.transaction.TransactionManager'"
+        }
+      ]
+    },
+    "org.springframework.boot.jdbc.autoconfigure.DataSourceTransactionManagerAutoConfiguration$JdbcTransactionManagerConfiguration": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": true,
+          "message": "@ConditionalOnSingleCandidate (types: javax.sql.DataSource; SearchStrategy: all) found a single bean 'dataSource'"
+        }
+      ]
+    },
+    "org.springframework.boot.jdbc.autoconfigure.DataSourceTransactionManagerAutoConfiguration$JdbcTransactionManagerConfiguration#transactionManager": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": true,
+          "message": "@ConditionalOnMissingBean (types: org.springframework.transaction.TransactionManager; SearchStrategy: all) did not find any beans"
+        }
+      ]
+    },
+    "org.springframework.boot.jdbc.autoconfigure.JdbcClientAutoConfiguration": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": true,
+          "message": "@ConditionalOnSingleCandidate (types: org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate; SearchStrategy: all) found a single bean 'namedParameterJdbcTemplate'; @ConditionalOnMissingBean (types: org.springframework.jdbc.core.simple.JdbcClient; SearchStrategy: all) did not find any beans"
+        }
+      ]
+    },
+    "org.springframework.boot.jdbc.autoconfigure.JdbcTemplateAutoConfiguration": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnClassCondition",
+          "match": true,
+          "message": "@ConditionalOnClass found required classes 'javax.sql.DataSource', 'org.springframework.jdbc.core.JdbcTemplate'"
+        },
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": true,
+          "message": "@ConditionalOnSingleCandidate (types: javax.sql.DataSource; SearchStrategy: all) found a single bean 'dataSource'"
+        }
+      ]
+    },
+    "org.springframework.boot.jdbc.autoconfigure.JdbcTemplateConfiguration": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": true,
+          "message": "@ConditionalOnMissingBean (types: org.springframework.jdbc.core.JdbcOperations; SearchStrategy: all) did not find any beans"
+        }
+      ]
+    },
+    "org.springframework.boot.jdbc.autoconfigure.JndiDataSourceAutoConfiguration": {
+      "match": false,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnClassCondition",
+          "match": true,
+          "message": "@ConditionalOnClass found required classes 'javax.sql.DataSource', 'org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseType'"
+        },
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnPropertyCondition",
+          "match": false,
+          "message": "@ConditionalOnProperty (spring.datasource.jndi-name) did not find property 'spring.datasource.jndi-name'"
+        }
+      ]
+    },
+    "org.springframework.boot.jdbc.autoconfigure.LazyConnectionDataSourceConfiguration": {
+      "match": false,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnPropertyCondition",
+          "match": false,
+          "message": "@ConditionalOnProperty (spring.datasource.connection-fetch=lazy) did not find property 'spring.datasource.connection-fetch'"
+        }
+      ]
+    },
+    "org.springframework.boot.jdbc.autoconfigure.NamedParameterJdbcTemplateConfiguration": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": true,
+          "message": "@ConditionalOnSingleCandidate (types: org.springframework.jdbc.core.JdbcTemplate; SearchStrategy: all) found a single bean 'jdbcTemplate'; @ConditionalOnMissingBean (types: org.springframework.jdbc.core.namedparam.NamedParameterJdbcOperations; SearchStrategy: all) did not find any beans"
+        }
+      ]
+    },
+    "org.springframework.boot.jdbc.autoconfigure.XADataSourceAutoConfiguration": {
+      "match": false,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnClassCondition",
+          "match": false,
+          "message": "@ConditionalOnClass did not find required class 'jakarta.transaction.TransactionManager'"
+        }
+      ]
+    },
+    "org.springframework.boot.persistence.autoconfigure.PersistenceExceptionTranslationAutoConfiguration": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnClassCondition",
+          "match": true,
+          "message": "@ConditionalOnClass found required class 'org.springframework.dao.annotation.PersistenceExceptionTranslationPostProcessor'"
+        }
+      ]
+    },
+    "org.springframework.boot.persistence.autoconfigure.PersistenceExceptionTranslationAutoConfiguration#persistenceExceptionTranslationPostProcessor": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnPropertyCondition",
+          "match": true,
+          "message": "@ConditionalOnBooleanProperty (spring.persistence.exceptiontranslation.enabled=true) matched"
+        },
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": true,
+          "message": "@ConditionalOnMissingBean (types: org.springframework.dao.annotation.PersistenceExceptionTranslationPostProcessor; SearchStrategy: all) did not find any beans"
+        }
+      ]
+    },
+    "org.springframework.boot.transaction.autoconfigure.TransactionAutoConfiguration": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnClassCondition",
+          "match": true,
+          "message": "@ConditionalOnClass found required class 'org.springframework.transaction.PlatformTransactionManager'"
+        }
+      ]
+    },
+    "org.springframework.boot.transaction.autoconfigure.TransactionAutoConfiguration#transactionalOperator": {
+      "match": false,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": false,
+          "message": "@ConditionalOnSingleCandidate (types: org.springframework.transaction.ReactiveTransactionManager; SearchStrategy: all) did not find any beans"
+        }
+      ]
+    },
+    "org.springframework.boot.transaction.autoconfigure.TransactionAutoConfiguration$AspectJTransactionManagementConfiguration": {
+      "match": false,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": false,
+          "message": "@ConditionalOnBean did not find required type 'org.springframework.transaction.aspectj.AbstractTransactionAspect'"
+        },
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": false,
+          "message": "@ConditionalOnBean (types: org.springframework.transaction.aspectj.AbstractTransactionAspect; SearchStrategy: all) did not find any beans of type org.springframework.transaction.aspectj.AbstractTransactionAspect"
+        }
+      ]
+    },
+    "org.springframework.boot.transaction.autoconfigure.TransactionAutoConfiguration$EnableTransactionManagementConfiguration": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": true,
+          "message": "@ConditionalOnBean (types: org.springframework.transaction.TransactionManager; SearchStrategy: all) found bean 'transactionManager'; @ConditionalOnMissingBean (types: org.springframework.transaction.annotation.AbstractTransactionManagementConfiguration; SearchStrategy: all) did not find any beans"
+        }
+      ]
+    },
+    "org.springframework.boot.transaction.autoconfigure.TransactionAutoConfiguration$EnableTransactionManagementConfiguration$CglibAutoProxyConfiguration": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnPropertyCondition",
+          "match": true,
+          "message": "@ConditionalOnBooleanProperty (spring.aop.proxy-target-class=true) matched"
+        }
+      ]
+    },
+    "org.springframework.boot.transaction.autoconfigure.TransactionAutoConfiguration$EnableTransactionManagementConfiguration$JdkDynamicAutoProxyConfiguration": {
+      "match": false,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnPropertyCondition",
+          "match": false,
+          "message": "@ConditionalOnBooleanProperty (spring.aop.proxy-target-class=false) did not find property 'spring.aop.proxy-target-class'"
+        }
+      ]
+    },
+    "org.springframework.boot.transaction.autoconfigure.TransactionAutoConfiguration$TransactionTemplateConfiguration": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": true,
+          "message": "@ConditionalOnSingleCandidate (types: org.springframework.transaction.PlatformTransactionManager; SearchStrategy: all) found a single bean 'transactionManager'"
+        }
+      ]
+    },
+    "org.springframework.boot.transaction.autoconfigure.TransactionAutoConfiguration$TransactionTemplateConfiguration#transactionTemplate": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": true,
+          "message": "@ConditionalOnMissingBean (types: org.springframework.transaction.support.TransactionOperations; SearchStrategy: all) did not find any beans"
+        }
+      ]
+    },
+    "org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizationAutoConfiguration": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnClassCondition",
+          "match": true,
+          "message": "@ConditionalOnClass found required class 'org.springframework.transaction.PlatformTransactionManager'"
+        }
+      ]
+    },
+    "org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizationAutoConfiguration#platformTransactionManagerCustomizers": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": true,
+          "message": "@ConditionalOnMissingBean (types: org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizers; SearchStrategy: all) did not find any beans"
+        }
+      ]
+    },
+    "org.springframework.boot.transaction.jta.autoconfigure.JtaAutoConfiguration": {
+      "match": false,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnClassCondition",
+          "match": false,
+          "message": "@ConditionalOnClass did not find required class 'jakarta.transaction.Transaction'"
+        }
+      ]
+    }
+  },
+  "properties": {
+    "spring.datasource.hikari.maximum-pool-size": "4",
+    "spring.datasource.password": "jago-secret",
+    "spring.datasource.url": "jdbc:postgresql://127.0.0.1:33343/jago",
+    "spring.datasource.username": "jago"
+  },
+  "recorded_by": "bin/jago witness on scratch jago-jdbc-build/recorder-42/libs/recorder.jar (Spring Boot 4.2.0), see rt/jdbc/README.md"
+}

@@ -116,6 +116,10 @@ func init() {
 	modelType[*dao.DeadlockLoserDataAccessException]()
 	modelType[*dao.QueryTimeoutException]()
 	modelType[*dao.TransientDataAccessResourceException]()
+	modelType[*jdbc.SimpleJdbcInsert]()
+	modelType[*jdbc.BeanPropertyMapper]()
+	modelType[*jdbc.AggregatedBatchUpdateException]()
+	modelType[*jdbc.SqlInitializer]()
 }
 
 // packageNames collects the package-level names of a pack directory:

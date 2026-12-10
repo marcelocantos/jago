@@ -133,32 +133,38 @@ to a number; a property conversion Spring's conversion service would
 make and this pack does not know.
 
 Not modelled (an operation that uses one stays on Java):
-`SimpleJdbcInsert`, `SimpleJdbcCall` and stored procedures,
-`queryForRowSet`, `queryForStream`, `BeanPropertyRowMapper`,
-`DataClassRowMapper`, the `SqlUpdate`/`MappingSqlQuery` object API, LOB
-handlers, custom `SQLExceptionTranslator`s and `sql-error-codes.xml`.
+`SimpleJdbcCall` and stored procedures, `queryForRowSet`,
+`queryForStream`, `DataClassRowMapper`, the `SqlUpdate`/`MappingSqlQuery`
+object API, LOB handlers, custom `SQLExceptionTranslator`s,
+`sql-error-codes.xml`, `ArgumentPreparedStatementSetter` (reitti's
+two call sites pass an `Object[]` to `query`; `query(String, Object[],
+RowMapper)` is the modelled form), and PostGIS or JTS geometry values
+(reitti binds WKT text and reads `ST_AsText`; see DECISIONS D17).
+`SimpleJdbcInsert`,
+`BeanPropertyRowMapper` and `OneToManyResultSetExtractor` are modelled.
 
 Accepted with no effect (pool housekeeping this pool does differently,
 or driver internals with nothing observable at this level):
 `hikari.minimum-idle`, `idle-timeout`, `max-lifetime`, `keepalive-time`,
 `leak-detection-threshold`, `initialization-fail-timeout`,
-`connection-test-query`; URL properties `prepareThreshold`,
-`binaryTransfer`, `loggerLevel`, `tcpKeepAlive` and the like.
+`connection-test-query`; URL properties `loggerLevel`, `tcpKeepAlive`
+and the like. `prepareThreshold` and `binaryTransfer` are not on that
+list: they decide when getters follow a binary result (DECISIONS D3).
 
 Known differences from the Java stack, by design:
 
-- **No server-side prepared statements and no binary transfer.** pgjdbc
-  names a statement after five uses and may then receive results in
-  binary; this pack always sends unnamed statements and reads text. The
-  SQL text, bind values and results are the same; `getString` on a
-  floating-point column could differ in notation once pgjdbc has
-  switched (recalled, not measured).
+- **No named server-side prepared statements.** The pack still sends
+  unnamed statements and reads text. After `prepareThreshold`
+  executions of the same text it formats getter results as pgjdbc does
+  once that statement would have been binary. The server log does not
+  show the difference; `jdbc/number-edges` and `jdbc/time-edges` do.
 - **A running statement is not cancelled at the transaction deadline.**
   The deadline is checked before each statement, as Spring does, and
   raises `TransactionTimedOutException`; pgjdbc would also cancel a
   statement that overruns it.
 - **The pool opens connections on demand** and does not retire idle
-  ones. HikariCP fills to its minimum in the background.
+  ones. HikariCP fills to its minimum in the background. A thread is
+  handed back a connection it returned while nobody was waiting.
 - `JdbcClient.stream()` reads all rows before returning.
 
 ## Evidence

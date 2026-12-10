@@ -229,13 +229,15 @@ func (t *Timestamp) Before(o *Timestamp) bool { return t.CompareTo(o) < 0 }
 func (t *Timestamp) After(o *Timestamp) bool  { return t.CompareTo(o) > 0 }
 
 // ToLocalDateTime is toLocalDateTime, in the default zone.
-func (t *Timestamp) ToLocalDateTime() any {
-	return newValue("java.time.LocalDateTime", isoLocalDateTime(t.time()))
+func (t *Timestamp) ToLocalDateTime() *java.LocalDateTime {
+	at := t.time()
+	return java.LocalDateTimeOf(int32(at.Year()), int32(at.Month()), int32(at.Day()),
+		int32(at.Hour()), int32(at.Minute()), int32(at.Second()), int32(at.Nanosecond()))
 }
 
 // ToInstant is toInstant.
-func (t *Timestamp) ToInstant() any {
-	return newValue("java.time.Instant", isoInstant(time.Unix(t.sec, int64(t.nanos))))
+func (t *Timestamp) ToInstant() *java.Instant {
+	return java.InstantOfEpochSecondNanos(t.sec, int64(t.nanos))
 }
 
 // TimestampValueOf is Timestamp.valueOf(String): "yyyy-[m]m-[d]d
@@ -330,7 +332,10 @@ func (d *Date) Equals(other any) bool {
 func (d *Date) HashCode() int32 { return int32(d.millis) ^ int32(d.millis>>32) }
 
 // ToLocalDate is toLocalDate.
-func (d *Date) ToLocalDate() any { return newValue("java.time.LocalDate", isoLocalDate(d.time())) }
+func (d *Date) ToLocalDate() *java.LocalDate {
+	at := d.time()
+	return java.LocalDateOf(int32(at.Year()), int32(at.Month()), int32(at.Day()))
+}
 
 // DateValueOf is Date.valueOf(String): "yyyy-[m]m-[d]d".
 func DateValueOf(s string) *Date {
@@ -395,9 +400,9 @@ func (t *Time) Equals(other any) bool {
 func (t *Time) HashCode() int32 { return int32(t.millis) ^ int32(t.millis>>32) }
 
 // ToLocalTime is toLocalTime (whole seconds, as Java's).
-func (t *Time) ToLocalTime() any {
+func (t *Time) ToLocalTime() *java.LocalTime {
 	at := t.time()
-	return newValue("java.time.LocalTime", fmt.Sprintf("%02d:%02d:%02d", at.Hour(), at.Minute(), at.Second()))
+	return java.LocalTimeOf(int32(at.Hour()), int32(at.Minute()), int32(at.Second()), 0)
 }
 
 // TimeValueOf is Time.valueOf(String): "hh:mm:ss".

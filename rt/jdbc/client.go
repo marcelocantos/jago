@@ -436,7 +436,7 @@ func underscoreToProperty(name string) string {
 // setter of the matching property.
 func SimplePropertyRowMapper(mapped *java.Class) RowMapper {
 	info := beanInfo(mapped)
-	return func(th *java.Thread, rs *ResultSet, rowNum int32) any {
+	return RowMapperFunc(func(th *java.Thread, rs *ResultSet, rowNum int32) any {
 		var bean any
 		used := map[int32]bool{}
 		if info.Construct != nil {
@@ -473,7 +473,7 @@ func SimplePropertyRowMapper(mapped *java.Class) RowMapper {
 			p.Set(bean, convertForProperty(value, p.Type))
 		}
 		return bean
-	}
+	})
 }
 
 // writable is SimplePropertyRowMapper.getDescriptor: the writable

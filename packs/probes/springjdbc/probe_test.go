@@ -46,6 +46,9 @@ import (
 
 const skipEnv = "JAGO_SKIP_PROBE_TESTS"
 
+// ansiCSI matches a console escape Gradle sometimes leaves on a path.
+var ansiCSI = regexp.MustCompile(`\x1b\[[0-9;]*[A-Za-z]`)
+
 // modelFiles are the model files this probe covers.
 var modelFiles = []string{"spring-jdbc.yaml", "spring-tx.yaml", "spring-data-jdbc.yaml"}
 
@@ -91,7 +94,7 @@ func classpath(t *testing.T, root, boot string) []string {
 	if err := os.MkdirAll(scratch, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.Command("gradle", "-q", "--no-daemon", "-p", filepath.Join(root, "rt", "jdbc", "testdata", "recorder"),
+	cmd := exec.Command("gradle", "-q", "--console=plain", "--no-daemon", "-p", filepath.Join(root, "rt", "jdbc", "testdata", "recorder"),
 		"-PrecorderBuildDir="+filepath.Join(scratch, "probe-"+boot), "--project-cache-dir", filepath.Join(scratch, "gradle-cache-probe-"+boot),
 		"-PspringBootVersion="+boot, "probeClasspath")
 	cmd.Env = append(os.Environ(), "GRADLE_USER_HOME="+filepath.Join(scratch, "gradle-home"))
@@ -104,7 +107,11 @@ func classpath(t *testing.T, root, boot string) []string {
 	var cp []string
 	for _, l := range strings.Split(string(stdout), "\n") {
 		if p, ok := strings.CutPrefix(l, "@@classpath "); ok {
-			cp = append(cp, strings.TrimSpace(p))
+			// Gradle's progress line can leave a CSI erase on a path.
+			p = ansiCSI.ReplaceAllString(strings.TrimSpace(p), "")
+			if p != "" {
+				cp = append(cp, p)
+			}
 		}
 	}
 	if len(cp) == 0 {
@@ -554,32 +561,28 @@ func TestModelProbe(t *testing.T) {
 		t.Errorf("%d methods were not emitted, the first: %s", len(res.NotEmitted), res.NotEmitted[0])
 	}
 
-	// Build the generated package inside the module, so that it
-	// resolves the packs.
-	gen, err := os.MkdirTemp(".", "zz-generated-")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer os.RemoveAll(gen)
-	for name, data := range res.Files {
-		if err := os.WriteFile(filepath.Join(gen, name), data, 0o644); err != nil {
-			t.Fatal(err)
-		}
-	}
+	// CheckBuild is the gate that compiles the emitted Go against the
+	// packs. A template that calls a method the Go type does not have
+	// is accepted by Translate and rejected here.
 	if keep := os.Getenv("JAGO_PROBE_KEEP"); keep != "" {
 		os.RemoveAll(keep)
-		if err := os.CopyFS(keep, os.DirFS(gen)); err != nil {
+		if err := os.MkdirAll(keep, 0o755); err != nil {
 			t.Fatal(err)
 		}
-	}
-	build := exec.Command("go", "build", "-gcflags=-e", "./"+filepath.Base(gen))
-	build.Env = append(os.Environ(), "GOWORK=off")
-	if out, err := build.CombinedOutput(); err != nil {
-		lines := strings.Split(string(out), "\n")
-		if len(lines) > 150 {
-			lines = append(lines[:150], fmt.Sprintf("... and %d more lines", len(lines)-150))
+		for name, data := range res.Files {
+			if err := os.WriteFile(filepath.Join(keep, name), data, 0o644); err != nil {
+				t.Fatal(err)
+			}
 		}
-		t.Fatalf("the translated probe does not build: %v\n%s", err, strings.Join(lines, "\n"))
+	}
+	buildDiags, err := translate.CheckBuild(&translate.Args{
+		Module: "github.com/marcelocantos/jago", Package: "probe",
+	}, res, root, work)
+	if err != nil {
+		t.Fatalf("check build: %v", err)
+	}
+	for _, d := range buildDiags {
+		t.Errorf("go build %s:%d: %s (%s %s)", d.File, d.Line, d.Message, d.Class, d.Method)
 	}
 	t.Logf("probed %d modelled members of %d classes on Spring Boot %s", members, len(classes), boot)
 }

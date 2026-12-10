@@ -283,20 +283,41 @@ func digits(s string, i, n int) (int64, bool) {
 	return v, true
 }
 
-// parseISODate parses yyyy-MM-dd at the start of s and returns the
-// index after it, or the index of the failure with ok false.
+// parseISODate parses a date at the start of s and returns the index
+// after it, or the index of the failure with ok false. The year is
+// ISO-8601 SignStyle.EXCEEDS_PAD of width 4: a '+' takes more than
+// four digits (+12345), a '-' takes at least four (-0043,
+// -999999999), and no sign takes exactly four. A fifth digit with no
+// sign fails at that digit.
 func parseISODate(s string) (d *LocalDate, next int, ok bool) {
 	i := 0
-	neg := false
+	sign := byte(0)
 	if i < len(s) && (s[i] == '-' || s[i] == '+') {
-		neg = s[i] == '-'
+		sign = s[i]
 		i++
 	}
-	y, okY := digits(s, i, 4)
-	if !okY {
-		return nil, i, false
+	minDigits, maxDigits := 4, 4
+	if sign == '+' {
+		minDigits, maxDigits = 5, 9
+	} else if sign == '-' {
+		minDigits, maxDigits = 4, 9
 	}
-	i += 4
+	start := i
+	n := 0
+	for n < maxDigits && i < len(s) && s[i] >= '0' && s[i] <= '9' {
+		i++
+		n++
+	}
+	if n < minDigits {
+		return nil, start + n, false
+	}
+	y := int64(0)
+	for _, c := range s[start:i] {
+		y = y*10 + int64(c-'0')
+	}
+	if sign == '-' {
+		y = -y
+	}
 	if i >= len(s) || s[i] != '-' {
 		return nil, i, false
 	}
@@ -310,9 +331,6 @@ func parseISODate(s string) (d *LocalDate, next int, ok bool) {
 	dd, okD := digits(s, i+4, 2)
 	if !okD {
 		return nil, i + 4, false
-	}
-	if neg {
-		y = -y
 	}
 	return &LocalDate{int32(y), int32(m), int32(dd)}, i + 6, true
 }

@@ -60,3 +60,14 @@ tasks.register('recordedVersions') {
             .each { println "@@version ${it.name} ${it.version}" }
     }
 }
+
+// Prints the compile class path, for the model probe
+// (packs/probes/springjdbc), which compiles Java that uses every
+// modelled member against the same libraries the fixtures were
+// recorded from.
+tasks.register('probeClasspath') {
+    def cc = configurations.compileClasspath
+    doLast {
+        cc.files.each { println "@@classpath ${it.absolutePath}" }
+    }
+}

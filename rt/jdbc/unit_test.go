@@ -21,8 +21,10 @@ func (e env) Get(key string) (string, bool) { v, ok := e[key]; return v, ok }
 func (e env) AcceptsProfiles(string) bool   { return false }
 
 // TestConditionsAgainstWitness holds the Go condition implementations
-// to what real Spring Boot decided: testdata/conditions/boot-3.5.json
+// to what real Spring Boot decided. testdata/conditions/boot-<line>.json
 // was written by `jago witness` booting the recorder application.
+// Boot 4 moved the three opaque conditions to new class names; the
+// witness for the line under test names one generation or the other.
 func TestConditionsAgainstWitness(t *testing.T) {
 	data, err := os.ReadFile(filepath.Join("testdata", "conditions", "boot-"+jdbctest.BootLine()+".json"))
 	if err != nil {
@@ -40,10 +42,40 @@ func TestConditionsAgainstWitness(t *testing.T) {
 	if err := json.Unmarshal(data, &recorded); err != nil {
 		t.Fatal(err)
 	}
-	impl := map[string]wiring.CustomCondition{
-		"org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration$PooledDataSourceCondition":                 jdbc.PooledDataSourceCondition,
-		"org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration$EmbeddedDatabaseCondition":                 jdbc.EmbeddedDatabaseCondition,
-		"org.springframework.boot.autoconfigure.sql.init.SqlInitializationAutoConfiguration$SqlInitializationModeCondition": jdbc.SqlInitializationModeCondition,
+	generations := []map[string]wiring.CustomCondition{
+		{
+			"org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration$PooledDataSourceCondition":                 jdbc.PooledDataSourceCondition,
+			"org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration$EmbeddedDatabaseCondition":                 jdbc.EmbeddedDatabaseCondition,
+			"org.springframework.boot.autoconfigure.sql.init.SqlInitializationAutoConfiguration$SqlInitializationModeCondition": jdbc.SqlInitializationModeCondition,
+		},
+		{
+			"org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration$PooledDataSourceCondition": jdbc.PooledDataSourceCondition,
+			"org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration$EmbeddedDatabaseCondition": jdbc.EmbeddedDatabaseCondition,
+			"org.springframework.boot.sql.autoconfigure.init.OnSqlInitializationCondition":                      jdbc.SqlInitializationModeCondition,
+		},
+	}
+	present := map[string]bool{}
+	for _, c := range recorded.Conditions {
+		for _, o := range c.Outcomes {
+			present[o.Condition] = true
+		}
+	}
+	var impl map[string]wiring.CustomCondition
+	for _, g := range generations {
+		ok := true
+		for class := range g {
+			if !present[class] {
+				ok = false
+				break
+			}
+		}
+		if ok {
+			impl = g
+			break
+		}
+	}
+	if impl == nil {
+		t.Fatal("the witness recording has neither the Boot 3 nor the Boot 4 JDBC condition classes")
 	}
 	ctx := &wiring.Context{Env: env(recorded.Properties)}
 	seen := map[string]bool{}

@@ -59,6 +59,11 @@ type ConnConfig struct {
 	// database, as pgjdbc sends them.
 	Startup        map[string]string
 	ConnectTimeout time.Duration
+	// PrepareThreshold and CacheQueries are pgjdbc's prepareThreshold
+	// and preparedStatementCacheQueries (warm.go); zero values are
+	// meant, so a caller sets the defaults.
+	PrepareThreshold int
+	CacheQueries     int
 	// LoginTimeout bounds the whole connection attempt, the
 	// authentication included (pgjdbc's loginTimeout); zero is no
 	// bound.
@@ -88,6 +93,8 @@ type Conn struct {
 	// (PgConnection.getCatalog asks once per connection).
 	catalog    string
 	hasCatalog bool
+	// warm tracks which statements pgjdbc would have server-prepared.
+	warm *warmCache
 }
 
 // Dial opens a connection.
@@ -128,7 +135,7 @@ func Dial(ctx context.Context, cfg *ConnConfig) (*Conn, *SQLError) {
 		}
 		return nil, connectError(cfg, err)
 	}
-	return &Conn{pc: pc, autoCommit: true, lastUsed: time.Now()}, nil
+	return &Conn{pc: pc, autoCommit: true, lastUsed: time.Now(), warm: newWarmCache(cfg.PrepareThreshold, cfg.CacheQueries)}, nil
 }
 
 // connectError words a failed connection attempt as pgjdbc does.
@@ -321,6 +328,10 @@ type Param struct {
 type Bound struct {
 	SQL    string
 	Params []Param
+	// Prepared says the statement is an execution of a
+	// PreparedStatement, which pgjdbc counts towards preparing it on
+	// the server (warm.go).
+	Prepared bool
 	// MaxRows is the row limit of the Execute message; 0 is no limit.
 	MaxRows int32
 	// Portal names the portal the statement is bound to when its rows
@@ -352,6 +363,9 @@ type Result struct {
 	// left; Portal is the portal they can be fetched from, if named.
 	Suspended bool
 	Portal    string
+	// Binary says pgjdbc would have received this result in binary
+	// form for the column types it transfers so (warm.go).
+	Binary bool
 }
 
 // HasRows reports whether the statement produced a row set (possibly
@@ -382,6 +396,7 @@ func (c *Conn) Run(ctx context.Context, queries []Bound, suppressBegin bool) ([]
 	}
 	c.sendPortalCloses(fe)
 	portals := make([]string, len(queries))
+	binary := make([]bool, len(queries))
 	for i, q := range queries {
 		oids := make([]uint32, len(q.Params))
 		values := make([][]byte, len(q.Params))
@@ -392,13 +407,20 @@ func (c *Conn) Run(ctx context.Context, queries []Bound, suppressBegin bool) ([]
 			}
 		}
 		portals[i] = q.Portal
+		binary[i] = q.Prepared && c.warm.execute(q.SQL, oids)
 		fe.SendParse(&pgproto3.Parse{Query: q.SQL, ParameterOIDs: oids})
 		fe.SendBind(&pgproto3.Bind{DestinationPortal: q.Portal, Parameters: values})
 		fe.SendDescribe(&pgproto3.Describe{ObjectType: 'P', Name: q.Portal})
 		fe.SendExecute(&pgproto3.Execute{Portal: q.Portal, MaxRows: uint32(q.MaxRows)})
 	}
 	fe.SendSync(&pgproto3.Sync{})
-	return c.exchange(ctx, readies, begin, portals)
+	results, err := c.exchange(ctx, readies, begin, portals)
+	for i, r := range results {
+		if r != nil && i < len(binary) {
+			r.Binary = binary[i]
+		}
+	}
+	return results, err
 }
 
 // NewPortal names a cursor ("C_n", as pgjdbc numbers them).

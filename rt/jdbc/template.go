@@ -10,15 +10,43 @@ import (
 	"github.com/marcelocantos/jago/rt/tx/dao"
 )
 
-// The callback interfaces of Spring JDBC, as Go functions. Each takes
-// the logical thread first, so that a callback can use thread-bound
-// state (a JdbcTemplate call inside a row mapper joins the same
-// transaction).
+// RowMapper is org.springframework.jdbc.core.RowMapper. It is a Go
+// interface, not a func type, because Spring and applications have
+// classes that are row mappers and are extended (BeanPropertyRowMapper):
+// an application class that implements or inherits MapRow is one. A
+// func is one through RowMapperFunc. The method takes the logical
+// thread first, so that a callback can use thread-bound state.
+type RowMapper interface {
+	MapRow(th *java.Thread, rs *ResultSet, rowNum int32) any
+}
+
+// RowMapperFunc adapts a func (a Java lambda) to RowMapper.
+type RowMapperFunc func(th *java.Thread, rs *ResultSet, rowNum int32) any
+
+// MapRow is mapRow.
+func (f RowMapperFunc) MapRow(th *java.Thread, rs *ResultSet, rowNum int32) any {
+	return f(th, rs, rowNum)
+}
+
+// ResultSetExtractor is
+// org.springframework.jdbc.core.ResultSetExtractor: an interface for
+// the reason RowMapper is one (OneToManyResultSetExtractor is extended
+// by application classes).
+type ResultSetExtractor interface {
+	ExtractData(th *java.Thread, rs *ResultSet) any
+}
+
+// ResultSetExtractorFunc adapts a func (a Java lambda) to
+// ResultSetExtractor.
+type ResultSetExtractorFunc func(th *java.Thread, rs *ResultSet) any
+
+// ExtractData is extractData.
+func (f ResultSetExtractorFunc) ExtractData(th *java.Thread, rs *ResultSet) any { return f(th, rs) }
+
+// The other callback interfaces of Spring JDBC, as Go functions. Each
+// takes the logical thread first (a JdbcTemplate call inside a
+// callback joins the same transaction).
 type (
-	// RowMapper is RowMapper.mapRow.
-	RowMapper = func(th *java.Thread, rs *ResultSet, rowNum int32) any
-	// ResultSetExtractor is ResultSetExtractor.extractData.
-	ResultSetExtractor = func(th *java.Thread, rs *ResultSet) any
 	// RowCallbackHandler is RowCallbackHandler.processRow.
 	RowCallbackHandler = func(th *java.Thread, rs *ResultSet)
 	// PreparedStatementSetter is PreparedStatementSetter.setValues.
@@ -38,10 +66,12 @@ type (
 	ParameterizedPreparedStatementSetter = func(th *java.Thread, ps *PreparedStatement, argument any)
 )
 
-// BatchPreparedStatementSetter is Spring's interface of that name: a
-// value with SetValues(th, ps, i) (or SetValues(ps, i)) and
-// GetBatchSize().
-type BatchPreparedStatementSetter = any
+// BatchPreparedStatementSetter is Spring's interface of that name,
+// which an application class implements.
+type BatchPreparedStatementSetter interface {
+	SetValues(th *java.Thread, ps *PreparedStatement, i int32)
+	GetBatchSize() int32
+}
 
 // Template is Spring's JdbcTemplate.
 type Template struct {
@@ -355,7 +385,7 @@ func rows(th *java.Thread, rm RowMapper) func(rs *ResultSet) any {
 		out := java.NewArrayList()
 		rowNum := int32(0)
 		for rs.Next() {
-			out.Add(rm(th, rs, rowNum))
+			out.Add(rm.MapRow(th, rs, rowNum))
 			rowNum++
 		}
 		return out
@@ -366,7 +396,7 @@ func extractor(th *java.Thread, rse ResultSetExtractor) func(rs *ResultSet) any 
 	if rse == nil {
 		illegalArgument("ResultSetExtractor must not be null")
 	}
-	return func(rs *ResultSet) any { return rse(th, rs) }
+	return func(rs *ResultSet) any { return rse.ExtractData(th, rs) }
 }
 
 func handler(th *java.Thread, rch RowCallbackHandler) func(rs *ResultSet) any {
@@ -588,29 +618,16 @@ func (t *Template) BatchUpdate(th *java.Thread, sqls []string) []int32 {
 	}).([]int32)
 }
 
-func batchSetValues(th *java.Thread, pss BatchPreparedStatementSetter, ps *PreparedStatement, i int32) {
-	switch v := pss.(type) {
-	case interface {
-		SetValues(*java.Thread, *PreparedStatement, int32)
-	}:
-		v.SetValues(th, ps, i)
-	case interface {
-		SetValues(*PreparedStatement, int32)
-	}:
-		v.SetValues(ps, i)
-	default:
-		illegalArgument("rt/jdbc: the batch setter has no SetValues method")
-	}
-}
-
 // BatchUpdateSetter is batchUpdate(sql, BatchPreparedStatementSetter).
 func (t *Template) BatchUpdateSetter(th *java.Thread, sql string, pss BatchPreparedStatementSetter) []int32 {
-	sizer, ok := pss.(interface{ GetBatchSize() int32 })
-	if !ok {
-		illegalArgument("rt/jdbc: the batch setter has no GetBatchSize method")
-	}
-	return t.batch(th, sql, func() int32 { return sizer.GetBatchSize() }, func(ps *PreparedStatement, i int32) {
-		batchSetValues(th, pss, ps, i)
+	return t.batch(th, sql, func() int32 {
+		if pss == nil {
+			// Spring calls the setter inside the statement callback.
+			throwJava(java.NewNullPointerException(`Cannot invoke "org.springframework.jdbc.core.BatchPreparedStatementSetter.getBatchSize()" because "pss" is null`))
+		}
+		return pss.GetBatchSize()
+	}, func(ps *PreparedStatement, i int32) {
+		pss.SetValues(th, ps, i)
 	})
 }
 

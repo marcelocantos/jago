@@ -206,12 +206,12 @@ var namedScenarios = map[string]jdbctest.Scenario{
 		})
 		c.Step("extractor", func() any {
 			return c.Named.QueryExtractMap(c.Th, "SELECT owner FROM account WHERE id = :id", mapOf("id", I(3)),
-				func(th *java.Thread, rs *jdbc.ResultSet) any {
+				jdbc.ResultSetExtractorFunc(func(th *java.Thread, rs *jdbc.ResultSet) any {
 					if rs.Next() {
 						return rs.GetString(1)
 					}
 					return "none"
-				})
+				}))
 		})
 		seen := java.NewArrayList()
 		c.Run("callback-handler", func() {
@@ -394,10 +394,10 @@ var clientScenarios = map[string]jdbctest.Scenario{
 			return c.Client.Sql("SELECT balance FROM account WHERE id = 999").Query().SingleValue(c.Th)
 		})
 		c.Step("extractor", func() any {
-			return c.Client.Sql("SELECT count(*) FROM account").QueryExtract(c.Th, func(th *java.Thread, rs *jdbc.ResultSet) any {
+			return c.Client.Sql("SELECT count(*) FROM account").QueryExtract(c.Th, jdbc.ResultSetExtractorFunc(func(th *java.Thread, rs *jdbc.ResultSet) any {
 				rs.Next()
 				return box(rs.GetInt(1) * 10)
-			})
+			}))
 		})
 		seen := java.NewArrayList()
 		c.Run("callback-handler", func() {

@@ -69,9 +69,17 @@ func javaZoneOf(loc *time.Location) *javaZone {
 	return z
 }
 
+// positiveInfinitySecond is the Unix second of pgjdbc's +infinity
+// timestamp (292278994-08-16). From that second, JDK 21's
+// GregorianCalendar.getOffset returns the zone's raw offset; Go's
+// Location would keep the daylight-saving rule and print 19:00 where
+// Java prints 18:00. The year is past what time.Date can build, so the
+// cutoff is the second itself. Fixture: jdbc/time-edges.
+const positiveInfinitySecond int64 = 9223372036825200
+
 // offsetAt is TimeZone.getOffset(instant), in seconds.
 func (z *javaZone) offsetAt(unix int64) int {
-	if z.fixed || unix < z.first {
+	if z.fixed || unix < z.first || unix >= positiveInfinitySecond {
 		return z.raw
 	}
 	_, off := time.Unix(unix, 0).In(z.loc).Zone()

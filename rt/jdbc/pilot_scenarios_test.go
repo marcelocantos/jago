@@ -80,7 +80,7 @@ func (r *ownerRepository) getPetTypes() java.List {
 }
 
 func (r *ownerRepository) loadPetsAndVisits(owner *Owner) {
-	pets := r.c.Named.QueryExtractMap(r.c.Th, petsAndVisits, params("id", ptrOrNil(owner.id)), newPetVisitExtractor().Extractor()).(java.List)
+	pets := r.c.Named.QueryExtractMap(r.c.Th, petsAndVisits, params("id", ptrOrNil(owner.id)), newPetVisitExtractor()).(java.List)
 	petTypes := r.getPetTypes()
 	for _, p := range pets.ToArray() {
 		pet := p.(*JdbcPet)
@@ -159,11 +159,11 @@ func (r *visitRepository) mapVisitExt(th *java.Thread, rs *jdbc.ResultSet, rowNu
 	visit := newVisit()
 	visit.id = java.BoxInt(rs.GetIntL("visit_id"))
 	visitDate := rs.GetDateL("visit_date")
-	visit.date = jdbc.NewDate(visitDate.GetTime()).ToLocalDate().(*java.LocalDate)
+	visit.date = jdbc.NewDate(visitDate.GetTime()).ToLocalDate()
 	visit.description = rs.GetStringL("description")
 	p := params("id", I(rs.GetIntL("pets_id")))
 	pet := c.Named.QueryForObjectMap(th, "SELECT pets.id as pets_id, name, birth_date, type_id, owner_id FROM pets WHERE pets.id=:id",
-		p, newJdbcPetRowMapper().MapRow).(*JdbcPet)
+		p, newJdbcPetRowMapper()).(*JdbcPet)
 	p.Put("type_id", I(pet.typeId))
 	pet.typ = c.Named.QueryForObjectMap(th, "SELECT id, name FROM types WHERE id= :type_id", p,
 		jdbc.BeanPropertyRowMapper(petTypeClass)).(*PetType)
@@ -178,7 +178,7 @@ func (r *visitRepository) findById(id int32) *Visit {
 	if thrown := try(func() {
 		visit = r.c.Named.QueryForObjectMap(r.c.Th,
 			"SELECT id as visit_id, visits.pet_id as pets_id, visit_date, description FROM visits WHERE id= :id",
-			params("id", I(id)), r.mapVisitExt).(*Visit)
+			params("id", I(id)), jdbc.RowMapperFunc(r.mapVisitExt)).(*Visit)
 	}); thrown != nil {
 		if isEmptyResult(thrown) {
 			rethrow(dao.NewObjectRetrievalFailure(visitClass, java.BoxInt(id)))
@@ -541,7 +541,7 @@ func init() {
 		c.Step("null-primitive-defaulted", func() any {
 			m := jdbc.NewBeanPropertyMapperClass(gadgetClass)
 			m.SetPrimitivesDefaultedForNullValue(true)
-			return one("SELECT NULL::int AS id, NULL::boolean AS active, 'n' AS name", m.MapRow)
+			return one("SELECT NULL::int AS id, NULL::boolean AS active, 'n' AS name", m)
 		})
 		c.Step("jdbc-pet", func() any {
 			return c.JDBC.Query(th, "SELECT id, name, birth_date, type_id, owner_id FROM pets ORDER BY id", jdbc.BeanPropertyRowMapper(jdbcPetClass))
@@ -557,11 +557,11 @@ func init() {
 		})
 		c.Step("no-default-constructor", func() any { return one("SELECT 'x' AS name", jdbc.BeanPropertyRowMapper(noDefaultClass)) })
 		m := jdbc.NewBeanPropertyMapper()
-		c.Step("no-class", func() any { return one(ownerColumns+" WHERE id = 1", m.MapRow) })
+		c.Step("no-class", func() any { return one(ownerColumns+" WHERE id = 1", m) })
 		m.SetMappedClass(ownerClass)
 		c.Note("mapped-class", m.GetMappedClass().GetName())
 		c.Run("same-class-again", func() { m.SetMappedClass(ownerClass) })
-		c.Step("after-set-class", func() any { return one(ownerColumns+" WHERE id = 1", m.MapRow) })
+		c.Step("after-set-class", func() any { return one(ownerColumns+" WHERE id = 1", m) })
 		c.Note("check-fully", B(m.IsCheckFullyPopulated()))
 		c.Note("primitives-defaulted", B(m.IsPrimitivesDefaultedForNullValue()))
 		c.Step("client-query-class", func() any {
@@ -576,7 +576,7 @@ func init() {
 			root, child := newJdbcPetRowMapper(), newJdbcVisitRowMapper()
 			suffix := java.IntToString(ownerId)
 			c.Step("owner-"+suffix, func() any {
-				return c.Named.QueryExtractMap(th, petsAndVisits, mapOf("id", I(ownerId)), newPetVisitExtractorWith(root, child, nil).Extractor())
+				return c.Named.QueryExtractMap(th, petsAndVisits, mapOf("id", I(ownerId)), newPetVisitExtractorWith(root, child, nil))
 			})
 			c.Note("root-rows-"+suffix, root.rows)
 			c.Note("child-rows-"+suffix, child.rows)
@@ -586,7 +586,7 @@ func init() {
 			"ON pets.id = visits.pet_id ORDER BY visits.id NULLS LAST, pets.id"
 		root, child := newJdbcPetRowMapper(), newJdbcVisitRowMapper()
 		c.Step("unordered", func() any {
-			return c.JDBC.QueryExtract(th, unordered, newPetVisitExtractorWith(root, child, jdbc.ExpectedResultsAny).Extractor())
+			return c.JDBC.QueryExtract(th, unordered, newPetVisitExtractorWith(root, child, jdbc.ExpectedResultsAny))
 		})
 		c.Note("unordered-root-rows", root.rows)
 		c.Note("unordered-child-rows", child.rows)
@@ -594,18 +594,18 @@ func init() {
 			for _, ownerId := range []int32{3, 2, 99} {
 				c.Step(expected.ToString()+"-"+java.IntToString(ownerId), func() any {
 					return box(c.Named.QueryExtractMap(th, petsAndVisits, mapOf("id", I(ownerId)),
-						newPetVisitExtractorWith(newJdbcPetRowMapper(), newJdbcVisitRowMapper(), expected).Extractor()).(java.List).Size())
+						newPetVisitExtractorWith(newJdbcPetRowMapper(), newJdbcVisitRowMapper(), expected)).(java.List).Size())
 				})
 			}
 		}
 		c.Step("default-constructor", func() any {
-			return c.Named.QueryExtractMap(th, petsAndVisits, mapOf("id", I(2)), newPetVisitExtractor().Extractor())
+			return c.Named.QueryExtractMap(th, petsAndVisits, mapOf("id", I(2)), newPetVisitExtractor())
 		})
 		c.Run("null-root-mapper", func() { newPetVisitExtractorWith(nil, newJdbcVisitRowMapper(), nil) })
 		c.Run("null-child-mapper", func() { newPetVisitExtractorWith(newJdbcPetRowMapper(), nil, nil) })
 		c.Step("in-transaction", func() any {
 			return c.Tx(jdbctest.ReadOnly, func() any {
-				return box(c.Named.QueryExtractMap(th, petsAndVisits, mapOf("id", I(3)), newPetVisitExtractor().Extractor()).(java.List).Size())
+				return box(c.Named.QueryExtractMap(th, petsAndVisits, mapOf("id", I(3)), newPetVisitExtractor()).(java.List).Size())
 			})
 		})
 	}

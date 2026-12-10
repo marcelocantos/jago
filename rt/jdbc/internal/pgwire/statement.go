@@ -218,7 +218,7 @@ func (st *Statement) bind(params []Param) []Bound {
 	at := 0
 	for i := range st.natives {
 		n := st.natives[i].NumParams()
-		out[i] = Bound{SQL: st.natives[i].SQL, Params: params[at : at+n]}
+		out[i] = Bound{SQL: st.natives[i].SQL, Params: params[at : at+n], Prepared: true}
 		at += n
 	}
 	return out

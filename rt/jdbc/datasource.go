@@ -182,10 +182,16 @@ func NewDataSourceArgs(args *DataSourceArgs) (*DataSource, error) {
 		startup["options"] = opts.ServerOptions
 	}
 
+	// Without binary transfer a server-prepared statement reads as any
+	// other, so the threshold then never matters.
+	prepareThreshold := opts.PrepareThreshold
+	if !opts.BinaryTransfer {
+		prepareThreshold = 0
+	}
 	cfg := &pgwire.PoolConfig{
-		Conn: &pgwire.ConnConfig{Host: u.Host, Port: u.Port, Database: database, User: opts.User, Password: opts.Password,
+		Conn: &pgwire.ConnConfig{PrepareThreshold: prepareThreshold, Host: u.Host, Port: u.Port, Database: database, User: opts.User, Password: opts.Password,
 			SSLMode: opts.SSLMode, SSLRootCert: opts.SSLRootCert, SSLCert: opts.SSLCert, SSLKey: opts.SSLKey,
-			Startup: startup, ConnectTimeout: opts.ConnectTimeout},
+			Startup: startup, ConnectTimeout: opts.ConnectTimeout, CacheQueries: opts.CacheQueries},
 		MaxSize:           10,
 		ConnectionTimeout: 30 * time.Second,
 		ValidationTimeout: 5 * time.Second,
@@ -292,7 +298,7 @@ func (ds *DataSource) Close() error {
 
 // GetConnection is DataSource.getConnection. It throws SQLException.
 func (ds *DataSource) GetConnection(th *java.Thread) *Connection {
-	pc, err := ds.pool.Get(th.Context())
+	pc, err := ds.pool.Get(th.Context(), th)
 	if err != nil {
 		throwSQL(err)
 	}

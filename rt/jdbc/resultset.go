@@ -146,6 +146,9 @@ func (rs *ResultSet) GetString(index int32) string {
 	if v == nil {
 		return java.NullString
 	}
+	if s, ok := rs.binaryString(index, string(v)); ok {
+		return java.FromGo(s)
+	}
 	return java.FromGo(string(v))
 }
 
@@ -159,6 +162,9 @@ func (rs *ResultSet) GetBoolean(index int32) bool {
 	if v == nil {
 		return false
 	}
+	if b, ok := rs.binaryBool(index, string(v)); ok {
+		return b
+	}
 	return castToBoolean(string(v))
 }
 
@@ -166,19 +172,25 @@ func (rs *ResultSet) GetBoolean(index int32) bool {
 // do: a plain parse, then a decimal truncated toward zero, with a
 // range check.
 func integer(s string, typ string, min, max int64) int64 {
-	s = strings.TrimSpace(s)
-	if s == "" {
-		return 0
+	original := strings.TrimSpace(s)
+	// getByte of an empty string is 0. getShort, getInt and getLong
+	// reject it (fixture jdbc/number-edges).
+	if original == "" {
+		if typ == "byte" {
+			return 0
+		}
+		badValue(typ, original)
 	}
+	s = foldDecimalDigits(original)
 	if n, err := strconv.ParseInt(strings.TrimPrefix(s, "+"), 10, 64); err == nil && !strings.HasPrefix(s, "+-") {
 		if n < min || n > max {
-			badValue(typ, s)
+			badValue(typ, original)
 		}
 		return n
 	}
 	i, ok := decimalToInteger(s)
 	if !ok || i.Cmp(big.NewInt(min)) < 0 || i.Cmp(big.NewInt(max)) > 0 {
-		badValue(typ, s)
+		badValue(typ, original)
 	}
 	return i.Int64()
 }
@@ -203,6 +215,9 @@ func (rs *ResultSet) GetByte(index int32) int8 {
 	if v == nil {
 		return 0
 	}
+	if n, ok := rs.binaryIntegral(index, string(v), "byte", math.MinInt8, math.MaxInt8); ok {
+		return int8(n)
+	}
 	return int8(integer(trimMoney(string(v)), "byte", math.MinInt8, math.MaxInt8))
 }
 
@@ -210,6 +225,9 @@ func (rs *ResultSet) GetShort(index int32) int16 {
 	v := rs.raw(index)
 	if v == nil {
 		return 0
+	}
+	if n, ok := rs.binaryIntegral(index, string(v), "short", math.MinInt16, math.MaxInt16); ok {
+		return int16(n)
 	}
 	return int16(integer(trimMoney(string(v)), "short", math.MinInt16, math.MaxInt16))
 }
@@ -219,6 +237,9 @@ func (rs *ResultSet) GetInt(index int32) int32 {
 	if v == nil {
 		return 0
 	}
+	if n, ok := rs.binaryIntegral(index, string(v), "int", math.MinInt32, math.MaxInt32); ok {
+		return int32(n)
+	}
 	return int32(integer(trimMoney(string(v)), "int", math.MinInt32, math.MaxInt32))
 }
 
@@ -226,6 +247,9 @@ func (rs *ResultSet) GetLong(index int32) int64 {
 	v := rs.raw(index)
 	if v == nil {
 		return 0
+	}
+	if n, ok := rs.binaryIntegral(index, string(v), "long", math.MinInt64, math.MaxInt64); ok {
+		return n
 	}
 	return integer(trimMoney(string(v)), "long", math.MinInt64, math.MaxInt64)
 }
@@ -282,6 +306,9 @@ func (rs *ResultSet) GetDouble(index int32) float64 {
 	if v == nil {
 		return 0
 	}
+	if f, ok := rs.binaryDouble(index, string(v)); ok {
+		return f
+	}
 	return parseFloat(trimMoney(string(v)), "double", 64)
 }
 
@@ -291,9 +318,13 @@ func (rs *ResultSet) GetBigDecimal(index int32) *java.BigDecimal {
 	if v == nil {
 		return nil
 	}
-	s := strings.TrimSpace(trimMoney(string(v)))
+	if d, ok := rs.binaryDecimal(index, string(v)); ok {
+		return d
+	}
+	original := strings.TrimSpace(trimMoney(string(v)))
+	s := foldDecimalDigits(original)
 	if !decimalPattern.MatchString(s) {
-		badValue("BigDecimal", s)
+		badValue("BigDecimal", original)
 	}
 	return java.NewBigDecimalString(s)
 }
@@ -578,6 +609,9 @@ func (rs *ResultSet) GetTime(index int32) *Time {
 	v := rs.raw(index)
 	if v == nil {
 		return nil
+	}
+	if t, ok := rs.binaryTime(index, string(v)); ok {
+		return t
 	}
 	return rs.con.parseTime(string(v))
 }

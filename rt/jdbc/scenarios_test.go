@@ -58,10 +58,10 @@ func boolText(b bool) string {
 }
 
 // account is JdbcScenarios.ACCOUNT.
-func account(th *java.Thread, rs *jdbc.ResultSet, rowNum int32) any {
+var account jdbc.RowMapper = jdbc.RowMapperFunc(func(th *java.Thread, rs *jdbc.ResultSet, rowNum int32) any {
 	return java.IntToString(rowNum) + ":" + java.IntToString(rs.GetIntL("id")) + "|" + text(rs.GetStringL("owner")) + "|" +
 		decimalText(rs.GetBigDecimalL("balance")) + "|" + boolText(rs.GetBooleanL("active")) + "|" + text(rs.GetStringL("note"))
-}
+})
 
 func list(items ...any) java.List {
 	l := java.NewArrayList()
@@ -132,32 +132,32 @@ var jdbcScenarios = map[string]jdbctest.Scenario{
 		})
 		c.Step("none", func() any { return c.JDBC.QueryArgs(c.Th, "SELECT * FROM account WHERE id = ?", account, args(I(999))) })
 		c.Step("mapper-throws-sqlexception", func() any {
-			return c.JDBC.Query(c.Th, "SELECT * FROM account ORDER BY id", func(th *java.Thread, rs *jdbc.ResultSet, n int32) any {
+			return c.JDBC.Query(c.Th, "SELECT * FROM account ORDER BY id", jdbc.RowMapperFunc(func(th *java.Thread, rs *jdbc.ResultSet, n int32) any {
 				return rs.GetStringL("no_such_column")
-			})
+			}))
 		})
 		c.Step("mapper-throws-runtime", func() any {
-			return c.JDBC.Query(c.Th, "SELECT * FROM account ORDER BY id", func(th *java.Thread, rs *jdbc.ResultSet, n int32) any {
+			return c.JDBC.Query(c.Th, "SELECT * FROM account ORDER BY id", jdbc.RowMapperFunc(func(th *java.Thread, rs *jdbc.ResultSet, n int32) any {
 				jdbctest.Throw(java.NewIllegalStateException("mapper failed at row " + java.IntToString(n)))
 				return nil
-			})
+			}))
 		})
 	},
 
 	"jdbc/query-extractor": func(c *Ctx) {
-		ex := func(th *java.Thread, rs *jdbc.ResultSet) any {
+		ex := jdbc.ResultSetExtractorFunc(func(th *java.Thread, rs *jdbc.ResultSet) any {
 			s := ""
 			for rs.Next() {
 				s += text(rs.GetString(2)) + "=" + decimalText(rs.GetBigDecimal(3)) + ";"
 			}
 			return s
-		}
+		})
 		c.Step("static", func() any { return c.JDBC.QueryExtract(c.Th, "SELECT id, owner, balance FROM account ORDER BY id", ex) })
 		c.Step("args", func() any {
 			return c.JDBC.QueryExtractArgs(c.Th, "SELECT id, owner, balance FROM account WHERE id >= ? ORDER BY id", ex, args(I(2)))
 		})
 		c.Step("returns-null", func() any {
-			return c.JDBC.QueryExtract(c.Th, "SELECT 1", func(th *java.Thread, rs *jdbc.ResultSet) any { return nil })
+			return c.JDBC.QueryExtract(c.Th, "SELECT 1", jdbc.ResultSetExtractorFunc(func(th *java.Thread, rs *jdbc.ResultSet) any { return nil }))
 		})
 	},
 
@@ -191,9 +191,9 @@ var jdbcScenarios = map[string]jdbctest.Scenario{
 		c.Step("static-one", func() any { return c.JDBC.QueryForObject(c.Th, "SELECT * FROM account WHERE id = 1", account) })
 		c.Step("static-zero", func() any { return c.JDBC.QueryForObject(c.Th, "SELECT * FROM account WHERE id = 999", account) })
 		c.Step("mapper-returns-null", func() any {
-			return c.JDBC.QueryForObject(c.Th, "SELECT * FROM account WHERE id = 1", func(th *java.Thread, rs *jdbc.ResultSet, n int32) any {
+			return c.JDBC.QueryForObject(c.Th, "SELECT * FROM account WHERE id = 1", jdbc.RowMapperFunc(func(th *java.Thread, rs *jdbc.ResultSet, n int32) any {
 				return nil
-			})
+			}))
 		})
 	},
 
@@ -410,7 +410,7 @@ var jdbcScenarios = map[string]jdbctest.Scenario{
 		c.Step("setter-query", func() any {
 			return c.JDBC.QuerySetter(c.Th, "SELECT owner FROM account WHERE id > ? ORDER BY id",
 				func(th *java.Thread, ps *jdbc.PreparedStatement) { ps.SetInt(1, 1) },
-				func(th *java.Thread, rs *jdbc.ResultSet, n int32) any { return java.SAny(rs.GetString(1)) })
+				jdbc.RowMapperFunc(func(th *java.Thread, rs *jdbc.ResultSet, n int32) any { return java.SAny(rs.GetString(1)) }))
 		})
 		c.Step("setter-update", func() any {
 			return box(c.JDBC.UpdateSetter(c.Th, "UPDATE account SET note = ? WHERE id = ?", func(th *java.Thread, ps *jdbc.PreparedStatement) {

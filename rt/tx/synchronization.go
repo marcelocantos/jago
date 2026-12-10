@@ -300,3 +300,36 @@ func TriggerFlush(th *java.Thread) {
 		syncFlush(th, s)
 	}
 }
+
+// The methods of TransactionSynchronization called on a value, for
+// generated code that calls one: each does what the transaction
+// manager does when it reaches the synchronization, which is nothing
+// for a method the object does not define (the interface's default).
+
+// SyncGetOrder is getOrder.
+func SyncGetOrder(s Synchronization) int32 { return syncOrder(s) }
+
+// SyncSuspend is suspend.
+func SyncSuspend(th *java.Thread, s Synchronization) { syncSuspend(th, s) }
+
+// SyncResume is resume.
+func SyncResume(th *java.Thread, s Synchronization) { syncResume(th, s) }
+
+// SyncFlush is flush.
+func SyncFlush(th *java.Thread, s Synchronization) { syncFlush(th, s) }
+
+// SyncBeforeCommit is beforeCommit.
+func SyncBeforeCommit(th *java.Thread, s Synchronization, readOnly bool) {
+	syncBeforeCommit(th, s, readOnly)
+}
+
+// SyncBeforeCompletion is beforeCompletion.
+func SyncBeforeCompletion(th *java.Thread, s Synchronization) { syncBeforeCompletion(th, s) }
+
+// SyncAfterCommit is afterCommit.
+func SyncAfterCommit(th *java.Thread, s Synchronization) { syncAfterCommit(th, s) }
+
+// SyncAfterCompletion is afterCompletion.
+func SyncAfterCompletion(th *java.Thread, s Synchronization, status int32) {
+	syncAfterCompletion(th, s, status)
+}

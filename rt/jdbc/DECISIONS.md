@@ -47,23 +47,31 @@ versus text values. The oracle's proxy sees those.
 
 **Reversal cost.** Low: the harness is one package.
 
-## D3. No server-side prepared statements, no binary transfer
+## D3. Unnamed text on the wire; getters follow a binary result
 
-**Question.** pgjdbc names a statement after five uses on a connection
-and may switch to binary results. Reproduce that?
+**Question.** pgjdbc names a statement after `prepareThreshold`
+executions (default 5) and from the next execution asks for binary
+results. Several getters then disagree with the text form.
 
-**Choice.** No. Every statement is unnamed, values are text.
+**Choice.** Every statement is still sent unnamed, with text parameters
+and text results. Per connection the pack counts executions as pgjdbc's
+statement cache does (`prepareThreshold`,
+`preparedStatementCacheQueries`, least recently used out). Once pgjdbc
+would have received binary, `Result.Binary` is set and the getters
+reformat the server's text the way those binary getters do
+(`rt/jdbc/binary.go`). `binaryTransfer=false` or `prepareThreshold=0`
+leaves the count at zero.
 
-**Why.** It is a driver optimisation the application does not ask for;
-statement text, bind values and results are the same, and the oracle
-resolves named statements. Reproducing it means a per-connection
-statement cache with pgjdbc's eviction rules.
+**Why.** The server log cannot tell binary from text (D2). What a
+service observes is the getter value. `jdbc/number-edges` and
+`jdbc/time-edges` repeat one statement past the threshold and pin it.
+Naming the statement would change the log and is not something the
+service asks for.
 
-**Known consequences.** Listed in the README (text notation of floats
-through `getString` after pgjdbc's switch; "cached plan must not change
-result type" cannot occur here).
+**Earlier choice.** The first cut always formatted text and treated the
+float-notation difference as unmeasured. `number-edges` shows it.
 
-**Reversal cost.** Medium: additive in `internal/pgwire`.
+**Reversal cost.** The counter and the reformatting are additive.
 
 ## D4. Callbacks take the logical thread
 
@@ -168,7 +176,9 @@ fail, not pass, unless the mistake cancels a defect.
 setup, HikariCP's validation query, catalogue lookups), the concrete
 class of a list or set. Masked on both sides: the milliseconds in the
 pool's timeout message, the deadline in `TransactionTimedOutException`,
-a `byte[]` identity hash. Everything else is compared exactly. The
+a `byte[]` identity hash, the process and transaction numbers in a
+deadlock detail, and the backend pid bound to `pg_terminate_backend`
+or `pg_cancel_backend`. Everything else is compared exactly. The
 exclusions are patterns in `jdbctest/harness`, listed in the README.
 
 **Why.** Two recordings of the same Java differ in exactly these (shown
@@ -187,17 +197,18 @@ in it, so a wrong zone shows up in bind values and results.
 
 ## D12. Pool behaviour that is not reproduced
 
-**Choice.** Connections are opened on demand, never retired when idle,
-and handed out most-recently-returned first. HikariCP fills to
-`minimum-idle` in the background, retires by `max-lifetime` and
-`idle-timeout`, and prefers the connection last used by the same
-thread. Those keys are accepted with no effect.
+**Choice.** Connections are opened on demand and never retired when
+idle. A thread is handed back a connection it returned while nobody
+was waiting, which is HikariCP's thread-local bag; otherwise the most
+recently returned idle connection is handed out. `minimum-idle`,
+`idle-timeout`, `max-lifetime` and `keepalive-time` are accepted with
+no effect: there is still no background fill and no idle retirement.
 
-**Why.** No application or database observation distinguishes them in a
-single-threaded scenario; with several threads the choice of physical
-connection may differ from HikariCP's, which the oracle's
-per-connection record would show as a different numbering, not a
-different behaviour.
+**Why.** `jdbc/review-real-exceptions` continues the main thread on the
+connection it last returned, after another thread has returned a
+different connection. A global stack hands out that other connection,
+so the later `statement_timeout` and `pg_terminate_backend` steps run
+on the wrong session. Single-threaded scenarios never notice.
 
 ## D13. `application_name` in the startup packet
 
@@ -236,3 +247,31 @@ its unchecked failures (`getDate` on a non-date raises
 `ArrayIndexOutOfBoundsException` from pgjdbc's parser). These were
 ported from pgjdbc's source rather than replaced with a tidier error,
 because the fixture is the specification.
+
+## D17. PostGIS stays text
+
+**Question.** reitti (`c34a699`, the pilot) stores points in PostGIS
+`geometry` columns. Does the pack speak a geometry type?
+
+**Choice.** No. reitti binds WKT text (`CAST(? AS geometry)`,
+`Geometry.toString()`) and reads `ST_AsText(...)`. A Java value whose
+class is `org.locationtech.jts.geom.*` or `org.postgresql.geometric.*`
+is refused by `cannotInfer`, which names the class. A `PGobject` whose
+type is `geometry` or `geography` is refused by name in `setPGobject`.
+The pack's PostgreSQL has no PostGIS extension.
+
+**Reversal cost.** Additive, and it wants a PostGIS server in the
+fixtures.
+
+## D18. One ISO-year parser change in rt/java
+
+**Question.** `LocalDate` years outside 0000–9999 use
+`SignStyle.EXCEEDS_PAD`: `+12345`, `-0043`. The pack's tests construct
+those values through `rt/java`.
+
+**Choice.** `parseISODate` accepts a leading `+` of 5 to 9 digits and a
+leading `-` of 4 to 9 digits, and an unsigned year of exactly 4. This
+is the one edit outside `rt/jdbc` and `rt/tx`. `jdbc/time-edges` pins
+the values the parser has to build.
+
+**Reversal cost.** The dates in that fixture stop being constructible.

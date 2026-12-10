@@ -239,7 +239,7 @@ var moreScenarios = map[string]jdbctest.Scenario{
 			return c.JDBC.QueryForObjectArgs(th, sql, m, args(value))
 		}
 		asClass := func(class *java.Class) jdbc.RowMapper {
-			return func(_ *java.Thread, rs *jdbc.ResultSet, _ int32) any { return rs.GetObjectClass(1, class) }
+			return jdbc.RowMapperFunc(func(_ *java.Thread, rs *jdbc.ResultSet, _ int32) any { return rs.GetObjectClass(1, class) })
 		}
 		for _, stamp := range strs("2024-03-10 02:30:00", "2024-03-10 02:00:00", "2024-03-10 02:59:59.999999",
 			"2024-03-10 03:00:00", "2024-11-03 01:30:00", "2024-11-03 01:00:00", "2024-11-03 02:00:00",
@@ -247,13 +247,13 @@ var moreScenarios = map[string]jdbctest.Scenario{
 			"1500-02-28 23:59:59", "0001-01-01 00:00:00", "0044-03-15 12:00:00 BC", "12345-06-07 08:09:10",
 			"infinity", "-infinity") {
 			c.Step("ts "+stamp, func() any {
-				return query("SELECT ?::timestamp", stamp, func(_ *java.Thread, rs *jdbc.ResultSet, _ int32) any {
+				return query("SELECT ?::timestamp", stamp, jdbc.RowMapperFunc(func(_ *java.Thread, rs *jdbc.ResultSet, _ int32) any {
 					return each(rs, func() any { return java.SAny(rs.GetString(1)) },
 						func() any { return nilable(rs.GetTimestamp(1)) }, func() any { return L(rs.GetTimestamp(1).GetTime()) },
 						func() any { return nilable(rs.GetDate(1)) }, func() any { return L(rs.GetDate(1).GetTime()) },
 						func() any { return nilable(rs.GetTime(1)) }, func() any { return L(rs.GetTime(1).GetTime()) },
 						func() any { return rs.GetObject(1) })
-				})
+				}))
 			})
 			c.Step("ts-ldt "+stamp, func() any { return query("SELECT ?::timestamp", stamp, asClass(localDateTimeClass)) })
 			c.Step("ts-ld "+stamp, func() any { return query("SELECT ?::timestamp", stamp, asClass(localDateClass)) })
@@ -261,13 +261,13 @@ var moreScenarios = map[string]jdbctest.Scenario{
 		for _, stamp := range strs("2024-03-10 06:30:00+00", "2024-03-10 07:00:00+00", "2024-11-03 05:30:00+00",
 			"2024-11-03 06:30:00+00", "1883-11-18 17:00:00+00", "0001-01-01 00:00:00+00", "infinity", "-infinity") {
 			c.Step("tstz "+stamp, func() any {
-				return query("SELECT ?::timestamptz", stamp, func(_ *java.Thread, rs *jdbc.ResultSet, _ int32) any {
+				return query("SELECT ?::timestamptz", stamp, jdbc.RowMapperFunc(func(_ *java.Thread, rs *jdbc.ResultSet, _ int32) any {
 					return each(rs, func() any { return java.SAny(rs.GetString(1)) },
 						func() any { return nilable(rs.GetTimestamp(1)) }, func() any { return L(rs.GetTimestamp(1).GetTime()) },
 						func() any { return nilable(rs.GetDate(1)) }, func() any { return L(rs.GetDate(1).GetTime()) },
 						func() any { return nilable(rs.GetTime(1)) }, func() any { return L(rs.GetTime(1).GetTime()) },
 						func() any { return rs.GetObject(1) })
-				})
+				}))
 			})
 			c.Step("tstz-odt "+stamp, func() any { return query("SELECT ?::timestamptz", stamp, asClass(offsetDateTimeClass)) })
 			c.Step("tstz-instant "+stamp, func() any {
@@ -277,32 +277,32 @@ var moreScenarios = map[string]jdbctest.Scenario{
 		for _, date := range strs("2024-03-10", "2024-11-03", "1883-11-18", "1582-10-10", "0001-01-01", "0044-03-15 BC",
 			"12345-06-07", "infinity", "-infinity") {
 			c.Step("date "+date, func() any {
-				return query("SELECT ?::date", date, func(_ *java.Thread, rs *jdbc.ResultSet, _ int32) any {
+				return query("SELECT ?::date", date, jdbc.RowMapperFunc(func(_ *java.Thread, rs *jdbc.ResultSet, _ int32) any {
 					return each(rs, func() any { return java.SAny(rs.GetString(1)) },
 						func() any { return nilable(rs.GetDate(1)) }, func() any { return L(rs.GetDate(1).GetTime()) },
 						func() any { return nilable(rs.GetTimestamp(1)) }, func() any { return L(rs.GetTimestamp(1).GetTime()) },
 						func() any { return rs.GetObject(1) })
-				})
+				}))
 			})
 			c.Step("date-ld "+date, func() any { return query("SELECT ?::date", date, asClass(localDateClass)) })
 		}
 		for _, t := range strs("00:00:00", "23:59:59.999999", "24:00:00", "02:30:00", "12:00:00.5") {
 			c.Step("time "+t, func() any {
-				return query("SELECT ?::time", t, func(_ *java.Thread, rs *jdbc.ResultSet, _ int32) any {
+				return query("SELECT ?::time", t, jdbc.RowMapperFunc(func(_ *java.Thread, rs *jdbc.ResultSet, _ int32) any {
 					return each(rs, func() any { return java.SAny(rs.GetString(1)) },
 						func() any { return nilable(rs.GetTime(1)) }, func() any { return L(rs.GetTime(1).GetTime()) },
 						func() any { return nilable(rs.GetTimestamp(1)) }, func() any { return rs.GetObject(1) })
-				})
+				}))
 			})
 			c.Step("time-lt "+t, func() any { return query("SELECT ?::time", t, asClass(localTimeClass)) })
 		}
 		for _, t := range strs("13:45:10+02", "00:00:00-05", "24:00:00+00") {
 			c.Step("timetz "+t, func() any {
-				return query("SELECT ?::timetz", t, func(_ *java.Thread, rs *jdbc.ResultSet, _ int32) any {
+				return query("SELECT ?::timetz", t, jdbc.RowMapperFunc(func(_ *java.Thread, rs *jdbc.ResultSet, _ int32) any {
 					return each(rs, func() any { return java.SAny(rs.GetString(1)) },
 						func() any { return nilable(rs.GetTime(1)) }, func() any { return L(rs.GetTime(1).GetTime()) },
 						func() any { return rs.GetObject(1) })
-				})
+				}))
 			})
 			c.Step("timetz-ot "+t, func() any { return query("SELECT ?::timetz", t, asClass(offsetTimeClass)) })
 		}
@@ -382,37 +382,37 @@ var moreScenarios = map[string]jdbctest.Scenario{
 		for _, n := range strs("1.9", "-1.9", "0.5", "2147483647", "2147483648", "-2147483649", "32768", "128", "-129",
 			"9223372036854775807", "9223372036854775808", "1e30", "0.000001", "NaN", "1e-400", "-0.0") {
 			c.Step("numeric "+n, func() any {
-				return c.JDBC.QueryForObjectArgs(th, "SELECT ?::numeric", func(_ *java.Thread, rs *jdbc.ResultSet, _ int32) any {
+				return c.JDBC.QueryForObjectArgs(th, "SELECT ?::numeric", jdbc.RowMapperFunc(func(_ *java.Thread, rs *jdbc.ResultSet, _ int32) any {
 					return numeric(rs, true)
-				}, args(n))
+				}), args(n))
 			})
 		}
 		for _, f := range strs("1e20", "-1e20", "NaN", "Infinity", "-Infinity", "1.5", "-2.5", "2147483647.5", "1e-320",
 			"0.1", "100", "1e7", "1.0E-5", "123456789.125", "3.4028235e38", "9007199254740993") {
 			c.Step("float8 "+f, func() any {
-				return c.JDBC.QueryForObjectArgs(th, "SELECT ?::float8", func(_ *java.Thread, rs *jdbc.ResultSet, _ int32) any {
+				return c.JDBC.QueryForObjectArgs(th, "SELECT ?::float8", jdbc.RowMapperFunc(func(_ *java.Thread, rs *jdbc.ResultSet, _ int32) any {
 					return numeric(rs, true)
-				}, args(f))
+				}), args(f))
 			})
 			c.Step("float8-string "+f, func() any {
-				return c.JDBC.QueryForObjectArgs(th, "SELECT ?::float8", func(_ *java.Thread, rs *jdbc.ResultSet, _ int32) any {
+				return c.JDBC.QueryForObjectArgs(th, "SELECT ?::float8", jdbc.RowMapperFunc(func(_ *java.Thread, rs *jdbc.ResultSet, _ int32) any {
 					return java.DoubleToString(rs.GetDouble(1)) + "|" + java.FloatToString(rs.GetFloat(1))
-				}, args(f))
+				}), args(f))
 			})
 			c.Step("float4 "+f, func() any {
-				return c.JDBC.QueryForObjectArgs(th, "SELECT ?::float4", func(_ *java.Thread, rs *jdbc.ResultSet, _ int32) any {
+				return c.JDBC.QueryForObjectArgs(th, "SELECT ?::float4", jdbc.RowMapperFunc(func(_ *java.Thread, rs *jdbc.ResultSet, _ int32) any {
 					return text(rs.GetString(1)) + "|" + java.ToString(rs.GetObject(1)) + "|" + java.DoubleToString(rs.GetDouble(1))
-				}, args(f))
+				}), args(f))
 			})
 		}
 		for _, t := range strs("12", " 12 ", "+12", "12.0", "1e2", "0x10", "", "true", "TRUE", "t", "yes", "on", "1", "0",
 			"false", "f", "no", "off", "2", "y", "１２", "9223372036854775808", "1_000", "١٢") {
 			c.Step("text ["+t+"]", func() any {
-				return c.JDBC.QueryForObjectArgs(th, "SELECT ?::text", func(_ *java.Thread, rs *jdbc.ResultSet, _ int32) any {
+				return c.JDBC.QueryForObjectArgs(th, "SELECT ?::text", jdbc.RowMapperFunc(func(_ *java.Thread, rs *jdbc.ResultSet, _ int32) any {
 					return each(rs, func() any { return I(rs.GetInt(1)) }, func() any { return L(rs.GetLong(1)) },
 						func() any { return java.BoxDouble(rs.GetDouble(1)) }, func() any { return nilable(rs.GetBigDecimal(1)) },
 						func() any { return B(rs.GetBoolean(1)) })
-				}, args(t))
+				}), args(t))
 			})
 		}
 		class := func(name string) *java.Class { return java.JDKClass("java." + name) }
@@ -485,7 +485,7 @@ var moreScenarios = map[string]jdbctest.Scenario{
 		}
 		c.Step("find-column-unicode", func() any {
 			return c.JDBC.QueryExtract(th, `SELECT 1 AS "İD", 2 AS "straße", 3 AS "ΣΊΣΥΦΟΣ", 4 AS "K"`,
-				func(_ *java.Thread, rs *jdbc.ResultSet) any {
+				jdbc.ResultSetExtractorFunc(func(_ *java.Thread, rs *jdbc.ResultSet) any {
 					rs.Next()
 					out := java.NewArrayList()
 					for _, k := range strs("İD", "i̇d", "id", "STRASSE", "STRAßE", "σίσυφος", "K", "k") {
@@ -494,7 +494,7 @@ var moreScenarios = map[string]jdbctest.Scenario{
 						}
 					}
 					return out
-				})
+				}))
 		})
 		p := java.NewLinkedHashMap()
 		p.Put("größe", I(1))
@@ -726,7 +726,7 @@ var moreScenarios = map[string]jdbctest.Scenario{
 		th := c.Th
 		const sql = `SELECT 1 AS x, 2 AS "X", 3 AS dup, 4 AS dup, 5 AS "Dup", 'v' AS "with space", 7 AS "UPPER"`
 		c.Step("getters-by-label", func() any {
-			return c.JDBC.QueryExtract(th, sql, func(_ *java.Thread, rs *jdbc.ResultSet) any {
+			return c.JDBC.QueryExtract(th, sql, jdbc.ResultSetExtractorFunc(func(_ *java.Thread, rs *jdbc.ResultSet) any {
 				rs.Next()
 				out := java.NewArrayList()
 				for _, label := range strs("x", "X", "dup", "DUP", "Dup", "with space", "WITH SPACE", "upper", "Upper", "missing", "") {
@@ -741,33 +741,33 @@ var moreScenarios = map[string]jdbctest.Scenario{
 					}
 				}
 				return out
-			})
+			}))
 		})
 		c.Step("int-by-label", func() any {
-			return c.JDBC.QueryExtract(th, sql, func(_ *java.Thread, rs *jdbc.ResultSet) any {
+			return c.JDBC.QueryExtract(th, sql, jdbc.ResultSetExtractorFunc(func(_ *java.Thread, rs *jdbc.ResultSet) any {
 				rs.Next()
 				return list(I(rs.GetIntL("X")), java.SAny(rs.GetStringL("DUP")), L(rs.GetLongL("upper")), java.SAny(rs.GetStringL("With Space")))
-			})
+			}))
 		})
 		c.Step("metadata", func() any {
-			return c.JDBC.QueryExtract(th, sql, func(_ *java.Thread, rs *jdbc.ResultSet) any {
+			return c.JDBC.QueryExtract(th, sql, jdbc.ResultSetExtractorFunc(func(_ *java.Thread, rs *jdbc.ResultSet) any {
 				md := rs.GetMetaData()
 				out := java.NewArrayList()
 				for i := int32(1); i <= md.GetColumnCount(); i++ {
 					out.Add(md.GetColumnLabel(i) + "/" + md.GetColumnName(i) + "/" + md.GetColumnTypeName(i))
 				}
 				return out
-			})
+			}))
 		})
 		c.Step("list-of-maps", func() any { return c.JDBC.QueryForList(th, sql) })
 		c.Step("missing-label-translated", func() any {
-			return c.JDBC.Query(th, "SELECT 1 AS a", func(_ *java.Thread, rs *jdbc.ResultSet, _ int32) any { return I(rs.GetIntL("b")) })
+			return c.JDBC.Query(th, "SELECT 1 AS a", jdbc.RowMapperFunc(func(_ *java.Thread, rs *jdbc.ResultSet, _ int32) any { return I(rs.GetIntL("b")) }))
 		})
 		c.Step("index-out-of-range", func() any {
-			return c.JDBC.Query(th, "SELECT 1 AS a", func(_ *java.Thread, rs *jdbc.ResultSet, _ int32) any { return I(rs.GetInt(2)) })
+			return c.JDBC.Query(th, "SELECT 1 AS a", jdbc.RowMapperFunc(func(_ *java.Thread, rs *jdbc.ResultSet, _ int32) any { return I(rs.GetInt(2)) }))
 		})
 		c.Step("index-zero", func() any {
-			return c.JDBC.Query(th, "SELECT 1 AS a", func(_ *java.Thread, rs *jdbc.ResultSet, _ int32) any { return I(rs.GetInt(0)) })
+			return c.JDBC.Query(th, "SELECT 1 AS a", jdbc.RowMapperFunc(func(_ *java.Thread, rs *jdbc.ResultSet, _ int32) any { return I(rs.GetInt(0)) }))
 		})
 	},
 

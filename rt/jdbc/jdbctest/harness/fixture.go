@@ -123,6 +123,11 @@ var noise = []struct {
 		"Process <P> waits for $1 on transaction <X>; blocked by process <P>."},
 }
 
+// A pg_terminate_backend / pg_cancel_backend parameter is a backend
+// process id. The server assigns a new one every run, and the
+// transcript already says which connection died afterwards.
+var backendPIDParam = regexp.MustCompile(`(\$\d+) = '\d+'`)
+
 func mask(s *string) *string {
 	if s == nil {
 		return nil
@@ -137,7 +142,8 @@ func mask(s *string) *string {
 // normalise prepares a recorded value for comparison: the concrete
 // class of a list, set or other collection is not compared (a scenario
 // may build one with List.of where its twin uses an ArrayList); the
-// class of a map is.
+// class of a map is. The texts masked in exception messages are masked
+// in values too.
 func normalise(v *Value) *Value {
 	if v == nil {
 		return nil
@@ -146,6 +152,8 @@ func normalise(v *Value) *Value {
 	if c.Type == "list" || c.Type == "set" || c.Type == "collection" {
 		c.Class = ""
 	}
+	// A scenario may record the text of an exception as a value.
+	c.Value = mask(v.Value)
 	if c.Items != nil {
 		c.Items = make([]Value, len(v.Items))
 		for i := range v.Items {
@@ -215,6 +223,11 @@ func Diff(want, got *Fixture) []string {
 			g = ge[i]
 		}
 		w.Raw, g.Raw = "", ""
+		if strings.Contains(w.SQL, "pg_terminate_backend") || strings.Contains(w.SQL, "pg_cancel_backend") ||
+			strings.Contains(g.SQL, "pg_terminate_backend") || strings.Contains(g.SQL, "pg_cancel_backend") {
+			w.Parameters = backendPIDParam.ReplaceAllString(w.Parameters, "$1 = '<pid>'")
+			g.Parameters = backendPIDParam.ReplaceAllString(g.Parameters, "$1 = '<pid>'")
+		}
 		if w != g {
 			add("transcript entry %d:\n    spring: %s\n    go:     %s", i, compact(w), compact(g))
 		}

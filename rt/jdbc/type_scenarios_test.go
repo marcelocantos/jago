@@ -207,7 +207,7 @@ var typeScenarios = map[string]jdbctest.Scenario{
 
 	"jdbc/resultset-getters": func(c *Ctx) {
 		for id := int32(1); id <= 2; id++ {
-			c.JDBC.QueryExtractArgs(c.Th, "SELECT * FROM typed WHERE id = ?", func(th *java.Thread, rs *jdbc.ResultSet) any {
+			c.JDBC.QueryExtractArgs(c.Th, "SELECT * FROM typed WHERE id = ?", jdbc.ResultSetExtractorFunc(func(th *java.Thread, rs *jdbc.ResultSet) any {
 				rs.Next()
 				for _, column := range columns {
 					for _, g := range getters {
@@ -218,13 +218,13 @@ var typeScenarios = map[string]jdbctest.Scenario{
 					}
 				}
 				return nil
-			}, args(I(id)))
+			}), args(I(id)))
 		}
 	},
 
 	"jdbc/resultset-get-object-class": func(c *Ctx) {
 		for id := int32(1); id <= 2; id++ {
-			c.JDBC.QueryExtractArgs(c.Th, "SELECT * FROM typed WHERE id = ?", func(th *java.Thread, rs *jdbc.ResultSet) any {
+			c.JDBC.QueryExtractArgs(c.Th, "SELECT * FROM typed WHERE id = ?", jdbc.ResultSetExtractorFunc(func(th *java.Thread, rs *jdbc.ResultSet) any {
 				rs.Next()
 				for _, column := range columns {
 					for _, k := range classes {
@@ -235,7 +235,7 @@ var typeScenarios = map[string]jdbctest.Scenario{
 					}
 				}
 				return nil
-			}, args(I(id)))
+			}), args(I(id)))
 		}
 	},
 
@@ -263,13 +263,13 @@ var typeScenarios = map[string]jdbctest.Scenario{
 			return c.JDBC.QueryForObjectType(c.Th, "SELECT mood FROM person WHERE id = 1", objectClass)
 		})
 		c.Step("metadata", func() any {
-			return c.JDBC.QueryExtract(c.Th, "SELECT mood, tags FROM person WHERE id = 1", func(th *java.Thread, rs *jdbc.ResultSet) any {
+			return c.JDBC.QueryExtract(c.Th, "SELECT mood, tags FROM person WHERE id = 1", jdbc.ResultSetExtractorFunc(func(th *java.Thread, rs *jdbc.ResultSet) any {
 				rs.Next()
 				md := rs.GetMetaData()
 				return text(rs.GetString(1)) + "/" + java.GetClass(rs.GetObject(1)).GetName() + "/" + md.GetColumnTypeName(1) + "/" +
 					java.IntToString(md.GetColumnType(1)) + "/" + md.GetColumnClassName(1) + "/" + text(rs.GetString(2)) + "/" +
 					md.GetColumnTypeName(2) + "/" + java.IntToString(md.GetColumnType(2))
-			})
+			}))
 		})
 		upd := func(name, sql string, a ...any) {
 			c.Step(name, func() any { return box(c.JDBC.UpdateArgs(c.Th, sql, a)) })
@@ -294,7 +294,7 @@ var typeScenarios = map[string]jdbctest.Scenario{
 
 	"jdbc/resultset-navigation": func(c *Ctx) {
 		c.JDBC.QueryExtract(c.Th, `SELECT id, owner AS "Owner", balance, note, id AS dup, owner AS dup FROM account ORDER BY id`,
-			func(th *java.Thread, rs *jdbc.ResultSet) any {
+			jdbc.ResultSetExtractorFunc(func(th *java.Thread, rs *jdbc.ResultSet) any {
 				boxInt := func(f func() int32) func() any { return func() any { return box(f()) } }
 				boxBool := func(f func() bool) func() any { return func() any { return java.BoxBool(f()) } }
 				str := func(f func() string) func() any { return func() any { return java.SAny(f()) } }
@@ -334,8 +334,8 @@ var typeScenarios = map[string]jdbctest.Scenario{
 				c.Step("get-after-end", boxInt(func() int32 { return rs.GetInt(1) }))
 				c.Step("next-5", boxBool(rs.Next))
 				return nil
-			})
-		c.JDBC.QueryExtract(c.Th, "SELECT * FROM typed WHERE id = 1", func(th *java.Thread, rs *jdbc.ResultSet) any {
+			}))
+		c.JDBC.QueryExtract(c.Th, "SELECT * FROM typed WHERE id = 1", jdbc.ResultSetExtractorFunc(func(th *java.Thread, rs *jdbc.ResultSet) any {
 			rs.Next()
 			md := rs.GetMetaData()
 			cols := java.NewArrayList()
@@ -344,6 +344,6 @@ var typeScenarios = map[string]jdbctest.Scenario{
 			}
 			c.Note("typed-columns", cols)
 			return nil
-		})
+		}))
 	},
 }

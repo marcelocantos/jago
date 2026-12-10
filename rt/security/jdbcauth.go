@@ -213,14 +213,14 @@ func (m *JdbcUserDetailsManager) LoadUserByUsername(th *java.Thread, username st
 	if m.template == nil {
 		panic(illegalArgument("'dataSource' or 'jdbcTemplate' is required"))
 	}
-	users := m.template.QueryArgs(th, m.usersQuery, func(th *java.Thread, rs *jdbc.ResultSet, rowNum int32) any {
+	users := m.template.QueryArgs(th, m.usersQuery, jdbc.RowMapperFunc(func(th *java.Thread, rs *jdbc.ResultSet, rowNum int32) any {
 		name, password, enabled := rs.GetString(1), rs.GetString(2), rs.GetBoolean(3)
 		locked, expired, credentialsExpired := false, false, false
 		if rs.GetMetaData().GetColumnCount() > 3 {
 			locked, expired, credentialsExpired = rs.GetBoolean(4), rs.GetBoolean(5), rs.GetBoolean(6)
 		}
 		return NewUserFull(name, password, enabled, !expired, !credentialsExpired, !locked, authorityCollection(nil))
-	}, []any{java.SAny(username)})
+	}), []any{java.SAny(username)})
 	if users.Size() == 0 {
 		panic(java.New1((*UsernameNotFoundException).InitM, "Username "+username+" not found"))
 	}
@@ -237,14 +237,14 @@ func (m *JdbcUserDetailsManager) LoadUserByUsername(th *java.Thread, username st
 		}
 	}
 	if m.enableAuthorities {
-		add(m.template.QueryArgs(th, m.authoritiesQuery, func(th *java.Thread, rs *jdbc.ResultSet, rowNum int32) any {
+		add(m.template.QueryArgs(th, m.authoritiesQuery, jdbc.RowMapperFunc(func(th *java.Thread, rs *jdbc.ResultSet, rowNum int32) any {
 			return NewSimpleGrantedAuthority(m.rolePrefix + rs.GetString(2))
-		}, []any{java.SAny(user.GetUsername())}))
+		}), []any{java.SAny(user.GetUsername())}))
 	}
 	if m.enableGroups {
-		add(m.template.QueryArgs(th, m.groupsQuery, func(th *java.Thread, rs *jdbc.ResultSet, rowNum int32) any {
+		add(m.template.QueryArgs(th, m.groupsQuery, jdbc.RowMapperFunc(func(th *java.Thread, rs *jdbc.ResultSet, rowNum int32) any {
 			return NewSimpleGrantedAuthority(m.rolePrefix + rs.GetString(3))
-		}, []any{java.SAny(user.GetUsername())}))
+		}), []any{java.SAny(user.GetUsername())}))
 	}
 	if len(authorities) == 0 {
 		panic(java.New1((*UsernameNotFoundException).InitM, "User "+username+" has no GrantedAuthority"))

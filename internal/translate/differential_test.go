@@ -172,7 +172,11 @@ func exportCorpus(t testing.TB, work string, names []string) *model.Model {
 	// Only the selected cases are compiled.
 	src := filepath.Join(work, "src")
 	for _, n := range names {
-		copyTree(t, filepath.Join("testdata", "cases", n), filepath.Join(src, "cases", n), ".java")
+		dir := filepath.Join("testdata", "cases", n)
+		if _, err := os.Stat(dir); err != nil {
+			dir = filepath.Join("testdata", "refusals", n)
+		}
+		copyTree(t, dir, filepath.Join(src, "cases", n), ".java")
 	}
 	var cp []string
 	if jar := fakePackJar(t, work); jar != "" {

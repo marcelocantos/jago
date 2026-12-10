@@ -765,6 +765,12 @@ func (f *fn) equality(n *frontend.Node, negate bool) string {
 			f.unsupported(n, "string-identity", "== on two String values compares references, which Go strings do not have")
 		}
 		return "(" + a + " " + op + " " + b + ")"
+	case tr.mayHoldString(at) && tr.mayHoldString(bt):
+		// D3: a String can arrive through Object, CharSequence,
+		// Comparable, Serializable, a type variable or a ternary of
+		// them, and a Go string has no identity.
+		f.unsupported(n, "string-identity", "== on "+dotted(at.name)+" and "+dotted(bt.name)+" values compares references, and either may be a String at run time, which Go strings do not have")
+		return not("java.Same(" + f.toAnyValue(a, at) + ", " + f.toAnyValue(b, bt) + ")")
 	case ra == rBox && rb == rBox, ra == rPtr && rb == rPtr:
 		if tr.goType(at) == tr.goType(bt) {
 			return "(" + a + " " + op + " " + b + ")"
@@ -775,6 +781,25 @@ func (f *fn) equality(n *frontend.Node, negate bool) string {
 		}
 	}
 	return not("java.Same(" + f.toAnyValue(a, at) + ", " + f.toAnyValue(b, bt) + ")")
+}
+
+// stringTypes are the reference types a String value can have at run
+// time: its own and the supertypes JDK 21's String declares.
+var stringTypes = map[string]bool{
+	"java/lang/String":                true,
+	"java/lang/Object":                true,
+	"java/lang/CharSequence":          true,
+	"java/lang/Comparable":            true,
+	"java/io/Serializable":            true,
+	"java/lang/constant/Constable":    true,
+	"java/lang/constant/ConstantDesc": true,
+}
+
+// mayHoldString reports whether a value of the erased static type t
+// can be a String at run time. A type variable has been erased to its
+// bound by now, so `T` is Object and `T extends Foo` is Foo.
+func (tr *translator) mayHoldString(t *jtype) bool {
+	return t.k == 'L' && stringTypes[t.name]
 }
 
 // toAnyValue is toAny, with an interface value passed through.

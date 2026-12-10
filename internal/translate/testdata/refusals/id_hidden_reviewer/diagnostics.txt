@@ -1,0 +1,3 @@
+9: unsupported-construct: string-identity: == on java.lang.Object and java.lang.Object values compares references, and either may be a String at run time, which Go strings do not have
+13: unsupported-construct: string-identity: == on java.lang.Object and java.lang.Object values compares references, and either may be a String at run time, which Go strings do not have
+37: unsupported-construct: string-identity: == on java.lang.Object and java.lang.Object values compares references, and either may be a String at run time, which Go strings do not have

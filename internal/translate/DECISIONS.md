@@ -433,3 +433,45 @@ JDK's behaviour without a check, *judgement* means a design choice.
 - **Alternatives.** Emitting a `clone__copy` method per class (no
   reflection, more generated code).
 - **Reversal.** Low.
+
+# Rework after the first review (F1 to F12, K1 to K6)
+
+The first independent review rejected the piece
+([docs/reviews/translator-review.md](../../docs/reviews/translator-review.md)).
+The entries below are the decisions taken in repairing it. D3 above is
+amended by D27.
+
+## D27. `==` and `!=` are refused wherever both operands can be a String (F2; amends D3)
+
+- **Question.** D3 refused `String == String` only. A String also
+  arrives through `Object`, `CharSequence`, `Comparable`,
+  `Serializable`, `Constable`, `ConstantDesc`, a type variable, a
+  wildcard or a ternary of those, and there `==` silently compared
+  by value.
+- **Choice.** Refuse (`string-identity`) every `==` and `!=` whose two
+  operands both have an erased static type through which a String can
+  arrive (those seven types; a type variable is its bound's erasure, a
+  wildcard is `Object`). If either operand's type cannot hold a String
+  (an application class or interface, a box, an array, an enum, any
+  other JDK type) the comparison is encoded as reference equality as
+  before: a String cannot be identical to a non-String, and the other
+  operand's identity is a pointer. Comparison with `null`, and
+  comparison of two compile-time constants, are unchanged.
+- **Alternatives.** Box every String that flows into an `Object`, so
+  that it has an identity (a cost on every string conversion for a
+  comparison that is usually a bug; and strings from packs and the
+  runtime would need boxing too, so the boundary leaks). A run-time
+  panic when a string reaches `java.Same` (not a refusal and not the
+  JVM's answer; a method would translate and fail in service).
+- **Why.** Default-deny. The JVM's answer depends on interning and on
+  how each string was built, which the translation cannot see.
+  Programs that compare `Object`s with `==` pay a refusal even when no
+  String ever reaches the site (an `equals` that starts `if (a == b)`
+  on two `Object` parameters, generic container code); the method
+  stays on Java. That is the price of "never a silent difference".
+- **Evidence.** Measured: cases `identity_refusals` (every refused
+  type, and the comparisons that stay encoded, recorded on the JVM) and
+  the reviewer's programs under `testdata/refusals`
+  (`id_hidden_reviewer`, `id_corners_reviewer`).
+- **Reversal.** Low: `mayHoldString` and one case in `equality`
+  (expr.go).

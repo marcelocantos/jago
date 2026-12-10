@@ -43,6 +43,7 @@ type emitInputs struct {
 	opt             *Options
 	inactive        map[string]bool
 	converted       []*closure.Result
+	work            string
 }
 
 const (
@@ -321,7 +322,7 @@ func (st *State) emitArgs(in *emitInputs) (*gen.EmitArgs, error) {
 
 	// The JSON dump, pruned to the types the converted operations read
 	// and write.
-	dump, err := loadJSONDump(first.facts.JSON, filepath.Join(filepath.Dir(m.Path(m.Output)), filepath.Base(m.Path(m.Output))+".work"))
+	dump, err := loadJSONDump(first.facts.JSON, in.work)
 	if err != nil {
 		return nil, fmt.Errorf("stage 5: the JSON dump: %w", err)
 	}

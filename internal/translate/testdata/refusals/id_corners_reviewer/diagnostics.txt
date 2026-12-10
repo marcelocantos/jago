@@ -1,0 +1,4 @@
+16: unsupported-construct: string-identity: == on java.lang.CharSequence and java.lang.CharSequence values compares references, and either may be a String at run time, which Go strings do not have
+20: unsupported-construct: string-identity: == on java.lang.Object and java.lang.String values compares references, and either may be a String at run time, which Go strings do not have
+20: unsupported-construct: string-identity: == on java.lang.String and java.lang.Object values compares references, and either may be a String at run time, which Go strings do not have
+25: unsupported-construct: string-identity: == on java.lang.Comparable and java.lang.Comparable values compares references, and either may be a String at run time, which Go strings do not have

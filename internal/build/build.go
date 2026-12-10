@@ -457,7 +457,7 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 	}
 
 	// Stage 5: generate.
-	emit, err := st.emitArgs(&emitInputs{refs: a.refs, wplan: wplan, tres: tres, region: region, single: singlePoint, asserted: asserted, constrained: constrained, advised: advisedByKey, ops: opNames, bootLine: bootLine, securityVersion: securityVersion, hasSecurity: hasSecurity, opt: a.opt, inactive: a.inactive, converted: converted})
+	emit, err := st.emitArgs(&emitInputs{refs: a.refs, wplan: wplan, tres: tres, region: region, single: singlePoint, asserted: asserted, constrained: constrained, advised: advisedByKey, ops: opNames, bootLine: bootLine, securityVersion: securityVersion, hasSecurity: hasSecurity, opt: a.opt, inactive: a.inactive, converted: converted, work: a.work})
 	if err != nil {
 		var replanErr *opReplan
 		if errors.As(err, &replanErr) {

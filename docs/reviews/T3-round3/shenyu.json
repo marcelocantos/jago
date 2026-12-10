@@ -1,0 +1,12 @@
+{
+  "service": "shenyu",
+  "pin": "77961e9c51d956b7aae523403887de200f3fca59",
+  "clone": "PASS",
+  "build": "PASS",
+  "jar": "PASS",
+  "dependencies": "none",
+  "boot": "PASS",
+  "ready": "PASS 200",
+  "error": "",
+  "remapped": {}
+}

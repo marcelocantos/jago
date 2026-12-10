@@ -475,3 +475,57 @@ amended by D27.
   (`id_hidden_reviewer`, `id_corners_reviewer`).
 - **Reversal.** Low: `mayHoldString` and one case in `equality`
   (expr.go).
+
+## D28. The casts javac inserts under erasure are emitted at the places javac emits them (F3; completes D1)
+
+- **Question.** D1 erases generic JDK types and says the translator
+  inserts the checkcast javac inserts. It did so only where the Go type
+  of the context differed from the Go type of the erased value, so a
+  heap-polluted list read as `String` and passed on as an `Object`
+  parameter (`Main.<String>identity(sl.get(1))`), or read as a
+  `CharSequence`, `Comparable` or `Number` (all `any` in Go), threw
+  nothing where the JVM throws `ClassCastException`; and it cast where
+  javac does not (`sl.get(1) == null`, `instanceof`).
+- **Choice.** Follow javac's `TransTypes`. An expression whose erased
+  type is not a subtype of the type its context expects is cast to the
+  *context's* type, and to nothing else:
+  - an argument is coerced to the **instantiated** parameter type
+    (`c.selType`, and for a constructor the class's type arguments
+    substituted into its generic signature), not the erased
+    declaration; varargs elements to the instantiated element type;
+  - a value assigned, returned or used as a receiver is coerced to
+    the variable's, the method's or the static type of the receiver
+    (`Object o = sl.get(1)` has no cast; `Comparable c = sl.get(1)` has);
+  - a primitive context casts to the expression's static type
+    (Integer), then unboxes;
+  - the operands of `==`, `!=`, `instanceof` and of a string
+    concatenation other than a String operand have no cast;
+  - a lambda's returned expression is coerced to the interface's
+    instantiated result type, and a lambda or method reference's
+    arguments to its instantiated parameter types (`samGenerics`
+    holds the generic signatures of the JDK functional interfaces; an
+    application interface uses its own signature);
+  - `synchronized (e)` casts `e` to its static type;
+  - a narrowing among the types the model spells `any` (Object,
+    Comparable, CharSequence, Number, Serializable) is a real
+    checkcast with the JDK class's name in the message.
+  Also in `rt/java`: a joiner (`Collectors.joining`, `String.join` of an
+  Iterable) casts each element to `CharSequence`, as the JDK does.
+- **Alternatives.** Cast every generic read to its static type at the
+  read (simple, but throws where javac does not: `Object o =
+  list.get(i)` on a polluted list is legal and common).
+- **Why.** A heap-polluted program is rare, but the translator's job is
+  to throw where the JVM throws and nowhere else; the rule is javac's,
+  so the check sites follow it.
+- **Residue.** JDK-internal casts inside library methods other than
+  the two joiners are not reproduced individually (a collection's own
+  `sort` on elements that are not `Comparable` is). Method references
+  whose interface is a JDK functional interface missing from
+  `samGenerics` take their arguments uncast. Both are in the README's
+  list of known differences.
+- **Evidence.** Measured: cases `erasure_casts` (about 160 contexts, on
+  a list, a map, a generic class, a wildcard, boxes, lambdas, method
+  references and varargs, each with the JVM's message),
+  `erasure_bridges` (bridges, bounded type variables, wildcards,
+  `Optional`) and the reviewer's `erasure_reviewer_d1`.
+- **Reversal.** Medium: `adapt`, `convertArgs`, `samBinding`.

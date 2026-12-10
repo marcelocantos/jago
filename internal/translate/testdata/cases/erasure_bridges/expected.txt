@@ -1,0 +1,47 @@
+bridge-save: ClassCastException class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap')
+b
+bridge-save-ok: no exception
+first=a
+bridge-first: no exception
+x
+typed-find: no exception
+[$2, $5]
+sort-bridge: ClassCastException class cases.erasure_bridges.Main$Money cannot be cast to class java.lang.String (cases.erasure_bridges.Main$Money is in unnamed module of loader 'app'; java.lang.String is in module java.base of loader 'bootstrap')
+compare-bridge: ClassCastException class java.lang.String cannot be cast to class cases.erasure_bridges.Main$Money (java.lang.String is in module java.base of loader 'bootstrap'; cases.erasure_bridges.Main$Money is in unnamed module of loader 'app')
+compare-string: ClassCastException class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap')
+woof
+handler-ok: no exception
+handler-bad: ClassCastException class cases.erasure_bridges.Main$Cat cannot be cast to class cases.erasure_bridges.Main$Dog (cases.erasure_bridges.Main$Cat and cases.erasure_bridges.Main$Dog are in unnamed module of loader 'app')
+handler-raw: ClassCastException class cases.erasure_bridges.Main$Cat cannot be cast to class cases.erasure_bridges.Main$Dog (cases.erasure_bridges.Main$Cat and cases.erasure_bridges.Main$Dog are in unnamed module of loader 'app')
+holder-field: ClassCastException class cases.erasure_bridges.Main$Cat cannot be cast to class cases.erasure_bridges.Main$Dog (cases.erasure_bridges.Main$Cat and cases.erasure_bridges.Main$Dog are in unnamed module of loader 'app')
+holder-get: ClassCastException class cases.erasure_bridges.Main$Cat cannot be cast to class cases.erasure_bridges.Main$Dog (cases.erasure_bridges.Main$Cat and cases.erasure_bridges.Main$Dog are in unnamed module of loader 'app')
+cat
+holder-get-Animal: no exception
+cat
+holder-get-Object: no exception
+holder-call: ClassCastException class cases.erasure_bridges.Main$Cat cannot be cast to class cases.erasure_bridges.Main$Dog (cases.erasure_bridges.Main$Cat and cases.erasure_bridges.Main$Dog are in unnamed module of loader 'app')
+holder-field-call: ClassCastException class cases.erasure_bridges.Main$Cat cannot be cast to class cases.erasure_bridges.Main$Dog (cases.erasure_bridges.Main$Cat and cases.erasure_bridges.Main$Dog are in unnamed module of loader 'app')
+holder-toString: ClassCastException class cases.erasure_bridges.Main$Cat cannot be cast to class cases.erasure_bridges.Main$Dog (cases.erasure_bridges.Main$Cat and cases.erasure_bridges.Main$Dog are in unnamed module of loader 'app')
+pick-Dog: ClassCastException class cases.erasure_bridges.Main$Cat cannot be cast to class cases.erasure_bridges.Main$Dog (cases.erasure_bridges.Main$Cat and cases.erasure_bridges.Main$Dog are in unnamed module of loader 'app')
+cat
+pick-Animal: no exception
+pick-chain: ClassCastException class cases.erasure_bridges.Main$Cat cannot be cast to class cases.erasure_bridges.Main$Dog (cases.erasure_bridges.Main$Cat and cases.erasure_bridges.Main$Dog are in unnamed module of loader 'app')
+wild-Dog: ClassCastException class cases.erasure_bridges.Main$Cat cannot be cast to class cases.erasure_bridges.Main$Dog (cases.erasure_bridges.Main$Cat and cases.erasure_bridges.Main$Dog are in unnamed module of loader 'app')
+cat
+wild-Animal: no exception
+nested-get: ClassCastException class cases.erasure_bridges.Main$Cat cannot be cast to class cases.erasure_bridges.Main$Dog (cases.erasure_bridges.Main$Cat and cases.erasure_bridges.Main$Dog are in unnamed module of loader 'app')
+nested-foreach: ClassCastException class cases.erasure_bridges.Main$Cat cannot be cast to class cases.erasure_bridges.Main$Dog (cases.erasure_bridges.Main$Cat and cases.erasure_bridges.Main$Dog are in unnamed module of loader 'app')
+cat
+nested-foreach-Animal: no exception
+nested-stream: ClassCastException class cases.erasure_bridges.Main$Cat cannot be cast to class cases.erasure_bridges.Main$Dog (cases.erasure_bridges.Main$Cat and cases.erasure_bridges.Main$Dog are in unnamed module of loader 'app')
+nested-lambda: ClassCastException class cases.erasure_bridges.Main$Cat cannot be cast to class cases.erasure_bridges.Main$Dog (cases.erasure_bridges.Main$Cat and cases.erasure_bridges.Main$Dog are in unnamed module of loader 'app')
+nested-lambda-Animal: ClassCastException class cases.erasure_bridges.Main$Cat cannot be cast to class cases.erasure_bridges.Main$Dog (cases.erasure_bridges.Main$Cat and cases.erasure_bridges.Main$Dog are in unnamed module of loader 'app')
+optional-get: ClassCastException class cases.erasure_bridges.Main$Cat cannot be cast to class cases.erasure_bridges.Main$Dog (cases.erasure_bridges.Main$Cat and cases.erasure_bridges.Main$Dog are in unnamed module of loader 'app')
+optional-orElse: ClassCastException class cases.erasure_bridges.Main$Cat cannot be cast to class cases.erasure_bridges.Main$Dog (cases.erasure_bridges.Main$Cat and cases.erasure_bridges.Main$Dog are in unnamed module of loader 'app')
+optional-map: ClassCastException class cases.erasure_bridges.Main$Cat cannot be cast to class cases.erasure_bridges.Main$Dog (cases.erasure_bridges.Main$Cat and cases.erasure_bridges.Main$Dog are in unnamed module of loader 'app')
+optional-ifPresent: ClassCastException class cases.erasure_bridges.Main$Cat cannot be cast to class cases.erasure_bridges.Main$Dog (cases.erasure_bridges.Main$Cat and cases.erasure_bridges.Main$Dog are in unnamed module of loader 'app')
+present cat
+optional-ifPresent-Object: no exception
+bifunction-raw: ClassCastException class cases.erasure_bridges.Main$Cat cannot be cast to class cases.erasure_bridges.Main$Dog (cases.erasure_bridges.Main$Cat and cases.erasure_bridges.Main$Dog are in unnamed module of loader 'app')
+dog
+bifunction-raw-ok: no exception

@@ -120,7 +120,7 @@ func CollectorsJoiningWith(sep, prefix, suffix any) *Collector {
 				j.b.WriteString(d)
 			}
 			j.first = false
-			j.b.WriteString(Str(e))
+			j.b.WriteString(charSeqElem(e))
 		},
 		finisher: func(acc any) any { return canonical(p + acc.(*joiner).b.String() + s) },
 	}

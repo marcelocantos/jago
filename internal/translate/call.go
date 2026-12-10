@@ -277,10 +277,124 @@ func (f *fn) packArgs(c *call, params []*jtype) (fixed []arg, rest []arg, packed
 	return c.args[:len(params)-1], c.args[len(params)-1:], true
 }
 
+// instParams are the parameter types of a call as javac instantiated
+// them, erased in the caller's scope. javac coerces each argument to
+// these (TransTypes.visitApply and visitNewClass), not to the erased
+// declaration: passing a List<String>'s element to `<T> T id(T)` casts
+// it to String even though the parameter is an Object. nil when the
+// instantiation is not known.
+func (f *fn) instParams(c *call) []*jtype {
+	declared, _ := descTypes(c.sym.Desc)
+	var inst []*jtype
+	switch {
+	case c.selType != nil && c.selType.k == '(':
+		inst = c.selType.args
+	case c.sym.Name == "<init>" && c.sym.Generic != "" && c.static != nil:
+		// A constructor has no instantiated type on the node: the
+		// class's own type variables are bound to the type arguments
+		// of the class type the expression has.
+		owner := f.tr.classes[c.sym.Owner]
+		if owner == nil || owner.mc == nil || owner.mc.Decl == nil || len(c.static.args) == 0 {
+			return nil
+		}
+		names := formalNames(owner.mc.Decl.Signature)
+		if len(names) != len(c.static.args) {
+			return nil
+		}
+		bind := map[string]*jtype{}
+		for i, name := range names {
+			bind[name] = c.static.args[i]
+		}
+		decl := parseType(c.sym.Generic)
+		if decl.k != '(' {
+			return nil
+		}
+		for _, p := range decl.args {
+			inst = append(inst, substVars(p, bind))
+		}
+	}
+	if len(inst) != len(declared) {
+		return nil
+	}
+	out := make([]*jtype, len(inst))
+	for i, t := range inst {
+		out[i] = f.tr.erase(t, f.env)
+	}
+	return out
+}
+
+// substVars replaces the type variables of t that bind names.
+func substVars(t *jtype, bind map[string]*jtype) *jtype {
+	if t == nil {
+		return nil
+	}
+	switch t.k {
+	case 'T':
+		if b, ok := bind[t.name]; ok {
+			return b
+		}
+		return t
+	case '[', '+', '-':
+		return &jtype{k: t.k, name: t.name, elem: substVars(t.elem, bind)}
+	case 'L', '&', '|':
+		if len(t.args) == 0 {
+			return t
+		}
+		out := &jtype{k: t.k, name: t.name}
+		for _, a := range t.args {
+			out.args = append(out.args, substVars(a, bind))
+		}
+		return out
+	}
+	return t
+}
+
+// coerceTo is the type javac coerces an argument to when it is a
+// reference type narrower than, or unrelated to, the erased parameter
+// type `to` the Go signature has; nil when `to` already says it.
+func (f *fn) coerceTo(inst []*jtype, i int, to *jtype) *jtype {
+	if i >= len(inst) || inst[i] == nil {
+		return nil
+	}
+	pt := inst[i]
+	tr := f.tr
+	if pt.k != 'L' || to.k != 'L' || tr.goType(pt) == tr.goType(to) && tr.subtype(to, pt) {
+		return nil
+	}
+	if tr.subtype(to, pt) {
+		return nil
+	}
+	return pt
+}
+
+// argAsVia converts an argument to the parameter type `to` by way of
+// javac's coercion type pt: a checkcast to pt, then the representation
+// change.
+func (f *fn) argAsVia(a arg, pt, to *jtype) string {
+	code := f.argAs(a, pt)
+	return f.conv(code, pt, to, false, a.node)
+}
+
+// packedElem converts one argument packed into a varargs array whose
+// erased parameter type is last: javac coerces it to the element type
+// of the instantiated array type first (`Arrays.asList(a, b)` with a
+// String a makes a String[]).
+func (f *fn) packedElem(a arg, inst []*jtype, last *jtype) string {
+	if len(inst) > 0 {
+		if lt := inst[len(inst)-1]; lt != nil && lt.k == '[' {
+			if pt := f.coerceTo([]*jtype{lt.elem}, 0, last.elem); pt != nil {
+				return f.argAsVia(a, pt, last.elem)
+			}
+		}
+	}
+	return f.argAs(a, last.elem)
+}
+
 // convertArgs converts a call's arguments to the parameter types,
 // packing varargs.
 func (f *fn) convertArgs(c *call, params []*jtype) (codes []string, pure bool) {
 	fixed, rest, packed := f.packArgs(c, params)
+	inst := f.instParams(c)
 	pure = true
 	for i, a := range fixed {
 		if i >= len(params) {
@@ -298,7 +412,11 @@ func (f *fn) convertArgs(c *call, params []*jtype) (codes []string, pure bool) {
 		to := params[i]
 		saved := f.allowArrayCopy
 		f.allowArrayCopy = c.sym.Varargs && i == len(params)-1
-		codes = append(codes, f.argAs(a, to))
+		if pt := f.coerceTo(inst, i, to); pt != nil && !(c.sym.Varargs && i == len(params)-1) {
+			codes = append(codes, f.argAsVia(a, pt, to))
+		} else {
+			codes = append(codes, f.argAs(a, to))
+		}
 		f.allowArrayCopy = saved
 		if !f.argEffectFree(a) {
 			pure = false
@@ -314,7 +432,7 @@ func (f *fn) convertArgs(c *call, params []*jtype) (codes []string, pure bool) {
 			if c.rawOnly[len(params)-1] {
 				continue
 			}
-			elems = append(elems, f.argAs(a, last.elem))
+			elems = append(elems, f.packedElem(a, inst, last))
 		}
 		codes = append(codes, f.tr.goType(last)+"{"+strings.Join(elems, ", ")+"}")
 	}
@@ -873,8 +991,9 @@ func (f *fn) rawArgs(c *call, params []*jtype) []rawArg {
 	if packed {
 		last := params[len(params)-1]
 		var elems []string
+		inst := f.instParams(c)
 		for _, a := range rest {
-			elems = append(elems, f.argAs(a, last.elem))
+			elems = append(elems, f.packedElem(a, inst, last))
 		}
 		x := f.temp("x")
 		out = append(out, rawArg{
@@ -1448,6 +1567,134 @@ func (f *fn) funcSigOf(t *jtype, n *frontend.Node) *funcSig {
 	return nil
 }
 
+// samGeneric is the generic signature of a functional interface's
+// functional method: the interface's type parameters, and the method's
+// parameter and result types where they are type variables ("" for
+// one that is a primitive).
+type samGeneric struct {
+	formals []string
+	params  []string
+	result  string
+}
+
+// samGenerics are the JDK functional interfaces a lambda or method
+// reference most often targets. javac gives such a lambda the
+// interface's type arguments as its parameter and result types, and
+// the generated class casts to them: a method reference
+// `list.forEach(Main::takesObject)` on a List<String> still casts each
+// element to String.
+var samGenerics = map[string]samGeneric{
+	"java/util/function/Supplier":         {[]string{"T"}, nil, "TT;"},
+	"java/util/function/Consumer":         {[]string{"T"}, []string{"TT;"}, ""},
+	"java/util/function/BiConsumer":       {[]string{"T", "U"}, []string{"TT;", "TU;"}, ""},
+	"java/util/function/Function":         {[]string{"T", "R"}, []string{"TT;"}, "TR;"},
+	"java/util/function/BiFunction":       {[]string{"T", "U", "R"}, []string{"TT;", "TU;"}, "TR;"},
+	"java/util/function/UnaryOperator":    {[]string{"T"}, []string{"TT;"}, "TT;"},
+	"java/util/function/BinaryOperator":   {[]string{"T"}, []string{"TT;", "TT;"}, "TT;"},
+	"java/util/function/Predicate":        {[]string{"T"}, []string{"TT;"}, ""},
+	"java/util/function/BiPredicate":      {[]string{"T", "U"}, []string{"TT;", "TU;"}, ""},
+	"java/util/function/IntFunction":      {[]string{"R"}, []string{""}, "TR;"},
+	"java/util/function/LongFunction":     {[]string{"R"}, []string{""}, "TR;"},
+	"java/util/function/DoubleFunction":   {[]string{"R"}, []string{""}, "TR;"},
+	"java/util/function/ToIntFunction":    {[]string{"T"}, []string{"TT;"}, ""},
+	"java/util/function/ToLongFunction":   {[]string{"T"}, []string{"TT;"}, ""},
+	"java/util/function/ToDoubleFunction": {[]string{"T"}, []string{"TT;"}, ""},
+	"java/util/function/ToIntBiFunction":  {[]string{"T", "U"}, []string{"TT;", "TU;"}, ""},
+	"java/util/function/ObjIntConsumer":   {[]string{"T"}, []string{"TT;", ""}, ""},
+	"java/util/Comparator":                {[]string{"T"}, []string{"TT;", "TT;"}, ""},
+	"java/util/concurrent/Callable":       {[]string{"V"}, nil, "TV;"},
+}
+
+// samBinding resolves the generic signature of the functional method of
+// the interface type t, as instantiated by t's type arguments: the
+// erased parameter types ("" slots are nil) and result, or ok false
+// when it is not known. A wildcard argument gives the function type
+// its bound (JLS 9.9).
+func (f *fn) samBinding(t *jtype) (params []*jtype, result *jtype, ok bool) {
+	tr := f.tr
+	var g samGeneric
+	switch tr.repOf(t) {
+	case rFunc, rNamed, rAny:
+		var found bool
+		if g, found = samGenerics[t.name]; !found {
+			return nil, nil, false
+		}
+	case rIface:
+		c := tr.classes[t.name]
+		if c == nil || c.mc == nil || c.mc.Decl == nil {
+			return nil, nil, false
+		}
+		m := tr.appSam(c)
+		if m == nil || m.class != c || m.sym == nil || m.sym.Generic == "" {
+			return nil, nil, false
+		}
+		decl := parseType(m.sym.Generic)
+		if decl.k != '(' {
+			return nil, nil, false
+		}
+		g.formals = formalNames(c.mc.Decl.Signature)
+		for _, p := range decl.args {
+			g.params = append(g.params, p.String())
+		}
+		if decl.elem != nil && decl.elem.k != 'V' {
+			g.result = decl.elem.String()
+		}
+	default:
+		return nil, nil, false
+	}
+	if len(g.formals) != len(t.args) {
+		return nil, nil, false
+	}
+	bind := map[string]*jtype{}
+	for i, name := range g.formals {
+		a := t.args[i]
+		switch a.k {
+		case '+', '-':
+			a = a.elem
+		case '*':
+			a = tObject
+		}
+		bind[name] = a
+	}
+	inst := func(sig string) *jtype {
+		if sig == "" {
+			return nil
+		}
+		r := tr.erase(substVars(parseType(sig), bind), f.env)
+		if r.k != 'L' {
+			return nil
+		}
+		return r
+	}
+	for _, p := range g.params {
+		params = append(params, inst(p))
+	}
+	return params, inst(g.result), true
+}
+
+// lambdaResult is the erased return type javac gives a lambda of
+// functional interface type t, when it is a reference type; nil when
+// it is not known.
+func (f *fn) lambdaResult(t *jtype) *jtype {
+	_, r, ok := f.samBinding(t)
+	if !ok {
+		return nil
+	}
+	return r
+}
+
+// returned translates a value returned from a frame: coerced to the
+// frame's coercion type first when javac would, then to its erased
+// result type.
+func (f *fn) returned(e *frontend.Node, fr *frame) string {
+	if pt := fr.retPT; pt != nil && fr.result != nil {
+		if pt := f.coerceTo([]*jtype{pt}, 0, fr.result); pt != nil {
+			return f.conv(f.exprAs(e, pt), pt, fr.result, false, e)
+		}
+	}
+	return f.exprAs(e, fr.result)
+}
+
 // lambda translates a lambda expression to a Go func literal.
 func (f *fn) lambda(n *frontend.Node) (string, *jtype) {
 	t := f.nodeType(n)
@@ -1490,6 +1737,9 @@ func (f *fn) lambda(n *frontend.Node) (string, *jtype) {
 		prologue.WriteString("var " + l.goName + " " + f.goT(declT, p) + " = " + f.conv(raw, sig.params[i], declT, true, p) + "\n_ = " + l.goName + "\n")
 	}
 	fr := &frame{result: sig.result, depth: len(f.targets)}
+	if tr.repOf(sig.result) == rAny {
+		fr.retPT = f.lambdaResult(t)
+	}
 	f.frames = append(f.frames, fr)
 	var body string
 	b := n.Child("body")
@@ -1497,7 +1747,7 @@ func (f *fn) lambda(n *frontend.Node) (string, *jtype) {
 		if tr.repOf(sig.result) == rVoid {
 			body = f.exprStmt(b) + "\n"
 		} else {
-			body = "return " + f.exprAs(b, sig.result) + "\n"
+			body = "return " + f.returned(b, fr) + "\n"
 		}
 	} else {
 		body = f.blockBody(b)
@@ -1540,10 +1790,16 @@ func (f *fn) memberRef(n *frontend.Node) (string, *jtype) {
 		f.th = "java.Cur(" + savedTh + ")"
 	}
 	args := make([]arg, len(sig.params))
+	samPT, _, _ := f.samBinding(t)
 	for i, p := range sig.params {
 		name := f.temp("a")
 		ps = append(ps, name+" "+f.goT(p, n))
 		args[i] = arg{code: name, typ: p}
+		// The generated class casts each argument to the interface's
+		// instantiated parameter type before the method sees it.
+		if pt := f.coerceTo(samPT, i, p); pt != nil {
+			args[i] = arg{code: f.conv(name, p, pt, true, n), typ: pt}
+		}
 	}
 	c := &call{n: n, sym: s}
 	pre := ""

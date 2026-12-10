@@ -619,6 +619,17 @@ func StringJoin(delim any, parts []any) string {
 	return canonical(strings.Join(strs, d))
 }
 
+// charSeqElem is the text of an element the JDK adds as a CharSequence
+// (a StringJoiner's add): a value that is not one, which a polluted
+// collection can hold, is a ClassCastException, as the JDK's cast
+// makes it; null is "null".
+func charSeqElem(e any) string {
+	if e != nil && !IsCharSequence(e) {
+		panic(classCast(e, JDKClass("java.lang.CharSequence")))
+	}
+	return Str(e)
+}
+
 // StringJoinIterable is String.join(CharSequence, Iterable).
 func StringJoinIterable(delim any, parts Iterable) string {
 	d := CharSequenceToString(nonNullArg(delim))
@@ -627,7 +638,7 @@ func StringJoinIterable(delim any, parts Iterable) string {
 	}
 	var strs []string
 	for it := parts.Iterator(); it.HasNext(); {
-		strs = append(strs, Str(it.Next()))
+		strs = append(strs, charSeqElem(it.Next()))
 	}
 	return canonical(strings.Join(strs, d))
 }

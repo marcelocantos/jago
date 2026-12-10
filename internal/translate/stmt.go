@@ -157,7 +157,7 @@ func (f *fn) stmt(n *frontend.Node) string {
 			}
 			return pre + f.jump("return", nil, "")
 		}
-		return f.hoist(e) + f.jump("return", nil, f.exprAs(e, fr.result))
+		return f.hoist(e) + f.jump("return", nil, f.returned(e, fr))
 	case "YIELD":
 		e := n.Child("value")
 		return f.hoist(e) + f.jump("return", nil, f.exprAs(e, f.frame().result))
@@ -934,7 +934,8 @@ func (f *fn) synchronized(n *frontend.Node) string {
 	for e.Kind == "PARENTHESIZED" {
 		e = e.Child("expression")
 	}
-	lock := f.exprAs(e, tObject)
+	lockCode, lockT := f.exprTyped(e)
+	lock := f.toAnyExpr(lockCode, lockT)
 	msg := "Cannot enter synchronized block"
 	if cause := f.nullCause(e); cause != "" {
 		msg += " because " + cause + " is null"

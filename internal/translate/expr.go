@@ -155,17 +155,25 @@ func (f *fn) adapt(code string, from *jtype, n *frontend.Node, to *jtype) string
 	}
 	gf, gt := tr.goType(from), tr.goType(to)
 	if gf == gt && tr.repOf(from) == tr.repOf(to) {
+		if tr.repOf(to) == rAny && !tr.subtype(from, to) {
+			// Object, Comparable, CharSequence, Number ... share a Go
+			// type, but javac's checkcast to a narrower one can fail.
+			return f.conv(code, from, to, true, n)
+		}
 		return code
 	}
-	if n != nil && n.Type != "" {
+	if n != nil && n.Type != "" && tr.repOf(to) == rPrim {
 		st := f.nodeType(n)
 		if st.k != 'N' && st.k != 'V' && tr.goType(st) != gf {
-			// The value is more specific than its erased
-			// representation: javac's checkcast.
+			// An unboxing context: javac casts to the expression's own
+			// static type (Integer), then unboxes.
 			code = f.conv(code, from, st, true, n)
 			from = st
 		}
 	}
+	// Anywhere else javac coerces to the type the context expects, and
+	// only when the erased type of the expression is not already a
+	// subtype of it: a checkcast to `to`, never to the static type.
 	return f.conv(code, from, to, false, n)
 }
 
@@ -535,7 +543,7 @@ func (f *fn) instanceOf(n *frontend.Node) string {
 	default:
 		to = f.typ(n.Child("type").Type)
 	}
-	code, from := f.exprTyped(e)
+	code, from := f.rawOperand(e)
 	v := f.toAny(code, from)
 	if tr.repOf(from) == rIface || tr.repOf(from) == rNamed {
 		v = "any(" + code + ")"
@@ -682,6 +690,13 @@ func (f *fn) stringOf(n *frontend.Node) string {
 	if v, ok := f.constOf(n); ok && !f.isLocalConst(n) {
 		return lit(v.text())
 	}
+	// javac coerces a String operand to String and a primitive to
+	// itself; any other reference is an Object to the concatenation, so
+	// there is no checkcast to its static type.
+	if st := f.nodeType(n); st.k == 'L' && !st.isString() {
+		code, from := f.rawOperand(n)
+		return f.strConv(code, from)
+	}
 	code, t := f.exprTyped(n)
 	return f.strConv(code, t)
 }
@@ -738,7 +753,8 @@ func (f *fn) equality(n *frontend.Node, negate bool) string {
 	}
 	// Null tests.
 	nullTest := func(x *frontend.Node, t *jtype) string {
-		code, from := f.exprTyped(x)
+		// The operand of == is an Object: javac inserts no checkcast.
+		code, from := f.rawOperand(x)
 		if tr.repOf(from) == rStr {
 			return "(" + code + " " + op + " java.NullString)"
 		}
@@ -753,8 +769,16 @@ func (f *fn) equality(n *frontend.Node, negate bool) string {
 	if lt.k == 'N' {
 		return nullTest(r, rt)
 	}
-	a, at := f.exprTyped(l)
-	b, bt := f.exprTyped(r)
+	var a, b string
+	var at, bt *jtype
+	if lt.isString() && rt.isString() {
+		a, at = f.exprTyped(l)
+		b, bt = f.exprTyped(r)
+	} else {
+		// Operands of == are Objects to javac: no checkcast.
+		a, at = f.rawOperand(l)
+		b, bt = f.rawOperand(r)
+	}
 	a = f.ordered(a, l, r)
 	ra, rb := tr.repOf(at), tr.repOf(bt)
 	switch {
@@ -765,11 +789,11 @@ func (f *fn) equality(n *frontend.Node, negate bool) string {
 			f.unsupported(n, "string-identity", "== on two String values compares references, which Go strings do not have")
 		}
 		return "(" + a + " " + op + " " + b + ")"
-	case f.mayHoldString(l, at) && f.mayHoldString(r, bt):
+	case f.mayHoldString(l, lt) && f.mayHoldString(r, rt):
 		// D3: a String can arrive through Object, CharSequence,
 		// Comparable, Serializable, a type variable or a ternary of
 		// them, and a Go string has no identity.
-		f.unsupported(n, "string-identity", "== on "+dotted(at.name)+" and "+dotted(bt.name)+" values compares references, and either may be a String at run time, which Go strings do not have")
+		f.unsupported(n, "string-identity", "== on "+dotted(lt.name)+" and "+dotted(rt.name)+" values compares references, and either may be a String at run time, which Go strings do not have")
 		return not("java.Same(" + f.toAnyValue(a, at) + ", " + f.toAnyValue(b, bt) + ")")
 	case ra == rBox && rb == rBox, ra == rPtr && rb == rPtr:
 		if tr.goType(at) == tr.goType(bt) {
@@ -817,6 +841,19 @@ func (f *fn) mayHoldString(n *frontend.Node, t *jtype) bool {
 		}
 	}
 	return true
+}
+
+// rawOperand translates n for a context where javac does not coerce
+// it (an operand of ==, the operand of instanceof): in its own
+// representation, with no checkcast to its static type. The type
+// returned is the representation's.
+func (f *fn) rawOperand(n *frontend.Node) (string, *jtype) {
+	code, from := f.expr(n)
+	st := f.nodeType(n)
+	if st.k == 'N' || (f.tr.goType(from) == f.tr.goType(st) && f.tr.repOf(from) != rAny) {
+		return f.exprTyped(n)
+	}
+	return code, from
 }
 
 // toAnyValue is toAny, with an interface value passed through.

@@ -1,0 +1,52 @@
+# CORS by bean order (S32): a preflight to every chain from an origin
+# the source allows and from one nothing allows, and plain requests.
+OPTIONS /a/x
+Origin: http://evil.test
+Access-Control-Request-Method: GET
+
+OPTIONS /a/x
+Origin: http://example.test
+Access-Control-Request-Method: GET
+
+OPTIONS /b/x
+Origin: http://example.test
+Access-Control-Request-Method: GET
+
+OPTIONS /b/x
+Origin: http://evil.test
+Access-Control-Request-Method: GET
+
+OPTIONS /c/x
+Origin: http://evil.test
+Access-Control-Request-Method: GET
+
+OPTIONS /c/x
+Origin: http://example.test
+Access-Control-Request-Method: GET
+
+GET /a/x
+Origin: http://evil.test
+
+GET /b/x
+Origin: http://example.test
+
+GET /c/x
+Origin: http://example.test
+
+GET /c/x
+
+GET /a/x
+Origin: http://example.test
+Authorization: ${basic:user:password}
+
+GET /b/x
+Origin: http://example.test
+Authorization: ${basic:user:password}
+
+GET /b/x
+Origin: http://evil.test
+Authorization: ${basic:user:password}
+
+GET /c/x
+Origin: http://example.test
+Authorization: ${basic:user:password}

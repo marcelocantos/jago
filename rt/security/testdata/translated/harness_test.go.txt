@@ -78,7 +78,12 @@ func serve(t *testing.T, name string, chain func(config *security.Configuration)
 	if err := os.WriteFile(filepath.Join(os.Getenv("H_OUT"), name+".chains.txt"), []byte(strings.Join(filters, " ")+"\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	proxy, err := security.NewFilterChainProxy(&security.FilterChainProxyArgs{Chains: []security.SecurityFilterChain{built}})
+	// The proxy holds the chain to the filters Spring built it with.
+	spring, err := sectest.ReadChains(filepath.Join(os.Getenv("H_TESTDATA"), "fixtures", "boot-"+os.Getenv("H_BOOT"), name+".chains.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	proxy, err := security.NewFilterChainProxy(&security.FilterChainProxyArgs{Chains: []security.SecurityFilterChain{built}, SpringChains: spring})
 	if err != nil {
 		t.Fatal(err)
 	}

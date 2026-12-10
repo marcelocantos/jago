@@ -262,7 +262,9 @@ func recordProfile(a *args, lib, profile string, requests []sectest.Request) ([]
 		extra = []string{"--spring.datasource.url=" + db.JDBCURL(), "--spring.datasource.username=" + db.User, "--spring.datasource.password=" + db.Password}
 		hooks = db.Hooks()
 	}
-	logPath := filepath.Join(a.scratch, "log-"+profile+".txt")
+	// One log per line and configuration: two lines recorded at once into
+	// one scratch directory must not read each other's chains.
+	logPath := filepath.Join(a.scratch, "log-"+bootLine(a.boot)+"-"+profile+".txt")
 	log, err := os.Create(logPath)
 	if err != nil {
 		return nil, err
@@ -332,19 +334,27 @@ func bootLine(version string) string {
 // recordChains writes the filters of each chain Spring Security built,
 // in the order it built them, from its own log line ("Will secure
 // <matcher> with filters: A, B, C"): one line per chain, the filters'
-// simple class names separated by spaces.
+// simple class names separated by spaces. Beside it, with the suffix
+// .matchers.txt in place of .chains.txt, it writes each chain's
+// matcher as the line names it: the order chains are built in is not
+// the order the FilterChainProxy holds them in (@Order).
 func recordChains(logPath, outPath string) error {
 	data, err := os.ReadFile(logPath)
 	if err != nil {
 		return err
 	}
-	var out strings.Builder
+	var out, matchers strings.Builder
 	for _, line := range strings.Split(string(data), "\n") {
-		_, filters, ok := strings.Cut(line, " with filters: ")
-		if !ok || !strings.Contains(line, "Will secure ") {
+		before, filters, ok := strings.Cut(line, " with filters: ")
+		_, matcher, secure := strings.Cut(before, "Will secure ")
+		if !ok || !secure {
 			continue
 		}
 		out.WriteString(strings.Join(strings.Split(strings.TrimSpace(filters), ", "), " ") + "\n")
+		matchers.WriteString(strings.TrimSpace(matcher) + "\n")
+	}
+	if err := os.WriteFile(strings.TrimSuffix(outPath, ".chains.txt")+".matchers.txt", []byte(matchers.String()), 0o644); err != nil {
+		return err
 	}
 	if out.Len() == 0 {
 		// A configuration with no chain logs nothing; an unknown log

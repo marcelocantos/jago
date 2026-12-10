@@ -901,7 +901,7 @@ beans:
     go_type: "*security.Configuration"
     # ConfigurationArgs is filled by the generator from the registered beans
     # (README): the fields are bean lookups Spring itself does by type.
-    go: "security.NewConfiguration(security.ConfigurationFromBeans($env, $opt(org/springframework/security/core/userdetails/UserDetailsService), $opt(org/springframework/security/crypto/password/PasswordEncoder), $opt(org/springframework/security/authentication/AuthenticationProvider), $opt(org/springframework/web/cors/CorsConfigurationSource)))"
+    go: "security.NewConfigurationFromContext($env, k)"
     fallible: true
   - type: org/springframework/security/config/annotation/web/builders/HttpSecurity
     go_type: "*security.HttpSecurity"

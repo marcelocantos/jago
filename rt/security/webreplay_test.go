@@ -80,6 +80,33 @@ var webWaiting = []struct {
 	}},
 }
 
+// webWaitingExchanges are whole exchanges the shipping container still
+// answers differently, named like webWaiting's; each predicate holds
+// the difference to its exact shape, so that nothing else passes
+// under its name.
+var webWaitingExchanges = []struct {
+	name  string
+	match func(line bootLine, request *sectest.Request, spring, got *sectest.Response) bool
+}{
+	// The chain denies the request with sendError (here 401 from HTTP
+	// Basic's entry point); on the error dispatch Spring MVC's handler
+	// mapping sees a preflight request with no CORS configuration, and
+	// Spring Framework 6 rejects it there: 403, "Invalid CORS request",
+	// the Vary headers, with the chain's WWW-Authenticate still on the
+	// response. Framework 7 lets such a request through to the error
+	// page. rt/web handles a preflight request on the request dispatch
+	// only. Both answers deny.
+	{"rt/web: on Spring Framework 6, Spring MVC rejects on the error dispatch a CORS preflight request the chain denied", func(line bootLine, request *sectest.Request, spring, got *sectest.Response) bool {
+		headers := map[string]bool{}
+		for _, h := range request.Headers {
+			headers[h[0]] = true
+		}
+		return line.major == "3" && request.Method == "OPTIONS" && headers["Origin"] && headers["Access-Control-Request-Method"] &&
+			spring.Status == 403 && string(spring.Body) == "Invalid CORS request" && len(spring.Headers["Www-Authenticate"]) == 1 &&
+			got.Status == 401 && reflect.DeepEqual(got.Headers["Www-Authenticate"], spring.Headers["Www-Authenticate"])
+	}},
+}
+
 // TestReplayOnWeb replays each webConfigurations entry on every line it
 // was recorded on, through rt/web.
 func TestReplayOnWeb(t *testing.T) {
@@ -127,6 +154,14 @@ func replayOnWeb(t *testing.T, line bootLine, name string) (compared int, waitin
 		t.Fatalf("the request list has %d requests and the fixture %d exchanges", len(requests), len(f.Exchange))
 	}
 	container, _, err := buildChains(name, line, nil)
+	if want := corsRefused[name]; want != "" {
+		// Refused by name (S32), and so not replayed.
+		if err == nil || !strings.Contains(err.Error(), want) {
+			t.Fatalf("expected the refusal %q, got %v", want, err)
+		}
+		t.Logf("refused as expected: %v", err)
+		return 0, nil
+	}
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -194,6 +229,17 @@ func compareOnWeb(t *testing.T, line bootLine, requests []sectest.Request, sprin
 			continue
 		}
 		compared++
+		whole := ""
+		for _, w := range webWaitingExchanges {
+			if w.match(line, &requests[i], &want.Response, &got[i].Response) {
+				whole = w.name
+				break
+			}
+		}
+		if whole != "" {
+			waiting[whole]++
+			continue
+		}
 		var diffs []string
 		var named []string
 		if got[i].Response.Status != want.Response.Status {

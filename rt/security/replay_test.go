@@ -202,6 +202,16 @@ func TestReplay(t *testing.T) {
 					defer db.Close()
 				}
 				container, err := buildConfiguration(name, line, db)
+				if want := corsRefused[name]; want != "" {
+					// The application's chains have filters this
+					// configuration cannot be shown to need (S32): refused
+					// by name, and so not replayed.
+					if err == nil || !strings.Contains(err.Error(), want) {
+						t.Fatalf("expected the refusal %q, got %v", want, err)
+					}
+					t.Logf("refused as expected: %v", err)
+					return
+				}
 				if want := boundRefused[line.boot+"/"+name]; want != "" {
 					// Refused on this line's Framework (S28): the refusal
 					// must name the pattern. The recorded exchanges do not
@@ -236,6 +246,23 @@ func TestReplay(t *testing.T) {
 // pattern the refusal must name.
 var boundRefused = map[string]string{
 	"4.2/text": `"/e/ci/{id:(?i)k}"`,
+}
+
+// corsRefused are the corsorder configurations refused by name on
+// every line (S32), with what the refusal must say. In both, the
+// application's only CORS source bean is not named
+// corsConfigurationSource, so Spring's CorsConfigurer does not use it.
+var corsRefused = map[string]string{
+	// Once chain B has instantiated the bean, Spring applies cors() to
+	// chain C by itself and gives it Spring MVC's CORS filter (a
+	// CorsFilter on Security 6.5 and 7.0, a PreFlightRequestFilter on
+	// 7.1 and 7.2); the bean definitions shown to the pack say nothing
+	// of that, and the comparison with the application's chains
+	// catches it.
+	"co-name-iface": "security filter chain 3 (/c/**)",
+	// Declared as UrlBasedCorsConfigurationSource, so every chain gets
+	// cors(), whose filter comes from Spring MVC.
+	"co-name-url": "cors() without a corsConfigurationSource bean",
 }
 
 // TestEveryFixtureIsReplayed fails when a recorded configuration has

@@ -305,7 +305,13 @@ func build(t *testing.T, name string) *web.App {
 		t.Fatal(err)
 	}
 	chains := configurations[name](&world{config: config, users: u})
-	proxy, err := security.NewFilterChainProxy(&security.FilterChainProxyArgs{Chains: chains})
+	// The proxy holds each chain to the filters Spring built it with,
+	// from the security pack's recording of the same configuration.
+	spring, err := sectest.ReadChains(filepath.Join("..", "..", "security", "testdata", "fixtures", "boot-3.5", name+".chains.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	proxy, err := security.NewFilterChainProxy(&security.FilterChainProxyArgs{Chains: chains, SpringChains: spring})
 	if err != nil {
 		t.Fatal(err)
 	}

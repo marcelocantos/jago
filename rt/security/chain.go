@@ -38,10 +38,25 @@ type SecurityFilterChain interface {
 type DefaultSecurityFilterChain struct {
 	java.Object
 	matcher RequestMatcher
+	// matched says what the matcher matches, for a refusal that names
+	// the chain.
+	matched string
 	filters []Filter
 	// names are the Spring class names of the filters, in order, for
 	// comparison with what the witness boot observed.
 	names []string
+	// undecided, when not nil, is a filter Spring may or may not have
+	// given the chain (S32): NewFilterChainProxy settles it from the
+	// chains the real application built. Until then the chain has no
+	// filters to give.
+	undecided *undecidedFilter
+}
+
+// undecidedFilter is an entry of a chain's filters and names, at
+// index at, whose filter is built only if Spring's chain has it.
+type undecidedFilter struct {
+	at    int
+	build func() Filter
 }
 
 var defaultSecurityFilterChainClass = java.JDKClass("org.springframework.security.web.DefaultSecurityFilterChain")
@@ -54,13 +69,39 @@ func (c *DefaultSecurityFilterChain) Matches(request HttpServletRequest) bool {
 }
 
 // GetFilters is SecurityFilterChain.getFilters.
-func (c *DefaultSecurityFilterChain) GetFilters() []Filter { return c.filters }
+func (c *DefaultSecurityFilterChain) GetFilters() []Filter {
+	c.decided()
+	return c.filters
+}
 
 // FilterClassNames returns the Spring class name of each filter of the
 // chain, in order: what `jago witness` reports as security_chains for
 // the original application.
 func (c *DefaultSecurityFilterChain) FilterClassNames() []string {
+	c.decided()
 	return append([]string{}, c.names...)
+}
+
+// decided refuses to give the filters of a chain that still has an
+// undecided one: used outside a FilterChainProxy, such a chain would
+// run with or without a CorsFilter by guess.
+func (c *DefaultSecurityFilterChain) decided() {
+	if c.undecided != nil {
+		refuse("the filters of the security filter chain for " + c.matched + " before NewFilterChainProxy has compared it with the chain the " +
+			"application built: whether Spring gave it a CorsFilter follows the creation order of the application's beans (S32)")
+	}
+}
+
+// settle keeps the undecided filter, building it, or drops it.
+func (c *DefaultSecurityFilterChain) settle(keep bool) {
+	u := c.undecided
+	c.undecided = nil
+	if keep {
+		c.filters[u.at] = u.build()
+		return
+	}
+	c.filters = append(c.filters[:u.at:u.at], c.filters[u.at+1:]...)
+	c.names = append(c.names[:u.at:u.at], c.names[u.at+1:]...)
 }
 
 // matchesAnyRequest reports a chain with no securityMatcher.
@@ -77,6 +118,23 @@ type FilterChainProxyArgs struct {
 	// Ignoring are the WebSecurityCustomizer's web.ignoring() matchers:
 	// requests that match get no security filters at all.
 	Ignoring []RequestMatcher
+	// SpringChains are the chains of the real application's
+	// FilterChainProxy, in its order, each the class names of its
+	// filters (qualified or simple): the witness's security_chains. The
+	// proxy is refused by name unless every chain here has exactly the
+	// filters Spring gave it: the pack derives a chain's filters from
+	// the configuration it is shown, and what it is not shown (a bean
+	// instantiated early, a bean of a type it does not model) changes
+	// them in the real application. A chain whose CorsFilter depends on
+	// Spring's bean creation order (S32) takes it from them. Spring
+	// holds a chain without filters for each web.ignoring() matcher,
+	// before the others.
+	SpringChains [][]string
+	// Unwitnessed says there is no real application to compare with (a
+	// test or a tool that builds chains by hand): SpringChains is not
+	// required, and a chain that needs them is still refused. Generated
+	// wiring never sets it.
+	Unwitnessed bool
 }
 
 // FilterChainProxy is springSecurityFilterChain: the servlet filter
@@ -94,7 +152,17 @@ const filterChainProxyApplied = "org.springframework.security.web.FilterChainPro
 
 // NewFilterChainProxy builds the proxy. It refuses a chain that can
 // never be reached, as Spring does at startup.
-func NewFilterChainProxy(args *FilterChainProxyArgs) (*FilterChainProxy, error) {
+func NewFilterChainProxy(args *FilterChainProxyArgs) (proxy *FilterChainProxy, err error) {
+	// Building an undecided filter can refuse by name.
+	defer func() {
+		if r := recover(); r != nil {
+			refusal, ok := r.(*NotImplementedError)
+			if !ok {
+				panic(r)
+			}
+			proxy, err = nil, refusal
+		}
+	}()
 	for i, c := range args.Chains {
 		if c == nil {
 			return nil, fmt.Errorf("security: filter chain %d is null", i)
@@ -105,9 +173,72 @@ func NewFilterChainProxy(args *FilterChainProxyArgs) (*FilterChainProxy, error) 
 				"one chain matches any request and publish it last")
 		}
 	}
+	spring := args.SpringChains
+	switch {
+	case spring != nil && args.Unwitnessed:
+		return nil, fmt.Errorf("security: FilterChainProxyArgs has both SpringChains and Unwitnessed")
+	case spring == nil && !args.Unwitnessed:
+		return nil, &NotImplementedError{Member: "the security filter chains without the chains the application built (FilterChainProxyArgs.SpringChains, " +
+			"the witness's security_chains): the filters of a chain are compared with Spring's before any request is served (S32)"}
+	case spring != nil:
+		// WebSecurity.performBuild adds the ignored matchers' chains first.
+		for range args.Ignoring {
+			if len(spring) == 0 || len(spring[0]) != 0 {
+				return nil, &NotImplementedError{Member: fmt.Sprintf("the security filter chains: this configuration has %d web.ignoring() matchers, and the application's "+
+					"FilterChainProxy does not begin with as many chains without filters", len(args.Ignoring))}
+			}
+			spring = spring[1:]
+		}
+		if len(spring) != len(args.Chains) {
+			return nil, &NotImplementedError{Member: fmt.Sprintf("the security filter chains: the application built %d, this configuration builds %d", len(spring), len(args.Chains))}
+		}
+	}
+	for i, c := range args.Chains {
+		d, ok := c.(*DefaultSecurityFilterChain)
+		if !ok {
+			if spring != nil {
+				return nil, &NotImplementedError{Member: fmt.Sprintf("security filter chain %d: not a DefaultSecurityFilterChain, so its filters cannot be compared with the application's", i+1)}
+			}
+			continue
+		}
+		if d.undecided != nil {
+			if spring == nil {
+				return nil, &NotImplementedError{Member: fmt.Sprintf("security filter chain %d (%s): whether Spring's HttpSecurityConfiguration gave it a CorsFilter "+
+					"depends on whether an UrlBasedCorsConfigurationSource bean declared as a supertype had been instantiated when the chain's HttpSecurity was created, "+
+					"which follows the creation order of the application's beans; it is taken from the chains the application built "+
+					"(FilterChainProxyArgs.SpringChains), and there are none (S32)", i+1, d.matched)}
+			}
+			d.settle(sameFilterNames(d.names, spring[i]))
+		}
+		if spring != nil && !sameFilterNames(d.names, spring[i]) {
+			return nil, &NotImplementedError{Member: fmt.Sprintf("security filter chain %d (%s): the application built it with the filters %v, this configuration with %v",
+				i+1, d.matched, simpleNames(spring[i]), simpleNames(d.names))}
+		}
+	}
 	p := &FilterChainProxy{chains: args.Chains, ignoring: args.Ignoring}
 	p.SetSelf(p)
 	return p, nil
+}
+
+func simpleNames(names []string) []string {
+	out := make([]string, len(names))
+	for i, n := range names {
+		out[i] = n[strings.LastIndexAny(n, ".$")+1:]
+	}
+	return out
+}
+
+func sameFilterNames(a, b []string) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	sa, sb := simpleNames(a), simpleNames(b)
+	for i := range sa {
+		if sa[i] != sb[i] {
+			return false
+		}
+	}
+	return true
 }
 
 // filtersFor is FilterChainProxy.getFilters: the first matching chain.

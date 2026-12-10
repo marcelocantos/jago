@@ -5,6 +5,9 @@ package security_test
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
+	"sort"
 	"strings"
 
 	"github.com/marcelocantos/jago/rt/java"
@@ -67,6 +70,44 @@ type configuration struct {
 	// servletFilters are the application's Filter beans (servlet
 	// filters of their own besides any place in a chain).
 	servletFilters func(w *world) []security.Filter
+	// built says where the chains Spring built, in the order it built
+	// them (the recorded .chains.txt), stand in the FilterChainProxy:
+	// built[i] is the place of the i-th built chain. Nil when Spring
+	// built them in the proxy's order.
+	built []int
+}
+
+// springChains are the chains of the recorded application's
+// FilterChainProxy, in its order (what the witness reports as
+// security_chains), from the configuration's .chains.txt: a chain
+// without filters for each web.ignoring() matcher, then the built
+// chains. ok is false when the line has no recording of the
+// configuration.
+func springChains(name string, line bootLine) (chains [][]string, ok bool, err error) {
+	path := filepath.Join("testdata", "fixtures", "boot-"+line.boot, name+".chains.txt")
+	if _, err := os.Stat(path); err != nil {
+		return nil, false, nil
+	}
+	built, err := sectest.ReadChains(path)
+	if err != nil {
+		return nil, false, err
+	}
+	c := configurations[name]
+	ordered := make([][]string, len(built))
+	for i, filters := range built {
+		at := i
+		if c.built != nil {
+			if len(c.built) != len(built) {
+				return nil, false, fmt.Errorf("%s %s: %d chains recorded, %d placed", line.boot, name, len(built), len(c.built))
+			}
+			at = c.built[i]
+		}
+		ordered[at] = filters
+	}
+	for range c.ignoring {
+		chains = append(chains, []string{})
+	}
+	return append(chains, ordered...), true, nil
 }
 
 func csrfOff(c *security.CsrfConfigurer)          { c.Disable() }
@@ -775,6 +816,16 @@ func (m mapEnv) Get(key string) (string, bool) {
 	return v, ok
 }
 
+// Keys lists the properties, as rt/config's Environment does.
+func (m mapEnv) Keys() []string {
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	return keys
+}
+
 // buildConfiguration wires one configuration into a container, as the
 // generated main.go wires an application: beans, then the chains in
 // bean order into the FilterChainProxy, which the container runs
@@ -860,7 +911,13 @@ func buildChains(name string, line bootLine, db *sectest.Database) (container *s
 		}
 		ignoring = append(ignoring, m)
 	}
-	proxy, err := security.NewFilterChainProxy(&security.FilterChainProxyArgs{Chains: chains, Ignoring: ignoring})
+	// The proxy holds every chain to what the recorded application
+	// built, as generated wiring does with the witness's chains.
+	spring, recorded, err := springChains(name, line)
+	if err != nil {
+		return nil, nil, err
+	}
+	proxy, err := security.NewFilterChainProxy(&security.FilterChainProxyArgs{Chains: chains, Ignoring: ignoring, SpringChains: spring, Unwitnessed: !recorded})
 	if err != nil {
 		return nil, nil, err
 	}

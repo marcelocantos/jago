@@ -50,6 +50,7 @@ The configurations (`testdata/requests/<name>.txt` holds the requests,
 | default | Boot's own chain (the generated login page): recorded, refused by name |
 | adv-rules, adv-context, adv-chains, adv-basic, adv-sessions, adv-csrf-session, adv-csrf-cookie, adv-cors, adv-method, adv-method-advice, adv-logout, adv-headers, adv-jdbc | the independent reviewer's configurations (docs/reviews/rt-security), re-recorded by this recorder on every line (S19): C1, C2, O1, O2 and H1 are among them |
 | adv-reitti | the reviewer's configuration in the shape of reitti's SecurityConfig (Boot 4 lines) |
+| co-iface-*, co-url-*, co-name-* (19) | which chains Spring gives a `CorsFilter` by itself, by how the CORS source bean is declared and named and by what instantiates it first (S32): three chains and one source bean, every line; with each chain's matcher in `.matchers.txt` |
 | encoders | every encoder over the committed passwords, stored values and pairs, and Spring's verdict on hashes this pack made (`encoders/go-hashes.txt`) |
 | review-login | the second review's form-login chain (`docs/reviews/rt-security-round2/ReviewLogin.java`, copied unchanged into the recorder as `probe.ReviewLogin`) and its request list |
 | pilot-form | reitti's form login in its shape (`probe.PilotForm`): `loginPage("/login")`, the application's success handler, CSRF in a cookie, `hasAnyRole`, logout with `deleteCookies` and `permitAll` |
@@ -370,7 +371,23 @@ Asking for any of these stops the build of the chain or of the rule:
   `spring.mvc.pathmatch.matching-strategy=ant_path_matcher`,
   `spring.mvc.servlet.path`, URL session tracking.
 - `cors()` with no `corsConfigurationSource` bean, unless the generator
-  asserts that Spring MVC has no CORS configuration of its own.
+  asserts that Spring MVC has no CORS configuration of its own; `cors()`
+  without a source of its own in an application with a bean named
+  `corsFilter`, which Spring would use as the chain's filter.
+- A bean, declared by the application or a library, of any of the 29
+  types Spring Security's servlet configuration looks up in the
+  application context and this pack does not implement (`RoleHierarchy`,
+  `GrantedAuthorityDefaults`, `HttpFirewall`, `RequestCache`,
+  `SecurityContextHolderStrategy`, a `Customizer` bean, ...): S33 and
+  `lookups.go` list them, from a scan of Spring Security's bytecode on
+  every line (`testdata/lookups`). An environment that cannot list its
+  keys, since the `spring.security.*` scan would see nothing.
+- A `FilterChainProxy` whose chains do not have exactly the filters the
+  real application's chains have (`FilterChainProxyArgs.SpringChains`,
+  S32), or built without them. Among what this catches: a CORS source
+  bean under another name that makes Spring apply `cors()` by itself; a
+  `PreFlightRequestHandler` bean (Security 7.1, 7.2); any bean that
+  changes a chain in a way the configuration shown to the pack does not.
 - `RequestAuthorizationContext.getVariables()`; a Content-Security-Policy
   with the `{nonce}` placeholder (7.2); `PathPatternRequestMatcher.Builder.basePath`.
 - In expressions: `hasPermission`, `hasIpAddress`, `request`, `#root`,
@@ -436,8 +453,21 @@ pack:
   the accepted shapes (`server.max-http-request-header-size` is read).
 - **Argon2d**: a stored `$argon2d$` value throws
   `UnsupportedOperationException` here (x/crypto has no argon2d), where
-  Spring computes it: a denial where Spring could admit. Spring never
-  writes argon2d itself.
+  Spring computes it: with the right password a denial where Spring
+  admits, and with a wrong one an exception where Spring answers false.
+  Spring never writes argon2d itself.
+- **A handler class written against the servlet response** (an entry
+  point, a denied handler, a success or failure handler that calls
+  `HttpServletResponse`): the translator refuses it with a diagnostic
+  that names the servlet type and member, which stops a build. Go
+  built in spite of the diagnostic fails when it runs, with a Go type
+  assertion (`*app.X is not security.AuthenticationEntryPoint`) and not
+  a refusal by name (third review, section D).
+- **A preflight request the chain denies, on Boot 3.5 through rt/web**:
+  Spring MVC rejects it on the error dispatch (403, "Invalid CORS
+  request", the chain's `WWW-Authenticate` kept) where rt/web answers
+  the chain's own 401. Both deny. It is rt/web's to reproduce; the
+  replay on rt/web names and counts it (S32).
 - **Paths the container or firewall refuses** (malformed escapes,
   escapes that are not UTF-8, `;`, encoded `/`, `\`, `%`, `.`): the
   path differential reports where Spring's matcher throws on them and
@@ -499,13 +529,19 @@ configuration in `configs_test.go` in the shape the translator emits.
    with the version of `spring-core` (S28); until it is called, the
    path-regex shapes that could reach Spring's bound are refused on
    every line.
-1. Build one `*security.Configuration` with `security.NewConfiguration`
-   (the model's bean for `AuthenticationConfiguration`). Its arguments
-   are the bean lookups Spring does by type: the single
-   `UserDetailsService`, `PasswordEncoder`, `UserDetailsPasswordService`
-   beans, the `AuthenticationProvider` beans, the application's
-   `AuthenticationManager` bean (lazily), and the bean named
-   `corsConfigurationSource`.
+1. Build one `*security.Configuration` with
+   `security.NewConfigurationFromContext(env, k)` (the model's bean for
+   `AuthenticationConfiguration`; `k` is the wiring container the
+   emitted bean factory receives). It does the lookups Spring Security
+   does: the single `UserDetailsService`, `PasswordEncoder` and
+   `AuthenticationProvider` beans by type; the CORS source **by the
+   name** `corsConfigurationSource`, not by type; from the bean
+   definitions, whether any bean is declared as
+   `UrlBasedCorsConfigurationSource` and whether one is named
+   `corsFilter` (S32). `security.NewConfiguration` with
+   `ConfigurationArgs` filled by hand remains for tests; the
+   application's `AuthenticationManager` bean (lazily) and
+   `UserDetailsPasswordService` are fields of it.
 1a. Run the application's `@Autowired` configuration methods that take
    an `AuthenticationManagerBuilder` (`configureGlobal`) with
    `configuration.AuthenticationManagerBuilder()` **before any
@@ -517,10 +553,18 @@ configuration in `configs_test.go` in the shape the translator emits.
    chain built from one instance panics.
 3. Run each translated `SecurityFilterChain` bean method. Collect the
    chains in bean order (`@Order`, then registration order) and build
-   `security.NewFilterChainProxy(&security.FilterChainProxyArgs{Chains: ...})`.
-   A `WebSecurityCustomizer`'s `web.ignoring()` matchers go in
-   `Ignoring`. An error, or a `*security.NotImplementedError` panic
-   from any of this, is a refusal to start: print it and exit.
+   `security.NewFilterChainProxy(&security.FilterChainProxyArgs{Chains: ..., SpringChains: ...})`.
+   **`SpringChains` is required** (S32): the witness's
+   `security_chains` for the reference configuration, in its order,
+   each chain's filter class names. The proxy refuses to be built
+   unless every chain has exactly the filters the real application
+   gave it, and it takes from them what the pack cannot know (which
+   chains Spring gave a `CorsFilter` by itself). Never set
+   `Unwitnessed`. A `WebSecurityCustomizer`'s `web.ignoring()` matchers
+   go in `Ignoring`; Spring's proxy holds a chain without filters for
+   each, first, and `SpringChains` is expected to begin with them. An
+   error, or a `*security.NotImplementedError` panic from any of this,
+   is a refusal to start: print it and exit.
 4. Install the proxy in the web pack's filter hook so that it runs
    before dispatch for the dispatcher types of
    `configuration.FilterRegistration()` (Boot's default is all five;

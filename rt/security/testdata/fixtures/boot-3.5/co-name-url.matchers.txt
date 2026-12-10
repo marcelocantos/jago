@@ -1,0 +1,3 @@
+Or [Mvc [pattern='/a/**']]
+Or [Mvc [pattern='/b/**']]
+Or [Mvc [pattern='/c/**']]

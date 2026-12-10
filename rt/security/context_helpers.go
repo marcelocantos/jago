@@ -3,7 +3,10 @@
 
 package security
 
-import "github.com/marcelocantos/jago/rt/java"
+import (
+	"github.com/marcelocantos/jago/rt/java"
+	"github.com/marcelocantos/jago/rt/wiring"
+)
 
 // AuthenticationPrincipal is what Spring's argument resolver gives a
 // handler parameter annotated @AuthenticationPrincipal: the principal
@@ -62,11 +65,17 @@ func HttpMethodValueOf(method string) string {
 func HttpMethodName(method any) string { return httpMethodName(method) }
 
 // ConfigurationFromBeans fills ConfigurationArgs from the environment
-// and the beans the wiring found, each nil when the application has no
-// such bean: the single UserDetailsService, PasswordEncoder and
-// AuthenticationProvider beans and the CorsConfigurationSource bean.
-// NewConfiguration checks the environment: a property it does not
-// implement is refused there, at startup.
+// and beans found by hand, each nil when the application has no such
+// bean: the single UserDetailsService, PasswordEncoder and
+// AuthenticationProvider beans, and the bean named
+// corsConfigurationSource. It cannot know how a bean is declared, so a
+// CORS source that is an UrlBasedCorsConfigurationSource is taken as
+// declared by a supertype, which leaves the chains' CorsFilter to the
+// chains the application built (S32); set
+// UrlBasedCorsConfigurationSourceDeclared on the result otherwise.
+// Generated wiring uses NewConfigurationFromContext. NewConfiguration
+// checks the environment: a property it does not implement is refused
+// there, at startup.
 func ConfigurationFromBeans(env Env, users, encoder, provider, cors any) *ConfigurationArgs {
 	args := &ConfigurationArgs{Env: env}
 	if u, ok := users.(UserDetailsService); ok {
@@ -86,6 +95,69 @@ func ConfigurationFromBeans(env Env, users, encoder, provider, cors any) *Config
 		_, args.UrlBasedCorsConfigurationSource = cors.(*UrlBasedCorsConfigurationSource)
 	}
 	return args
+}
+
+// The types Spring Security looks up in the application context.
+const (
+	userDetailsServiceType              = "org/springframework/security/core/userdetails/UserDetailsService"
+	passwordEncoderType                 = "org/springframework/security/crypto/password/PasswordEncoder"
+	authenticationProviderType          = "org/springframework/security/authentication/AuthenticationProvider"
+	corsConfigurationSourceType         = "org/springframework/web/cors/CorsConfigurationSource"
+	urlBasedCorsConfigurationSourceType = "org/springframework/web/cors/UrlBasedCorsConfigurationSource"
+	corsFilterType                      = "org/springframework/web/filter/CorsFilter"
+	corsConfigurationSourceBean         = "corsConfigurationSource"
+	corsFilterBean                      = "corsFilter"
+)
+
+// NewConfigurationFromContext is NewConfiguration for generated
+// wiring: it does in the wiring container the bean lookups Spring
+// Security does in the application context. The single
+// UserDetailsService, PasswordEncoder and AuthenticationProvider beans
+// are found by type. The CORS source is the bean named
+// corsConfigurationSource, as CorsConfigurer asks for it by that name;
+// whether a bean is declared as UrlBasedCorsConfigurationSource, under
+// any name, is read from the bean definitions, as Spring's lookup by
+// type reads it before anything is instantiated (S32); and a bean
+// named corsFilter, which Spring would use as a chain's CorsFilter, is
+// noted so that cors() can refuse it. A bean of any other type Spring
+// Security looks up, declared by the application or a library, is
+// refused by name (S33).
+func NewConfigurationFromContext(env Env, k *wiring.Container) (*Configuration, error) {
+	if err := refuseUnmodelledLookups(k); err != nil {
+		return nil, err
+	}
+	byType := func(typ string) (any, error) { return k.Get(typ, "", "", true) }
+	users, err := byType(userDetailsServiceType)
+	if err != nil {
+		return nil, err
+	}
+	encoder, err := byType(passwordEncoderType)
+	if err != nil {
+		return nil, err
+	}
+	provider, err := byType(authenticationProviderType)
+	if err != nil {
+		return nil, err
+	}
+	// Select with a qualifier keeps the candidates of that bean name.
+	var cors any
+	named, err := k.Select(corsConfigurationSourceType, "", corsConfigurationSourceBean)
+	if err != nil {
+		return nil, err
+	}
+	if named != nil {
+		if cors, err = k.Build(named, "the bean named "+corsConfigurationSourceBean); err != nil {
+			return nil, err
+		}
+	}
+	args := ConfigurationFromBeans(env, users, encoder, provider, cors)
+	// More than one bean declared so is an error of Select and still
+	// means the lookup by type finds one.
+	declared, err := k.Select(urlBasedCorsConfigurationSourceType, "", "")
+	args.UrlBasedCorsConfigurationSourceDeclared = declared != nil || err != nil
+	filter, err := k.Select(corsFilterType, "", corsFilterBean)
+	args.CorsFilterBean = filter != nil || err != nil
+	return NewConfiguration(args)
 }
 
 // DefaultUserDetailsManagerFromBeans is DefaultUserDetailsManager for

@@ -46,13 +46,21 @@ type HttpSecurity struct {
 
 	providers []AuthenticationProvider
 	manager   AuthenticationManager
+
+	// matched says what the chain matches, for a refusal that names it.
+	matched string
 }
 
 type orderedFilter struct {
 	filter Filter
 	order  int
 	name   string
+	// undecided, when set, builds the filter of an entry Spring may or
+	// may not have given the chain (S32); filter is then nil.
+	undecided func() Filter
 }
+
+const corsFilterClass = "org.springframework.web.filter.CorsFilter"
 
 // Customizer is org.springframework.security.config.Customizer: a
 // function over a configurer. The DSL's methods take the plain func
@@ -66,10 +74,18 @@ func WithDefaults[T any]() func(T) { return func(T) {} }
 // HttpSecurity returns a new HttpSecurity with the defaults Spring's
 // HttpSecurityConfiguration applies: csrf, exceptionHandling, headers,
 // sessionManagement, securityContext, requestCache, anonymous,
-// servletApi and logout, and cors when the application has a
-// UrlBasedCorsConfigurationSource bean.
+// servletApi and logout, and then cors when
+// ApplicationContext.getBeanNamesForType(UrlBasedCorsConfigurationSource.class)
+// finds a bean at that moment (applyCorsIfAvailable, S32). A bean
+// declared as UrlBasedCorsConfigurationSource is found from the start.
+// One declared as a supertype is found only once something has
+// instantiated it, which follows the creation order of every bean of
+// the application and is not known here: cors is then applied
+// undecided, and NewFilterChainProxy keeps or drops the chain's
+// CorsFilter by the chains the real application built, or refuses by
+// name. The application's own cors(...) on the chain settles it.
 func (c *Configuration) HttpSecurity() *HttpSecurity {
-	h := &HttpSecurity{config: c, matcher: AnyRequest(), orders: map[string]int{}}
+	h := &HttpSecurity{config: c, matcher: AnyRequest(), matched: "any request", orders: map[string]int{}}
 	h.SetSelf(h)
 	for name, order := range standardFilterOrder {
 		h.orders[name] = order
@@ -82,9 +98,13 @@ func (c *Configuration) HttpSecurity() *HttpSecurity {
 	h.anonymous = &AnonymousConfigurer{http: h, principal: "anonymousUser", authorities: []string{"ROLE_ANONYMOUS"}}
 	h.logout = newLogoutConfigurer(h)
 	h.order = []string{"csrf", "exceptionHandling", "headers", "sessionManagement", "securityContext", "requestCache", "anonymous", "servletApi", "logout"}
-	if c.args.UrlBasedCorsConfigurationSource {
+	switch {
+	case c.args.UrlBasedCorsConfigurationSourceDeclared:
 		h.applied("cors")
 		h.cors = &CorsConfigurer{http: h}
+	case c.args.UrlBasedCorsConfigurationSource:
+		h.applied("cors")
+		h.cors = &CorsConfigurer{http: h, undecided: true}
 	}
 	return h
 }
@@ -140,6 +160,7 @@ func methodOnlyMatcher(method any) RequestMatcher {
 func (h *HttpSecurity) SecurityMatcher(patterns []string) *HttpSecurity {
 	h.mutable()
 	h.matcher = OrMatcher(h.newPatternMatchers(nil, patterns))
+	h.matched = strings.Join(patterns, ", ")
 	return h
 }
 
@@ -147,6 +168,7 @@ func (h *HttpSecurity) SecurityMatcher(patterns []string) *HttpSecurity {
 func (h *HttpSecurity) SecurityMatcherOf(matcher RequestMatcher) *HttpSecurity {
 	h.mutable()
 	h.matcher = matcher
+	h.matched = "a request matcher of the application's"
 	return h
 }
 
@@ -189,6 +211,7 @@ func (h *HttpSecurity) SecurityMatchers(customizer func(*RequestMatcherConfigure
 	c := &RequestMatcherConfigurer{http: h}
 	customizer(c)
 	h.matcher = OrMatcher(c.matchers)
+	h.matched = "the application's securityMatchers"
 	return h
 }
 
@@ -380,8 +403,12 @@ func (h *HttpSecurity) Build() *DefaultSecurityFilterChain {
 				add(securityPackage+"authentication.logout.LogoutFilter", h.logout.build(repository))
 			}
 		case "cors":
-			if h.cors != nil {
-				add("org.springframework.web.filter.CorsFilter", h.cors.build())
+			switch {
+			case h.cors == nil:
+			case h.cors.undecided:
+				filters = append(filters, orderedFilter{order: standardFilterOrder[corsFilterClass], name: corsFilterClass, undecided: h.cors.build})
+			default:
+				add(corsFilterClass, h.cors.build())
 			}
 		case "formLogin":
 			if h.formLogin != nil {
@@ -409,9 +436,12 @@ func (h *HttpSecurity) Build() *DefaultSecurityFilterChain {
 		}
 	}
 	sort.SliceStable(filters, func(i, j int) bool { return filters[i].order < filters[j].order })
-	chain := &DefaultSecurityFilterChain{matcher: h.matcher}
+	chain := &DefaultSecurityFilterChain{matcher: h.matcher, matched: h.matched}
 	chain.SetSelf(chain)
-	for _, f := range filters {
+	for i, f := range filters {
+		if f.undecided != nil {
+			chain.undecided = &undecidedFilter{at: i, build: f.undecided}
+		}
 		chain.filters = append(chain.filters, f.filter)
 		chain.names = append(chain.names, f.name)
 	}
@@ -828,15 +858,20 @@ func (c *HttpBasicConfigurer) entryPoint() AuthenticationEntryPoint {
 type CorsConfigurer struct {
 	http   *HttpSecurity
 	source CorsConfigurationSource
+	// undecided: whether Spring applied cors() when it created the
+	// HttpSecurity is not known here (S32).
+	undecided bool
 }
 
-// Cors is cors(Customizer).
+// Cors is cors(Customizer). After the application's own call the
+// chain has cors whatever Spring applied by itself.
 func (h *HttpSecurity) Cors(customizer func(*CorsConfigurer)) *HttpSecurity {
 	h.mutable()
 	if h.cors == nil {
 		h.cors = &CorsConfigurer{http: h}
 		h.applied("cors")
 	}
+	h.cors.undecided = false
 	customizer(h.cors)
 	return h
 }
@@ -865,6 +900,11 @@ func (c *CorsConfigurer) ConfigurationSource(source CorsConfigurationSource) *Co
 func (c *CorsConfigurer) build() Filter {
 	source := c.source
 	if source == nil {
+		// CorsConfigurer.getCorsFilter: the bean named corsFilter, then
+		// the bean named corsConfigurationSource, then Spring MVC's.
+		if c.http.config.args.CorsFilterBean {
+			refuse("cors() without a source of its own in an application with a bean named corsFilter: Spring uses that bean as the chain's CorsFilter")
+		}
 		source = c.http.config.args.CorsConfigurationSource
 	}
 	if source == nil {

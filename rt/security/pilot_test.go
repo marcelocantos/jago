@@ -155,7 +155,8 @@ var noResourceFoundClass = java.JDKClass("org.springframework.web.servlet.resour
 func (e *noResourceFound) Class_() *java.Class { return noResourceFoundClass }
 
 // buildPilot wires the pilot's beans as generated code would.
-func buildPilot(db *sectest.Database, line bootLine, advice bool) (*sectest.Container, *security.DefaultSecurityFilterChain, error) {
+func buildPilot(db *sectest.Database, line bootLine, name string) (*sectest.Container, *security.DefaultSecurityFilterChain, error) {
+	advice := name == "pilot"
 	if err := useLine(line); err != nil {
 		return nil, nil, err
 	}
@@ -190,7 +191,11 @@ func buildPilot(db *sectest.Database, line bootLine, advice bool) (*sectest.Cont
 									AuthorizeHttpRequests(func(authz *az) { authz.AnyRequest().Authenticated() }).
 									HttpBasic(security.WithDefaults[*security.HttpBasicConfigurer]())
 	chain := http.Build()
-	proxy, err := security.NewFilterChainProxy(&security.FilterChainProxyArgs{Chains: []sfc{chain}})
+	spring, err := sectest.ReadChains(filepath.Join("testdata", "fixtures", "boot-"+line.boot, name+".chains.txt"))
+	if err != nil {
+		return nil, nil, err
+	}
+	proxy, err := security.NewFilterChainProxy(&security.FilterChainProxyArgs{Chains: []sfc{chain}, SpringChains: spring})
 	if err != nil {
 		return nil, nil, err
 	}
@@ -222,7 +227,7 @@ func TestPilot(t *testing.T) {
 					t.Fatal(err)
 				}
 				defer db.Close()
-				container, chain, err := buildPilot(db, line, name == "pilot")
+				container, chain, err := buildPilot(db, line, name)
 				if err != nil {
 					t.Fatal(err)
 				}

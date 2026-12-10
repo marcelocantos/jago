@@ -110,11 +110,29 @@ type ConfigurationArgs struct {
 	// AuthenticationManager bean, if it declares one; it is asked for
 	// only when nothing above configures authentication.
 	AuthenticationManager func() AuthenticationManager
-	// CorsConfigurationSource is the bean named corsConfigurationSource.
+	// CorsConfigurationSource is the bean named corsConfigurationSource
+	// (a bean of that type under another name is not what http.cors()
+	// uses); nil when there is none.
 	CorsConfigurationSource CorsConfigurationSource
-	// UrlBasedCorsConfigurationSource says such a bean exists (under any
-	// name): Spring Security 6.5 then applies cors() to every chain.
+	// UrlBasedCorsConfigurationSource says that bean's instance is an
+	// UrlBasedCorsConfigurationSource although no bean is declared as
+	// one. Spring's HttpSecurityConfiguration applies cors() to an
+	// HttpSecurity when getBeanNamesForType(UrlBasedCorsConfigurationSource.class)
+	// finds a bean as it creates it; a bean declared as a supertype is
+	// found only once it has been instantiated, so which chains get the
+	// CorsFilter follows the creation order of the application's beans
+	// (S32) and is taken from FilterChainProxyArgs.SpringChains.
 	UrlBasedCorsConfigurationSource bool
+	// UrlBasedCorsConfigurationSourceDeclared says a bean, under any
+	// name, is declared as UrlBasedCorsConfigurationSource or a
+	// subclass (its @Bean method's return type, or its class): the
+	// lookup finds it from the start, and every HttpSecurity gets cors().
+	UrlBasedCorsConfigurationSourceDeclared bool
+	// CorsFilterBean says the application has a bean named corsFilter.
+	// Spring uses that bean as the CorsFilter of a chain with cors()
+	// and no source of its own, before it looks for the source bean;
+	// such a chain is refused by name.
+	CorsFilterBean bool
 	// MvcCorsConfigurationEmpty asserts that Spring MVC has no CORS
 	// configuration of its own (no @CrossOrigin, no addCorsMappings):
 	// what http.cors() falls back to when there is no
@@ -127,8 +145,9 @@ type ConfigurationArgs struct {
 	EventPublisher ApplicationEventPublisher
 	// Env is the application's environment (rt/config). Every property
 	// that changes what Spring Security does is either honoured or
-	// refused by name when the configuration is built; nil checks
-	// nothing (tests).
+	// refused by name when the configuration is built, which needs the
+	// environment to list its keys (Keys() []string, as rt/config's
+	// does); one that cannot is refused. Nil checks nothing (tests).
 	Env Env
 	// FilterRegistrationApplied says the web hook the wiring installs
 	// runs the proxy only for FilterRegistration().DispatcherTypes.
@@ -241,19 +260,23 @@ func checkEnvironment(env Env) (*FilterRegistration, error) {
 	if v, ok := env.Get("server.servlet.session.tracking-modes"); ok && strings.Contains(strings.ToLower(v), "url") {
 		return nil, refused("server.servlet.session.tracking-modes="+v, "session ids in URLs are not implemented")
 	}
-	if e, ok := env.(enumerable); ok {
-		for _, key := range e.Keys() {
-			if !strings.HasPrefix(key, "spring.security.") {
-				continue
-			}
-			switch {
-			case key == "spring.security.user.name", key == "spring.security.user.password", key == "spring.security.user.roles",
-				strings.HasPrefix(key, "spring.security.user.roles["),
-				key == "spring.security.filter.order", key == "spring.security.filter.dispatcher-types",
-				strings.HasPrefix(key, "spring.security.filter.dispatcher-types["):
-			default:
-				return nil, refused(key, "not implemented by rt/security")
-			}
+	e, ok := env.(enumerable)
+	if !ok {
+		// Without the keys, a property this pack does not implement
+		// would pass unseen (third review).
+		return nil, &NotImplementedError{Member: "an environment that cannot list its keys: the properties under spring.security.* cannot be checked (rt/config's Environment lists them)"}
+	}
+	for _, key := range e.Keys() {
+		if !strings.HasPrefix(key, "spring.security.") {
+			continue
+		}
+		switch {
+		case key == "spring.security.user.name", key == "spring.security.user.password", key == "spring.security.user.roles",
+			strings.HasPrefix(key, "spring.security.user.roles["),
+			key == "spring.security.filter.order", key == "spring.security.filter.dispatcher-types",
+			strings.HasPrefix(key, "spring.security.filter.dispatcher-types["):
+		default:
+			return nil, refused(key, "not implemented by rt/security")
 		}
 	}
 	return reg, nil

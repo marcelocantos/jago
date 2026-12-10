@@ -587,3 +587,20 @@ func SortedKeys[V any](m map[string]V) []string {
 	sort.Strings(keys)
 	return keys
 }
+
+// ReadChains reads a recorded <configuration>.chains.txt: the chains
+// Spring Security built, in the order it built them, each the simple
+// class names of its filters.
+func ReadChains(path string) ([][]string, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	chains := [][]string{}
+	for _, row := range strings.Split(strings.TrimSpace(string(data)), "\n") {
+		if row != "" {
+			chains = append(chains, strings.Fields(row))
+		}
+	}
+	return chains, nil
+}

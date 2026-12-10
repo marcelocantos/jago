@@ -525,3 +525,218 @@ re-recorded unchanged.
 another session is changing: its result follows that package's state.
 Differences it tolerates are named by what rt/web's owner is fixing; at
 this commit none occurred.
+
+## S32. Which chains get a CorsFilter is taken from the application, and every chain is held to the application's filters
+
+**What was wrong (third review, finding 1).** The pack applied `cors()`
+to every `HttpSecurity` whenever the CORS source bean was an
+`UrlBasedCorsConfigurationSource`, on the strength of a comment that
+said Spring Security does the same. It does not. On Spring Framework 7
+the extra `CorsFilter` answered a preflight request for a path with no
+CORS configuration with 200 and ended the chain, so an unauthenticated
+`OPTIONS` to a protected path got 200 where Spring answers 401: an
+authorization bypass on Boot 4.0, 4.1 and 4.2.
+
+**What Spring does (sourced from the bytecode of spring-security-config
+6.5.11, 7.0.2, 7.1.2 and 7.2.0; measured by the corsorder recordings).**
+`HttpSecurityConfiguration.applyCorsIfAvailable` calls
+`http.cors(withDefaults())` when
+`getBeanNamesForType(UrlBasedCorsConfigurationSource.class)` is not
+empty at the moment the prototype `HttpSecurity` is created. A bean
+declared as `UrlBasedCorsConfigurationSource` is found from the start.
+A bean declared as a supertype (the usual `@Bean CorsConfigurationSource`)
+is found only once it has been instantiated. So the chains that get
+the filter are those whose `HttpSecurity` is created after the bean's
+first instantiation, and that order is the creation order of every
+singleton of the application, not only of the chains. Recorded on all
+four lines (`co-*`, 19 configurations, 14 exchanges each):
+
+| Configuration | A | B | C |
+|---|---|---|---|
+| declared as the interface; no chain calls `cors()` | no | no | no |
+| chain A calls `cors()` | yes | yes | yes |
+| chain B calls it (source bean method after the chains) | no | yes | yes |
+| chain B calls it, **source bean method before the chains** | yes | yes | yes |
+| the same on a class with `@EnableWebSecurity`, source before or after | no | yes | yes |
+| chain C calls it | no | no | yes |
+| chain methods declared C, B, A with `@Order` 3, 2, 1; B calls it | yes | yes | no |
+| B calls it, C calls `cors(disable)` | no | yes | no |
+| B gives `cors()` a source of its own | no | yes | no |
+| B gives `cors()` the bean by calling its `@Bean` method | no | yes | yes |
+| another bean, declared first, injects the source | yes | yes | yes |
+| chain A's method takes `HttpSecurity`, then the source | no | yes | yes |
+| chain A's method takes the source, then `HttpSecurity` | yes | yes | yes |
+| declared `UrlBasedCorsConfigurationSource`; none, or B, calls `cors()` | yes | yes | yes |
+| declared `UrlBasedCorsConfigurationSource`; A calls `cors(disable)` | no | yes | yes |
+
+Chains are built in the order their bean methods are declared, whatever
+`@Order` says; a bean method declared before them is instantiated
+before them, unless the class carries `@EnableWebSecurity`; a parameter
+is resolved before the next one. None of this is something the pack
+can compute from the configuration it is shown: a `Filter` bean, a
+`BeanPostProcessor` or any eagerly created bean that reaches the source
+moves it.
+
+**Choice.** The pack does not compute the order. Three things replace
+the old rule.
+
+1. `HttpSecurity()` applies `cors()` for certain only when a bean is
+   declared as `UrlBasedCorsConfigurationSource`
+   (`ConfigurationArgs.UrlBasedCorsConfigurationSourceDeclared`). When
+   the source bean's instance is one and no bean is declared so, the
+   chain's `CorsFilter` is *undecided*: the chain is built with it in
+   Spring's position and gives out no filters until it is settled. The
+   application's own `cors(...)` or `cors(disable)` settles it.
+2. `NewFilterChainProxy` takes `FilterChainProxyArgs.SpringChains`, the
+   chains of the real application's `FilterChainProxy` as the witness
+   recorded them (`security_chains`), and keeps or drops each undecided
+   filter by them. This is the design's own rule: real Spring is the
+   build-time witness.
+3. With them it holds **every** chain to exactly the filters Spring
+   gave it, and refuses the proxy by name on any difference. This is
+   the general defence. The pack derives a chain's filters from the
+   configuration it is shown; what it is not shown changes them in the
+   real application, and CORS is one instance: on Spring Security 7.1
+   and 7.2 a `PreFlightRequestHandler` bean adds a
+   `PreFlightRequestFilter` (recorded: `co-name-iface`, `co-name-url`),
+   and a bean declared as an unrelated type whose instance is an
+   `UrlBasedCorsConfigurationSource` is found by the lookup once
+   instantiated. Neither is visible in the bean definitions the pack
+   is given; both are refused by the comparison.
+
+`SpringChains` is required. A caller with no real application to
+compare with (a test building chains by hand) sets
+`FilterChainProxyArgs.Unwitnessed`, and an undecided chain is still
+refused. Generated wiring never sets it. A cost, accepted: the
+harnesses of the earlier reviews (docs/reviews/rt-security*) build
+their proxies by hand without either, so on this tree they are refused
+at startup until whoever reruns them passes the chains their own
+recordings hold (each recording has a `.chains.txt`) or marks the
+proxy unwitnessed. Their configurations, request lists and recordings
+are untouched by that.
+
+**The bean's name.** `CorsConfigurer` takes its source from the bean
+named `corsFilter`, then the bean named `corsConfigurationSource`, then
+Spring MVC. The model's bean entry passed the bean found by type,
+whatever its name, so an application whose only source bean is named
+otherwise would have had its configuration used where Spring ignores
+it. `NewConfigurationFromContext` now does the lookups in the wiring
+container itself: the source by name, the declared type from the bean
+definitions, and a bean named `corsFilter`, which makes `cors()`
+without a source of its own a refusal by name
+(`ConfigurationArgs.CorsFilterBean`).
+
+**Not implemented, refused by name.** A CORS source bean not named
+`corsConfigurationSource` in an application where Spring applies
+`cors()` by itself: Spring then uses Spring MVC's CORS configuration
+(a `CorsFilter` on Security 6.5 and 7.0, a `PreFlightRequestFilter` on
+7.1 and 7.2). `co-name-url` is refused when its chains are built
+("cors() without a corsConfigurationSource bean"), `co-name-iface` by
+the comparison with the application's chains.
+
+**What the generator must do.** Pass the witness's `security_chains`
+as `SpringChains` (the pack's README, "For the generator", step 3).
+Until it does, a generated service with Spring Security refuses to
+start, naming `SpringChains`.
+
+**Evidence and its limits.** Spring's side: 19 configurations recorded
+on Boot 3.5.16, 4.0.2, 4.1.2 and 4.2.0, each with the filters of every
+chain and the matcher of each (`.matchers.txt`, new: the order chains
+are built in is not the order the proxy holds them in). They were
+recorded by a partial run of the driver (`-profiles`), which does not
+rewrite `RECORDED.txt`; each fixture names the Boot release and library
+versions it was recorded from. Go's side:
+`TestChainFilters` builds each and holds its chains to Spring's;
+`TestReplayOnWeb` replays 17 of them through rt/web, 14 exchanges per
+line, and expects the named refusal of the other two. The ignoring
+chains' position in Spring's proxy (first, without filters) is sourced
+from `WebSecurity.performBuild` on 6.5.11 and 7.2.0, not recorded
+through the witness. On Boot 3.5 one difference remains and is rt/web's:
+a preflight request that the chain denies with `sendError` is rejected
+by Spring MVC on the error dispatch (403, "Invalid CORS request"),
+where rt/web answers the chain's 401; both deny; the replay names it
+and counts it (two exchanges per configuration with a chain that has
+no `CorsFilter`).
+
+**Who made this.** Started by a Claude Opus 5.5 delegate (the
+undecided-filter idea and thirteen recorder configurations, unrecorded),
+cancelled after eleven minutes on the owner's instruction, and
+finished by the orchestrator (Claude Mythos 5.2), which removed the
+delegate's tracking of bean instantiation in Go's own build order (a
+guess: Go does not build beans in Spring's order), made the comparison
+with the application's chains required, added the lookup by name and
+the six configurations that show parameter order, the `@Bean` method
+call, the bean's name and the undisturbed declared case, and recorded
+all nineteen.
+
+## S33. A bean of a type Spring Security looks up and the pack does not implement is refused
+
+**The class S32's defect belongs to.** The CORS filter was wrong
+because Spring Security's configuration asks the application context
+what beans exist, and the pack answered from a comment. That is one
+lookup of many. `testdata/lookups/LookupScan.java` reads the bytecode
+of `spring-security-config`, `-web` and `-core` on each line and lists
+every site that asks the context for beans (`getBeanNamesForType`,
+`getBeanProvider`, `getBean`, `containsBean`, Spring Security's own
+helpers that take the type, and the parameters of `@Autowired` and
+`@Bean` methods): 363, 362, 364 and 369 sites on the four lines,
+committed as `testdata/lookups/boot-*.tsv`. The classes that build the
+servlet chains and the global `AuthenticationManager` look up 54 types.
+
+**Choice.** `contextLookups` (lookups.go) classifies each of the 54:
+
+- 13 the pack implements (`UserDetailsService`, `PasswordEncoder`,
+  `AuthenticationProvider`, the CORS source by name and by declared
+  type, `SecurityFilterChain`, ...);
+- 12 that are the context's own objects, type arguments, or beans
+  Spring Security declares for itself;
+- 29 whose effect it does not implement: `RoleHierarchy`,
+  `GrantedAuthorityDefaults`, `PermissionEvaluator`,
+  `AuthenticationTrustResolver`, `AuthenticationEventPublisher`,
+  `AuthorizationEventPublisher`, `AuthorizationManager` post-processors,
+  `AuthorizationManagerFactory`, `CompromisedPasswordChecker`,
+  `Customizer` beans (Security 7 applies them to every `HttpSecurity`),
+  `ObjectPostProcessor`, `SecurityContextHolderStrategy`,
+  `SessionRegistry`, `HttpFirewall`, `RequestRejectedHandler`,
+  `RequestCache`, `PortMapper`, `PortResolver`,
+  `ContentNegotiationStrategy`, `PreFlightRequestHandler`,
+  `PathPatternRequestMatcher.Builder`, `ObservationRegistry` and the
+  rest of the table.
+
+For the 29 the pack builds what Spring builds when the only beans of
+the type are Spring's own, which is what every recording is of.
+`NewConfigurationFromContext` refuses by name a bean of such a type
+that is declared outside Spring's own configuration (a candidate whose
+declaring class is not under `org.springframework`), and several beans
+of one such type. The translator's default-deny does not cover this:
+it refuses code that uses a type the model lacks, and here no code of
+the application's need use the bean at all; Spring Security finds it
+by type.
+
+**What holds the table.** `TestEveryContextLookupIsClassified` fails
+for a type a line looks up that the table does not classify, and for a
+table entry no line looks up. `TestLookupScanIsCurrent` runs the scan
+again over each line's jars and compares it with the committed one.
+
+**Limits.**
+- The evidence for "what Spring does without such a bean" is the
+  recordings; the evidence that these 54 are the lookups is the
+  bytecode scan (sourced). A lookup made through a type held in a
+  field or computed at run time shows in the scan as `?` (7 sites in
+  the servlet classes, each a helper whose callers are scanned); the
+  `Customizer` beans of Security 7's `applyTopLevelCustomizers` are
+  found through a `ResolvableType` built in a loop and are covered by
+  refusing every `Customizer` bean.
+- Spring's own beans of these types that an application gets from
+  Boot's auto-configuration and that change behaviour
+  (`ObservationRegistry` from the actuator, for one) are not this
+  pack's to refuse: the build asks about each such participant, and a
+  decision that it is harmless needs the oracle's evidence.
+- The application's own `AuthenticationManager` bean is implemented
+  for wiring by hand (`ConfigurationArgs.AuthenticationManager`) and is
+  not passed by `NewConfigurationFromContext`. An application that
+  relies on it alone has no global manager in Go, and a chain that
+  needs one fails when it is built ("authenticationManager cannot be
+  null"): loud, not silent, and not yet support.
+- By-hand wiring (`ConfigurationFromBeans`, tests) has no container to
+  ask and is not guarded.

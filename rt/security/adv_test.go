@@ -402,7 +402,8 @@ func init() {
 				nullCfg.SetAllowedMethods([]string{"GET"})
 				src.RegisterCorsConfiguration("/cors/null/**", nullCfg)
 				args.CorsConfigurationSource = src
-				args.UrlBasedCorsConfigurationSource = true
+				// AdvConfigs declares it UrlBasedCorsConfigurationSource.
+				args.UrlBasedCorsConfigurationSource, args.UrlBasedCorsConfigurationSourceDeclared = true, true
 			},
 			chains: func(w *world) []sfc {
 				h := w.config.HttpSecurity()

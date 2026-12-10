@@ -364,6 +364,12 @@ func generatePathPairs(seed uint64, n int) []pathPair {
 			switch r.IntN(9) {
 			case 0: // case of one character
 				rs := []rune(x)
+				if len(rs) == 0 {
+					// An earlier mutation trimmed "/" to nothing (third
+					// review, seed 424242): no character to change. Every
+					// seed that ran before draws as it did.
+					break
+				}
 				i := r.IntN(len(rs))
 				up, low := strings.ToUpper(string(rs[i])), strings.ToLower(string(rs[i]))
 				if string(rs[i]) == up {

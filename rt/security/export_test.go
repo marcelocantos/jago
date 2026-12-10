@@ -58,3 +58,18 @@ func AntOutcome(pattern, path string) string {
 		return fmt.Sprint(antMatch(pattern, path))
 	})
 }
+
+// ContextLookupClassified reports whether contextLookups classifies a
+// type; ContextLookupTypes lists what it classifies.
+func ContextLookupClassified(typ string) bool {
+	_, ok := contextLookups[typ]
+	return ok
+}
+
+func ContextLookupTypes() []string {
+	out := make([]string, 0, len(contextLookups))
+	for typ := range contextLookups {
+		out = append(out, typ)
+	}
+	return out
+}

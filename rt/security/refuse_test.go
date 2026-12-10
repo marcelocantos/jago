@@ -5,8 +5,6 @@ package security_test
 
 import (
 	"errors"
-	"os"
-	"path/filepath"
 	"sort"
 	"strings"
 	"testing"
@@ -28,11 +26,24 @@ func TestChainFilters(t *testing.T) {
 	for _, line := range bootLines {
 		chainsChecked := 0
 		for _, name := range names {
-			data, err := os.ReadFile(filepath.Join("testdata", "fixtures", "boot-"+line.boot, name+".chains.txt"))
+			spring, recorded, err := springChains(name, line)
 			if err != nil {
+				t.Fatal(err)
+			}
+			if !recorded {
 				continue
 			}
-			want := strings.Split(strings.TrimSpace(string(data)), "\n")
+			// The chains built, in the proxy's order.
+			var want []string
+			for _, filters := range spring[len(configurations[name].ignoring):] {
+				want = append(want, strings.Join(filters, " "))
+			}
+			if expected := corsRefused[name]; expected != "" {
+				if _, _, err := buildChains(name, line, nil); err == nil || !strings.Contains(err.Error(), expected) {
+					t.Fatalf("%s %s: expected the refusal %q, got %v", line.boot, name, expected, err)
+				}
+				continue
+			}
 			_, chains, err := buildChains(name, line, nil)
 			if expected := boundRefused[line.boot+"/"+name]; expected != "" {
 				// Refused on this line's Framework (S28); the chains are

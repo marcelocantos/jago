@@ -263,11 +263,10 @@ func (f *fn) packArgs(c *call, params []*jtype) (fixed []arg, rest []arg, packed
 		case at == nil || at.k == 'N':
 			return c.args, nil, false
 		case at.k == '[':
-			if last.elem.isPrim() {
-				if at.elem.k == last.elem.k {
-					return c.args, nil, false
-				}
-			} else if !at.elem.isPrim() {
+			// The argument is the varargs array itself when its type
+			// is assignable to the parameter's array type; otherwise
+			// it is one element (an Object[] for an Object[]...).
+			if arrayAssignable(at, last) {
 				return c.args, nil, false
 			}
 		}
@@ -1241,6 +1240,14 @@ func (f *fn) newModel(c *call) (string, *jtype) {
 	args, _ := f.convertArgs(c, params)
 	mt := tr.packs.Types[s.Owner]
 	if mt.Embed != "" && bareName.MatchString(mm.Go) {
+		// The init method's parameter types are inferred from the
+		// arguments: an argument for an Object parameter is spelt as
+		// `any`.
+		for i, p := range params {
+			if i < len(args) && tr.repOf(p) == rAny {
+				args[i] = "any(" + args[i] + ")"
+			}
+		}
 		if mm.Thread {
 			args = append([]string{f.thArg(c.n)}, args...)
 		}
@@ -1651,4 +1658,20 @@ func usesName(code, name string) bool {
 		}
 		i = end
 	}
+}
+
+// arrayAssignable reports whether array type a can be passed where
+// array type b is expected, by Java's array subtyping.
+func arrayAssignable(a, b *jtype) bool {
+	switch {
+	case a.k != '[' || b.k != '[':
+		return false
+	case b.elem.isPrim():
+		return a.elem.k == b.elem.k
+	case a.elem.isPrim():
+		return false
+	case b.elem.k == '[':
+		return a.elem.k == '[' && arrayAssignable(a.elem, b.elem)
+	}
+	return true
 }

@@ -129,11 +129,18 @@ func enumOrder(a, b any) int32 {
 }
 
 // EnumSetNoneOf is EnumSet.noneOf.
-func EnumSetNoneOf(c *Class) *TreeSet { return NewTreeSetWith(enumOrder) }
+func EnumSetNoneOf(c *Class) *TreeSet {
+	if c == nil {
+		panic(NewNullPointerException(NullString))
+	}
+	s := NewTreeSetWith(enumOrder)
+	s.enum = c
+	return s
+}
 
 // EnumSetAllOf is EnumSet.allOf.
 func EnumSetAllOf(c *Class) *TreeSet {
-	s := NewTreeSetWith(enumOrder)
+	s := EnumSetNoneOf(c)
 	for _, v := range c.GetEnumConstants() {
 		s.Add(v)
 	}
@@ -144,6 +151,12 @@ func EnumSetAllOf(c *Class) *TreeSet {
 func EnumSetOf(elems []any) *TreeSet {
 	s := NewTreeSetWith(enumOrder)
 	for _, v := range elems {
+		if v == nil {
+			panic(NewNullPointerException(NullString))
+		}
+		if s.enum == nil {
+			s.enum = v.(EnumValue).GetDeclaringClass()
+		}
 		s.Add(v)
 	}
 	return s
@@ -151,8 +164,36 @@ func EnumSetOf(elems []any) *TreeSet {
 
 // EnumSetCopyOf is EnumSet.copyOf(Collection).
 func EnumSetCopyOf(c Collection) *TreeSet {
+	if c == nil {
+		panic(NewNullPointerException(NullString))
+	}
 	s := NewTreeSetWith(enumOrder)
+	if src, ok := c.(*TreeSet); ok && src.enum != nil {
+		s.enum = src.enum
+	} else if c.IsEmpty() {
+		panic(NewIllegalArgumentException("Collection is empty"))
+	} else {
+		s.enum = c.Iterator().Next().(EnumValue).GetDeclaringClass()
+	}
 	s.AddAll(c)
+	return s
+}
+
+// EnumSetComplementOf is EnumSet.complementOf.
+func EnumSetComplementOf(src *TreeSet) *TreeSet {
+	if src == nil {
+		panic(NewNullPointerException(NullString))
+	}
+	s := NewTreeSetWith(enumOrder)
+	s.enum = src.enum
+	if src.enum == nil {
+		return s
+	}
+	for _, v := range src.enum.GetEnumConstants() {
+		if !src.Contains(v) {
+			s.Add(v)
+		}
+	}
 	return s
 }
 
@@ -160,6 +201,7 @@ func EnumSetCopyOf(c Collection) *TreeSet {
 func EnumSetRange(from, to any) *TreeSet {
 	s := NewTreeSetWith(enumOrder)
 	f, t := from.(EnumValue), to.(EnumValue)
+	s.enum = f.GetDeclaringClass()
 	if f.Ordinal() > t.Ordinal() {
 		panic(NewIllegalArgumentException(f.Name() + " > " + t.Name()))
 	}

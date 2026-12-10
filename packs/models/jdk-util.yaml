@@ -384,6 +384,7 @@ types:
       "of(Ljava/lang/Enum;Ljava/lang/Enum;)Ljava/util/EnumSet;": {go: "java.EnumSetOf([]any{$0, $1})"}
       "of(Ljava/lang/Enum;Ljava/lang/Enum;Ljava/lang/Enum;)Ljava/util/EnumSet;": {go: "java.EnumSetOf([]any{$0, $1, $2})"}
       "copyOf(Ljava/util/Collection;)Ljava/util/EnumSet;": {go: "java.EnumSetCopyOf($0)"}
+      "complementOf(Ljava/util/EnumSet;)Ljava/util/EnumSet;": {go: "java.EnumSetComplementOf($0)"}
       "range(Ljava/lang/Enum;Ljava/lang/Enum;)Ljava/util/EnumSet;": {go: "java.EnumSetRange($0, $1)"}
 
   java/util/Optional:
@@ -453,6 +454,11 @@ types:
       "stream([Ljava/lang/Object;)Ljava/util/stream/Stream;": {go: "java.ArraysStreamOf($0raw, $0conv)"}
       "stream([I)Ljava/util/stream/IntStream;": {go: "java.ArraysStreamInts($0)"}
       "toString([Ljava/lang/Object;)Ljava/lang/String;": {go: "java.ArraysToStringOf($0raw, $0conv)"}
+      "deepToString([Ljava/lang/Object;)Ljava/lang/String;": {go: "java.ArraysDeepToString($0raw)"}
+      "binarySearch([II)I": {go: "java.ArraysBinarySearch($0, $1, java.IntCompare)"}
+      "binarySearch([JJ)I": {go: "java.ArraysBinarySearch($0, $1, java.LongCompare)"}
+      "binarySearch([DD)I": {go: "java.ArraysBinarySearch($0, $1, java.DoubleCompare)"}
+      "binarySearch([CC)I": {go: "java.ArraysBinarySearch($0, $1, java.CharCompare)"}
       "toString([I)Ljava/lang/String;": {go: "java.ArraysToStringInts($0)"}
       "toString([J)Ljava/lang/String;": {go: "java.ArraysToStringLongs($0)"}
       "toString([D)Ljava/lang/String;": {go: "java.ArraysToStringDoubles($0)"}

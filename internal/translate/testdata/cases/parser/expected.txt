@@ -1,0 +1,27 @@
+[IDENT(max), LPAREN, IDENT(x), COMMA, NUMBER(2), RPAREN, OP(*), OP(-), IDENT(y), OP(^), NUMBER(2), END]
+1 + 2 * 3 => (1 + (2 * 3)) = 7.0
+(1 + 2) * 3 => ((1 + 2) * 3) = 9.0
+2 ^ 3 ^ 2 => (2 ^ (3 ^ 2)) = 512.0
+-x ^ 2 => (-(x ^ 2)) = -9.0
+10 / 4 - 1 => ((10 / 4) - 1) = 1.5
+7 % 4 * 2 => ((7 % 4) * 2) = 6.0
+x * y + rate => ((x * y) + rate) = -7.43
+max(x, y, 10 / 3) - min(1, 2) => (max(x, y, (10 / 3)) - min(1, 2)) = 2.3333333333333335
+sqrt(abs(y) * 10) => sqrt((abs(y) * 10)) = 5.0
+sum() => sum() = 0.0
+sum(1, 2, 3, 4) / 4 => (sum(1, 2, 3, 4) / 4) = 2.5
+1 / 0 => (1 / 0) = Infinity
+0 / 0 + 1 => ((0 / 0) + 1) = NaN
+2 * (3 + (4 - (5 * 6))) => (2 * (3 + (4 - (5 * 6)))) = -46.0
+1.5e3 => syntax: unexpected IDENT(e3) at 3 [3]
+a + 1 => runtime: undefined variable a
+nosuch(1) => runtime: unknown function nosuch/1
+1 + => syntax: unexpected END at 3 [3]
+(1 + 2 => syntax: expected RPAREN but found END at 6 [6]
+1 2 => syntax: unexpected NUMBER(2) at 2 [2]
+3 $ 4 => syntax: unexpected '$' at 2 [2]
+) => syntax: unexpected RPAREN at 0 [0]
+ => syntax: unexpected END at 0 [0]
+1..2 + 1 => syntax: bad number 1..2 at 0 [0]
+max(1,) => syntax: unexpected RPAREN at 6 [6]
+true true Bin[op=+, left=Var[name=x], right=Num[value=1.0]] true false true

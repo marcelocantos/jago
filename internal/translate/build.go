@@ -101,7 +101,7 @@ type methodInfo struct {
 	// is thread: true: the runtime passes the token to the forwarder,
 	// so the method takes it.
 	forwardTh bool
-	slot    *slot
+	slot      *slot
 
 	bodyTh bool // the body needs the thread token
 }

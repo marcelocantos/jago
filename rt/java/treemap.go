@@ -507,6 +507,9 @@ func (m *TreeMap) NavigableKeySet() Set { return m.KeySet() }
 type TreeSet struct {
 	setBase
 	tm *TreeMap
+	// enum is the element class of an EnumSet (an EnumSet is a TreeSet
+	// in ordinal order).
+	enum *Class
 }
 
 func newTreeSet(m *TreeMap) *TreeSet {

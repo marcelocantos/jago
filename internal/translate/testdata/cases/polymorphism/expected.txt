@@ -1,0 +1,8 @@
+[ctor:Animal(animal), ctor:Dog(null,0), ctor:Dog(null,0)]
+animal says ... | animal says woof | puppy: animal says woof! | animal dog animal animal dog | fetching with animal/dog/animal
+AnimalDog static animal static dog animalanimaldogobjectanimaldog Dog 3 woof! 3 130 Integer true
+12.0 truefalse 8.5 truetrue 3.0 falsefalse Rect[6.0] Sq[4.0] 1.5
+animal:... dog:3 puppy:woof! chars:3 num:3 null Sq 
+Animal is not Dog
+Rect is not Sq
+null false true true false true cases.polymorphism.Main$Dog

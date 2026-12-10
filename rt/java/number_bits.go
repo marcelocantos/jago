@@ -438,3 +438,30 @@ func StringTranslateEscapes(s string) string {
 	}
 	return fromUnits(out)
 }
+
+// MathCeilDiv is Math.ceilDiv(int, int).
+func MathCeilDiv(x, y int32) int32 {
+	if y == 0 {
+		panic(NewArithmeticException("/ by zero"))
+	}
+	q := int32(int64(x) / int64(y))
+	if (x^y) >= 0 && q*y != x {
+		return q + 1
+	}
+	return q
+}
+
+// MathCeilDivLong is Math.ceilDiv(long, long).
+func MathCeilDivLong(x, y int64) int64 {
+	if y == 0 {
+		panic(NewArithmeticException("/ by zero"))
+	}
+	if x == math.MinInt64 && y == -1 {
+		return x
+	}
+	q := x / y
+	if (x^y) >= 0 && q*y != x {
+		return q + 1
+	}
+	return q
+}

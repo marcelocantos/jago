@@ -1,0 +1,8 @@
+a DELIVERED [NEW->PAID, PAID->SHIPPED, SHIPPED->DELIVERED, final:delivered, !no cancellation in state DELIVERED] refunds=0
+b CANCELLED [NEW->CANCELLED, final:cancelled] refunds=0
+c SHIPPED [NEW->PAID, PAID->NEW, NEW->PAID, PAID->SHIPPED] refunds=1
+d NEW [!no shipment in state NEW] refunds=0
+[a: PAY ok, a: SHIP ok, a: DELIVER ok, b: PAY refused, b: CANCEL ok, c: PAY ok, c: REFUND ok, c: PAY ok, c: REFUND refused, c: SHIP ok]
+NEW=[PAY, CANCEL] PAID=[SHIP, CANCEL, REFUND] SHIPPED=[DELIVER] DELIVERED=[] CANCELLED=[] 
+{NEW=1, SHIPPED=1, DELIVERED=1, CANCELLED=1} {true=[a, b], false=[c, d]} [PAID] [PAID, SHIPPED, DELIVERED] 5 false SHIPPED -1 refund
+No enum constant cases.state_machine.Main.State.UNKNOWN

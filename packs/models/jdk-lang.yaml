@@ -74,6 +74,8 @@ types:
     go: any
     is: "fn:java.IsNumber"
     members:
+      "byteValue()B": {go: "int8(java.NumberInt($recv))"}
+      "shortValue()S": {go: "int16(java.NumberInt($recv))"}
       "intValue()I": {go: "java.NumberInt($recv)"}
       "longValue()J": {go: "java.NumberLong($recv)"}
       "doubleValue()D": {go: "java.NumberDouble($recv)"}
@@ -524,6 +526,10 @@ types:
 
   java/lang/Math:
     members:
+      "ceilDiv(II)I": {go: "java.MathCeilDiv($0, $1)"}
+      "ceilDiv(JJ)J": {go: "java.MathCeilDivLong($0, $1)"}
+      "floorMod(JI)I": {go: "int32(java.MathFloorModLong($0, int64($1)))"}
+      "floorDiv(JI)J": {go: "java.MathFloorDivLong($0, int64($1))"}
       "abs(I)I": {go: "java.MathAbsInt($0)"}
       "abs(J)J": {go: "java.MathAbsLong($0)"}
       "abs(D)D": {go: "math.Abs($0)"}

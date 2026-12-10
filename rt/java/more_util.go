@@ -4,6 +4,7 @@
 package java
 
 import (
+	"reflect"
 	"strings"
 	"unicode"
 )
@@ -280,3 +281,75 @@ func CharacterIsLowerCaseCP(cp int32) bool {
 }
 func CharacterToUpperCaseCP(cp int32) int32 { return int32(unicode.ToUpper(rune(cp))) }
 func CharacterToLowerCaseCP(cp int32) int32 { return int32(unicode.ToLower(rune(cp))) }
+
+// ArraysBinarySearch is Arrays.binarySearch on a primitive or
+// reference array in natural order.
+func ArraysBinarySearch[T any](a []T, key T, cmp func(a, b T) int32) int32 {
+	if a == nil {
+		panic(NewNullPointerException(NullString))
+	}
+	low, high := 0, len(a)-1
+	for low <= high {
+		mid := int(uint(low+high) >> 1)
+		c := cmp(a[mid], key)
+		switch {
+		case c < 0:
+			low = mid + 1
+		case c > 0:
+			high = mid - 1
+		default:
+			return int32(mid)
+		}
+	}
+	return int32(-(low + 1))
+}
+
+// ArraysDeepToString is Arrays.deepToString: nested arrays are
+// printed element by element.
+func ArraysDeepToString(a any) string {
+	v := reflect.ValueOf(a)
+	if a == nil || v.Kind() == reflect.Slice && v.IsNil() {
+		return "null"
+	}
+	var b strings.Builder
+	var walk func(v reflect.Value)
+	walk = func(v reflect.Value) {
+		b.WriteByte('[')
+		for i := 0; i < v.Len(); i++ {
+			if i > 0 {
+				b.WriteString(", ")
+			}
+			e := v.Index(i)
+			for e.Kind() == reflect.Interface && !e.IsNil() {
+				e = e.Elem()
+			}
+			switch {
+			case e.Kind() == reflect.Slice && e.IsNil():
+				b.WriteString("null")
+			case e.Kind() == reflect.Slice:
+				walk(e)
+			case e.Kind() == reflect.Interface:
+				b.WriteString("null")
+			case e.Kind() == reflect.Uint16:
+				b.WriteString(CharToString(uint16(e.Uint())))
+			case e.Kind() == reflect.Int32, e.Kind() == reflect.Int16, e.Kind() == reflect.Int8:
+				b.WriteString(IntToString(int32(e.Int())))
+			case e.Kind() == reflect.Int64:
+				b.WriteString(LongToString(e.Int()))
+			case e.Kind() == reflect.Bool:
+				b.WriteString(BooleanToString(e.Bool()))
+			case e.Kind() == reflect.Float64:
+				b.WriteString(DoubleToString(e.Float()))
+			case e.Kind() == reflect.Float32:
+				b.WriteString(FloatToString(float32(e.Float())))
+			case e.Kind() == reflect.String:
+				b.WriteString(Str(SAny(e.String())))
+			default:
+				b.WriteString(Str(e.Interface()))
+			}
+		}
+		b.WriteByte(']')
+	}
+	walk(v)
+	return canonical(b.String())
+}

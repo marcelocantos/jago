@@ -359,3 +359,19 @@ func (p *Period) MinusDays(n int64) *Period   { return p.PlusDays(-n) }
 func (p *Period) WithYears(n int32) *Period   { return &Period{n, p.months, p.days} }
 func (p *Period) WithMonths(n int32) *Period  { return &Period{p.years, n, p.days} }
 func (p *Period) WithDays(n int32) *Period    { return &Period{p.years, p.months, n} }
+
+// DatesUntil is LocalDate.datesUntil(endExclusive).
+func (d *LocalDate) DatesUntil(end *LocalDate) *Stream {
+	if end == nil {
+		panic(NewNullPointerException(NullString))
+	}
+	n := end.ToEpochDay() - d.ToEpochDay()
+	if n < 0 {
+		panic(NewIllegalArgumentException(end.ToString() + " < " + d.ToString()))
+	}
+	out := make([]any, 0, n)
+	for i := int64(0); i < n; i++ {
+		out = append(out, d.PlusDays(i))
+	}
+	return streamOfSlice(out)
+}

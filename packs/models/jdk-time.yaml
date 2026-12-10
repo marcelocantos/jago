@@ -114,6 +114,7 @@ types:
     go: "*java.LocalDate"
     supers: [java/lang/Comparable, java/time/temporal/Temporal, java/time/chrono/ChronoLocalDate]
     members:
+      "datesUntil(Ljava/time/LocalDate;)Ljava/util/stream/Stream;": {go: DatesUntil}
       EPOCH: {go: "java.LocalDateEpoch"}
       MIN: {go: "java.LocalDateMin"}
       MAX: {go: "java.LocalDateMax"}

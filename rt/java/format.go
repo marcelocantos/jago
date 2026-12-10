@@ -31,6 +31,8 @@ var (
 	illegalFormatConversionClass  = jdkClass("java.util.IllegalFormatConversionException", KindClass)
 	illegalFormatPrecisionClass   = jdkClass("java.util.IllegalFormatPrecisionException", KindClass)
 	formatFlagsMismatchClass      = jdkClass("java.util.FormatFlagsConversionMismatchException", KindClass)
+	illegalFormatFlagsClass       = jdkClass("java.util.IllegalFormatFlagsException", KindClass)
+	illegalFormatWidthClass       = jdkClass("java.util.IllegalFormatWidthException", KindClass)
 	missingFormatWidthClass       = jdkClass("java.util.MissingFormatWidthException", KindClass)
 	illegalFormatArgumentIdxClass = jdkClass("java.util.IllegalFormatArgumentIndexException", KindClass)
 )
@@ -111,7 +113,18 @@ func StringFormat(format string, args []any) string {
 		}
 		sp.conv = format[j]
 		i = j + 1
+		if sp.conv == 't' || sp.conv == 'T' {
+			if i >= len(format) {
+				panic(newFormatError(unknownFormatConversionClass, "Conversion = '"+string(sp.conv)+"'"))
+			}
+			sp.dt = format[i]
+			i++
+		}
 		sp.text = format[start:i]
+		if strings.IndexByte("dxXofeEgGsScCbBhHtT%n", sp.conv) < 0 {
+			panic(newFormatError(unknownFormatConversionClass, "Conversion = '"+string(sp.conv)+"'"))
+		}
+		sp.check()
 		switch sp.conv {
 		case '%':
 			b.WriteString(sp.justify("%"))
@@ -119,9 +132,6 @@ func StringFormat(format string, args []any) string {
 		case 'n':
 			b.WriteString("\n")
 			continue
-		}
-		if strings.IndexByte("dxXofeEgGsScCbBhH", sp.conv) < 0 {
-			panic(newFormatError(unknownFormatConversionClass, "Conversion = '"+string(sp.conv)+"'"))
 		}
 		var arg any
 		switch {
@@ -144,6 +154,14 @@ func StringFormat(format string, args []any) string {
 			arg = args[next]
 			next++
 		}
+		if sp.conv == 't' || sp.conv == 'T' {
+			if arg == nil {
+				b.WriteString(sp.caseOf(sp.justify("null")))
+			} else {
+				b.WriteString(sp.temporal(arg))
+			}
+			continue
+		}
 		b.WriteString(sp.format(arg))
 	}
 	return canonical(b.String())
@@ -156,7 +174,197 @@ type spec struct {
 	width    int
 	prec     int
 	conv     byte
+	dt       byte // the date/time conversion after t or T
 	text     string
+}
+
+// check refuses the combinations of flags, width and precision that
+// java.util.Formatter refuses for the conversion, with its
+// exceptions.
+func (sp *spec) check() {
+	bad := func(flags string) {
+		for i := 0; i < len(flags); i++ {
+			if sp.has(flags[i]) {
+				panic(newFormatError(formatFlagsMismatchClass, "Conversion = "+string(sp.conv)+", Flags = "+string(flags[i])))
+			}
+		}
+	}
+	needWidth := func(flags string) {
+		if sp.width < 0 {
+			for i := 0; i < len(flags); i++ {
+				if sp.has(flags[i]) {
+					panic(newFormatError(missingFormatWidthClass, sp.text))
+				}
+			}
+		}
+	}
+	noPrecision := func() {
+		if sp.prec >= 0 {
+			panic(newFormatError(illegalFormatPrecisionClass, strconv.Itoa(sp.prec)))
+		}
+	}
+	numeric := func() {
+		needWidth("-0")
+		if sp.has('+') && sp.has(' ') || sp.has('-') && sp.has('0') {
+			panic(newFormatError(illegalFormatFlagsClass, "Flags = '"+sp.flags+"'"))
+		}
+	}
+	switch sp.conv {
+	case 's', 'S', 'b', 'B', 'h', 'H':
+		if sp.conv != 's' && sp.conv != 'S' {
+			bad("#")
+		}
+		needWidth("-")
+		bad("+ 0,(")
+	case 'c', 'C':
+		noPrecision()
+		bad("#+ 0,(")
+		needWidth("-")
+	case 'd':
+		noPrecision()
+		bad("#")
+		numeric()
+	case 'o', 'x', 'X':
+		noPrecision()
+		bad(",")
+		numeric()
+	case 'e', 'E':
+		bad(",")
+		numeric()
+	case 'g', 'G':
+		bad("#")
+		numeric()
+	case 'f':
+		numeric()
+	case 't', 'T':
+		noPrecision()
+		bad("#+ 0,(")
+		needWidth("-")
+	case '%':
+		noPrecision()
+		needWidth("-")
+		bad("#+ 0,(")
+	case 'n':
+		noPrecision()
+		if sp.width >= 0 {
+			panic(newFormatError(illegalFormatWidthClass, strconv.Itoa(sp.width)))
+		}
+		if sp.flags != "" {
+			panic(newFormatError(illegalFormatFlagsClass, "Flags = '"+sp.flags+"'"))
+		}
+	}
+}
+
+// temporal is the date and time conversions (%tY, %tH, %tF and the
+// rest) for java.time values.
+func (sp *spec) temporal(arg any) string {
+	var date *LocalDate
+	var tm *LocalTime
+	switch v := arg.(type) {
+	case *LocalDate:
+		date = v
+	case *LocalTime:
+		tm = v
+	case *LocalDateTime:
+		date, tm = v.date, v.time
+	case *OffsetDateTime:
+		date, tm = v.ldt.date, v.ldt.time
+	default:
+		panic(newFormatError(illegalFormatConversionClass, string(sp.dt)+" != "+GetClass(arg).GetName()))
+	}
+	d := func(field string) *LocalDate {
+		if date == nil {
+			panic(New1((*UnsupportedTemporalTypeException).InitM, "Unsupported field: "+field))
+		}
+		return date
+	}
+	t := func(field string) *LocalTime {
+		if tm == nil {
+			panic(New1((*UnsupportedTemporalTypeException).InitM, "Unsupported field: "+field))
+		}
+		return tm
+	}
+	two := func(n int32) string { return pad(int64(n), 2) }
+	hour12 := func() int32 {
+		h := t("ClockHourOfAmPm").hour % 12
+		if h == 0 {
+			h = 12
+		}
+		return h
+	}
+	ampm := func() string {
+		if t("AmPmOfDay").hour < 12 {
+			return "am"
+		}
+		return "pm"
+	}
+	var out string
+	switch sp.dt {
+	case 'Y':
+		out = pad(int64(d("YearOfEra").year), 4)
+	case 'y':
+		out = two(floorMod32(d("YearOfEra").year, 100))
+	case 'C':
+		out = two(d("YearOfEra").year / 100)
+	case 'm':
+		out = two(d("MonthOfYear").month)
+	case 'd':
+		out = two(d("DayOfMonth").day)
+	case 'e':
+		out = IntToString(d("DayOfMonth").day)
+	case 'B':
+		out = monthNames[d("MonthOfYear").month-1]
+	case 'b', 'h':
+		out = monthNames[d("MonthOfYear").month-1][:3]
+	case 'A':
+		out = dayNames[d("DayOfWeek").GetDayOfWeek().ordinal]
+	case 'a':
+		out = dayNames[d("DayOfWeek").GetDayOfWeek().ordinal][:3]
+	case 'j':
+		out = pad(int64(d("DayOfYear").GetDayOfYear()), 3)
+	case 'H':
+		out = two(t("HourOfDay").hour)
+	case 'k':
+		out = IntToString(t("HourOfDay").hour)
+	case 'I':
+		out = two(hour12())
+	case 'l':
+		out = IntToString(hour12())
+	case 'M':
+		out = two(t("MinuteOfHour").minute)
+	case 'S':
+		out = two(t("SecondOfMinute").second)
+	case 'L':
+		out = pad(int64(t("MilliOfSecond").nano/1e6), 3)
+	case 'N':
+		out = pad(int64(t("NanoOfSecond").nano), 9)
+	case 'p':
+		out = ampm()
+	case 'F':
+		out = pad(int64(d("YearOfEra").year), 4) + "-" + two(date.month) + "-" + two(date.day)
+	case 'D':
+		out = two(d("MonthOfYear").month) + "/" + two(date.day) + "/" + two(floorMod32(date.year, 100))
+	case 'T':
+		out = two(t("HourOfDay").hour) + ":" + two(tm.minute) + ":" + two(tm.second)
+	case 'R':
+		out = two(t("HourOfDay").hour) + ":" + two(tm.minute)
+	case 'r':
+		out = two(hour12()) + ":" + two(tm.minute) + ":" + two(tm.second) + " " + strings.ToUpper(ampm())
+	default:
+		panic(newFormatError(unknownFormatConversionClass, "Conversion = 't'"))
+	}
+	if sp.conv == 'T' {
+		out = strings.ToUpper(out)
+	}
+	return sp.justify(out)
+}
+
+func floorMod32(a, b int32) int32 {
+	m := a % b
+	if m < 0 {
+		m += b
+	}
+	return m
 }
 
 func (sp *spec) has(f byte) bool { return strings.IndexByte(sp.flags, f) >= 0 }

@@ -1,0 +1,5 @@
+[Job[id=0, arrival=0, duration=5, priority=1], Job[id=1, arrival=1, duration=1, priority=2], Job[id=2, arrival=3, duration=4, priority=2], Job[id=3, arrival=6, duration=4, priority=0]]
+0 1 2 3 4 5 6 7 8 9 10 11 wait=100 end=34
+0:1 1:2 2:2 4:2 5:2 7:2 8:2 9:2 10:2 11:1 3:0 6:0 end=34
+1@3 4@8 2@14 3@16 5@17 0@18
+12 12 12 8 8 9 9 9 [8, 9]

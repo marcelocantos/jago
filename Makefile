@@ -157,6 +157,7 @@ pilot-jar:
 	test -f "$$root/target/$(PILOT_JAR_NAME)"
 
 petclinic-rest-reference: pilot-jar oracle-bin
+	set -e; \
 	root="$$(scratch-root)/jago-clerk-pilot"; \
 	export JAVA_HOME="$$(/usr/libexec/java_home -v 21)"; \
 	export PILOT_JAR="$$root/target/$(PILOT_JAR_NAME)"; \

@@ -1587,3 +1587,72 @@ service on this machine and outside this pass).
 **Reversal cost.** None; the measurement adds fields and a section and
 changes no earlier figure (the delegate's diff against 69e017f8: 1,895
 lines added, none removed).
+
+## J37. Target T3 after three reviews: the corpus is usable, and its held-out split is not blind
+
+**The review** ([reviews/T3-review-round3.md](reviews/T3-review-round3.md),
+GPT-6.2 Astra, of the clerk's freeze `dbe202bf`) keeps 🎯T3 open.
+Criteria 1 and 4 are met: all 18 pinned services were cloned, built
+cold and booted, and each answered its specified HTTP check (measured,
+cv jobs 1478 to 1703 as listed in the report). Criteria 2 and 3 are
+partly met, for reasons that are history and cannot be repaired on
+this corpus:
+
+- Four of the five held-out families (piggymetrics, xxl-job, jeecg,
+  novel) were measured by the census before they were held out, and
+  their figures were published in this repository. The fifth, alf.io,
+  was never measured, but the round 1 review named the exact operation
+  later sealed for 🎯T1, and J18 cites that report.
+- The final split postdates converter work against corpus cases
+  (spring-petclinic-rest through the converter at `3931822b`, reitti
+  readiness at `aa120461`).
+
+**Choice.** 🎯T3 stays open and is reported as not achieved as worded.
+I do not reword it: the criterion that the split be made before maker
+work is the point of the target, and it was not kept. The cause is
+mine, not the clerk's: I let the census run on every corpus service
+before the split's arithmetic had been independently checked, and I
+passed the first pilot's details to makers (J18). What the corpus can
+honestly support from here:
+
+- Scores on the five designated families may be reported, and must be
+  described as "designated, previously measured" for four of them, and
+  "operation disclosed" for alf.io. Nothing may be called unseen.
+- A blind evaluation needs a fresh draw of families made after the
+  converter is frozen, by the frozen rule, from services no maker or
+  census has touched. That is a new target (🎯T16), and 🎯T1 should be
+  judged on that draw, not on alf.io.
+
+**Repairs sent to the clerk** (Grok 4.7; a change to a frozen corpus,
+so its own commit with the reason; one repair, one narrow check by
+another vendor's model, then the pass ends for the corpus as in J35):
+
+- R3-F3: two of the pilot's twenty replay entries (`6363e638`,
+  `eafbdaa7`) are refactors, so the walk stopped two commits early.
+- R3-F4: two dead links and stale "pilot" wording in the moved suite.
+- R3-F5: MeterSphere's source roots omit three plugin SDK modules
+  that ship in the runnable jar.
+
+**Repaired by me.** R3-F6: `make petclinic-rest-reference` exited 0
+when every oracle invocation failed, because its recipe chained
+commands with `;` and returned the status of the last cleanup. The
+recipe now starts with `set -e`. Checked the way the reviewer did
+(the Makefile run in an empty directory with `ORACLE_BIN=/usr/bin/false`):
+exit 0 before the change, exit 2 after. That run stopped at the first
+failing command, the jar's existence test, so it shows the recipe now
+stops on a failure, not that each of the five oracle commands was
+individually exercised.
+
+**Alternatives.** Reword criterion 2 to "the rule was written before
+the work" and mark the target achieved (rejected: it weakens a
+criterion to fit what happened); redraw the split now (rejected: the
+converter is not frozen, so a new draw would be contaminated the same
+way by the next round of rework).
+
+**Reversal cost.** None for the wording. If the owner prefers alf.io
+to stand as the 🎯T1 family despite the disclosure, 🎯T16 can be set
+aside and the caveat carried in every report instead.
+
+**Target change (made with the bullseye tools, 11 December 2026).**
+🎯T16 created and made a dependency of 🎯T1. No acceptance criterion
+of 🎯T1 or 🎯T3 was edited.

@@ -45,6 +45,7 @@ types:
     go: "*java.DayOfWeek"
     supers: [java/lang/Enum]
     members:
+      "from(Ljava/time/temporal/TemporalAccessor;)Ljava/time/DayOfWeek;": {go: "java.DayOfWeekFrom($0)"}
       MONDAY: {go: "java.DayOfWeekConst(0)"}
       TUESDAY: {go: "java.DayOfWeekConst(1)"}
       WEDNESDAY: {go: "java.DayOfWeekConst(2)"}
@@ -63,6 +64,8 @@ types:
     go: "*java.Month"
     supers: [java/lang/Enum]
     members:
+      "firstMonthOfQuarter()Ljava/time/Month;": {go: FirstMonthOfQuarter}
+      "minus(J)Ljava/time/Month;": {go: Minus}
       JANUARY: {go: "java.MonthConst(0)"}
       FEBRUARY: {go: "java.MonthConst(1)"}
       MARCH: {go: "java.MonthConst(2)"}
@@ -111,6 +114,12 @@ types:
     go: "*java.LocalDate"
     supers: [java/lang/Comparable, java/time/temporal/Temporal, java/time/chrono/ChronoLocalDate]
     members:
+      EPOCH: {go: "java.LocalDateEpoch"}
+      MIN: {go: "java.LocalDateMin"}
+      MAX: {go: "java.LocalDateMax"}
+      "ofYearDay(II)Ljava/time/LocalDate;": {go: "java.LocalDateOfYearDay($0, $1)"}
+      "plus(Ljava/time/temporal/TemporalAmount;)Ljava/time/LocalDate;": {go: PlusAmount}
+      "minus(Ljava/time/temporal/TemporalAmount;)Ljava/time/LocalDate;": {go: MinusAmount}
       "of(III)Ljava/time/LocalDate;": {go: "java.LocalDateOf($0, $1, $2)"}
       "of(ILjava/time/Month;I)Ljava/time/LocalDate;": {go: "java.LocalDateOfMonth($0, $1, $2)"}
       "ofEpochDay(J)Ljava/time/LocalDate;": {go: "java.LocalDateOfEpochDay($0)"}
@@ -159,6 +168,19 @@ types:
   java/time/Period:
     go: "*java.Period"
     members:
+      "plusYears(J)Ljava/time/Period;": {go: PlusYears}
+      "plusMonths(J)Ljava/time/Period;": {go: PlusMonths}
+      "plusDays(J)Ljava/time/Period;": {go: PlusDays}
+      "minusYears(J)Ljava/time/Period;": {go: MinusYears}
+      "minusMonths(J)Ljava/time/Period;": {go: MinusMonths}
+      "minusDays(J)Ljava/time/Period;": {go: MinusDays}
+      "withYears(I)Ljava/time/Period;": {go: WithYears}
+      "withMonths(I)Ljava/time/Period;": {go: WithMonths}
+      "withDays(I)Ljava/time/Period;": {go: WithDays}
+      ZERO: {go: "java.PeriodZero"}
+      "multipliedBy(I)Ljava/time/Period;": {go: MultipliedBy}
+      "normalized()Ljava/time/Period;": {go: Normalized}
+      "parse(Ljava/lang/CharSequence;)Ljava/time/Period;": {go: "java.PeriodParse($0)"}
       "of(III)Ljava/time/Period;": {go: "java.PeriodOf($0, $1, $2)"}
       "ofDays(I)Ljava/time/Period;": {go: "java.PeriodOfDays($0)"}
       "ofWeeks(I)Ljava/time/Period;": {go: "java.PeriodOfWeeks($0)"}
@@ -179,6 +201,7 @@ types:
     go: "*java.LocalTime"
     supers: [java/lang/Comparable, java/time/temporal/Temporal]
     members:
+      MAX: {go: "java.LocalTimeMax"}
       MIDNIGHT: {go: "java.LocalTimeMidnight()"}
       MIN: {go: "java.LocalTimeMidnight()"}
       NOON: {go: "java.LocalTimeNoon()"}
@@ -310,6 +333,7 @@ types:
     go: "*java.Duration"
     supers: [java/lang/Comparable, java/time/temporal/TemporalAmount]
     members:
+      "parse(Ljava/lang/CharSequence;)Ljava/time/Duration;": {go: "java.DurationParse($0)"}
       ZERO: {go: "java.DurationZero()"}
       "ofDays(J)Ljava/time/Duration;": {go: "java.DurationOfDays($0)"}
       "ofHours(J)Ljava/time/Duration;": {go: "java.DurationOfHours($0)"}
@@ -359,6 +383,7 @@ types:
   java/time/format/DateTimeFormatter:
     go: "*java.DateTimeFormatter"
     members:
+      BASIC_ISO_DATE: {go: "java.DateTimeFormatterBasicISODate"}
       ISO_LOCAL_DATE: {go: "java.DateTimeFormatterISOLocalDate"}
       ISO_DATE: {go: "java.DateTimeFormatterISOLocalDate"}
       ISO_LOCAL_TIME: {go: "java.DateTimeFormatterISOLocalTime"}

@@ -39,6 +39,8 @@ types:
     go: "*java.BigDecimal"
     supers: [java/lang/Number, java/lang/Comparable]
     members:
+      "ulp()Ljava/math/BigDecimal;": {go: Ulp}
+      "divideAndRemainder(Ljava/math/BigDecimal;)[Ljava/math/BigDecimal;": {go: DivideAndRemainder}
       ZERO: {go: "java.BigDecimalZero"}
       ONE: {go: "java.BigDecimalOne"}
       TWO: {go: "java.BigDecimalTwo"}
@@ -102,6 +104,11 @@ types:
     go: "*java.BigInteger"
     supers: [java/lang/Number, java/lang/Comparable]
     members:
+      "isProbablePrime(I)Z": {go: IsProbablePrime}
+      "modPow(Ljava/math/BigInteger;Ljava/math/BigInteger;)Ljava/math/BigInteger;": {go: ModPow}
+      "shiftLeft(I)Ljava/math/BigInteger;": {go: ShiftLeft}
+      "shiftRight(I)Ljava/math/BigInteger;": {go: ShiftRight}
+      "sqrt()Ljava/math/BigInteger;": {go: Sqrt}
       ZERO: {go: "java.BigIntegerZero"}
       ONE: {go: "java.BigIntegerOne"}
       TWO: {go: "java.BigIntegerTwo"}

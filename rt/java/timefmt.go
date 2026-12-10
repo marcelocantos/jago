@@ -95,7 +95,7 @@ func DateTimeFormatterOfPattern(pattern string) *DateTimeFormatter {
 			for j < len(pattern) && pattern[j] == c {
 				j++
 			}
-			if strings.IndexByte("yuMdHhmsSnaEL", c) < 0 {
+			if strings.IndexByte("yuMdHhmsSnaELQqD", c) < 0 {
 				panic(NewIllegalArgumentException("Unknown pattern letter: " + string(c)))
 			}
 			f.fields = append(f.fields, fmtField{letter: c, count: j - i})
@@ -182,6 +182,18 @@ func (f *DateTimeFormatter) format(d *LocalDate, t *LocalTime) string {
 			}
 		case 'd':
 			b.WriteString(pad(int64(needDate("DayOfMonth").day), fd.count))
+		case 'D':
+			b.WriteString(pad(int64(needDate("DayOfYear").GetDayOfYear()), fd.count))
+		case 'Q', 'q':
+			q := int64(needDate("QuarterOfYear").month-1)/3 + 1
+			switch {
+			case fd.count >= 4:
+				b.WriteString([]string{"1st quarter", "2nd quarter", "3rd quarter", "4th quarter"}[q-1])
+			case fd.count == 3:
+				b.WriteString("Q" + strconv.FormatInt(q, 10))
+			default:
+				b.WriteString(pad(q, fd.count))
+			}
 		case 'E':
 			dow := needDate("DayOfWeek").GetDayOfWeek().ordinal
 			if fd.count >= 4 {

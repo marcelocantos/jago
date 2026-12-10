@@ -81,6 +81,7 @@ annotation_participants:
     - org/springframework/boot/autoconfigure/EnableAutoConfiguration
     - org/springframework/boot/context/properties/EnableConfigurationProperties
     - org/springframework/boot/context/properties/ConfigurationPropertiesScan
+    - org/springframework/boot/context/properties/ConfigurationProperties
   runtime-extension:
     - org/springframework/web/bind/annotation/ControllerAdvice
     - org/aspectj/lang/annotation/Aspect
@@ -90,6 +91,44 @@ annotation_participants:
     - javax/servlet/annotation/WebFilter
     - javax/servlet/annotation/WebListener
     - javax/servlet/annotation/WebServlet
+
+  # The framework installs a callback on the class's own methods at
+  # start-up: a schedule, an event or message listener, a lifecycle
+  # callback, or advice it weaves around the annotated methods. The
+  # class implements no extension interface; the annotation is the
+  # registration.
+  annotated-callback:
+    - org/springframework/scheduling/annotation/Scheduled
+    - org/springframework/scheduling/annotation/Schedules
+    - org/springframework/scheduling/annotation/Async
+    - org/springframework/context/event/EventListener
+    - org/springframework/transaction/event/TransactionalEventListener
+    - org/springframework/jms/annotation/JmsListener
+    - org/springframework/kafka/annotation/KafkaListener
+    - org/springframework/kafka/annotation/KafkaHandler
+    - org/springframework/amqp/rabbit/annotation/RabbitListener
+    - org/springframework/amqp/rabbit/annotation/RabbitHandler
+    - org/springframework/messaging/handler/annotation/MessageMapping
+    - jakarta/annotation/PostConstruct
+    - jakarta/annotation/PreDestroy
+    - javax/annotation/PostConstruct
+    - javax/annotation/PreDestroy
+    - org/springframework/transaction/annotation/Transactional
+    - jakarta/transaction/Transactional
+    - javax/transaction/Transactional
+    - org/springframework/cache/annotation/Cacheable
+    - org/springframework/cache/annotation/CacheEvict
+    - org/springframework/cache/annotation/CachePut
+    - org/springframework/cache/annotation/Caching
+    - org/springframework/security/access/prepost/PreAuthorize
+    - org/springframework/security/access/prepost/PostAuthorize
+    - org/springframework/security/access/prepost/PreFilter
+    - org/springframework/security/access/prepost/PostFilter
+    - org/springframework/security/access/annotation/Secured
+    - jakarta/annotation/security/RolesAllowed
+    - javax/annotation/security/RolesAllowed
+    - org/springframework/validation/annotation/Validated
+    - org/springframework/retry/annotation/Retryable
 
 # Annotations that make the framework scan packages for components.
 scan_annotations:

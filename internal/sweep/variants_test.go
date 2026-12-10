@@ -7,6 +7,7 @@ import (
 	"archive/zip"
 	"bytes"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -786,5 +787,252 @@ func TestResourcesAreScannedWhateverTheirEncodingOrSize(t *testing.T) {
 		if !contains(rep.KeptLibrary, want) {
 			t.Errorf("%s is named by a resource and not kept: %v", want, rep.KeptLibrary)
 		}
+	}
+}
+
+// The cases of the round 13 review.
+
+// scanStubs adds to the framework stubs the declarations the scan and
+// callback cases compile against.
+func scanStubs(t *testing.T) string {
+	t.Helper()
+	base := springStubs(t)
+	ann := func(pkg, name, body string) (string, string) {
+		return strings.ReplaceAll(pkg, ".", "/") + "/" + name + ".java",
+			"package " + pkg + "; import java.lang.annotation.*; @Retention(RetentionPolicy.RUNTIME) public @interface " + name + " { " + body + " }"
+	}
+	sources := map[string]string{}
+	add := func(path, src string) { sources[path] = src }
+	add(ann("org.springframework.context.annotation", "ComponentScan", "String[] value() default {}; String[] basePackages() default {}; Class<?>[] basePackageClasses() default {};"))
+	add(ann("org.springframework.context.annotation", "Import", "Class<?>[] value();"))
+	add(ann("org.springframework.scheduling.annotation", "Scheduled", "String cron() default \"\";"))
+	add(ann("org.springframework.scheduling.annotation", "Async", ""))
+	add(ann("jakarta.annotation", "PostConstruct", ""))
+	add(ann("org.springframework.boot.context.properties", "ConfigurationProperties", "String prefix() default \"\";"))
+	add(ann("org.springframework.stereotype", "Repository", ""))
+	extra := compiled(t, sources, "")
+	dir := t.TempDir()
+	if err := os.CopyFS(dir, os.DirFS(base)); err != nil {
+		t.Fatal(err)
+	}
+	for name, data := range extra {
+		p := filepath.Join(dir, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return dir
+}
+
+// pantryJar is a dependency with a configuration class whose factory
+// method calls the framework, and a marker class beside it.
+func pantryJar(t *testing.T, stubs string) []byte {
+	t.Helper()
+	lib := compiled(t, map[string]string{
+		"pantry/Tag.java": `package pantry; public interface Tag { }`,
+		"pantry/Pan.java": `package pantry; @org.springframework.context.annotation.Configuration public class Pan { @org.springframework.context.annotation.Bean public String dish() { return org.springframework.util.StringUtils.trimAllWhitespace("Pine Apple"); } }`,
+	}, stubs)
+	var entries []zipEntry
+	for name, data := range lib {
+		entries = append(entries, zipEntry{name, data})
+	}
+	return zipOf(t, entries)
+}
+
+// @ComponentScan(basePackageClasses = pantry.Tag.class): the package
+// of the marker class is scanned.
+func TestScanByMarkerClassKeepsThePackage(t *testing.T) {
+	stubs := scanStubs(t)
+	lib := pantryJar(t, stubs)
+	libDir := t.TempDir()
+	os.WriteFile(filepath.Join(libDir, "pantry.jar"), lib, 0o644)
+	app := compiled(t, map[string]string{
+		"entry/Start.java": `package entry; @org.springframework.context.annotation.Configuration @org.springframework.context.annotation.ComponentScan(basePackageClasses = pantry.Tag.class) public class Start { }`,
+	}, stubs+string(os.PathListSeparator)+filepath.Join(libDir, "pantry.jar"))
+	rep := sweepJar(t, bootJar(t, app, "pantry.jar", lib))
+	if !contains(rep.KeptLibrary, "pantry/Pan") {
+		t.Errorf("pantry/Pan is in the marker class's package and not kept: %v", rep.KeptLibrary)
+	}
+	if !memberListed(rep, "org/springframework/util/StringUtils.trimAllWhitespace", "pantry/Pan") {
+		t.Error("the framework call in pantry/Pan is not a seam member")
+	}
+}
+
+// @ComponentScan(basePackages = "${review.scan}"): the package comes
+// from configuration. The scan is an open primitive whatever the
+// archive says; when a resource of the application or the
+// placeholder's default gives the value, the package is kept too.
+func TestScanByPlaceholder(t *testing.T) {
+	stubs := scanStubs(t)
+	lib := pantryJar(t, stubs)
+	scanApp := func(placeholder string) map[string][]byte {
+		return compiled(t, map[string]string{
+			"entry/Start.java": `package entry; @org.springframework.context.annotation.Configuration @org.springframework.context.annotation.ComponentScan(basePackages = "` + placeholder + `") public class Start { }`,
+		}, stubs)
+	}
+	openScan := func(rep *Report) bool {
+		for _, p := range rep.Primitives {
+			if p.Class == "entry/Start" && p.Category == "component-scan" && p.Status == StatusOpen {
+				return true
+			}
+		}
+		return false
+	}
+
+	// The value is given only when the service is started.
+	rep := sweepJar(t, bootJar(t, scanApp("${review.scan}"), "pantry.jar", lib))
+	if !openScan(rep) {
+		t.Error("a scan of packages named by configuration is not an open primitive")
+	}
+
+	// The placeholder's default names the package.
+	rep = sweepJar(t, bootJar(t, scanApp("${review.scan:pantry}"), "pantry.jar", lib))
+	if !openScan(rep) || !contains(rep.KeptLibrary, "pantry/Pan") {
+		t.Errorf("default value: open scan %v, kept %v", openScan(rep), rep.KeptLibrary)
+	}
+
+	// A resource of the application gives the value.
+	app := scanApp("${review.scan}")
+	entries := []zipEntry{
+		{"META-INF/MANIFEST.MF", []byte("Manifest-Version: 1.0\r\n\r\n")},
+		{"BOOT-INF/classes/entry/Start.class", app["entry/Start.class"]},
+		{"BOOT-INF/classes/application.properties", []byte("server.port=8080\nreview.scan = pantry\n")},
+		{"BOOT-INF/lib/pantry.jar", lib},
+	}
+	path := filepath.Join(t.TempDir(), "app.jar")
+	if err := os.WriteFile(path, zipOf(t, entries), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	rep = sweepJar(t, path)
+	if !openScan(rep) || !contains(rep.KeptLibrary, "pantry/Pan") {
+		t.Errorf("packaged property: open scan %v, kept %v", openScan(rep), rep.KeptLibrary)
+	}
+}
+
+// Spring treats a class as a configuration source for a factory
+// method its superclass declares, for a default method of an
+// interface it implements, and for an import declared on either.
+func TestInheritedConfigurationMakesAParticipant(t *testing.T) {
+	stubs := scanStubs(t)
+	app := compiled(t, map[string]string{
+		"role/Parent.java":      `package role; public class Parent { @org.springframework.context.annotation.Bean public String inheritedDish() { return "parent"; } }`,
+		"role/Child.java":       `package role; public class Child extends Parent { }`,
+		"role/Contract.java":    `package role; public interface Contract { @org.springframework.context.annotation.Bean default String interfaceDish() { return "interface"; } }`,
+		"role/Implementor.java": `package role; public class Implementor implements Contract { }`,
+		"role/Imported.java":    `package role; public class Imported { }`,
+		"role/Enabled.java":     `package role; @org.springframework.context.annotation.Import(Imported.class) public interface Enabled { }`,
+		"role/Impl.java":        `package role; public class Impl implements Enabled { }`,
+		"role/Plain.java":       `package role; public class Plain { }`,
+	}, stubs)
+	entries := []zipEntry{{"META-INF/MANIFEST.MF", []byte("Manifest-Version: 1.0\r\n\r\n")}}
+	for name, data := range app {
+		entries = append(entries, zipEntry{"BOOT-INF/classes/" + name, data})
+	}
+	path := filepath.Join(t.TempDir(), "app.jar")
+	if err := os.WriteFile(path, zipOf(t, entries), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	got := participantsOf(sweepJar(t, path))
+	t.Logf("participants %v", got)
+	for _, class := range []string{"role/Parent", "role/Child", "role/Contract", "role/Implementor", "role/Enabled", "role/Impl"} {
+		if got[class] != "definition-phase" {
+			t.Errorf("%s: participant kind %q, want definition-phase", class, got[class])
+		}
+	}
+	if _, ok := got["role/Plain"]; ok {
+		t.Error("role/Plain inherits nothing and is a participant")
+	}
+}
+
+// Hosts of callbacks the framework installs from an annotation, a
+// configuration-properties class, and a class of two kinds at once.
+func TestAnnotatedCallbackHostsAreParticipants(t *testing.T) {
+	stubs := scanStubs(t)
+	app := compiled(t, map[string]string{
+		"job/CouponJob.java":   `package job; public class CouponJob { @org.springframework.scheduling.annotation.Scheduled(cron = "0 0 * * * *") public void check() {} }`,
+		"job/Notify.java":      `package job; public class Notify { @org.springframework.scheduling.annotation.Async public void send() {} }`,
+		"job/TaskService.java": `package job; public class TaskService { @jakarta.annotation.PostConstruct private void init() {} }`,
+		"job/Props.java":       `package job; @org.springframework.boot.context.properties.ConfigurationProperties(prefix = "shop") public class Props { }`,
+		"job/Both.java":        `package job; @org.springframework.context.annotation.Configuration public class Both { @org.springframework.scheduling.annotation.Scheduled public void tick() {} }`,
+	}, stubs)
+	entries := []zipEntry{{"META-INF/MANIFEST.MF", []byte("Manifest-Version: 1.0\r\n\r\n")}}
+	for name, data := range app {
+		entries = append(entries, zipEntry{"BOOT-INF/classes/" + name, data})
+	}
+	path := filepath.Join(t.TempDir(), "app.jar")
+	if err := os.WriteFile(path, zipOf(t, entries), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	rep := sweepJar(t, path)
+	got := participantsOf(rep)
+	t.Logf("participants %v", got)
+	for class, kind := range map[string]string{
+		"job/CouponJob":   "annotated-callback",
+		"job/Notify":      "annotated-callback",
+		"job/TaskService": "annotated-callback",
+		"job/Props":       "definition-phase",
+		"job/Both":        "definition-phase",
+	} {
+		if got[class] != kind {
+			t.Errorf("%s: participant kind %q, want %q", class, got[class], kind)
+		}
+	}
+	for _, p := range rep.Participants {
+		if p.Class == "job/Both" && !(contains(p.Kinds, "definition-phase") && contains(p.Kinds, "annotated-callback")) {
+			t.Errorf("job/Both is a configuration class and a scheduled host; kinds %v", p.Kinds)
+		}
+	}
+}
+
+// An annotation on the module descriptor is read by reflection like
+// any other; its type is a seam type.
+func TestModuleDescriptorAnnotationIsASeamType(t *testing.T) {
+	run := func(args ...string) {
+		t.Helper()
+		if msg, err := exec.Command(javac(t), args...).CombinedOutput(); err != nil {
+			t.Fatalf("javac %v: %v\n%s", args, err, msg)
+		}
+	}
+	// The annotation in a module of its own, so that the application's
+	// module descriptor can name it.
+	annSrc, annOut := t.TempDir(), filepath.Join(t.TempDir(), "org.jspecify")
+	writeSources(t, annSrc, map[string]string{
+		"module-info.java":                         `module org.jspecify { exports org.jspecify.annotations; }`,
+		"org/jspecify/annotations/NullMarked.java": `package org.jspecify.annotations; import java.lang.annotation.*; @Retention(RetentionPolicy.RUNTIME) @Target({ElementType.MODULE, ElementType.TYPE}) public @interface NullMarked { }`,
+	})
+	run("-d", annOut, "--release", "17", filepath.Join(annSrc, "module-info.java"), filepath.Join(annSrc, "org", "jspecify", "annotations", "NullMarked.java"))
+
+	src, out := t.TempDir(), t.TempDir()
+	writeSources(t, src, map[string]string{
+		"module-info.java":  `@org.jspecify.annotations.NullMarked module review.position { requires org.jspecify; }`,
+		"modular/Main.java": `package modular; public class Main { public static void main(String[] a) {} }`,
+	})
+	run("-d", out, "--release", "17", "--module-path", filepath.Dir(annOut), filepath.Join(src, "module-info.java"), filepath.Join(src, "modular", "Main.java"))
+
+	rep := sweepJar(t, out)
+	found := false
+	for _, st := range rep.SeamTypes {
+		found = found || st.Type == "org/jspecify/annotations/NullMarked"
+	}
+	if !found {
+		t.Error("org/jspecify/annotations/NullMarked, on the module descriptor, is not a seam type")
+	}
+}
+
+// A dependency jar no kept code leads to is listed, not swept.
+func TestUnreferencedLibraryIsListed(t *testing.T) {
+	lib := zipOf(t, []zipEntry{{"drv/Driver.class", initBody(t, "drv/Driver")}})
+	app := compiled(t, map[string]string{
+		"app/Main.java": `package app; public class Main { public static void main(String[] a) {} }`,
+	}, "")
+	rep := sweepJar(t, bootJar(t, app, "driver.jar", lib))
+	if len(rep.UnreferencedLibraries) != 1 || rep.UnreferencedLibraries[0].Jar != "driver.jar" || rep.UnreferencedLibraries[0].Classes != 1 {
+		t.Errorf("unreferenced libraries %+v, want driver.jar with one class", rep.UnreferencedLibraries)
+	}
+	if len(forNameSites(rep)) != 0 {
+		t.Error("a library no kept code leads to was swept")
 	}
 }

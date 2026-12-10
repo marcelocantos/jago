@@ -45,8 +45,24 @@ type Report struct {
 	// reverse.
 	JDKMembers  []SeamMember `json:"jdk_members"`
 	KeptLibrary []string     `json:"kept_library_classes"`
-	Missing     []string     `json:"missing_classes"`
-	Skipped     []string     `json:"unparsed_class_files"`
+	// UnreferencedLibraries are the dependency jars that hold classes
+	// outside every framework and the JDK, none of which is kept: no
+	// code or resource of the application leads to them. They run only
+	// if a framework's own code uses them (the Redis driver behind
+	// Spring Data's auto-configuration), and are replaced with it;
+	// their internals are not swept. Listed so that the boundary is
+	// visible.
+	UnreferencedLibraries []UnreferencedLibrary `json:"unreferenced_libraries"`
+	Missing               []string              `json:"missing_classes"`
+	Skipped               []string              `json:"unparsed_class_files"`
+}
+
+// UnreferencedLibrary is one dependency jar no kept code leads to.
+type UnreferencedLibrary struct {
+	Jar string `json:"jar"`
+	// Classes is how many of its classes are outside every framework
+	// and the JDK.
+	Classes int `json:"classes"`
 }
 
 // Summary counts the report.
@@ -117,7 +133,11 @@ type SeamMember struct {
 // definition phase or extends the framework.
 type Participant struct {
 	Class string `json:"class"`
-	Kind  string `json:"kind"`
+	// Kind is the first of the class's kinds in the order of the
+	// definition phase first; Kinds lists every one, since a class may
+	// be a repository and conditional, or a filter and a bean reader.
+	Kind  string   `json:"kind"`
+	Kinds []string `json:"kinds,omitempty"`
 	// Via lists the framework types or registration files that make it
 	// a participant.
 	Via []string `json:"via"`
@@ -281,8 +301,26 @@ func Run(app *appjar.App, cat *packs.Catalog, model *packs.Model) *Report {
 			}
 		}
 	}
+	// The module descriptor carries annotations and nothing else the
+	// sweep reads.
+	if d := app.ModuleDescriptor; d != nil {
+		w := Where{Class: moduleDescriptor}
+		s.noteAnnotations(moduleDescriptor, d.Annotations, noteType)
+		s.annotationMembers(d.Annotations, w, members, func(t, use string) { noteType(moduleDescriptor, t, use) })
+	}
 	for _, name := range s.keptNames() {
 		e := app.Classes[name]
+		// A scan whose packages come from configuration: which
+		// classes it brings in is decided when the service starts.
+		if s.scans(name) {
+			for _, body := range s.bodies(name) {
+				for _, str := range annotationStrings(body) {
+					if strings.Contains(str, "${") {
+						rep.Primitives = append(rep.Primitives, Primitive{Where: Where{Class: name}, Primitive: "component scan of packages named by configuration: " + str, Category: "component-scan", Status: StatusOpen})
+					}
+				}
+			}
+		}
 		sweepBody(name, e.Origin, e.Class, "")
 		for _, v := range app.Variants[name] {
 			sweepBody(name, e.Origin, v.Class, v.Label)
@@ -349,6 +387,18 @@ func Run(app *appjar.App, cat *packs.Catalog, model *packs.Model) *Report {
 		rep.Primitives = []Primitive{}
 	}
 	sort.Strings(rep.KeptLibrary)
+	perJar, keptInJar := map[string]int{}, map[string]bool{}
+	for _, name := range s.libClasses {
+		jar := app.Classes[name].Origin
+		perJar[jar]++
+		keptInJar[jar] = keptInJar[jar] || s.kept[name]
+	}
+	rep.UnreferencedLibraries = []UnreferencedLibrary{}
+	for _, jar := range sortedKeys(keptInJar) {
+		if !keptInJar[jar] {
+			rep.UnreferencedLibraries = append(rep.UnreferencedLibraries, UnreferencedLibrary{Jar: jar, Classes: perJar[jar]})
+		}
+	}
 	rep.Missing = sortedKeys(s.missing)
 	sort.Strings(rep.Skipped)
 	s.summarise(rep)
@@ -798,8 +848,8 @@ func (s *sweeper) metaAnnotations(name string) []string {
 
 // participant reports a kept class with a framework supertype.
 func (s *sweeper) participant(name string, extKind map[string]string) *Participant {
-	rank := map[string]int{"definition-phase": 0, "container-access": 1, "runtime-extension": 2, "data-repository": 3, "lifecycle": 4, "exception": 5, "unclassified": 6}
-	kind := ""
+	rank := map[string]int{"definition-phase": 0, "container-access": 1, "runtime-extension": 2, "data-repository": 3, "lifecycle": 4, "annotated-callback": 5, "exception": 6, "unclassified": 7}
+	kinds := map[string]bool{}
 	via := map[string]bool{}
 	any := false
 	for _, sup := range s.supers(name) {
@@ -807,33 +857,30 @@ func (s *sweeper) participant(name string, extKind map[string]string) *Participa
 			continue
 		}
 		any = true
-		k, ok := extKind[sup]
-		if !ok {
-			continue
-		}
-		via[sup] = true
-		if kind == "" || rank[k] < rank[kind] {
-			kind = k
+		if k, ok := extKind[sup]; ok {
+			via[sup] = true
+			kinds[k] = true
 		}
 	}
 	// By annotation: a configuration class, an advice, an aspect take
-	// part without implementing anything.
-	for _, ann := range s.metaAnnotations(name) {
-		k, ok := s.annKind[ann]
-		if !ok {
-			continue
-		}
-		any = true
-		via[ann] = true
-		if kind == "" || rank[k] < rank[kind] {
-			kind = k
+	// part without implementing anything. The annotations of the
+	// class's supertypes in the archive count: Spring was measured
+	// treating a class as a configuration source for a factory method
+	// or an import its superclass or an interface declares.
+	for _, owner := range append([]string{name}, s.supers(name)...) {
+		for _, ann := range s.metaAnnotations(owner) {
+			if k, ok := s.annKind[ann]; ok {
+				any = true
+				via[ann] = true
+				kinds[k] = true
+			}
 		}
 	}
 	if !any {
 		return nil
 	}
-	if kind == "" {
-		kind = "unclassified"
+	if len(kinds) == 0 {
+		kinds["unclassified"] = true
 		// Name the nearest framework supertypes.
 		for _, c := range s.bodies(name) {
 			for _, d := range append([]string{c.Super}, c.Interfaces...) {
@@ -850,6 +897,9 @@ func (s *sweeper) participant(name string, extKind map[string]string) *Participa
 			}
 		}
 	}
+	all := sortedKeys(kinds)
+	sort.SliceStable(all, func(i, j int) bool { return rank[all[i]] < rank[all[j]] })
+	kind := all[0]
 	names := map[string]bool{}
 	for _, c := range s.bodies(name) {
 		for _, str := range c.ConstantStrings() {
@@ -858,7 +908,11 @@ func (s *sweeper) participant(name string, extKind map[string]string) *Participa
 			}
 		}
 	}
-	return &Participant{Class: name, Kind: kind, Via: sortedKeys(via), Names: sortedKeys(names)}
+	p := &Participant{Class: name, Kind: kind, Via: sortedKeys(via), Names: sortedKeys(names)}
+	if len(all) > 1 {
+		p.Kinds = all
+	}
+	return p
 }
 
 // registered reports kept classes named by the registration files the
@@ -995,6 +1049,70 @@ func (s *sweeper) classNamesIn(data []byte) []string {
 		try(strings.TrimSuffix(tok, ".class"))
 		if rest, ok := strings.CutPrefix(tok, "L"); ok {
 			try(rest)
+		}
+	}
+	return out
+}
+
+// moduleDescriptor names the application's module-info in a report.
+const moduleDescriptor = "module-info"
+
+// scans reports whether a class carries a scanning annotation, on
+// itself or through another annotation.
+func (s *sweeper) scans(name string) bool {
+	for _, ann := range s.metaAnnotations(name) {
+		if slices.Contains(s.cat.ScanAnnotations, ann) {
+			return true
+		}
+	}
+	return false
+}
+
+// placeholderValues returns what the archive itself says a text's
+// ${key} and ${key:default} placeholders stand for: each default, and
+// each value a resource of the application gives the key as
+// "key=value" or "key: value". A value given only when the service is
+// started is not in the archive; the scan that uses it is reported as
+// an open primitive.
+func (s *sweeper) placeholderValues(text string) []string {
+	var out []string
+	for rest := text; ; {
+		i := strings.Index(rest, "${")
+		if i < 0 {
+			break
+		}
+		rest = rest[i+2:]
+		j := strings.IndexByte(rest, '}')
+		if j < 0 {
+			break
+		}
+		key, def, hasDefault := strings.Cut(rest[:j], ":")
+		rest = rest[j+1:]
+		if hasDefault {
+			out = append(out, strings.Split(def, ",")...)
+		}
+		if key == "" {
+			continue
+		}
+		for _, data := range s.app.Resources {
+			for from := 0; ; {
+				k := bytes.Index(data[from:], []byte(key))
+				if k < 0 {
+					break
+				}
+				from += k + len(key)
+				line := data[from:]
+				if n := bytes.IndexAny(line, "\r\n"); n >= 0 {
+					line = line[:n]
+				}
+				value := strings.TrimLeft(string(line), " \t")
+				if value == "" || (value[0] != '=' && value[0] != ':') {
+					continue
+				}
+				for _, v := range strings.Split(value[1:], ",") {
+					out = append(out, strings.Trim(v, " \t\"'"))
+				}
+			}
 		}
 	}
 	return out
@@ -1197,12 +1315,23 @@ func (s *sweeper) closeKept() {
 		// A class that carries a scanning annotation, directly or
 		// through another annotation, has its own package scanned:
 		// the modules of a multi-module application are found so.
-		for _, ann := range s.metaAnnotations(name) {
-			if slices.Contains(s.cat.ScanAnnotations, ann) {
-				if i := strings.LastIndexByte(name, '/'); i > 0 {
-					refs = append(refs, s.underPackage(name[:i])...)
+		if s.scans(name) {
+			if i := strings.LastIndexByte(name, '/'); i > 0 {
+				refs = append(refs, s.underPackage(name[:i])...)
+			}
+			// The packages may also be given as marker classes
+			// (basePackageClasses) or through a placeholder.
+			for _, body := range bodies {
+				for _, class := range annotationClasses(body.Annotations) {
+					if i := strings.LastIndexByte(class, '/'); i > 0 {
+						refs = append(refs, s.underPackage(class[:i])...)
+					}
 				}
-				break
+				for _, str := range annotationStrings(body) {
+					for _, value := range s.placeholderValues(str) {
+						refs = append(refs, s.underPackage(value)...)
+					}
+				}
 			}
 		}
 		for i, ref := range refs {

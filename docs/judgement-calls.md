@@ -398,6 +398,31 @@ annotation absent from those lists that makes a class take part is
 the next finding of this kind; the seam lists still report the
 annotation's type as open, so it is not silent.
 
+**After round 13 (`docs/reviews/T4-review-round13.md`, Astra):** round
+12's defects are fixed (all 2,268 annotation references of
+spring-petclinic-rest are now listed), and on two more real services
+(mall-admin, litemall) the reviewer found no framework type or member
+of the applications' own code missing. What it found, and what I did:
+
+- A scan given by marker classes (`basePackageClasses`) or by a
+  placeholder (`${review.scan}`): the marker's package is now scanned;
+  a placeholder's default and any value an application resource gives
+  the key are used; and a scan whose packages come from configuration
+  is always an open primitive, because a value given when the service
+  starts is not in the archive.
+- Configuration a class inherits (a factory method of its superclass,
+  a default method or an import on an interface): annotations of
+  supertypes now count.
+- An annotation on the module descriptor: read.
+- Hosts of callbacks the framework installs from an annotation
+  (`@Scheduled`, `@Async`, `@PostConstruct`, listeners, declarative
+  transactions, caching and security) and configuration-properties
+  classes: a new participant kind, `annotated-callback`, and a
+  participant now lists every kind it has, not only the first.
+- **Libraries only the framework instantiates** (mall-admin: Lettuce
+  and Gson objects created by Boot's own auto-configuration, with
+  Netty calls inside): **not fixed; defined.** See J31.
+
 **Entry points the primitives list does not classify, by name**
 (round 3 and round 4 judged these disclosed limits; each now appears
 in `jdk_members` as open unless a model entry covers it): other `java.lang.Class` methods
@@ -1116,3 +1141,63 @@ important design question this pass has raised about the faithful
 lane, and it is the owner's.
 
 **Reversal cost.** None for the choice taken.
+
+## J31. What "kept code" excludes: libraries only the framework uses
+
+**Question.** Round 13 of the sweep review measured, on mall-admin,
+four beans that Spring Boot's own auto-configuration creates from
+dependency classes outside the replaced frameworks: Lettuce's
+`DefaultClientResources`, a `Gson`, a `GsonBuilder`, Lettuce's
+`MicrometerOptions`. Their constructors and static initialisers ran,
+with 21 calls into Netty among them, and none is in the sweep's lists
+because no kept class refers to Lettuce or Gson. The reviewer counted
+them as defects (my own brief had said "any class Spring registered
+from a dependency jar that the tool did not keep is a defect", meaning
+scanned packages, and the reviewer applied it as written). Are they?
+
+**Choice.** No, by a definition I am now stating rather than leaving
+implied. T4's first criterion is about "kept code". Kept code is the
+application's own code and whatever dependency code the application's
+code or resources lead to. A library that only a replaced framework's
+code leads to (the Redis driver behind Spring Data's
+auto-configuration, the JSON library Boot configures because it is on
+the class path) is part of how that framework is implemented. When
+the framework is replaced, so is its choice of driver; the Go pack
+does not run Lettuce. What the application sees of it is a framework
+bean, and the place where that is decided is the wiring (🎯T8): the
+bean is one Go provides, or the binary refuses the configuration.
+Listing Lettuce's internals as decision points of the application
+would produce thousands of sites nobody would ever decide.
+
+So that the boundary is not silent, the sweep now reports
+`unreferenced_libraries`: every dependency jar that holds classes
+outside the frameworks and the JDK and has none kept (26 on
+mall-admin, Lettuce and Gson among them; 17 on PetClinic).
+
+**Why this is not weakening the criterion.** The criterion's words
+are unchanged, and J7 has defined kept code this way since round 1
+("the application's classes and every dependency class outside the
+replaced frameworks that they reach"). What is new is saying what
+follows for a library the framework reaches and the application does
+not, and making the excluded jars visible. The reviewer's contrary
+reading is on the record in its report, and the next round is asked
+to judge the definition itself, not only cases under it.
+
+**Alternatives.** Keep every non-framework class a registered
+auto-configuration refers to: sound in the default-deny sense, and it
+would make every Spring Boot application's report carry the internals
+of its connection pool, its Redis and JDBC drivers and its metrics
+library. Add those libraries to the catalogue as frameworks: right
+for a driver (it is replaced), wrong for a library the application
+may also use directly, which would then need a pack instead of being
+translated.
+
+**Risk.** A library the framework instantiates may change what the
+application observes in a way no pack reproduces (a Gson bean the
+application injects through an interface type, an exotic driver
+setting). The application's reference to the bean's type is then a
+seam or kept reference and is listed; a behaviour reached through no
+reference at all is the residue.
+
+**Reversal cost.** Low: a rule in the kept-closure, and a noisier
+report.

@@ -81,6 +81,10 @@ type App struct {
 	// ModuleInfo is set when the application has a module-info class,
 	// which is not loaded as a class.
 	ModuleInfo bool
+	// ModuleDescriptor is the application's parsed module-info class,
+	// nil when it has none. It is not in Classes: it is no class of
+	// the application's code, but it carries annotations.
+	ModuleDescriptor *classfile.Class
 	// Variants are the alternative bodies of classes, by internal
 	// name, in the order found. Anything that must not miss code a
 	// JVM can run (the sweep) reads them as well as Classes.
@@ -357,6 +361,11 @@ func (app *App) add(name string, data []byte, origin string) {
 	if name == "module-info.class" || strings.HasSuffix(name, "/module-info.class") || strings.HasPrefix(name, "META-INF/versions/") {
 		if origin == OriginApp && name == "module-info.class" {
 			app.ModuleInfo = true
+			// The descriptor is a class file; its annotations are read
+			// by reflection like any other (Module.getAnnotations).
+			if c, err := classfile.Parse(data); err == nil {
+				app.ModuleDescriptor = c
+			}
 		}
 		return
 	}

@@ -25,7 +25,7 @@ func (m *hashMapBase) afterNodeAccess(e *hashNode) {
 		return
 	}
 	switch {
-	case m.putMode == putLast && m.tail != e:
+	case (m.putMode == putLast || m.putMode == putNorm && m.accessOrder) && m.tail != e:
 		b, a := e.before, e.after
 		e.after = nil
 		if b == nil {
@@ -294,8 +294,11 @@ func (r *reverseMap) SequencedValues() Collection {
 func (r *reverseMap) SequencedEntrySet() Collection {
 	return r.seqView(viewEntries, true)
 }
-func (r *reverseMap) Equals(o any) bool { return o == any(r) || mapEquals(r, o) }
-func (r *reverseMap) HashCode() int32   { return mapHashCode(r) }
+// Equals and HashCode are the base map's (measured: the view equals
+// itself only through the base, so in access order comparing the view
+// with itself is a ConcurrentModificationException).
+func (r *reverseMap) Equals(o any) bool { return r.LinkedHashMap.Equals(o) }
+func (r *reverseMap) HashCode() int32   { return r.LinkedHashMap.HashCode() }
 func (r *reverseMap) ToString() string  { return mapToString(r) }
 func (r *reverseMap) ForEach(f BiConsumer) {
 	needFn(f == nil)

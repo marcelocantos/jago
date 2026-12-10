@@ -153,7 +153,12 @@ func MapOf(kv []any) Map {
 func MapOfEntries(entries []any) Map {
 	kv := make([]any, 0, 2*len(entries))
 	for _, e := range entries {
-		requireNonNull(e == nil)
+		if e == nil {
+			if len(entries) == 1 {
+				panic(NewNullPointerException(`Cannot invoke "java.util.Map$Entry.getKey()" because "entries[0]" is null`))
+			}
+			panic(NewNullPointerException(`Cannot invoke "java.util.Map$Entry.getKey()" because "entry" is null`))
+		}
 		en := e.(MapEntry)
 		kv = append(kv, en.GetKey(), en.GetValue())
 	}
@@ -267,6 +272,13 @@ func (m *immMap) EntrySet() Set {
 		return &immSet{es: es, twelve: true}
 	}
 	return &immMapEntrySet{m: m, es: es}
+}
+
+// MapEntryKV is Map.entry(k, v): a KeyValueHolder, nulls rejected.
+func MapEntryKV(k, v any) MapEntry {
+	requireNonNull(k == nil)
+	requireNonNull(v == nil)
+	return &immEntry{k, v}
 }
 
 // immEntry is java.util.KeyValueHolder: the immutable entry of Map.of.

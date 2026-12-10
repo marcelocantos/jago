@@ -320,6 +320,10 @@ type enumMapEntry struct {
 	index int
 }
 
+var enumMapEntryClass = jdkClass("java.util.EnumMap$EntryIterator$Entry", KindClass)
+
+func (e *enumMapEntry) Class_() *Class { return enumMapEntryClass }
+
 func (e *enumMapEntry) check() {
 	if e.index < 0 {
 		panic(NewIllegalStateException("Entry was removed"))

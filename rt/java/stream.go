@@ -17,9 +17,26 @@ type Stream struct {
 	// size is the exact element count when it is known without
 	// running the pipeline, or -1. count() uses it, as the JDK does
 	// for a SIZED pipeline, and then does not run the stages.
-	size   int64
-	linked bool
-	close  []Runnable
+	// lazySize: the size of a collection's stream is bound at the
+	// terminal operation (the JDK's IteratorSpliterator makes the
+	// iterator, then asks the size); size is then sizeLazy.
+	size     int64
+	lazySize func() int64
+	linked   bool
+	close    []Runnable
+}
+
+// sizeLazy marks a size the terminal operation binds (lazySize).
+const sizeLazy = -3
+
+// knownSize is the size a terminal operation sees: bound now if it is
+// lazy.
+func (s *Stream) knownSize() int64 {
+	if s.size == sizeLazy {
+		s.size = s.lazySize()
+		s.lazySize = nil
+	}
+	return s.size
 }
 
 var optionalClass = jdkClass("java.util.Optional", KindClass)
@@ -37,7 +54,12 @@ func (s *Stream) use() {
 
 func (s *Stream) derive(next func() (any, bool), size int64) *Stream {
 	s.use()
-	return &Stream{next: next, size: size, close: s.close}
+	d := &Stream{next: next, size: size, close: s.close}
+	if size == sizeLazy {
+		// A stage that keeps the size: the parent's, bound later.
+		d.lazySize = s.knownSize
+	}
+	return d
 }
 
 func streamOfSlice(a []any) *Stream {
@@ -53,11 +75,7 @@ func streamOfSlice(a []any) *Stream {
 
 func streamOfIterable(c Iterable) *Stream {
 	var it Iterator
-	size := int64(-1)
-	if col, ok := c.(Collection); ok {
-		size = int64(col.Size())
-	}
-	return newStream(func() (any, bool) {
+	st := newStream(func() (any, bool) {
 		if it == nil {
 			it = c.Iterator()
 		}
@@ -65,7 +83,37 @@ func streamOfIterable(c Iterable) *Stream {
 			return nil, false
 		}
 		return it.Next(), true
-	}, size)
+	}, -1)
+	col, ok := c.(Collection)
+	if ok && !unsizedSpliterator(col) {
+		// IteratorSpliterator.estimateSize: the iterator, then the size,
+		// when the terminal operation asks.
+		st.size = sizeLazy
+		st.lazySize = func() int64 {
+			if it == nil {
+				it = c.Iterator()
+			}
+			return int64(col.Size())
+		}
+	}
+	return st
+}
+
+// unsizedSpliterator reports the collections whose spliterator is not
+// SIZED: the key and entry sets of a TreeMap's sub-map views (their
+// SubMapIterator), so count() and toArray traverse them.
+func unsizedSpliterator(c Collection) bool {
+	switch v := c.(type) {
+	case *tmKeySet:
+		_, sub := v.m.(*tmSubMap)
+		return sub
+	case *tmSubEntrySet:
+		return true
+	case *TreeSet:
+		_, sub := v.m.(*tmSubMap)
+		return sub
+	}
+	return false
 }
 
 // StreamOf is Stream.of(T...).
@@ -90,7 +138,7 @@ func StreamConcat(a, b *Stream) *Stream {
 	a.use()
 	b.use()
 	size := int64(-1)
-	if a.size >= 0 && b.size >= 0 {
+	if a.knownSize() >= 0 && b.knownSize() >= 0 {
 		size = a.size + b.size
 	}
 	first := true
@@ -181,7 +229,7 @@ func (s *Stream) MapToInt(f ToIntFunction) *IntStream {
 			return 0, false
 		}
 		return f(v), true
-	}, size: s.size}
+	}, size: s.primSize()}
 }
 
 func (s *Stream) MapToLong(f ToLongFunction) *LongStream {
@@ -193,7 +241,7 @@ func (s *Stream) MapToLong(f ToLongFunction) *LongStream {
 			return 0, false
 		}
 		return f(v), true
-	}, size: s.size}
+	}, size: s.primSize()}
 }
 
 func (s *Stream) MapToDouble(f ToDoubleFunction) *DoubleStream {
@@ -205,7 +253,17 @@ func (s *Stream) MapToDouble(f ToDoubleFunction) *DoubleStream {
 			return 0, false
 		}
 		return f(v), true
-	}, size: s.size}
+	}, size: s.primSize()}
+}
+
+// primSize is the size a primitive stream derived from this one starts
+// with: a lazy size is bound here (the primitive streams have no lazy
+// size of their own).
+func (s *Stream) primSize() int64 {
+	if s.size == sizeLazy {
+		return s.knownSize()
+	}
+	return s.size
 }
 
 // FlatMap is Stream.flatMap; the function returns a *Stream.
@@ -294,13 +352,17 @@ func (s *Stream) Limit(n int64) *Stream {
 		size = n
 	}
 	taken := int64(0)
-	return s.derive(func() (any, bool) {
+	d := s.derive(func() (any, bool) {
 		if taken >= n {
 			return nil, false
 		}
 		taken++
 		return s.next()
 	}, size)
+	if d.size == sizeLazy {
+		d.lazySize = func() int64 { return min(s.knownSize(), n) }
+	}
+	return d
 }
 
 func (s *Stream) Skip(n int64) *Stream {
@@ -312,7 +374,7 @@ func (s *Stream) Skip(n int64) *Stream {
 		size = max(0, size-n)
 	}
 	skipped := false
-	return s.derive(func() (any, bool) {
+	d := s.derive(func() (any, bool) {
 		if !skipped {
 			skipped = true
 			for i := int64(0); i < n; i++ {
@@ -323,6 +385,10 @@ func (s *Stream) Skip(n int64) *Stream {
 		}
 		return s.next()
 	}, size)
+	if d.size == sizeLazy {
+		d.lazySize = func() int64 { return max(0, s.knownSize()-n) }
+	}
+	return d
 }
 
 func (s *Stream) TakeWhile(p Predicate) *Stream {
@@ -449,7 +515,7 @@ func (s *Stream) ReduceOptional(op BinaryOperator) *Optional {
 // source the JDK returns it without running the stages; so does this.
 func (s *Stream) Count() int64 {
 	s.use()
-	if s.size >= 0 {
+	if s.knownSize() >= 0 {
 		return s.size
 	}
 	n := int64(0)

@@ -381,8 +381,16 @@ public class Main {
                 }
                 case 5: {
                     int cap = rng.between(-1, 20);
-                    Out.op("new LinkedHashMap(" + cap + ")");
-                    LinkedHashMap<Object, Object> m = new LinkedHashMap<>(cap);
+                    LinkedHashMap<Object, Object> m;
+                    if (rng.chance(60)) {
+                        boolean access = rng.chance(75);
+                        float lf = rng.chance(5) ? -1f : 0.75f;
+                        Out.op("new LinkedHashMap(" + cap + ", " + lf + ", " + access + ")");
+                        m = new LinkedHashMap<>(cap, lf, access);
+                    } else {
+                        Out.op("new LinkedHashMap(" + cap + ")");
+                        m = new LinkedHashMap<>(cap);
+                    }
                     fill(m, false, rng.nextInt(12));
                     MapSubject s = new MapSubject(newName("lhm"), m, null, false, 0);
                     s.seq = m;
@@ -447,14 +455,45 @@ public class Main {
                     break;
                 }
                 case 12:
-                    opMapOf();
+                    if (rng.chance(60)) {
+                        opMapOf();
+                    } else if (rng.chance(50)) {
+                        int n = rng.nextInt(5);
+                        ArrayList<Map.Entry<Object, Object>> es = new ArrayList<>();
+                        for (int i = 0; i < n; i++) {
+                            Object ek = rng.chance(95) ? stringKey() : null;
+                            Object ev = rng.chance(95) ? value() : null;
+                            if (rng.chance(5)) {
+                                es.add(null);
+                            } else if (ek != null && ev != null && rng.chance(70)) {
+                                es.add(Map.entry(ek, ev));
+                            } else {
+                                es.add(new AbstractMap.SimpleEntry<>(ek, ev));
+                            }
+                        }
+                        Map.Entry<Object, Object>[] arr = es.toArray(new Map.Entry[0]);
+                        Out.op("Map.ofEntries(" + es + ")");
+                        Map<Object, Object> m = Map.ofEntries(arr);
+                        addMap(new MapSubject(newName("mof"), m, null, true, 0));
+                    } else {
+                        MapSubject src = argMap();
+                        Out.op("Map.copyOf(" + src.name + ")");
+                        Map<Object, Object> m = Map.copyOf(src.map);
+                        addMap(new MapSubject(newName("mof"), m, null, true, 0));
+                    }
                     break;
                 case 13: {
                     Object a = stringKey();
                     Object v = value();
-                    Out.op("new AbstractMap.SimpleEntry(" + a + ", " + v + ")");
-                    Map.Entry<Object, Object> e = new AbstractMap.SimpleEntry<>(a, v);
-                    addEntry("se", e);
+                    if (rng.chance(50)) {
+                        Out.op("new AbstractMap.SimpleEntry(" + a + ", " + v + ")");
+                        Map.Entry<Object, Object> e = new AbstractMap.SimpleEntry<>(a, v);
+                        addEntry("se", e);
+                    } else {
+                        Out.op("Map.entry(" + a + ", " + v + ")");
+                        Map.Entry<Object, Object> e = Map.entry(a, v);
+                        addEntry("me", e);
+                    }
                     break;
                 }
                 default: {

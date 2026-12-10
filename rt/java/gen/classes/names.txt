@@ -194,6 +194,7 @@ java.util.Date
 java.util.Deque
 java.util.EmptyStackException
 java.util.EnumMap
+java.util.EnumMap$EntryIterator$Entry
 java.util.EnumMap$EntrySet
 java.util.EnumMap$KeySet
 java.util.EnumMap$Values

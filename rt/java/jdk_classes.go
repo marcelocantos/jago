@@ -180,6 +180,7 @@ var jdkClassTable = map[string]jdkClassFacts{
 	"java.util.Dictionary": {KindClass, "java.lang.Object", []string{}},
 	"java.util.EmptyStackException": {KindClass, "java.lang.RuntimeException", []string{"java.io.Serializable"}},
 	"java.util.EnumMap": {KindClass, "java.util.AbstractMap", []string{"java.io.Serializable", "java.lang.Cloneable", "java.util.Map"}},
+	"java.util.EnumMap$EntryIterator$Entry": {KindClass, "java.lang.Object", []string{"java.util.Map$Entry"}},
 	"java.util.EnumMap$EntrySet": {KindClass, "java.util.AbstractSet", []string{"java.lang.Iterable", "java.util.Collection", "java.util.Set"}},
 	"java.util.EnumMap$KeySet": {KindClass, "java.util.AbstractSet", []string{"java.lang.Iterable", "java.util.Collection", "java.util.Set"}},
 	"java.util.EnumMap$Values": {KindClass, "java.util.AbstractCollection", []string{"java.lang.Iterable", "java.util.Collection"}},

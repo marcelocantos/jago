@@ -19,9 +19,21 @@ import (
 // Go can compare, so the runtime's singletons are package variables and
 // a reversed comparator is registered by the address of its closure.
 
+// comparableArgs is the bridge compare(Object, Object) of
+// Comparators.NaturalOrderComparator and Collections.ReverseComparator,
+// whose compare takes two Comparables: both are cast first.
+func comparableArgs(a, b any) {
+	if a != nil && !IsComparable(a) {
+		panic(classCast(a, comparableClass))
+	}
+	if b != nil && !IsComparable(b) {
+		panic(classCast(b, comparableClass))
+	}
+}
+
 var (
-	naturalOrderCmp Comparator = func(a, b any) int32 { return naturalCompare(a, b, "c1") }
-	reverseOrderCmp Comparator = func(a, b any) int32 { return naturalCompare(b, a, "c2") }
+	naturalOrderCmp Comparator = func(a, b any) int32 { comparableArgs(a, b); return naturalCompare(a, b, "c1") }
+	reverseOrderCmp Comparator = func(a, b any) int32 { comparableArgs(a, b); return naturalCompare(b, a, "c2") }
 	// reversedOf maps the closure address (a uintptr, so the map does
 	// not keep the closure alive) of a reversed comparator to the
 	// comparator it reverses; a cleanup removes the entry when the

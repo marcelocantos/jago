@@ -498,7 +498,7 @@ func CollectionToArrayGen[S ~[]E, E any](c Collection, gen IntFunction) S {
 // whose size is not known is drained first.
 func StreamToArrayGen[S ~[]E, E any](s *Stream, gen IntFunction) S {
 	s.use()
-	if s.size >= 0 {
+	if s.knownSize() >= 0 {
 		out := generated[S](gen, int32(s.size))
 		if int64(len(out)) != s.size {
 			panic(NewIllegalStateException(fmt.Sprintf("Begin size %d is not equal to fixed size %d", s.size, len(out))))

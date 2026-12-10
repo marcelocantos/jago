@@ -325,7 +325,7 @@ types:
       "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;": {go: "java.MapOf([]any{$args})"}
       "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;": {go: "java.MapOf([]any{$args})"}
       "of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;": {go: "java.MapOf([]any{$args})"}
-      "entry(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map$Entry;": {go: "java.MapEntry(java.MapEntryOf($0, $1))"}
+      "entry(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map$Entry;": {go: "java.MapEntryKV($0, $1)"}
       "ofEntries([Ljava/util/Map$Entry;)Ljava/util/Map;": {go: "java.MapOfEntries(java.ObjectArray($0raw, $0conv))"}
       "copyOf(Ljava/util/Map;)Ljava/util/Map;": {go: "java.MapCopyOf($0)"}
 
@@ -371,6 +371,7 @@ types:
       "<init>()V": {go: "java.NewLinkedHashMap()"}
       "<init>(I)V": {go: "java.NewLinkedHashMapCap($0)"}
       "<init>(Ljava/util/Map;)V": {go: "java.NewLinkedHashMapOf($0)"}
+      "<init>(IFZ)V": {go: "java.NewLinkedHashMapAccess($0, $1, $2)"}
 
   java/util/SortedMap:
     go: java.NavigableMap

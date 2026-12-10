@@ -93,6 +93,9 @@ type hashMapBase struct {
 	class      *Class
 	self       Map
 	readOnly   bool
+	// accessOrder is LinkedHashMap's: an access moves the entry to the
+	// end.
+	accessOrder bool
 	// putMode is LinkedHashMap.putMode: where putFirst and putLast
 	// place the entry (putNorm for every other call).
 	putMode int8
@@ -165,6 +168,44 @@ func newLinkedHashMap() *LinkedHashMap {
 func NewLinkedHashMap() Map { return newLinkedHashMap() }
 
 // NewLinkedHashMapCap is `new LinkedHashMap<>(int)`.
+// NewLinkedHashMapAccess is `new LinkedHashMap<>(int, float, boolean)`:
+// with accessOrder set, get and the other accesses move the entry to the
+// end.
+func NewLinkedHashMapAccess(n int32, load float32, accessOrder bool) Map {
+	checkCapacity(n)
+	if load <= 0 || load != load {
+		panic(NewIllegalArgumentException("Illegal load factor: " + FloatToString(load)))
+	}
+	m := newLinkedHashMap()
+	m.loadFactor = load
+	m.threshold = tableSizeFor(n)
+	m.accessOrder = accessOrder
+	return m
+}
+
+// Get and GetOrDefault are LinkedHashMap's: an access in access order.
+func (m *LinkedHashMap) Get(key any) any {
+	e := m.getNode(key)
+	if e == nil {
+		return nil
+	}
+	if m.accessOrder {
+		m.afterNodeAccess(e)
+	}
+	return e.value
+}
+
+func (m *LinkedHashMap) GetOrDefault(key, def any) any {
+	e := m.getNode(key)
+	if e == nil {
+		return def
+	}
+	if m.accessOrder {
+		m.afterNodeAccess(e)
+	}
+	return e.value
+}
+
 func NewLinkedHashMapCap(n int32) Map {
 	checkCapacity(n)
 	m := newLinkedHashMap()
@@ -199,6 +240,7 @@ func spread(key any) int32 {
 }
 
 func (m *hashMapBase) Class_() *Class { return m.class }
+func (m *hashMapBase) base() *hashMapBase { return m }
 func (m *hashMapBase) Size() int32    { return m.size }
 func (m *hashMapBase) IsEmpty() bool  { return m.size == 0 }
 
@@ -534,9 +576,21 @@ func (m *hashMapBase) Replace(key, value any) any {
 	if e := m.getNode(key); e != nil {
 		old := e.value
 		e.value = value
+		m.afterNodeAccess(e)
 		return old
 	}
 	return nil
+}
+
+// ReplaceIf is HashMap.replace(key, oldValue, newValue).
+func (m *hashMapBase) ReplaceIf(key, old, value any) bool {
+	m.writable()
+	if e := m.getNode(key); e != nil && (e.value == old || e.value != nil && Equals(e.value, old)) {
+		e.value = value
+		m.afterNodeAccess(e)
+		return true
+	}
+	return false
 }
 
 func (m *hashMapBase) Clear() {
@@ -593,6 +647,7 @@ func (m *hashMapBase) ComputeIfAbsent(key any, f Function) any {
 	needFn(f == nil)
 	h, i, old := m.preCompute(key)
 	if old != nil && old.value != nil {
+		m.afterNodeAccess(old)
 		return old.value
 	}
 	mc := m.modCount
@@ -605,6 +660,7 @@ func (m *hashMapBase) ComputeIfAbsent(key any, f Function) any {
 	}
 	if old != nil {
 		old.value = v
+		m.afterNodeAccess(old)
 		return v
 	}
 	m.insertHead(h, i, key, v, mc)
@@ -625,6 +681,7 @@ func (m *hashMapBase) ComputeIfPresent(key any, f BiFunction) any {
 	}
 	if v != nil {
 		e.value = v
+		m.afterNodeAccess(e)
 		return v
 	}
 	m.removeNode(key, false, nil)
@@ -646,6 +703,7 @@ func (m *hashMapBase) Compute(key any, f BiFunction) any {
 	switch {
 	case old != nil && v != nil:
 		old.value = v
+		m.afterNodeAccess(old)
 	case old != nil:
 		m.removeNode(key, false, nil)
 	case v != nil:
@@ -670,6 +728,7 @@ func (m *hashMapBase) Merge(key, value any, f BiFunction) any {
 		}
 		if v != nil {
 			old.value = v
+			m.afterNodeAccess(old)
 		} else {
 			m.removeNode(key, false, nil)
 		}
@@ -832,6 +891,12 @@ func (v *mapView) Contains(o any) bool {
 		return false
 	}
 	k := e.GetKey()
+	// HashMap.EntrySet.contains: getNode, not get (no access in access
+	// order), then candidate.equals(e).
+	if h, ok := v.m.(interface{ base() *hashMapBase }); ok {
+		n := h.base().getNode(k)
+		return n != nil && entryEquals(n, e)
+	}
 	return v.m.ContainsKey(k) && ObjectsEquals(v.m.Get(k), e.GetValue())
 }
 func (v *mapView) Add(any) bool            { panic(unsupported()) }
@@ -925,13 +990,21 @@ func NewHashSetCap(n int32) Set { return newHashSet(NewHashMapCap(n)) }
 
 // NewHashSetOf is `new HashSet<>(Collection)`: the JDK sizes the table
 // from the source's size.
+// NewHashSetOf is `new HashSet<>(Collection)`: since JDK 19 the table is
+// HashMap.newHashMap(max(c.size(), 12)).
 func NewHashSetOf(c Collection) Set {
 	if c == nil {
-		panic(NewNullPointerException(NullString))
+		panic(nullCollection("size", "c"))
 	}
-	s := newHashSet(NewHashMapCap(max(int32(float32(c.Size())/.75)+1, 16)))
+	s := newHashSet(NewHashMapCap(calculateHashMapCapacity(max(c.Size(), 12))))
 	s.AddAll(c)
 	return s
+}
+
+// calculateHashMapCapacity is HashMap.calculateHashMapCapacity: the
+// initial capacity that holds n mappings at the default load factor.
+func calculateHashMapCapacity(n int32) int32 {
+	return int32(math.Ceil(float64(n) / hashLoadFactor))
 }
 
 func newLinkedHashSet(m Map) *LinkedHashSet {
@@ -949,9 +1022,9 @@ func NewLinkedHashSetCap(n int32) Set { return newLinkedHashSet(NewLinkedHashMap
 // NewLinkedHashSetOf is `new LinkedHashSet<>(Collection)`.
 func NewLinkedHashSetOf(c Collection) Set {
 	if c == nil {
-		panic(NewNullPointerException(NullString))
+		panic(nullCollection("size", "c"))
 	}
-	s := newLinkedHashSet(NewLinkedHashMapCap(max(2*c.Size(), 11)))
+	s := newLinkedHashSet(NewLinkedHashMapCap(calculateHashMapCapacity(max(c.Size(), 12))))
 	s.AddAll(c)
 	return s
 }

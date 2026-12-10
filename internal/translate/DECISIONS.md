@@ -1562,3 +1562,25 @@ classes on JDK 25.0.5.1: **129 print what JDK 21 printed; two differ.**
 - **Known difference kept.** `Map.of` and `Set.of` iterate in argument
   order here and in a salted order on the JVM, which differs between JVM
   runs: no program can rely on it.
+
+## D64. Maps, second pass (8 seeds × 5,000 operations, access order)
+
+- **Added.** `new LinkedHashMap(int, float, boolean)`: in access order,
+  `get`, `getOrDefault`, `compute*`, `merge` and `replace` on an existing
+  entry move it to the end and count as a modification, as
+  `afterNodeAccess` does. `Map.entry` is a `KeyValueHolder`; `Map.ofEntries`
+  and `Map.copyOf` are exercised.
+- **Found and fixed.** `new HashSet(Collection)` and `new
+  LinkedHashSet(Collection)` size their table by
+  `HashMap.newHashMap(max(n, 12))` (JDK 19 and later), which decides the
+  bucket order; `Collections.reverseOrder()` and natural order cast both
+  arguments to `Comparable` before comparing; a `LinkedHashMap` entry set's
+  `contains` finds the node without an access move; the reversed view's
+  `equals` and `hashCode` are the base map's (measured: comparing the view
+  of an access-ordered map with itself is a
+  `ConcurrentModificationException` on the JVM).
+- **Streams of collections bind late.** A collection's stream asks for the
+  iterator and then the size at the terminal operation (the JDK's
+  `IteratorSpliterator`); the key and entry sets of a sorted sub-map are
+  not `SIZED`, so `count()` traverses them (and compares, and throws, as
+  the JVM does).

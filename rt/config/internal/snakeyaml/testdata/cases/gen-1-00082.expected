@@ -1,0 +1,2 @@
+error: ScannerException | context="while scanning a simple key" | problem="could not find expected ':'" | contextMark=5:0 | problemMark=6:6
+end

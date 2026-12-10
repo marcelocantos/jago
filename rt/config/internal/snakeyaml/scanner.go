@@ -755,7 +755,11 @@ func (s *scanner) scanYamlDirectiveNumber(startMark mark) int {
 		throw(scannerError("while scanning a YAML directive", &startMark,
 			"found a number which cannot represent a valid version: "+string(number), r.mark()))
 	}
-	v, _ := javaParseInt(number, 10)
+	v, ok := javaParseInt(number, 10)
+	if !ok {
+		// A supplementary digit: Integer.parseInt throws, uncaught.
+		throw(&Error{Class: "NumberFormatException", Problem: `For input string: "` + string(number) + `"`})
+	}
 	return v
 }
 
@@ -967,6 +971,14 @@ func (s *scanner) scanBlockScalarIndicators(startMark mark) chomping {
 		ch.set = true
 		ch.keep = c == '+'
 	}
+	// increment is Integer.parseInt(String.valueOf(Character.toChars(c))).
+	increment := func(c rune) int {
+		v, ok := javaParseInt([]rune{c}, 10)
+		if !ok {
+			throw(&Error{Class: "NumberFormatException", Problem: `For input string: "` + string(c) + `"`})
+		}
+		return v
+	}
 	zero := func() {
 		throw(scannerError("while scanning a block scalar", &startMark,
 			"expected indentation indicator in the range 1-9, but found 0", r.mark()))
@@ -976,14 +988,14 @@ func (s *scanner) scanBlockScalarIndicators(startMark mark) chomping {
 		r.forward1()
 		c = r.peek()
 		if javaIsDigit(c) {
-			ch.increment = javaDigit(c, 10)
+			ch.increment = increment(c)
 			if ch.increment == 0 {
 				zero()
 			}
 			r.forward1()
 		}
 	} else if javaIsDigit(c) {
-		ch.increment = javaDigit(c, 10)
+		ch.increment = increment(c)
 		if ch.increment == 0 {
 			zero()
 		}

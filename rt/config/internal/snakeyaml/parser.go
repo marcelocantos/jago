@@ -71,22 +71,33 @@ type production struct {
 
 // parser is ParserImpl.
 type parser struct {
-	sc           *scanner
-	current      *event
-	states       []production
-	marks        []mark
-	state        production
-	directiveTag map[string]string // VersionTagsTuple.getTags()
-	hasVersion   bool              // VersionTagsTuple.getVersion() != null
+	sc      *scanner
+	current *event
+	states  []production
+	marks   []mark
+	state   production
+
+	// VersionTagsTuple. SnakeYAML copies the whole tag handle map for every
+	// document, which is quadratic when handles accumulate (they persist
+	// across documents). The same behaviour needs only: the handles other
+	// than "!" and "!!" (which persist), and this document's "!" and "!!".
+	hasVersion      bool // getVersion() != null
+	extraHandles    map[string]string
+	bangPrefix      string
+	bangBangPrefix  string
+	bangDefined     bool // "!" was defined by a %TAG directive of this document
+	bangBangDefined bool
 }
 
 const defaultTagPrefix = "tag:yaml.org,2002:"
 
 func newParser(sc *scanner) *parser {
 	return &parser{
-		sc:           sc,
-		state:        production{kind: psStreamStart},
-		directiveTag: map[string]string{"!": "!", "!!": defaultTagPrefix},
+		sc:             sc,
+		state:          production{kind: psStreamStart},
+		extraHandles:   map[string]string{},
+		bangPrefix:     "!",
+		bangBangPrefix: defaultTagPrefix,
 	}
 }
 
@@ -434,14 +445,9 @@ func (p *parser) parseDocumentStart() *event {
 
 func (p *parser) processDirectives() {
 	sc := p.sc
-	tagHandles := make(map[string]string, len(p.directiveTag))
-	for k, v := range p.directiveTag {
-		tagHandles[k] = v
-	}
-	delete(tagHandles, "!")
-	delete(tagHandles, "!!")
-	// keep only added tag handlers
-	p.directiveTag = tagHandles
+	// Handles added by earlier documents are kept; "!" and "!!" start afresh.
+	p.bangPrefix, p.bangBangPrefix = "!", defaultTagPrefix
+	p.bangDefined, p.bangBangDefined = false, false
 	p.hasVersion = false
 	for sc.checkToken(tokDirective) {
 		t := sc.getToken()
@@ -455,19 +461,40 @@ func (p *parser) processDirectives() {
 			}
 			p.hasVersion = true
 		case "TAG":
-			if _, dup := tagHandles[t.tagHandle]; dup {
+			dup := false
+			switch t.tagHandle {
+			case "!":
+				dup = p.bangDefined
+			case "!!":
+				dup = p.bangBangDefined
+			default:
+				_, dup = p.extraHandles[t.tagHandle]
+			}
+			if dup {
 				throw(parserError("", nil, "duplicate tag handle "+t.tagHandle, t.start))
 			}
-			tagHandles[t.tagHandle] = t.tagPrefix
+			switch t.tagHandle {
+			case "!":
+				p.bangDefined, p.bangPrefix = true, t.tagPrefix
+			case "!!":
+				p.bangBangDefined, p.bangBangPrefix = true, t.tagPrefix
+			default:
+				p.extraHandles[t.tagHandle] = t.tagPrefix
+			}
 		}
 	}
-	// add default tag handlers to resolve tags; do not overwrite re-defined tags
-	if _, ok := tagHandles["!"]; !ok {
-		tagHandles["!"] = "!"
+}
+
+// tagHandlePrefix looks a handle up in VersionTagsTuple.getTags().
+func (p *parser) tagHandlePrefix(handle string) (string, bool) {
+	switch handle {
+	case "!":
+		return p.bangPrefix, true
+	case "!!":
+		return p.bangBangPrefix, true
 	}
-	if _, ok := tagHandles["!!"]; !ok {
-		tagHandles["!!"] = defaultTagPrefix
-	}
+	prefix, ok := p.extraHandles[handle]
+	return prefix, ok
 }
 
 // parseNode is ParserImpl.parseNode.
@@ -509,7 +536,7 @@ func (p *parser) parseNode(block, indentlessSequence bool) *event {
 	if tagTok != nil {
 		hasTag = true
 		if tagTok.hasHandle {
-			prefix, ok := p.directiveTag[tagTok.handle]
+			prefix, ok := p.tagHandlePrefix(tagTok.handle)
 			if !ok {
 				throw(parserError("while parsing a node", &startMark, "found undefined tag handle "+tagTok.handle, tagMark))
 			}

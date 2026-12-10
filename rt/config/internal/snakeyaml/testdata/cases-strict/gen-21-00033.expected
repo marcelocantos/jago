@@ -1,0 +1,2 @@
+error: ScannerException | context="while scanning a tag" | problem="expected ' ', but found '\t' (9)" | contextMark=1:1 | problemMark=1:2
+end

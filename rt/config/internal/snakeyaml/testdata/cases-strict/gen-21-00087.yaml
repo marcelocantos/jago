@@ -1,0 +1,5 @@
+-
+   a#b: 0x1f
+   !!str v lue:
+    x y: /p/q
+-{!str /p/q: a:b, /p/q}

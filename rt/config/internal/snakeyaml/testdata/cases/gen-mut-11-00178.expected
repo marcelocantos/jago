@@ -1,0 +1,2 @@
+error: ParserException | context="while parsing a flow sequence" | problem="expected ',' or ']', but got }" | contextMark=0:3 | problemMark=0:628
+end

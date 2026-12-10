@@ -1,0 +1,2 @@
+error: ScannerException | context="while scanning a block scalar" | problem="expected a comment or a line break, but found -(45)" | contextMark=2:0 | problemMark=2:4
+end

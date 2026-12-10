@@ -1,0 +1,8 @@
+document 0
+  #0 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=0:0 anchor=- pairs=1
+    key:
+      #1 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:1 anchor=- value="a"
+    value:
+      #2 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:4 anchor=- value="b"
+error: ParserException | context=- | problem="expected '<document start>', but found '<scalar>'" | contextMark=- | problemMark=0:6
+end

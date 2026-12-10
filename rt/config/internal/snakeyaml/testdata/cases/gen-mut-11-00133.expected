@@ -1,0 +1,31 @@
+document 0
+  #0 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=0:0 anchor=- pairs=2
+    key:
+      #1 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:0 anchor=- value="Mark McGwire"
+    value:
+      #2 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=0:14 anchor=- pairs=3
+        key:
+          #3 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:15 anchor=- value="hr"
+        value:
+          #4 scalar tag="tag:yaml.org,2002:int" style=plain twoSteps=false at=0:19 anchor=- value="65"
+        key:
+          #5 scalar tag="tag:yaml.org,2002:int" style=plain twoSteps=false at=0:24 anchor=- value="65"
+        value:
+          #6 scalar tag="tag:yaml.org,2002:null" style=plain twoSteps=false at=0:26 anchor=- value=""
+        key:
+          #7 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:28 anchor=- value="avg"
+        value:
+          #8 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:33 anchor=- value="0.27\u{2028}8"
+    key:
+      #9 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=2:0 anchor=- value="Sammy Sos"
+    value:
+      #10 mapping tag="tag:yaml.org,2002:map" flow=true merged=false twoSteps=false at=2:11 anchor=- pairs=2
+        key:
+          #11 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=3:4 anchor=- value="hr"
+        value:
+          #12 scalar tag="tag:yaml.org,2002:int" style=plain twoSteps=false at=3:8 anchor=- value="63"
+        key:
+          #13 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=4:4 anchor=- value="avg"
+        value:
+          #14 scalar tag="tag:yaml.org,2002:float" style=plain twoSteps=false at=4:9 anchor=- value="0.288"
+end

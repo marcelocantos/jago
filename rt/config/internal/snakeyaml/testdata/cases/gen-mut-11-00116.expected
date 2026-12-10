@@ -1,0 +1,4 @@
+document 0
+  #0 scalar tag="!foo" style=double twoSteps=false at=0:0 anchor=- value="bar"
+error: ScannerException | context=- | problem="sequence entries are not allowed here" | contextMark=- | problemMark=2:0
+end

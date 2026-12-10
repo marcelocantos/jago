@@ -1,0 +1,5 @@
+document 0
+  #0 sequence tag="tag:yaml.org,2002:seq" flow=false twoSteps=false at=0:0 anchor=- items=2
+    #1 scalar tag="tag:yaml.org,2002:timestamp" style=plain twoSteps=false at=0:2 anchor=- value="2001-12-14 21:59:43.11111111111111111111111111111"
+    #2 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=1:2 anchor=- value="2001-12"
+end

@@ -1,0 +1,9 @@
+!!str key
+--- &a x y: true:
+  - =
+  - !!str -
+  - {=: {}, 1: {"2001-12-14": é, &a <<: true}}
+ "value": *a
+ *a: b
+...
+--- !!str key

@@ -61,12 +61,13 @@ func isPrintable(c rune) bool {
 		c >= 0xA0 && c <= 0xD7FF || c >= 0xE000 && c <= 0xFFFD || c >= 0x10000 && c <= 0x10FFFF
 }
 
-// reader is StreamReader. data holds every code point loaded so far; the
-// window SnakeYAML slides is irrelevant to behaviour, but when chunks are
-// loaded is not (see update), so loading is reproduced.
+// reader is StreamReader. data is the window of loaded, not yet dropped code
+// points; when chunks are loaded decides which error SnakeYAML reports first
+// (see update), so loading is reproduced.
 type reader struct {
 	dec           *byteDecoder
 	data          []rune
+	base          int // code points dropped from the front of data
 	pointer       int
 	eof           bool
 	index         int
@@ -106,9 +107,17 @@ func (r *reader) update() {
 				Class:     "ReaderException",
 				Problem:   "special characters are not allowed",
 				CodePoint: int(cp),
-				Position:  len(r.data) + i,
+				Position:  r.base + len(r.data) + i,
 			})
 		}
+	}
+	if r.pointer > 8192 && r.pointer >= len(r.data)/2 {
+		// Drop what has been consumed (into a new slice: earlier prefix
+		// results stay valid), amortised against the consumed characters.
+		nd := make([]rune, 0, len(r.data)-r.pointer+len(cps)+readChunkChars)
+		r.data = append(nd, r.data[r.pointer:]...)
+		r.base += r.pointer
+		r.pointer = 0
 	}
 	r.data = append(r.data, cps...)
 }

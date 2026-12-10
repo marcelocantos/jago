@@ -1,0 +1,5 @@
+!!str /p/q: true
+&a key:
+ !!str =:
+  '~'
+...

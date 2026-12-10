@@ -1,0 +1,5 @@
+document 0
+  #0 sequence tag="tag:yaml.org,2002:seq" flow=false twoSteps=false at=2:0 anchor=- items=1
+    #1 scalar tag="!00:app/" style=plain twoSteps=false at=2:2 anchor=- value=""
+error: ComposerException | context=- | problem="Global tag is not allowed: tag:yaml.org,2002:=str" | contextMark=- | problemMark=5:2
+end

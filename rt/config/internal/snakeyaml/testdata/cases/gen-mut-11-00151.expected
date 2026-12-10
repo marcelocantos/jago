@@ -1,0 +1,30 @@
+document 0
+  #0 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=1:0 anchor="a1" value="sc[alar1"
+document 1
+  #0 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=5:0 anchor="a2" value="scalar2"
+document 2
+  #0 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=9:0 anchor="a3" value="scalar3"
+document 3
+  #0 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=12:0 anchor="a4" pairs=1
+    key:
+      #1 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=13:0 anchor="a5" value="key5"
+    value:
+      #2 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=13:16 anchor=- value="value4"
+document 4
+  #0 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=15:0 anchor=- pairs=2
+    key:
+      #1 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=15:0 anchor=- value="a6"
+    value:
+      #2 scalar tag="tag:yaml.org,2002:int" style=plain twoSteps=false at=15:4 anchor=- value="1"
+    key:
+      #3 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=16:0 anchor="anchor6" value="b6"
+    value:
+      #4 scalar tag="tag:yaml.org,2002:int" style=plain twoSteps=false at=16:13 anchor=- value="2"
+document 5
+  #0 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=18:0 anchor=- pairs=1
+    key:
+      #1 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=19:0 anchor="a8" value="key8"
+    value:
+      #2 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=19:16 anchor=- value="value7"
+error: ScannerException | context=- | problem="mapping values are not allowed here" | contextMark=- | problemMark=22:31
+end

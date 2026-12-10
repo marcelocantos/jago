@@ -1,0 +1,209 @@
+document 0
+  #0 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=0:0 anchor=- pairs=51
+    key:
+      #1 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:0 anchor=- value="z"
+    value:
+      #2 sequence tag="tag:yaml.org,2002:seq" flow=true twoSteps=false at=0:3 anchor="a" items=1
+        #3 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:7 anchor=- value="x"
+    key:
+      #4 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=1:0 anchor=- value="k0"
+    value:
+      ref #2
+    key:
+      #5 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=2:0 anchor=- value="k1"
+    value:
+      ref #2
+    key:
+      #6 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=3:0 anchor=- value="k2"
+    value:
+      ref #2
+    key:
+      #7 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=4:0 anchor=- value="k3"
+    value:
+      ref #2
+    key:
+      #8 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=5:0 anchor=- value="k4"
+    value:
+      ref #2
+    key:
+      #9 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=6:0 anchor=- value="k5"
+    value:
+      ref #2
+    key:
+      #10 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=7:0 anchor=- value="k6"
+    value:
+      ref #2
+    key:
+      #11 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=8:0 anchor=- value="k7"
+    value:
+      ref #2
+    key:
+      #12 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=9:0 anchor=- value="k8"
+    value:
+      ref #2
+    key:
+      #13 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=10:0 anchor=- value="k9"
+    value:
+      ref #2
+    key:
+      #14 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=11:0 anchor=- value="k10"
+    value:
+      ref #2
+    key:
+      #15 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=12:0 anchor=- value="k11"
+    value:
+      ref #2
+    key:
+      #16 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=13:0 anchor=- value="k12"
+    value:
+      ref #2
+    key:
+      #17 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=14:0 anchor=- value="k13"
+    value:
+      ref #2
+    key:
+      #18 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=15:0 anchor=- value="k14"
+    value:
+      ref #2
+    key:
+      #19 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=16:0 anchor=- value="k15"
+    value:
+      ref #2
+    key:
+      #20 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=17:0 anchor=- value="k16"
+    value:
+      ref #2
+    key:
+      #21 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=18:0 anchor=- value="k17"
+    value:
+      ref #2
+    key:
+      #22 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=19:0 anchor=- value="k18"
+    value:
+      ref #2
+    key:
+      #23 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=20:0 anchor=- value="k19"
+    value:
+      ref #2
+    key:
+      #24 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=21:0 anchor=- value="k20"
+    value:
+      ref #2
+    key:
+      #25 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=22:0 anchor=- value="k21"
+    value:
+      ref #2
+    key:
+      #26 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=23:0 anchor=- value="k22"
+    value:
+      ref #2
+    key:
+      #27 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=24:0 anchor=- value="k23"
+    value:
+      ref #2
+    key:
+      #28 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=25:0 anchor=- value="k24"
+    value:
+      ref #2
+    key:
+      #29 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=26:0 anchor=- value="k25"
+    value:
+      ref #2
+    key:
+      #30 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=27:0 anchor=- value="k26"
+    value:
+      ref #2
+    key:
+      #31 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=28:0 anchor=- value="k27"
+    value:
+      ref #2
+    key:
+      #32 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=29:0 anchor=- value="k28"
+    value:
+      ref #2
+    key:
+      #33 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=30:0 anchor=- value="k29"
+    value:
+      ref #2
+    key:
+      #34 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=31:0 anchor=- value="k30"
+    value:
+      ref #2
+    key:
+      #35 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=32:0 anchor=- value="k31"
+    value:
+      ref #2
+    key:
+      #36 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=33:0 anchor=- value="k32"
+    value:
+      ref #2
+    key:
+      #37 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=34:0 anchor=- value="k33"
+    value:
+      ref #2
+    key:
+      #38 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=35:0 anchor=- value="k34"
+    value:
+      ref #2
+    key:
+      #39 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=36:0 anchor=- value="k35"
+    value:
+      ref #2
+    key:
+      #40 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=37:0 anchor=- value="k36"
+    value:
+      ref #2
+    key:
+      #41 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=38:0 anchor=- value="k37"
+    value:
+      ref #2
+    key:
+      #42 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=39:0 anchor=- value="k38"
+    value:
+      ref #2
+    key:
+      #43 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=40:0 anchor=- value="k39"
+    value:
+      ref #2
+    key:
+      #44 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=41:0 anchor=- value="k40"
+    value:
+      ref #2
+    key:
+      #45 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=42:0 anchor=- value="k41"
+    value:
+      ref #2
+    key:
+      #46 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=43:0 anchor=- value="k42"
+    value:
+      ref #2
+    key:
+      #47 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=44:0 anchor=- value="k43"
+    value:
+      ref #2
+    key:
+      #48 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=45:0 anchor=- value="k44"
+    value:
+      ref #2
+    key:
+      #49 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=46:0 anchor=- value="k45"
+    value:
+      ref #2
+    key:
+      #50 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=47:0 anchor=- value="k46"
+    value:
+      ref #2
+    key:
+      #51 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=48:0 anchor=- value="k47"
+    value:
+      ref #2
+    key:
+      #52 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=49:0 anchor=- value="k48"
+    value:
+      ref #2
+    key:
+      #53 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=50:0 anchor=- value="k49"
+    value:
+      ref #2
+error: YAMLException | context=- | problem="Number of aliases for non-scalar nodes exceeds the specified max=50" | contextMark=- | problemMark=-
+end

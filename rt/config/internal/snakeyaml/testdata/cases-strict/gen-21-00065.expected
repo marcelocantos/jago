@@ -1,0 +1,2 @@
+error: ScannerException | context="while scanning for the next token" | problem="found character '\\t(TAB)' that cannot start any token. (Do not use \\t(TAB) for indentation)" | contextMark=- | problemMark=2:4
+end

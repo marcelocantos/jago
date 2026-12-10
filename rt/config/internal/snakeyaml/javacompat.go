@@ -4,8 +4,8 @@
 package snakeyaml
 
 import (
+	"sort"
 	"strings"
-	"unicode"
 	"unicode/utf8"
 )
 
@@ -16,14 +16,8 @@ import (
 func javaDigit(r rune, radix int) int {
 	v := -1
 	switch {
-	case unicode.Is(unicode.Nd, r):
-		// Decimal digits come in runs of ten from a zero digit; adjacent
-		// runs (mathematical digits) start on multiples of ten.
-		start := r
-		for start > 0 && unicode.Is(unicode.Nd, start-1) {
-			start--
-		}
-		v = int(r-start) % 10
+	case javaIsDigit(r):
+		v = javaDigitValue(r)
 	case r >= 'a' && r <= 'z':
 		v = int(r-'a') + 10
 	case r >= 'A' && r <= 'Z':
@@ -39,11 +33,31 @@ func javaDigit(r rune, radix int) int {
 	return v
 }
 
-// javaIsDigit is Character.isDigit(codePoint).
-func javaIsDigit(r rune) bool { return unicode.Is(unicode.Nd, r) }
+// javaIsDigit is Character.isDigit(codePoint) on the JDK the oracle ran on
+// (the table is generated; Go's own tables follow a newer Unicode).
+func javaIsDigit(r rune) bool {
+	_, ok := javaDigitRun(r)
+	return ok
+}
 
-// javaParseInt is Integer.parseInt(s, radix) for strings short enough not to
-// overflow. ok is false where Java throws NumberFormatException.
+func javaDigitRun(r rune) (first rune, ok bool) {
+	i := sort.Search(len(javaDigitRuns), func(i int) bool { return javaDigitRuns[i][1] >= r })
+	if i < len(javaDigitRuns) && javaDigitRuns[i][0] <= r {
+		return javaDigitRuns[i][0], true
+	}
+	return 0, false
+}
+
+// javaDigitValue is Character.digit(r, 10) for a digit r.
+func javaDigitValue(r rune) int {
+	first, _ := javaDigitRun(r)
+	return int(r-first) % 10
+}
+
+// javaParseInt is Integer.parseInt(s, radix). ok is false where Java throws
+// NumberFormatException. Java reads the string a UTF-16 unit at a time, so a
+// supplementary character is never a digit to it, whatever Character.isDigit
+// says of its code point.
 func javaParseInt(s []rune, radix int) (v int, ok bool) {
 	if len(s) == 0 {
 		return 0, false
@@ -58,6 +72,9 @@ func javaParseInt(s []rune, radix int) (v int, ok bool) {
 		}
 	}
 	for ; i < len(s); i++ {
+		if s[i] >= 0x10000 {
+			return 0, false
+		}
 		d := javaDigit(s[i], radix)
 		if d < 0 {
 			return 0, false

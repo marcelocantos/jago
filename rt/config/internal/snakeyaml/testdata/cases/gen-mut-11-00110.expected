@@ -1,0 +1,4 @@
+document 0
+  #0 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:0 anchor="a" value="x"
+error: ScannerException | context="while scanning an alias" | problem="unexpected character found  (32)" | contextMark=2:0 | problemMark=2:1
+end

@@ -1,0 +1,9 @@
+&a b: {'b'}
+!!str>true:
+ -
+  '😀': key
+  "1": |
+    text
+    more
+  "key": [key]
+ - -

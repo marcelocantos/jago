@@ -1,0 +1,4 @@
+document 0
+  #0 scalar tag="tag:yaml.org,2002:str" style=double twoSteps=false at=0:0 anchor=- value="="
+error: ParserException | context=- | problem="expected '<document start>', but found ']'" | contextMark=- | problemMark=0:3
+end

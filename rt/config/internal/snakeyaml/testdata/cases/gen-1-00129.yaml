@@ -1,0 +1,11 @@
+---
+!!str true:
+   /p/q: |
+     text
+     more
+   "2.5": 2001-12-14
+   "b": |
+     text
+     more
+!!str <<: !!str <<
+x y: "é"

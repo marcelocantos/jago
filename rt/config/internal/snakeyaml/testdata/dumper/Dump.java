@@ -38,8 +38,8 @@ import org.yaml.snakeyaml.resolver.Resolver;
  * composeAll over input files and prints the canonical dump that snakeyaml.Dump prints in Go.
  *
  * <pre>
- * java -cp snakeyaml-2.7.jar Dump.java [--profile boot|strict] FILE.yaml   (dump to stdout)
- * java -cp snakeyaml-2.7.jar Dump.java [--profile boot|strict] DIR         (write DIR/NAME.expected
+ * java -cp snakeyaml-2.7.jar Dump.java [--profile boot|strict|defaults] FILE.yaml   (dump to stdout)
+ * java -cp snakeyaml-2.7.jar Dump.java [--profile boot|strict|defaults] DIR         (write DIR/NAME.expected
  *                                                                           for every DIR/NAME.yaml)
  * </pre>
  *
@@ -47,7 +47,8 @@ import org.yaml.snakeyaml.resolver.Resolver;
  * unlimited collection aliases, recursive keys allowed, unlimited code points, default nesting
  * depth. Profile "strict" is LoaderOptions' defaults with small limits (code points 200,
  * collection aliases 2) and the standard Resolver, to exercise the limits and the timestamp
- * resolver.
+ * resolver. Profile "defaults" keeps LoaderOptions' defaults (so Options' zero values) except a
+ * nesting depth limit of 5.
  */
 public class Dump {
 
@@ -74,6 +75,11 @@ public class Dump {
     } else if (profile.equals("strict")) {
       options.setCodePointLimit(200);
       options.setMaxAliasesForCollections(2);
+      resolver = new Resolver();
+    } else if (profile.equals("defaults")) {
+      // LoaderOptions' own defaults (50 collection aliases, 3 MB, depth 50) except a depth
+      // limit of 5, with the standard resolver.
+      options.setNestingDepthLimit(5);
       resolver = new Resolver();
     } else {
       throw new IllegalArgumentException("unknown profile " + profile);

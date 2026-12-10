@@ -1,0 +1,5 @@
+document 0
+  #0 sequence tag="tag:yaml.org,2002:seq" flow=false twoSteps=false at=0:0 anchor=- items=1
+    #1 scalar tag="tag:yaml.org,2002:int" style=plain twoSteps=false at=0:2 anchor="a" value="1"
+error: ScannerException | context="while scanning a directive" | problem="expected a digit, but found .(46)" | contextMark=2:0 | problemMark=2:6
+end

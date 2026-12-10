@@ -1,0 +1,14 @@
+-
+  -
+     &a ~: {"true": !!str null, ~: "b"}
+     😀: 😀
+  -
+    - !!str =
+    - 1
+  -
+   'a': !!str vale
+   é: |
+     text
+     more
+- &a b
+- "value"

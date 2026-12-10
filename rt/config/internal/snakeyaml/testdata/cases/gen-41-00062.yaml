@@ -1,0 +1,9 @@
+'key':
+   !!str 1: |
+     text
+     more
+   &a 0x1f:
+     'a:b'
+? 'é'
+: [a:b]
+...

@@ -1,0 +1,4 @@
+document 0
+  #0 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:0 anchor="a" value="b %YAML 1.1"
+error: ScannerException | context="while scanning for the next token" | problem="found character '|' that cannot start any token. (Do not use | for indentation)" | contextMark=- | problemMark=6:36
+end

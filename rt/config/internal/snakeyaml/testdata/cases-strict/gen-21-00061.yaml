@@ -1,0 +1,9 @@
+"a":
+  -
+   - 'é'
+   - !!str é
+   - &a null
+  - []
+  - x y
+&a key:
+   !!str null

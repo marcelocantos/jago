@@ -1,0 +1,16 @@
+-
+ !!str key: |
+   text
+   more
+ &a value:
+   '😀'
+ b:
+  x y: &a value
+  ? <<
+  : !!str key
+- !!str true
+- a#b
+--- - 'null'
+- *a
+-
+   2001-12-14

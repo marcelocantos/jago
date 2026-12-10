@@ -1,0 +1,2 @@
+error: ScannerException | context="while scanning a directive" | problem="expected alphabetic or numeric character, but found  (32)" | contextMark=5:0 | problemMark=5:1
+end

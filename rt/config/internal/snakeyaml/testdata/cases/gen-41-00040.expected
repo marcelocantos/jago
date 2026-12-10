@@ -1,0 +1,2 @@
+error: ScannerException | context="while scanning for the next token" | problem="found character '%' that cannot start any token. (Do not use % for indentation)" | contextMark=- | problemMark=0:6
+end

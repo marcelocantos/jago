@@ -1,0 +1,2 @@
+error: ScannerException | context="while scanning a tag" | problem="expected URI escape sequence of 2 hexadecimal numbers, but found +(43) and 𝟶(120822)" | contextMark=0:0 | problemMark=0:3
+end

@@ -1,0 +1,2 @@
+error: ScannerException | context="while scanning an alias" | problem="unexpected character found \u{0}(0)" | contextMark=1:2 | problemMark=1:3
+end

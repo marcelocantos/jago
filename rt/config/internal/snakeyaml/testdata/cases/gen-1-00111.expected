@@ -1,0 +1,12 @@
+document 0
+  #0 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=0:0 anchor=- pairs=2
+    key:
+      #1 scalar tag="tag:yaml.org,2002:null" style=plain twoSteps=false at=0:0 anchor=- value="null"
+    value:
+      #2 scalar tag="tag:yaml.org,2002:str" style=double twoSteps=false at=0:6 anchor=- value="a"
+    key:
+      #3 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=1:0 anchor=- value="a#b"
+    value:
+      #4 scalar tag="tag:yaml.org,2002:int" style=plain twoSteps=false at=1:5 anchor=- value="0x1f"
+error: ScannerException | context="while scanning for the next token" | problem="found character '\\t(TAB)' that cannot start any token. (Do not use \\t(TAB) for indentation)" | contextMark=- | problemMark=4:1
+end

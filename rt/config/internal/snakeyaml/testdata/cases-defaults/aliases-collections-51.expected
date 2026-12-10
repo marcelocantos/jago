@@ -1,0 +1,5 @@
+document 0
+  #0 sequence tag="tag:yaml.org,2002:seq" flow=true twoSteps=false at=0:0 anchor="a" items=1
+    #1 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:4 anchor=- value="x"
+error: YAMLException | context=- | problem="Number of aliases for non-scalar nodes exceeds the specified max=50" | contextMark=- | problemMark=-
+end

@@ -1,0 +1,27 @@
+document 0
+  #0 sequence tag="tag:yaml.org,2002:seq" flow=false twoSteps=false at=0:0 anchor=- items=3
+    #1 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=1:1 anchor=- pairs=3
+      key:
+        #2 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=1:1 anchor=- value="key"
+      value:
+        #3 scalar tag="tag:yaml.org,2002:str" style=literal twoSteps=false at=1:12 anchor=- value="text\nmore\n"
+      key:
+        #4 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=4:1 anchor="a" value="value"
+      value:
+        #5 scalar tag="tag:yaml.org,2002:str" style=single twoSteps=false at=5:3 anchor=- value="😀"
+      key:
+        #6 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=6:1 anchor=- value="b"
+      value:
+        #7 mapping tag="tag:yaml.org,2002:map" flow=false merged=true twoSteps=false at=7:2 anchor=- pairs=2
+          key:
+            #8 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=7:2 anchor=- value="x y"
+          value:
+            #9 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=7:7 anchor="a" value="value"
+          key:
+            #10 scalar tag="tag:yaml.org,2002:merge" style=plain twoSteps=false at=8:4 anchor=- value="<<"
+          value:
+            #11 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=9:4 anchor=- value="key"
+    #12 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=10:2 anchor=- value="true"
+    #13 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=11:2 anchor=- value="a#b"
+error: ScannerException | context=- | problem="sequence entries are not allowed here" | contextMark=- | problemMark=12:4
+end

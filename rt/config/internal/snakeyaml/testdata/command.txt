@@ -1,0 +1,33 @@
+How the *.expected files were produced (SnakeYAML 2.7, JDK 21, run from the
+snakeyaml package directory). Expected files are written only by Dump.java;
+nothing here is edited by hand.
+
+  export JAVA_HOME=$(/usr/libexec/java_home -v 21)
+  JAR=$(scratch-root)/jago-config-src/lib/snakeyaml-2.7.jar
+        # sha256 2e194eba45a67dee19a4e272f4a04b18de8054e9f598b094382f6dae0b0e4b5e
+        # extracted from BOOT-INF/lib of spring-petclinic-4.0.0-SNAPSHOT.jar
+
+  cd testdata
+  $JAVA_HOME/bin/java -cp $JAR dumper/Dump.java --profile boot     cases
+  $JAVA_HOME/bin/java -cp $JAR dumper/Dump.java --profile strict   cases-strict
+  $JAVA_HOME/bin/java -cp $JAR dumper/Dump.java --profile defaults cases-defaults
+
+Re-running them reproduces every .expected byte for byte (git diff is empty).
+A single input can be dumped to stdout:
+
+  $JAVA_HOME/bin/java -cp $JAR dumper/Dump.java --profile boot some.yaml
+
+Inputs:
+  cases/suite-*.yaml     in.yaml of every test of yaml-test-suite
+                         (https://github.com/yaml/yaml-test-suite, branch
+                         data-2022-01-17, commit 6e6c296ae9c9d2d5c4134b4b64d01b29ac19ff6f,
+                         MIT, see LICENSE-yaml-test-suite); 402 inputs, name
+                         suite-ID or suite-ID-NN for multi-case tests.
+  cases*/gen-*.yaml      samples of the random differential runs (gen/main.go).
+  everything else        hand-written, grouped by name prefix (see README.md).
+
+Random differential runs (not committed, only a sample is):
+  go run ./testdata/gen -seed N -n COUNT -out DIR                    # token soup + structured
+  go run ./testdata/gen -seed N -n COUNT -mutate testdata/cases -out DIR   # byte-level mutants
+  java ... Dump.java --profile boot DIR
+  SNAKEYAML_DIFF_DIR=DIR go test -run TestDiffDir .

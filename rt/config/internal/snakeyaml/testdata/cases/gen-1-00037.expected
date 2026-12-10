@@ -1,0 +1,4 @@
+document 0
+  #0 scalar tag="tag:yaml.org,2002:str" style=single twoSteps=false at=0:0 anchor=- value="a"
+error: ScannerException | context=- | problem="sequence entries are not allowed here" | contextMark=- | problemMark=1:4
+end

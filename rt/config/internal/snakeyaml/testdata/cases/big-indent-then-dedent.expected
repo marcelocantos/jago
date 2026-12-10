@@ -1,8 +1,8 @@
 document 0
-  #0 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=0:50000 anchor=- pairs=1
+  #0 mapping tag="tag:yaml.org,2002:map" flow=false merged=false twoSteps=false at=0:5000 anchor=- pairs=1
     key:
-      #1 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:50000 anchor=- value="a"
+      #1 scalar tag="tag:yaml.org,2002:str" style=plain twoSteps=false at=0:5000 anchor=- value="a"
     value:
-      #2 scalar tag="tag:yaml.org,2002:int" style=plain twoSteps=false at=0:50003 anchor=- value="1"
+      #2 scalar tag="tag:yaml.org,2002:int" style=plain twoSteps=false at=0:5003 anchor=- value="1"
 error: ParserException | context=- | problem="expected '<document start>', but found '<block mapping start>'" | contextMark=- | problemMark=1:0
 end

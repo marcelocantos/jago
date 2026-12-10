@@ -1,0 +1,2 @@
+error: ParserException | context="while parsing a flow node" | problem="expected the node content, but found '<stream end>'" | contextMark=1:1 | problemMark=1:1
+end

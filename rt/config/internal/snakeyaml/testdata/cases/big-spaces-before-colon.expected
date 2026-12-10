@@ -1,2 +1,2 @@
-error: ScannerException | context=- | problem="mapping values are not allowed here" | contextMark=- | problemMark=0:100001
+error: ScannerException | context=- | problem="mapping values are not allowed here" | contextMark=- | problemMark=0:3001
 end

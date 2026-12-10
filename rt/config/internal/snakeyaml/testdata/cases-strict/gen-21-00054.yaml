@@ -1,0 +1,10 @@
+*a:
+  *a:
+   =
+  1: |
+    text
+    more
+  a:
+    !!str value
+*a: a#b
+&a =: true

@@ -1,0 +1,10 @@
+---
+!!str =: value
+"2.5": |
+  text
+  more
+&a 2.5:
+   -
+     !!str x y: "a:b"
+   - !!str value
+   - !!str 😀

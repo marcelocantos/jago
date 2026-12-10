@@ -431,7 +431,9 @@ func collisionProgram(names, bases []string) map[string]string {
 	b.WriteString(head + "class Zq9 {\n")
 	saved = names
 	names = tops
-	sums("static ", "sum", func(i int, n string) string { return fmt.Sprintf("zqS += %s.cast + %s.ref() + new %s().f(%d);", n, n, n, i%6) })
+	sums("static ", "sum", func(i int, n string) string {
+		return fmt.Sprintf("zqS += %s.cast + %s.ref() + new %s().f(%d);", n, n, n, i%6)
+	})
 	names = saved
 	b.WriteString("}\n")
 	files["Zq9.java"] = b.String()

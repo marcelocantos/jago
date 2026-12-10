@@ -49,13 +49,13 @@ docker run -d --name "$REDIS_NAME" --label jago-review-t3=1 \
   -p 26479:6379 \
   redis:7-alpine >/dev/null
 
-for i in $(seq 1 30); do
-  if docker exec "$PG_NAME" pg_isready -U reitti -d reittidb >/dev/null 2>&1; then
+for i in $(seq 1 60); do
+  if docker exec "$PG_NAME" psql -h 127.0.0.1 -U reitti -d reittidb -c "SELECT 1" >/dev/null 2>&1; then
     break
   fi
   sleep 1
 done
-docker exec "$PG_NAME" psql -U reitti -d reittidb -c "CREATE EXTENSION IF NOT EXISTS postgis; CREATE EXTENSION IF NOT EXISTS btree_gist;"
+docker exec "$PG_NAME" psql -h 127.0.0.1 -U reitti -d reittidb -c "CREATE EXTENSION IF NOT EXISTS postgis; CREATE EXTENSION IF NOT EXISTS btree_gist;"
 
 echo "=== 3. Boot reitti on Temurin 25 ==="
 BOOT_LOG="$CACHE/reitti-boot.log"

@@ -1,0 +1,7 @@
+of java.util.ImmutableCollections$ListN java.util.ImmutableCollections$List12 java.util.ImmutableCollections$List12 java.util.ImmutableCollections$ListN java.util.ImmutableCollections$List12
+0 copyOf java.util.ImmutableCollections$ListN [] | toList java.util.ImmutableCollections$ListN [] | toUnmodifiableList java.util.ImmutableCollections$ListN | copyOf(toList) java.util.ImmutableCollections$ListN | copyOf(copyOf) true
+1 copyOf java.util.ImmutableCollections$List12 [e0] | toList java.util.ImmutableCollections$ListN [e0] | toUnmodifiableList java.util.ImmutableCollections$List12 | copyOf(toList) java.util.ImmutableCollections$List12 | copyOf(copyOf) true
+2 copyOf java.util.ImmutableCollections$List12 [e0, e1] | toList java.util.ImmutableCollections$ListN [e0, e1] | toUnmodifiableList java.util.ImmutableCollections$List12 | copyOf(toList) java.util.ImmutableCollections$List12 | copyOf(copyOf) true
+3 copyOf java.util.ImmutableCollections$ListN [e0, e1, e2] | toList java.util.ImmutableCollections$ListN [e0, e1, e2] | toUnmodifiableList java.util.ImmutableCollections$ListN | copyOf(toList) java.util.ImmutableCollections$ListN | copyOf(copyOf) true
+java.util.ImmutableCollections$ListN [x, null] java.util.ImmutableCollections$List12
+copyOf with null: java.lang.NullPointerException

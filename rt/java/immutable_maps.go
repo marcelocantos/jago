@@ -369,17 +369,17 @@ type emptySet struct{}
 // CollectionsEmptySet is Collections.emptySet.
 func CollectionsEmptySet() Set { return emptySet{} }
 
-func (emptySet) Class_() *Class        { return emptySetClass }
-func (emptySet) Iterator() Iterator    { return emptyIterator{} }
-func (emptySet) Size() int32           { return 0 }
-func (emptySet) IsEmpty() bool         { return true }
-func (emptySet) Clear()                {}
-func (emptySet) Contains(any) bool     { return false }
-func (emptySet) ToArray() []any        { return []any{} }
-func (emptySet) HashCode() int32       { return 0 }
-func (emptySet) ToString() string      { return "[]" }
-func (emptySet) Add(any) bool          { panic(unsupported()) }
-func (emptySet) Remove(any) bool       { return false }
+func (emptySet) Class_() *Class     { return emptySetClass }
+func (emptySet) Iterator() Iterator { return emptyIterator{} }
+func (emptySet) Size() int32        { return 0 }
+func (emptySet) IsEmpty() bool      { return true }
+func (emptySet) Clear()             {}
+func (emptySet) Contains(any) bool  { return false }
+func (emptySet) ToArray() []any     { return []any{} }
+func (emptySet) HashCode() int32    { return 0 }
+func (emptySet) ToString() string   { return "[]" }
+func (emptySet) Add(any) bool       { panic(unsupported()) }
+func (emptySet) Remove(any) bool    { return false }
 func (emptySet) RetainAll(c Collection) bool {
 	requireNonNull(c == nil)
 	return false
@@ -388,8 +388,8 @@ func (emptySet) RemoveAll(c Collection) bool {
 	requireNonNull(c == nil)
 	return false
 }
-func (emptySet) ForEach(f Consumer)        { requireNonNull(f == nil) }
-func (emptySet) RemoveIf(p Predicate) bool { requireNonNull(p == nil); return false }
+func (emptySet) ForEach(f Consumer)         { requireNonNull(f == nil) }
+func (emptySet) RemoveIf(p Predicate) bool  { requireNonNull(p == nil); return false }
 func (e emptySet) AddAll(c Collection) bool { return abstractAddAll(e, c) }
 func (emptySet) ContainsAll(c Collection) bool {
 	if c == nil {
@@ -397,7 +397,7 @@ func (emptySet) ContainsAll(c Collection) bool {
 	}
 	return c.IsEmpty()
 }
-func (e emptySet) Stream() *Stream    { return streamOfIterable(e) }
+func (e emptySet) Stream() *Stream   { return streamOfIterable(e) }
 func (e emptySet) Equals(o any) bool { return abstractSetEquals(e, o) }
 
 type singletonSet struct{ e any }

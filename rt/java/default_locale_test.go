@@ -16,7 +16,7 @@ func TestDefaultLocaleIsHonoured(t *testing.T) {
 	reset := func() { defaultLocaleOnce = sync.Once{} }
 	defer reset()
 	for _, c := range []struct {
-		lang            string
+		lang          string
 		caseOK, fmtOK bool
 	}{{"", true, true}, {"en", true, true}, {"tr", false, false}, {"lt", false, false}, {"de", true, false}} {
 		reset()

@@ -258,11 +258,11 @@ func (m *EnumMap) EntrySet() Set      { return &enumMapView{m: m, kind: viewEntr
 
 // enumMapIter is EnumMap.EnumMapIterator.
 type enumMapIter struct {
-	m          *EnumMap
-	index      int
-	lastIndex  int
-	kind       int
-	lastEntry  *enumMapEntry
+	m         *EnumMap
+	index     int
+	lastIndex int
+	kind      int
+	lastEntry *enumMapEntry
 }
 
 func (it *enumMapIter) HasNext() bool {
@@ -672,13 +672,13 @@ func (s *EnumSet) Equals(o any) bool {
 	return es.elements == s.elements
 }
 
-func (s *EnumSet) Iterator() Iterator         { return &enumSetIter{s: s, unseen: s.elements} }
-func (s *EnumSet) RemoveIf(p Predicate) bool  { return collectionRemoveIf(s, p) }
-func (s *EnumSet) ToArray() []any             { return abstractToArray(s) }
-func (s *EnumSet) Stream() *Stream            { return streamOfIterable(s) }
-func (s *EnumSet) ForEach(f Consumer)         { iterableForEach(s, f) }
-func (s *EnumSet) HashCode() int32            { return setHashCode(s) }
-func (s *EnumSet) ToString() string           { return collectionToString(s) }
+func (s *EnumSet) Iterator() Iterator        { return &enumSetIter{s: s, unseen: s.elements} }
+func (s *EnumSet) RemoveIf(p Predicate) bool { return collectionRemoveIf(s, p) }
+func (s *EnumSet) ToArray() []any            { return abstractToArray(s) }
+func (s *EnumSet) Stream() *Stream           { return streamOfIterable(s) }
+func (s *EnumSet) ForEach(f Consumer)        { iterableForEach(s, f) }
+func (s *EnumSet) HashCode() int32           { return setHashCode(s) }
+func (s *EnumSet) ToString() string          { return collectionToString(s) }
 
 // enumSetIter is RegularEnumSet.EnumSetIterator: the bits unseen when it
 // was made.

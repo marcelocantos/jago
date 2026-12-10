@@ -40,10 +40,6 @@ func DequeRemoveLastOccurrence(d Deque, o any) bool {
 	return false
 }
 
-
-
-
-
 // StringContentEquals is String.contentEquals(CharSequence).
 func StringContentEquals(s string, cs any) bool {
 	return s == CharSequenceToString(nonNullArg(cs))

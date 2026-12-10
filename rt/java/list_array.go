@@ -85,9 +85,9 @@ func arrayElem(es []any, i int32) any {
 // As_ArrayList is the instanceof ArrayList test.
 func (l *ArrayList) As_ArrayList() *ArrayList { return l }
 
-func (l *ArrayList) Class_() *Class   { return arrayListClass }
-func (l *ArrayList) Size() int32      { return l.size }
-func (l *ArrayList) IsEmpty() bool    { return l.size == 0 }
+func (l *ArrayList) Class_() *Class      { return arrayListClass }
+func (l *ArrayList) Size() int32         { return l.size }
+func (l *ArrayList) IsEmpty() bool       { return l.size == 0 }
 func (l *ArrayList) Contains(o any) bool { return l.IndexOf(o) >= 0 }
 
 func (l *ArrayList) IndexOf(o any) int32 { return l.indexOfRange(o, 0, l.size) }

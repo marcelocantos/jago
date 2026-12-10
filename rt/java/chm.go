@@ -506,6 +506,7 @@ func (e *chmEntry) SetValue(v any) any {
 	e.m.Put(e.key, v)
 	return old
 }
+
 var chmMapEntryClass = jdkClass("java.util.concurrent.ConcurrentHashMap$MapEntry", KindClass)
 
 func (e *chmEntry) Class_() *Class { return chmMapEntryClass }
@@ -520,8 +521,8 @@ func (e *chmEntry) Equals(o any) bool {
 	k, v := x.GetKey(), x.GetValue()
 	return k != nil && v != nil && (Same(k, e.key) || Equals(k, e.key)) && (Same(v, e.val) || Equals(v, e.val))
 }
-func (e *chmEntry) HashCode() int32 { return HashCode(e.key) ^ HashCode(e.val) }
-func (e *chmEntry) ToString() string  { return canonical(Str(e.key) + "=" + Str(e.val)) }
+func (e *chmEntry) HashCode() int32  { return HashCode(e.key) ^ HashCode(e.val) }
+func (e *chmEntry) ToString() string { return canonical(Str(e.key) + "=" + Str(e.val)) }
 
 // snapshot is the mappings in iteration order. Iterators are weakly
 // consistent: they show the map as it was when they were made.
@@ -867,7 +868,7 @@ func (m *ConcurrentHashMap) HashCode() int32 {
 	}
 	return h
 }
-func (m *ConcurrentHashMap) ToString() string  { return mapToString(m) }
+func (m *ConcurrentHashMap) ToString() string { return mapToString(m) }
 
 // NewConcurrentKeySet is ConcurrentHashMap.newKeySet(): a key set view
 // that adds with Boolean.TRUE.

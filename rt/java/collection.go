@@ -152,7 +152,7 @@ func collectionToString(c Collection) string {
 	var b strings.Builder
 	b.WriteByte('[')
 	first := true
-	for ; it.HasNext(); {
+	for it.HasNext() {
 		if !first {
 			b.WriteString(", ")
 		}
@@ -178,7 +178,7 @@ func mapToString(m Map) string {
 	var b strings.Builder
 	b.WriteByte('{')
 	first := true
-	for ; it.HasNext(); {
+	for it.HasNext() {
 		if !first {
 			b.WriteString(", ")
 		}
@@ -400,7 +400,9 @@ func MapEntryComparingByKeyWith(c Comparator) Comparator {
 // MapEntryComparingByValueWith is Map.Entry.comparingByValue(Comparator).
 func MapEntryComparingByValueWith(c Comparator) Comparator {
 	requireNonNull(c == nil)
-	return func(a, b any) int32 { return c(entryValue(entryArg(a, "c1"), "c1"), entryValue(entryArg(b, "c2"), "c2")) }
+	return func(a, b any) int32 {
+		return c(entryValue(entryArg(a, "c1"), "c1"), entryValue(entryArg(b, "c2"), "c2"))
+	}
 }
 
 // sortStable is the stable sort of Stream.sorted: Arrays.sort's
@@ -432,8 +434,6 @@ func (it *sliceIterator) Remove() {
 	}
 	it.remove(it.i-1, it.elems[it.i-1])
 }
-
-
 
 // IterableFn is a lambda for java.lang.Iterable: a func that makes the
 // iterator.

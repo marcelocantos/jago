@@ -1655,13 +1655,13 @@ func (s *tmSubMap) ReplaceIf(key, old, v any) bool { return mapReplaceIf(s, key,
 func (s *tmSubMap) RemoveEntry(key, value any) bool {
 	return mapRemoveIf(s, key, value)
 }
-func (s *tmSubMap) ForEach(f BiConsumer)     { mapForEach(s, f) }
-func (s *tmSubMap) ReplaceAll(f BiFunction)  { mapReplaceAll(s, f) }
-func (s *tmSubMap) Equals(o any) bool        { return absMapEquals(s, o) }
-func (s *tmSubMap) HashCode() int32          { return mapHashCode(s) }
-func (s *tmSubMap) ToString() string         { return mapToString(s) }
-func (s *tmSubMap) PutFirst(k, v any) any    { panic(unsupported()) }
-func (s *tmSubMap) PutLast(k, v any) any     { panic(unsupported()) }
+func (s *tmSubMap) ForEach(f BiConsumer)    { mapForEach(s, f) }
+func (s *tmSubMap) ReplaceAll(f BiFunction) { mapReplaceAll(s, f) }
+func (s *tmSubMap) Equals(o any) bool       { return absMapEquals(s, o) }
+func (s *tmSubMap) HashCode() int32         { return mapHashCode(s) }
+func (s *tmSubMap) ToString() string        { return mapToString(s) }
+func (s *tmSubMap) PutFirst(k, v any) any   { panic(unsupported()) }
+func (s *tmSubMap) PutLast(k, v any) any    { panic(unsupported()) }
 
 // tmSubEntrySet is NavigableSubMap.EntrySetView.
 type tmSubEntrySet struct{ s *tmSubMap }
@@ -1770,8 +1770,8 @@ func NewTreeSetOf(c Collection) *TreeSet {
 // As_TreeSet is the instanceof TreeSet test.
 func (s *TreeSet) As_TreeSet() *TreeSet { return s }
 
-func (s *TreeSet) Class_() *Class            { return treeSetClass }
-func (s *TreeSet) Iterator() Iterator        { return s.m.NavigableKeySet().Iterator() }
+func (s *TreeSet) Class_() *Class     { return treeSetClass }
+func (s *TreeSet) Iterator() Iterator { return s.m.NavigableKeySet().Iterator() }
 func (s *TreeSet) DescendingIterator() Iterator {
 	return s.m.DescendingKeySet().Iterator()
 }

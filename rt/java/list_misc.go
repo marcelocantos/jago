@@ -4,19 +4,19 @@
 package java
 
 var (
-	arraysListClass        = jdkClass("java.util.Arrays$ArrayList", KindClass)
-	arraysIteratorCls      = jdkClass("java.util.Arrays$ArrayItr", KindClass)
-	immutableListClass     = jdkClass("java.util.ImmutableCollections$ListN", KindClass)
-	immutableList12Class   = jdkClass("java.util.ImmutableCollections$List12", KindClass)
-	immutableSubListClass  = jdkClass("java.util.ImmutableCollections$SubList", KindClass)
-	unmodifiableList       = jdkClass("java.util.Collections$UnmodifiableRandomAccessList", KindClass)
-	unmodifiableSeqList    = jdkClass("java.util.Collections$UnmodifiableList", KindClass)
-	emptyListClass         = jdkClass("java.util.Collections$EmptyList", KindClass)
-	singletonListClass     = jdkClass("java.util.Collections$SingletonList", KindClass)
-	copiesListClass        = jdkClass("java.util.Collections$CopiesList", KindClass)
-	reverseListClass       = jdkClass("java.util.ReverseOrderListView$Rand", KindClass)
-	reverseSeqListClass    = jdkClass("java.util.ReverseOrderListView", KindClass)
-	unmodifiableColClass   = jdkClass("java.util.Collections$UnmodifiableCollection", KindClass)
+	arraysListClass       = jdkClass("java.util.Arrays$ArrayList", KindClass)
+	arraysIteratorCls     = jdkClass("java.util.Arrays$ArrayItr", KindClass)
+	immutableListClass    = jdkClass("java.util.ImmutableCollections$ListN", KindClass)
+	immutableList12Class  = jdkClass("java.util.ImmutableCollections$List12", KindClass)
+	immutableSubListClass = jdkClass("java.util.ImmutableCollections$SubList", KindClass)
+	unmodifiableList      = jdkClass("java.util.Collections$UnmodifiableRandomAccessList", KindClass)
+	unmodifiableSeqList   = jdkClass("java.util.Collections$UnmodifiableList", KindClass)
+	emptyListClass        = jdkClass("java.util.Collections$EmptyList", KindClass)
+	singletonListClass    = jdkClass("java.util.Collections$SingletonList", KindClass)
+	copiesListClass       = jdkClass("java.util.Collections$CopiesList", KindClass)
+	reverseListClass      = jdkClass("java.util.ReverseOrderListView$Rand", KindClass)
+	reverseSeqListClass   = jdkClass("java.util.ReverseOrderListView", KindClass)
+	unmodifiableColClass  = jdkClass("java.util.Collections$UnmodifiableCollection", KindClass)
 )
 
 // ---- Arrays.asList --------------------------------------------------
@@ -53,9 +53,9 @@ func ArraysAsList(a []any) List {
 	return ArraysAsListOf(a, func(x any) any { return x })
 }
 
-func (l *arraysList) Class_() *Class    { return arraysListClass }
-func (l *arraysList) Size() int32       { return int32(l.n) }
-func (l *arraysList) Get(i int32) any   { return l.get(int(i)) }
+func (l *arraysList) Class_() *Class      { return arraysListClass }
+func (l *arraysList) Size() int32         { return int32(l.n) }
+func (l *arraysList) Get(i int32) any     { return l.get(int(i)) }
 func (l *arraysList) Contains(o any) bool { return l.IndexOf(o) != -1 }
 
 func (l *arraysList) Set(i int32, e any) any {
@@ -199,21 +199,21 @@ func (l *immList) outOfBounds(i int32) Throwable {
 	return NewIndexOutOfBoundsException("Index: " + IntToString(i) + " Size: " + IntToString(l.self.Size()))
 }
 
-func (l *immList) Add(any) bool                     { panic(unsupported()) }
-func (l *immList) AddAll(Collection) bool           { panic(unsupported()) }
-func (l *immList) Clear()                           { panic(unsupported()) }
-func (l *immList) Remove(any) bool                  { panic(unsupported()) }
-func (l *immList) RemoveAll(Collection) bool        { panic(unsupported()) }
-func (l *immList) RemoveIf(Predicate) bool          { panic(unsupported()) }
-func (l *immList) RetainAll(Collection) bool        { panic(unsupported()) }
-func (l *immList) AddAt(int32, any)                 { panic(unsupported()) }
-func (l *immList) AddAllAt(int32, Collection) bool  { panic(unsupported()) }
-func (l *immList) RemoveAt(int32) any               { panic(unsupported()) }
-func (l *immList) ReplaceAll(UnaryOperator)         { panic(unsupported()) }
-func (l *immList) Set(int32, any) any               { panic(unsupported()) }
-func (l *immList) Sort(Comparator)                  { panic(unsupported()) }
-func (l *immList) Reversed() List                   { return reverseOrderListOf(l.self, false) }
-func (l *immList) Contains(o any) bool              { return l.IndexOf(o) >= 0 }
+func (l *immList) Add(any) bool                    { panic(unsupported()) }
+func (l *immList) AddAll(Collection) bool          { panic(unsupported()) }
+func (l *immList) Clear()                          { panic(unsupported()) }
+func (l *immList) Remove(any) bool                 { panic(unsupported()) }
+func (l *immList) RemoveAll(Collection) bool       { panic(unsupported()) }
+func (l *immList) RemoveIf(Predicate) bool         { panic(unsupported()) }
+func (l *immList) RetainAll(Collection) bool       { panic(unsupported()) }
+func (l *immList) AddAt(int32, any)                { panic(unsupported()) }
+func (l *immList) AddAllAt(int32, Collection) bool { panic(unsupported()) }
+func (l *immList) RemoveAt(int32) any              { panic(unsupported()) }
+func (l *immList) ReplaceAll(UnaryOperator)        { panic(unsupported()) }
+func (l *immList) Set(int32, any) any              { panic(unsupported()) }
+func (l *immList) Sort(Comparator)                 { panic(unsupported()) }
+func (l *immList) Reversed() List                  { return reverseOrderListOf(l.self, false) }
+func (l *immList) Contains(o any) bool             { return l.IndexOf(o) >= 0 }
 
 func (l *immList) IndexOf(o any) int32 {
 	if !l.allowNulls {
@@ -428,11 +428,11 @@ func (l *emptyList) ContainsAll(c Collection) bool {
 	}
 	return c.IsEmpty()
 }
-func (l *emptyList) RemoveIf(p Predicate) bool     { requireNonNull(p == nil); return false }
-func (l *emptyList) ReplaceAll(op UnaryOperator)   { requireNonNull(op == nil) }
-func (l *emptyList) Sort(Comparator)               {}
-func (l *emptyList) ForEach(f Consumer)            { requireNonNull(f == nil) }
-func (l *emptyList) HashCode() int32               { return 1 }
+func (l *emptyList) RemoveIf(p Predicate) bool   { requireNonNull(p == nil); return false }
+func (l *emptyList) ReplaceAll(op UnaryOperator) { requireNonNull(op == nil) }
+func (l *emptyList) Sort(Comparator)             {}
+func (l *emptyList) ForEach(f Consumer)          { requireNonNull(f == nil) }
+func (l *emptyList) HashCode() int32             { return 1 }
 func (l *emptyList) Equals(o any) bool {
 	other, ok := o.(List)
 	return ok && other.IsEmpty()
@@ -478,11 +478,11 @@ func (l *singletonList) Get(i int32) any {
 	}
 	return l.e
 }
-func (l *singletonList) ForEach(f Consumer)          { f(l.e) }
-func (l *singletonList) RemoveIf(Predicate) bool     { panic(unsupported()) }
-func (l *singletonList) ReplaceAll(UnaryOperator)    { panic(unsupported()) }
-func (l *singletonList) Sort(Comparator)             {}
-func (l *singletonList) HashCode() int32             { return 31 + ObjectsHashCode(l.e) }
+func (l *singletonList) ForEach(f Consumer)       { f(l.e) }
+func (l *singletonList) RemoveIf(Predicate) bool  { panic(unsupported()) }
+func (l *singletonList) ReplaceAll(UnaryOperator) { panic(unsupported()) }
+func (l *singletonList) Sort(Comparator)          {}
+func (l *singletonList) HashCode() int32          { return 31 + ObjectsHashCode(l.e) }
 
 // singletonItr is Collections.singletonIterator.
 type singletonItr struct {
@@ -643,9 +643,9 @@ func (u *unmodList) RemoveLast() any {
 	}
 	panic(unsupported())
 }
-func (u *unmodList) AddFirst(any)            { panic(unsupported()) }
-func (u *unmodList) AddLast(any)             { panic(unsupported()) }
-func (u *unmodList) Reversed() List          { return reverseOrderListOf(u, true) }
+func (u *unmodList) AddFirst(any)             { panic(unsupported()) }
+func (u *unmodList) AddLast(any)              { panic(unsupported()) }
+func (u *unmodList) Reversed() List           { return reverseOrderListOf(u, true) }
 func (u *unmodList) removeRange(int32, int32) { panic(unsupported()) }
 
 func (u *unmodRAList) Reversed() List { return reverseOrderListOf(u, true) }
@@ -721,7 +721,6 @@ func (r *reverseList) checkModifiable() {
 		panic(unsupported())
 	}
 }
-
 
 func (r *reverseList) ForEach(f Consumer) {
 	for it := r.Iterator(); it.HasNext(); {
@@ -1228,5 +1227,3 @@ func CollectionsAddAll(c Collection, elems []any) bool {
 	}
 	return result
 }
-
-

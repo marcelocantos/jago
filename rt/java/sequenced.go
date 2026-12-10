@@ -294,6 +294,7 @@ func (r *reverseMap) SequencedValues() Collection {
 func (r *reverseMap) SequencedEntrySet() Collection {
 	return r.seqView(viewEntries, true)
 }
+
 // Equals and HashCode are the base map's (measured: the view equals
 // itself only through the base, so in access order comparing the view
 // with itself is a ConcurrentModificationException).
@@ -412,7 +413,6 @@ func (r *reverseSet) RemoveAll(c Collection) bool   { return abstractSetRemoveAl
 func (r *reverseSet) RetainAll(c Collection) bool   { return abstractRetainAll(r, c) }
 func (r *reverseSet) RemoveIf(p Predicate) bool     { return collectionRemoveIf(r, p) }
 
-
 // Deque.reversed().
 
 // reverseDeque is Deque.reversed(): ReverseOrderDequeView.
@@ -447,6 +447,7 @@ func (r *reverseDeque) Remove(o any) bool {
 	}
 	return false
 }
+
 // AddAll adds each element at the base's front, in the argument's order.
 func (r *reverseDeque) AddAll(c Collection) bool {
 	if c == nil {

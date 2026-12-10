@@ -292,22 +292,22 @@ func (d *ArrayDeque) RemoveLastOccurrence(o any) bool {
 	}
 }
 
-func (d *ArrayDeque) Add(e any) bool        { d.AddLast(e); return true }
-func (d *ArrayDeque) Offer(e any) bool      { return d.OfferLast(e) }
-func (d *ArrayDeque) RemoveHead() any       { return d.RemoveFirst() }
-func (d *ArrayDeque) Poll() any             { return d.PollFirst() }
-func (d *ArrayDeque) Element() any          { return d.GetFirst() }
-func (d *ArrayDeque) Peek() any             { return d.PeekFirst() }
-func (d *ArrayDeque) Push(e any)            { d.AddFirst(e) }
-func (d *ArrayDeque) Pop() any              { return d.RemoveFirst() }
-func (d *ArrayDeque) Remove(o any) bool     { return d.RemoveFirstOccurrence(o) }
-func (d *ArrayDeque) size() int             { return dqSub(d.tail, d.head, len(d.es)) }
-func (d *ArrayDeque) Size() int32           { return int32(d.size()) }
-func (d *ArrayDeque) IsEmpty() bool         { return d.head == d.tail }
-func (d *ArrayDeque) Equals(o any) bool     { return o == any(d) }
-func (d *ArrayDeque) HashCode() int32       { return IdentityHashCode(d) }
-func (d *ArrayDeque) ToString() string      { return collectionToString(d) }
-func (d *ArrayDeque) Stream() *Stream       { return streamOfIterable(d) }
+func (d *ArrayDeque) Add(e any) bool                { d.AddLast(e); return true }
+func (d *ArrayDeque) Offer(e any) bool              { return d.OfferLast(e) }
+func (d *ArrayDeque) RemoveHead() any               { return d.RemoveFirst() }
+func (d *ArrayDeque) Poll() any                     { return d.PollFirst() }
+func (d *ArrayDeque) Element() any                  { return d.GetFirst() }
+func (d *ArrayDeque) Peek() any                     { return d.PeekFirst() }
+func (d *ArrayDeque) Push(e any)                    { d.AddFirst(e) }
+func (d *ArrayDeque) Pop() any                      { return d.RemoveFirst() }
+func (d *ArrayDeque) Remove(o any) bool             { return d.RemoveFirstOccurrence(o) }
+func (d *ArrayDeque) size() int                     { return dqSub(d.tail, d.head, len(d.es)) }
+func (d *ArrayDeque) Size() int32                   { return int32(d.size()) }
+func (d *ArrayDeque) IsEmpty() bool                 { return d.head == d.tail }
+func (d *ArrayDeque) Equals(o any) bool             { return o == any(d) }
+func (d *ArrayDeque) HashCode() int32               { return IdentityHashCode(d) }
+func (d *ArrayDeque) ToString() string              { return collectionToString(d) }
+func (d *ArrayDeque) Stream() *Stream               { return streamOfIterable(d) }
 func (d *ArrayDeque) ContainsAll(c Collection) bool { return abstractContainsAll(d, c) }
 
 // delete is ArrayDeque.delete: the shorter side moves; true when the
@@ -518,10 +518,10 @@ func (d *ArrayDeque) DescendingIterator() Iterator {
 
 // deqItr is ArrayDeque.DeqIterator and DescendingIterator.
 type deqItr struct {
-	d                  *ArrayDeque
-	cursor, remaining  int
-	lastRet            int
-	desc               bool
+	d                 *ArrayDeque
+	cursor, remaining int
+	lastRet           int
+	desc              bool
 }
 
 func (it *deqItr) Class_() *Class {

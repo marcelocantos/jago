@@ -427,6 +427,7 @@ func arrayCopyStore(c Collection, n int) bool {
 	}
 	return false
 }
+
 // CollectionToArrayFrom is Collection.toArray(T[]): the given array is
 // filled and returned when it is long enough, with a null after the
 // last element when it is longer; otherwise a new array of the same

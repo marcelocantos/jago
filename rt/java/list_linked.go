@@ -295,11 +295,11 @@ func (l *LinkedList) Poll() any {
 	}
 	return l.unlink(l.first)
 }
-func (l *LinkedList) RemoveHead() any        { return l.RemoveFirst() }
-func (l *LinkedList) Offer(e any) bool       { return l.Add(e) }
-func (l *LinkedList) OfferFirst(e any) bool  { l.AddFirst(e); return true }
-func (l *LinkedList) OfferLast(e any) bool   { l.AddLast(e); return true }
-func (l *LinkedList) PeekFirst() any         { return l.Peek() }
+func (l *LinkedList) RemoveHead() any       { return l.RemoveFirst() }
+func (l *LinkedList) Offer(e any) bool      { return l.Add(e) }
+func (l *LinkedList) OfferFirst(e any) bool { l.AddFirst(e); return true }
+func (l *LinkedList) OfferLast(e any) bool  { l.AddLast(e); return true }
+func (l *LinkedList) PeekFirst() any        { return l.Peek() }
 func (l *LinkedList) PeekLast() any {
 	if l.last == nil {
 		return nil
@@ -313,8 +313,8 @@ func (l *LinkedList) PollLast() any {
 	}
 	return l.unlink(l.last)
 }
-func (l *LinkedList) Push(e any)                     { l.AddFirst(e) }
-func (l *LinkedList) Pop() any                       { return l.RemoveFirst() }
+func (l *LinkedList) Push(e any)                       { l.AddFirst(e) }
+func (l *LinkedList) Pop() any                         { return l.RemoveFirst() }
 func (l *LinkedList) RemoveFirstOccurrence(o any) bool { return l.Remove(o) }
 func (l *LinkedList) RemoveLastOccurrence(o any) bool {
 	for x := l.last; x != nil; x = x.prev {
@@ -471,64 +471,68 @@ type linkedReverse struct {
 
 func (*linkedReverse) isLinkedList() {}
 
-func (r *linkedReverse) rdeque() Deque                    { return DequeReversed(r.list) }
-func (r *linkedReverse) Class_() *Class                   { return linkedListReverseClass }
-func (r *linkedReverse) ToString() string                 { return r.rlist.ToString() }
-func (r *linkedReverse) RetainAll(c Collection) bool      { return r.rlist.RetainAll(c) }
-func (r *linkedReverse) RemoveAll(c Collection) bool      { return r.rlist.RemoveAll(c) }
-func (r *linkedReverse) ContainsAll(c Collection) bool    { return r.rlist.ContainsAll(c) }
-func (r *linkedReverse) IsEmpty() bool                    { return r.rlist.IsEmpty() }
-func (r *linkedReverse) Stream() *Stream                  { return r.rlist.Stream() }
-func (r *linkedReverse) RemoveIf(p Predicate) bool        { return r.rlist.RemoveIf(p) }
-func (r *linkedReverse) ForEach(f Consumer)               { r.rlist.ForEach(f) }
-func (r *linkedReverse) Iterator() Iterator               { return r.rlist.Iterator() }
-func (r *linkedReverse) HashCode() int32                  { return r.rlist.HashCode() }
-func (r *linkedReverse) Equals(o any) bool                { return r.rlist.Equals(o) }
-func (r *linkedReverse) SubList(from, to int32) List      { return r.rlist.SubList(from, to) }
-func (r *linkedReverse) ListIterator() ListIterator       { return r.rlist.ListIterator() }
+func (r *linkedReverse) rdeque() Deque                 { return DequeReversed(r.list) }
+func (r *linkedReverse) Class_() *Class                { return linkedListReverseClass }
+func (r *linkedReverse) ToString() string              { return r.rlist.ToString() }
+func (r *linkedReverse) RetainAll(c Collection) bool   { return r.rlist.RetainAll(c) }
+func (r *linkedReverse) RemoveAll(c Collection) bool   { return r.rlist.RemoveAll(c) }
+func (r *linkedReverse) ContainsAll(c Collection) bool { return r.rlist.ContainsAll(c) }
+func (r *linkedReverse) IsEmpty() bool                 { return r.rlist.IsEmpty() }
+func (r *linkedReverse) Stream() *Stream               { return r.rlist.Stream() }
+func (r *linkedReverse) RemoveIf(p Predicate) bool     { return r.rlist.RemoveIf(p) }
+func (r *linkedReverse) ForEach(f Consumer)            { r.rlist.ForEach(f) }
+func (r *linkedReverse) Iterator() Iterator            { return r.rlist.Iterator() }
+func (r *linkedReverse) HashCode() int32               { return r.rlist.HashCode() }
+func (r *linkedReverse) Equals(o any) bool             { return r.rlist.Equals(o) }
+func (r *linkedReverse) SubList(from, to int32) List   { return r.rlist.SubList(from, to) }
+func (r *linkedReverse) ListIterator() ListIterator    { return r.rlist.ListIterator() }
 func (r *linkedReverse) ListIteratorAt(i int32) ListIterator {
 	return r.rlist.(listCore).ListIteratorAt(i)
 }
-func (r *linkedReverse) Sort(c Comparator)                { r.rlist.Sort(c) }
-func (r *linkedReverse) ReplaceAll(op UnaryOperator)      { r.rlist.ReplaceAll(op) }
-func (r *linkedReverse) Reversed() List                   { return r.list }
-func (r *linkedReverse) ToArray() []any                   { return r.rlist.ToArray() }
-func (r *linkedReverse) DescendingIterator() Iterator     { return r.rdeque().DescendingIterator() }
-func (r *linkedReverse) RemoveLastOccurrence(o any) bool  { return DequeRemoveLastOccurrence(r.rdeque(), o) }
-func (r *linkedReverse) RemoveFirstOccurrence(o any) bool { return DequeRemoveFirstOccurrence(r.rdeque(), o) }
-func (r *linkedReverse) Pop() any                         { return r.rdeque().Pop() }
-func (r *linkedReverse) Push(e any)                       { r.rdeque().Push(e) }
-func (r *linkedReverse) PollLast() any                    { return r.rdeque().PollLast() }
-func (r *linkedReverse) PollFirst() any                   { return r.rdeque().PollFirst() }
-func (r *linkedReverse) PeekLast() any                    { return r.rdeque().PeekLast() }
-func (r *linkedReverse) PeekFirst() any                   { return r.rdeque().PeekFirst() }
-func (r *linkedReverse) OfferLast(e any) bool             { return r.rdeque().OfferLast(e) }
-func (r *linkedReverse) OfferFirst(e any) bool            { return r.rdeque().OfferFirst(e) }
-func (r *linkedReverse) Offer(e any) bool                 { return r.rdeque().Offer(e) }
-func (r *linkedReverse) RemoveHead() any                  { return r.rdeque().RemoveHead() }
-func (r *linkedReverse) Poll() any                        { return r.rdeque().Poll() }
-func (r *linkedReverse) Element() any                     { return r.rdeque().Element() }
-func (r *linkedReverse) Peek() any                        { return r.rdeque().Peek() }
-func (r *linkedReverse) LastIndexOf(o any) int32          { return r.rlist.LastIndexOf(o) }
-func (r *linkedReverse) IndexOf(o any) int32              { return r.rlist.IndexOf(o) }
-func (r *linkedReverse) RemoveAt(i int32) any             { return r.rlist.RemoveAt(i) }
-func (r *linkedReverse) AddAt(i int32, e any)             { r.rlist.AddAt(i, e) }
-func (r *linkedReverse) Set(i int32, e any) any           { return r.rlist.Set(i, e) }
-func (r *linkedReverse) Get(i int32) any                  { return r.rlist.Get(i) }
-func (r *linkedReverse) Clear()                           { r.rlist.Clear() }
+func (r *linkedReverse) Sort(c Comparator)            { r.rlist.Sort(c) }
+func (r *linkedReverse) ReplaceAll(op UnaryOperator)  { r.rlist.ReplaceAll(op) }
+func (r *linkedReverse) Reversed() List               { return r.list }
+func (r *linkedReverse) ToArray() []any               { return r.rlist.ToArray() }
+func (r *linkedReverse) DescendingIterator() Iterator { return r.rdeque().DescendingIterator() }
+func (r *linkedReverse) RemoveLastOccurrence(o any) bool {
+	return DequeRemoveLastOccurrence(r.rdeque(), o)
+}
+func (r *linkedReverse) RemoveFirstOccurrence(o any) bool {
+	return DequeRemoveFirstOccurrence(r.rdeque(), o)
+}
+func (r *linkedReverse) Pop() any                            { return r.rdeque().Pop() }
+func (r *linkedReverse) Push(e any)                          { r.rdeque().Push(e) }
+func (r *linkedReverse) PollLast() any                       { return r.rdeque().PollLast() }
+func (r *linkedReverse) PollFirst() any                      { return r.rdeque().PollFirst() }
+func (r *linkedReverse) PeekLast() any                       { return r.rdeque().PeekLast() }
+func (r *linkedReverse) PeekFirst() any                      { return r.rdeque().PeekFirst() }
+func (r *linkedReverse) OfferLast(e any) bool                { return r.rdeque().OfferLast(e) }
+func (r *linkedReverse) OfferFirst(e any) bool               { return r.rdeque().OfferFirst(e) }
+func (r *linkedReverse) Offer(e any) bool                    { return r.rdeque().Offer(e) }
+func (r *linkedReverse) RemoveHead() any                     { return r.rdeque().RemoveHead() }
+func (r *linkedReverse) Poll() any                           { return r.rdeque().Poll() }
+func (r *linkedReverse) Element() any                        { return r.rdeque().Element() }
+func (r *linkedReverse) Peek() any                           { return r.rdeque().Peek() }
+func (r *linkedReverse) LastIndexOf(o any) int32             { return r.rlist.LastIndexOf(o) }
+func (r *linkedReverse) IndexOf(o any) int32                 { return r.rlist.IndexOf(o) }
+func (r *linkedReverse) RemoveAt(i int32) any                { return r.rlist.RemoveAt(i) }
+func (r *linkedReverse) AddAt(i int32, e any)                { r.rlist.AddAt(i, e) }
+func (r *linkedReverse) Set(i int32, e any) any              { return r.rlist.Set(i, e) }
+func (r *linkedReverse) Get(i int32) any                     { return r.rlist.Get(i) }
+func (r *linkedReverse) Clear()                              { r.rlist.Clear() }
 func (r *linkedReverse) AddAllAt(i int32, c Collection) bool { return r.rlist.AddAllAt(i, c) }
-func (r *linkedReverse) AddAll(c Collection) bool         { return r.rlist.AddAll(c) }
-func (r *linkedReverse) Remove(o any) bool                { return r.rlist.Remove(o) }
-func (r *linkedReverse) Add(e any) bool                   { return r.rlist.Add(e) }
-func (r *linkedReverse) Contains(o any) bool              { return r.rlist.Contains(o) }
-func (r *linkedReverse) Size() int32                      { return r.rlist.Size() }
-func (r *linkedReverse) AddLast(e any)                    { r.list.AddFirst(e) }
-func (r *linkedReverse) AddFirst(e any)                   { r.list.AddLast(e) }
-func (r *linkedReverse) GetLast() any                     { return r.list.GetFirst() }
-func (r *linkedReverse) GetFirst() any                    { return r.list.GetLast() }
-func (r *linkedReverse) RemoveLast() any                  { return r.list.RemoveFirst() }
-func (r *linkedReverse) RemoveFirst() any                 { return r.list.RemoveLast() }
-func (r *linkedReverse) removeRange(from, to int32)       { r.rlist.(listCore).removeRange(from, to) }
+func (r *linkedReverse) AddAll(c Collection) bool            { return r.rlist.AddAll(c) }
+func (r *linkedReverse) Remove(o any) bool                   { return r.rlist.Remove(o) }
+func (r *linkedReverse) Add(e any) bool                      { return r.rlist.Add(e) }
+func (r *linkedReverse) Contains(o any) bool                 { return r.rlist.Contains(o) }
+func (r *linkedReverse) Size() int32                         { return r.rlist.Size() }
+func (r *linkedReverse) AddLast(e any)                       { r.list.AddFirst(e) }
+func (r *linkedReverse) AddFirst(e any)                      { r.list.AddLast(e) }
+func (r *linkedReverse) GetLast() any                        { return r.list.GetFirst() }
+func (r *linkedReverse) GetFirst() any                       { return r.list.GetLast() }
+func (r *linkedReverse) RemoveLast() any                     { return r.list.RemoveFirst() }
+func (r *linkedReverse) RemoveFirst() any                    { return r.list.RemoveLast() }
+func (r *linkedReverse) removeRange(from, to int32)          { r.rlist.(listCore).removeRange(from, to) }
 
 // LinkedListReversed is LinkedList.reversed() on a receiver typed
 // LinkedList: a LinkedList's reversed view, or the list a view reverses.

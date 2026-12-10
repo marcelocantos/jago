@@ -194,20 +194,20 @@ func (a *absList) ForEach(f Consumer) {
 	}
 }
 
-func (a *absList) ToString() string  { return collectionToString(a.self) }
-func (a *absList) Stream() *Stream   { return streamOfIterable(a.self) }
-func (a *absList) Class_() *Class    { return abstractListClass }
-func (a *absList) modCnt() int32     { return a.modCount }
-func (a *absList) Reversed() List    { return reverseOrderListOf(a.self, true) }
-func (a *absList) GetFirst() any     { return listGetFirst(a.self) }
-func (a *absList) GetLast() any      { return listGetLast(a.self) }
-func (a *absList) RemoveFirst() any  { return listRemoveFirst(a.self) }
-func (a *absList) RemoveLast() any   { return listRemoveLast(a.self) }
-func (a *absList) AddFirst(e any)    { a.self.AddAt(0, e) }
-func (a *absList) AddLast(e any)     { a.self.Add(e) }
-func (a *absList) Clear()            { a.self.removeRange(0, a.self.Size()) }
-func (a *absList) Add(e any) bool    { a.self.AddAt(a.self.Size(), e); return true }
-func (a *absList) AddAt(int32, any)  { panic(unsupported()) }
+func (a *absList) ToString() string   { return collectionToString(a.self) }
+func (a *absList) Stream() *Stream    { return streamOfIterable(a.self) }
+func (a *absList) Class_() *Class     { return abstractListClass }
+func (a *absList) modCnt() int32      { return a.modCount }
+func (a *absList) Reversed() List     { return reverseOrderListOf(a.self, true) }
+func (a *absList) GetFirst() any      { return listGetFirst(a.self) }
+func (a *absList) GetLast() any       { return listGetLast(a.self) }
+func (a *absList) RemoveFirst() any   { return listRemoveFirst(a.self) }
+func (a *absList) RemoveLast() any    { return listRemoveLast(a.self) }
+func (a *absList) AddFirst(e any)     { a.self.AddAt(0, e) }
+func (a *absList) AddLast(e any)      { a.self.Add(e) }
+func (a *absList) Clear()             { a.self.removeRange(0, a.self.Size()) }
+func (a *absList) Add(e any) bool     { a.self.AddAt(a.self.Size(), e); return true }
+func (a *absList) AddAt(int32, any)   { panic(unsupported()) }
 func (a *absList) Set(int32, any) any { panic(unsupported()) }
 func (a *absList) RemoveAt(int32) any { panic(unsupported()) }
 

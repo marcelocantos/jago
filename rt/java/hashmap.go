@@ -31,15 +31,15 @@ type hashNode struct {
 	next          *hashNode
 	before, after *hashNode
 	// HashMap.TreeNode's fields, for a node of a tree bin (tree set).
-	tree                       bool
-	linked                     bool // a LinkedHashMap.Entry
-	parent, left, right, prev  *hashNode
-	red                        bool
+	tree                      bool
+	linked                    bool // a LinkedHashMap.Entry
+	parent, left, right, prev *hashNode
+	red                       bool
 }
 
 var (
-	hashNodeClass  = jdkClass("java.util.HashMap$Node", KindClass)
-	treeNodeClass  = jdkClass("java.util.HashMap$TreeNode", KindClass)
+	hashNodeClass   = jdkClass("java.util.HashMap$Node", KindClass)
+	treeNodeClass   = jdkClass("java.util.HashMap$TreeNode", KindClass)
 	linkedNodeClass = jdkClass("java.util.LinkedHashMap$Entry", KindClass)
 )
 
@@ -239,10 +239,10 @@ func spread(key any) int32 {
 	return h ^ int32(uint32(h)>>16)
 }
 
-func (m *hashMapBase) Class_() *Class { return m.class }
+func (m *hashMapBase) Class_() *Class     { return m.class }
 func (m *hashMapBase) base() *hashMapBase { return m }
-func (m *hashMapBase) Size() int32    { return m.size }
-func (m *hashMapBase) IsEmpty() bool  { return m.size == 0 }
+func (m *hashMapBase) Size() int32        { return m.size }
+func (m *hashMapBase) IsEmpty() bool      { return m.size == 0 }
 
 func (m *hashMapBase) writable() {
 	if m.readOnly {
@@ -370,7 +370,6 @@ func (m *hashMapBase) resize() {
 		}
 	}
 }
-
 
 func (m *hashMapBase) newNode(h int32, key, value any, next *hashNode) *hashNode {
 	n := &hashNode{hash: h, key: key, value: value, next: next, linked: m.linked}
@@ -899,7 +898,7 @@ func (v *mapView) Contains(o any) bool {
 	}
 	return v.m.ContainsKey(k) && ObjectsEquals(v.m.Get(k), e.GetValue())
 }
-func (v *mapView) Add(any) bool            { panic(unsupported()) }
+func (v *mapView) Add(any) bool             { panic(unsupported()) }
 func (v *mapView) AddAll(c Collection) bool { return abstractAddAll(v, c) }
 func (v *mapView) Remove(o any) bool {
 	switch v.kind {
@@ -921,6 +920,7 @@ func (v *mapView) Remove(o any) bool {
 	}
 	return false
 }
+
 // RemoveAll is AbstractSet.removeAll for the key and entry sets and
 // AbstractCollection.removeAll for the values.
 func (v *mapView) RemoveAll(c Collection) bool {
@@ -929,8 +929,8 @@ func (v *mapView) RemoveAll(c Collection) bool {
 	}
 	return abstractSetRemoveAll(v, c)
 }
-func (v *mapView) RetainAll(c Collection) bool { return abstractRetainAll(v, c) }
-func (v *mapView) RemoveIf(p Predicate) bool   { return collectionRemoveIf(v, p) }
+func (v *mapView) RetainAll(c Collection) bool   { return abstractRetainAll(v, c) }
+func (v *mapView) RemoveIf(p Predicate) bool     { return collectionRemoveIf(v, p) }
 func (v *mapView) ContainsAll(c Collection) bool { return containsAll(v, c) }
 func (v *mapView) Clear()                        { v.m.Clear() }
 func (v *mapView) ToArray() []any                { return toArray(v) }
@@ -1169,6 +1169,7 @@ func (u *unmodifiableCollection) Stream() *Stream {
 	}
 	return streamOfIterable(u)
 }
+
 // HashCode is Object's identity hash for an UnmodifiableCollection (it
 // does not override hashCode) and the set's for an UnmodifiableSet.
 func (u *unmodifiableCollection) HashCode() int32 {

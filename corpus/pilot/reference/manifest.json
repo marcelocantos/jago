@@ -1,0 +1,25 @@
+{
+  "tool": "jago-oracle 0.1.0",
+  "suite": "petclinic",
+  "stand": "petclinic-jvm",
+  "created": "2026-12-10T01:57:17Z",
+  "cases": [
+    "owner-create",
+    "owner-create-readback",
+    "owner-create-invalid",
+    "owner-create-unknown-field",
+    "owner-create-auth",
+    "owner-create-forbidden",
+    "owner-create-content-type",
+    "owner-create-trailing-slash",
+    "visit-rollback",
+    "visit-ok",
+    "visit-unknown-owner",
+    "visit-invalid",
+    "owners-denied",
+    "owners-denied-variants",
+    "owner-create-ack-lost",
+    "owner-create-commit-dropped",
+    "owner-create-concurrent"
+  ]
+}

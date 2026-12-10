@@ -1,0 +1,30 @@
+# Reference stand for spring-petclinic-rest at
+# 476026ae8bc519b197bc70d55f936b3c6449972d.
+# The jar path is PILOT_JAR (checkouts live under scratch, not in this
+# repository). JAVA_HOME is a JDK 21. The command line is the reference
+# configuration: profiles postgres,jdbc, security on, Docker Compose off,
+# SQL initialisation off. The datasource comes from the environment
+# variables application-postgres.properties reads.
+name: petclinic-jvm
+command:
+  - ${env:JAVA_HOME}/bin/java
+  - -XX:TieredStopAtLevel=1
+  - -Xshare:auto
+  - -jar
+  - ${env:PILOT_JAR}
+  - --server.port=${HTTP_PORT}
+  - --spring.profiles.active=postgres,jdbc
+  - --petclinic.security.enable=true
+  - --spring.docker.compose.enabled=false
+  - --spring.sql.init.mode=never
+env:
+  POSTGRES_URL: ${JDBC_URL}
+  POSTGRES_USER: ${DB_USER}
+  POSTGRES_PASS: ${DB_PASSWORD}
+ready:
+  # Security is on, so an unauthenticated health probe answers 401 once
+  # the application is listening. Any answer means ready.
+  http: /petclinic/actuator/health
+  timeout: 180s
+stop:
+  timeout: 30s

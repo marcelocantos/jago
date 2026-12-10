@@ -1,0 +1,317 @@
+{
+  "tool": "jago-oracle 0.1.0",
+  "suite": "petclinic",
+  "reference": "petclinic-jvm (corpus/pilot/reference)",
+  "candidate": "petclinic-jvm-include-message (corpus/pilot/reports/negative-message.json.recording)",
+  "result": "pass",
+  "passed": 17,
+  "failed": 0,
+  "errors": 0,
+  "cases": [
+    {
+      "case": "owner-create",
+      "operation": "POST /petclinic/api/owners",
+      "result": "pass",
+      "lenient": [
+        "20 driver housekeeping statements not compared"
+      ]
+    },
+    {
+      "case": "owner-create-readback",
+      "operation": "POST /petclinic/api/owners",
+      "result": "pass",
+      "lenient": [
+        "plain reads compared only as a count per step, not by text and bind values (sqlMode: writes)",
+        "21 driver housekeeping statements not compared"
+      ]
+    },
+    {
+      "case": "owner-create-invalid",
+      "operation": "POST /petclinic/api/owners",
+      "result": "pass",
+      "lenient": [
+        "plain reads compared only as a count per step, not by text and bind values (sqlMode: writes)",
+        "44 varying positions compared by plausibility, not value (22 num, 22 time)",
+        "20 driver housekeeping statements not compared"
+      ]
+    },
+    {
+      "case": "owner-create-unknown-field",
+      "operation": "POST /petclinic/api/owners",
+      "result": "pass",
+      "lenient": [
+        "plain reads compared only as a count per step, not by text and bind values (sqlMode: writes)",
+        "20 driver housekeeping statements not compared"
+      ]
+    },
+    {
+      "case": "owner-create-auth",
+      "operation": "POST /petclinic/api/owners",
+      "result": "pass",
+      "info": [
+        {
+          "channel": "http",
+          "step": "0:no-auth",
+          "index": 0,
+          "path": "/headers/Set-Cookie",
+          "expected": "JSESSIONID=C81BC907755080AA0ECB17F5C148FAC5; Path=/petclinic; HttpOnly",
+          "actual": "JSESSIONID=3185D3550A2B3B6BCF1FF9D4BE3104A4; Path=/petclinic; HttpOnly",
+          "note": "header outside the contract set (information only)"
+        },
+        {
+          "channel": "http",
+          "step": "1:wrong-password",
+          "index": 1,
+          "path": "/headers/Set-Cookie",
+          "expected": "JSESSIONID=762B3F59735196BEE94DF0983AD6365B; Path=/petclinic; HttpOnly",
+          "actual": "JSESSIONID=4911EC1854FBC779C4D04AACDCCFEE37; Path=/petclinic; HttpOnly",
+          "note": "header outside the contract set (information only)"
+        },
+        {
+          "channel": "http",
+          "step": "2:unknown-user",
+          "index": 2,
+          "path": "/headers/Set-Cookie",
+          "expected": "JSESSIONID=47149D98630FF77DE64F64321BFF4B17; Path=/petclinic; HttpOnly",
+          "actual": "JSESSIONID=8E91F2B7F14C946D35253F2E33365828; Path=/petclinic; HttpOnly",
+          "note": "header outside the contract set (information only)"
+        },
+        {
+          "channel": "http",
+          "step": "3:disabled-user",
+          "index": 3,
+          "path": "/headers/Set-Cookie",
+          "expected": "JSESSIONID=FCC93E6A14038F020E20870E6A5F756B; Path=/petclinic; HttpOnly",
+          "actual": "JSESSIONID=66EF75F63D8A717469275F655CFBA191; Path=/petclinic; HttpOnly",
+          "note": "header outside the contract set (information only)"
+        },
+        {
+          "channel": "http",
+          "step": "4:malformed-basic",
+          "index": 4,
+          "path": "/headers/Set-Cookie",
+          "expected": "JSESSIONID=3330963F15877B53DE65F046958CE9B9; Path=/petclinic; HttpOnly",
+          "actual": "JSESSIONID=825D8BF9C1D0FD0E0E03640E65FBDAFB; Path=/petclinic; HttpOnly",
+          "note": "header outside the contract set (information only)"
+        }
+      ],
+      "lenient": [
+        "plain reads compared only as a count per step, not by text and bind values (sqlMode: writes)",
+        "19 driver housekeeping statements not compared"
+      ]
+    },
+    {
+      "case": "owner-create-forbidden",
+      "operation": "POST /petclinic/api/owners",
+      "result": "pass",
+      "lenient": [
+        "plain reads compared only as a count per step, not by text and bind values (sqlMode: writes)",
+        "2 varying positions compared by plausibility, not value (1 num, 1 time)",
+        "1 of them checked only for their kind of value (no window, version or partner to check against)",
+        "18 driver housekeeping statements not compared"
+      ]
+    },
+    {
+      "case": "owner-create-content-type",
+      "operation": "POST /petclinic/api/owners",
+      "result": "pass",
+      "lenient": [
+        "plain reads compared only as a count per step, not by text and bind values (sqlMode: writes)",
+        "6 varying positions compared by plausibility, not value (3 num, 3 time)",
+        "20 driver housekeeping statements not compared"
+      ]
+    },
+    {
+      "case": "owner-create-trailing-slash",
+      "operation": "POST /petclinic/api/owners",
+      "result": "pass",
+      "lenient": [
+        "plain reads compared only as a count per step, not by text and bind values (sqlMode: writes)",
+        "2 varying positions compared by plausibility, not value (1 num, 1 time)",
+        "1 of them checked only for their kind of value (no window, version or partner to check against)",
+        "19 driver housekeeping statements not compared"
+      ]
+    },
+    {
+      "case": "visit-rollback",
+      "operation": "POST /petclinic/api/owners/1/pets/999999/visits",
+      "result": "pass",
+      "lenient": [
+        "2 varying positions compared by plausibility, not value (1 num, 1 time)",
+        "1 of them checked only for their kind of value (no window, version or partner to check against)",
+        "22 driver housekeeping statements not compared"
+      ]
+    },
+    {
+      "case": "visit-ok",
+      "operation": "POST /petclinic/api/owners/1/pets/1/visits",
+      "result": "pass",
+      "lenient": [
+        "plain reads compared only as a count per step, not by text and bind values (sqlMode: writes)",
+        "21 driver housekeeping statements not compared"
+      ]
+    },
+    {
+      "case": "visit-unknown-owner",
+      "operation": "POST /petclinic/api/owners/999999/pets/1/visits",
+      "result": "pass",
+      "lenient": [
+        "plain reads compared only as a count per step, not by text and bind values (sqlMode: writes)",
+        "20 driver housekeeping statements not compared"
+      ]
+    },
+    {
+      "case": "visit-invalid",
+      "operation": "POST /petclinic/api/owners/1/pets/1/visits",
+      "result": "pass",
+      "lenient": [
+        "plain reads compared only as a count per step, not by text and bind values (sqlMode: writes)",
+        "10 varying positions compared by plausibility, not value (5 num, 5 time)",
+        "20 driver housekeeping statements not compared"
+      ]
+    },
+    {
+      "case": "owners-denied",
+      "operation": "GET /petclinic/api/owners",
+      "result": "pass",
+      "info": [
+        {
+          "channel": "http",
+          "step": "0:anonymous",
+          "index": 0,
+          "path": "/headers/Set-Cookie",
+          "expected": "JSESSIONID=76EA45A2CD5E94A4BA7E8DC94E025999; Path=/petclinic; HttpOnly",
+          "actual": "JSESSIONID=C2B6DE10B9E237F3FAC7366C17EEE960; Path=/petclinic; HttpOnly",
+          "note": "header outside the contract set (information only)"
+        }
+      ],
+      "lenient": [
+        "18 driver housekeeping statements not compared"
+      ]
+    },
+    {
+      "case": "owners-denied-variants",
+      "operation": "GET /petclinic/api/owners",
+      "result": "pass",
+      "info": [
+        {
+          "channel": "http",
+          "step": "0:wrong-password",
+          "index": 0,
+          "path": "/headers/Set-Cookie",
+          "expected": "JSESSIONID=6E5A9FAD447F31E20E7659B47966354B; Path=/petclinic; HttpOnly",
+          "actual": "JSESSIONID=98E3D6C298885A319F3ECC389178259B; Path=/petclinic; HttpOnly",
+          "note": "header outside the contract set (information only)"
+        },
+        {
+          "channel": "http",
+          "step": "1:unknown-user",
+          "index": 1,
+          "path": "/headers/Set-Cookie",
+          "expected": "JSESSIONID=E81860F0F4E9D07F5F4F9410993BED43; Path=/petclinic; HttpOnly",
+          "actual": "JSESSIONID=70A9B01C93C37267AC27D59952CA25DB; Path=/petclinic; HttpOnly",
+          "note": "header outside the contract set (information only)"
+        },
+        {
+          "channel": "http",
+          "step": "2:disabled-user",
+          "index": 2,
+          "path": "/headers/Set-Cookie",
+          "expected": "JSESSIONID=F54181E8AA1C4D7A8B2B54FA0408A3B3; Path=/petclinic; HttpOnly",
+          "actual": "JSESSIONID=7B0EC5ED258AFE2FD4432C9F4ADE0739; Path=/petclinic; HttpOnly",
+          "note": "header outside the contract set (information only)"
+        },
+        {
+          "channel": "http",
+          "step": "3:malformed-basic",
+          "index": 3,
+          "path": "/headers/Set-Cookie",
+          "expected": "JSESSIONID=B3D1E8C31D619C3D87EF974F056C7B79; Path=/petclinic; HttpOnly",
+          "actual": "JSESSIONID=10368AFFEC94D2A6AD76D7EA6C49B86E; Path=/petclinic; HttpOnly",
+          "note": "header outside the contract set (information only)"
+        },
+        {
+          "channel": "http",
+          "step": "4:bearer",
+          "index": 4,
+          "path": "/headers/Set-Cookie",
+          "expected": "JSESSIONID=601A2ADC92313A86F425AA926C372528; Path=/petclinic; HttpOnly",
+          "actual": "JSESSIONID=7EDABE7F9746566FC63740EBDD5F221E; Path=/petclinic; HttpOnly",
+          "note": "header outside the contract set (information only)"
+        },
+        {
+          "channel": "http",
+          "step": "5:basic-incomplete",
+          "index": 5,
+          "path": "/headers/Set-Cookie",
+          "expected": "JSESSIONID=2EE04DD1A9164A8C45B9D9B73ACA7EB3; Path=/petclinic; HttpOnly",
+          "actual": "JSESSIONID=A2791AD326AEA8774A2D78ED0211C8E4; Path=/petclinic; HttpOnly",
+          "note": "header outside the contract set (information only)"
+        },
+        {
+          "channel": "http",
+          "step": "6:post-no-auth",
+          "index": 6,
+          "path": "/headers/Set-Cookie",
+          "expected": "JSESSIONID=79A1BD35CABE48F74B9BC302DF45F068; Path=/petclinic; HttpOnly",
+          "actual": "JSESSIONID=369775AF94A9E175E55DB41B2671C161; Path=/petclinic; HttpOnly",
+          "note": "header outside the contract set (information only)"
+        },
+        {
+          "channel": "http",
+          "step": "9:unknown-path-anon",
+          "index": 9,
+          "path": "/headers/Set-Cookie",
+          "expected": "JSESSIONID=691FF9B85535C260299EACFA0A7268A9; Path=/petclinic; HttpOnly",
+          "actual": "JSESSIONID=737645F4237ED36599FB85DF5B2BAF6C; Path=/petclinic; HttpOnly",
+          "note": "header outside the contract set (information only)"
+        },
+        {
+          "channel": "http",
+          "step": "12:health-anon",
+          "index": 12,
+          "path": "/headers/Set-Cookie",
+          "expected": "JSESSIONID=BE95199B550BA6590C6F11DCECC43722; Path=/petclinic; HttpOnly",
+          "actual": "JSESSIONID=EDC7FB75E6BC705E9513A7223A8883AF; Path=/petclinic; HttpOnly",
+          "note": "header outside the contract set (information only)"
+        }
+      ],
+      "lenient": [
+        "plain reads compared only as a count per step, not by text and bind values (sqlMode: writes)",
+        "8 varying positions compared by plausibility, not value (4 num, 4 time)",
+        "19 driver housekeeping statements not compared"
+      ]
+    },
+    {
+      "case": "owner-create-ack-lost",
+      "operation": "POST /petclinic/api/owners",
+      "result": "pass",
+      "lenient": [
+        "plain reads compared only as a count per step, not by text and bind values (sqlMode: writes)",
+        "2 varying positions compared by plausibility, not value (1 num, 1 time)",
+        "1 of them checked only for their kind of value (no window, version or partner to check against)",
+        "22 driver housekeeping statements not compared"
+      ]
+    },
+    {
+      "case": "owner-create-commit-dropped",
+      "operation": "POST /petclinic/api/owners",
+      "result": "pass",
+      "lenient": [
+        "plain reads compared only as a count per step, not by text and bind values (sqlMode: writes)",
+        "2 varying positions compared by plausibility, not value (1 num, 1 time)",
+        "1 of them checked only for their kind of value (no window, version or partner to check against)",
+        "22 driver housekeeping statements not compared"
+      ]
+    },
+    {
+      "case": "owner-create-concurrent",
+      "operation": "POST /petclinic/api/owners",
+      "result": "pass",
+      "lenient": [
+        "plain reads compared only as a count per step, not by text and bind values (sqlMode: writes)",
+        "21 driver housekeeping statements not compared"
+      ]
+    }
+  ]
+}

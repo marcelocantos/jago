@@ -1,0 +1,772 @@
+# Oracle suite for the pilot, spring-petclinic-rest at
+# 476026ae8bc519b197bc70d55f936b3c6449972d, reference configuration
+# postgres,jdbc with petclinic.security.enable=true.
+#
+# The three T10 operations are the cases marked "T10" below:
+# owner-create, visit-rollback, owners-denied. They use exact SQL.
+# Every other case uses the suite default (writes).
+#
+# Schema and seed: schema.sql and data.sql, copied from
+# src/main/resources/db/postgres/ at that revision. The stand starts
+# the service with spring.sql.init.mode=never.
+name: petclinic
+sqlMode: writes
+# Spring Security's headers are part of what a second implementation must send.
+extraContractHeaders: [X-Content-Type-Options, X-Frame-Options, X-XSS-Protection]
+settle: 500ms
+requestTimeout: 45s
+
+postgres:
+  image: postgres:18.3
+  database: petclinic
+  user: petclinic
+  password: petclinic
+  init: [schema.sql, data.sql]
+
+defaults:
+  auth: {user: admin, password: admin}
+
+cases:
+  # T10 operation 1 of 3: the JDBC write. POST /petclinic/api/owners as
+  # admin, the body named in corpus/pilot-operations.md. Exact SQL, so
+  # the INSERT and its bind values are the contract. A peer sees the
+  # row only after the transaction ends.
+  - name: owner-create
+    operation: POST /petclinic/api/owners
+    sqlMode: exact
+    note: T10 JDBC write. SimpleJdbcInsert into owners, then commit.
+    steps:
+      - request:
+          name: create
+          method: POST
+          path: /petclinic/api/owners
+          json: &franklin
+            firstName: George
+            lastName: Franklin
+            address: "110 W. Liberty St."
+            city: Madison
+            telephone: "6085551023"
+          expect: {status: 201}
+          during:
+            - name: before-commit
+              at: before-commit
+              table: owners
+              sql: "SELECT count(*) AS n FROM owners"
+            - name: after-end
+              at: after-end
+              table: owners
+              sql: "SELECT count(*) AS n FROM owners WHERE last_name = 'Franklin'"
+      - peer:
+          name: committed
+          sql: "SELECT id, first_name, last_name, address, city, telephone FROM owners WHERE last_name = 'Franklin' ORDER BY id"
+
+  # Neighbour of the write: the same insert, then the reads a wrong
+  # implementation gets wrong (by id, the unordered v1 list, the
+  # id-ordered v2 page). Writes mode, so only the write and the read
+  # budget are compared, not every SELECT.
+  - name: owner-create-readback
+    operation: POST /petclinic/api/owners
+    note: The write followed by a read of what was written, by id and in the list.
+    steps:
+      - request:
+          name: seed-by-id
+          method: GET
+          path: /petclinic/api/owners/1
+          expect: {status: 200}
+      - request:
+          name: list-v1-before
+          method: GET
+          path: /petclinic/api/owners?lastName=Franklin
+          expect: {status: 200}
+      - request:
+          name: page-before
+          method: GET
+          path: /petclinic/api/v2/owners?lastName=Franklin&page=0&size=20
+          expect: {status: 200}
+      - request:
+          name: create
+          method: POST
+          path: /petclinic/api/owners
+          json: *franklin
+          capture: {ownerId: body.id}
+          expect: {status: 201}
+      - request:
+          name: read-by-id
+          method: GET
+          path: /petclinic/api/owners/${ownerId}
+          expect: {status: 200}
+      - request:
+          name: list-v1-after
+          method: GET
+          path: /petclinic/api/owners?lastName=Franklin
+          expect: {status: 200}
+      - request:
+          name: page-after
+          method: GET
+          path: /petclinic/api/v2/owners?lastName=Franklin&page=0&size=20
+          expect: {status: 200}
+      - request:
+          name: list-nobody
+          method: GET
+          path: /petclinic/api/owners?lastName=Nobody
+          expect: {status: 404}
+      - request:
+          name: missing-owner
+          method: GET
+          path: /petclinic/api/owners/999999
+          expect: {status: 404}
+
+  # Each request is one way OwnerFields can reject the write, chosen so
+  # the body has a single schemaValidationErrors entry. A blank or
+  # wrong-length value trips two constraints, and Hibernate Validator
+  # does not return them in a stable order: a fresh replay failed on
+  # blank-city after the control runs had agreed. Those requests are
+  # not in the suite. A JSON number telephone is coerced to a string
+  # and stored (201). A peer counts owners so a rejected request that
+  # writes by mistake is visible.
+  - name: owner-create-invalid
+    operation: POST /petclinic/api/owners
+    note: Single-constraint validation failures of the owner write, plus parse failures. The numeric telephone is stored.
+    steps:
+      - request:
+          name: missing-first-name
+          method: POST
+          path: /petclinic/api/owners
+          json: {lastName: Nofirst, address: "1 Main St", city: Madison, telephone: "6085551101"}
+          expect: {status: 400}
+      - request:
+          name: missing-last-name
+          method: POST
+          path: /petclinic/api/owners
+          json: {firstName: Nolast, address: "1 Main St", city: Madison, telephone: "6085551102"}
+          expect: {status: 400}
+      - request:
+          name: missing-address
+          method: POST
+          path: /petclinic/api/owners
+          json: {firstName: Noaddress, lastName: Noaddress, city: Madison, telephone: "6085551103"}
+          expect: {status: 400}
+      - request:
+          name: missing-city
+          method: POST
+          path: /petclinic/api/owners
+          json: {firstName: Nocity, lastName: Nocity, address: "1 Main St", telephone: "6085551104"}
+          expect: {status: 400}
+      - request:
+          name: missing-telephone
+          method: POST
+          path: /petclinic/api/owners
+          json: {firstName: Nophone, lastName: Nophone, address: "1 Main St", city: Madison}
+          expect: {status: 400}
+      - request:
+          name: space-first-name
+          method: POST
+          path: /petclinic/api/owners
+          json: {firstName: "   ", lastName: Spacefirst, address: "1 Main St", city: Madison, telephone: "6085551109"}
+          expect: {status: 400}
+      - request:
+          name: space-address
+          method: POST
+          path: /petclinic/api/owners
+          json: {firstName: Spaceaddr, lastName: Spaceaddr, address: "   ", city: Madison, telephone: "6085551110"}
+          expect: {status: 400}
+      - request:
+          name: digit-first-name
+          method: POST
+          path: /petclinic/api/owners
+          json: {firstName: George1, lastName: Digitfirst, address: "1 Main St", city: Madison, telephone: "6085551111"}
+          expect: {status: 400}
+      - request:
+          name: digit-last-name
+          method: POST
+          path: /petclinic/api/owners
+          json: {firstName: Digitlast, lastName: Franklin2, address: "1 Main St", city: Madison, telephone: "6085551112"}
+          expect: {status: 400}
+      - request:
+          name: first-name-too-long
+          method: POST
+          path: /petclinic/api/owners
+          json:
+            firstName: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+            lastName: Longfirst
+            address: "1 Main St"
+            city: Madison
+            telephone: "6085551113"
+          expect: {status: 400}
+      - request:
+          name: address-too-long
+          method: POST
+          path: /petclinic/api/owners
+          json:
+            firstName: Longaddr
+            lastName: Longaddr
+            address: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+            city: Madison
+            telephone: "6085551114"
+          expect: {status: 400}
+      - request:
+          name: telephone-letters
+          method: POST
+          path: /petclinic/api/owners
+          json: {firstName: Letterphone, lastName: Letterphone, address: "1 Main St", city: Madison, telephone: abcdefghij}
+          expect: {status: 400}
+      - request:
+          name: telephone-plus
+          method: POST
+          path: /petclinic/api/owners
+          json: {firstName: Plusphone, lastName: Plusphone, address: "1 Main St", city: Madison, telephone: "+608555102"}
+          expect: {status: 400}
+      - request:
+          name: telephone-spaces
+          method: POST
+          path: /petclinic/api/owners
+          json: {firstName: Spacephone, lastName: Spacephone, address: "1 Main St", city: Madison, telephone: "608 555 10"}
+          expect: {status: 400}
+      - request:
+          name: null-first-name
+          method: POST
+          path: /petclinic/api/owners
+          json: {firstName: null, lastName: Nullfirst, address: "1 Main St", city: Madison, telephone: "6085551115"}
+          expect: {status: 400}
+      - request:
+          name: null-telephone
+          method: POST
+          path: /petclinic/api/owners
+          json: {firstName: Nullphone, lastName: Nullphone, address: "1 Main St", city: Madison, telephone: null}
+          expect: {status: 400}
+      - request:
+          name: first-name-number
+          method: POST
+          path: /petclinic/api/owners
+          json: {firstName: 12, lastName: Numfirst, address: "1 Main St", city: Madison, telephone: "6085551116"}
+          expect: {status: 400}
+      - request:
+          name: telephone-number
+          method: POST
+          path: /petclinic/api/owners
+          json: {firstName: Numphone, lastName: Numphone, address: "1 Main St", city: Madison, telephone: 6085551023}
+          # Jackson coerces the number to the string "6085551023", which passes validation and is stored.
+          expect: {status: 201}
+      - request:
+          name: telephone-object
+          method: POST
+          path: /petclinic/api/owners
+          json:
+            firstName: Objphone
+            lastName: Objphone
+            address: "1 Main St"
+            city: Madison
+            telephone: {n: 1}
+          expect: {status: 500}
+      - request:
+          name: malformed-json
+          method: POST
+          path: /petclinic/api/owners
+          headers: {Content-Type: application/json}
+          body: "{not json"
+          expect: {status: 500}
+      - request:
+          name: empty-body
+          method: POST
+          path: /petclinic/api/owners
+          headers: {Content-Type: application/json}
+          body: ""
+          expect: {status: 500}
+      - request:
+          name: json-array
+          method: POST
+          path: /petclinic/api/owners
+          headers: {Content-Type: application/json}
+          body: "[1, 2]"
+          expect: {status: 500}
+      - request:
+          name: json-string
+          method: POST
+          path: /petclinic/api/owners
+          headers: {Content-Type: application/json}
+          body: '"George"'
+          expect: {status: 500}
+      - peer:
+          name: no-row-written
+          sql: "SELECT count(*) AS n FROM owners"
+
+  # OpenAPI does not set additionalProperties: false, and Spring's
+  # Jackson ignores unknown properties unless told otherwise. This case
+  # records that fact. A candidate that rejects the field, or that
+  # stores it, differs.
+  - name: owner-create-unknown-field
+    operation: POST /petclinic/api/owners
+    note: An unknown JSON field on the owner write.
+    steps:
+      - request:
+          name: create
+          method: POST
+          path: /petclinic/api/owners
+          json:
+            firstName: George
+            lastName: Surplus
+            address: "110 W. Liberty St."
+            city: Madison
+            telephone: "6085551117"
+            extra: surplus
+          capture: {ownerId: body.id}
+          expect: {status: 201}
+      - request:
+          name: read-back
+          method: GET
+          path: /petclinic/api/owners/${ownerId}
+          expect: {status: 200}
+      - peer:
+          name: stored
+          sql: "SELECT first_name, last_name, telephone FROM owners WHERE last_name = 'Surplus'"
+
+  # The write with wrong credentials, an unknown user, a disabled user
+  # and a malformed Authorization header. The body is the valid T10
+  # body, so a candidate that skips authentication inserts a row.
+  - name: owner-create-auth
+    operation: POST /petclinic/api/owners
+    note: The owner write refused before the handler runs.
+    setup:
+      - "INSERT INTO users (username, password, enabled) VALUES ('disabled', '$2a$10$ymaklWBnpBKlgdMgkjWVF.GMGyvH8aDuTK.glFOaKw712LHtRRymS', FALSE)"
+      - "INSERT INTO roles (username, role) VALUES ('disabled', 'ROLE_OWNER_ADMIN')"
+    steps:
+      - request:
+          name: no-auth
+          method: POST
+          path: /petclinic/api/owners
+          auth: none
+          json: *franklin
+          expect: {status: 401}
+      - request:
+          name: wrong-password
+          method: POST
+          path: /petclinic/api/owners
+          auth: {user: admin, password: wrong}
+          json: *franklin
+          expect: {status: 401}
+      - request:
+          name: unknown-user
+          method: POST
+          path: /petclinic/api/owners
+          auth: {user: nobody, password: admin}
+          json: *franklin
+          expect: {status: 401}
+      - request:
+          name: disabled-user
+          method: POST
+          path: /petclinic/api/owners
+          auth: {user: disabled, password: admin}
+          json: *franklin
+          expect: {status: 401}
+      - request:
+          name: malformed-basic
+          method: POST
+          path: /petclinic/api/owners
+          auth: none
+          headers: {Authorization: "Basic !!!"}
+          json: *franklin
+          expect: {status: 401}
+      - peer:
+          name: no-row-written
+          sql: "SELECT count(*) AS n FROM owners"
+
+  # The seed has only admin, who holds every role. The suite inserts
+  # vet / admin (the same bcrypt hash as admin) with ROLE_VET_ADMIN
+  # only. The write needs OWNER_ADMIN. The vet list shows the password
+  # and the role are otherwise real.
+  - name: owner-create-forbidden
+    operation: POST /petclinic/api/owners
+    note: >
+      An authenticated user without OWNER_ADMIN cannot create an owner.
+      The advice maps AuthorizationDeniedException to 500, not 403.
+    setup:
+      - "INSERT INTO users (username, password, enabled) VALUES ('vet', '$2a$10$ymaklWBnpBKlgdMgkjWVF.GMGyvH8aDuTK.glFOaKw712LHtRRymS', TRUE)"
+      - "INSERT INTO roles (username, role) VALUES ('vet', 'ROLE_VET_ADMIN')"
+    steps:
+      - request:
+          name: as-vet
+          method: POST
+          path: /petclinic/api/owners
+          auth: {user: vet, password: admin}
+          json: *franklin
+          expect: {status: 500}
+      - request:
+          name: vet-can-list-vets
+          method: GET
+          path: /petclinic/api/vets
+          auth: {user: vet, password: admin}
+          expect: {status: 200}
+      - peer:
+          name: no-row-written
+          sql: "SELECT count(*) AS n FROM owners"
+
+  - name: owner-create-content-type
+    operation: POST /petclinic/api/owners
+    note: The write with the wrong content type, and with a charset parameter, which must still be accepted.
+    steps:
+      - request:
+          name: text-plain
+          method: POST
+          path: /petclinic/api/owners
+          headers: {Content-Type: text/plain}
+          body: '{"firstName":"George","lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023"}'
+          expect: {status: 500}
+      - request:
+          name: application-xml
+          method: POST
+          path: /petclinic/api/owners
+          headers: {Content-Type: application/xml}
+          body: "<owner/>"
+          expect: {status: 500}
+      - request:
+          name: missing-content-type
+          method: POST
+          path: /petclinic/api/owners
+          body: '{"firstName":"George","lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023"}'
+          expect: {status: 500}
+      - request:
+          name: json-charset
+          method: POST
+          path: /petclinic/api/owners
+          headers: {Content-Type: "application/json;charset=UTF-8"}
+          body: '{"firstName":"Charset","lastName":"Accepted","address":"1 Main St","city":"Madison","telephone":"6085551118"}'
+          expect: {status: 201}
+      - peer:
+          name: stored
+          sql: "SELECT last_name, telephone FROM owners WHERE telephone IN ('6085551023', '6085551118') ORDER BY id"
+
+  - name: owner-create-trailing-slash
+    operation: POST /petclinic/api/owners
+    note: The write with a trailing slash. Boot does not treat it as the collection.
+    steps:
+      - request:
+          name: slash
+          method: POST
+          path: /petclinic/api/owners/
+          json: *franklin
+          expect: {status: 500}
+      - peer:
+          name: stored
+          sql: "SELECT count(*) AS n FROM owners"
+
+  # T10 operation 2 of 3: the rollback. The pet does not exist. The
+  # handler inserts anyway; the foreign key fails; Spring rolls the
+  # transaction back. Exact SQL, so a candidate that returns 404
+  # without inserting does not pass. before-commit does not fire on a
+  # rollback (the service sends ROLLBACK, not COMMIT). after-end does,
+  # and a peer afterwards sees no row.
+  - name: visit-rollback
+    operation: POST /petclinic/api/owners/1/pets/999999/visits
+    sqlMode: exact
+    note: T10 rollback. Insert of a visit for a missing pet, then rollback.
+    steps:
+      - request:
+          name: create
+          method: POST
+          path: /petclinic/api/owners/1/pets/999999/visits
+          json: &rabies
+            date: "2013-01-01"
+            description: rabies shot
+          expect: {status: 404}
+          during:
+            - name: before-commit
+              at: before-commit
+              table: visits
+              sql: "SELECT count(*) AS n FROM visits WHERE pet_id = 999999"
+            - name: after-end
+              at: after-end
+              table: visits
+              sql: "SELECT count(*) AS n FROM visits"
+      - peer:
+          name: afterwards
+          sql: "SELECT count(*) AS visits, count(*) FILTER (WHERE pet_id = 999999) AS for_missing_pet FROM visits"
+
+  # The rollback's successful twin. A candidate cannot pass the
+  # rollback case by never writing: this case writes, and the read
+  # returns the visit.
+  - name: visit-ok
+    operation: POST /petclinic/api/owners/1/pets/1/visits
+    note: A visit for pet 1 (Leo), which exists. The successful twin of the rollback.
+    steps:
+      - request:
+          name: create
+          method: POST
+          path: /petclinic/api/owners/1/pets/1/visits
+          json: *rabies
+          capture: {visitId: body.id}
+          expect: {status: 201}
+      - request:
+          name: read-visit
+          method: GET
+          path: /petclinic/api/visits/${visitId}
+          expect: {status: 200}
+      - request:
+          name: read-pet
+          method: GET
+          path: /petclinic/api/owners/1/pets/1
+          expect: {status: 200}
+      - peer:
+          name: stored
+          sql: "SELECT id, pet_id, visit_date, description FROM visits WHERE pet_id = 1 ORDER BY id"
+
+  # The handler never checks that the owner id owns the pet. A missing
+  # owner with a real pet still inserts. A candidate that "fixes" this
+  # differs.
+  - name: visit-unknown-owner
+    operation: POST /petclinic/api/owners/999999/pets/1/visits
+    note: ownerId is not checked. The visit is stored against pet 1.
+    steps:
+      - request:
+          name: create
+          method: POST
+          path: /petclinic/api/owners/999999/pets/1/visits
+          json: {date: "2013-01-02", description: owner not checked}
+          expect: {status: 201}
+      - peer:
+          name: stored
+          sql: "SELECT pet_id, visit_date, description FROM visits WHERE description = 'owner not checked'"
+
+  - name: visit-invalid
+    operation: POST /petclinic/api/owners/1/pets/1/visits
+    note: Validation failures of the visit write. The pet exists, so a request that skips validation would insert.
+    steps:
+      - request:
+          name: missing-date
+          method: POST
+          path: /petclinic/api/owners/1/pets/1/visits
+          json: {description: missing date}
+          expect: {status: 400}
+      - request:
+          name: missing-description
+          method: POST
+          path: /petclinic/api/owners/1/pets/1/visits
+          json: {date: "2013-01-01"}
+          expect: {status: 400}
+      - request:
+          name: bad-date
+          method: POST
+          path: /petclinic/api/owners/1/pets/1/visits
+          json: {date: "2013-13-01", description: bad date}
+          expect: {status: 500}
+      # A JSON number is read as epoch days (20130101 -> +57084-05-06) and
+      # the visit is stored. The oracle cannot canonicalise a five-digit
+      # year in the state channel, so that request is not in the suite.
+      - request:
+          name: description-too-long
+          method: POST
+          path: /petclinic/api/owners/1/pets/1/visits
+          json:
+            date: "2013-01-01"
+            description: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          expect: {status: 400}
+      - request:
+          name: malformed-json
+          method: POST
+          path: /petclinic/api/owners/1/pets/1/visits
+          headers: {Content-Type: application/json}
+          body: "{not json"
+          expect: {status: 500}
+      - peer:
+          name: pet-visits
+          sql: "SELECT count(*) AS n FROM visits WHERE pet_id = 1"
+
+  # T10 operation 3 of 3: the denied request. No Authorization header.
+  # Exact SQL: an implementation that consults the database, or that
+  # returns the owner list, differs. No row changes.
+  - name: owners-denied
+    operation: GET /petclinic/api/owners
+    sqlMode: exact
+    note: T10 denied. SecurityFilterChain rejects a request with no credentials.
+    steps:
+      - request:
+          name: anonymous
+          method: GET
+          path: /petclinic/api/owners
+          auth: none
+          expect: {status: 401}
+      - peer:
+          name: unchanged
+          sql: "SELECT count(*) AS n FROM owners"
+
+  - name: owners-denied-variants
+    operation: GET /petclinic/api/owners
+    note: >
+      Neighbours of the denied request: wrong password, unknown user,
+      malformed Authorization, another method, an unknown path under
+      /api, and actuator health with and without credentials.
+    setup:
+      - "INSERT INTO users (username, password, enabled) VALUES ('disabled', '$2a$10$ymaklWBnpBKlgdMgkjWVF.GMGyvH8aDuTK.glFOaKw712LHtRRymS', FALSE)"
+      - "INSERT INTO roles (username, role) VALUES ('disabled', 'ROLE_OWNER_ADMIN')"
+    steps:
+      - request:
+          name: wrong-password
+          method: GET
+          path: /petclinic/api/owners
+          auth: {user: admin, password: wrong}
+          expect: {status: 401}
+      - request:
+          name: unknown-user
+          method: GET
+          path: /petclinic/api/owners
+          auth: {user: nobody, password: admin}
+          expect: {status: 401}
+      - request:
+          name: disabled-user
+          method: GET
+          path: /petclinic/api/owners
+          auth: {user: disabled, password: admin}
+          expect: {status: 401}
+      - request:
+          name: malformed-basic
+          method: GET
+          path: /petclinic/api/owners
+          auth: none
+          headers: {Authorization: "Basic !!!"}
+          expect: {status: 401}
+      - request:
+          name: bearer
+          method: GET
+          path: /petclinic/api/owners
+          auth: none
+          headers: {Authorization: "Bearer token"}
+          expect: {status: 401}
+      - request:
+          name: basic-incomplete
+          method: GET
+          path: /petclinic/api/owners
+          auth: none
+          headers: {Authorization: Basic}
+          expect: {status: 401}
+      - request:
+          name: post-no-auth
+          method: POST
+          path: /petclinic/api/owners
+          auth: none
+          json: *franklin
+          expect: {status: 401}
+      - request:
+          name: patch-as-admin
+          method: PATCH
+          path: /petclinic/api/owners
+          json: *franklin
+          expect: {status: 500}
+      - request:
+          name: put-collection
+          method: PUT
+          path: /petclinic/api/owners
+          json: *franklin
+          expect: {status: 500}
+      - request:
+          name: unknown-path-anon
+          method: GET
+          path: /petclinic/api/no-such-resource
+          auth: none
+          expect: {status: 401}
+      - request:
+          name: unknown-path-admin
+          method: GET
+          path: /petclinic/api/no-such-resource
+          expect: {status: 500}
+      - request:
+          name: oops-admin
+          method: GET
+          path: /petclinic/api/oops
+          expect: {status: 500}
+      - request:
+          name: health-anon
+          method: GET
+          path: /petclinic/actuator/health
+          auth: none
+          expect: {status: 401}
+      - request:
+          name: health-admin
+          method: GET
+          path: /petclinic/actuator/health
+          expect: {status: 200}
+      - peer:
+          name: unchanged
+          sql: "SELECT count(*) AS n FROM owners"
+
+  # The commit is applied and its acknowledgement is dropped. The
+  # client is told the write failed; the row is durable. A following
+  # read must see it. This is the state target T1 compares.
+  - name: owner-create-ack-lost
+    operation: POST /petclinic/api/owners
+    note: Commit applied, acknowledgement dropped. The row remains.
+    steps:
+      - request:
+          name: create
+          method: POST
+          path: /petclinic/api/owners
+          json: {firstName: Ida, lastName: Acklost, address: "1 Failure Lane", city: Madison, telephone: "6085550102"}
+          fail: {commit: drop-commit-ack, table: owners}
+          expect: {status: 500}
+          during:
+            - name: after-end
+              at: after-end
+              table: owners
+              sql: "SELECT count(*) AS n FROM owners WHERE last_name = 'Acklost'"
+      - request:
+          name: list
+          method: GET
+          path: /petclinic/api/owners?lastName=Acklost
+          expect: {status: 200}
+      - peer:
+          name: durable
+          sql: "SELECT first_name, last_name, telephone FROM owners WHERE last_name = 'Acklost'"
+
+  # The connection is dropped before COMMIT reaches the database.
+  # Nothing is durable. A following read does not find the owner.
+  - name: owner-create-commit-dropped
+    operation: POST /petclinic/api/owners
+    note: Connection dropped before the commit reaches the database. No row.
+    steps:
+      - request:
+          name: create
+          method: POST
+          path: /petclinic/api/owners
+          json: {firstName: Ida, lastName: Commitdrop, address: "1 Failure Lane", city: Madison, telephone: "6085550101"}
+          fail: {commit: drop-before-commit, table: owners}
+          expect: {status: 500}
+      - request:
+          name: list
+          method: GET
+          path: /petclinic/api/owners?lastName=Commitdrop
+          expect: {status: 404}
+      - peer:
+          name: absent
+          sql: "SELECT count(*) AS n FROM owners WHERE last_name = 'Commitdrop'"
+
+  # Two inserts, order fixed by a hold at the first commit. The first
+  # INSERT has taken its identity value before the second starts, so
+  # the ids do not depend on a race. A parallel schedule is not used:
+  # the identity values would depend on which insert ran first.
+  - name: owner-create-concurrent
+    operation: POST /petclinic/api/owners
+    note: Two owner writes in a fixed interleaving. The second commits while the first is held at its commit.
+    steps:
+      - group:
+          name: two-writes
+          requests:
+            - name: first
+              method: POST
+              path: /petclinic/api/owners
+              json: {firstName: Ada, lastName: Lovelace, address: "1 Analytical Engine", city: London, telephone: "6085550101"}
+              expect: {status: 201}
+            - name: second
+              method: POST
+              path: /petclinic/api/owners
+              json: {firstName: Alan, lastName: Turing, address: "2 Computing Way", city: London, telephone: "6085550102"}
+              expect: {status: 201}
+          schedule:
+            - hold: {id: h1, at: before-commit, table: owners}
+            - start: first
+            - awaitHeld: h1
+            - start: second
+            - settle: 500ms
+            - await: second
+            - release: h1
+            - await: first
+      - peer:
+          name: both
+          sql: "SELECT first_name, last_name, telephone FROM owners WHERE telephone IN ('6085550101', '6085550102') ORDER BY id"

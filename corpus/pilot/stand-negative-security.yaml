@@ -1,0 +1,24 @@
+# Negative control: the same jar with petclinic.security.enable=false.
+# BasicAuthenticationConfig is off and DisableSecurityConfig permits
+# every request, so the unauthenticated owner list is no longer 401.
+name: petclinic-jvm-security-off
+command:
+  - ${env:JAVA_HOME}/bin/java
+  - -XX:TieredStopAtLevel=1
+  - -Xshare:auto
+  - -jar
+  - ${env:PILOT_JAR}
+  - --server.port=${HTTP_PORT}
+  - --spring.profiles.active=postgres,jdbc
+  - --petclinic.security.enable=false
+  - --spring.docker.compose.enabled=false
+  - --spring.sql.init.mode=never
+env:
+  POSTGRES_URL: ${JDBC_URL}
+  POSTGRES_USER: ${DB_USER}
+  POSTGRES_PASS: ${DB_PASSWORD}
+ready:
+  http: /petclinic/actuator/health
+  timeout: 180s
+stop:
+  timeout: 30s

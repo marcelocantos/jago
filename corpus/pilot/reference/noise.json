@@ -1,0 +1,1036 @@
+{
+  "tool": "jago-oracle 0.1.0",
+  "suite": "petclinic",
+  "stand": "petclinic-jvm",
+  "runs": 3,
+  "controls": [
+    "corpus/pilot/reference/noise.json.controls/control-1",
+    "corpus/pilot/reference/noise.json.controls/control-2"
+  ],
+  "cases": {
+    "owner-create": {
+      "entries": []
+    },
+    "owner-create-ack-lost": {
+      "entries": [
+        {
+          "channel": "http",
+          "path": "/0/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T02:00:15.791913000Z",
+          "class": "time",
+          "lo": 479,
+          "hi": -16
+        },
+        {
+          "channel": "http",
+          "path": "/0/body/value/type",
+          "token": 8,
+          "kind": "mask",
+          "sample": "61442",
+          "class": "num",
+          "anchor": -1
+        }
+      ]
+    },
+    "owner-create-auth": {
+      "entries": []
+    },
+    "owner-create-commit-dropped": {
+      "entries": [
+        {
+          "channel": "http",
+          "path": "/0/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T02:00:25.584637000Z",
+          "class": "time",
+          "lo": 611,
+          "hi": -23
+        },
+        {
+          "channel": "http",
+          "path": "/0/body/value/type",
+          "token": 8,
+          "kind": "mask",
+          "sample": "61858",
+          "class": "num",
+          "anchor": -1
+        }
+      ]
+    },
+    "owner-create-concurrent": {
+      "entries": []
+    },
+    "owner-create-content-type": {
+      "entries": [
+        {
+          "channel": "http",
+          "path": "/0/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T01:58:29.061888000Z",
+          "class": "time",
+          "lo": 317,
+          "hi": -68
+        },
+        {
+          "channel": "http",
+          "path": "/0/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "58841",
+          "class": "num",
+          "anchor": -1
+        },
+        {
+          "channel": "http",
+          "path": "/1/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T01:58:29.296290000Z",
+          "class": "time",
+          "anchor": 1,
+          "lo": 163,
+          "hi": -1
+        },
+        {
+          "channel": "http",
+          "path": "/1/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "58841",
+          "class": "num",
+          "anchor": -1
+        },
+        {
+          "channel": "http",
+          "path": "/2/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T01:58:29.457609000Z",
+          "class": "time",
+          "anchor": 2,
+          "lo": 159,
+          "hi": -1
+        },
+        {
+          "channel": "http",
+          "path": "/2/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "58841",
+          "class": "num",
+          "anchor": -1
+        }
+      ],
+      "order": [
+        {
+          "a": 0,
+          "b": 2,
+          "rel": "<"
+        },
+        {
+          "a": 2,
+          "b": 4,
+          "rel": "<"
+        }
+      ]
+    },
+    "owner-create-forbidden": {
+      "entries": [
+        {
+          "channel": "http",
+          "path": "/0/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T01:58:19.674210000Z",
+          "class": "time",
+          "lo": 533,
+          "hi": -33
+        },
+        {
+          "channel": "http",
+          "path": "/0/body/value/type",
+          "token": 8,
+          "kind": "mask",
+          "sample": "58499",
+          "class": "num",
+          "anchor": -1
+        }
+      ]
+    },
+    "owner-create-invalid": {
+      "entries": [
+        {
+          "channel": "http",
+          "path": "/0/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T01:57:45.976549000Z",
+          "class": "time",
+          "lo": 242,
+          "hi": -16
+        },
+        {
+          "channel": "http",
+          "path": "/0/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "57709",
+          "class": "num",
+          "anchor": -1
+        },
+        {
+          "channel": "http",
+          "path": "/1/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T01:57:46.168457000Z",
+          "class": "time",
+          "anchor": 1,
+          "lo": 84,
+          "hi": -1
+        },
+        {
+          "channel": "http",
+          "path": "/1/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "57709",
+          "class": "num",
+          "anchor": -1
+        },
+        {
+          "channel": "http",
+          "path": "/2/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T01:57:46.306449000Z",
+          "class": "time",
+          "anchor": 2,
+          "lo": 81,
+          "hi": 0
+        },
+        {
+          "channel": "http",
+          "path": "/2/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "57709",
+          "class": "num",
+          "anchor": -1
+        },
+        {
+          "channel": "http",
+          "path": "/3/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T01:57:46.467854000Z",
+          "class": "time",
+          "anchor": 3,
+          "lo": 83,
+          "hi": -1
+        },
+        {
+          "channel": "http",
+          "path": "/3/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "57709",
+          "class": "num",
+          "anchor": -1
+        },
+        {
+          "channel": "http",
+          "path": "/4/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T01:57:46.600145000Z",
+          "class": "time",
+          "anchor": 4,
+          "lo": 80,
+          "hi": 0
+        },
+        {
+          "channel": "http",
+          "path": "/4/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "57709",
+          "class": "num",
+          "anchor": -1
+        },
+        {
+          "channel": "http",
+          "path": "/5/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T01:57:46.743618000Z",
+          "class": "time",
+          "anchor": 5,
+          "lo": 79,
+          "hi": -1
+        },
+        {
+          "channel": "http",
+          "path": "/5/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "57709",
+          "class": "num",
+          "anchor": -1
+        },
+        {
+          "channel": "http",
+          "path": "/6/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T01:57:46.913236000Z",
+          "class": "time",
+          "anchor": 6,
+          "lo": 78,
+          "hi": 0
+        },
+        {
+          "channel": "http",
+          "path": "/6/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "57709",
+          "class": "num",
+          "anchor": -1
+        },
+        {
+          "channel": "http",
+          "path": "/7/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T01:57:47.063005000Z",
+          "class": "time",
+          "anchor": 7,
+          "lo": 78,
+          "hi": 0
+        },
+        {
+          "channel": "http",
+          "path": "/7/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "57709",
+          "class": "num",
+          "anchor": -1
+        },
+        {
+          "channel": "http",
+          "path": "/8/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T01:57:47.233513000Z",
+          "class": "time",
+          "anchor": 8,
+          "lo": 78,
+          "hi": 0
+        },
+        {
+          "channel": "http",
+          "path": "/8/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "57709",
+          "class": "num",
+          "anchor": -1
+        },
+        {
+          "channel": "http",
+          "path": "/9/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T01:57:47.378018000Z",
+          "class": "time",
+          "anchor": 9,
+          "lo": 75,
+          "hi": 0
+        },
+        {
+          "channel": "http",
+          "path": "/9/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "57709",
+          "class": "num",
+          "anchor": -1
+        },
+        {
+          "channel": "http",
+          "path": "/10/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T01:57:47.546029000Z",
+          "class": "time",
+          "anchor": 10,
+          "lo": 77,
+          "hi": 0
+        },
+        {
+          "channel": "http",
+          "path": "/10/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "57709",
+          "class": "num",
+          "anchor": -1
+        },
+        {
+          "channel": "http",
+          "path": "/11/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T01:57:47.710324000Z",
+          "class": "time",
+          "anchor": 11,
+          "lo": 77,
+          "hi": 0
+        },
+        {
+          "channel": "http",
+          "path": "/11/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "57709",
+          "class": "num",
+          "anchor": -1
+        },
+        {
+          "channel": "http",
+          "path": "/12/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T01:57:47.881145000Z",
+          "class": "time",
+          "anchor": 12,
+          "lo": 78,
+          "hi": 0
+        },
+        {
+          "channel": "http",
+          "path": "/12/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "57709",
+          "class": "num",
+          "anchor": -1
+        },
+        {
+          "channel": "http",
+          "path": "/13/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T01:57:48.059990000Z",
+          "class": "time",
+          "anchor": 13,
+          "lo": 79,
+          "hi": 0
+        },
+        {
+          "channel": "http",
+          "path": "/13/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "57709",
+          "class": "num",
+          "anchor": -1
+        },
+        {
+          "channel": "http",
+          "path": "/14/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T01:57:48.236532000Z",
+          "class": "time",
+          "anchor": 14,
+          "lo": 76,
+          "hi": 0
+        },
+        {
+          "channel": "http",
+          "path": "/14/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "57709",
+          "class": "num",
+          "anchor": -1
+        },
+        {
+          "channel": "http",
+          "path": "/15/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T01:57:48.486141000Z",
+          "class": "time",
+          "anchor": 15,
+          "lo": 75,
+          "hi": 0
+        },
+        {
+          "channel": "http",
+          "path": "/15/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "57709",
+          "class": "num",
+          "anchor": -1
+        },
+        {
+          "channel": "http",
+          "path": "/16/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T01:57:48.675001000Z",
+          "class": "time",
+          "anchor": 16,
+          "lo": 76,
+          "hi": 0
+        },
+        {
+          "channel": "http",
+          "path": "/16/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "57709",
+          "class": "num",
+          "anchor": -1
+        },
+        {
+          "channel": "http",
+          "path": "/18/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T01:57:49.206820000Z",
+          "class": "time",
+          "anchor": 18,
+          "lo": 73,
+          "hi": 0
+        },
+        {
+          "channel": "http",
+          "path": "/18/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "57709",
+          "class": "num",
+          "anchor": -1
+        },
+        {
+          "channel": "http",
+          "path": "/19/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T01:57:49.473683000Z",
+          "class": "time",
+          "anchor": 19,
+          "lo": 73,
+          "hi": 0
+        },
+        {
+          "channel": "http",
+          "path": "/19/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "57709",
+          "class": "num",
+          "anchor": -1
+        },
+        {
+          "channel": "http",
+          "path": "/20/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T01:57:49.652670000Z",
+          "class": "time",
+          "anchor": 20,
+          "lo": 75,
+          "hi": 0
+        },
+        {
+          "channel": "http",
+          "path": "/20/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "57709",
+          "class": "num",
+          "anchor": -1
+        },
+        {
+          "channel": "http",
+          "path": "/21/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T01:57:49.888479000Z",
+          "class": "time",
+          "anchor": 21,
+          "lo": 79,
+          "hi": 0
+        },
+        {
+          "channel": "http",
+          "path": "/21/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "57709",
+          "class": "num",
+          "anchor": -1
+        },
+        {
+          "channel": "http",
+          "path": "/22/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T01:57:50.119064000Z",
+          "class": "time",
+          "anchor": 22,
+          "lo": 77,
+          "hi": 0
+        },
+        {
+          "channel": "http",
+          "path": "/22/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "57709",
+          "class": "num",
+          "anchor": -1
+        }
+      ],
+      "order": [
+        {
+          "a": 0,
+          "b": 2,
+          "rel": "<"
+        },
+        {
+          "a": 2,
+          "b": 4,
+          "rel": "<"
+        },
+        {
+          "a": 4,
+          "b": 6,
+          "rel": "<"
+        },
+        {
+          "a": 6,
+          "b": 8,
+          "rel": "<"
+        },
+        {
+          "a": 8,
+          "b": 10,
+          "rel": "<"
+        },
+        {
+          "a": 10,
+          "b": 12,
+          "rel": "<"
+        },
+        {
+          "a": 12,
+          "b": 14,
+          "rel": "<"
+        },
+        {
+          "a": 14,
+          "b": 16,
+          "rel": "<"
+        },
+        {
+          "a": 16,
+          "b": 18,
+          "rel": "<"
+        },
+        {
+          "a": 18,
+          "b": 20,
+          "rel": "<"
+        },
+        {
+          "a": 20,
+          "b": 22,
+          "rel": "<"
+        },
+        {
+          "a": 22,
+          "b": 24,
+          "rel": "<"
+        },
+        {
+          "a": 24,
+          "b": 26,
+          "rel": "<"
+        },
+        {
+          "a": 26,
+          "b": 28,
+          "rel": "<"
+        },
+        {
+          "a": 28,
+          "b": 30,
+          "rel": "<"
+        },
+        {
+          "a": 30,
+          "b": 32,
+          "rel": "<"
+        },
+        {
+          "a": 32,
+          "b": 34,
+          "rel": "<"
+        },
+        {
+          "a": 34,
+          "b": 36,
+          "rel": "<"
+        },
+        {
+          "a": 36,
+          "b": 38,
+          "rel": "<"
+        },
+        {
+          "a": 38,
+          "b": 40,
+          "rel": "<"
+        },
+        {
+          "a": 40,
+          "b": 42,
+          "rel": "<"
+        }
+      ]
+    },
+    "owner-create-readback": {
+      "entries": []
+    },
+    "owner-create-trailing-slash": {
+      "entries": [
+        {
+          "channel": "http",
+          "path": "/0/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T01:58:45.482920000Z",
+          "class": "time",
+          "lo": 427,
+          "hi": -33
+        },
+        {
+          "channel": "http",
+          "path": "/0/body/value/type",
+          "token": 8,
+          "kind": "mask",
+          "sample": "59082",
+          "class": "num",
+          "anchor": -1
+        }
+      ]
+    },
+    "owner-create-unknown-field": {
+      "entries": []
+    },
+    "owners-denied": {
+      "entries": []
+    },
+    "owners-denied-variants": {
+      "entries": [
+        {
+          "channel": "http",
+          "path": "/7/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T02:00:03.139591000Z",
+          "class": "time",
+          "anchor": 7,
+          "lo": 136,
+          "hi": -40
+        },
+        {
+          "channel": "http",
+          "path": "/7/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "61115",
+          "class": "num",
+          "anchor": -1
+        },
+        {
+          "channel": "http",
+          "path": "/8/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T02:00:03.371875000Z",
+          "class": "time",
+          "anchor": 8,
+          "lo": 110,
+          "hi": -1
+        },
+        {
+          "channel": "http",
+          "path": "/8/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "61115",
+          "class": "num",
+          "anchor": -1
+        },
+        {
+          "channel": "http",
+          "path": "/10/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T02:00:03.552699000Z",
+          "class": "time",
+          "anchor": 10,
+          "lo": 83,
+          "hi": -1
+        },
+        {
+          "channel": "http",
+          "path": "/10/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "61115",
+          "class": "num",
+          "anchor": -1
+        },
+        {
+          "channel": "http",
+          "path": "/11/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T02:00:03.724305000Z",
+          "class": "time",
+          "anchor": 11,
+          "lo": 155,
+          "hi": -1
+        },
+        {
+          "channel": "http",
+          "path": "/11/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "61115",
+          "class": "num",
+          "anchor": -1
+        }
+      ],
+      "order": [
+        {
+          "a": 0,
+          "b": 2,
+          "rel": "<"
+        },
+        {
+          "a": 2,
+          "b": 4,
+          "rel": "<"
+        },
+        {
+          "a": 4,
+          "b": 6,
+          "rel": "<"
+        }
+      ]
+    },
+    "visit-invalid": {
+      "entries": [
+        {
+          "channel": "http",
+          "path": "/0/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T01:59:39.210773000Z",
+          "class": "time",
+          "lo": 586,
+          "hi": -25
+        },
+        {
+          "channel": "http",
+          "path": "/0/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "60487",
+          "class": "num",
+          "anchor": -1
+        },
+        {
+          "channel": "http",
+          "path": "/1/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T01:59:39.465171000Z",
+          "class": "time",
+          "anchor": 1,
+          "lo": 175,
+          "hi": -1
+        },
+        {
+          "channel": "http",
+          "path": "/1/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "60487",
+          "class": "num",
+          "anchor": -1
+        },
+        {
+          "channel": "http",
+          "path": "/2/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T01:59:39.770916000Z",
+          "class": "time",
+          "anchor": 2,
+          "lo": 172,
+          "hi": -1
+        },
+        {
+          "channel": "http",
+          "path": "/2/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "60487",
+          "class": "num",
+          "anchor": -1
+        },
+        {
+          "channel": "http",
+          "path": "/3/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T01:59:39.981037000Z",
+          "class": "time",
+          "anchor": 3,
+          "lo": 203,
+          "hi": -1
+        },
+        {
+          "channel": "http",
+          "path": "/3/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "60487",
+          "class": "num",
+          "anchor": -1
+        },
+        {
+          "channel": "http",
+          "path": "/4/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T01:59:40.212090000Z",
+          "class": "time",
+          "anchor": 4,
+          "lo": 118,
+          "hi": -1
+        },
+        {
+          "channel": "http",
+          "path": "/4/body/value/type",
+          "token": 8,
+          "kind": "correlate",
+          "group": 1,
+          "sample": "60487",
+          "class": "num",
+          "anchor": -1
+        }
+      ],
+      "order": [
+        {
+          "a": 0,
+          "b": 2,
+          "rel": "<"
+        },
+        {
+          "a": 2,
+          "b": 4,
+          "rel": "<"
+        },
+        {
+          "a": 4,
+          "b": 6,
+          "rel": "<"
+        },
+        {
+          "a": 6,
+          "b": 8,
+          "rel": "<"
+        }
+      ]
+    },
+    "visit-ok": {
+      "entries": []
+    },
+    "visit-rollback": {
+      "entries": [
+        {
+          "channel": "http",
+          "path": "/0/body/value/timestamp",
+          "token": 0,
+          "kind": "mask",
+          "sample": "2026-12-10T01:59:02.605581000Z",
+          "class": "time",
+          "lo": 615,
+          "hi": -28
+        },
+        {
+          "channel": "http",
+          "path": "/0/body/value/type",
+          "token": 8,
+          "kind": "mask",
+          "sample": "59421",
+          "class": "num",
+          "anchor": -1
+        }
+      ]
+    },
+    "visit-unknown-owner": {
+      "entries": []
+    }
+  }
+}

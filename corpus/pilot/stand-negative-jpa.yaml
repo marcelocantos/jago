@@ -1,0 +1,23 @@
+# Negative control: spring-data-jpa in place of jdbc. The HTTP contract
+# is the same application; the SQL is Hibernate's, not SimpleJdbcInsert.
+name: petclinic-jvm-spring-data-jpa
+command:
+  - ${env:JAVA_HOME}/bin/java
+  - -XX:TieredStopAtLevel=1
+  - -Xshare:auto
+  - -jar
+  - ${env:PILOT_JAR}
+  - --server.port=${HTTP_PORT}
+  - --spring.profiles.active=postgres,spring-data-jpa
+  - --petclinic.security.enable=true
+  - --spring.docker.compose.enabled=false
+  - --spring.sql.init.mode=never
+env:
+  POSTGRES_URL: ${JDBC_URL}
+  POSTGRES_USER: ${DB_USER}
+  POSTGRES_PASS: ${DB_PASSWORD}
+ready:
+  http: /petclinic/actuator/health
+  timeout: 180s
+stop:
+  timeout: 30s

@@ -1,0 +1,1199 @@
+{
+  "case": "owner-create-forbidden",
+  "operation": "POST /petclinic/api/owners",
+  "sqlMode": "writes",
+  "stand": "petclinic-jvm",
+  "steps": [
+    {
+      "index": 0,
+      "kind": "request",
+      "name": "as-vet",
+      "seqStart": 19,
+      "seqEnd": 22,
+      "start": "2026-12-10T01:58:19.139916Z",
+      "end": "2026-12-10T01:58:19.707387Z"
+    },
+    {
+      "index": 1,
+      "kind": "request",
+      "name": "vet-can-list-vets",
+      "seqStart": 22,
+      "seqEnd": 34,
+      "start": "2026-12-10T01:58:19.707387Z",
+      "end": "2026-12-10T01:58:19.950109Z"
+    },
+    {
+      "index": 2,
+      "kind": "peer",
+      "name": "no-row-written",
+      "seqStart": 34,
+      "seqEnd": 34,
+      "start": "2026-12-10T01:58:19.950109Z",
+      "end": "2026-12-10T01:58:20.471921Z"
+    }
+  ],
+  "http": [
+    {
+      "step": 0,
+      "name": "as-vet",
+      "method": "POST",
+      "path": "/petclinic/api/owners",
+      "requestHeaders": {
+        "Authorization": "Basic dmV0OmFkbWlu",
+        "Content-Type": "application/json"
+      },
+      "requestBody": {
+        "kind": "json",
+        "value": {
+          "address": "110 W. Liberty St.",
+          "city": "Madison",
+          "firstName": "George",
+          "lastName": "Franklin",
+          "telephone": "6085551023"
+        }
+      },
+      "status": 500,
+      "headers": {
+        "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
+        "Content-Type": "application/problem+json",
+        "Date": "Thu, 10 Dec 2026 01:58:19 GMT",
+        "Expires": "0",
+        "Pragma": "no-cache",
+        "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "X-Xss-Protection": "0"
+      },
+      "body": {
+        "kind": "json",
+        "value": {
+          "detail": "An unexpected error occurred while processing your request",
+          "schemaValidationErrors": [],
+          "status": 500,
+          "timestamp": "2026-12-10T01:58:19.674210Z",
+          "title": "AuthorizationDeniedException",
+          "type": "http://127.0.0.1:58499/petclinic/api/owners"
+        }
+      }
+    },
+    {
+      "step": 1,
+      "name": "vet-can-list-vets",
+      "method": "GET",
+      "path": "/petclinic/api/vets",
+      "requestHeaders": {
+        "Authorization": "Basic dmV0OmFkbWlu"
+      },
+      "requestBody": {
+        "kind": "empty"
+      },
+      "status": 200,
+      "headers": {
+        "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
+        "Content-Type": "application/json",
+        "Date": "Thu, 10 Dec 2026 01:58:19 GMT",
+        "Expires": "0",
+        "Pragma": "no-cache",
+        "Vary": "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "X-Xss-Protection": "0"
+      },
+      "body": {
+        "kind": "json",
+        "value": [
+          {
+            "firstName": "James",
+            "id": 1,
+            "lastName": "Carter",
+            "specialties": []
+          },
+          {
+            "firstName": "Linda",
+            "id": 3,
+            "lastName": "Douglas",
+            "specialties": [
+              {
+                "id": 3,
+                "name": "dentistry"
+              },
+              {
+                "id": 2,
+                "name": "surgery"
+              }
+            ]
+          },
+          {
+            "firstName": "Sharon",
+            "id": 6,
+            "lastName": "Jenkins",
+            "specialties": []
+          },
+          {
+            "firstName": "Helen",
+            "id": 2,
+            "lastName": "Leary",
+            "specialties": [
+              {
+                "id": 1,
+                "name": "radiology"
+              }
+            ]
+          },
+          {
+            "firstName": "Rafael",
+            "id": 4,
+            "lastName": "Ortega",
+            "specialties": [
+              {
+                "id": 2,
+                "name": "surgery"
+              }
+            ]
+          },
+          {
+            "firstName": "Henry",
+            "id": 5,
+            "lastName": "Stevens",
+            "specialties": [
+              {
+                "id": 1,
+                "name": "radiology"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "sql": [
+    {
+      "seq": 9,
+      "step": -1,
+      "conn": 1,
+      "tx": 1,
+      "kind": "read",
+      "sql": "select current_catalog",
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1
+    },
+    {
+      "seq": 20,
+      "step": 0,
+      "conn": 1,
+      "tx": 2,
+      "kind": "read",
+      "sql": "select username,password,enabled from users where username=$1",
+      "params": [
+        "text:vet"
+      ],
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1
+    },
+    {
+      "seq": 21,
+      "step": 0,
+      "conn": 1,
+      "tx": 3,
+      "kind": "read",
+      "sql": "select username,role from roles where username=$1",
+      "params": [
+        "text:vet"
+      ],
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1
+    },
+    {
+      "seq": 22,
+      "step": 1,
+      "conn": 1,
+      "tx": 4,
+      "kind": "read",
+      "sql": "select username,password,enabled from users where username=$1",
+      "params": [
+        "text:vet"
+      ],
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1
+    },
+    {
+      "seq": 23,
+      "step": 1,
+      "conn": 1,
+      "tx": 5,
+      "kind": "read",
+      "sql": "select username,role from roles where username=$1",
+      "params": [
+        "text:vet"
+      ],
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1
+    },
+    {
+      "seq": 24,
+      "step": 1,
+      "conn": 1,
+      "tx": 6,
+      "kind": "tx",
+      "sql": "BEGIN READ ONLY",
+      "tags": [
+        "BEGIN"
+      ],
+      "simple": true
+    },
+    {
+      "seq": 25,
+      "step": 1,
+      "conn": 1,
+      "tx": 6,
+      "kind": "read",
+      "sql": "SELECT id, first_name, last_name FROM vets ORDER BY last_name,first_name",
+      "tags": [
+        "SELECT 6"
+      ],
+      "rows": 6
+    },
+    {
+      "seq": 26,
+      "step": 1,
+      "conn": 1,
+      "tx": 6,
+      "kind": "read",
+      "sql": "SELECT id, name FROM specialties",
+      "tags": [
+        "SELECT 3"
+      ],
+      "rows": 3
+    },
+    {
+      "seq": 27,
+      "step": 1,
+      "conn": 1,
+      "tx": 6,
+      "kind": "read",
+      "sql": "SELECT specialty_id FROM vet_specialties WHERE vet_id=$1",
+      "params": [
+        "int:1"
+      ],
+      "tags": [
+        "SELECT 0"
+      ]
+    },
+    {
+      "seq": 28,
+      "step": 1,
+      "conn": 1,
+      "tx": 6,
+      "kind": "read",
+      "sql": "SELECT specialty_id FROM vet_specialties WHERE vet_id=$1",
+      "params": [
+        "int:3"
+      ],
+      "tags": [
+        "SELECT 2"
+      ],
+      "rows": 2
+    },
+    {
+      "seq": 29,
+      "step": 1,
+      "conn": 1,
+      "tx": 6,
+      "kind": "read",
+      "sql": "SELECT specialty_id FROM vet_specialties WHERE vet_id=$1",
+      "params": [
+        "int:6"
+      ],
+      "tags": [
+        "SELECT 0"
+      ]
+    },
+    {
+      "seq": 30,
+      "step": 1,
+      "conn": 1,
+      "tx": 6,
+      "kind": "read",
+      "sql": "SELECT specialty_id FROM vet_specialties WHERE vet_id=$1",
+      "params": [
+        "int:2"
+      ],
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1
+    },
+    {
+      "seq": 31,
+      "step": 1,
+      "conn": 1,
+      "tx": 6,
+      "kind": "read",
+      "sql": "SELECT specialty_id FROM vet_specialties WHERE vet_id=$1",
+      "params": [
+        "int:4"
+      ],
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "name": "S_1"
+    },
+    {
+      "seq": 32,
+      "step": 1,
+      "conn": 1,
+      "tx": 6,
+      "kind": "read",
+      "sql": "SELECT specialty_id FROM vet_specialties WHERE vet_id=$1",
+      "params": [
+        "int:5"
+      ],
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1,
+      "name": "S_1"
+    },
+    {
+      "seq": 33,
+      "step": 1,
+      "conn": 1,
+      "tx": 6,
+      "kind": "tx",
+      "sql": "COMMIT",
+      "tags": [
+        "COMMIT"
+      ],
+      "name": "S_2"
+    }
+  ],
+  "tx": [
+    {
+      "id": 1,
+      "step": -1,
+      "conn": 1,
+      "implicit": true,
+      "isolation": "read committed",
+      "outcome": "commit",
+      "statements": [
+        9
+      ]
+    },
+    {
+      "id": 2,
+      "step": 0,
+      "conn": 1,
+      "implicit": true,
+      "isolation": "read committed",
+      "outcome": "commit",
+      "statements": [
+        20
+      ]
+    },
+    {
+      "id": 3,
+      "step": 0,
+      "conn": 1,
+      "implicit": true,
+      "isolation": "read committed",
+      "outcome": "commit",
+      "statements": [
+        21
+      ]
+    },
+    {
+      "id": 4,
+      "step": 1,
+      "conn": 1,
+      "implicit": true,
+      "isolation": "read committed",
+      "outcome": "commit",
+      "statements": [
+        22
+      ]
+    },
+    {
+      "id": 5,
+      "step": 1,
+      "conn": 1,
+      "implicit": true,
+      "isolation": "read committed",
+      "outcome": "commit",
+      "statements": [
+        23
+      ]
+    },
+    {
+      "id": 6,
+      "step": 1,
+      "conn": 1,
+      "isolation": "read committed",
+      "readOnly": true,
+      "outcome": "commit",
+      "statements": [
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33
+      ]
+    }
+  ],
+  "messages": [],
+  "outbound": [],
+  "state": {
+    "owners": {
+      "columns": [
+        "id",
+        "first_name",
+        "last_name",
+        "address",
+        "city",
+        "telephone"
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "rows": [
+        {
+          "address": "text:110 W. Liberty St.",
+          "city": "text:Madison",
+          "first_name": "text:George",
+          "id": "int:1",
+          "last_name": "text:Franklin",
+          "telephone": "text:6085551023"
+        },
+        {
+          "address": "text:638 Cardinal Ave.",
+          "city": "text:Sun Prairie",
+          "first_name": "text:Betty",
+          "id": "int:2",
+          "last_name": "text:Davis",
+          "telephone": "text:6085551749"
+        },
+        {
+          "address": "text:2693 Commerce St.",
+          "city": "text:McFarland",
+          "first_name": "text:Eduardo",
+          "id": "int:3",
+          "last_name": "text:Rodriquez",
+          "telephone": "text:6085558763"
+        },
+        {
+          "address": "text:563 Friendly St.",
+          "city": "text:Windsor",
+          "first_name": "text:Harold",
+          "id": "int:4",
+          "last_name": "text:Davis",
+          "telephone": "text:6085553198"
+        },
+        {
+          "address": "text:2387 S. Fair Way",
+          "city": "text:Madison",
+          "first_name": "text:Peter",
+          "id": "int:5",
+          "last_name": "text:McTavish",
+          "telephone": "text:6085552765"
+        },
+        {
+          "address": "text:105 N. Lake St.",
+          "city": "text:Monona",
+          "first_name": "text:Jean",
+          "id": "int:6",
+          "last_name": "text:Coleman",
+          "telephone": "text:6085552654"
+        },
+        {
+          "address": "text:1450 Oak Blvd.",
+          "city": "text:Monona",
+          "first_name": "text:Jeff",
+          "id": "int:7",
+          "last_name": "text:Black",
+          "telephone": "text:6085555387"
+        },
+        {
+          "address": "text:345 Maple St.",
+          "city": "text:Madison",
+          "first_name": "text:Maria",
+          "id": "int:8",
+          "last_name": "text:Escobito",
+          "telephone": "text:6085557683"
+        },
+        {
+          "address": "text:2749 Blackhawk Trail",
+          "city": "text:Madison",
+          "first_name": "text:David",
+          "id": "int:9",
+          "last_name": "text:Schroeder",
+          "telephone": "text:6085559435"
+        },
+        {
+          "address": "text:2335 Independence La.",
+          "city": "text:Waunakee",
+          "first_name": "text:Carlos",
+          "id": "int:10",
+          "last_name": "text:Estaban",
+          "telephone": "text:6085555487"
+        }
+      ]
+    },
+    "pets": {
+      "columns": [
+        "id",
+        "name",
+        "birth_date",
+        "type_id",
+        "owner_id"
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "rows": [
+        {
+          "birth_date": "date:2000-09-07",
+          "id": "int:1",
+          "name": "text:Leo",
+          "owner_id": "int:1",
+          "type_id": "int:1"
+        },
+        {
+          "birth_date": "date:2002-08-06",
+          "id": "int:2",
+          "name": "text:Basil",
+          "owner_id": "int:2",
+          "type_id": "int:6"
+        },
+        {
+          "birth_date": "date:2001-04-17",
+          "id": "int:3",
+          "name": "text:Rosy",
+          "owner_id": "int:3",
+          "type_id": "int:2"
+        },
+        {
+          "birth_date": "date:2000-03-07",
+          "id": "int:4",
+          "name": "text:Jewel",
+          "owner_id": "int:3",
+          "type_id": "int:2"
+        },
+        {
+          "birth_date": "date:2000-11-30",
+          "id": "int:5",
+          "name": "text:Iggy",
+          "owner_id": "int:4",
+          "type_id": "int:3"
+        },
+        {
+          "birth_date": "date:2000-01-20",
+          "id": "int:6",
+          "name": "text:George",
+          "owner_id": "int:5",
+          "type_id": "int:4"
+        },
+        {
+          "birth_date": "date:1995-09-04",
+          "id": "int:7",
+          "name": "text:Samantha",
+          "owner_id": "int:6",
+          "type_id": "int:1"
+        },
+        {
+          "birth_date": "date:1995-09-04",
+          "id": "int:8",
+          "name": "text:Max",
+          "owner_id": "int:6",
+          "type_id": "int:1"
+        },
+        {
+          "birth_date": "date:1999-08-06",
+          "id": "int:9",
+          "name": "text:Lucky",
+          "owner_id": "int:7",
+          "type_id": "int:5"
+        },
+        {
+          "birth_date": "date:1997-02-24",
+          "id": "int:10",
+          "name": "text:Mulligan",
+          "owner_id": "int:8",
+          "type_id": "int:2"
+        },
+        {
+          "birth_date": "date:2000-03-09",
+          "id": "int:11",
+          "name": "text:Freddy",
+          "owner_id": "int:9",
+          "type_id": "int:5"
+        },
+        {
+          "birth_date": "date:2000-06-24",
+          "id": "int:12",
+          "name": "text:Lucky",
+          "owner_id": "int:10",
+          "type_id": "int:2"
+        },
+        {
+          "birth_date": "date:2002-06-08",
+          "id": "int:13",
+          "name": "text:Sly",
+          "owner_id": "int:10",
+          "type_id": "int:1"
+        }
+      ]
+    },
+    "roles": {
+      "columns": [
+        "id",
+        "username",
+        "role"
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "rows": [
+        {
+          "id": "int:1",
+          "role": "text:ROLE_OWNER_ADMIN",
+          "username": "text:admin"
+        },
+        {
+          "id": "int:2",
+          "role": "text:ROLE_VET_ADMIN",
+          "username": "text:admin"
+        },
+        {
+          "id": "int:3",
+          "role": "text:ROLE_ADMIN",
+          "username": "text:admin"
+        },
+        {
+          "id": "int:4",
+          "role": "text:ROLE_VET_ADMIN",
+          "username": "text:vet"
+        }
+      ]
+    },
+    "specialties": {
+      "columns": [
+        "id",
+        "name"
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "rows": [
+        {
+          "id": "int:1",
+          "name": "text:radiology"
+        },
+        {
+          "id": "int:2",
+          "name": "text:surgery"
+        },
+        {
+          "id": "int:3",
+          "name": "text:dentistry"
+        }
+      ]
+    },
+    "types": {
+      "columns": [
+        "id",
+        "name"
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "rows": [
+        {
+          "id": "int:1",
+          "name": "text:cat"
+        },
+        {
+          "id": "int:2",
+          "name": "text:dog"
+        },
+        {
+          "id": "int:3",
+          "name": "text:lizard"
+        },
+        {
+          "id": "int:4",
+          "name": "text:snake"
+        },
+        {
+          "id": "int:5",
+          "name": "text:bird"
+        },
+        {
+          "id": "int:6",
+          "name": "text:hamster"
+        }
+      ]
+    },
+    "users": {
+      "columns": [
+        "username",
+        "password",
+        "enabled"
+      ],
+      "primaryKey": [
+        "username"
+      ],
+      "rows": [
+        {
+          "enabled": "bool:true",
+          "password": "text:$2a$10$ymaklWBnpBKlgdMgkjWVF.GMGyvH8aDuTK.glFOaKw712LHtRRymS",
+          "username": "text:admin"
+        },
+        {
+          "enabled": "bool:true",
+          "password": "text:$2a$10$ymaklWBnpBKlgdMgkjWVF.GMGyvH8aDuTK.glFOaKw712LHtRRymS",
+          "username": "text:vet"
+        }
+      ]
+    },
+    "vet_specialties": {
+      "columns": [
+        "vet_id",
+        "specialty_id"
+      ],
+      "rows": [
+        {
+          "specialty_id": "int:1",
+          "vet_id": "int:2"
+        },
+        {
+          "specialty_id": "int:2",
+          "vet_id": "int:3"
+        },
+        {
+          "specialty_id": "int:3",
+          "vet_id": "int:3"
+        },
+        {
+          "specialty_id": "int:2",
+          "vet_id": "int:4"
+        },
+        {
+          "specialty_id": "int:1",
+          "vet_id": "int:5"
+        }
+      ]
+    },
+    "vets": {
+      "columns": [
+        "id",
+        "first_name",
+        "last_name"
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "rows": [
+        {
+          "first_name": "text:James",
+          "id": "int:1",
+          "last_name": "text:Carter"
+        },
+        {
+          "first_name": "text:Helen",
+          "id": "int:2",
+          "last_name": "text:Leary"
+        },
+        {
+          "first_name": "text:Linda",
+          "id": "int:3",
+          "last_name": "text:Douglas"
+        },
+        {
+          "first_name": "text:Rafael",
+          "id": "int:4",
+          "last_name": "text:Ortega"
+        },
+        {
+          "first_name": "text:Henry",
+          "id": "int:5",
+          "last_name": "text:Stevens"
+        },
+        {
+          "first_name": "text:Sharon",
+          "id": "int:6",
+          "last_name": "text:Jenkins"
+        }
+      ]
+    },
+    "visits": {
+      "columns": [
+        "id",
+        "pet_id",
+        "visit_date",
+        "description"
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "rows": [
+        {
+          "description": "text:rabies shot",
+          "id": "int:1",
+          "pet_id": "int:7",
+          "visit_date": "date:2010-03-04"
+        },
+        {
+          "description": "text:rabies shot",
+          "id": "int:2",
+          "pet_id": "int:8",
+          "visit_date": "date:2011-03-04"
+        },
+        {
+          "description": "text:neutered",
+          "id": "int:3",
+          "pet_id": "int:8",
+          "visit_date": "date:2009-06-04"
+        },
+        {
+          "description": "text:spayed",
+          "id": "int:4",
+          "pet_id": "int:7",
+          "visit_date": "date:2008-09-04"
+        }
+      ]
+    }
+  },
+  "peer": [
+    {
+      "step": 2,
+      "name": "no-row-written",
+      "at": "now",
+      "fired": true,
+      "sql": "SELECT count(*) AS n FROM owners",
+      "columns": [
+        "n"
+      ],
+      "rows": [
+        [
+          "int:10"
+        ]
+      ]
+    }
+  ],
+  "housekeeping": [
+    {
+      "seq": 1,
+      "step": -1,
+      "conn": 1,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+      "tags": [
+        "SET"
+      ],
+      "simple": true
+    },
+    {
+      "seq": 2,
+      "step": -1,
+      "conn": 1,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "",
+      "tags": [
+        ""
+      ],
+      "simple": true
+    },
+    {
+      "seq": 3,
+      "step": -1,
+      "conn": 1,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SHOW TRANSACTION ISOLATION LEVEL",
+      "tags": [
+        "SHOW"
+      ],
+      "rows": 1
+    },
+    {
+      "seq": 4,
+      "step": -1,
+      "conn": 2,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+      "tags": [
+        "SET"
+      ],
+      "simple": true
+    },
+    {
+      "seq": 5,
+      "step": -1,
+      "conn": 3,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+      "tags": [
+        "SET"
+      ],
+      "simple": true
+    },
+    {
+      "seq": 6,
+      "step": -1,
+      "conn": 1,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "select string_agg(word, ',') from pg_catalog.pg_get_keywords() where word <> ALL ('{a,abs,absolute,action,ada,add,admin,after,all,allocate,alter,always,and,any,are,array,as,asc,asensitive,assertion,assignment,asymmetric,at,atomic,attribute,attributes,authorization,avg,before,begin,bernoulli,between,bigint,binary,blob,boolean,both,breadth,by,c,call,called,cardinality,cascade,cascaded,case,cast,catalog,catalog_name,ceil,ceiling,chain,char,char_length,character,character_length,character_set_catalog,character_set_name,character_set_schema,characteristics,characters,check,checked,class_origin,clob,close,coalesce,cobol,code_units,collate,collation,collation_catalog,collation_name,collation_schema,collect,column,column_name,command_function,command_function_code,commit,committed,condition,condition_number,connect,connection_name,constraint,constraint_catalog,constraint_name,constraint_schema,constraints,constructors,contains,continue,convert,corr,corresponding,count,covar_pop,covar_samp,create,cross,cube,cume_dist,current,current_collation,current_date,current_default_transform_group,current_path,current_role,current_time,current_timestamp,current_transform_group_for_type,current_user,cursor,cursor_name,cycle,data,date,datetime_interval_code,datetime_interval_precision,day,deallocate,dec,decimal,declare,default,defaults,deferrable,deferred,defined,definer,degree,delete,dense_rank,depth,deref,derived,desc,describe,descriptor,deterministic,diagnostics,disconnect,dispatch,distinct,domain,double,drop,dynamic,dynamic_function,dynamic_function_code,each,element,else,end,end-exec,equals,escape,every,except,exception,exclude,excluding,exec,execute,exists,exp,external,extract,false,fetch,filter,final,first,float,floor,following,for,foreign,fortran,found,free,from,full,function,fusion,g,general,get,global,go,goto,grant,granted,group,grouping,having,hierarchy,hold,hour,identity,immediate,implementation,in,including,increment,indicator,initially,inner,inout,input,insensitive,insert,instance,instantiable,int,integer,intersect,intersection,interval,into,invoker,is,isolation,join,k,key,key_member,key_type,language,large,last,lateral,leading,left,length,level,like,ln,local,localtime,localtimestamp,locator,lower,m,map,match,matched,max,maxvalue,member,merge,message_length,message_octet_length,message_text,method,min,minute,minvalue,mod,modifies,module,month,more,multiset,mumps,name,names,national,natural,nchar,nclob,nesting,new,next,no,none,normalize,normalized,not,\"null\",nullable,nullif,nulls,number,numeric,object,octet_length,octets,of,old,on,only,open,option,options,or,order,ordering,ordinality,others,out,outer,output,over,overlaps,overlay,overriding,pad,parameter,parameter_mode,parameter_name,parameter_ordinal_position,parameter_specific_catalog,parameter_specific_name,parameter_specific_schema,partial,partition,pascal,path,percent_rank,percentile_cont,percentile_disc,placing,pli,position,power,preceding,precision,prepare,preserve,primary,prior,privileges,procedure,public,range,rank,read,reads,real,recursive,ref,references,referencing,regr_avgx,regr_avgy,regr_count,regr_intercept,regr_r2,regr_slope,regr_sxx,regr_sxy,regr_syy,relative,release,repeatable,restart,result,return,returned_cardinality,returned_length,returned_octet_length,returned_sqlstate,returns,revoke,right,role,rollback,rollup,routine,routine_catalog,routine_name,routine_schema,row,row_count,row_number,rows,savepoint,scale,schema,schema_name,scope_catalog,scope_name,scope_schema,scroll,search,second,section,security,select,self,sensitive,sequence,serializable,server_name,session,session_user,set,sets,similar,simple,size,smallint,some,source,space,specific,specific_name,specifictype,sql,sqlexception,sqlstate,sqlwarning,sqrt,start,state,statement,static,stddev_pop,stddev_samp,structure,style,subclass_origin,submultiset,substring,sum,symmetric,system,system_user,table,table_name,tablesample,temporary,then,ties,time,timestamp,timezone_hour,timezone_minute,to,top_level_count,trailing,transaction,transaction_active,transactions_committed,transactions_rolled_back,transform,transforms,translate,translation,treat,trigger,trigger_catalog,trigger_name,trigger_schema,trim,true,type,uescape,unbounded,uncommitted,under,union,unique,unknown,unnamed,unnest,update,upper,usage,user,user_defined_type_catalog,user_defined_type_code,user_defined_type_name,user_defined_type_schema,using,value,values,var_pop,var_samp,varchar,varying,view,when,whenever,where,width_bucket,window,with,within,without,work,write,year,zone}'::text[])",
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1
+    },
+    {
+      "seq": 7,
+      "step": -1,
+      "conn": 1,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "select version()",
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1
+    },
+    {
+      "seq": 8,
+      "step": -1,
+      "conn": 1,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "select current_schema()",
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1
+    },
+    {
+      "seq": 10,
+      "step": -1,
+      "conn": 1,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SELECT setting FROM pg_catalog.pg_settings WHERE name='default_transaction_isolation'",
+      "tags": [
+        "SELECT 1"
+      ],
+      "rows": 1
+    },
+    {
+      "seq": 11,
+      "step": -1,
+      "conn": 1,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SHOW TRANSACTION ISOLATION LEVEL",
+      "tags": [
+        "SHOW"
+      ],
+      "rows": 1
+    },
+    {
+      "seq": 12,
+      "step": -1,
+      "conn": 4,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+      "tags": [
+        "SET"
+      ],
+      "simple": true
+    },
+    {
+      "seq": 13,
+      "step": -1,
+      "conn": 5,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+      "tags": [
+        "SET"
+      ],
+      "simple": true
+    },
+    {
+      "seq": 14,
+      "step": -1,
+      "conn": 6,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+      "tags": [
+        "SET"
+      ],
+      "simple": true
+    },
+    {
+      "seq": 15,
+      "step": -1,
+      "conn": 7,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+      "tags": [
+        "SET"
+      ],
+      "simple": true
+    },
+    {
+      "seq": 16,
+      "step": -1,
+      "conn": 8,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+      "tags": [
+        "SET"
+      ],
+      "simple": true
+    },
+    {
+      "seq": 17,
+      "step": -1,
+      "conn": 9,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+      "tags": [
+        "SET"
+      ],
+      "simple": true
+    },
+    {
+      "seq": 18,
+      "step": -1,
+      "conn": 10,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+      "tags": [
+        "SET"
+      ],
+      "simple": true
+    },
+    {
+      "seq": 19,
+      "step": 0,
+      "conn": 1,
+      "tx": 0,
+      "kind": "housekeeping",
+      "sql": "",
+      "tags": [
+        ""
+      ],
+      "simple": true
+    }
+  ],
+  "sessions": [
+    {
+      "DateStyle": "ISO",
+      "TimeZone": "Australia/Melbourne",
+      "client_encoding": "UTF8",
+      "conn": "1",
+      "database": "case_006",
+      "user": "petclinic"
+    },
+    {
+      "DateStyle": "ISO",
+      "TimeZone": "Australia/Melbourne",
+      "client_encoding": "UTF8",
+      "conn": "2",
+      "database": "case_006",
+      "user": "petclinic"
+    },
+    {
+      "DateStyle": "ISO",
+      "TimeZone": "Australia/Melbourne",
+      "client_encoding": "UTF8",
+      "conn": "3",
+      "database": "case_006",
+      "user": "petclinic"
+    },
+    {
+      "DateStyle": "ISO",
+      "TimeZone": "Australia/Melbourne",
+      "client_encoding": "UTF8",
+      "conn": "4",
+      "database": "case_006",
+      "user": "petclinic"
+    },
+    {
+      "DateStyle": "ISO",
+      "TimeZone": "Australia/Melbourne",
+      "client_encoding": "UTF8",
+      "conn": "5",
+      "database": "case_006",
+      "user": "petclinic"
+    },
+    {
+      "DateStyle": "ISO",
+      "TimeZone": "Australia/Melbourne",
+      "client_encoding": "UTF8",
+      "conn": "6",
+      "database": "case_006",
+      "user": "petclinic"
+    },
+    {
+      "DateStyle": "ISO",
+      "TimeZone": "Australia/Melbourne",
+      "client_encoding": "UTF8",
+      "conn": "7",
+      "database": "case_006",
+      "user": "petclinic"
+    },
+    {
+      "DateStyle": "ISO",
+      "TimeZone": "Australia/Melbourne",
+      "client_encoding": "UTF8",
+      "conn": "8",
+      "database": "case_006",
+      "user": "petclinic"
+    },
+    {
+      "DateStyle": "ISO",
+      "TimeZone": "Australia/Melbourne",
+      "client_encoding": "UTF8",
+      "conn": "9",
+      "database": "case_006",
+      "user": "petclinic"
+    },
+    {
+      "DateStyle": "ISO",
+      "TimeZone": "Australia/Melbourne",
+      "client_encoding": "UTF8",
+      "conn": "10",
+      "database": "case_006",
+      "user": "petclinic"
+    }
+  ],
+  "log": "logs/owner-create-forbidden.log"
+}

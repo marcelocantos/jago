@@ -1,0 +1,28 @@
+# Negative control: reject unknown JSON fields.
+# server.error.include-message=always was tried first. A replay of that
+# stand against the reference reported no difference: the controller
+# advice builds ProblemDetail itself and does not use Spring's message
+# field. This property changes owner-create-unknown-field from 201 to
+# an error.
+name: petclinic-jvm-fail-unknown
+command:
+  - ${env:JAVA_HOME}/bin/java
+  - -XX:TieredStopAtLevel=1
+  - -Xshare:auto
+  - -jar
+  - ${env:PILOT_JAR}
+  - --server.port=${HTTP_PORT}
+  - --spring.profiles.active=postgres,jdbc
+  - --petclinic.security.enable=true
+  - --spring.docker.compose.enabled=false
+  - --spring.sql.init.mode=never
+  - --spring.jackson.deserialization.fail-on-unknown-properties=true
+env:
+  POSTGRES_URL: ${JDBC_URL}
+  POSTGRES_USER: ${DB_USER}
+  POSTGRES_PASS: ${DB_PASSWORD}
+ready:
+  http: /petclinic/actuator/health
+  timeout: 180s
+stop:
+  timeout: 30s

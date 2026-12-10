@@ -1,0 +1,404 @@
+# Review requests. Recorded from real Spring; not a fixture.
+@@ profiles=default,errors,problem
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","code":"AB","qty":1,"email":"a@b.co","region":"US","score":1,"extra":0,"amount":1.5,"token":"AB-123","child":{"city":"X"}}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","code":"AB","qty":1,"email":"a@b.co","region":"US","score":1,"extra":0,"amount":1.5,"token":"AB-123","child":{"city":"X"}}
+
+POST /rv/val/form
+Content-Type: application/json
+> {}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":null}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":null}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":""}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":""}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"  "}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"  "}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","code":"A"}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","code":"A"}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","code":"ABCD"}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","code":"ABCD"}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","code":"ABCDE"}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","code":"ABCDE"}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","code":null}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","code":null}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","qty":0}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","qty":0}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","qty":1}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","qty":1}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","qty":10}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","qty":10}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","qty":11}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","qty":11}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","email":"not-an-email"}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","email":"not-an-email"}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","email":""}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","email":""}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","email":null}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","email":null}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","email":"a@b.co"}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","email":"a@b.co"}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","region":"US"}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","region":"US"}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","region":"us"}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","region":"us"}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","region":"U"}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","region":"U"}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","region":"USA"}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","region":"USA"}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","region":null}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","region":null}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","score":0}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","score":0}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","score":1}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","score":1}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","score":-1}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","score":-1}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","score":null}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","score":null}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","extra":-1}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","extra":-1}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","extra":0}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","extra":0}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","amount":10.0}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","amount":10.0}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","amount":100}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","amount":100}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","amount":1.55}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","amount":1.55}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","amount":null}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","amount":null}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","token":null}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","token":null}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","token":""}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","token":""}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","token":"BAD"}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","token":"BAD"}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","token":"AB-123"}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","token":"AB-123"}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","token":"bad"}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","token":"bad"}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","child":null}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","child":null}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","child":{"city":""}}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","child":{"city":""}}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","child":{"city":"  "}}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","child":{"city":"  "}}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":"Ada","child":{"city":"X"}}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":"Ada","child":{"city":"X"}}
+
+POST /rv/val/form
+Content-Type: application/json
+> {"name":null,"code":"A","qty":0,"email":"nope","region":"usa","score":0,"extra":-1,"amount":100.55,"token":"BAD","child":{"city":""}}
+
+POST /rv/val/checked
+Content-Type: application/json
+> {"name":null,"code":"A","qty":0,"email":"nope","region":"usa","score":0,"extra":-1,"amount":100.55,"token":"BAD","child":{"city":""}}
+
+POST /rv/val/raw
+Content-Type: application/json
+> {}
+
+POST /rv/val/raw
+Content-Type: application/json
+> {"name":null,"qty":99}
+
+POST /rv/val/pair
+Content-Type: application/json
+> {"a":1,"b":1}
+
+POST /rv/val/pair
+Content-Type: application/json
+> {"a":1,"b":2}
+
+POST /rv/group
+Content-Type: application/json
+> {}
+
+POST /rv/group
+Content-Type: application/json
+> {"name":null}
+
+POST /rv/group
+Content-Type: application/json
+> {"name":"x"}
+
+POST /rv/broad/form
+Content-Type: application/json
+> {}
+
+POST /rv/broad/form
+Content-Type: application/json
+> {"name":"Ada","code":"AB","qty":1,"email":"a@b.co","region":"US","score":1,"extra":0,"amount":1.5,"token":"AB-123","child":{"city":"X"}}
+
+GET /rv/mv/1?q=ok
+X-N: 0
+
+GET /rv/mv/0?q=ok
+X-N: 0
+
+GET /rv/mv/10?q=ok
+X-N: 0
+
+GET /rv/mv/11?q=ok
+X-N: 0
+
+GET /rv/mv/1?q=
+X-N: 0
+
+GET /rv/mv/1
+X-N: 0
+
+GET /rv/mv/1?q=ok
+X-N: -1
+
+GET /rv/mv/1?q=ok
+
+GET /rv/mv/1?q=%20
+X-N: 0
+
+GET /rv/model?name=Ada
+
+GET /rv/model

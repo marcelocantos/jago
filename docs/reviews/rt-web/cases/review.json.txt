@@ -1,0 +1,122 @@
+# JSON cases recorded through the review app's converter.
+@@ profiles=default,jackson-zone
+
+= review.json.Nums
+{"f":0.1,"d":-0.0,"dec":"10.00","big":"9223372036854775808","ch":"\u0001","raw":"AP8g"}
+{"f":0.0,"d":0.0,"dec":"0","big":"0","ch":"A","raw":""}
+{"f":1e20,"d":1e308,"dec":"1E+2","big":"-1","ch":"\uD83D\uDE00","raw":null}
+{"f":"0.1","d":"1","dec":10.00,"big":1,"ch":65,"raw":"AP8g"}
+{"f":null,"d":null,"dec":null,"big":null,"ch":null,"raw":null}
+{"f":NaN,"d":Infinity,"dec":"x","big":"x","ch":"AB","raw":"???"}
+{"extra":1}
+
+= review.json.Ordered
+{"zeta":"z","alpha":"a","renamed":"o","k":"v"}
+{"alpha":"a","zeta":"z","renamed":"o","secret":"no"}
+{}
+{"renamed":null,"alpha":null}
+
+= review.json.Node
+{"name":"a","self":null}
+{"name":"a","self":{"name":"b","self":null}}
+{"name":null}
+
+= review.json.When
+{"day":"2020-01-02","moment":"2020-01-02T03:04:05","stamped":"02/01/2020","legacy":"2020-01-02"}
+{"day":[2020,1,2],"moment":1577934245.0,"stamped":"2020-01-02","legacy":1577923200000}
+{"day":"not-a-date","moment":"nope","stamped":"2020-01-02","legacy":"nope"}
+{"day":null,"moment":null,"stamped":null,"legacy":null}
+
+= review.json.PointRec
+{"x":1,"y":2,"label":"p"}
+{"x":1,"y":2}
+[1,2,"p"]
+{"x":"1","y":null,"label":null}
+
+= review.json.Poly
+{"kind":"circle","label":"c","radius":1.5}
+{"kind":"square","label":"s","side":2}
+{"label":"x"}
+
+= review.json.Bag
+{"name":"n","extra":1}
+{"name":"n"}
+
+= review.dto.Color
+"GREEN"
+"green"
+"NOPE"
+0
+null
+1
+
+= int
+0
+1
+-1
+2147483647
+2147483648
+"7"
+1.5
+null
+true
+
+= float
+0.1
+0.0
+-0.0
+1e20
+1e39
+"0.5"
+null
+NaN
+Infinity
+
+= double
+0.1
+-0.0
+1e308
+1e309
+"1"
+null
+
+= boolean
+true
+false
+"true"
+"yes"
+1
+null
+0
+
+= java.lang.String
+"hi"
+"caf\u00e9"
+"\u0001"
+"\uD83D\uDE00"
+null
+1
+true
+
+= java.lang.Integer
+1
+null
+"2"
+1.0
+2147483648
+
+= review.dto.Form
+{"name":"Ada","code":"AB","qty":1,"email":"a@b.co","region":"US","score":1,"extra":0,"amount":1.5,"token":"AB-123","child":{"city":"X"}}
+{}
+{"name":"Ada",}
+{"name":"Ada"} extra
+{'name':'Ada'}
+{"a":1, "a":2}
+// c
+{}
+/*c*/{}
+
+null
+[
+"unterminated
+{"name":"Ada","qty":1}   

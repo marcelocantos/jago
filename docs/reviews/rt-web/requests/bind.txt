@@ -1,0 +1,379 @@
+# Review requests. Recorded from real Spring; not a fixture.
+@@ profiles=default,errors,problem
+
+GET /rv/bind/path/str/hello
+
+GET /rv/bind/path/str/%20
+
+GET /rv/bind/path/str/caf%C3%A9
+
+GET /rv/bind/path/int/7
+
+GET /rv/bind/path/int/0
+
+GET /rv/bind/path/int/-3
+
+GET /rv/bind/path/int/2147483647
+
+GET /rv/bind/path/int/2147483648
+
+GET /rv/bind/path/int/abc
+
+GET /rv/bind/path/int/1.5
+
+GET /rv/bind/path/int/
+
+GET /rv/bind/path/long/9223372036854775807
+
+GET /rv/bind/path/long/9223372036854775808
+
+GET /rv/bind/path/short/32767
+
+GET /rv/bind/path/short/32768
+
+GET /rv/bind/path/byte/127
+
+GET /rv/bind/path/byte/128
+
+GET /rv/bind/path/byte/-128
+
+GET /rv/bind/path/float/0.1
+
+GET /rv/bind/path/float/1e20
+
+GET /rv/bind/path/float/abc
+
+GET /rv/bind/path/double/0.1
+
+GET /rv/bind/path/double/-0.0
+
+GET /rv/bind/path/double/1e309
+
+GET /rv/bind/path/bool/true
+
+GET /rv/bind/path/bool/false
+
+GET /rv/bind/path/bool/TRUE
+
+GET /rv/bind/path/bool/on
+
+GET /rv/bind/path/bool/yes
+
+GET /rv/bind/path/bool/1
+
+GET /rv/bind/path/bool/off
+
+GET /rv/bind/path/bool/no
+
+GET /rv/bind/path/bool/0
+
+GET /rv/bind/path/bool/maybe
+
+GET /rv/bind/path/integer/4
+
+GET /rv/bind/path/char/A
+
+GET /rv/bind/path/char/AB
+
+GET /rv/bind/path/decimal/10.00
+
+GET /rv/bind/path/decimal/1e2
+
+GET /rv/bind/path/bigint/9223372036854775808
+
+GET /rv/bind/path/uuid/123e4567-e89b-12d3-a456-426614174000
+
+GET /rv/bind/path/uuid/not-a-uuid
+
+GET /rv/bind/path/enum/GREEN
+
+GET /rv/bind/path/enum/green
+
+GET /rv/bind/path/enum/RED
+
+GET /rv/bind/path/enum/NOPE
+
+GET /rv/bind/path/date/2020-01-02
+
+GET /rv/bind/path/date/2020-1-2
+
+GET /rv/bind/path/date/02/01/2020
+
+GET /rv/bind/path/date/not-a-date
+
+GET /rv/bind/path/time/03:04:05
+
+GET /rv/bind/path/time/03:04
+
+GET /rv/bind/path/dt/2020-01-02T03:04:05
+
+GET /rv/bind/path/dt/2020-01-02
+
+GET /rv/bind/path/inst/2020-01-02T03:04:05Z
+
+GET /rv/bind/path/inst/2020-01-02T03:04:05.123Z
+
+GET /rv/bind/path/inst/2020-01-02T03:04:05
+
+GET /rv/bind/path/pat/02/01/2020
+
+GET /rv/bind/path/pat/2020-01-02
+
+GET /rv/bind/path/style/2020-01-02
+
+GET /rv/bind/path/odt/2020-01-02T03:04:05Z
+
+GET /rv/bind/path/plain/2020-01-02
+
+GET /rv/bind/path/named/abc
+
+GET /rv/bind/path/opt
+
+GET /rv/bind/path/opt/zz
+
+GET /rv/bind/param/req?v=hi
+
+GET /rv/bind/param/req
+
+GET /rv/bind/param/req?v=
+
+GET /rv/bind/param/req?v=a&v=b
+
+GET /rv/bind/param/opt?v=hi
+
+GET /rv/bind/param/opt
+
+GET /rv/bind/param/opt?v=
+
+GET /rv/bind/param/def
+
+GET /rv/bind/param/def?v=3
+
+GET /rv/bind/param/def?v=
+
+GET /rv/bind/param/def-str
+
+GET /rv/bind/param/def-str?v=
+
+GET /rv/bind/param/def-empty
+
+GET /rv/bind/param/def-empty?v=
+
+GET /rv/bind/param/def-empty?v=q
+
+GET /rv/bind/param/named?item-id=k
+
+GET /rv/bind/param/named?v=k
+
+GET /rv/bind/param/int?v=7
+
+GET /rv/bind/param/int?v=0
+
+GET /rv/bind/param/int?v=-1
+
+GET /rv/bind/param/int?v=abc
+
+GET /rv/bind/param/int?v=
+
+GET /rv/bind/param/int?v=1.2
+
+GET /rv/bind/param/int?v=2147483648
+
+GET /rv/bind/param/int?v=1
+
+GET /rv/bind/param/int?v=1&v=2
+
+GET /rv/bind/param/int?v=abc&v=4
+
+GET /rv/bind/param/long?v=9223372036854775807
+
+GET /rv/bind/param/long?v=9223372036854775808
+
+GET /rv/bind/param/short?v=32768
+
+GET /rv/bind/param/byte?v=128
+
+GET /rv/bind/param/float?v=0.1
+
+GET /rv/bind/param/float?v=abc
+
+GET /rv/bind/param/double?v=-0.0
+
+GET /rv/bind/param/double?v=NaN
+
+GET /rv/bind/param/bool?v=true
+
+GET /rv/bind/param/bool?v=false
+
+GET /rv/bind/param/bool?v=TRUE
+
+GET /rv/bind/param/bool?v=on
+
+GET /rv/bind/param/bool?v=yes
+
+GET /rv/bind/param/bool?v=1
+
+GET /rv/bind/param/bool?v=off
+
+GET /rv/bind/param/bool?v=no
+
+GET /rv/bind/param/bool?v=0
+
+GET /rv/bind/param/bool?v=maybe
+
+GET /rv/bind/param/bool?v=
+
+GET /rv/bind/param/boolean?v=true
+
+GET /rv/bind/param/boolean
+
+GET /rv/bind/param/integer?v=4
+
+GET /rv/bind/param/integer
+
+GET /rv/bind/param/integer?v=
+
+GET /rv/bind/param/prim-opt?v=3
+
+GET /rv/bind/param/prim-opt
+
+GET /rv/bind/param/decimal?v=10.00
+
+GET /rv/bind/param/decimal?v=nope
+
+GET /rv/bind/param/bigint?v=9223372036854775808
+
+GET /rv/bind/param/uuid?v=123e4567-e89b-12d3-a456-426614174000
+
+GET /rv/bind/param/uuid?v=nope
+
+GET /rv/bind/param/enum?v=GREEN
+
+GET /rv/bind/param/enum?v=green
+
+GET /rv/bind/param/enum?v=NOPE
+
+GET /rv/bind/param/enum
+
+GET /rv/bind/param/enum-opt?v=BLUE
+
+GET /rv/bind/param/enum-opt
+
+GET /rv/bind/param/date?v=2020-01-02
+
+GET /rv/bind/param/date?v=02/01/2020
+
+GET /rv/bind/param/time?v=03:04:05
+
+GET /rv/bind/param/dt?v=2020-01-02T03:04:05
+
+GET /rv/bind/param/pat?v=2020.01.02
+
+GET /rv/bind/param/pat?v=2020-01-02
+
+GET /rv/bind/param/list?v=a,b,c
+
+GET /rv/bind/param/list?v=a&v=b
+
+GET /rv/bind/param/list?v=
+
+GET /rv/bind/param/list
+
+GET /rv/bind/param/ints?v=1,2,x
+
+GET /rv/bind/param/ints?v=1&v=2
+
+GET /rv/bind/param/optional?v=z
+
+GET /rv/bind/param/optional
+
+GET /rv/bind/param/opt-int?v=3
+
+GET /rv/bind/param/opt-int
+
+GET /rv/bind/param/opt-int?v=x
+
+GET /rv/bind/param/map?a=1&b=2
+
+GET /rv/bind/param/map
+
+GET /rv/bind/param/two?a=hi&b=3
+
+GET /rv/bind/param/two?a=hi
+
+GET /rv/bind/param/two?b=3
+
+POST /rv/bind/form
+Content-Type: application/x-www-form-urlencoded
+> a=hi&b=3
+
+POST /rv/bind/form
+Content-Type: application/x-www-form-urlencoded
+> a=hi
+
+POST /rv/bind/form
+Content-Type: text/plain
+> a=hi&b=3
+
+GET /rv/bind/hdr
+X-N: v
+
+GET /rv/bind/hdr
+
+GET /rv/bind/hdr
+X-N: 
+
+GET /rv/bind/hdr
+X-N: a
+X-N: b
+
+GET /rv/bind/hdr-opt
+
+GET /rv/bind/hdr-opt
+X-N: v
+
+GET /rv/bind/hdr-def
+
+GET /rv/bind/hdr-def
+X-N: v
+
+GET /rv/bind/hdr-int
+X-N: 4
+
+GET /rv/bind/hdr-int
+X-N: x
+
+GET /rv/bind/hdr-int
+
+GET /rv/bind/hdr-list
+X-N: a,b
+
+GET /rv/bind/hdr-list
+X-N: a
+X-N: b
+
+GET /rv/bind/hdr-name
+Accept: text/plain
+
+GET /rv/bind/hdr-name
+
+GET /rv/bind/ck
+Cookie: sid=abc
+
+GET /rv/bind/ck
+
+GET /rv/bind/ck
+Cookie: sid=
+
+GET /rv/bind/ck
+Cookie: other=abc
+
+GET /rv/bind/ck-opt
+
+GET /rv/bind/ck-opt
+Cookie: sid=abc
+
+GET /rv/bind/ck-def
+
+GET /rv/bind/ck-def
+Cookie: sid=abc

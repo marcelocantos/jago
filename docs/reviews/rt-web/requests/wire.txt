@@ -1,0 +1,18 @@
+# Review requests. Recorded from real Spring; not a fixture.
+@@ profiles=compress,latin
+
+GET /rv/resp/string
+
+GET /rv/resp/string-unicode
+
+GET /rv/route/cs
+
+GET /no-such-review
+
+GET /rv/resp/nums
+
+GET /rv/resp/string
+Accept-Encoding: gzip
+
+GET /no-such-review
+Accept-Encoding: gzip

@@ -1,0 +1,142 @@
+# Review requests. Recorded from real Spring; not a fixture.
+@@ profiles=default,errors,problem,onparam
+
+GET /rv/err/runtime
+
+GET /rv/err/runtime?message
+
+GET /rv/err/runtime?message=false
+
+GET /rv/err/runtime-empty
+
+GET /rv/err/runtime-empty?message
+
+GET /rv/err/runtime-empty?message=false
+
+GET /rv/err/state
+
+GET /rv/err/state?message
+
+GET /rv/err/state?message=false
+
+GET /rv/err/npe
+
+GET /rv/err/npe?message
+
+GET /rv/err/npe?message=false
+
+GET /rv/err/checked
+
+GET /rv/err/checked?message
+
+GET /rv/err/checked?message=false
+
+GET /rv/err/child
+
+GET /rv/err/child?message
+
+GET /rv/err/child?message=false
+
+GET /rv/err/base
+
+GET /rv/err/base?message
+
+GET /rv/err/base?message=false
+
+GET /rv/err/wrapped
+
+GET /rv/err/wrapped?message
+
+GET /rv/err/wrapped?message=false
+
+GET /rv/err/deep
+
+GET /rv/err/deep?message
+
+GET /rv/err/deep?message=false
+
+GET /rv/err/status
+
+GET /rv/err/status?message
+
+GET /rv/err/status?message=false
+
+GET /rv/err/gone
+
+GET /rv/err/gone?message
+
+GET /rv/err/gone?message=false
+
+GET /rv/err/rse
+
+GET /rv/err/rse?message
+
+GET /rv/err/rse?message=false
+
+GET /rv/err/rse-plain
+
+GET /rv/err/rse-plain?message
+
+GET /rv/err/rse-plain?message=false
+
+GET /rv/err/rse-unauth
+
+GET /rv/err/rse-unauth?message
+
+GET /rv/err/rse-unauth?message=false
+
+GET /rv/err/problem-throw
+
+GET /rv/err/problem-throw?message
+
+GET /rv/err/problem-throw?message=false
+
+GET /rv/err/pkg
+
+GET /rv/err/pkg?message
+
+GET /rv/err/pkg?message=false
+
+GET /rv/err/boom
+
+GET /rv/err/boom?message
+
+GET /rv/err/boom?message=false
+
+GET /rv/err/type
+
+GET /rv/err/type?message
+
+GET /rv/err/type?message=false
+
+GET /rv/err/void-accepted
+
+GET /rv/err/void-accepted?message
+
+GET /rv/err/void-accepted?message=false
+
+GET /rv/marked/ann
+
+GET /rv/marked/type
+
+GET /rv/other/pkg
+
+GET /rv/broad/state
+
+GET /rv/broad/runtime
+
+GET /no-such-review
+
+GET /rv/err/runtime
+Accept: application/json
+
+GET /rv/err/runtime
+Accept: text/html
+
+GET /rv/err/runtime
+Accept: application/problem+json
+
+POST /rv/val/form
+Content-Type: application/json
+Accept: application/json
+> {}

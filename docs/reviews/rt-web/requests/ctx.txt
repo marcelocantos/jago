@@ -1,0 +1,16 @@
+# Review requests. Recorded from real Spring; not a fixture.
+@@ profiles=ctx
+
+GET /rvapp/rv/route/lit
+
+GET /rvapp/rv/route/item/special
+
+GET /rvapp/rv/bind/param/req?v=hi
+
+GET /rvapp/rv/resp/string
+
+GET /rvapp/rv/err/runtime
+
+GET /rvapp/no-such-review
+
+GET /rv/route/lit

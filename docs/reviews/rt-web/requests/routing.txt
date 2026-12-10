@@ -1,0 +1,483 @@
+# Review requests. Recorded from real Spring; not a fixture.
+@@ profiles=default
+
+GET /rv/route/lit
+
+GET /rv/route/lit/
+
+GET /rv/route/lit//
+
+GET /rv/route/Case
+
+GET /rv/route/case
+
+GET /rv/route/CASE
+
+GET /rv/route/item/special
+
+GET /rv/route/item/special/
+
+GET /rv/route/item/other
+
+GET /rv/route/item/123
+
+GET /rv/route/item/special/parts/x
+
+GET /rv/route/item/abc/parts/z
+
+GET /rv/route/item/a%2Fb
+
+GET /rv/route/item/a%2fb
+
+GET /rv/route/item/.
+
+GET /rv/route/item/%2e
+
+GET /rv/route/item/%2E
+
+GET /rv/route/item/special;a=b
+
+GET /rv/route/item/special;a=b;c=d
+
+GET /rv/route/re/42
+
+GET /rv/route/re/ab
+
+GET /rv/route/re/12a
+
+GET /rv/route/re/A
+
+GET /rv/route/pair/x-y
+
+GET /rv/route/pair/x-y-z
+
+GET /rv/route/pair/only
+
+GET /rv/route/wild/exact
+
+GET /rv/route/wild/exact/leaf
+
+GET /rv/route/wild/qq/leaf
+
+GET /rv/route/wild/qq/twig
+
+GET /rv/route/wild/qq
+
+GET /rv/route/wild/a/b
+
+GET /rv/route/wild/a/b/c
+
+GET /rv/route/wild/
+
+GET /rv/route/wild
+
+GET /rv/route/files/a
+
+GET /rv/route/files/a/b
+
+GET /rv/route/files/a/b/c
+
+GET /rv/route/mid/end
+
+GET /rv/route/mid/a/end
+
+GET /rv/route/mid/a/b/end
+
+GET /rv/route/mid/a/b
+
+GET /rv/route/qm/abc
+
+GET /rv/route/qm/axc
+
+GET /rv/route/qm/ac
+
+GET /rv/route/qm/ab
+
+GET /rv/route/qm/abcd
+
+GET /rv/route/qm/abXYZ
+
+GET /rv/route/ext/a.b
+
+GET /rv/route/ext/a.b.c
+
+GET /rv/route/ext/abc
+
+GET /rv/route/file/a.json
+
+GET /rv/route/file/a.JSON
+
+GET /rv/route/file/a
+
+GET /rv/route/file/a.json.json
+
+GET /rv/route/file/a%2Ejson
+
+GET /rv/route/empty//x
+
+GET /rv/route/seg/a/b
+
+GET /rv/route/seg//x
+
+GET /rv/route/seg/a/
+
+GET /rv/route/n/12
+
+GET /rv/route/n/1
+
+GET /rv/route/n/123
+
+GET /rv/route/n/ab
+
+GET /rv/route/n/12/extra
+
+GET /rv/route/a1
+
+GET /rv/route/a2
+
+GET /rv/route/nope
+
+GET /rv/route/m
+
+POST /rv/route/m
+
+PUT /rv/route/m
+
+PATCH /rv/route/m
+
+DELETE /rv/route/m
+
+HEAD /rv/route/m
+
+OPTIONS /rv/route/m
+
+TRACE /rv/route/m
+
+HEAD /rv/route/headbody
+
+GET /rv/route/head
+
+HEAD /rv/route/head
+
+OPTIONS /rv/route/opt
+
+GET /rv/route/opt
+
+OPTIONS /rv/route/lit
+
+OPTIONS /rv/no-such
+
+GET /rv/route/params
+
+GET /rv/route/params?mode=a
+
+GET /rv/route/params?mode=b
+
+GET /rv/route/params?mode=b&extra=1
+
+GET /rv/route/params?mode=b&extra
+
+GET /rv/route/params?extra=1
+
+GET /rv/route/params?mode=c
+
+GET /rv/route/params?mode=A
+
+GET /rv/route/params?mode=a&mode=b
+
+GET /rv/route/params?mode=
+
+GET /rv/route/p2
+
+GET /rv/route/p2?kind=y
+
+GET /rv/route/p2?kind=x
+
+GET /rv/route/p2?kind=x&kind=y
+
+GET /rv/route/hdr
+X-Api: 1
+
+GET /rv/route/hdr
+X-Api: 2
+
+GET /rv/route/hdr
+X-Api: 3
+
+GET /rv/route/hdr
+
+GET /rv/route/hdr
+X-Api: 1
+X-Api: 2
+
+GET /rv/route/hdr2
+X-Token: t
+
+GET /rv/route/hdr2
+X-Token: 
+
+GET /rv/route/hdr2
+
+GET /rv/route/hdr3
+
+GET /rv/route/hdr3
+X-Block: 1
+
+POST /rv/route/c
+Content-Type: application/json
+> x
+
+POST /rv/route/cstar
+Content-Type: application/json
+> x
+
+POST /rv/route/cnot
+Content-Type: application/json
+> x
+
+POST /rv/route/c
+Content-Type: text/plain
+> x
+
+POST /rv/route/cstar
+Content-Type: text/plain
+> x
+
+POST /rv/route/cnot
+Content-Type: text/plain
+> x
+
+POST /rv/route/c
+Content-Type: application/xml
+> x
+
+POST /rv/route/cstar
+Content-Type: application/xml
+> x
+
+POST /rv/route/cnot
+Content-Type: application/xml
+> x
+
+POST /rv/route/c
+Content-Type: text/csv
+> x
+
+POST /rv/route/cstar
+Content-Type: text/csv
+> x
+
+POST /rv/route/cnot
+Content-Type: text/csv
+> x
+
+POST /rv/route/c
+Content-Type: application/json;charset=UTF-8
+> x
+
+POST /rv/route/cstar
+Content-Type: application/json;charset=UTF-8
+> x
+
+POST /rv/route/cnot
+Content-Type: application/json;charset=UTF-8
+> x
+
+POST /rv/route/c
+Content-Type: text/plain;charset=UTF-8
+> x
+
+POST /rv/route/cstar
+Content-Type: text/plain;charset=UTF-8
+> x
+
+POST /rv/route/cnot
+Content-Type: text/plain;charset=UTF-8
+> x
+
+POST /rv/route/c
+Content-Type: TEXT/PLAIN
+> x
+
+POST /rv/route/cstar
+Content-Type: TEXT/PLAIN
+> x
+
+POST /rv/route/cnot
+Content-Type: TEXT/PLAIN
+> x
+
+POST /rv/route/c
+> x
+
+POST /rv/route/cstar
+> x
+
+POST /rv/route/cnot
+> x
+
+GET /rv/route/c
+
+POST /rv/route/c
+
+GET /rv/route/p
+
+GET /rv/route/neg
+
+GET /rv/route/onlyjson
+
+GET /rv/route/p
+Accept: application/json
+
+GET /rv/route/neg
+Accept: application/json
+
+GET /rv/route/onlyjson
+Accept: application/json
+
+GET /rv/route/p
+Accept: text/plain
+
+GET /rv/route/neg
+Accept: text/plain
+
+GET /rv/route/onlyjson
+Accept: text/plain
+
+GET /rv/route/p
+Accept: application/xml
+
+GET /rv/route/neg
+Accept: application/xml
+
+GET /rv/route/onlyjson
+Accept: application/xml
+
+GET /rv/route/p
+Accept: */*
+
+GET /rv/route/neg
+Accept: */*
+
+GET /rv/route/onlyjson
+Accept: */*
+
+GET /rv/route/p
+Accept: text/*
+
+GET /rv/route/neg
+Accept: text/*
+
+GET /rv/route/onlyjson
+Accept: text/*
+
+GET /rv/route/p
+Accept: application/*
+
+GET /rv/route/neg
+Accept: application/*
+
+GET /rv/route/onlyjson
+Accept: application/*
+
+GET /rv/route/p
+Accept: text/plain;q=0.9, application/json;q=0.1
+
+GET /rv/route/neg
+Accept: text/plain;q=0.9, application/json;q=0.1
+
+GET /rv/route/onlyjson
+Accept: text/plain;q=0.9, application/json;q=0.1
+
+GET /rv/route/p
+Accept: application/json;q=0.1, text/plain;q=0.9
+
+GET /rv/route/neg
+Accept: application/json;q=0.1, text/plain;q=0.9
+
+GET /rv/route/onlyjson
+Accept: application/json;q=0.1, text/plain;q=0.9
+
+GET /rv/route/p
+Accept: text/html, application/json;q=0.5, text/plain;q=0.8
+
+GET /rv/route/neg
+Accept: text/html, application/json;q=0.5, text/plain;q=0.8
+
+GET /rv/route/onlyjson
+Accept: text/html, application/json;q=0.5, text/plain;q=0.8
+
+GET /rv/route/p
+Accept: application/json;q=0
+
+GET /rv/route/neg
+Accept: application/json;q=0
+
+GET /rv/route/onlyjson
+Accept: application/json;q=0
+
+GET /rv/route/p
+Accept: text/plain;q=0, */*;q=0.1
+
+GET /rv/route/neg
+Accept: text/plain;q=0, */*;q=0.1
+
+GET /rv/route/onlyjson
+Accept: text/plain;q=0, */*;q=0.1
+
+GET /rv/route/p
+Accept: application/json;charset=UTF-8
+
+GET /rv/route/neg
+Accept: application/json;charset=UTF-8
+
+GET /rv/route/onlyjson
+Accept: application/json;charset=UTF-8
+
+GET /rv/route/cs
+
+GET /rv/route/cs
+Accept: text/plain
+
+GET /rv/route/both
+
+POST /rv/route/both
+
+PUT /rv/route/both
+
+GET /rv/route/ambiguous/x
+
+GET /rv/route/cors
+
+GET /rv/route/cors
+Origin: https://app.example
+
+GET /rv/route/cors
+Origin: https://evil.example
+
+OPTIONS /rv/route/cors
+Origin: https://app.example
+Access-Control-Request-Method: GET
+
+OPTIONS /rv/route/cors
+Origin: https://evil.example
+Access-Control-Request-Method: GET
+
+OPTIONS /rv/route/lit
+Origin: https://app.example
+Access-Control-Request-Method: GET
+
+POST /rv/route/onlyjson
+Content-Type: application/json
+Accept: application/json
+> {}
+
+POST /rv/route/onlyjson
+Content-Type: text/plain
+Accept: application/json
+> x
+
+POST /rv/route/onlyjson
+Content-Type: application/json
+Accept: text/plain
+> {}

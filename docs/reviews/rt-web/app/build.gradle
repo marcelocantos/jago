@@ -1,0 +1,45 @@
+// Review recorder: the stock recorder's witness endpoints plus controllers
+// this review added. Boot line is -PbootVersion. Witness sources stay in
+// rt/web; this build only compiles them.
+plugins {
+    id 'java'
+    id 'application'
+}
+
+def bootVersion = providers.gradleProperty('bootVersion').get()
+def bootMajor = bootVersion.tokenize('.')[0]
+def jacksonLine = bootMajor.toInteger() >= 4 ? '3' : '2'
+def recorder = providers.gradleProperty('recorderSrc').get()
+
+sourceSets {
+    main {
+        java {
+            // The recorder's sources compile with this app so its witness
+            // endpoints are the same classes the pack records with. Only
+            // package recorder.rec is component-scanned.
+            srcDirs = ['src/main/java', "${recorder}/src/main/java", "${recorder}/src/jackson${jacksonLine}/java"]
+        }
+    }
+}
+
+repositories { mavenCentral() }
+
+dependencies {
+    implementation platform("org.springframework.boot:spring-boot-dependencies:${bootVersion}")
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework:spring-tx'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs << '-parameters'
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+application { mainClass = 'review.App' }
+
+def out = providers.gradleProperty('recorderBuildDir')
+if (out.present) {
+    layout.buildDirectory = file(out.get())
+}

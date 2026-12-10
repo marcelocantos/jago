@@ -1,0 +1,452 @@
+# Review requests. Recorded from real Spring; not a fixture.
+@@ profiles=default,jackson-zone
+
+GET /rv/resp/string
+
+GET /rv/resp/string
+Accept: application/json
+
+GET /rv/resp/string
+Accept: text/plain
+
+GET /rv/resp/string
+Accept: application/xml
+
+GET /rv/resp/string
+Accept: */*
+
+GET /rv/resp/string
+Accept: text/plain;q=0.1, application/json;q=0.9
+
+GET /rv/resp/string
+Accept: application/json;q=0.1, text/plain;q=0.9
+
+GET /rv/resp/string
+Accept: text/html
+
+GET /rv/resp/string
+Accept: application/problem+json
+
+GET /rv/resp/string-unicode
+
+GET /rv/resp/string-unicode
+Accept: application/json
+
+GET /rv/resp/string-unicode
+Accept: text/plain
+
+GET /rv/resp/string-unicode
+Accept: */*
+
+GET /rv/resp/string-null
+
+GET /rv/resp/string-null
+Accept: application/json
+
+GET /rv/resp/string-null
+Accept: text/plain
+
+GET /rv/resp/string-null
+Accept: */*
+
+GET /rv/resp/string-empty
+
+GET /rv/resp/string-empty
+Accept: application/json
+
+GET /rv/resp/string-empty
+Accept: text/plain
+
+GET /rv/resp/string-empty
+Accept: */*
+
+GET /rv/resp/void
+
+GET /rv/resp/void
+Accept: application/json
+
+GET /rv/resp/void
+Accept: text/plain
+
+GET /rv/resp/void
+Accept: */*
+
+GET /rv/resp/void-204
+
+GET /rv/resp/void-204
+Accept: application/json
+
+GET /rv/resp/void-204
+Accept: text/plain
+
+GET /rv/resp/void-204
+Accept: */*
+
+GET /rv/resp/void-reason
+
+GET /rv/resp/void-reason
+Accept: application/json
+
+GET /rv/resp/void-reason
+Accept: text/plain
+
+GET /rv/resp/void-reason
+Accept: */*
+
+GET /rv/resp/int
+
+GET /rv/resp/int
+Accept: application/json
+
+GET /rv/resp/int
+Accept: text/plain
+
+GET /rv/resp/int
+Accept: application/xml
+
+GET /rv/resp/int
+Accept: */*
+
+GET /rv/resp/int
+Accept: text/plain;q=0.1, application/json;q=0.9
+
+GET /rv/resp/int
+Accept: application/json;q=0.1, text/plain;q=0.9
+
+GET /rv/resp/int
+Accept: text/html
+
+GET /rv/resp/int
+Accept: application/problem+json
+
+GET /rv/resp/integer-null
+
+GET /rv/resp/integer-null
+Accept: application/json
+
+GET /rv/resp/integer-null
+Accept: text/plain
+
+GET /rv/resp/integer-null
+Accept: */*
+
+GET /rv/resp/bool
+
+GET /rv/resp/bool
+Accept: application/json
+
+GET /rv/resp/bool
+Accept: text/plain
+
+GET /rv/resp/bool
+Accept: */*
+
+GET /rv/resp/double
+
+GET /rv/resp/double
+Accept: application/json
+
+GET /rv/resp/double
+Accept: text/plain
+
+GET /rv/resp/double
+Accept: */*
+
+GET /rv/resp/enum
+
+GET /rv/resp/enum
+Accept: application/json
+
+GET /rv/resp/enum
+Accept: text/plain
+
+GET /rv/resp/enum
+Accept: */*
+
+GET /rv/resp/optional-empty
+
+GET /rv/resp/optional-empty
+Accept: application/json
+
+GET /rv/resp/optional-empty
+Accept: text/plain
+
+GET /rv/resp/optional-empty
+Accept: */*
+
+GET /rv/resp/optional-present
+
+GET /rv/resp/optional-present
+Accept: application/json
+
+GET /rv/resp/optional-present
+Accept: text/plain
+
+GET /rv/resp/optional-present
+Accept: */*
+
+GET /rv/resp/bytes
+
+GET /rv/resp/bytes
+Accept: application/json
+
+GET /rv/resp/bytes
+Accept: text/plain
+
+GET /rv/resp/bytes
+Accept: application/xml
+
+GET /rv/resp/bytes
+Accept: */*
+
+GET /rv/resp/bytes
+Accept: text/plain;q=0.1, application/json;q=0.9
+
+GET /rv/resp/bytes
+Accept: application/json;q=0.1, text/plain;q=0.9
+
+GET /rv/resp/bytes
+Accept: text/html
+
+GET /rv/resp/bytes
+Accept: application/problem+json
+
+GET /rv/resp/list
+
+GET /rv/resp/list
+Accept: application/json
+
+GET /rv/resp/list
+Accept: text/plain
+
+GET /rv/resp/list
+Accept: application/xml
+
+GET /rv/resp/list
+Accept: */*
+
+GET /rv/resp/list
+Accept: text/plain;q=0.1, application/json;q=0.9
+
+GET /rv/resp/list
+Accept: application/json;q=0.1, text/plain;q=0.9
+
+GET /rv/resp/list
+Accept: text/html
+
+GET /rv/resp/list
+Accept: application/problem+json
+
+GET /rv/resp/list-empty
+
+GET /rv/resp/list-empty
+Accept: application/json
+
+GET /rv/resp/list-empty
+Accept: text/plain
+
+GET /rv/resp/list-empty
+Accept: */*
+
+GET /rv/resp/map
+
+GET /rv/resp/map
+Accept: application/json
+
+GET /rv/resp/map
+Accept: text/plain
+
+GET /rv/resp/map
+Accept: */*
+
+GET /rv/resp/nums
+
+GET /rv/resp/nums
+Accept: application/json
+
+GET /rv/resp/nums
+Accept: text/plain
+
+GET /rv/resp/nums
+Accept: application/xml
+
+GET /rv/resp/nums
+Accept: */*
+
+GET /rv/resp/nums
+Accept: text/plain;q=0.1, application/json;q=0.9
+
+GET /rv/resp/nums
+Accept: application/json;q=0.1, text/plain;q=0.9
+
+GET /rv/resp/nums
+Accept: text/html
+
+GET /rv/resp/nums
+Accept: application/problem+json
+
+GET /rv/resp/ordered
+
+GET /rv/resp/ordered
+Accept: application/json
+
+GET /rv/resp/ordered
+Accept: text/plain
+
+GET /rv/resp/ordered
+Accept: */*
+
+GET /rv/resp/problem
+
+GET /rv/resp/problem
+Accept: application/json
+
+GET /rv/resp/problem
+Accept: text/plain
+
+GET /rv/resp/problem
+Accept: application/xml
+
+GET /rv/resp/problem
+Accept: */*
+
+GET /rv/resp/problem
+Accept: text/plain;q=0.1, application/json;q=0.9
+
+GET /rv/resp/problem
+Accept: application/json;q=0.1, text/plain;q=0.9
+
+GET /rv/resp/problem
+Accept: text/html
+
+GET /rv/resp/problem
+Accept: application/problem+json
+
+GET /rv/resp/entity/ok
+
+GET /rv/resp/entity/ok
+Accept: application/json
+
+GET /rv/resp/entity/ok
+Accept: text/plain
+
+GET /rv/resp/entity/ok
+Accept: application/xml
+
+GET /rv/resp/entity/ok
+Accept: */*
+
+GET /rv/resp/entity/ok
+Accept: text/plain;q=0.1, application/json;q=0.9
+
+GET /rv/resp/entity/ok
+Accept: application/json;q=0.1, text/plain;q=0.9
+
+GET /rv/resp/entity/ok
+Accept: text/html
+
+GET /rv/resp/entity/ok
+Accept: application/problem+json
+
+GET /rv/resp/entity/nocontent
+
+GET /rv/resp/entity/nocontent
+Accept: application/json
+
+GET /rv/resp/entity/nocontent
+Accept: text/plain
+
+GET /rv/resp/entity/nocontent
+Accept: */*
+
+GET /rv/resp/entity/notfound
+
+GET /rv/resp/entity/notfound
+Accept: application/json
+
+GET /rv/resp/entity/notfound
+Accept: text/plain
+
+GET /rv/resp/entity/notfound
+Accept: */*
+
+GET /rv/resp/entity/status
+
+GET /rv/resp/entity/status
+Accept: application/json
+
+GET /rv/resp/entity/status
+Accept: text/plain
+
+GET /rv/resp/entity/status
+Accept: */*
+
+GET /rv/resp/entity/auth
+
+GET /rv/resp/entity/auth
+Accept: application/json
+
+GET /rv/resp/entity/auth
+Accept: text/plain
+
+GET /rv/resp/entity/auth
+Accept: */*
+
+GET /rv/resp/entity/redirect
+
+GET /rv/resp/entity/redirect
+Accept: application/json
+
+GET /rv/resp/entity/redirect
+Accept: text/plain
+
+GET /rv/resp/entity/redirect
+Accept: */*
+
+GET /rv/resp/entity/etag
+
+GET /rv/resp/entity/etag
+Accept: application/json
+
+GET /rv/resp/entity/etag
+Accept: text/plain
+
+GET /rv/resp/entity/etag
+Accept: */*
+
+GET /rv/resp/entity/families
+
+GET /rv/resp/entity/families
+Accept: application/json
+
+GET /rv/resp/entity/families
+Accept: text/plain
+
+GET /rv/resp/entity/families
+Accept: */*
+
+GET /rv/resp/produces-charset
+
+GET /rv/resp/produces-charset
+Accept: application/json
+
+GET /rv/resp/produces-charset
+Accept: text/plain
+
+GET /rv/resp/produces-charset
+Accept: */*
+
+POST /rv/resp/entity/created
+
+HEAD /rv/resp/string
+
+GET /rv/resp/entity/etag
+If-None-Match: "v1"
+
+GET /rv/resp/entity/etag
+If-None-Match: v1
+
+GET /rv/resp/entity/etag
+If-None-Match: "other"
+
+GET /rv/json/cycle

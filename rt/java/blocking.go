@@ -505,12 +505,12 @@ func (q *LinkedBlockingQueue) ContainsAll(c Collection) bool { return containsAl
 func (q *LinkedBlockingQueue) Iterator() Iterator {
 	return &cowIterator{cls: jdkClass("java.util.concurrent.LinkedBlockingQueue$Itr", KindClass), elems: q.snapshot()}
 }
-func (q *LinkedBlockingQueue) ToArray() []any                { return q.snapshot() }
-func (q *LinkedBlockingQueue) Stream() *Stream               { return streamOfIterable(q) }
-func (q *LinkedBlockingQueue) ForEach(f Consumer)            { forEach(q, f) }
-func (q *LinkedBlockingQueue) Equals(o any) bool             { return o == any(q) }
-func (q *LinkedBlockingQueue) HashCode() int32               { return identityHash(q) }
-func (q *LinkedBlockingQueue) ToString() string              { return collectionToString(q) }
+func (q *LinkedBlockingQueue) ToArray() []any     { return q.snapshot() }
+func (q *LinkedBlockingQueue) Stream() *Stream    { return streamOfIterable(q) }
+func (q *LinkedBlockingQueue) ForEach(f Consumer) { forEach(q, f) }
+func (q *LinkedBlockingQueue) Equals(o any) bool  { return o == any(q) }
+func (q *LinkedBlockingQueue) HashCode() int32    { return identityHash(q) }
+func (q *LinkedBlockingQueue) ToString() string   { return collectionToString(q) }
 
 // The Deque operations a queue does not have.
 func (q *LinkedBlockingQueue) Push(any)                     { panic(unsupported()) }

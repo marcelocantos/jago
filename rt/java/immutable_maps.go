@@ -94,6 +94,7 @@ func (s *immSet) Iterator() Iterator {
 }
 
 var set12ItrClass = jdkClass("java.util.ImmutableCollections$Set12$1", KindClass)
+
 func (s *immSet) Add(any) bool                  { panic(unsupported()) }
 func (s *immSet) AddAll(Collection) bool        { panic(unsupported()) }
 func (s *immSet) Clear()                        { panic(unsupported()) }

@@ -1756,7 +1756,7 @@ func (v *absMapValues) ToString() string              { return collectionToStrin
 type mappedIter struct {
 	cls *Class
 	it  Iterator
-	f  func(any) any
+	f   func(any) any
 }
 
 func (m *mappedIter) HasNext() bool { return m.it.HasNext() }

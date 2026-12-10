@@ -56,8 +56,10 @@ Measured, on Temurin 21.0.13 (`/usr/libexec/java_home -v 21`):
   the translator's (the refusals added by the repairs reach none of its
   code); of the 225 methods in the three closures 213 are translated
   clean, the rest wait on framework members the packs have yet to model.
-  The emitted closure compiles (`go build`) against this repository's
-  runtime.
+  The report's `go build` step of the emitted closure did not run to
+  the end in this checkout: it failed in `rt/jdbc/internal/pgwire`
+  (`undefined: warmCache`), another maker's uncommitted edit, not in the
+  emitted Go; the previous run's build passed.
 
 The recorded outputs are never edited by hand:
 

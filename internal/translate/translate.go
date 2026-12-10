@@ -11,6 +11,7 @@ package translate
 import (
 	"fmt"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/marcelocantos/jago/internal/frontend"
@@ -48,6 +49,15 @@ type Args struct {
 	// m__proxy, which the generators write. An advised method takes
 	// the thread token.
 	Advised []string
+	// RuntimeDir is the root of a Go module laid out as the output is
+	// (rt/java, rt/jdbc, ...): the source the emitted package is
+	// type-checked against. Empty means this repository's checkout when
+	// the translator was built from one, and otherwise the emitted
+	// package is only parsed.
+	RuntimeDir string
+	// RuntimeOverlay maps an import path under Module ("rt/fakepack") to
+	// the directory of a package that is not under RuntimeDir.
+	RuntimeOverlay map[string]string
 }
 
 // Result is what Translate produced.
@@ -128,6 +138,16 @@ type MethodSymbol struct {
 // Translate emits Go for the requested classes and methods. It
 // returns an error only for malformed arguments; whatever it cannot
 // translate is in Result.Diagnostics.
+//
+// What it emits is checked: the Go of every method is parsed, and
+// type-checked against the runtime's source when that is available
+// (Args.RuntimeDir). A method whose Go does not parse or does not
+// type-check is emitted again as a stub, with a diagnostic of kind
+// "internal" naming the Java file and the line of that method
+// (constructor, static initialiser: the unit is the Java member).
+// Go in a class's own declarations that fails (its struct, its
+// class object) cannot be stubbed away: that is a diagnostic on the
+// class, and the Result then does not compile.
 func Translate(args *Args) (*Result, error) {
 	if args.Model == nil || args.Packs == nil {
 		return nil, fmt.Errorf("translate: Model and Packs are required")
@@ -135,25 +155,50 @@ func Translate(args *Args) (*Result, error) {
 	if args.Module == "" {
 		return nil, fmt.Errorf("translate: Module is required")
 	}
-	tr := &translator{
-		localInit: map[int]*frontend.Node{},
-		args:      args,
-		m:         args.Model,
-		packs:     args.Packs,
-		classes:   map[string]*classInfo{},
-		pkg:       args.Package,
-		imports:   map[string]string{"java": "rt/java"},
+	forced := map[string]string{}
+	const maxRounds = 8
+	for round := 0; ; round++ {
+		tr := &translator{
+			localInit: map[int]*frontend.Node{},
+			args:      args,
+			m:         args.Model,
+			packs:     args.Packs,
+			classes:   map[string]*classInfo{},
+			pkg:       args.Package,
+			imports:   map[string]string{"java": "rt/java"},
+			forced:    forced,
+		}
+		if tr.pkg == "" {
+			tr.pkg = "app"
+		}
+		for q, p := range args.Packs.Imports {
+			tr.imports[q] = p
+		}
+		if err := tr.build(); err != nil {
+			return nil, err
+		}
+		tr.applyForced()
+		res := tr.emitAll()
+		progress := false
+		for _, b := range tr.bad {
+			if _, isMethod := tr.methodOf(b.key); isMethod && forced[b.key] == "" {
+				forced[b.key] = b.kind + ": " + b.msg
+				progress = true
+			}
+		}
+		if len(tr.bad) == 0 {
+			return res, nil
+		}
+		if progress && round < maxRounds {
+			continue
+		}
+		// What is left cannot be isolated to a method.
+		for _, b := range tr.bad {
+			res.Diagnostics = append(res.Diagnostics, tr.badDiag(b, "could not be isolated to a method: "))
+		}
+		sortDiagnostics(res.Diagnostics)
+		return res, nil
 	}
-	if tr.pkg == "" {
-		tr.pkg = "app"
-	}
-	for q, p := range args.Packs.Imports {
-		tr.imports[q] = p
-	}
-	if err := tr.build(); err != nil {
-		return nil, err
-	}
-	return tr.emitAll(), nil
 }
 
 type translator struct {
@@ -176,6 +221,12 @@ type translator struct {
 
 	slots    map[string]*slot // family root + "|" + name + desc
 	topNames map[string]bool  // package-level Go names in use
+
+	// forced are the methods whose Go failed the check in an earlier
+	// round (key to the reason): they are emitted as stubs.
+	forced map[string]string
+	// bad are the failures of the check of this round.
+	bad []badChunk
 
 	diags    []Diagnostic
 	failed   map[string]bool // method keys with a stub body
@@ -226,6 +277,7 @@ func (tr *translator) emitAll() *Result {
 		byTop[top.name] = append(byTop[top.name], c)
 	}
 	sort.Strings(tops)
+	markedFiles := map[string][]byte{}
 	for _, top := range tops {
 		tc := tr.classes[top]
 		var body strings.Builder
@@ -233,11 +285,12 @@ func (tr *translator) emitAll() *Result {
 			body.WriteString(tr.emitClass(c))
 			res.Symbols.Classes[c.name] = ClassSymbol{GoType: tr.goType(&jtype{k: 'L', name: c.name}), File: tc.fileName(), Interface: c.isInterface, Shell: tr.shell[c.name]}
 		}
-		src, err := tr.finishFile(tc, body.String())
-		if err != nil {
-			tr.diag(Diagnostic{File: tc.javaPath(), Class: tc.name, Kind: "internal", Message: "generated Go does not parse: " + err.Error()})
-		}
+		src, marked := tr.finishFile(tc, body.String())
 		res.Files[tc.fileName()] = src
+		markedFiles[tc.fileName()] = marked
+	}
+	if len(tr.bad) == 0 {
+		tr.checkTypes(markedFiles)
 	}
 	// Symbols and the not-emitted sets.
 	for _, name := range tr.order {
@@ -268,19 +321,7 @@ func (tr *translator) emitAll() *Result {
 	}
 	sort.Strings(res.NotEmitted)
 	res.Tainted = tr.tainted()
-	sort.Slice(tr.diags, func(i, j int) bool {
-		a, b := tr.diags[i], tr.diags[j]
-		if a.File != b.File {
-			return a.File < b.File
-		}
-		if a.Line != b.Line {
-			return a.Line < b.Line
-		}
-		if a.Method != b.Method {
-			return a.Method < b.Method
-		}
-		return a.Message < b.Message
-	})
+	sortDiagnostics(tr.diags)
 	// The same construct can be reached twice (a pre-scan and the
 	// emission): keep one of each.
 	var out []Diagnostic
@@ -345,4 +386,88 @@ func (tr *translator) wanted(m *methodInfo) bool {
 		return true
 	}
 	return tr.want[m.key()]
+}
+
+func sortDiagnostics(diags []Diagnostic) {
+	sort.SliceStable(diags, func(i, j int) bool {
+		a, b := diags[i], diags[j]
+		if a.File != b.File {
+			return a.File < b.File
+		}
+		if a.Line != b.Line {
+			return a.Line < b.Line
+		}
+		if a.Method != b.Method {
+			return a.Method < b.Method
+		}
+		return a.Message < b.Message
+	})
+}
+
+// methodOf finds the method or constructor a chunk key names.
+func (tr *translator) methodOf(key string) (*methodInfo, bool) {
+	i := strings.IndexByte(key, '.')
+	if i < 0 {
+		return nil, false
+	}
+	c := tr.classes[key[:i]]
+	if c == nil {
+		return nil, false
+	}
+	for _, m := range c.methods {
+		if m.key() == key {
+			return m, true
+		}
+	}
+	if key == methodKey(c.name, "<clinit>", "()V") && c.hasClinit {
+		return &methodInfo{class: c, name: "<clinit>", desc: "()V", static: true}, true
+	}
+	return nil, false
+}
+
+// applyForced marks the methods that failed the check in an earlier
+// round as stubs, each with a diagnostic naming the Java method.
+func (tr *translator) applyForced() {
+	var keys []string
+	for k := range tr.forced {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		m, ok := tr.methodOf(k)
+		if !ok {
+			continue
+		}
+		tr.failed[k] = true
+		line := 0
+		if m.tree != nil {
+			line = m.tree.Line
+		} else if m.class.tree != nil {
+			line = m.class.tree.Line
+		}
+		tr.diags = append(tr.diags, Diagnostic{File: m.class.javaPath(), Line: line, Class: m.class.name, Method: k, Kind: "internal", Message: "generated Go does not " + tr.forced[k]})
+	}
+}
+
+// badDiag is the diagnostic of a failure that no stub could remove.
+func (tr *translator) badDiag(b badChunk, lead string) Diagnostic {
+	name := strings.TrimPrefix(b.key, "class ")
+	if i := strings.IndexByte(name, '.'); i >= 0 {
+		name = name[:i]
+	}
+	c := tr.classes[name]
+	d := Diagnostic{Kind: "internal", Message: "generated Go does not " + b.kind + " (" + b.goFile + ":" + strconv.Itoa(b.goLine) + "), and it " + lead + b.msg}
+	if c != nil {
+		d.File, d.Class = c.javaPath(), c.name
+		if c.tree != nil {
+			d.Line = c.tree.Line
+		}
+		if m, ok := tr.methodOf(b.key); ok {
+			d.Method = b.key
+			if m.tree != nil {
+				d.Line = m.tree.Line
+			}
+		}
+	}
+	return d
 }

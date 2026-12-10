@@ -1,0 +1,5 @@
+19: internal: generated Go does not type-check: java.NN(cases_go_check_probe_Main_LEDGER, "Cannot invoke \"fakepack.Ledger.missingGo()\" because \"cases.go_check_probe.Main.LEDGER\" is null").NoSuchMethod undefined (type *fakepack.Ledger has no field or method NoSuchMethod)
+23: internal: generated Go does not type-check: cannot use fakepack.Entries(th) (value of interface type java.List) as string value in return statement
+27: internal: generated Go does not parse: expected operand, found '}'
+33: internal: generated Go does not type-check: java.NN(cases_go_check_probe_Main_LEDGER, "Cannot invoke \"fakepack.Ledger.missingGo()\" because \"cases.go_check_probe.Main.LEDGER\" is null").NoSuchMethod undefined (type *fakepack.Ledger has no field or method NoSuchMethod)
+46: internal: generated Go does not type-check: java.NN((*cases_go_check_probe_Main_LEDGER_ref()), "Cannot invoke \"fakepack.Ledger.missingGo()\" because \"cases.go_check_probe.Main.LEDGER\" is null").NoSuchMethod undefined (type *fakepack.Ledger has no field or method NoSuchMethod)

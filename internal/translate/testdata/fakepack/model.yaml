@@ -15,6 +15,10 @@ types:
       "entries()Ljava/util/List;": {go: "fakepack.Entries($th)", thread: true}
       "clear()V": {go: "fakepack.Clear($th)", thread: true}
       "name()Ljava/lang/String;": {go: Name}
+      # Wrong on purpose (the case go_check_probe): see Ledger.java.
+      "missingGo()I": {go: "$recv.NoSuchMethod()"}
+      "wrongType()Ljava/lang/String;": {go: "fakepack.Entries($th)", thread: true}
+      "notGo()I": {go: "$recv.Limit +* ("}
       "convert(Ljava/lang/Object;Ljava/lang/Class;)Ljava/lang/Object;": {go: "fakepack.Convert[$T0]($recv, $0, $1)"}
       "pick(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;": {go: "fakepack.Pick($0, $1, $2)"}
       "query(Ljava/lang/String;Lfakepack/RowFn;)Ljava/lang/Object;": {go: "fakepack.Query[$T0]($recv, $0, $1)"}

@@ -16,6 +16,7 @@ func (tr *translator) emitClass(c *classInfo) string {
 		return tr.emitInterface(c)
 	}
 	var b strings.Builder
+	b.WriteString(chunk("class " + c.name))
 	b.WriteString("// " + c.javaDotted() + "\n\n")
 	// The struct.
 	embed := ""
@@ -112,7 +113,7 @@ func (tr *translator) emitClass(c *classInfo) string {
 	}
 	b.WriteString(tr.emitStatics(c))
 	for _, m := range c.methods {
-		b.WriteString(tr.emitMethod(m))
+		b.WriteString(chunk(m.key()) + tr.emitMethod(m))
 	}
 	return b.String()
 }
@@ -190,7 +191,11 @@ func (tr *translator) emitStatics(c *classInfo) string {
 		tr.diags = append(tr.diags, f.diags...)
 		text = "panic(&java.NotTranslated{What: " + lit(dotted(c.name)+".<clinit>: "+f.diags[0].Message) + "})\n"
 	}
+	if why := tr.forced[key]; why != "" {
+		text = "panic(&java.NotTranslated{What: " + lit(dotted(c.name)+".<clinit>: internal: generated Go does not "+why) + "})\n"
+	}
 	tr.calls[key] = f.callees
+	b.WriteString(chunk(key))
 	b.WriteString("var " + c.goName + "_init_ java.ClassInit\n\n")
 	b.WriteString("func " + c.goName + "_clinit() {\nif " + c.goName + "_init_.Done() {\nreturn\n}\n" + c.goName + "_init_.Run(" + lit(c.javaDotted()) + ", func() {\n")
 	for k := c.super; k != nil; k = k.super {
@@ -398,6 +403,9 @@ func (tr *translator) emitMethod(m *methodInfo) string {
 	// The body.
 	var body string
 	switch {
+	case tr.forced[key] != "":
+		body = stubBody(m, "internal: generated Go does not "+tr.forced[key])
+		tr.failed[key] = true
 	case m.implicit != "":
 		body = tr.implicitBody(f, m)
 	case m.bridge:
@@ -864,6 +872,7 @@ func (f *fn) ctorCall(m *methodInfo, e *frontend.Node, delegates bool) string {
 // constants, static and default methods, and the adapter lambdas use.
 func (tr *translator) emitInterface(c *classInfo) string {
 	var b strings.Builder
+	b.WriteString(chunk("class " + c.name))
 	b.WriteString("// " + c.javaDotted() + "\n\n")
 	b.WriteString("type " + c.goName + " interface {\n")
 	for _, in := range c.interfaces {
@@ -895,9 +904,10 @@ func (tr *translator) emitInterface(c *classInfo) string {
 	b.WriteString(tr.emitStatics(c))
 	for _, m := range c.methods {
 		if m.static || m.isDefault || m.private {
-			b.WriteString(tr.emitMethod(m))
+			b.WriteString(chunk(m.key()) + tr.emitMethod(m))
 		}
 	}
+	b.WriteString(chunk("class " + c.name))
 	// The adapter a lambda for this interface becomes.
 	if sam := tr.appSam(c); sam != nil {
 		adapter := c.goName + "__fn"

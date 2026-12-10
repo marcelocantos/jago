@@ -54,6 +54,10 @@ func TestRefusals(t *testing.T) {
 			models[n] = m
 		}
 	}
+	// The module the emitted packages are built against: the runtime and
+	// the fake pack, as the differential tests lay them out.
+	modRoot := filepath.Join(work, "mod")
+	writeModule(t, modRoot)
 	for _, name := range names {
 		name := name
 		t.Run(name, func(t *testing.T) {
@@ -70,13 +74,13 @@ func TestRefusals(t *testing.T) {
 					classes = append(classes, "cases/"+name+"/"+c)
 				}
 			}
-			args := &Args{Model: m, Packs: pm, Module: testModule, Classes: classes}
+			args := &Args{Model: m, Packs: pm, Module: testModule, RuntimeOverlay: testOverlay(), Classes: classes}
 			res, err := Translate(args)
 			if err != nil {
 				t.Fatal(err)
 			}
 			// Whatever is refused, what is emitted must still build.
-			if diags, err := CheckBuild(args, res, repoRoot(t), t.TempDir()); err != nil {
+			if diags, err := CheckBuild(args, res, modRoot, t.TempDir()); err != nil {
 				t.Fatal(err)
 			} else if len(diags) > 0 {
 				t.Errorf("the emitted Go does not build: %v", diags)

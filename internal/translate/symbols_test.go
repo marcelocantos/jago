@@ -23,7 +23,7 @@ func translateCases(t *testing.T, names ...string) map[string]*Result {
 	loadTestPack(t, pm)
 	out := map[string]*Result{}
 	for _, name := range names {
-		res, err := Translate(&Args{Model: m, Packs: pm, Module: testModule, Classes: classesOf(m, "cases/"+name)})
+		res, err := Translate(&Args{Model: m, Packs: pm, Module: testModule, RuntimeOverlay: testOverlay(), Classes: classesOf(m, "cases/"+name)})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -112,5 +112,51 @@ func TestThreadTokenErasure(t *testing.T) {
 		if s.Thread != thread {
 			t.Errorf("%s: Thread = %v, want %v", k, s.Thread, thread)
 		}
+	}
+}
+
+// TestGoCheckStubs checks the translator's check of its own output: the
+// Go that three wrong model entries expand to either does not
+// type-check or does not parse, and each method that uses one is a stub
+// naming the Java method, its callers are tainted, and every other
+// method of the file (a neighbour, an inner class's) is translated.
+func TestGoCheckStubs(t *testing.T) {
+	work := t.TempDir()
+	m := exportCorpus(t, work, []string{"go_check_probe"})
+	pm, err := packs.LoadModel()
+	if err != nil {
+		t.Fatal(err)
+	}
+	loadTestPack(t, pm)
+	res, err := Translate(&Args{Model: m, Packs: pm, Module: testModule, RuntimeOverlay: testOverlay(), Classes: classesOf(m, "cases/go_check_probe")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	const pkg = "cases/go_check_probe"
+	wantStubs := []string{
+		"Main$Inner.missingToo()I",
+		"Main.inLambda()Ljava/util/function/IntSupplier;",
+		"Main.missing()I",
+		"Main.unparsable()I",
+		"Main.wrong()Ljava/lang/String;",
+	}
+	if got := short(res.NotEmitted, pkg); strings.Join(got, "\n") != strings.Join(wantStubs, "\n") {
+		t.Errorf("NotEmitted:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(wantStubs, "\n"))
+	}
+	if got := short(res.Tainted, pkg); len(got) != 1 || got[0] != "Main.callsMissing()I" {
+		t.Errorf("Tainted = %v, want only Main.callsMissing()I", got)
+	}
+	for _, k := range []string{"Main.fine(I)I", "Main.alsoFine(I)I", "Main$Inner.fineToo()I", "Main.main([Ljava/lang/String;)V"} {
+		if s, ok := res.Symbols.Methods[pkg+"/"+k]; !ok || s.Stub {
+			t.Errorf("%s: want a translated method, got %+v (present %v)", k, s, ok)
+		}
+	}
+	for _, d := range res.Diagnostics {
+		if d.Kind != "internal" || !strings.HasSuffix(d.File, "Main.java") || d.Line == 0 || d.Method == "" {
+			t.Errorf("diagnostic lacks the Java file, line or method: %+v", d)
+		}
+	}
+	if len(res.Diagnostics) != len(wantStubs) {
+		t.Errorf("%d diagnostics, want %d: %v", len(res.Diagnostics), len(wantStubs), res.Diagnostics)
 	}
 }

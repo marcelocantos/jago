@@ -43,6 +43,25 @@ public final class Ledger {
         return name;
     }
 
+    /**
+     * Three members whose model entries are wrong on purpose, to test
+     * that the translator's own check of the Go it emitted turns a bad
+     * template into a diagnostic on the method that uses it: a method the
+     * Go type lacks, a result of the wrong Go type, and Go that does not
+     * parse.
+     */
+    public int missingGo() {
+        return 1;
+    }
+
+    public String wrongType() {
+        return name;
+    }
+
+    public int notGo() {
+        return 2;
+    }
+
     public <T> T convert(Object value, Class<T> type) {
         return type.cast(value);
     }

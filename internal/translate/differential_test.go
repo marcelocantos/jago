@@ -83,6 +83,17 @@ func loadTestPack(t testing.TB, m *packs.Model) {
 	}
 }
 
+// testOverlay tells the translator's type check where the fake pack's
+// Go side is: the differential tests copy it into the generated module
+// as rt/fakepack.
+func testOverlay() map[string]string {
+	dir, err := filepath.Abs(filepath.Join("testdata", "fakepack", "go"))
+	if err != nil {
+		return nil
+	}
+	return map[string]string{"rt/fakepack": dir}
+}
+
 func caseNames(t testing.TB) []string {
 	t.Helper()
 	entries, err := os.ReadDir(filepath.Join("testdata", "cases"))
@@ -299,7 +310,7 @@ func rewriteImports(t testing.TB, dir string) {
 func emitCase(t testing.TB, m *model.Model, pm *packs.Model, root, name string) *Result {
 	t.Helper()
 	pkg := "cases/" + name
-	args := &Args{Model: m, Packs: pm, Module: testModule, Classes: classesOf(m, pkg)}
+	args := &Args{Model: m, Packs: pm, Module: testModule, RuntimeOverlay: testOverlay(), Classes: classesOf(m, pkg)}
 	caseDir := filepath.Join("testdata", "cases", name)
 	// advised.txt lists the methods a case treats as advised, one per
 	// line; the proxies the generators would write are in *.go.txt
@@ -585,7 +596,7 @@ func TestDeterministic(t *testing.T) {
 	}
 	loadTestPack(t, pm)
 	for _, name := range names {
-		args := &Args{Model: m, Packs: pm, Module: testModule, Classes: classesOf(m, "cases/"+name)}
+		args := &Args{Model: m, Packs: pm, Module: testModule, RuntimeOverlay: testOverlay(), Classes: classesOf(m, "cases/"+name)}
 		a, err := Translate(args)
 		if err != nil {
 			t.Fatal(err)

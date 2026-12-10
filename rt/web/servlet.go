@@ -101,7 +101,13 @@ type ServletRequest struct {
 
 func (r *ServletRequest) GetMethod() string      { return r.c.Request.Method }
 func (r *ServletRequest) GetRequestURI() string  { return r.uri }
-func (r *ServletRequest) GetContextPath() string { return "" }
+func (r *ServletRequest) GetContextPath() string { return r.c.app.cfg.ContextPath }
+
+// GetRequestURL is getRequestURL(): scheme, host, the port unless it
+// is the scheme's default, and the request URI.
+func (r *ServletRequest) GetRequestURL() string {
+	return r.c.res.base + r.uri
+}
 func (r *ServletRequest) GetServletPath() string { return r.path }
 func (r *ServletRequest) GetPathInfo() string    { return NullString }
 

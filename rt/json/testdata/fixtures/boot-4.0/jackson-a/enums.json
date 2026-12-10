@@ -1,0 +1,1159 @@
+{
+ "cases": [
+  {
+   "id": "enums.txt:4",
+   "json": "{}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{ }"
+   }
+  },
+  {
+   "id": "enums.txt:5",
+   "json": "{\"color\":\"RED\",\"level\":5,\"status\":\"in-progress\",\"suit\":\"H\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"color\" : \"RED\",\n  \"level\" : 5,\n  \"status\" : \"in-progress\",\n  \"suit\" : \"H\"\n}"
+   }
+  },
+  {
+   "id": "enums.txt:6",
+   "json": "{\"color\":\"GREEN\",\"colors\":[\"RED\",null,\"BLUE\"],\"colorArray\":[\"BLUE\"]}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"colorArray\" (class recorder.json.Enums), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"colorArray\" (class recorder.json.Enums), not marked as ignorable (8 known properties: \"by_level\", \"by_suit\", \"color\", \"color_array\", \"colors\", \"level\", \"status\", \"suit\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #60] (through reference chain: recorder.json.Enums[\"colorArray\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"colorArray\" (class recorder.json.Enums), not marked as ignorable (8 known properties: \"by_level\", \"by_suit\", \"color\", \"color_array\", \"colors\", \"level\", \"status\", \"suit\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #60] (through reference chain: recorder.json.Enums[\"colorArray\"])"
+   }
+  },
+  {
+   "id": "enums.txt:7",
+   "json": "{\"color\":\"red\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.web.Color` from String \"red\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `recorder.web.Color` from String \"red\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"color\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `recorder.web.Color` from String \"red\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"color\"])"
+   }
+  },
+  {
+   "id": "enums.txt:8",
+   "json": "{\"color\":\"Red\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.web.Color` from String \"Red\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `recorder.web.Color` from String \"Red\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"color\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `recorder.web.Color` from String \"Red\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"color\"])"
+   }
+  },
+  {
+   "id": "enums.txt:9",
+   "json": "{\"color\":\" RED \"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"color\" : \"RED\"\n}"
+   }
+  },
+  {
+   "id": "enums.txt:10",
+   "json": "{\"color\":\"\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot coerce empty String (\"\") to `recorder.web.Color` value (but could if coercion was enabled using `CoercionConfig`)",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot coerce empty String (\"\") to `recorder.web.Color` value (but could if coercion was enabled using `CoercionConfig`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"color\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot coerce empty String (\"\") to `recorder.web.Color` value (but could if coercion was enabled using `CoercionConfig`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"color\"])"
+   }
+  },
+  {
+   "id": "enums.txt:11",
+   "json": "{\"color\":\" \"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot coerce empty String (\"\") to `recorder.web.Color` value (but could if coercion was enabled using `CoercionConfig`)",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot coerce empty String (\"\") to `recorder.web.Color` value (but could if coercion was enabled using `CoercionConfig`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"color\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot coerce empty String (\"\") to `recorder.web.Color` value (but could if coercion was enabled using `CoercionConfig`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"color\"])"
+   }
+  },
+  {
+   "id": "enums.txt:12",
+   "json": "{\"color\":null}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{ }"
+   }
+  },
+  {
+   "id": "enums.txt:13",
+   "json": "{\"color\":0}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"color\" : \"RED\"\n}"
+   }
+  },
+  {
+   "id": "enums.txt:14",
+   "json": "{\"color\":2}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"color\" : \"BLUE\"\n}"
+   }
+  },
+  {
+   "id": "enums.txt:15",
+   "json": "{\"color\":3}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.web.Color` from number 3: index value outside legal index range [0..2]",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `recorder.web.Color` from number 3: index value outside legal index range [0..2]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"color\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `recorder.web.Color` from number 3: index value outside legal index range [0..2]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"color\"])"
+   }
+  },
+  {
+   "id": "enums.txt:16",
+   "json": "{\"color\":-1}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.web.Color` from number -1: index value outside legal index range [0..2]",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `recorder.web.Color` from number -1: index value outside legal index range [0..2]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"color\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `recorder.web.Color` from number -1: index value outside legal index range [0..2]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"color\"])"
+   }
+  },
+  {
+   "id": "enums.txt:17",
+   "json": "{\"color\":1.0}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.web.Color` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `recorder.web.Color` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"color\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `recorder.web.Color` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"color\"])"
+   }
+  },
+  {
+   "id": "enums.txt:18",
+   "json": "{\"color\":\"1\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"color\" : \"GREEN\"\n}"
+   }
+  },
+  {
+   "id": "enums.txt:19",
+   "json": "{\"color\":true}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.web.Color` from Boolean value (token `JsonToken.VALUE_TRUE`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `recorder.web.Color` from Boolean value (token `JsonToken.VALUE_TRUE`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"color\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `recorder.web.Color` from Boolean value (token `JsonToken.VALUE_TRUE`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"color\"])"
+   }
+  },
+  {
+   "id": "enums.txt:20",
+   "json": "{\"color\":[\"RED\"]}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.web.Color` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `recorder.web.Color` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"color\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `recorder.web.Color` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"color\"])"
+   }
+  },
+  {
+   "id": "enums.txt:21",
+   "json": "{\"color\":{}}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.web.Color` from Object value (token `JsonToken.START_OBJECT`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `recorder.web.Color` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"color\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `recorder.web.Color` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"color\"])"
+   }
+  },
+  {
+   "id": "enums.txt:22",
+   "json": "{\"color\":\"PURPLE\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.web.Color` from String \"PURPLE\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `recorder.web.Color` from String \"PURPLE\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"color\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `recorder.web.Color` from String \"PURPLE\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"color\"])"
+   }
+  },
+  {
+   "id": "enums.txt:23",
+   "json": "{\"level\":1}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"level\" : 1\n}"
+   }
+  },
+  {
+   "id": "enums.txt:24",
+   "json": "{\"level\":10}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"level\" : 10\n}"
+   }
+  },
+  {
+   "id": "enums.txt:25",
+   "json": "{\"level\":2}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.json.Level` from String \"2\": not one of the values accepted for Enum class: [1, 5, 10]",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `recorder.json.Level` from String \"2\": not one of the values accepted for Enum class: [1, 5, 10]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"level\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `recorder.json.Level` from String \"2\": not one of the values accepted for Enum class: [1, 5, 10]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"level\"])"
+   }
+  },
+  {
+   "id": "enums.txt:26",
+   "json": "{\"level\":0}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.json.Level` from String \"0\": not one of the values accepted for Enum class: [1, 5, 10]",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `recorder.json.Level` from String \"0\": not one of the values accepted for Enum class: [1, 5, 10]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"level\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `recorder.json.Level` from String \"0\": not one of the values accepted for Enum class: [1, 5, 10]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"level\"])"
+   }
+  },
+  {
+   "id": "enums.txt:27",
+   "json": "{\"level\":\"1\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"level\" : 1\n}"
+   }
+  },
+  {
+   "id": "enums.txt:28",
+   "json": "{\"level\":\"LOW\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.json.Level` from String \"LOW\": not one of the values accepted for Enum class: [1, 5, 10]",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `recorder.json.Level` from String \"LOW\": not one of the values accepted for Enum class: [1, 5, 10]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"level\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `recorder.json.Level` from String \"LOW\": not one of the values accepted for Enum class: [1, 5, 10]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"level\"])"
+   }
+  },
+  {
+   "id": "enums.txt:29",
+   "json": "{\"level\":\"5\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"level\" : 5\n}"
+   }
+  },
+  {
+   "id": "enums.txt:30",
+   "json": "{\"level\":null}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{ }"
+   }
+  },
+  {
+   "id": "enums.txt:31",
+   "json": "{\"level\":5.0}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.json.Level` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `recorder.json.Level` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"level\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `recorder.json.Level` from Floating-point value (token `JsonToken.VALUE_NUMBER_FLOAT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"level\"])"
+   }
+  },
+  {
+   "id": "enums.txt:32",
+   "json": "{\"status\":\"open\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"status\" : \"open\"\n}"
+   }
+  },
+  {
+   "id": "enums.txt:33",
+   "json": "{\"status\":\"OPEN\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"status\" : \"open\"\n}"
+   }
+  },
+  {
+   "id": "enums.txt:34",
+   "json": "{\"status\":\"Done\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"status\" : \"done\"\n}"
+   }
+  },
+  {
+   "id": "enums.txt:35",
+   "json": "{\"status\":\"closed\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot construct instance of `recorder.json.Status`, problem: unknown status closed",
+    "cause": "tools.jackson.databind.exc.ValueInstantiationException",
+    "causeMessage": "Cannot construct instance of `recorder.json.Status`, problem: unknown status closed\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Enums[\"status\"])",
+    "root": "java.lang.IllegalArgumentException",
+    "rootMessage": "unknown status closed"
+   }
+  },
+  {
+   "id": "enums.txt:36",
+   "json": "{\"status\":\"\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot construct instance of `recorder.json.Status`, problem: unknown status ",
+    "cause": "tools.jackson.databind.exc.ValueInstantiationException",
+    "causeMessage": "Cannot construct instance of `recorder.json.Status`, problem: unknown status \n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Enums[\"status\"])",
+    "root": "java.lang.IllegalArgumentException",
+    "rootMessage": "unknown status "
+   }
+  },
+  {
+   "id": "enums.txt:37",
+   "json": "{\"status\":1}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot construct instance of `recorder.json.Status`, problem: unknown status 1",
+    "cause": "tools.jackson.databind.exc.ValueInstantiationException",
+    "causeMessage": "Cannot construct instance of `recorder.json.Status`, problem: unknown status 1\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Enums[\"status\"])",
+    "root": "java.lang.IllegalArgumentException",
+    "rootMessage": "unknown status 1"
+   }
+  },
+  {
+   "id": "enums.txt:38",
+   "json": "{\"status\":null}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{ }"
+   }
+  },
+  {
+   "id": "enums.txt:39",
+   "json": "{\"suit\":\"H\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"suit\" : \"H\"\n}"
+   }
+  },
+  {
+   "id": "enums.txt:40",
+   "json": "{\"suit\":\"S\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"suit\" : \"S\"\n}"
+   }
+  },
+  {
+   "id": "enums.txt:41",
+   "json": "{\"suit\":\"HEARTS\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.json.Suit` from String \"HEARTS\": not one of the values accepted for Enum class: [H, pik, S, clubs, spade]",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `recorder.json.Suit` from String \"HEARTS\": not one of the values accepted for Enum class: [H, pik, S, clubs, spade]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8] (through reference chain: recorder.json.Enums[\"suit\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `recorder.json.Suit` from String \"HEARTS\": not one of the values accepted for Enum class: [H, pik, S, clubs, spade]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8] (through reference chain: recorder.json.Enums[\"suit\"])"
+   }
+  },
+  {
+   "id": "enums.txt:42",
+   "json": "{\"suit\":\"hearts\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.json.Suit` from String \"hearts\": not one of the values accepted for Enum class: [H, pik, S, clubs, spade]",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `recorder.json.Suit` from String \"hearts\": not one of the values accepted for Enum class: [H, pik, S, clubs, spade]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8] (through reference chain: recorder.json.Enums[\"suit\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `recorder.json.Suit` from String \"hearts\": not one of the values accepted for Enum class: [H, pik, S, clubs, spade]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8] (through reference chain: recorder.json.Enums[\"suit\"])"
+   }
+  },
+  {
+   "id": "enums.txt:43",
+   "json": "{\"suit\":\"spade\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"suit\" : \"S\"\n}"
+   }
+  },
+  {
+   "id": "enums.txt:44",
+   "json": "{\"suit\":\"pik\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"suit\" : \"S\"\n}"
+   }
+  },
+  {
+   "id": "enums.txt:45",
+   "json": "{\"suit\":\"CLUBS\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.json.Suit` from String \"CLUBS\": not one of the values accepted for Enum class: [H, pik, S, clubs, spade]",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `recorder.json.Suit` from String \"CLUBS\": not one of the values accepted for Enum class: [H, pik, S, clubs, spade]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8] (through reference chain: recorder.json.Enums[\"suit\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `recorder.json.Suit` from String \"CLUBS\": not one of the values accepted for Enum class: [H, pik, S, clubs, spade]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8] (through reference chain: recorder.json.Enums[\"suit\"])"
+   }
+  },
+  {
+   "id": "enums.txt:46",
+   "json": "{\"suit\":\"clubs\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"suit\" : \"clubs\"\n}"
+   }
+  },
+  {
+   "id": "enums.txt:47",
+   "json": "{\"suit\":2}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"suit\" : \"clubs\"\n}"
+   }
+  },
+  {
+   "id": "enums.txt:48",
+   "json": "{\"bySuit\":{\"H\":1,\"S\":2,\"CLUBS\":3}}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"bySuit\" (class recorder.json.Enums), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"bySuit\" (class recorder.json.Enums), not marked as ignorable (8 known properties: \"by_level\", \"by_suit\", \"color\", \"color_array\", \"colors\", \"level\", \"status\", \"suit\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Enums[\"bySuit\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"bySuit\" (class recorder.json.Enums), not marked as ignorable (8 known properties: \"by_level\", \"by_suit\", \"color\", \"color_array\", \"colors\", \"level\", \"status\", \"suit\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Enums[\"bySuit\"])"
+   }
+  },
+  {
+   "id": "enums.txt:49",
+   "json": "{\"bySuit\":{\"HEARTS\":1}}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"bySuit\" (class recorder.json.Enums), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"bySuit\" (class recorder.json.Enums), not marked as ignorable (8 known properties: \"by_level\", \"by_suit\", \"color\", \"color_array\", \"colors\", \"level\", \"status\", \"suit\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Enums[\"bySuit\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"bySuit\" (class recorder.json.Enums), not marked as ignorable (8 known properties: \"by_level\", \"by_suit\", \"color\", \"color_array\", \"colors\", \"level\", \"status\", \"suit\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Enums[\"bySuit\"])"
+   }
+  },
+  {
+   "id": "enums.txt:50",
+   "json": "{\"bySuit\":{\"spade\":1}}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"bySuit\" (class recorder.json.Enums), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"bySuit\" (class recorder.json.Enums), not marked as ignorable (8 known properties: \"by_level\", \"by_suit\", \"color\", \"color_array\", \"colors\", \"level\", \"status\", \"suit\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Enums[\"bySuit\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"bySuit\" (class recorder.json.Enums), not marked as ignorable (8 known properties: \"by_level\", \"by_suit\", \"color\", \"color_array\", \"colors\", \"level\", \"status\", \"suit\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Enums[\"bySuit\"])"
+   }
+  },
+  {
+   "id": "enums.txt:51",
+   "json": "{\"bySuit\":{\"clubs\":1}}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"bySuit\" (class recorder.json.Enums), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"bySuit\" (class recorder.json.Enums), not marked as ignorable (8 known properties: \"by_level\", \"by_suit\", \"color\", \"color_array\", \"colors\", \"level\", \"status\", \"suit\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Enums[\"bySuit\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"bySuit\" (class recorder.json.Enums), not marked as ignorable (8 known properties: \"by_level\", \"by_suit\", \"color\", \"color_array\", \"colors\", \"level\", \"status\", \"suit\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Enums[\"bySuit\"])"
+   }
+  },
+  {
+   "id": "enums.txt:52",
+   "json": "{\"byLevel\":{\"1\":\"low\",\"10\":\"high\"}}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"byLevel\" (class recorder.json.Enums), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"byLevel\" (class recorder.json.Enums), not marked as ignorable (8 known properties: \"by_level\", \"by_suit\", \"color\", \"color_array\", \"colors\", \"level\", \"status\", \"suit\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Enums[\"byLevel\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"byLevel\" (class recorder.json.Enums), not marked as ignorable (8 known properties: \"by_level\", \"by_suit\", \"color\", \"color_array\", \"colors\", \"level\", \"status\", \"suit\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Enums[\"byLevel\"])"
+   }
+  },
+  {
+   "id": "enums.txt:53",
+   "json": "{\"byLevel\":{\"LOW\":\"low\"}}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"byLevel\" (class recorder.json.Enums), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"byLevel\" (class recorder.json.Enums), not marked as ignorable (8 known properties: \"by_level\", \"by_suit\", \"color\", \"color_array\", \"colors\", \"level\", \"status\", \"suit\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Enums[\"byLevel\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"byLevel\" (class recorder.json.Enums), not marked as ignorable (8 known properties: \"by_level\", \"by_suit\", \"color\", \"color_array\", \"colors\", \"level\", \"status\", \"suit\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Enums[\"byLevel\"])"
+   }
+  },
+  {
+   "id": "enums.txt:54",
+   "json": "{\"byLevel\":{\"2\":\"x\"}}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"byLevel\" (class recorder.json.Enums), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"byLevel\" (class recorder.json.Enums), not marked as ignorable (8 known properties: \"by_level\", \"by_suit\", \"color\", \"color_array\", \"colors\", \"level\", \"status\", \"suit\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Enums[\"byLevel\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"byLevel\" (class recorder.json.Enums), not marked as ignorable (8 known properties: \"by_level\", \"by_suit\", \"color\", \"color_array\", \"colors\", \"level\", \"status\", \"suit\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Enums[\"byLevel\"])"
+   }
+  },
+  {
+   "id": "enums.txt:55",
+   "json": "{\"colors\":[\"RED\",\"PURPLE\"]}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.web.Color` from String \"PURPLE\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `recorder.web.Color` from String \"PURPLE\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #17] (through reference chain: recorder.json.Enums[\"colors\"]->java.util.ArrayList[1])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `recorder.web.Color` from String \"PURPLE\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #17] (through reference chain: recorder.json.Enums[\"colors\"]->java.util.ArrayList[1])"
+   }
+  },
+  {
+   "id": "enums.txt:56",
+   "json": "{\"colors\":[0,1]}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"colors\" : [ \"RED\", \"GREEN\" ]\n}"
+   }
+  },
+  {
+   "id": "enums.txt:57",
+   "json": "{\"colors\":\"RED\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.ArrayList<recorder.web.Color>` from String value (token `JsonToken.VALUE_STRING`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `java.util.ArrayList<recorder.web.Color>` from String value (token `JsonToken.VALUE_STRING`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Enums[\"colors\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `java.util.ArrayList<recorder.web.Color>` from String value (token `JsonToken.VALUE_STRING`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Enums[\"colors\"])"
+   }
+  },
+  {
+   "id": "enums.txt:59",
+   "json": "\"BLUE\"",
+   "type": "recorder.web.Color",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"BLUE\""
+   }
+  },
+  {
+   "id": "enums.txt:60",
+   "json": "\"blue\"",
+   "type": "recorder.web.Color",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.web.Color` from String \"blue\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `recorder.web.Color` from String \"blue\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `recorder.web.Color` from String \"blue\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "enums.txt:61",
+   "json": "1",
+   "type": "recorder.web.Color",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"GREEN\""
+   }
+  },
+  {
+   "id": "enums.txt:62",
+   "json": "null",
+   "type": "recorder.web.Color",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": false,
+    "exception": "java.lang.NullPointerException",
+    "message": "Cannot invoke \"Object.getClass()\" because \"object\" is null",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.lang.NullPointerException",
+    "rootMessage": "Cannot invoke \"Object.getClass()\" because \"object\" is null"
+   }
+  },
+  {
+   "id": "enums.txt:64",
+   "json": "\"done\"",
+   "type": "recorder.json.Status",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"done\""
+   }
+  },
+  {
+   "id": "enums.txt:65",
+   "json": "\"nope\"",
+   "type": "recorder.json.Status",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot construct instance of `recorder.json.Status`, problem: unknown status nope",
+    "cause": "tools.jackson.databind.exc.ValueInstantiationException",
+    "causeMessage": "Cannot construct instance of `recorder.json.Status`, problem: unknown status nope\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "java.lang.IllegalArgumentException",
+    "rootMessage": "unknown status nope"
+   }
+  },
+  {
+   "id": "enums.txt:67",
+   "json": "5",
+   "type": "recorder.json.Level",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "5"
+   }
+  },
+  {
+   "id": "enums.txt:68",
+   "json": "\"5\"",
+   "type": "recorder.json.Level",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "5"
+   }
+  },
+  {
+   "id": "enums.txt:69",
+   "json": "7",
+   "type": "recorder.json.Level",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.json.Level` from String \"7\": not one of the values accepted for Enum class: [1, 5, 10]",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `recorder.json.Level` from String \"7\": not one of the values accepted for Enum class: [1, 5, 10]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `recorder.json.Level` from String \"7\": not one of the values accepted for Enum class: [1, 5, 10]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "enums.txt:71",
+   "json": "[\"H\",\"S\",\"CLUBS\"]",
+   "type": "java.util.List\u003crecorder.json.Suit\u003e",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.json.Suit` from String \"CLUBS\": not one of the values accepted for Enum class: [H, pik, S, clubs, spade]",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `recorder.json.Suit` from String \"CLUBS\": not one of the values accepted for Enum class: [H, pik, S, clubs, spade]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: java.util.ArrayList[2])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `recorder.json.Suit` from String \"CLUBS\": not one of the values accepted for Enum class: [H, pik, S, clubs, spade]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: java.util.ArrayList[2])"
+   }
+  },
+  {
+   "id": "enums.txt:73",
+   "json": "{\"GREEN\":\"g\",\"RED\":\"r\"}",
+   "type": "java.util.Map\u003crecorder.web.Color,java.lang.String\u003e",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"RED\" : \"r\",\n  \"GREEN\" : \"g\"\n}"
+   }
+  },
+  {
+   "id": "enums.txt:75",
+   "json": "{\"status\":{\"a\":1}}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.json.Status` from Object value (token `JsonToken.START_OBJECT`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `recorder.json.Status` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Enums[\"status\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `recorder.json.Status` from Object value (token `JsonToken.START_OBJECT`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Enums[\"status\"])"
+   }
+  },
+  {
+   "id": "enums.txt:76",
+   "json": "{\"status\":[1]}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Input mismatch reading Enum `recorder.json.Status`: properties-based `@JsonCreator` ([method recorder.json.Status#fromLabel(java.lang.String)]) expects String Value, got Array value (`JsonToken.START_ARRAY`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Input mismatch reading Enum `recorder.json.Status`: properties-based `@JsonCreator` ([method recorder.json.Status#fromLabel(java.lang.String)]) expects String Value, got Array value (`JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Enums[\"status\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Input mismatch reading Enum `recorder.json.Status`: properties-based `@JsonCreator` ([method recorder.json.Status#fromLabel(java.lang.String)]) expects String Value, got Array value (`JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Enums[\"status\"])"
+   }
+  },
+  {
+   "id": "enums.txt:77",
+   "json": "{\"status\":[\"open\"]}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Input mismatch reading Enum `recorder.json.Status`: properties-based `@JsonCreator` ([method recorder.json.Status#fromLabel(java.lang.String)]) expects String Value, got Array value (`JsonToken.START_ARRAY`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Input mismatch reading Enum `recorder.json.Status`: properties-based `@JsonCreator` ([method recorder.json.Status#fromLabel(java.lang.String)]) expects String Value, got Array value (`JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Enums[\"status\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Input mismatch reading Enum `recorder.json.Status`: properties-based `@JsonCreator` ([method recorder.json.Status#fromLabel(java.lang.String)]) expects String Value, got Array value (`JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Enums[\"status\"])"
+   }
+  },
+  {
+   "id": "enums.txt:78",
+   "json": "{\"status\":true}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot construct instance of `recorder.json.Status`, problem: unknown status true",
+    "cause": "tools.jackson.databind.exc.ValueInstantiationException",
+    "causeMessage": "Cannot construct instance of `recorder.json.Status`, problem: unknown status true\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Enums[\"status\"])",
+    "root": "java.lang.IllegalArgumentException",
+    "rootMessage": "unknown status true"
+   }
+  },
+  {
+   "id": "enums.txt:79",
+   "json": "{\"status\":1.5}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot construct instance of `recorder.json.Status`, problem: unknown status 1.5",
+    "cause": "tools.jackson.databind.exc.ValueInstantiationException",
+    "causeMessage": "Cannot construct instance of `recorder.json.Status`, problem: unknown status 1.5\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Enums[\"status\"])",
+    "root": "java.lang.IllegalArgumentException",
+    "rootMessage": "unknown status 1.5"
+   }
+  },
+  {
+   "id": "enums.txt:80",
+   "json": "{\"status\":\" open \"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot construct instance of `recorder.json.Status`, problem: unknown status  open ",
+    "cause": "tools.jackson.databind.exc.ValueInstantiationException",
+    "causeMessage": "Cannot construct instance of `recorder.json.Status`, problem: unknown status  open \n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.json.Enums[\"status\"])",
+    "root": "java.lang.IllegalArgumentException",
+    "rootMessage": "unknown status  open "
+   }
+  },
+  {
+   "id": "enums.txt:81",
+   "json": "{\"level\":\"x\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.json.Level` from String \"x\": not one of the values accepted for Enum class: [1, 5, 10]",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `recorder.json.Level` from String \"x\": not one of the values accepted for Enum class: [1, 5, 10]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"level\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `recorder.json.Level` from String \"x\": not one of the values accepted for Enum class: [1, 5, 10]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"level\"])"
+   }
+  },
+  {
+   "id": "enums.txt:82",
+   "json": "{\"level\":[1]}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.json.Level` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `recorder.json.Level` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"level\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `recorder.json.Level` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"level\"])"
+   }
+  },
+  {
+   "id": "enums.txt:83",
+   "json": "{\"level\":true}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.json.Level` from Boolean value (token `JsonToken.VALUE_TRUE`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `recorder.json.Level` from Boolean value (token `JsonToken.VALUE_TRUE`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"level\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `recorder.json.Level` from Boolean value (token `JsonToken.VALUE_TRUE`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"level\"])"
+   }
+  },
+  {
+   "id": "enums.txt:84",
+   "json": "{\"level\":\" 5 \"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"level\" : 5\n}"
+   }
+  },
+  {
+   "id": "enums.txt:85",
+   "json": "{\"suit\":0}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"suit\" : \"H\"\n}"
+   }
+  },
+  {
+   "id": "enums.txt:86",
+   "json": "{\"suit\":\"0\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\n  \"suit\" : \"H\"\n}"
+   }
+  },
+  {
+   "id": "enums.txt:87",
+   "json": "{\"suit\":\"00\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.json.Suit` from String \"00\": not one of the values accepted for Enum class: [H, pik, S, clubs, spade]",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `recorder.json.Suit` from String \"00\": not one of the values accepted for Enum class: [H, pik, S, clubs, spade]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8] (through reference chain: recorder.json.Enums[\"suit\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `recorder.json.Suit` from String \"00\": not one of the values accepted for Enum class: [H, pik, S, clubs, spade]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8] (through reference chain: recorder.json.Enums[\"suit\"])"
+   }
+  },
+  {
+   "id": "enums.txt:88",
+   "json": "{\"suit\":\"3\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.json.Suit` from String \"3\": not one of the values accepted for Enum class: [H, pik, S, clubs, spade]",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `recorder.json.Suit` from String \"3\": not one of the values accepted for Enum class: [H, pik, S, clubs, spade]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8] (through reference chain: recorder.json.Enums[\"suit\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `recorder.json.Suit` from String \"3\": not one of the values accepted for Enum class: [H, pik, S, clubs, spade]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8] (through reference chain: recorder.json.Enums[\"suit\"])"
+   }
+  },
+  {
+   "id": "enums.txt:89",
+   "json": "{\"suit\":\"\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot coerce empty String (\"\") to `recorder.json.Suit` value (but could if coercion was enabled using `CoercionConfig`)",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot coerce empty String (\"\") to `recorder.json.Suit` value (but could if coercion was enabled using `CoercionConfig`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8] (through reference chain: recorder.json.Enums[\"suit\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot coerce empty String (\"\") to `recorder.json.Suit` value (but could if coercion was enabled using `CoercionConfig`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8] (through reference chain: recorder.json.Enums[\"suit\"])"
+   }
+  },
+  {
+   "id": "enums.txt:90",
+   "json": "{\"color\":\"01\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.web.Color` from String \"01\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `recorder.web.Color` from String \"01\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"color\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `recorder.web.Color` from String \"01\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"color\"])"
+   }
+  },
+  {
+   "id": "enums.txt:91",
+   "json": "{\"color\":\"+1\"}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `recorder.web.Color` from String \"+1\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `recorder.web.Color` from String \"+1\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"color\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `recorder.web.Color` from String \"+1\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.json.Enums[\"color\"])"
+   }
+  },
+  {
+   "id": "enums.txt:92",
+   "json": "{\"color\":99999999999}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Numeric value (99999999999) out of range of `int` (-2147483648 - 2147483647)",
+    "cause": "tools.jackson.core.exc.InputCoercionException",
+    "causeMessage": "Numeric value (99999999999) out of range of `int` (-2147483648 - 2147483647)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #20] (through reference chain: recorder.json.Enums[\"color\"])",
+    "root": "tools.jackson.core.exc.InputCoercionException",
+    "rootMessage": "Numeric value (99999999999) out of range of `int` (-2147483648 - 2147483647)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #20] (through reference chain: recorder.json.Enums[\"color\"])"
+   }
+  },
+  {
+   "id": "enums.txt:93",
+   "json": "{\"bySuit\":{\"\":1}}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"bySuit\" (class recorder.json.Enums), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"bySuit\" (class recorder.json.Enums), not marked as ignorable (8 known properties: \"by_level\", \"by_suit\", \"color\", \"color_array\", \"colors\", \"level\", \"status\", \"suit\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Enums[\"bySuit\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"bySuit\" (class recorder.json.Enums), not marked as ignorable (8 known properties: \"by_level\", \"by_suit\", \"color\", \"color_array\", \"colors\", \"level\", \"status\", \"suit\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Enums[\"bySuit\"])"
+   }
+  },
+  {
+   "id": "enums.txt:94",
+   "json": "{\"bySuit\":{\"0\":1}}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"bySuit\" (class recorder.json.Enums), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"bySuit\" (class recorder.json.Enums), not marked as ignorable (8 known properties: \"by_level\", \"by_suit\", \"color\", \"color_array\", \"colors\", \"level\", \"status\", \"suit\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Enums[\"bySuit\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"bySuit\" (class recorder.json.Enums), not marked as ignorable (8 known properties: \"by_level\", \"by_suit\", \"color\", \"color_array\", \"colors\", \"level\", \"status\", \"suit\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.json.Enums[\"bySuit\"])"
+   }
+  },
+  {
+   "id": "enums.txt:95",
+   "json": "{\"byColor\":{\"RED\":1,\"RED\":2}}",
+   "type": "recorder.json.Enums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized property \"byColor\" (class recorder.json.Enums), not marked as ignorable",
+    "cause": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "causeMessage": "Unrecognized property \"byColor\" (class recorder.json.Enums), not marked as ignorable (8 known properties: \"by_level\", \"by_suit\", \"color\", \"color_array\", \"colors\", \"level\", \"status\", \"suit\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Enums[\"byColor\"])",
+    "root": "tools.jackson.databind.exc.UnrecognizedPropertyException",
+    "rootMessage": "Unrecognized property \"byColor\" (class recorder.json.Enums), not marked as ignorable (8 known properties: \"by_level\", \"by_suit\", \"color\", \"color_array\", \"colors\", \"level\", \"status\", \"suit\")\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12] (through reference chain: recorder.json.Enums[\"byColor\"])"
+   }
+  }
+ ],
+ "recorded": {
+  "boot": "4.0.2",
+  "jackson": "3.0.4",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "jackson-a",
+  "profiles": "jackson-a",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.0.3",
+  "timezone": "UTC",
+  "validator": "9.0.1.Final"
+ }
+}

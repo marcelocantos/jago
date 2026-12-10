@@ -16,3 +16,15 @@ json double
 validate recorder.web.ValidatedOrder
 validate recorder.web.ValidatedOrder$Line
 validate recorder.web.ValidatedMisc
+json recorder.pilot.ThingFieldsDto
+json recorder.pilot.ThingDto
+json java.util.List<recorder.pilot.ThingDto>
+json recorder.pilot.PartDto
+json recorder.pilot.NoteFieldsDto
+json recorder.pilot.NoteDto
+json recorder.pilot.ValidationMessageDto
+validate recorder.pilot.ThingFieldsDto
+validate recorder.pilot.ThingDto
+validate recorder.pilot.PartDto
+validate recorder.pilot.NoteFieldsDto
+validate recorder.pilot.NoteDto

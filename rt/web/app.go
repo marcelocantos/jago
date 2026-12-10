@@ -76,6 +76,9 @@ type Config struct {
 	// registers springSecurityFilterChain. It calls next with the
 	// request and response to pass on, which may be wrappers.
 	Filter FilterHook
+	// ContextPath is server.servlet.context-path, without a trailing
+	// slash; "" for the root context.
+	ContextPath string
 	// ForwardHeaders is server.forward-headers-strategy=native: a
 	// request with X-Forwarded-Proto: https is secure.
 	ForwardHeaders bool
@@ -132,10 +135,16 @@ func ConfigFromProperties(get func(key string) (string, bool)) (*Config, error) 
 	if v, ok := get("server.error.path"); ok {
 		cfg.Error.Path = v
 	}
+	if v, ok := get("server.servlet.context-path"); ok {
+		// Tomcat drops a trailing slash; "/" is the root context.
+		cfg.ContextPath = strings.TrimRight(v, "/")
+		if cfg.ContextPath != "" && !strings.HasPrefix(cfg.ContextPath, "/") {
+			return nil, fmt.Errorf("web: server.servlet.context-path=%s must start with '/'", v)
+		}
+	}
 	refuse := map[string]string{
 		"server.error.include-stacktrace":                "never",
 		"spring.mvc.pathmatch.matching-strategy":         "path_pattern_parser",
-		"server.servlet.context-path":                    "",
 		"spring.mvc.servlet.path":                        "/",
 		"spring.mvc.throw-exception-if-no-handler-found": "false",
 		"spring.mvc.contentnegotiation.favor-parameter":  "false",
@@ -186,6 +195,28 @@ type Raised struct {
 	// or the cause that the handler's declared type matched.
 	Exception any
 	Matched   any
+}
+
+// threadSlots is the part of *java.Thread this package uses: the
+// logical thread's slots for thread-bound state.
+type threadSlots interface {
+	Get(key any) any
+	Set(key, value any)
+}
+
+// requestKey is the slot of RequestContextHolder: the request the
+// thread is handling.
+type requestKey struct{}
+
+// Current is RequestContextHolder's request for a logical thread
+// (*java.Thread): the request it is handling, or nil.
+func Current(th any) *Ctx {
+	slots, ok := th.(threadSlots)
+	if !ok {
+		return nil
+	}
+	c, _ := slots.Get(requestKey{}).(*Ctx)
+	return c
 }
 
 // FilterHook is the chain of servlet filters in front of the
@@ -293,9 +324,14 @@ type Ctx struct {
 	body       []byte
 	bodyRead   bool
 
+	// uri is the request URI as sent (context path included); q.rawPath
+	// is the path inside the application.
+	uri       string
 	req       *ServletRequest
 	res       *ServletResponse
 	exception any
+	// resolving is set once exception resolution has begun.
+	resolving bool
 	// out is the response the filter chain passed on, when it is a
 	// wrapper: sendError goes through it, as a servlet's would.
 	out any
@@ -426,8 +462,22 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if r.RequestURI == "" {
 		path, query = r.URL.EscapedPath(), r.URL.RawQuery
 	}
-	c := &Ctx{app: a, Request: r, params: map[string][]string{}}
+	c := &Ctx{app: a, Request: r, params: map[string][]string{}, uri: path}
 	c.res = &ServletResponse{app: a, status: http.StatusOK, header: http.Header{}}
+	// The context: Tomcat redirects its bare root, and answers a request
+	// outside every context itself.
+	ctxp := a.cfg.ContextPath
+	outside, bare := false, false
+	if ctxp != "" {
+		switch {
+		case path == ctxp:
+			bare = true
+		case !strings.HasPrefix(path, ctxp+"/"):
+			outside = true
+		default:
+			path = path[len(ctxp):]
+		}
+	}
 	q := &request{method: r.Method, rawPath: path, header: r.Header, params: c.param}
 	c.q = q
 	parseQuery(query, c.addParam)
@@ -452,7 +502,8 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var lk *lookup
-	container := r.Method == http.MethodTrace || rejectedByTomcat(path)
+	container := outside || bare || r.Method == http.MethodTrace || rejectedByTomcat(path)
+	q.preflight = isPreFlight(r)
 	if !container {
 		q.path, _ = parsePath(path)
 		lk = a.find(q)
@@ -467,7 +518,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if a.cfg.Java.NewThread != nil {
 		c.Thread = a.cfg.Java.NewThread(r.Context())
 	}
-	c.req = &ServletRequest{c: c, uri: path, path: servletPath(path), query: query, hasQuery: strings.Contains(r.RequestURI, "?"),
+	c.req = &ServletRequest{c: c, uri: c.uri, path: servletPath(path), query: query, hasQuery: strings.Contains(r.RequestURI, "?"),
 		attributes: map[string]any{}, dispatch: DispatchRequest}
 	c.req.secure = r.TLS != nil || (a.cfg.ForwardHeaders && strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https"))
 	c.res.base = c.req.GetScheme() + "://" + r.Host
@@ -480,7 +531,23 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		a.sessions.mu.Unlock()
 	}
 
+	if slots, ok := c.Thread.(threadSlots); ok {
+		slots.Set(requestKey{}, c)
+	}
 	switch {
+	case bare:
+		// Tomcat redirects the context root to its directory form.
+		location := ctxp + "/"
+		if c.req.hasQuery {
+			location += "?" + query
+		}
+		c.res.SendRedirect(location)
+	case outside:
+		// No context serves the path: Tomcat's own 404.
+		c.res.status = http.StatusNotFound
+		c.res.header.Set("Content-Type", "text/html;charset=utf-8")
+		c.res.header.Set("Content-Language", "en")
+		c.res.body = []byte(tomcatErrorPage(http.StatusNotFound))
 	case r.Method == http.MethodTrace:
 		// Tomcat refuses TRACE itself, before any filter runs; the error
 		// dispatch follows as for any sendError.
@@ -511,13 +578,13 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		// error controller.
 		attrs := c.req.attributes
 		attrs[ErrorStatusCodeAttribute] = int32(c.res.status)
-		attrs[ErrorRequestURIAttribute] = c.req.uri
+		attrs[ErrorRequestURIAttribute] = c.uri
 		attrs[ErrorMessageAttribute] = c.res.message
 		if c.exception != nil {
 			attrs[ErrorExceptionAttribute] = c.exception
 		}
 		c.req.dispatch = DispatchError
-		c.req.uri, c.req.path = a.cfg.Error.Path, a.cfg.Error.Path
+		c.req.uri, c.req.path = ctxp+a.cfg.Error.Path, a.cfg.Error.Path
 		c.req.query, c.req.hasQuery = "", false
 		c.res.error, c.res.committed, c.res.body = false, false, nil
 		c.out = nil
@@ -575,8 +642,19 @@ func (c *Ctx) flush(w http.ResponseWriter) {
 	_, _ = w.Write(body)
 }
 
-// dispatch is DispatcherServlet.doDispatch for a request this App answers.
+// dispatch is the DispatcherServlet's service of a request this App answers.
 func (a *App) dispatch(c *Ctx, lk *lookup) {
+	a.doDispatch(c, lk)
+	if c.q.method == http.MethodOptions && !c.res.committed && c.res.body == nil && c.res.header.Get("Allow") == "" {
+		// HttpServlet.doOptions answers what Spring left unanswered: a
+		// response that is still open gets the servlet's Allow header
+		// (FrameworkServlet adds PATCH).
+		c.res.header.Set("Allow", "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH")
+	}
+}
+
+// doDispatch is DispatcherServlet.doDispatch.
+func (a *App) doDispatch(c *Ctx, lk *lookup) {
 	defer func() {
 		if r := recover(); r != nil {
 			if _, _, _, ok := a.describe(r); !ok {
@@ -594,8 +672,20 @@ func (a *App) dispatch(c *Ctx, lk *lookup) {
 		c.route = lk.match.route
 		c.vars = lk.match.vars
 		c.pattern = lk.match.pattern.text
+		if c.route.Cors != nil || q.preflight {
+			// The CORS interceptor runs before the handler; a preflight
+			// request is answered by it alone.
+			if !c.processCors(c.route.Cors) || q.preflight {
+				return
+			}
+		}
 		c.route.Handler(c)
 	case lk.options:
+		if q.preflight {
+			// Spring's own OPTIONS handler has no CORS configuration.
+			c.processCors(nil)
+			return
+		}
 		c.res.header.Set("Allow", strings.Join(allowHeader(lk.allowed), ","))
 		c.res.header.Set("Accept-Patch", joinMedia(lk.patch))
 	case lk.allowed != nil || (lk.pathMatch && lk.consumed == nil && lk.producible == nil && lk.params == nil && q.method == http.MethodOptions):
@@ -616,9 +706,10 @@ func (a *App) dispatch(c *Ctx, lk *lookup) {
 		c.res.status = http.StatusInternalServerError
 		a.renderError(c)
 	default:
-		// No handler: the static resource handler answers, and finds nothing.
-		for _, v := range []string{"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers"} {
-			c.res.header.Add("Vary", v)
+		// No handler: the static resource handler answers, and finds
+		// nothing. It takes part in CORS without a configuration.
+		if !c.processCors(nil) {
+			return
 		}
 		panic(newNoResource(q.method, resourcePath(q.rawPath)))
 	}
@@ -714,6 +805,7 @@ func findIn(handlers []*ExceptionHandler, chain []any) (*ExceptionHandler, any) 
 // resolves becomes a 500 through Boot's error handling.
 func (a *App) resolve(c *Ctx, ex any) {
 	c.exception = ex
+	c.resolving = true
 	chain := a.chain(ex)
 	var ctl *Controller
 	if c.route != nil {

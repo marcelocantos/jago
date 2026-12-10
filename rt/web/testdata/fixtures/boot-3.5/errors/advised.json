@@ -105,7 +105,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:01.264+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.Exception\",\"message\":\"plain checked\",\"path\":\"/adv/checked\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:11.774+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.Exception\",\"message\":\"plain checked\",\"path\":\"/adv/checked\"}"
    }
   },
   {
@@ -169,7 +169,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:01.430+00:00\",\"status\":418,\"error\":\"I'm a teapot\",\"exception\":\"recorder.web.advised.TeapotException\",\"message\":\"tea\",\"path\":\"/adv/teapot\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:11.810+00:00\",\"status\":418,\"error\":\"I'm a teapot\",\"exception\":\"recorder.web.advised.TeapotException\",\"message\":\"tea\",\"path\":\"/adv/teapot\"}"
    }
   },
   {
@@ -217,7 +217,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:01.470+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.ArrayIndexOutOfBoundsException\",\"message\":\"trigger\",\"path\":\"/adv/handler-throws\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:11.874+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.ArrayIndexOutOfBoundsException\",\"message\":\"trigger\",\"path\":\"/adv/handler-throws\"}"
    }
   },
   {
@@ -423,7 +423,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:01.515+00:00\",\"status\":405,\"error\":\"Method Not Allowed\",\"exception\":\"org.springframework.web.HttpRequestMethodNotSupportedException\",\"message\":\"Method 'POST' is not supported.\",\"path\":\"/adv/item/5\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:12.110+00:00\",\"status\":405,\"error\":\"Method Not Allowed\",\"exception\":\"org.springframework.web.HttpRequestMethodNotSupportedException\",\"message\":\"Method 'POST' is not supported.\",\"path\":\"/adv/item/5\"}"
    }
   },
   {
@@ -444,7 +444,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:01.520+00:00\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource adv/nope.\",\"path\":\"/adv/nope\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:12.115+00:00\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource adv/nope.\",\"path\":\"/adv/nope\"}"
    }
   },
   {
@@ -561,7 +561,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:01.607+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'text/plain;charset=UTF-8' is not supported.\",\"path\":\"/adv/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:12.551+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'text/plain;charset=UTF-8' is not supported.\",\"path\":\"/adv/person\"}"
    }
   },
   {
@@ -794,7 +794,7 @@
       "application/json"
      ]
     },
-    "body": "{\"handledBy\":\"FirstAdvice.onInvalid\",\"object\":\"validatedOrder\",\"count\":8,\"errors\":[{\"field\":\"first\",\"message\":\"must not be null\",\"rejected\":null,\"code\":\"NotNull\"},{\"field\":\"customer\",\"message\":\"must not be blank\",\"rejected\":\"\",\"code\":\"NotBlank\"},{\"field\":\"total\",\"message\":\"must not be null\",\"rejected\":null,\"code\":\"NotNull\"},{\"field\":\"accepted\",\"message\":\"terms must be accepted\",\"rejected\":false,\"code\":\"AssertTrue\"},{\"field\":\"tags\",\"message\":\"must not be empty\",\"rejected\":null,\"code\":\"NotEmpty\"},{\"field\":\"quantity\",\"message\":\"must be greater than or equal to 1\",\"rejected\":0,\"code\":\"Min\"},{\"field\":\"email\",\"message\":\"must not be null\",\"rejected\":null,\"code\":\"NotNull\"},{\"field\":\"priority\",\"message\":\"must not be null\",\"rejected\":null,\"code\":\"NotNull\"}]}"
+    "body": "{\"handledBy\":\"FirstAdvice.onInvalid\",\"object\":\"validatedOrder\",\"count\":8,\"errors\":[{\"field\":\"email\",\"message\":\"must not be null\",\"rejected\":null,\"code\":\"NotNull\"},{\"field\":\"accepted\",\"message\":\"terms must be accepted\",\"rejected\":false,\"code\":\"AssertTrue\"},{\"field\":\"priority\",\"message\":\"must not be null\",\"rejected\":null,\"code\":\"NotNull\"},{\"field\":\"customer\",\"message\":\"must not be blank\",\"rejected\":\"\",\"code\":\"NotBlank\"},{\"field\":\"tags\",\"message\":\"must not be empty\",\"rejected\":null,\"code\":\"NotEmpty\"},{\"field\":\"first\",\"message\":\"must not be null\",\"rejected\":null,\"code\":\"NotNull\"},{\"field\":\"total\",\"message\":\"must not be null\",\"rejected\":null,\"code\":\"NotNull\"},{\"field\":\"quantity\",\"message\":\"must be greater than or equal to 1\",\"rejected\":0,\"code\":\"Min\"}]}"
    }
   },
   {
@@ -846,7 +846,7 @@
       "application/json"
      ]
     },
-    "body": "{\"handledBy\":\"FirstAdvice.onInvalid\",\"object\":\"validatedOrder\",\"count\":16,\"errors\":[{\"field\":\"quantity\",\"message\":\"must be less than or equal to 100\",\"rejected\":101,\"code\":\"Max\"},{\"field\":\"reference\",\"message\":\"must match \\\"[A-Z]{2}-[0-9]{3}\\\"\",\"rejected\":\"bad\",\"code\":\"Pattern\"},{\"field\":\"lines[1].sku\",\"message\":\"must not be blank\",\"rejected\":null,\"code\":\"NotBlank\"},{\"field\":\"accepted\",\"message\":\"terms must be accepted\",\"rejected\":false,\"code\":\"AssertTrue\"},{\"field\":\"lines[1].count\",\"message\":\"at least one\",\"rejected\":-1,\"code\":\"Min\"},{\"field\":\"discount\",\"message\":\"must be greater than or equal to 0\",\"rejected\":-5,\"code\":\"PositiveOrZero\"},{\"field\":\"note\",\"message\":\"note is required when present: {min}\",\"rejected\":\"\",\"code\":\"NotBlank\"},{\"field\":\"total\",\"message\":\"must be less than or equal to 9999.99\",\"rejected\":12345.678,\"code\":\"DecimalMax\"},{\"field\":\"email\",\"message\":\"must be a well-formed email address\",\"rejected\":\"not-an-email\",\"code\":\"Email\"},{\"field\":\"first.count\",\"message\":\"at least one\",\"rejected\":0,\"code\":\"Min\"},{\"field\":\"first.sku\",\"message\":\"must not be blank\",\"rejected\":\"\",\"code\":\"NotBlank\"},{\"field\":\"tags\",\"message\":\"size must be between 0 and 3\",\"rejected\":[\"a\",\"b\",\"c\",\"d\"],\"code\":\"Size\"},{\"field\":\"note\",\"message\":\"note length must be 1..5\",\"rejected\":\"\",\"code\":\"Size\"},{\"field\":\"total\",\"message\":\"numeric value out of bounds (\u003c4 digits\u003e.\u003c2 digits\u003e expected)\",\"rejected\":12345.678,\"code\":\"Digits\"},{\"field\":\"code\",\"message\":\"size must be between 2 and 8\",\"rejected\":\"x\",\"code\":\"Size\"},{\"field\":\"priority\",\"message\":\"must be greater than 0\",\"rejected\":-1,\"code\":\"Positive\"}]}"
+    "body": "{\"handledBy\":\"FirstAdvice.onInvalid\",\"object\":\"validatedOrder\",\"count\":16,\"errors\":[{\"field\":\"quantity\",\"message\":\"must be less than or equal to 100\",\"rejected\":101,\"code\":\"Max\"},{\"field\":\"discount\",\"message\":\"must be greater than or equal to 0\",\"rejected\":-5,\"code\":\"PositiveOrZero\"},{\"field\":\"email\",\"message\":\"must be a well-formed email address\",\"rejected\":\"not-an-email\",\"code\":\"Email\"},{\"field\":\"note\",\"message\":\"note is required when present: {min}\",\"rejected\":\"\",\"code\":\"NotBlank\"},{\"field\":\"first.sku\",\"message\":\"must not be blank\",\"rejected\":\"\",\"code\":\"NotBlank\"},{\"field\":\"lines[1].count\",\"message\":\"at least one\",\"rejected\":-1,\"code\":\"Min\"},{\"field\":\"lines[1].sku\",\"message\":\"must not be blank\",\"rejected\":null,\"code\":\"NotBlank\"},{\"field\":\"accepted\",\"message\":\"terms must be accepted\",\"rejected\":false,\"code\":\"AssertTrue\"},{\"field\":\"tags\",\"message\":\"size must be between 0 and 3\",\"rejected\":[\"a\",\"b\",\"c\",\"d\"],\"code\":\"Size\"},{\"field\":\"total\",\"message\":\"numeric value out of bounds (\u003c4 digits\u003e.\u003c2 digits\u003e expected)\",\"rejected\":12345.678,\"code\":\"Digits\"},{\"field\":\"reference\",\"message\":\"must match \\\"[A-Z]{2}-[0-9]{3}\\\"\",\"rejected\":\"bad\",\"code\":\"Pattern\"},{\"field\":\"total\",\"message\":\"must be less than or equal to 9999.99\",\"rejected\":12345.678,\"code\":\"DecimalMax\"},{\"field\":\"code\",\"message\":\"size must be between 2 and 8\",\"rejected\":\"x\",\"code\":\"Size\"},{\"field\":\"note\",\"message\":\"note length must be 1..5\",\"rejected\":\"\",\"code\":\"Size\"},{\"field\":\"first.count\",\"message\":\"at least one\",\"rejected\":0,\"code\":\"Min\"},{\"field\":\"priority\",\"message\":\"must be greater than 0\",\"rejected\":-1,\"code\":\"Positive\"}]}"
    }
   }
  ]

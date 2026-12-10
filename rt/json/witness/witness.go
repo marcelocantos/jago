@@ -1012,7 +1012,7 @@ func (b *builder) beanSer(key string, info *TypeInfo, bean *rt.Bean, acc *BeanAc
 		switch {
 		case p.Unsupported != "":
 			return unsupported(key, "%s: %s", where, p.Unsupported)
-		case p.Writer != jacksonSer+"BeanPropertyWriter":
+		case p.Writer != jacksonSer+"BeanPropertyWriter" && p.Writer != jacksonSer+"AnyGetterWriter":
 			return unsupported(key, "%s: property writer %s", where, p.Writer)
 		case p.Unwrapped:
 			return unsupported(key, "%s: @JsonUnwrapped", where)
@@ -1035,6 +1035,14 @@ func (b *builder) beanSer(key string, info *TypeInfo, bean *rt.Bean, acc *BeanAc
 			return unsupported(key, "%s: no accessor %s", where, p.Member.Key())
 		}
 		prop := &rt.Property{Name: p.Name, Type: pt, Get: get}
+		if p.Writer == jacksonSer+"AnyGetterWriter" {
+			// Jackson 2.19 and later list the any-getter among the
+			// properties, where its entries are written.
+			if pt.Kind != rt.KindMap {
+				return unsupported(key, "%s: @JsonAnyGetter on a %s", where, p.Type)
+			}
+			prop.AnyGetter = true
+		}
 		switch {
 		case !p.SuppressNulls:
 			prop.Include = rt.Always

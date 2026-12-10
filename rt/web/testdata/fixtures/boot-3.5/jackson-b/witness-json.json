@@ -163,7 +163,7 @@
       "maxDocumentLength" : -1
     }
   },
-  "roots" : [ "recorder.web.Person", "java.util.List<recorder.web.Person>", "java.util.Map<java.lang.String,java.lang.Object>", "java.util.Optional<recorder.web.Person>", "java.util.List<java.lang.String>", "java.lang.Integer", "java.math.BigDecimal", "recorder.web.Color", "recorder.web.ValidatedOrder", "recorder.web.ValidatedOrder$Line", "recorder.web.ValidatedMisc", "int", "boolean", "double" ],
+  "roots" : [ "recorder.web.Person", "java.util.List<recorder.web.Person>", "java.util.Map<java.lang.String,java.lang.Object>", "java.util.Optional<recorder.web.Person>", "java.util.List<java.lang.String>", "java.lang.Integer", "java.math.BigDecimal", "recorder.web.Color", "recorder.web.ValidatedOrder", "recorder.web.ValidatedOrder$Line", "recorder.web.ValidatedMisc", "int", "boolean", "double", "recorder.pilot.ThingFieldsDto", "recorder.pilot.ThingDto", "java.util.List<recorder.pilot.ThingDto>", "recorder.pilot.PartDto", "recorder.pilot.NoteFieldsDto", "recorder.pilot.NoteDto", "recorder.pilot.ValidationMessageDto" ],
   "types" : {
     "recorder.web.Person" : {
       "java" : "`recorder.web.Person`",
@@ -2976,6 +2976,1718 @@
       "deserializer" : "com.fasterxml.jackson.databind.deser.std.NumberDeserializers$DoubleDeserializer",
       "typeInfo" : false,
       "kind" : "scalar"
+    },
+    "recorder.pilot.ThingFieldsDto" : {
+      "java" : "`recorder.pilot.ThingFieldsDto`",
+      "raw" : "recorder.pilot.ThingFieldsDto",
+      "serializer" : "com.fasterxml.jackson.databind.ser.BeanSerializer",
+      "deserializer" : "com.fasterxml.jackson.databind.deser.BeanDeserializer",
+      "typeInfo" : false,
+      "kind" : "bean",
+      "ser" : {
+        "properties" : [ {
+          "name" : "firstName",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.pilot.ThingFieldsDto",
+            "name" : "getFirstName",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "lastName",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.pilot.ThingFieldsDto",
+            "name" : "getLastName",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "address",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.pilot.ThingFieldsDto",
+            "name" : "getAddress",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "city",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.pilot.ThingFieldsDto",
+            "name" : "getCity",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "telephone",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.pilot.ThingFieldsDto",
+            "name" : "getTelephone",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        } ],
+        "anyGetter" : false,
+        "filter" : false,
+        "objectId" : false,
+        "shape" : "ANY"
+      },
+      "deser" : {
+        "creator" : {
+          "kind" : "default",
+          "member" : {
+            "kind" : "constructor",
+            "params" : [ ],
+            "class" : "recorder.pilot.ThingFieldsDto",
+            "name" : "recorder.pilot.ThingFieldsDto",
+            "static" : false
+          },
+          "fromString" : false,
+          "fromInt" : false,
+          "fromLong" : false,
+          "fromDouble" : false,
+          "fromBoolean" : false
+        },
+        "properties" : [ {
+          "name" : "lastName",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "recorder.pilot.ThingFieldsDto",
+            "name" : "setLastName",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "firstName",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "recorder.pilot.ThingFieldsDto",
+            "name" : "setFirstName",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "address",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "recorder.pilot.ThingFieldsDto",
+            "name" : "setAddress",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "city",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "recorder.pilot.ThingFieldsDto",
+            "name" : "setCity",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "telephone",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "recorder.pilot.ThingFieldsDto",
+            "name" : "setTelephone",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        } ],
+        "ignoreAllUnknown" : false,
+        "ignored" : [ ],
+        "included" : [ ],
+        "anySetter" : false,
+        "unwrapped" : false,
+        "externalTypeId" : false,
+        "objectId" : false,
+        "injectables" : false,
+        "views" : true,
+        "caseInsensitive" : false
+      }
+    },
+    "recorder.pilot.ThingDto" : {
+      "java" : "`recorder.pilot.ThingDto`",
+      "raw" : "recorder.pilot.ThingDto",
+      "serializer" : "com.fasterxml.jackson.databind.ser.BeanSerializer",
+      "deserializer" : "com.fasterxml.jackson.databind.deser.BeanDeserializer",
+      "typeInfo" : false,
+      "kind" : "bean",
+      "ser" : {
+        "properties" : [ {
+          "name" : "firstName",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.pilot.ThingDto",
+            "name" : "getFirstName",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "lastName",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.pilot.ThingDto",
+            "name" : "getLastName",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "address",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.pilot.ThingDto",
+            "name" : "getAddress",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "city",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.pilot.ThingDto",
+            "name" : "getCity",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "telephone",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.pilot.ThingDto",
+            "name" : "getTelephone",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "id",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.Integer",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.pilot.ThingDto",
+            "name" : "getId",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.NumberSerializers$IntegerSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "parts",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.util.List<recorder.pilot.PartDto>",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.pilot.ThingDto",
+            "name" : "getParts",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : null,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        } ],
+        "anyGetter" : false,
+        "filter" : false,
+        "objectId" : false,
+        "shape" : "ANY"
+      },
+      "deser" : {
+        "creator" : {
+          "kind" : "default",
+          "member" : {
+            "kind" : "constructor",
+            "params" : [ ],
+            "class" : "recorder.pilot.ThingDto",
+            "name" : "recorder.pilot.ThingDto",
+            "static" : false
+          },
+          "fromString" : false,
+          "fromInt" : false,
+          "fromLong" : false,
+          "fromDouble" : false,
+          "fromBoolean" : false
+        },
+        "properties" : [ {
+          "name" : "parts",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.util.List<recorder.pilot.PartDto>",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.util.List" ],
+            "class" : "recorder.pilot.ThingDto",
+            "name" : "setParts",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.CollectionDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "lastName",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "recorder.pilot.ThingDto",
+            "name" : "setLastName",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "address",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "recorder.pilot.ThingDto",
+            "name" : "setAddress",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "firstName",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "recorder.pilot.ThingDto",
+            "name" : "setFirstName",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "telephone",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "recorder.pilot.ThingDto",
+            "name" : "setTelephone",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "city",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "recorder.pilot.ThingDto",
+            "name" : "setCity",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "id",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.Integer",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.Integer" ],
+            "class" : "recorder.pilot.ThingDto",
+            "name" : "setId",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.NumberDeserializers$IntegerDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        } ],
+        "ignoreAllUnknown" : false,
+        "ignored" : [ ],
+        "included" : [ ],
+        "anySetter" : false,
+        "unwrapped" : false,
+        "externalTypeId" : false,
+        "objectId" : false,
+        "injectables" : false,
+        "views" : true,
+        "caseInsensitive" : false
+      }
+    },
+    "java.util.List<recorder.pilot.PartDto>" : {
+      "java" : "`java.util.List<recorder.pilot.PartDto>`",
+      "raw" : "java.util.List",
+      "serializer" : "com.fasterxml.jackson.databind.ser.std.CollectionSerializer",
+      "deserializer" : "com.fasterxml.jackson.databind.deser.std.CollectionDeserializer",
+      "typeInfo" : false,
+      "kind" : "collection",
+      "elem" : "recorder.pilot.PartDto",
+      "impl" : "java.util.ArrayList"
+    },
+    "recorder.pilot.PartDto" : {
+      "java" : "`recorder.pilot.PartDto`",
+      "raw" : "recorder.pilot.PartDto",
+      "serializer" : "com.fasterxml.jackson.databind.ser.BeanSerializer",
+      "deserializer" : "com.fasterxml.jackson.databind.deser.BeanDeserializer",
+      "typeInfo" : false,
+      "kind" : "bean",
+      "ser" : {
+        "properties" : [ {
+          "name" : "name",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.pilot.PartDto",
+            "name" : "getName",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "birthDate",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.time.LocalDate",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.pilot.PartDto",
+            "name" : "getBirthDate",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "id",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.Integer",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.pilot.PartDto",
+            "name" : "getId",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.NumberSerializers$IntegerSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "thingId",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.Integer",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.pilot.PartDto",
+            "name" : "getThingId",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.NumberSerializers$IntegerSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "notes",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.util.List<recorder.pilot.NoteDto>",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.pilot.PartDto",
+            "name" : "getNotes",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : null,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        } ],
+        "anyGetter" : false,
+        "filter" : false,
+        "objectId" : false,
+        "shape" : "ANY"
+      },
+      "deser" : {
+        "creator" : {
+          "kind" : "default",
+          "member" : {
+            "kind" : "constructor",
+            "params" : [ ],
+            "class" : "recorder.pilot.PartDto",
+            "name" : "recorder.pilot.PartDto",
+            "static" : false
+          },
+          "fromString" : false,
+          "fromInt" : false,
+          "fromLong" : false,
+          "fromDouble" : false,
+          "fromBoolean" : false
+        },
+        "properties" : [ {
+          "name" : "thingId",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.Integer",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.Integer" ],
+            "class" : "recorder.pilot.PartDto",
+            "name" : "setThingId",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.NumberDeserializers$IntegerDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "name",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "recorder.pilot.PartDto",
+            "name" : "setName",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "birthDate",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.time.LocalDate",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.time.LocalDate" ],
+            "class" : "recorder.pilot.PartDto",
+            "name" : "setBirthDate",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.datatype.jsr310.deser.LocalDateDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "notes",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.util.List<recorder.pilot.NoteDto>",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.util.List" ],
+            "class" : "recorder.pilot.PartDto",
+            "name" : "setNotes",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.CollectionDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "id",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.Integer",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.Integer" ],
+            "class" : "recorder.pilot.PartDto",
+            "name" : "setId",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.NumberDeserializers$IntegerDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        } ],
+        "ignoreAllUnknown" : false,
+        "ignored" : [ ],
+        "included" : [ ],
+        "anySetter" : false,
+        "unwrapped" : false,
+        "externalTypeId" : false,
+        "objectId" : false,
+        "injectables" : false,
+        "views" : true,
+        "caseInsensitive" : false
+      }
+    },
+    "java.util.List<recorder.pilot.NoteDto>" : {
+      "java" : "`java.util.List<recorder.pilot.NoteDto>`",
+      "raw" : "java.util.List",
+      "serializer" : "com.fasterxml.jackson.databind.ser.std.CollectionSerializer",
+      "deserializer" : "com.fasterxml.jackson.databind.deser.std.CollectionDeserializer",
+      "typeInfo" : false,
+      "kind" : "collection",
+      "elem" : "recorder.pilot.NoteDto",
+      "impl" : "java.util.ArrayList"
+    },
+    "recorder.pilot.NoteDto" : {
+      "java" : "`recorder.pilot.NoteDto`",
+      "raw" : "recorder.pilot.NoteDto",
+      "serializer" : "com.fasterxml.jackson.databind.ser.BeanSerializer",
+      "deserializer" : "com.fasterxml.jackson.databind.deser.BeanDeserializer",
+      "typeInfo" : false,
+      "kind" : "bean",
+      "ser" : {
+        "properties" : [ {
+          "name" : "date",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.time.LocalDate",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.pilot.NoteDto",
+            "name" : "getDate",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "description",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.pilot.NoteDto",
+            "name" : "getDescription",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "id",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.Integer",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.pilot.NoteDto",
+            "name" : "getId",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.NumberSerializers$IntegerSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "partId",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.Integer",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.pilot.NoteDto",
+            "name" : "getPartId",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.NumberSerializers$IntegerSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        } ],
+        "anyGetter" : false,
+        "filter" : false,
+        "objectId" : false,
+        "shape" : "ANY"
+      },
+      "deser" : {
+        "creator" : {
+          "kind" : "default",
+          "member" : {
+            "kind" : "constructor",
+            "params" : [ ],
+            "class" : "recorder.pilot.NoteDto",
+            "name" : "recorder.pilot.NoteDto",
+            "static" : false
+          },
+          "fromString" : false,
+          "fromInt" : false,
+          "fromLong" : false,
+          "fromDouble" : false,
+          "fromBoolean" : false
+        },
+        "properties" : [ {
+          "name" : "id",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.Integer",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.Integer" ],
+            "class" : "recorder.pilot.NoteDto",
+            "name" : "setId",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.NumberDeserializers$IntegerDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "description",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "recorder.pilot.NoteDto",
+            "name" : "setDescription",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "date",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.time.LocalDate",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.time.LocalDate" ],
+            "class" : "recorder.pilot.NoteDto",
+            "name" : "setDate",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.datatype.jsr310.deser.LocalDateDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "partId",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.Integer",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.Integer" ],
+            "class" : "recorder.pilot.NoteDto",
+            "name" : "setPartId",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.NumberDeserializers$IntegerDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        } ],
+        "ignoreAllUnknown" : false,
+        "ignored" : [ ],
+        "included" : [ ],
+        "anySetter" : false,
+        "unwrapped" : false,
+        "externalTypeId" : false,
+        "objectId" : false,
+        "injectables" : false,
+        "views" : true,
+        "caseInsensitive" : false
+      }
+    },
+    "java.util.List<recorder.pilot.ThingDto>" : {
+      "java" : "`java.util.List<recorder.pilot.ThingDto>`",
+      "raw" : "java.util.List",
+      "serializer" : "com.fasterxml.jackson.databind.ser.std.CollectionSerializer",
+      "deserializer" : "com.fasterxml.jackson.databind.deser.std.CollectionDeserializer",
+      "typeInfo" : false,
+      "kind" : "collection",
+      "elem" : "recorder.pilot.ThingDto",
+      "impl" : "java.util.ArrayList"
+    },
+    "recorder.pilot.NoteFieldsDto" : {
+      "java" : "`recorder.pilot.NoteFieldsDto`",
+      "raw" : "recorder.pilot.NoteFieldsDto",
+      "serializer" : "com.fasterxml.jackson.databind.ser.BeanSerializer",
+      "deserializer" : "com.fasterxml.jackson.databind.deser.BeanDeserializer",
+      "typeInfo" : false,
+      "kind" : "bean",
+      "ser" : {
+        "properties" : [ {
+          "name" : "date",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.time.LocalDate",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.pilot.NoteFieldsDto",
+            "name" : "getDate",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "description",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.pilot.NoteFieldsDto",
+            "name" : "getDescription",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        } ],
+        "anyGetter" : false,
+        "filter" : false,
+        "objectId" : false,
+        "shape" : "ANY"
+      },
+      "deser" : {
+        "creator" : {
+          "kind" : "default",
+          "member" : {
+            "kind" : "constructor",
+            "params" : [ ],
+            "class" : "recorder.pilot.NoteFieldsDto",
+            "name" : "recorder.pilot.NoteFieldsDto",
+            "static" : false
+          },
+          "fromString" : false,
+          "fromInt" : false,
+          "fromLong" : false,
+          "fromDouble" : false,
+          "fromBoolean" : false
+        },
+        "properties" : [ {
+          "name" : "description",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "recorder.pilot.NoteFieldsDto",
+            "name" : "setDescription",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "date",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.time.LocalDate",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.time.LocalDate" ],
+            "class" : "recorder.pilot.NoteFieldsDto",
+            "name" : "setDate",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.datatype.jsr310.deser.LocalDateDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        } ],
+        "ignoreAllUnknown" : false,
+        "ignored" : [ ],
+        "included" : [ ],
+        "anySetter" : false,
+        "unwrapped" : false,
+        "externalTypeId" : false,
+        "objectId" : false,
+        "injectables" : false,
+        "views" : true,
+        "caseInsensitive" : false
+      }
+    },
+    "recorder.pilot.ValidationMessageDto" : {
+      "java" : "`recorder.pilot.ValidationMessageDto`",
+      "raw" : "recorder.pilot.ValidationMessageDto",
+      "serializer" : "com.fasterxml.jackson.databind.ser.BeanSerializer",
+      "deserializer" : "com.fasterxml.jackson.databind.deser.BeanDeserializer",
+      "typeInfo" : false,
+      "kind" : "bean",
+      "ser" : {
+        "properties" : [ {
+          "name" : "message",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.pilot.ValidationMessageDto",
+            "name" : "getMessage",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "additionalProperties",
+          "writer" : "com.fasterxml.jackson.databind.ser.AnyGetterWriter",
+          "type" : "java.util.Map<java.lang.String,java.lang.Object>",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.pilot.ValidationMessageDto",
+            "name" : "getAdditionalProperties",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : null,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        } ],
+        "anyGetter" : false,
+        "filter" : false,
+        "objectId" : false,
+        "shape" : "ANY"
+      },
+      "deser" : {
+        "creator" : {
+          "kind" : "default",
+          "member" : {
+            "kind" : "constructor",
+            "params" : [ ],
+            "class" : "recorder.pilot.ValidationMessageDto",
+            "name" : "recorder.pilot.ValidationMessageDto",
+            "static" : false
+          },
+          "fromString" : true,
+          "fromInt" : false,
+          "fromLong" : false,
+          "fromDouble" : false,
+          "fromBoolean" : false
+        },
+        "properties" : [ {
+          "name" : "additionalProperties",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.FieldProperty",
+          "type" : "java.util.Map<java.lang.String,java.lang.Object>",
+          "member" : {
+            "kind" : "field",
+            "class" : "recorder.pilot.ValidationMessageDto",
+            "name" : "additionalProperties",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.MapDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "message",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "recorder.pilot.ValidationMessageDto",
+            "name" : "setMessage",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        } ],
+        "ignoreAllUnknown" : false,
+        "ignored" : [ ],
+        "included" : [ ],
+        "anySetter" : true,
+        "unwrapped" : false,
+        "externalTypeId" : false,
+        "objectId" : false,
+        "injectables" : false,
+        "views" : true,
+        "caseInsensitive" : false
+      }
     }
   }
 }

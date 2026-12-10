@@ -76,7 +76,7 @@ public class RecController {
     /** The witness's Spring MVC half. */
     @org.springframework.web.bind.annotation.GetMapping(value = "/mvc/describe", produces = "application/json")
     public String mvc() throws Exception {
-        return PLAIN.writerWithDefaultPrettyPrinter().writeValueAsString(Witness.mvc(context, handlerMapping));
+        return PLAIN.writerWithDefaultPrettyPrinter().writeValueAsString(Witness.mvc(context, handlerMapping, validator));
     }
 
     public static class RoundTrip {

@@ -86,7 +86,7 @@ func build(t *testing.T, dir string, adjust func(cfg *web.Config)) *application 
 	if err != nil {
 		t.Fatal(err)
 	}
-	validators, err := web.BuildValidators(vdump, jdk, func(class, property string) func(bean any) any {
+	getter := func(class, property string) func(bean any) any {
 		bean := acc.Beans[class]
 		if bean == nil {
 			return nil
@@ -100,7 +100,9 @@ func build(t *testing.T, dir string, adjust func(cfg *web.Config)) *application 
 			return nil
 		}
 		return func(b any) any { return reflect.ValueOf(b).Elem().FieldByIndex(field.Index).Interface() }
-	})
+	}
+	vargs := &web.ValidatorArgs{JDK: jdk, Getter: getter, Custom: recorder.CustomValidators}
+	validators, err := web.BuildValidators(vdump, vargs)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -116,8 +118,8 @@ func build(t *testing.T, dir string, adjust func(cfg *web.Config)) *application 
 	world := &webtest.World{
 		JDK:        jdk,
 		Type:       func(java string) *json.Type { return built.Types[java] },
-		Validators: validators,
-		Enums:      map[string]map[string]any{},
+		Validators: validators, ValidatorArgs: vargs,
+		Enums: map[string]map[string]any{},
 		Arrays: map[string]func([]any) any{
 			"java.lang.String": func(elems []any) any {
 				out := make([]string, len(elems))
@@ -218,6 +220,8 @@ var representations = regexp.MustCompile(`Acceptable representations: \[[^\]]*\]
 // a String[] prints with its identity hash.
 var (
 	conditions = regexp.MustCompile(`Parameter conditions (.*) not met for actual`)
+	// The violations of a ConstraintViolationException come from a hash set.
+	violations = regexp.MustCompile(`\w+\.\w+: [^,"]+(?:, \w+\.\w+: [^,"]+)+`)
 	arrayID    = regexp.MustCompile(`\[Ljava\.lang\.String;@[0-9a-f]+`)
 )
 
@@ -226,6 +230,11 @@ func stable(text []byte) []byte {
 	text = whitelabelDate.ReplaceAll(text, []byte("<created>"))
 	text = representations.ReplaceAllFunc(text, sortList)
 	text = arrayID.ReplaceAll(text, []byte("[Ljava.lang.String;@<identity>"))
+	text = violations.ReplaceAllFunc(text, func(m []byte) []byte {
+		items := strings.Split(string(m), ", ")
+		sort.Strings(items)
+		return []byte(strings.Join(items, ", "))
+	})
 	return conditions.ReplaceAllFunc(text, func(m []byte) []byte {
 		list := strings.TrimSuffix(strings.TrimPrefix(string(m), "Parameter conditions "), " not met for actual")
 		// The text may sit inside a JSON string: its quotes are escaped.
@@ -266,7 +275,12 @@ func normalize(v any, sortErrors bool) any {
 		}
 		// Hibernate Validator reports violations from a hash set: the
 		// order of binding errors varies between runs.
-		if errs, ok := x["errors"].([]any); ok {
+		errs, ok := x["errors"].([]any)
+		if !ok {
+			// The pilot-shaped advice lists the same binding errors.
+			errs, ok = x["schemaValidationErrors"].([]any)
+		}
+		if ok {
 			sort.SliceStable(errs, func(i, j int) bool {
 				a, _ := stdjson.Marshal(errs[i])
 				b, _ := stdjson.Marshal(errs[j])
@@ -310,7 +324,8 @@ func compareBodies(e *fixture.Exchange, got *fixture.Response) string {
 			if reflect.DeepEqual(w, g) {
 				// The structure agrees; the text must too, apart from the
 				// clock and the order of binding errors.
-				if bytes.Equal(stable(want), stable(got.Body)) || bytes.Contains(want, []byte(`"timestamp"`)) || bytes.Contains(want, []byte(`"errors"`)) {
+				if bytes.Equal(stable(want), stable(got.Body)) || bytes.Contains(want, []byte(`"timestamp"`)) || bytes.Contains(want, []byte(`"errors"`)) ||
+					bytes.Contains(want, []byte(`"schemaValidationErrors"`)) {
 					return ""
 				}
 			}

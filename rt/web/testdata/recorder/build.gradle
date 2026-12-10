@@ -11,6 +11,19 @@ plugins {
 }
 
 def bootVersion = providers.gradleProperty('bootVersion').get()
+def bootMajor = bootVersion.tokenize('.')[0]
+// Boot 4 converts JSON with Jackson 3 (tools.jackson), whose databind
+// internals the witness reads through a different API: the two classes
+// that touch Jackson have a source tree per Jackson line.
+def jacksonLine = bootMajor.toInteger() >= 4 ? '3' : '2'
+
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src/main/java', "src/jackson${jacksonLine}/java"]
+        }
+    }
+}
 
 repositories {
     mavenCentral()
@@ -20,6 +33,8 @@ dependencies {
     implementation platform("org.springframework.boot:spring-boot-dependencies:${bootVersion}")
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
+    // DataIntegrityViolationException, which the pilot-shaped controller raises.
+    implementation 'org.springframework:spring-tx'
 }
 
 tasks.withType(JavaCompile).configureEach {

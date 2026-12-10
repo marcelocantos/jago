@@ -169,6 +169,9 @@ type Property struct {
 	// Optional at this property.
 	Content Include
 	Format  *Format
+	// AnyGetter marks a @JsonAnyGetter: Type is the map's, and its
+	// entries are written in the property's place.
+	AnyGetter bool
 }
 
 // Setter is one property Jackson reads.

@@ -50,6 +50,62 @@ type MVCRoute struct {
 	Parameters     []MVCParameter `json:"parameters"`
 	// Returns is the generic return type.
 	Returns string `json:"returns"`
+	// Cors is the CorsConfiguration registered for the handler method
+	// (@CrossOrigin, merged and defaulted), or null.
+	Cors *MVCCors `json:"cors"`
+	// MethodValidation says how Spring validates the arguments beyond a
+	// @Valid body, and with which constraints.
+	MethodValidation *MVCMethodValidation `json:"methodValidation"`
+}
+
+// MVCCors is a CorsConfiguration.
+type MVCCors struct {
+	AllowedOrigins        []string `json:"allowedOrigins"`
+	AllowedOriginPatterns []string `json:"allowedOriginPatterns"`
+	AllowedMethods        []string `json:"allowedMethods"`
+	AllowedHeaders        []string `json:"allowedHeaders"`
+	ExposedHeaders        []string `json:"exposedHeaders"`
+	AllowCredentials      *bool    `json:"allowCredentials"`
+	AllowPrivateNetwork   *bool    `json:"allowPrivateNetwork"`
+	MaxAge                *int64   `json:"maxAge"`
+}
+
+// Config is the dump's configuration as a Route carries it.
+func (c *MVCCors) Config() *Cors {
+	if c == nil {
+		return nil
+	}
+	return &Cors{
+		AllowedOrigins: c.AllowedOrigins, AllowedOriginPatterns: c.AllowedOriginPatterns, AllowedMethods: c.AllowedMethods,
+		AllowedHeaders: c.AllowedHeaders, ExposedHeaders: c.ExposedHeaders, AllowCredentials: c.AllowCredentials,
+		AllowPrivateNetwork: c.AllowPrivateNetwork, MaxAge: c.MaxAge,
+	}
+}
+
+// MVCMethodValidation is the method validation of one handler method.
+type MVCMethodValidation struct {
+	// Mode is "aop" when the controller is @Validated (directly or
+	// through an interface) and proxied by the
+	// MethodValidationPostProcessor, "builtin" for Spring MVC's own
+	// method validation, "none" otherwise.
+	Mode        string                `json:"mode"`
+	Parameters  []MVCValidatedParam   `json:"parameters"`
+	ReturnValue *MVCValidatedReturned `json:"returnValue"`
+}
+
+// MVCValidatedParam is one parameter's ParameterDescriptor.
+type MVCValidatedParam struct {
+	Index       int              `json:"index"`
+	Name        string           `json:"name"`
+	Type        string           `json:"type"`
+	Cascaded    bool             `json:"cascaded"`
+	Constraints []ConstraintInfo `json:"constraints"`
+}
+
+// MVCValidatedReturned is the ReturnValueDescriptor.
+type MVCValidatedReturned struct {
+	Cascaded    bool             `json:"cascaded"`
+	Constraints []ConstraintInfo `json:"constraints"`
 }
 
 // MVCStatus is a @ResponseStatus.
@@ -106,8 +162,10 @@ const DefaultNone = "\n\t\t\n\t\t\n\n\t\t\t\t\n"
 
 // MVCHandler is one @ExceptionHandler method.
 type MVCHandler struct {
-	Method         string     `json:"method"`
-	Exceptions     []string   `json:"exceptions"`
+	Method     string   `json:"method"`
+	Exceptions []string `json:"exceptions"`
+	// Parameters are the method's generic parameter types.
+	Parameters     []string   `json:"parameters"`
 	ResponseStatus *MVCStatus `json:"responseStatus"`
 	Returns        string     `json:"returns"`
 }

@@ -35,8 +35,10 @@ type World struct {
 	// Type returns the JSON descriptor of a generic type name, or nil
 	// when the witness did not describe it.
 	Type func(java string) *json.Type
-	// Validators are keyed by class name.
-	Validators map[string]*web.Validator
+	// Validators are keyed by class name; ValidatorArgs is what built
+	// them, for the constraints on handler method parameters.
+	Validators    map[string]*web.Validator
+	ValidatorArgs *web.ValidatorArgs
 	// Enums are the constants of each enum class by name.
 	Enums map[string]map[string]any
 	// Arrays build a Java array of the named element type.
@@ -157,7 +159,7 @@ func (w *World) Register(app *web.App, d *web.MVCDump) {
 		route := &web.Route{
 			Method: r.Method, Controller: controllers[r.Controller],
 			Methods: r.Methods, Paths: r.Paths, Params: r.Params, Headers: r.Headers,
-			Consumes: r.Consumes, Produces: r.Produces,
+			Consumes: r.Consumes, Produces: r.Produces, Cors: r.Cors.Config(),
 		}
 		for j := range r.Parameters {
 			if a := r.Parameters[j].Annotation(requestBody); a != nil && (!a.Bool("required") || raw(r.Parameters[j].Type) == "java.util.Optional") {
@@ -212,10 +214,20 @@ func (w *World) handler(r *web.MVCRoute) (h func(c *web.Ctx), err error) {
 	if err != nil {
 		return nil, err
 	}
+	// The constraints on the parameters themselves, which the
+	// method-validation proxy checks once every argument is bound.
+	key := Key(r.Method)
+	validation, err := web.BuildMethodValidation(key[strings.LastIndexByte(key, '.')+1:], r.MethodValidation, w.ValidatorArgs)
+	if err != nil {
+		return nil, err
+	}
 	return func(c *web.Ctx) {
 		a := make([]any, len(args))
 		for i, bind := range args {
 			a[i] = bind(c)
+		}
+		if validation != nil {
+			validation.Check(c, a)
 		}
 		v := impl(c, a)
 		if r.ResponseStatus != nil {

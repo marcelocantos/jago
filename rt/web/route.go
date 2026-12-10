@@ -28,6 +28,8 @@ type Route struct {
 	Headers  []string
 	Consumes []string // media types, "!type" to negate
 	Produces []string
+	// Cors is the mapping's CORS configuration (@CrossOrigin), or nil.
+	Cors *Cors
 	// BodyOptional is set when the method's @RequestBody is not
 	// required: a request without a body then matches any consumes
 	// condition.
@@ -144,9 +146,12 @@ func (r *Route) compile() error {
 
 // request is what the conditions are matched against.
 type request struct {
-	method      string
-	path        []segment
-	rawPath     string
+	method  string
+	path    []segment
+	rawPath string
+	// preflight marks a CORS preflight request: it is matched by the
+	// method it asks about, and by path alone otherwise.
+	preflight   bool
 	params      func(name string) ([]string, bool)
 	header      http.Header
 	contentType *MediaType // nil when absent
@@ -157,11 +162,19 @@ type request struct {
 }
 
 func (r *Route) methodMatches(q *request) bool {
+	method := q.method
+	if q.preflight {
+		// A preflight request is matched by the method it asks about.
+		if len(r.Methods) == 0 {
+			return true
+		}
+		method = q.header.Get("Access-Control-Request-Method")
+	}
 	if len(r.Methods) == 0 {
-		return q.method != http.MethodOptions
+		return method != http.MethodOptions
 	}
 	for _, m := range r.Methods {
-		if m == q.method || (q.method == http.MethodHead && m == http.MethodGet) {
+		if m == method || (method == http.MethodHead && m == http.MethodGet) {
 			return true
 		}
 	}
@@ -415,9 +428,13 @@ func (a *App) find(q *request) *lookup {
 	var matches []*match
 	collect := func(routes []*Route) {
 		for _, r := range routes {
-			if !r.methodMatches(q) || !nameValuesMatch(r.params, q.params, false) ||
-				!nameValuesMatch(r.headers, func(n string) ([]string, bool) { v, ok := q.header[http.CanonicalHeaderKey(n)]; return v, ok }, true) ||
-				!r.consumesMatches(q) || !r.producesMatches(q) {
+			if !r.methodMatches(q) || !nameValuesMatch(r.params, q.params, false) {
+				continue
+			}
+			// The headers, consumes and produces conditions let a
+			// preflight request through: it carries none of those.
+			if !q.preflight && (!nameValuesMatch(r.headers, func(n string) ([]string, bool) { v, ok := q.header[http.CanonicalHeaderKey(n)]; return v, ok }, true) ||
+				!r.consumesMatches(q) || !r.producesMatches(q)) {
 				continue
 			}
 			if p, vars := r.matchPath(q); p != nil {

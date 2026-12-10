@@ -1,0 +1,286 @@
+# The pilot service's shapes under its context path and with its advice (profile pilot).
+@@ profiles=pilot
+
+# An API in the shape an OpenAPI generator gives it: mappings, binding annotations and
+# constraints declared on an interface under @Validated, a controller with @CrossOrigin,
+# Location headers built from the current request.
+
+POST /petclinic/api/things
+Content-Type: application/json
+> {"firstName":"George","lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023"}
+
+POST /petclinic/api/things
+Content-Type: application/json
+Accept: application/json
+> {"firstName":"George","lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023"}
+
+POST /petclinic/api/things
+Content-Type: application/json
+Accept: */*
+> {"firstName":"George","lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023"}
+
+POST /petclinic/api/things
+Content-Type: application/json
+Accept: text/html
+> {"firstName":"George","lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023"}
+
+POST /petclinic/api/things
+Content-Type: application/json
+Accept: application/xml, application/json;q=0.5
+> {"firstName":"George","lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023"}
+
+POST /petclinic/api/things
+Content-Type: application/json;charset=UTF-8
+> {"firstName":"Zoë","lastName":"O'Brien-Smith","address":"1 Main St","city":"Köln","telephone":"0123456789"}
+
+POST /petclinic/api/things
+Content-Type: application/json
+> {"firstName":"George","lastName":"Franklin.","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023","unknown":true}
+
+POST /petclinic/api/things
+Content-Type: application/json
+@ unordered=errors
+> {}
+
+POST /petclinic/api/things
+Content-Type: application/json
+@ unordered=errors
+> {"firstName":"","lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023"}
+
+POST /petclinic/api/things
+Content-Type: application/json
+> {"firstName":"G3orge","lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023"}
+
+POST /petclinic/api/things
+Content-Type: application/json
+@ unordered=errors
+> {"firstName":"George","lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"123"}
+
+POST /petclinic/api/things
+Content-Type: application/json
+@ unordered=errors
+> {"firstName":"George","lastName":"Franklin","address":"   ","city":"Madison Madison Madison Madison Madison Madison Madison Madison Madison Madison Madison","telephone":"6085551023"}
+
+POST /petclinic/api/things
+Content-Type: application/json
+> {"firstName":null,"lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023"}
+
+POST /petclinic/api/things
+Content-Type: application/json
+> {"firstName":"Anne Marie de la Tour","lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023"}
+
+POST /petclinic/api/things
+Content-Type: application/json
+> {"firstName":
+
+POST /petclinic/api/things
+Content-Type: application/json
+> {"firstName":{"a":1}}
+
+POST /petclinic/api/things
+Content-Type: application/json
+
+POST /petclinic/api/things
+Content-Type: text/plain
+> {"firstName":"George","lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023"}
+
+POST /petclinic/api/things
+> {"firstName":"George","lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023"}
+
+GET /petclinic/api/things
+
+GET /petclinic/api/things
+Accept: application/json
+
+GET /petclinic/api/things
+Accept: text/plain
+
+GET /petclinic/api/things?lastName=Franklin
+
+GET /petclinic/api/things?lastName=Nobody
+
+GET /petclinic/api/things/1
+
+GET /petclinic/api/things/101
+
+GET /petclinic/api/things/-1
+
+GET /petclinic/api/things/abc
+
+HEAD /petclinic/api/things
+
+POST /petclinic/api/things/1/parts/5/notes
+Content-Type: application/json
+> {"date":"2024-01-15","description":"rabies shot"}
+
+POST /petclinic/api/things/1/parts/999/notes
+Content-Type: application/json
+> {"date":"2024-01-15","description":"rabies shot"}
+
+POST /petclinic/api/things/-1/parts/5/notes
+Content-Type: application/json
+> {"date":"2024-01-15","description":"rabies shot"}
+
+POST /petclinic/api/things/-1/parts/-5/notes
+Content-Type: application/json
+@ unordered=errors
+> {"date":"2024-01-15","description":"rabies shot"}
+
+POST /petclinic/api/things/-1/parts/5/notes
+Content-Type: application/json
+> {}
+
+POST /petclinic/api/things/1/parts/5/notes
+Content-Type: application/json
+@ unordered=errors
+> {}
+
+POST /petclinic/api/things/1/parts/5/notes
+Content-Type: application/json
+> {"date":"2024-13-01","description":"x"}
+
+POST /petclinic/api/things/1/parts/5/notes
+Content-Type: application/json
+> {"date":"15/01/2024","description":"x"}
+
+POST /petclinic/api/things/1/parts/5/notes
+Content-Type: application/json
+@ unordered=errors
+> {"date":"2024-01-15","description":" "}
+
+POST /petclinic/api/things/1/parts
+Content-Type: application/json
+> {"name":"Leo","birthDate":"2010-09-07","notes":[]}
+
+POST /petclinic/api/things/1/parts
+Content-Type: application/json
+> {"name":"Leo","birthDate":"2999-01-01","notes":[]}
+
+POST /petclinic/api/things/1/parts
+Content-Type: application/json
+> {"name":"Leo","birthDate":"1900-01-01","notes":[]}
+
+POST /petclinic/api/things/1/parts
+Content-Type: application/json
+> {"name":"Leo","birthDate":"2000-06-01","notes":[]}
+
+POST /petclinic/api/things/1/parts
+Content-Type: application/json
+@ unordered=errors
+> {"name":"Leo","notes":[]}
+
+POST /petclinic/api/things/1/parts
+Content-Type: application/json
+@ unordered=errors
+> {"name":"Leo","birthDate":"2010-09-07","notes":[{"date":"2024-01-15","description":"ok","petId":1},{"description":"","id":-4}]}
+
+POST /petclinic/api/things/1/parts
+Content-Type: application/json
+> {"name":"Leo","birthDate":"2010-09-07","notes":null}
+
+DELETE /petclinic/api/things/1
+
+PUT /petclinic/api/things
+Content-Type: application/json
+> {"firstName":"George","lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023"}
+
+GET /petclinic/api/nothing
+
+GET /petclinic/api/things/
+
+OPTIONS /petclinic/api/things
+
+# CORS: the controller's @CrossOrigin(exposedHeaders = "errors, content-type").
+GET /petclinic/api/things
+Origin: https://app.example
+
+GET /petclinic/api/things
+Origin: http://recorder.test
+
+GET /petclinic/api/things/101
+Origin: https://app.example
+
+POST /petclinic/api/things
+Content-Type: application/json
+Origin: https://app.example
+> {"firstName":"George","lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023"}
+
+POST /petclinic/api/things
+Content-Type: application/json
+Origin: https://app.example
+@ unordered=errors
+> {}
+
+POST /petclinic/api/things/1/parts/999/notes
+Content-Type: application/json
+Origin: https://app.example
+> {"date":"2024-01-15","description":"rabies shot"}
+
+GET /petclinic/api/nothing
+Origin: https://app.example
+
+DELETE /petclinic/api/things/1
+Origin: https://app.example
+
+PUT /petclinic/api/things
+Content-Type: application/json
+Origin: https://app.example
+> {"firstName":"George","lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023"}
+
+OPTIONS /petclinic/api/things
+Origin: https://app.example
+Access-Control-Request-Method: POST
+
+OPTIONS /petclinic/api/things
+Origin: https://app.example
+Access-Control-Request-Method: POST
+Access-Control-Request-Headers: content-type, x-custom
+
+OPTIONS /petclinic/api/things
+Origin: https://app.example
+Access-Control-Request-Method: GET
+
+OPTIONS /petclinic/api/things
+Origin: https://app.example
+Access-Control-Request-Method: PUT
+
+OPTIONS /petclinic/api/things
+Origin: https://app.example
+Access-Control-Request-Method: DELETE
+
+OPTIONS /petclinic/api/things/1
+Origin: https://app.example
+Access-Control-Request-Method: DELETE
+
+OPTIONS /petclinic/api/things
+Origin: https://app.example
+
+OPTIONS /petclinic/api/nothing
+Origin: https://app.example
+Access-Control-Request-Method: GET
+
+OPTIONS /petclinic/api/things
+Origin: null
+Access-Control-Request-Method: POST
+
+GET /petclinic/api/things
+Origin: not a url
+
+# The edges of the context path.
+GET /petclinic/
+
+GET /petclinic
+
+GET /
+
+GET /api/things
+
+GET /petclinicx/api/things
+
+GET /petclinic/error
+
+GET /PETCLINIC/api/things
+
+TRACE /petclinic/api/things
+
+GET /petclinic/api/things%2F1

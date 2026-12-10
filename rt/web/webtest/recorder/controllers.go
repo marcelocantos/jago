@@ -87,7 +87,8 @@ func Java() *web.Java {
 			}
 			return t.Class, t.Message, t.Cause, true
 		},
-		New: func(class, message string) any { return thrown(class, message) },
+		New:       func(class, message string) any { return thrown(class, message) },
+		NewThread: NewThread,
 	}
 }
 
@@ -572,6 +573,9 @@ func Methods() map[string]webtest.Method {
 		"orderUnchecked": func(_ *c, a []any) any { return a[0] }, "misc": text("valid"), "line": func(_ *c, a []any) any { return a[0] },
 	}
 	out := map[string]webtest.Method{}
+	for key, impl := range pilotMethods() {
+		out[key] = impl
+	}
 	for class, methods := range map[string]map[string]m{
 		webPkg + "RoutingController": routing, webPkg + "BindController": bind, webPkg + "ResponseController": resp,
 		webPkg + "ErrorsController": errs, advised + "AdvisedController": adv, webPkg + "ValidationController": val,
@@ -603,6 +607,14 @@ func Handlers() map[string]webtest.Handler {
 			return web.EntityStatus(409).Body(handled(by, "message", message(ex)))
 		}
 	}
+	out := pilotHandlers()
+	for key, impl := range advisedHandlers(state) {
+		out[key] = impl
+	}
+	return out
+}
+
+func advisedHandlers(state func(by string) webtest.Handler) map[string]webtest.Handler {
 	return map[string]webtest.Handler{
 		webPkg + "ErrorsController.onIllegalState":   state("ErrorsController"),
 		advised + "AdvisedController.onIllegalState": state("AdvisedController"),

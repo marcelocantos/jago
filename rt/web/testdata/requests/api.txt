@@ -1,0 +1,267 @@
+# The pilot service's shapes without its advice and context path.
+@@ profiles=default,errors,problem
+
+# An API in the shape an OpenAPI generator gives it: mappings, binding annotations and
+# constraints declared on an interface under @Validated, a controller with @CrossOrigin,
+# Location headers built from the current request.
+
+POST /api/things
+Content-Type: application/json
+> {"firstName":"George","lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023"}
+
+POST /api/things
+Content-Type: application/json
+Accept: application/json
+> {"firstName":"George","lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023"}
+
+POST /api/things
+Content-Type: application/json
+Accept: */*
+> {"firstName":"George","lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023"}
+
+POST /api/things
+Content-Type: application/json
+Accept: text/html
+> {"firstName":"George","lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023"}
+
+POST /api/things
+Content-Type: application/json
+Accept: application/xml, application/json;q=0.5
+> {"firstName":"George","lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023"}
+
+POST /api/things
+Content-Type: application/json;charset=UTF-8
+> {"firstName":"Zoë","lastName":"O'Brien-Smith","address":"1 Main St","city":"Köln","telephone":"0123456789"}
+
+POST /api/things
+Content-Type: application/json
+> {"firstName":"George","lastName":"Franklin.","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023","unknown":true}
+
+POST /api/things
+Content-Type: application/json
+@ unordered=errors
+> {}
+
+POST /api/things
+Content-Type: application/json
+@ unordered=errors
+> {"firstName":"","lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023"}
+
+POST /api/things
+Content-Type: application/json
+> {"firstName":"G3orge","lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023"}
+
+POST /api/things
+Content-Type: application/json
+@ unordered=errors
+> {"firstName":"George","lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"123"}
+
+POST /api/things
+Content-Type: application/json
+@ unordered=errors
+> {"firstName":"George","lastName":"Franklin","address":"   ","city":"Madison Madison Madison Madison Madison Madison Madison Madison Madison Madison Madison","telephone":"6085551023"}
+
+POST /api/things
+Content-Type: application/json
+> {"firstName":null,"lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023"}
+
+POST /api/things
+Content-Type: application/json
+> {"firstName":"Anne Marie de la Tour","lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023"}
+
+POST /api/things
+Content-Type: application/json
+> {"firstName":
+
+POST /api/things
+Content-Type: application/json
+> {"firstName":{"a":1}}
+
+POST /api/things
+Content-Type: application/json
+
+POST /api/things
+Content-Type: text/plain
+> {"firstName":"George","lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023"}
+
+POST /api/things
+> {"firstName":"George","lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023"}
+
+GET /api/things
+
+GET /api/things
+Accept: application/json
+
+GET /api/things
+Accept: text/plain
+
+GET /api/things?lastName=Franklin
+
+GET /api/things?lastName=Nobody
+
+GET /api/things/1
+
+GET /api/things/101
+
+GET /api/things/-1
+
+GET /api/things/abc
+
+HEAD /api/things
+
+POST /api/things/1/parts/5/notes
+Content-Type: application/json
+> {"date":"2024-01-15","description":"rabies shot"}
+
+POST /api/things/1/parts/999/notes
+Content-Type: application/json
+> {"date":"2024-01-15","description":"rabies shot"}
+
+POST /api/things/-1/parts/5/notes
+Content-Type: application/json
+> {"date":"2024-01-15","description":"rabies shot"}
+
+POST /api/things/-1/parts/-5/notes
+Content-Type: application/json
+@ unordered=errors
+> {"date":"2024-01-15","description":"rabies shot"}
+
+POST /api/things/-1/parts/5/notes
+Content-Type: application/json
+> {}
+
+POST /api/things/1/parts/5/notes
+Content-Type: application/json
+@ unordered=errors
+> {}
+
+POST /api/things/1/parts/5/notes
+Content-Type: application/json
+> {"date":"2024-13-01","description":"x"}
+
+POST /api/things/1/parts/5/notes
+Content-Type: application/json
+> {"date":"15/01/2024","description":"x"}
+
+POST /api/things/1/parts/5/notes
+Content-Type: application/json
+@ unordered=errors
+> {"date":"2024-01-15","description":" "}
+
+POST /api/things/1/parts
+Content-Type: application/json
+> {"name":"Leo","birthDate":"2010-09-07","notes":[]}
+
+POST /api/things/1/parts
+Content-Type: application/json
+> {"name":"Leo","birthDate":"2999-01-01","notes":[]}
+
+POST /api/things/1/parts
+Content-Type: application/json
+> {"name":"Leo","birthDate":"1900-01-01","notes":[]}
+
+POST /api/things/1/parts
+Content-Type: application/json
+> {"name":"Leo","birthDate":"2000-06-01","notes":[]}
+
+POST /api/things/1/parts
+Content-Type: application/json
+@ unordered=errors
+> {"name":"Leo","notes":[]}
+
+POST /api/things/1/parts
+Content-Type: application/json
+@ unordered=errors
+> {"name":"Leo","birthDate":"2010-09-07","notes":[{"date":"2024-01-15","description":"ok","petId":1},{"description":"","id":-4}]}
+
+POST /api/things/1/parts
+Content-Type: application/json
+> {"name":"Leo","birthDate":"2010-09-07","notes":null}
+
+DELETE /api/things/1
+
+PUT /api/things
+Content-Type: application/json
+> {"firstName":"George","lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023"}
+
+GET /api/nothing
+
+GET /api/things/
+
+OPTIONS /api/things
+
+# CORS: the controller's @CrossOrigin(exposedHeaders = "errors, content-type").
+GET /api/things
+Origin: https://app.example
+
+GET /api/things
+Origin: http://recorder.test
+
+GET /api/things/101
+Origin: https://app.example
+
+POST /api/things
+Content-Type: application/json
+Origin: https://app.example
+> {"firstName":"George","lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023"}
+
+POST /api/things
+Content-Type: application/json
+Origin: https://app.example
+@ unordered=errors
+> {}
+
+POST /api/things/1/parts/999/notes
+Content-Type: application/json
+Origin: https://app.example
+> {"date":"2024-01-15","description":"rabies shot"}
+
+GET /api/nothing
+Origin: https://app.example
+
+DELETE /api/things/1
+Origin: https://app.example
+
+PUT /api/things
+Content-Type: application/json
+Origin: https://app.example
+> {"firstName":"George","lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023"}
+
+OPTIONS /api/things
+Origin: https://app.example
+Access-Control-Request-Method: POST
+
+OPTIONS /api/things
+Origin: https://app.example
+Access-Control-Request-Method: POST
+Access-Control-Request-Headers: content-type, x-custom
+
+OPTIONS /api/things
+Origin: https://app.example
+Access-Control-Request-Method: GET
+
+OPTIONS /api/things
+Origin: https://app.example
+Access-Control-Request-Method: PUT
+
+OPTIONS /api/things
+Origin: https://app.example
+Access-Control-Request-Method: DELETE
+
+OPTIONS /api/things/1
+Origin: https://app.example
+Access-Control-Request-Method: DELETE
+
+OPTIONS /api/things
+Origin: https://app.example
+
+OPTIONS /api/nothing
+Origin: https://app.example
+Access-Control-Request-Method: GET
+
+OPTIONS /api/things
+Origin: null
+Access-Control-Request-Method: POST
+
+GET /api/things
+Origin: not a url

@@ -583,6 +583,8 @@ var superclass = map[string]string{
 	responseStatusEx: errorResponseEx,
 	errorResponseEx:  nestedRuntime,
 	nestedRuntime:    javaRuntime,
+	"jakarta.validation.ConstraintViolationException": "jakarta.validation.ValidationException",
+	"jakarta.validation.ValidationException":          javaRuntime,
 	// The JDK exceptions this package raises itself (JavaException).
 	"java.lang.IllegalStateException":    javaRuntime,
 	"java.lang.IllegalArgumentException": javaRuntime,

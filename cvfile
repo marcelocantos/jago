@@ -29,11 +29,12 @@ bootVersion ?= 3.5.16
 !web-recorder [pool: default]:
     scratch="$$(scratch-root)/jago-web-build" && mkdir -p "$$scratch" && \
     gradle -q -p rt/web/testdata/recorder installDist -PbootVersion=$bootVersion \
-        -PrecorderBuildDir="$$scratch/recorder" --project-cache-dir "$$scratch/gradle-cache"
+        -PrecorderBuildDir="$$scratch/recorder-$bootVersion" --project-cache-dir "$$scratch/gradle-cache-$bootVersion"
 
+# Record the pilot service's line with: cv -d web-record bootVersion=4.0.2
 !web-record [pool: default]: web-recorder
-    scratch="$$(scratch-root)/jago-web-build" && \
-    go run ./rt/web/internal/record -lib "$$scratch/recorder/install/recorder/lib" -log "$$scratch"
+    scratch="$$(scratch-root)/jago-web-build" && mkdir -p "$$scratch/log-$bootVersion" && \
+    GOWORK=off go run ./rt/web/internal/record -lib "$$scratch/recorder-$bootVersion/install/recorder/lib" -log "$$scratch/log-$bootVersion"
 
 !web-test:
     go vet ./rt/web/... ./rt/json/...
@@ -65,3 +66,9 @@ jdbcBoot ?= 3.5.16
 # not held out; tens of minutes the first time.
 !census:
     make census
+
+# Pilot reference (target T10). Rebuilds the pinned jar under scratch
+# and re-records the JVM reference. About half an hour:
+# cv -d -pool default -label pilot-reference pilot-reference.
+!pilot-reference:
+    make pilot-reference

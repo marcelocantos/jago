@@ -59,6 +59,9 @@ type Constraint struct {
 	// Attrs are the annotation's attributes (without message, groups
 	// and payload): numbers as float64 or int64, strings, booleans.
 	Attrs map[string]any
+	// Custom is set for a constraint of the application's own: the
+	// wrapped isValid of its ConstraintValidator.
+	Custom CustomValidator
 
 	pattern *regexp.Regexp
 }
@@ -221,8 +224,9 @@ var messages = map[string]string{
 	"Size": "size must be between {min} and {max}",
 }
 
+// name is the annotation's simple name: the error code.
 func (c *Constraint) name() string {
-	return strings.TrimPrefix(strings.TrimPrefix(c.Annotation, constraintsPkg), "javax.validation.constraints.")
+	return c.Annotation[strings.LastIndexAny(c.Annotation, ".$")+1:]
 }
 
 func attrText(v any) string {
@@ -243,8 +247,11 @@ func attrText(v any) string {
 }
 
 // message interpolates the constraint's message template.
-func (c *Constraint) message() string {
-	tmpl := c.Message
+func (c *Constraint) message() string { return c.interpolate(c.Message) }
+
+// interpolate resolves a message template: a {key} of Hibernate
+// Validator's messages, then the constraint's attributes.
+func (c *Constraint) interpolate(tmpl string) string {
 	for i := 0; i < 5 && strings.HasPrefix(tmpl, "{") && strings.HasSuffix(tmpl, "}"); i++ {
 		key := tmpl[1 : len(tmpl)-1]
 		short := strings.TrimSuffix(strings.TrimPrefix(strings.TrimPrefix(key, constraintsPkg), "javax.validation.constraints."), ".message")
@@ -281,11 +288,14 @@ func (c *Constraint) message() string {
 // check compiles what a constraint needs and reports one it does not
 // implement.
 func (c *Constraint) check() error {
-	if _, ok := messages[c.name()]; !ok {
-		return fmt.Errorf("web: not implemented: constraint %s", c.Annotation)
-	}
 	if strings.Contains(c.Message, "${") {
 		return fmt.Errorf("web: not implemented: an expression in the message of %s: %s", c.Annotation, c.Message)
+	}
+	if c.Custom != nil {
+		return nil
+	}
+	if _, ok := messages[c.name()]; !ok || !strings.HasPrefix(c.Annotation, constraintsPkg) {
+		return fmt.Errorf("web: not implemented: constraint %s", c.Annotation)
 	}
 	switch c.name() {
 	case "Pattern", "Email":
@@ -307,10 +317,25 @@ func (c *Constraint) check() error {
 
 // Validate is Validator.validate as Spring's adapter reports it: one
 // field error per violation, in property order.
-func (v *Validator) Validate(objectName string, bean any) *BindingResult {
+func (v *Validator) Validate(th any, objectName string, bean any) *BindingResult {
 	r := &BindingResult{ObjectName: objectName}
-	v.validate(r, bean, "", map[any]bool{})
+	v.validate(th, r, bean, "", map[any]bool{})
 	return r
+}
+
+// violations are the messages of the violations of one constraint by
+// one value: none, one, or what a custom validator built.
+func (v *Validator) violations(th any, c *Constraint, value any, null bool) []string {
+	if c.Custom != nil {
+		if null {
+			value = nil
+		}
+		return c.custom(th, value)
+	}
+	if v.valid(c, value, null) {
+		return nil
+	}
+	return []string{c.message()}
 }
 
 func (v *Validator) clock() time.Time {
@@ -320,7 +345,7 @@ func (v *Validator) clock() time.Time {
 	return time.Now()
 }
 
-func (v *Validator) validate(r *BindingResult, bean any, prefix string, seen map[any]bool) {
+func (v *Validator) validate(th any, r *BindingResult, bean any, prefix string, seen map[any]bool) {
 	if rv := reflect.ValueOf(bean); rv.Kind() == reflect.Pointer {
 		if seen[bean] {
 			return
@@ -332,8 +357,8 @@ func (v *Validator) validate(r *BindingResult, bean any, prefix string, seen map
 		field := prefix + p.Name
 		null := v.null(value)
 		for _, c := range p.Constraints {
-			if !v.valid(c, value, null) {
-				r.add(field, p.JavaType, value, c)
+			for _, message := range v.violations(th, c, value, null) {
+				r.add(field, p.JavaType, value, c, message)
 			}
 		}
 		if null {
@@ -345,7 +370,7 @@ func (v *Validator) validate(r *BindingResult, bean any, prefix string, seen map
 		keys, elems, container := v.elements(value)
 		if !container {
 			if p.Cascade != nil {
-				p.Cascade.validate(r, value, field+".", seen)
+				p.Cascade.validate(th, r, value, field+".", seen)
 			}
 			continue
 		}
@@ -353,20 +378,20 @@ func (v *Validator) validate(r *BindingResult, bean any, prefix string, seen map
 			item := field + "[" + keys[i] + "]"
 			enull := v.null(e)
 			for _, c := range p.Element {
-				if !v.valid(c, e, enull) {
-					r.add(item, p.ElementType, e, c)
+				for _, message := range v.violations(th, c, e, enull) {
+					r.add(item, p.ElementType, e, c, message)
 				}
 			}
 			if p.Cascade != nil && !enull {
-				p.Cascade.validate(r, e, item+".", seen)
+				p.Cascade.validate(th, r, e, item+".", seen)
 			}
 		}
 	}
 }
 
-func (r *BindingResult) add(field, javaType string, value any, c *Constraint) {
+func (r *BindingResult) add(field, javaType string, value any, c *Constraint, message string) {
 	code := c.name()
-	fe := &FieldError{ObjectName: r.ObjectName, Field: field, RejectedValue: value, Code: code, DefaultMessage: c.message()}
+	fe := &FieldError{ObjectName: r.ObjectName, Field: field, RejectedValue: value, Code: code, DefaultMessage: message}
 	// DefaultMessageCodesResolver: most specific first.
 	var paths []string
 	paths = append(paths, field)
@@ -746,9 +771,12 @@ type ElementInfo struct {
 
 // ConstraintInfo is a ConstraintDescriptor.
 type ConstraintInfo struct {
-	Annotation     string           `json:"annotation"`
-	Message        string           `json:"message"`
-	Attributes     map[string]any   `json:"attributes"`
+	Annotation string         `json:"annotation"`
+	Message    string         `json:"message"`
+	Attributes map[string]any `json:"attributes"`
+	// ValidatedBy are the application's ConstraintValidator classes of
+	// a custom constraint; empty for the standard ones.
+	ValidatedBy    []string         `json:"validatedBy"`
 	ReportAsSingle bool             `json:"reportAsSingle"`
 	Composing      []ConstraintInfo `json:"composing"`
 }
@@ -783,36 +811,16 @@ func typeArgs(generic string) []string {
 	return append(out, strings.TrimSpace(generic[start:len(generic)-1]))
 }
 
-// BuildValidators turns a dump into validators, one per class. getter
-// returns the accessor of a class's property (what a generator emits as
-// a closure). A constraint this package does not implement is an error.
-func BuildValidators(d *ValidationDump, jdk *json.JDK, getter func(class, property string) func(bean any) any) (map[string]*Validator, error) {
+// BuildValidators turns a dump into validators, one per class. A
+// constraint this package does not implement is an error.
+func BuildValidators(d *ValidationDump, args *ValidatorArgs) (map[string]*Validator, error) {
+	jdk, getter := args.JDK, args.Getter
 	out := map[string]*Validator{}
 	for class := range d.Types {
 		out[class] = &Validator{Class: class, jdk: jdk}
 	}
 	convert := func(class string, in []ConstraintInfo) ([]*Constraint, error) {
-		var cs []*Constraint
-		for _, ci := range in {
-			if len(ci.Composing) > 0 {
-				return nil, fmt.Errorf("web: not implemented: composed constraint %s on %s", ci.Annotation, class)
-			}
-			attrs := map[string]any{}
-			for k, v := range ci.Attributes {
-				if k != "message" && k != "groups" && k != "payload" {
-					attrs[k] = v
-				}
-			}
-			if g, _ := ci.Attributes["groups"].([]any); len(g) > 0 {
-				return nil, fmt.Errorf("web: not implemented: validation groups (%s on %s)", ci.Annotation, class)
-			}
-			c := &Constraint{Annotation: ci.Annotation, Message: ci.Message, Attrs: attrs}
-			if err := c.check(); err != nil {
-				return nil, fmt.Errorf("%s: %w", class, err)
-			}
-			cs = append(cs, c)
-		}
-		return cs, nil
+		return convertConstraints(class, in, args)
 	}
 	classes := make([]string, 0, len(d.Types))
 	for c := range d.Types {
@@ -864,7 +872,9 @@ func BuildValidators(d *ValidationDump, jdk *json.JDK, getter func(class, proper
 					cascadeTo = strings.TrimSuffix(cascadeTo, "[]")
 				}
 				p.Cascade = out[cascadeTo]
-				if p.Cascade == nil {
+				// @Valid on a JDK type (a LocalDate, a String) cascades
+				// into a class without constraints: nothing to do.
+				if p.Cascade == nil && !strings.HasPrefix(cascadeTo, "java.") {
 					return nil, fmt.Errorf("web: %s.%s cascades into %s, which the dump does not describe", class, name, cascadeTo)
 				}
 			}

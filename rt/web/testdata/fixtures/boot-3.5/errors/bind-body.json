@@ -193,7 +193,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.390+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.IllegalArgumentException\",\"message\":\"Content-Type cannot contain wildcard subtype '*'\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:14.740+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.IllegalArgumentException\",\"message\":\"Content-Type cannot contain wildcard subtype '*'\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -238,7 +238,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.396+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"Required request body is missing: public recorder.web.Person recorder.web.BindController.bodyPerson(recorder.web.Person)\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:14.745+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"Required request body is missing: public recorder.web.Person recorder.web.BindController.bodyPerson(recorder.web.Person)\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -254,7 +254,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.401+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"Required request body is missing: public recorder.web.Person recorder.web.BindController.bodyPerson(recorder.web.Person)\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:14.749+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"Required request body is missing: public recorder.web.Person recorder.web.BindController.bodyPerson(recorder.web.Person)\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -277,7 +277,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.406+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"Required request body is missing: public recorder.web.Person recorder.web.BindController.bodyPerson(recorder.web.Person)\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:14.751+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"Required request body is missing: public recorder.web.Person recorder.web.BindController.bodyPerson(recorder.web.Person)\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -300,7 +300,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.409+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: No content to map due to end-of-input\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:14.754+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: No content to map due to end-of-input\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -323,7 +323,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.414+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"Required request body is missing: public recorder.web.Person recorder.web.BindController.bodyPerson(recorder.web.Person)\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:14.808+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"Required request body is missing: public recorder.web.Person recorder.web.BindController.bodyPerson(recorder.web.Person)\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -349,7 +349,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.416+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'text/plain;charset=UTF-8' is not supported.\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:14.812+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'text/plain;charset=UTF-8' is not supported.\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -375,7 +375,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.429+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'application/xml;charset=UTF-8' is not supported.\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:14.815+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'application/xml;charset=UTF-8' is not supported.\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -401,7 +401,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.432+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'application/x-www-form-urlencoded;charset=UTF-8' is not supported.\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:14.817+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'application/x-www-form-urlencoded;charset=UTF-8' is not supported.\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -421,7 +421,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.489+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'application/octet-stream' is not supported.\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:14.818+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'application/octet-stream' is not supported.\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -447,7 +447,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.494+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Could not parse Content-Type.\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:14.819+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Could not parse Content-Type.\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -470,7 +470,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.501+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Unexpected end-of-input within/between Object entries\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:14.821+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Unexpected end-of-input within/between Object entries\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -493,7 +493,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.505+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Unexpected character ('}' (code 125)): was expecting double-quote to start field name\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:14.823+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Unexpected character ('}' (code 125)): was expecting double-quote to start field name\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -516,7 +516,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.507+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Unexpected character ('n' (code 110)): was expecting double-quote to start field name\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:14.825+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Unexpected character ('n' (code 110)): was expecting double-quote to start field name\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -539,7 +539,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.509+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Unexpected character (''' (code 39)): was expecting double-quote to start field name\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:14.827+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Unexpected character (''' (code 39)): was expecting double-quote to start field name\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -608,7 +608,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.512+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `recorder.web.Person` from Array value (token `JsonToken.START_ARRAY`)\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:14.829+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `recorder.web.Person` from Array value (token `JsonToken.START_ARRAY`)\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -631,7 +631,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.514+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot construct instance of `recorder.web.Person` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('just a string')\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:14.831+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot construct instance of `recorder.web.Person` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('just a string')\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -654,7 +654,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.516+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot construct instance of `recorder.web.Person` (although at least one Creator exists): no int/Int-argument constructor/factory method to deserialize from Number value (42)\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:14.833+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot construct instance of `recorder.web.Person` (although at least one Creator exists): no int/Int-argument constructor/factory method to deserialize from Number value (42)\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -677,7 +677,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.518+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot construct instance of `recorder.web.Person` (although at least one Creator exists): no boolean/Boolean-argument constructor/factory method to deserialize from boolean value (true)\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:14.834+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot construct instance of `recorder.web.Person` (although at least one Creator exists): no boolean/Boolean-argument constructor/factory method to deserialize from boolean value (true)\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -700,7 +700,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.519+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `int` from String \\\"x\\\": not a valid `int` value\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:14.841+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `int` from String \\\"x\\\": not a valid `int` value\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -792,7 +792,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.531+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Numeric value (2147483648) out of range of int (-2147483648 - 2147483647)\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:14.851+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Numeric value (2147483648) out of range of int (-2147483648 - 2147483647)\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -861,7 +861,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.632+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.lang.Boolean` from String \\\"yes\\\": only \\\"true\\\" or \\\"false\\\" recognized\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:14.883+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.lang.Boolean` from String \\\"yes\\\": only \\\"true\\\" or \\\"false\\\" recognized\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -884,7 +884,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.634+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.time.LocalDate` from String \\\"2024-02-30\\\": Failed to deserialize java.time.LocalDate: (java.time.format.DateTimeParseException) Text '2024-02-30' could not be parsed: Invalid date 'FEBRUARY 30'\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:14.911+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.time.LocalDate` from String \\\"2024-02-30\\\": Failed to deserialize java.time.LocalDate: (java.time.format.DateTimeParseException) Text '2024-02-30' could not be parsed: Invalid date 'FEBRUARY 30'\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -907,7 +907,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.636+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.time.LocalDate` from String \\\"10/12/1815\\\": Failed to deserialize java.time.LocalDate: (java.time.format.DateTimeParseException) Text '10/12/1815' could not be parsed at index 0\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:14.944+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.time.LocalDate` from String \\\"10/12/1815\\\": Failed to deserialize java.time.LocalDate: (java.time.format.DateTimeParseException) Text '10/12/1815' could not be parsed at index 0\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -976,7 +976,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.641+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `recorder.web.Color` from String \\\"PURPLE\\\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:15.025+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `recorder.web.Color` from String \\\"PURPLE\\\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -1022,7 +1022,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.644+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot coerce empty String (\\\"\\\") to `recorder.web.Color` value (but could if coercion was enabled using `CoercionConfig`)\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:15.111+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot coerce empty String (\\\"\\\") to `recorder.web.Color` value (but could if coercion was enabled using `CoercionConfig`)\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -1045,7 +1045,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.646+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot construct instance of `recorder.web.Address` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('nowhere')\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:15.134+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot construct instance of `recorder.web.Address` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('nowhere')\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -1068,7 +1068,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.648+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `recorder.web.Address` from Array value (token `JsonToken.START_ARRAY`)\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:15.197+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `recorder.web.Address` from Array value (token `JsonToken.START_ARRAY`)\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -1091,7 +1091,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.651+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:15.198+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -1114,7 +1114,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.652+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot construct instance of `java.util.ArrayList` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('single')\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:15.200+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot construct instance of `java.util.ArrayList` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('single')\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -1160,7 +1160,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.655+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:15.203+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -1183,7 +1183,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.657+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.util.ArrayList\u003cjava.lang.String\u003e` from Object value (token `JsonToken.START_OBJECT`)\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:15.204+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.util.ArrayList\u003cjava.lang.String\u003e` from Object value (token `JsonToken.START_OBJECT`)\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -1206,7 +1206,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.658+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:15.205+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -1229,7 +1229,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.660+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:15.207+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -1275,7 +1275,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.662+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `int` from String \\\"bad\\\": not a valid `int` value\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:15.211+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `int` from String \\\"bad\\\": not a valid `int` value\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -1298,7 +1298,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.663+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Illegal unquoted character ((CTRL-CHAR, code 9)): has to be escaped using backslash to be included in string value\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:15.213+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Illegal unquoted character ((CTRL-CHAR, code 9)): has to be escaped using backslash to be included in string value\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -1321,7 +1321,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.664+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Unrecognized character escape 'q' (code 113)\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:15.214+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Unrecognized character escape 'q' (code 113)\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -1390,7 +1390,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.667+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Invalid UTF-8 start byte 0xff\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:15.218+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Invalid UTF-8 start byte 0xff\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -1436,7 +1436,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.671+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'id': Failed to convert value of type 'java.lang.String' to required type 'long'; For input string: \\\"x\\\"\",\"path\":\"/bind/body/person/x\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:15.223+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'id': Failed to convert value of type 'java.lang.String' to required type 'long'; For input string: \\\"x\\\"\",\"path\":\"/bind/body/person/x\"}"
    }
   },
   {
@@ -1459,7 +1459,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.673+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Unexpected end-of-input within/between Object entries\",\"path\":\"/bind/body/person/5\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:15.225+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Unexpected end-of-input within/between Object entries\",\"path\":\"/bind/body/person/5\"}"
    }
   },
   {
@@ -1551,7 +1551,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.785+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.util.ArrayList\u003crecorder.web.Person\u003e` from Object value (token `JsonToken.START_OBJECT`)\",\"path\":\"/bind/body/list\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:15.229+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.util.ArrayList\u003crecorder.web.Person\u003e` from Object value (token `JsonToken.START_OBJECT`)\",\"path\":\"/bind/body/list\"}"
    }
   },
   {
@@ -1574,7 +1574,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.799+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `int` from String \\\"x\\\": not a valid `int` value\",\"path\":\"/bind/body/list\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:15.231+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `int` from String \\\"x\\\": not a valid `int` value\",\"path\":\"/bind/body/list\"}"
    }
   },
   {
@@ -1643,7 +1643,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.816+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.util.LinkedHashMap\u003cjava.lang.String,java.lang.Object\u003e` from Array value (token `JsonToken.START_ARRAY`)\",\"path\":\"/bind/body/map\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:15.242+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.util.LinkedHashMap\u003cjava.lang.String,java.lang.Object\u003e` from Array value (token `JsonToken.START_ARRAY`)\",\"path\":\"/bind/body/map\"}"
    }
   },
   {
@@ -1780,7 +1780,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.873+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"Required request body is missing: public java.lang.String recorder.web.BindController.bodyString(java.lang.String)\",\"path\":\"/bind/body/string\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:15.497+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"Required request body is missing: public java.lang.String recorder.web.BindController.bodyString(java.lang.String)\",\"path\":\"/bind/body/string\"}"
    }
   },
   {
@@ -1803,7 +1803,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.876+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"Required request body is missing: public java.lang.String recorder.web.BindController.bodyString(java.lang.String)\",\"path\":\"/bind/body/string\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:15.501+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"Required request body is missing: public java.lang.String recorder.web.BindController.bodyString(java.lang.String)\",\"path\":\"/bind/body/string\"}"
    }
   },
   {
@@ -1925,7 +1925,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.887+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'text/plain;charset=UTF-8' is not supported.\",\"path\":\"/bind/body/optional\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:15.522+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'text/plain;charset=UTF-8' is not supported.\",\"path\":\"/bind/body/optional\"}"
    }
   },
   {
@@ -2045,7 +2045,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.899+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Unrecognized token 'five': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\",\"path\":\"/bind/body/int\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:15.531+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Unrecognized token 'five': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\",\"path\":\"/bind/body/int\"}"
    }
   },
   {
@@ -2146,7 +2146,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:01:02.907+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot construct instance of `java.util.ArrayList` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('a')\",\"path\":\"/bind/body/strings\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:23:15.839+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot construct instance of `java.util.ArrayList` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('a')\",\"path\":\"/bind/body/strings\"}"
    }
   }
  ]

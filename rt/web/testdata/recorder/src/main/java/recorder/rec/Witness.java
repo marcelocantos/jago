@@ -105,6 +105,14 @@ final class Witness {
                 attrs.put(e.getKey(), plain(e.getValue()));
             }
             m.put("attributes", attrs);
+            // The application's own ConstraintValidator classes (the annotation's
+            // @Constraint(validatedBy)); empty for the standard constraints.
+            List<String> validatedBy = new ArrayList<>();
+            jakarta.validation.Constraint meta = cd.getAnnotation().annotationType().getAnnotation(jakarta.validation.Constraint.class);
+            if (meta != null) {
+                for (Class<?> v : meta.validatedBy()) { validatedBy.add(v.getName()); }
+            }
+            m.put("validatedBy", validatedBy);
             m.put("reportAsSingle", cd.isReportAsSingleViolation());
             @SuppressWarnings({"unchecked", "rawtypes"})
             Collection<ConstraintDescriptor<?>> composing = (Collection) cd.getComposingConstraints();
@@ -140,7 +148,8 @@ final class Witness {
 
     // ---- Spring MVC
 
-    static Map<String, Object> mvc(ApplicationContext ctx, RequestMappingHandlerMapping mapping) {
+    static Map<String, Object> mvc(ApplicationContext ctx, RequestMappingHandlerMapping mapping, Validator validator) {
+        Map<?, ?> corsLookup = corsLookup(mapping);
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("format", 1);
         List<Map<String, Object>> routes = new ArrayList<>();
@@ -184,6 +193,8 @@ final class Witness {
             }
             r.put("parameters", params);
             r.put("returns", hm.getMethod().getGenericReturnType().getTypeName());
+            r.put("cors", cors(corsLookup.get(hm)));
+            r.put("methodValidation", methodValidation(ctx, validator, hm));
             routes.add(r);
             controllers.computeIfAbsent(hm.getBeanType().getName(), k -> exceptionHandlers(hm.getBeanType()));
         }
@@ -255,6 +266,77 @@ final class Witness {
         return out;
     }
 
+    /** The CorsConfiguration Spring registered for each handler method (@CrossOrigin, merged and defaulted). */
+    private static Map<?, ?> corsLookup(RequestMappingHandlerMapping mapping) {
+        try {
+            java.lang.reflect.Field f = org.springframework.web.servlet.handler.AbstractHandlerMethodMapping.class.getDeclaredField("mappingRegistry");
+            f.setAccessible(true);
+            Object registry = f.get(mapping);
+            java.lang.reflect.Field lookup = registry.getClass().getDeclaredField("corsLookup");
+            lookup.setAccessible(true);
+            return (Map<?, ?>) lookup.get(registry);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("the handler mapping's CORS registry is not where this recorder expects it", e);
+        }
+    }
+
+    private static Map<String, Object> cors(Object config) {
+        if (config == null) {
+            return null;
+        }
+        org.springframework.web.cors.CorsConfiguration c = (org.springframework.web.cors.CorsConfiguration) config;
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("allowedOrigins", c.getAllowedOrigins());
+        out.put("allowedOriginPatterns", c.getAllowedOriginPatterns());
+        out.put("allowedMethods", c.getAllowedMethods());
+        out.put("allowedHeaders", c.getAllowedHeaders());
+        out.put("exposedHeaders", c.getExposedHeaders());
+        out.put("allowCredentials", c.getAllowCredentials());
+        out.put("allowPrivateNetwork", c.getAllowPrivateNetwork());
+        out.put("maxAge", c.getMaxAge());
+        return out;
+    }
+
+    /**
+     * How Spring validates the method's arguments beyond a @Valid body: "aop" when the
+     * controller class (or an interface of it) is @Validated and the bean is proxied by the
+     * MethodValidationPostProcessor, "builtin" for Spring MVC's own method validation,
+     * "none" otherwise; with the constraints the validator sees on each parameter.
+     */
+    private static Map<String, Object> methodValidation(ApplicationContext ctx, Validator validator, HandlerMethod hm) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        Object bean = hm.getBean() instanceof String name ? ctx.getBean(name) : hm.getBean();
+        boolean validated = AnnotatedElementUtils.hasAnnotation(hm.getBeanType(), org.springframework.validation.annotation.Validated.class);
+        String mode = "none";
+        if (validated && org.springframework.aop.support.AopUtils.isAopProxy(bean)) {
+            mode = "aop";
+        } else if (!validated && (hm.shouldValidateArguments() || hm.shouldValidateReturnValue())) {
+            mode = "builtin";
+        }
+        out.put("mode", mode);
+        List<Object> params = new ArrayList<>();
+        Method m = hm.getMethod();
+        jakarta.validation.metadata.MethodDescriptor md = validator.getConstraintsForClass(hm.getBeanType())
+                .getConstraintsForMethod(m.getName(), m.getParameterTypes());
+        if (md != null) {
+            for (jakarta.validation.metadata.ParameterDescriptor pd : md.getParameterDescriptors()) {
+                Map<String, Object> p = new LinkedHashMap<>();
+                p.put("index", pd.getIndex());
+                p.put("name", pd.getName());
+                p.put("type", m.getGenericParameterTypes()[pd.getIndex()].getTypeName());
+                p.put("cascaded", pd.isCascaded());
+                p.put("constraints", constraints(pd.getConstraintDescriptors()));
+                params.add(p);
+            }
+            Map<String, Object> rv = new LinkedHashMap<>();
+            rv.put("cascaded", md.getReturnValueDescriptor().isCascaded());
+            rv.put("constraints", constraints(md.getReturnValueDescriptor().getConstraintDescriptors()));
+            out.put("returnValue", rv);
+        }
+        out.put("parameters", params);
+        return out;
+    }
+
     private static List<Object> exceptionHandlers(Class<?> type) {
         List<Map<String, Object>> out = new ArrayList<>();
         for (Method m : type.getMethods()) {
@@ -272,6 +354,9 @@ final class Witness {
                 }
             }
             h.put("exceptions", types);
+            List<String> parameters = new ArrayList<>();
+            for (java.lang.reflect.Type t : m.getGenericParameterTypes()) { parameters.add(t.getTypeName()); }
+            h.put("parameters", parameters);
             h.put("responseStatus", responseStatus(m));
             h.put("returns", m.getGenericReturnType().getTypeName());
             out.add(h);

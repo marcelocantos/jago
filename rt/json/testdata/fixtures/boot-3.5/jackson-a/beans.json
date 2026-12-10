@@ -754,7 +754,7 @@
    },
    "write": {
     "ok": true,
-    "text": "{\n  \"enabled\" : false,\n  \"count\" : 0,\n  \"public_field\" : \"pf\",\n  \"ter\" : \"not-a-getter\",\n  \"not_boolean\" : true\n}"
+    "text": "{\n  \"enabled\" : false,\n  \"count\" : 0,\n  \"public_field\" : \"pf\",\n  \"not_boolean\" : true,\n  \"ter\" : \"not-a-getter\"\n}"
    }
   },
   {

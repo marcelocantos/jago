@@ -384,6 +384,18 @@ func (w *writer) bean(t *Type, v any) error {
 	n := 0
 	for _, p := range t.Bean.Props {
 		pv := p.Get(v)
+		if p.AnyGetter {
+			// @JsonAnyGetter: the map's entries are fields of the bean;
+			// a null map adds none.
+			if !m.null(pv) {
+				w.content = p.Content
+				var err error
+				if n, err = w.mapEntries(p.Type, pv, n); err != nil {
+					return err
+				}
+			}
+			continue
+		}
 		if m.null(pv) {
 			if p.Include != Always {
 				continue
@@ -527,6 +539,18 @@ type mapEntry struct {
 }
 
 func (w *writer) mapValue(t *Type, v any) error {
+	w.openObject()
+	n, err := w.mapEntries(t, v, 0)
+	if err != nil {
+		return err
+	}
+	w.closeObject(n)
+	return nil
+}
+
+// mapEntries writes a map's entries as fields of the object that is
+// open, after the n fields it already has, and returns the new count.
+func (w *writer) mapEntries(t *Type, v any, n int) (int, error) {
 	m := w.m
 	var entries []mapEntry
 	var err error
@@ -540,29 +564,26 @@ func (w *writer) mapValue(t *Type, v any) error {
 		entries = append(entries, e)
 	})
 	if err != nil {
-		return err
+		return n, err
 	}
 	if t.SortKeys || (m.cfg.OrderMapEntriesByKeys && t.Class != "java.util.TreeMap") {
 		sort.SliceStable(entries, func(i, j int) bool { return lessKey(entries[i].sort, entries[j].sort) })
 	}
-	w.openObject()
-	n := 0
 	for _, e := range entries {
 		skip, err := w.suppressed(t.Elem, e.val)
 		if err != nil {
-			return err
+			return n, err
 		}
 		if skip {
 			continue
 		}
 		w.field(n == 0, e.key)
 		if err := w.value(t.Elem, e.val, nil); err != nil {
-			return err
+			return n, err
 		}
 		n++
 	}
-	w.closeObject(n)
-	return nil
+	return n, nil
 }
 
 // lessKey orders map keys as their natural (Comparable) order does.

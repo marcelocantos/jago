@@ -122,6 +122,58 @@ type ValidatedMisc struct {
 	Array           []string
 }
 
+// ---- recorder.pilot: the pilot service's DTO shapes
+
+type ThingFieldsDto struct {
+	FirstName, LastName, Address, City, Telephone string
+}
+
+type ThingDto struct {
+	FirstName, LastName, Address, City, Telephone string
+	Id                                            *int32
+	Parts                                         *jt.Collection
+}
+
+type PartDto struct {
+	Name      string
+	BirthDate *jt.LocalDate
+	Id        *int32
+	ThingId   *int32
+	Notes     *jt.Collection
+}
+
+type NoteFieldsDto struct {
+	Date        *jt.LocalDate
+	Description string
+}
+
+type NoteDto struct {
+	Date        *jt.LocalDate
+	Description string
+	Id          *int32
+	PartId      *int32
+}
+
+// ValidationMessageDto has a @JsonAnyGetter map.
+type ValidationMessageDto struct {
+	Message              string
+	AdditionalProperties *jt.Map
+}
+
+// NewThingDto and NewPartDto are the no-argument constructors, which
+// start the lists empty.
+func NewThingDto() *ThingDto {
+	t := &ThingDto{Parts: jt.List()}
+	jt.InitNulls(t)
+	return t
+}
+
+func NewPartDto() *PartDto {
+	p := &PartDto{Notes: jt.List()}
+	jt.InitNulls(p)
+	return p
+}
+
 // ---- recorder.json
 
 type Scalars struct {
@@ -322,21 +374,27 @@ func enum(goType any, constants map[string]any, factory func(string) any) *witne
 func Accessors() *witness.Accessors {
 	return &witness.Accessors{
 		Beans: map[string]*witness.BeanAccessors{
-			"recorder.web.Address":             jt.Bean[Address](nil, nil),
-			"recorder.web.Person":              jt.Bean[Person](nil, nil),
-			"recorder.web.ValidatedOrder$Line": jt.Bean[Line](nil, nil),
-			"recorder.web.ValidatedOrder":      jt.Bean(func(o *ValidatedOrder) { o.Note = "ok" }, nil),
-			"recorder.web.ValidatedMisc":       jt.Bean[ValidatedMisc](nil, nil),
-			"recorder.json.Scalars":            jt.Bean[Scalars](nil, nil),
-			"recorder.json.Temporals":          jt.Bean[Temporals](nil, nil),
-			"recorder.json.Containers":         jt.Bean[Containers](nil, nil),
-			"recorder.json.Node":               jt.Bean[Node](nil, nil),
-			"recorder.json.Page":               jt.Bean[Page](nil, nil),
-			"recorder.json.Base":               jt.Bean[Base](nil, nil),
-			"recorder.json.Derived":            jt.Bean[Derived](nil, nil),
-			"recorder.json.Formats":            jt.Bean[Formats](nil, nil),
-			"recorder.json.NonNullBean":        jt.Bean[NonNullBean](nil, nil),
-			"recorder.json.Enums":              jt.Bean[Enums](nil, nil),
+			"recorder.web.Address":                jt.Bean[Address](nil, nil),
+			"recorder.web.Person":                 jt.Bean[Person](nil, nil),
+			"recorder.web.ValidatedOrder$Line":    jt.Bean[Line](nil, nil),
+			"recorder.web.ValidatedOrder":         jt.Bean(func(o *ValidatedOrder) { o.Note = "ok" }, nil),
+			"recorder.web.ValidatedMisc":          jt.Bean[ValidatedMisc](nil, nil),
+			"recorder.pilot.ThingFieldsDto":       jt.Bean[ThingFieldsDto](nil, nil),
+			"recorder.pilot.ThingDto":             jt.Bean(func(t *ThingDto) { t.Parts = jt.List() }, nil),
+			"recorder.pilot.PartDto":              jt.Bean(func(p *PartDto) { p.Notes = jt.List() }, nil),
+			"recorder.pilot.NoteFieldsDto":        jt.Bean[NoteFieldsDto](nil, nil),
+			"recorder.pilot.NoteDto":              jt.Bean[NoteDto](nil, nil),
+			"recorder.pilot.ValidationMessageDto": jt.Bean[ValidationMessageDto](nil, nil),
+			"recorder.json.Scalars":               jt.Bean[Scalars](nil, nil),
+			"recorder.json.Temporals":             jt.Bean[Temporals](nil, nil),
+			"recorder.json.Containers":            jt.Bean[Containers](nil, nil),
+			"recorder.json.Node":                  jt.Bean[Node](nil, nil),
+			"recorder.json.Page":                  jt.Bean[Page](nil, nil),
+			"recorder.json.Base":                  jt.Bean[Base](nil, nil),
+			"recorder.json.Derived":               jt.Bean[Derived](nil, nil),
+			"recorder.json.Formats":               jt.Bean[Formats](nil, nil),
+			"recorder.json.NonNullBean":           jt.Bean[NonNullBean](nil, nil),
+			"recorder.json.Enums":                 jt.Bean[Enums](nil, nil),
 			"recorder.json.Annotated": jt.Bean(func(a *Annotated) {
 				a.Secret, a.Dropped, a.ReadOnly = "s3cret", "gone", "ro"
 			}, &witness.BeanAccessors{

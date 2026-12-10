@@ -340,7 +340,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:00:41.155+00:00\",\"status\":418,\"error\":\"I'm a teapot\",\"path\":\"/resp/status-reason\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:22:49.900+00:00\",\"status\":418,\"error\":\"I'm a teapot\",\"path\":\"/resp/status-reason\"}"
    }
   },
   {
@@ -516,7 +516,7 @@
       "text/html;charset=UTF-8"
      ]
     },
-    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 00:00:41 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 00:22:49 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   },
   {
@@ -900,7 +900,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:00:41.389+00:00\",\"status\":406,\"error\":\"Not Acceptable\",\"path\":\"/resp/produces-text\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:22:50.222+00:00\",\"status\":406,\"error\":\"Not Acceptable\",\"path\":\"/resp/produces-text\"}"
    }
   },
   {
@@ -1026,7 +1026,7 @@
       "application/vnd.other+json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:00:41.400+00:00\",\"status\":406,\"error\":\"Not Acceptable\",\"path\":\"/resp/produces-two\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:22:50.229+00:00\",\"status\":406,\"error\":\"Not Acceptable\",\"path\":\"/resp/produces-two\"}"
    }
   },
   {
@@ -1223,7 +1223,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:00:41.441+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/resp/entity/status\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:22:50.243+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/resp/entity/status\"}"
    }
   },
   {

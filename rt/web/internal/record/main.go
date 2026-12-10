@@ -140,15 +140,23 @@ func run(a *args) error {
 		order = strings.Split(a.profiles, ",")
 	}
 
+	// A profile that fails (its properties may not exist on this Boot
+	// line) does not stop the others; the run fails at the end.
 	total := 0
+	var failed []string
 	for _, profile := range order {
 		n, err := recordProfile(a, profile, lists, cases, witness)
 		if err != nil {
-			return fmt.Errorf("profile %s: %w", profile, err)
+			fmt.Fprintf(os.Stderr, "record: profile %s: %v\n", profile, err)
+			failed = append(failed, profile)
+			continue
 		}
 		total += n
 	}
-	fmt.Printf("recorded %d exchanges and cases over %d profiles\n", total, len(order))
+	fmt.Printf("recorded %d exchanges and cases over %d profiles\n", total, len(order)-len(failed))
+	if len(failed) > 0 {
+		return fmt.Errorf("profiles not recorded: %s", strings.Join(failed, ", "))
+	}
 	return nil
 }
 
@@ -365,7 +373,25 @@ func recordProfile(a *args, profile string, lists []namedList, cases []jsonCases
 type app struct {
 	cmd  *exec.Cmd
 	addr string
+	// base is the address and the profile's context path: where the
+	// recording endpoints are.
+	base string
 	log  *os.File
+}
+
+// contextPath reads server.servlet.context-path from a profile's
+// properties, without its trailing slash.
+func contextPath(a *args, profile string) string {
+	data, err := os.ReadFile(filepath.Join(a.webDir, "recorder/src/main/resources/application-"+profile+".properties"))
+	if err != nil {
+		return ""
+	}
+	for _, line := range strings.Split(string(data), "\n") {
+		if v, ok := strings.CutPrefix(strings.TrimSpace(line), "server.servlet.context-path="); ok {
+			return strings.TrimRight(v, "/")
+		}
+	}
+	return ""
 }
 
 func start(a *args, profile string) (*app, error) {
@@ -402,9 +428,10 @@ func start(a *args, profile string) (*app, error) {
 		return nil, err
 	}
 	ap := &app{cmd: cmd, addr: "127.0.0.1:" + strconv.Itoa(port), log: logFile}
+	ap.base = ap.addr + contextPath(a, profile)
 	deadline := time.Now().Add(60 * time.Second)
 	for {
-		resp, err := http.Get("http://" + ap.addr + "/__rec/info")
+		resp, err := http.Get("http://" + ap.base + "/__rec/info")
 		if err == nil {
 			resp.Body.Close()
 			if resp.StatusCode == 200 {
@@ -426,7 +453,7 @@ func (a *app) stop() {
 }
 
 func (a *app) getJSON(path string, v any) error {
-	resp, err := http.Get("http://" + a.addr + path)
+	resp, err := http.Get("http://" + a.base + path)
 	if err != nil {
 		return err
 	}
@@ -435,7 +462,7 @@ func (a *app) getJSON(path string, v any) error {
 }
 
 func (a *app) post(path string, body []byte, v any) error {
-	resp, err := http.Post("http://"+a.addr+path, "text/plain", bytes.NewReader(body))
+	resp, err := http.Post("http://"+a.base+path, "text/plain", bytes.NewReader(body))
 	if err != nil {
 		return err
 	}
@@ -456,7 +483,7 @@ func (a *app) postTo(path string, list []string, file string) error {
 		list = []string{}
 	}
 	body, _ := json.Marshal(list)
-	resp, err := http.Post("http://"+a.addr+path, "text/plain", bytes.NewReader(body))
+	resp, err := http.Post("http://"+a.base+path, "text/plain", bytes.NewReader(body))
 	if err != nil {
 		return err
 	}
@@ -464,7 +491,7 @@ func (a *app) postTo(path string, list []string, file string) error {
 }
 
 func (a *app) saveGet(path, file string) error {
-	resp, err := http.Get("http://" + a.addr + path)
+	resp, err := http.Get("http://" + a.base + path)
 	if err != nil {
 		return err
 	}

@@ -1,0 +1,2060 @@
+{
+ "recorded": {
+  "boot": "4.0.2",
+  "jackson": "3.0.4",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "errors",
+  "profiles": "errors",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.0.3",
+  "timezone": "UTC",
+  "validator": "9.0.1.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "api.txt:8",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Location": [
+      "/api/things/11"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[],\"id\":11}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:12",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Location": [
+      "/api/things/12"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[],\"id\":12}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:17",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Accept",
+      "*/*"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Location": [
+      "/api/things/13"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[],\"id\":13}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:22",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Accept",
+      "text/html"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "280"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ]
+    },
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 00:30:58 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:27",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Accept",
+      "application/xml, application/json;q=0.5"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Location": [
+      "/api/things/14"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[],\"id\":14}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:32",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json;charset=UTF-8"
+     ]
+    ],
+    "body": "{\"firstName\":\"Zoë\",\"lastName\":\"O'Brien-Smith\",\"address\":\"1 Main St\",\"city\":\"Köln\",\"telephone\":\"0123456789\"}"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Location": [
+      "/api/things/15"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"firstName\":\"Zoë\",\"lastName\":\"O'Brien-Smith\",\"address\":\"1 Main St\",\"city\":\"Köln\",\"telephone\":\"0123456789\",\"parts\":[],\"id\":15}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:36",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin.\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"unknown\":true}"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Location": [
+      "/api/things/16"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin.\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[],\"id\":16}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:40",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:30:59.059Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:45",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"firstName\":\"\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:30:59.117Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:50",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":\"G3orge\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:30:59.136Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:54",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"123\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:30:59.149Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:59",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"   \",\"city\":\"Madison Madison Madison Madison Madison Madison Madison Madison Madison Madison Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:30:59.156Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:64",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":null,\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:30:59.159Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:68",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":\"Anne Marie de la Tour\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:30:59.167Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:72",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:30:59.171Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:76",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":{\"a\":1}}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:30:59.175Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:80",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:30:59.181Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:83",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:30:59.185Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:87",
+    "method": "POST",
+    "path": "/api/things",
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:30:59.188Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:90",
+    "method": "GET",
+    "path": "/api/things"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "[{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":1}],\"id\":1},{\"firstName\":\"George\",\"lastName\":\"Davis\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":2}],\"id\":2}]"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:92",
+    "method": "GET",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "[{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":1}],\"id\":1},{\"firstName\":\"George\",\"lastName\":\"Davis\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":2}],\"id\":2}]"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:95",
+    "method": "GET",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:98",
+    "method": "GET",
+    "path": "/api/things?lastName=Franklin"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "[{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":1}],\"id\":1}]"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:100",
+    "method": "GET",
+    "path": "/api/things?lastName=Nobody"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:102",
+    "method": "GET",
+    "path": "/api/things/1"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":1}],\"id\":1}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:104",
+    "method": "GET",
+    "path": "/api/things/101"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:106",
+    "method": "GET",
+    "path": "/api/things/-1"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:30:59.603Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/-1\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:108",
+    "method": "GET",
+    "path": "/api/things/abc"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:30:59.606Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/abc\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:110",
+    "method": "HEAD",
+    "path": "/api/things"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:112",
+    "method": "POST",
+    "path": "/api/things/1/parts/5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"date\":\"2024-01-15\",\"description\":\"rabies shot\"}"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Location": [
+      "/api/notes/17"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"date\":\"2024-01-15\",\"description\":\"rabies shot\",\"id\":17,\"partId\":5}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:116",
+    "method": "POST",
+    "path": "/api/things/1/parts/999/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"date\":\"2024-01-15\",\"description\":\"rabies shot\"}"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:30:59.620Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/1/parts/999/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:120",
+    "method": "POST",
+    "path": "/api/things/-1/parts/5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"date\":\"2024-01-15\",\"description\":\"rabies shot\"}"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:30:59.623Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/-1/parts/5/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:124",
+    "method": "POST",
+    "path": "/api/things/-1/parts/-5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"date\":\"2024-01-15\",\"description\":\"rabies shot\"}"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:30:59.627Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/-1/parts/-5/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:129",
+    "method": "POST",
+    "path": "/api/things/-1/parts/5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:30:59.631Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/-1/parts/5/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:133",
+    "method": "POST",
+    "path": "/api/things/1/parts/5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:30:59.633Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts/5/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:138",
+    "method": "POST",
+    "path": "/api/things/1/parts/5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"date\":\"2024-13-01\",\"description\":\"x\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:30:59.769Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts/5/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:142",
+    "method": "POST",
+    "path": "/api/things/1/parts/5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"date\":\"15/01/2024\",\"description\":\"x\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:30:59.842Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts/5/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:146",
+    "method": "POST",
+    "path": "/api/things/1/parts/5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"date\":\"2024-01-15\",\"description\":\" \"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:30:59.891Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts/5/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:151",
+    "method": "POST",
+    "path": "/api/things/1/parts",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Leo\",\"birthDate\":\"2010-09-07\",\"notes\":[]}"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Location": [
+      "/api/parts/18"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"birthDate\":\"2010-09-07\",\"id\":18,\"name\":\"Leo\",\"notes\":[],\"thingId\":1}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:155",
+    "method": "POST",
+    "path": "/api/things/1/parts",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Leo\",\"birthDate\":\"2999-01-01\",\"notes\":[]}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:30:59.939Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:159",
+    "method": "POST",
+    "path": "/api/things/1/parts",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Leo\",\"birthDate\":\"1900-01-01\",\"notes\":[]}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:30:59.941Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:163",
+    "method": "POST",
+    "path": "/api/things/1/parts",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Leo\",\"birthDate\":\"2000-06-01\",\"notes\":[]}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:30:59.944Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:167",
+    "method": "POST",
+    "path": "/api/things/1/parts",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"name\":\"Leo\",\"notes\":[]}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:30:59.948Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:172",
+    "method": "POST",
+    "path": "/api/things/1/parts",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"name\":\"Leo\",\"birthDate\":\"2010-09-07\",\"notes\":[{\"date\":\"2024-01-15\",\"description\":\"ok\",\"petId\":1},{\"description\":\"\",\"id\":-4}]}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:30:59.953Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:177",
+    "method": "POST",
+    "path": "/api/things/1/parts",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Leo\",\"birthDate\":\"2010-09-07\",\"notes\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:30:59.957Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:181",
+    "method": "DELETE",
+    "path": "/api/things/1"
+   },
+   "response": {
+    "status": 501,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:183",
+    "method": "PUT",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 405,
+    "headers": {
+     "Allow": [
+      "GET, POST"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:30:59.963Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:187",
+    "method": "GET",
+    "path": "/api/nothing"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:30:59.966Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/api/nothing\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:189",
+    "method": "GET",
+    "path": "/api/things/"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:30:59.968Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/api/things/\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:191",
+    "method": "OPTIONS",
+    "path": "/api/things"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Allow": [
+      "GET,HEAD,POST,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:194",
+    "method": "GET",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "[{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":1}],\"id\":1},{\"firstName\":\"George\",\"lastName\":\"Davis\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":2}],\"id\":2}]"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:197",
+    "method": "GET",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Origin",
+      "http://recorder.test"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "[{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":1}],\"id\":1},{\"firstName\":\"George\",\"lastName\":\"Davis\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":2}],\"id\":2}]"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:200",
+    "method": "GET",
+    "path": "/api/things/101",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:203",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Location": [
+      "/api/things/19"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[],\"id\":19}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:208",
+    "method": "POST",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:31:00.288Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:214",
+    "method": "POST",
+    "path": "/api/things/1/parts/999/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ],
+    "body": "{\"date\":\"2024-01-15\",\"description\":\"rabies shot\"}"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:31:00.291Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/1/parts/999/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:219",
+    "method": "GET",
+    "path": "/api/nothing",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:31:00.295Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/api/nothing\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:222",
+    "method": "DELETE",
+    "path": "/api/things/1",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 501,
+    "headers": {
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:225",
+    "method": "PUT",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 405,
+    "headers": {
+     "Allow": [
+      "GET, POST"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T00:31:00.300Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:230",
+    "method": "OPTIONS",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "POST"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Methods": [
+      "POST"
+     ],
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Access-Control-Max-Age": [
+      "1800"
+     ],
+     "Allow": [
+      "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:234",
+    "method": "OPTIONS",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "POST"
+     ],
+     [
+      "Access-Control-Request-Headers",
+      "content-type, x-custom"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Headers": [
+      "content-type, x-custom"
+     ],
+     "Access-Control-Allow-Methods": [
+      "POST"
+     ],
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Access-Control-Max-Age": [
+      "1800"
+     ],
+     "Allow": [
+      "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:239",
+    "method": "OPTIONS",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Methods": [
+      "GET"
+     ],
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Access-Control-Max-Age": [
+      "1800"
+     ],
+     "Allow": [
+      "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:243",
+    "method": "OPTIONS",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "PUT"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Allow": [
+      "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:247",
+    "method": "OPTIONS",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "DELETE"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Allow": [
+      "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:251",
+    "method": "OPTIONS",
+    "path": "/api/things/1",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "DELETE"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Methods": [
+      "DELETE"
+     ],
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Access-Control-Max-Age": [
+      "1800"
+     ],
+     "Allow": [
+      "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:255",
+    "method": "OPTIONS",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Allow": [
+      "GET,HEAD,POST,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:258",
+    "method": "OPTIONS",
+    "path": "/api/nothing",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Allow": [
+      "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:262",
+    "method": "OPTIONS",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Origin",
+      "null"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "POST"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Methods": [
+      "POST"
+     ],
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Access-Control-Max-Age": [
+      "1800"
+     ],
+     "Allow": [
+      "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "api.txt:266",
+    "method": "GET",
+    "path": "/api/things",
+    "headers": [
+     [
+      "Origin",
+      "not a url"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Origin": [
+      "*"
+     ],
+     "Access-Control-Expose-Headers": [
+      "errors, content-type"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "[{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":1}],\"id\":1},{\"firstName\":\"George\",\"lastName\":\"Davis\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"parts\":[{\"birthDate\":\"2010-09-07\",\"id\":1,\"name\":\"Leo\",\"notes\":[],\"thingId\":2}],\"id\":2}]"
+   }
+  }
+ ]
+}

@@ -727,7 +727,7 @@ func RequestBody(c *Ctx, b *BodyArg) any {
 		return nil
 	}
 	if b.Valid != nil {
-		if result := b.Valid.Validate(b.Name, value); len(result.Errors) > 0 {
+		if result := b.Valid.Validate(c.Thread, b.Name, value); len(result.Errors) > 0 {
 			panic(newNotValid(c, b, result))
 		}
 	}

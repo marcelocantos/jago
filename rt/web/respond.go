@@ -154,7 +154,9 @@ func (c *Ctx) selectMediaType(producible []MediaType, fallback []MediaType) Medi
 		}
 	}
 	acceptable := c.acceptable()
-	if c.route != nil && len(c.route.produces) > 0 {
+	// The mapping's produces condition restricts what its own result is
+	// written as; an exception handler's result is free of it.
+	if c.route != nil && len(c.route.produces) > 0 && !c.resolving {
 		producible = nil
 		for _, e := range c.route.produces {
 			if !e.negated {
@@ -370,7 +372,7 @@ func (c *Ctx) writeProblem(p *ProblemDetail) {
 	}
 	instance := p.Instance
 	if instance == NullString {
-		instance = c.q.rawPath
+		instance = c.uri
 	}
 	jdk.Put(m, "instance", instance)
 	for _, prop := range p.Properties {
@@ -505,7 +507,7 @@ func (a *App) renderError(c *Ctx) {
 		jdk.Put(m, "errors", result.errorAttributes(jdk))
 	}
 	if showPath && !direct {
-		jdk.Put(m, "path", c.q.rawPath)
+		jdk.Put(m, "path", c.uri)
 	}
 	body, err := a.cfg.JSON.Write(json.ObjectType, m)
 	if err != nil {

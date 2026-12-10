@@ -1,0 +1,1468 @@
+{
+ "distinct_jvm_primitive": 1262,
+ "native_method_label_uses": 2247,
+ "unparsed": [],
+ "members_checked": 1261,
+ "members_present": 1086,
+ "members_present_only_on_a_supertype": 58,
+ "members_absent": [
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.addConnectionProperty (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "addConnectionProperty",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 372
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.cloneTo (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "cloneTo",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.closePreapredStatement (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "closePreapredStatement",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.configFromProperties (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "configFromProperties",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 370
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.configFromPropertiesAfterInit (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "configFromPropertiesAfterInit",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 370
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.createChain (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "createChain",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.createPhysicalConnection (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "createPhysicalConnection",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getAndResetExecuteCount (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getAndResetExecuteCount",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getCachedPreparedStatementAccessCount (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getCachedPreparedStatementAccessCount",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getCachedPreparedStatementCount (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getCachedPreparedStatementCount",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getCachedPreparedStatementDeleteCount (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getCachedPreparedStatementDeleteCount",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getCachedPreparedStatementHitCount (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getCachedPreparedStatementHitCount",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getCachedPreparedStatementMissCount (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getCachedPreparedStatementMissCount",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getClosedPreparedStatementCount (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getClosedPreparedStatementCount",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getCommitCount (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getCommitCount",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getCompositeData (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getCompositeData",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 2
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getConnectProperties (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getConnectProperties",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getCreateErrorCount (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getCreateErrorCount",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getCreateTimespanMillis (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getCreateTimespanMillis",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getCreatedTime (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getCreatedTime",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getDefaultReadOnly (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getDefaultReadOnly",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getDefaultTransactionIsolation (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getDefaultTransactionIsolation",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getDriver (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getDriver",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 370
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getDriverClassName (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getDriverClassName",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getExceptionSorterClassName (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getExceptionSorterClassName",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getExecuteBatchCount (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getExecuteBatchCount",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getExecuteCount (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getExecuteCount",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getExecuteQueryCount (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getExecuteQueryCount",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getExecuteUpdateCount (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getExecuteUpdateCount",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getID (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getID",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getInitialSize (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getInitialSize",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getLastCreateError (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getLastCreateError",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getLastCreateErrorTime (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getLastCreateErrorTime",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getLastError (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getLastError",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getLastErrorTime (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getLastErrorTime",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getMaxActive (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getMaxActive",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getMaxPoolPreparedStatementPerConnectionSize (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getMaxPoolPreparedStatementPerConnectionSize",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getMaxWait (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getMaxWait",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getMaxWaitThreadCount (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getMaxWaitThreadCount",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getMinIdle (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getMinIdle",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getName (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getName",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getPassword (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getPassword",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getPreparedStatementCount (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getPreparedStatementCount",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getQueryTimeout (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getQueryTimeout",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getRollbackCount (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getRollbackCount",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getStartTransactionCount (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getStartTransactionCount",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getTransactionHistogram (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getTransactionHistogram",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getTransactionHistogramValues (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getTransactionHistogramValues",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getTransactionQueryTimeout (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getTransactionQueryTimeout",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getUrl (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getUrl",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getUserPasswordVersion (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getUserPasswordVersion",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 370
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getUsername (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getUsername",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getValidConnectionCheckerClassName (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getValidConnectionCheckerClassName",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getValidationQuery (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getValidationQuery",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.getValidationQueryTimeout (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "getValidationQueryTimeout",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.hasOlderVersionUrlUserPasswordConnection (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "hasOlderVersionUrlUserPasswordConnection",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 370
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.incrementUserPasswordVersion (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "incrementUserPasswordVersion",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 370
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.initFromUrlOrProperties (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "initFromUrlOrProperties",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 2
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.isDefaultAutoCommit (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "isDefaultAutoCommit",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.isFailContinuous (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "isFailContinuous",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.isFailFast (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "isFailFast",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.isInitGlobalVariants (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "isInitGlobalVariants",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.isInitVariants (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "isInitVariants",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.isLogAbandoned (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "isLogAbandoned",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.isLowWaterLevel (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "isLowWaterLevel",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 370
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.isPoolPreparedStatements (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "isPoolPreparedStatements",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.isRemoveAbandoned (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "isRemoveAbandoned",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.isTestOnBorrow (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "isTestOnBorrow",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.isTestOnReturn (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "isTestOnReturn",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.isTestWhileIdle (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "isTestWhileIdle",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.isUseOracleImplicitCache (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "isUseOracleImplicitCache",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.isUseUnfairLock (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "isUseUnfairLock",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.recycleFilterChain (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "recycleFilterChain",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setAccessToUnderlyingConnectionAllowed (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setAccessToUnderlyingConnectionAllowed",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setBreakAfterAcquireFailure (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setBreakAfterAcquireFailure",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 372
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setClearFiltersEnable (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setClearFiltersEnable",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 2
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setConnectTimeout (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setConnectTimeout",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setConnectionErrorRetryAttempts (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setConnectionErrorRetryAttempts",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 370
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setConnectionInitSqls (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setConnectionInitSqls",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setConnectionProperties (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setConnectionProperties",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setCreateScheduler (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setCreateScheduler",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 16
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setDefaultAutoCommit (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setDefaultAutoCommit",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setDefaultCatalog (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setDefaultCatalog",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setDefaultReadOnly (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setDefaultReadOnly",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setDefaultTransactionIsolation (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setDefaultTransactionIsolation",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setDestroyScheduler (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setDestroyScheduler",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 16
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setDriverClassName (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setDriverClassName",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setExceptionSorter (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setExceptionSorter",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setFailFast (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setFailFast",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 2
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setFilters (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setFilters",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setInitGlobalVariants (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setInitGlobalVariants",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 2
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setInitVariants (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setInitVariants",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 2
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setInitialSize (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setInitialSize",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setKeepAliveBetweenTimeMillis (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setKeepAliveBetweenTimeMillis",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 2
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setLogAbandoned (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setLogAbandoned",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setMaxEvictableIdleTimeMillis (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setMaxEvictableIdleTimeMillis",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setMaxIdle (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setMaxIdle",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setMaxOpenPreparedStatements (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setMaxOpenPreparedStatements",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setMaxPoolPreparedStatementPerConnectionSize (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setMaxPoolPreparedStatementPerConnectionSize",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 2
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setMaxWait (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setMaxWait",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setMaxWaitThreadCount (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setMaxWaitThreadCount",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 2
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setMinEvictableIdleTimeMillis (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setMinEvictableIdleTimeMillis",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setMinIdle (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setMinIdle",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setName (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setName",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setNotFullTimeoutRetryCount (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setNotFullTimeoutRetryCount",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 2
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setNumTestsPerEvictionRun (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setNumTestsPerEvictionRun",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setPassword (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setPassword",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setPasswordCallback (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setPasswordCallback",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 16
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setPasswordCallbackClassName (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setPasswordCallbackClassName",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 16
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setPhyMaxUseCount (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setPhyMaxUseCount",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 2
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setPhyTimeoutMillis (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setPhyTimeoutMillis",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setProxyFilters (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setProxyFilters",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 16
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setQueryTimeout (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setQueryTimeout",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 370
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setRemoveAbandoned (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setRemoveAbandoned",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setRemoveAbandonedTimeout (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setRemoveAbandonedTimeout",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setSocketTimeout (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setSocketTimeout",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setTestOnBorrow (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setTestOnBorrow",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setTestOnReturn (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setTestOnReturn",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setTestWhileIdle (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setTestWhileIdle",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setTimeBetweenConnectErrorMillis (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setTimeBetweenConnectErrorMillis",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 370
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setTimeBetweenEvictionRunsMillis (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setTimeBetweenEvictionRunsMillis",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setTimeBetweenLogStatsMillis (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setTimeBetweenLogStatsMillis",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 2
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setTransactionQueryTimeout (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setTransactionQueryTimeout",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 370
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setUrl (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setUrl",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setUseUnfairLock (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setUseUnfairLock",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 2
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setUserCallback (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setUserCallback",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 16
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setUsername (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setUsername",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setValidationQuery (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setValidationQuery",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setValidationQueryTimeout (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "setValidationQueryTimeout",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.testConnectionInternal (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "testConnectionInternal",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.validateConnection (on a subtype of javax/naming/Referenceable)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "member": "validateConnection",
+   "error": "Error: class not found: com.alibaba.druid.pool.DruidAbstractDataSource",
+   "uses": 399
+  },
+  {
+   "label": "jvm-primitive com/alibaba/fastjson/JSONObject.adaptResultLive (on a subtype of java/lang/reflect/InvocationHandler)",
+   "owner": "com/alibaba/fastjson/JSONObject",
+   "member": "adaptResultLive",
+   "error": "Error: class not found: com.alibaba.fastjson.JSON",
+   "uses": 3
+  },
+  {
+   "label": "jvm-primitive com/alibaba/fastjson/JSONObject.parseObject (on a subtype of java/lang/reflect/InvocationHandler)",
+   "owner": "com/alibaba/fastjson/JSONObject",
+   "member": "parseObject",
+   "error": "Error: class not found: com.alibaba.fastjson.JSON",
+   "uses": 3
+  },
+  {
+   "label": "jvm-primitive com/alibaba/fastjson/JSONObject.toJSONString (on a subtype of java/lang/reflect/InvocationHandler)",
+   "owner": "com/alibaba/fastjson/JSONObject",
+   "member": "toJSONString",
+   "error": "Error: class not found: com.alibaba.fastjson.JSON",
+   "uses": 3
+  },
+  {
+   "label": "jvm-primitive com/alibaba/fastjson/JSONObject.toString (on a subtype of java/lang/reflect/InvocationHandler)",
+   "owner": "com/alibaba/fastjson/JSONObject",
+   "member": "toString",
+   "error": "Error: class not found: com.alibaba.fastjson.JSON",
+   "uses": 3
+  },
+  {
+   "label": "jvm-primitive com/alibaba/fastjson2/JSONObject.entrySet (on a subtype of java/lang/reflect/InvocationHandler)",
+   "owner": "com/alibaba/fastjson2/JSONObject",
+   "member": "entrySet",
+   "error": "Error: class not found: java.util.LinkedHashMap<java.lang.String,",
+   "uses": 990
+  },
+  {
+   "label": "jvm-primitive com/alibaba/fastjson2/JSONObject.equals (on a subtype of java/lang/reflect/InvocationHandler)",
+   "owner": "com/alibaba/fastjson2/JSONObject",
+   "member": "equals",
+   "error": "Error: class not found: java.util.LinkedHashMap<java.lang.String,",
+   "uses": 990
+  },
+  {
+   "label": "jvm-primitive com/alibaba/fastjson2/JSONObject.isEmpty (on a subtype of java/lang/reflect/InvocationHandler)",
+   "owner": "com/alibaba/fastjson2/JSONObject",
+   "member": "isEmpty",
+   "error": "Error: class not found: java.util.LinkedHashMap<java.lang.String,",
+   "uses": 990
+  },
+  {
+   "label": "jvm-primitive com/alibaba/fastjson2/JSONObject.keySet (on a subtype of java/lang/reflect/InvocationHandler)",
+   "owner": "com/alibaba/fastjson2/JSONObject",
+   "member": "keySet",
+   "error": "Error: class not found: java.util.LinkedHashMap<java.lang.String,",
+   "uses": 990
+  },
+  {
+   "label": "jvm-primitive com/alibaba/fastjson2/JSONObject.put (on a subtype of java/lang/reflect/InvocationHandler)",
+   "owner": "com/alibaba/fastjson2/JSONObject",
+   "member": "put",
+   "error": "Error: class not found: java.util.LinkedHashMap<java.lang.String,",
+   "uses": 990
+  },
+  {
+   "label": "jvm-primitive com/alibaba/fastjson2/JSONObject.putAll (on a subtype of java/lang/reflect/InvocationHandler)",
+   "owner": "com/alibaba/fastjson2/JSONObject",
+   "member": "putAll",
+   "error": "Error: class not found: java.util.LinkedHashMap<java.lang.String,",
+   "uses": 990
+  },
+  {
+   "label": "jvm-primitive com/alibaba/fastjson2/JSONObject.remove (on a subtype of java/lang/reflect/InvocationHandler)",
+   "owner": "com/alibaba/fastjson2/JSONObject",
+   "member": "remove",
+   "error": "Error: class not found: java.util.LinkedHashMap<java.lang.String,",
+   "uses": 476
+  },
+  {
+   "label": "jvm-primitive com/alibaba/fastjson2/JSONObject.size (on a subtype of java/lang/reflect/InvocationHandler)",
+   "owner": "com/alibaba/fastjson2/JSONObject",
+   "member": "size",
+   "error": "Error: class not found: java.util.LinkedHashMap<java.lang.String,",
+   "uses": 990
+  },
+  {
+   "label": "jvm-primitive com/google/common/reflect/Invokable$ConstructorInvokable.getDeclaringClass (on a subtype of java/lang/reflect/AnnotatedElement)",
+   "owner": "com/google/common/reflect/Invokable$ConstructorInvokable",
+   "member": "getDeclaringClass",
+   "error": "Error: class not found: com.google.common.reflect.Invokable<T,",
+   "uses": 357
+  },
+  {
+   "label": "jvm-primitive com/google/common/reflect/Invokable$MethodInvokable.getDeclaringClass (on a subtype of java/lang/reflect/AnnotatedElement)",
+   "owner": "com/google/common/reflect/Invokable$MethodInvokable",
+   "member": "getDeclaringClass",
+   "error": "Error: class not found: com.google.common.reflect.Invokable<T,",
+   "uses": 357
+  },
+  {
+   "label": "jvm-primitive com/google/common/reflect/Invokable$MethodInvokable.isFinal (on a subtype of java/lang/reflect/AnnotatedElement)",
+   "owner": "com/google/common/reflect/Invokable$MethodInvokable",
+   "member": "isFinal",
+   "error": "Error: class not found: com.google.common.reflect.Invokable<T,",
+   "uses": 357
+  },
+  {
+   "label": "jvm-primitive com/google/common/reflect/Invokable$MethodInvokable.isPrivate (on a subtype of java/lang/reflect/AnnotatedElement)",
+   "owner": "com/google/common/reflect/Invokable$MethodInvokable",
+   "member": "isPrivate",
+   "error": "Error: class not found: com.google.common.reflect.Invokable<T,",
+   "uses": 357
+  },
+  {
+   "label": "jvm-primitive com/google/common/reflect/Invokable$MethodInvokable.isStatic (on a subtype of java/lang/reflect/AnnotatedElement)",
+   "owner": "com/google/common/reflect/Invokable$MethodInvokable",
+   "member": "isStatic",
+   "error": "Error: class not found: com.google.common.reflect.Invokable<T,",
+   "uses": 357
+  },
+  {
+   "label": "jvm-primitive java/io/ObjectInputStream.<init> (method reference)",
+   "owner": "java/io/ObjectInputStream",
+   "member": "<init> (method reference)",
+   "error": "member absent",
+   "uses": 225
+  },
+  {
+   "label": "jvm-primitive java/lang/Class.getDeclaredMethods (method reference)",
+   "owner": "java/lang/Class",
+   "member": "getDeclaredMethods (method reference)",
+   "error": "member absent",
+   "uses": 225
+  },
+  {
+   "label": "jvm-primitive java/lang/ClassLoader.getSystemClassLoader (method reference)",
+   "owner": "java/lang/ClassLoader",
+   "member": "getSystemClassLoader (method reference)",
+   "error": "member absent",
+   "uses": 1217
+  },
+  {
+   "label": "jvm-primitive java/lang/foreign/Arena.allocateFrom",
+   "owner": "java/lang/foreign/Arena",
+   "member": "allocateFrom",
+   "error": "Error: class not found: java.lang.foreign.SegmentAllocator,java.lang.AutoCloseable",
+   "uses": 357
+  },
+  {
+   "label": "jvm-primitive java/lang/reflect/AccessibleObject.isAnnotationPresent (method reference)",
+   "owner": "java/lang/reflect/AccessibleObject",
+   "member": "isAnnotationPresent (method reference)",
+   "error": "member absent",
+   "uses": 1061
+  },
+  {
+   "label": "jvm-primitive java/lang/reflect/Field.getDeclaringClass (method reference)",
+   "owner": "java/lang/reflect/Field",
+   "member": "getDeclaringClass (method reference)",
+   "error": "member absent",
+   "uses": 990
+  },
+  {
+   "label": "jvm-primitive java/lang/reflect/Field.getName (method reference)",
+   "owner": "java/lang/reflect/Field",
+   "member": "getName (method reference)",
+   "error": "member absent",
+   "uses": 991
+  },
+  {
+   "label": "jvm-primitive java/lang/reflect/GenericArrayType.equals",
+   "owner": "java/lang/reflect/GenericArrayType",
+   "member": "equals",
+   "error": "member absent",
+   "uses": 371
+  },
+  {
+   "label": "jvm-primitive java/lang/reflect/GenericDeclaration.equals",
+   "owner": "java/lang/reflect/GenericDeclaration",
+   "member": "equals",
+   "error": "member absent",
+   "uses": 357
+  },
+  {
+   "label": "jvm-primitive java/lang/reflect/InvocationHandler.getClass",
+   "owner": "java/lang/reflect/InvocationHandler",
+   "member": "getClass",
+   "error": "member absent",
+   "uses": 370
+  },
+  {
+   "label": "jvm-primitive java/lang/reflect/Method.getDeclaringClass (method reference)",
+   "owner": "java/lang/reflect/Method",
+   "member": "getDeclaringClass (method reference)",
+   "error": "member absent",
+   "uses": 990
+  },
+  {
+   "label": "jvm-primitive java/lang/reflect/Method.getName (method reference)",
+   "owner": "java/lang/reflect/Method",
+   "member": "getName (method reference)",
+   "error": "member absent",
+   "uses": 2051
+  },
+  {
+   "label": "jvm-primitive java/lang/reflect/Method.getParameterTypes (method reference)",
+   "owner": "java/lang/reflect/Method",
+   "member": "getParameterTypes (method reference)",
+   "error": "member absent",
+   "uses": 990
+  },
+  {
+   "label": "jvm-primitive java/lang/reflect/Method.toString (method reference)",
+   "owner": "java/lang/reflect/Method",
+   "member": "toString (method reference)",
+   "error": "member absent",
+   "uses": 226
+  },
+  {
+   "label": "jvm-primitive java/lang/reflect/ParameterizedType.equals",
+   "owner": "java/lang/reflect/ParameterizedType",
+   "member": "equals",
+   "error": "member absent",
+   "uses": 371
+  },
+  {
+   "label": "jvm-primitive java/lang/reflect/ParameterizedType.getActualTypeArguments (method reference)",
+   "owner": "java/lang/reflect/ParameterizedType",
+   "member": "getActualTypeArguments (method reference)",
+   "error": "member absent",
+   "uses": 990
+  },
+  {
+   "label": "jvm-primitive java/lang/reflect/ParameterizedType.getOwnerType (method reference)",
+   "owner": "java/lang/reflect/ParameterizedType",
+   "member": "getOwnerType (method reference)",
+   "error": "member absent",
+   "uses": 990
+  },
+  {
+   "label": "jvm-primitive java/lang/reflect/ParameterizedType.getRawType (method reference)",
+   "owner": "java/lang/reflect/ParameterizedType",
+   "member": "getRawType (method reference)",
+   "error": "member absent",
+   "uses": 990
+  },
+  {
+   "label": "jvm-primitive java/lang/reflect/Type.equals",
+   "owner": "java/lang/reflect/Type",
+   "member": "equals",
+   "error": "member absent",
+   "uses": 371
+  },
+  {
+   "label": "jvm-primitive java/lang/reflect/Type.toString",
+   "owner": "java/lang/reflect/Type",
+   "member": "toString",
+   "error": "member absent",
+   "uses": 805
+  },
+  {
+   "label": "jvm-primitive java/lang/reflect/TypeVariable.equals",
+   "owner": "java/lang/reflect/TypeVariable",
+   "member": "equals",
+   "error": "Error: class not found: java.lang.reflect.GenericDeclaration>",
+   "uses": 1431
+  },
+  {
+   "label": "jvm-primitive java/lang/reflect/WildcardType.equals",
+   "owner": "java/lang/reflect/WildcardType",
+   "member": "equals",
+   "error": "member absent",
+   "uses": 371
+  },
+  {
+   "label": "jvm-primitive java/util/ServiceLoader.forEach",
+   "owner": "java/util/ServiceLoader",
+   "member": "forEach",
+   "error": "Error: class not found: java.lang.Iterable<S>",
+   "uses": 2285
+  },
+  {
+   "label": "jvm-primitive java/util/ServiceLoader.iterator (method reference)",
+   "owner": "java/util/ServiceLoader",
+   "member": "iterator (method reference)",
+   "error": "Error: class not found: java.lang.Iterable<S>",
+   "uses": 53
+  },
+  {
+   "label": "jvm-primitive java/util/ServiceLoader.spliterator",
+   "owner": "java/util/ServiceLoader",
+   "member": "spliterator",
+   "error": "Error: class not found: java.lang.Iterable<S>",
+   "uses": 1
+  },
+  {
+   "label": "jvm-primitive javax/management/AttributeList.get",
+   "owner": "javax/management/AttributeList",
+   "member": "get",
+   "error": "Error: class not found: java.util.ArrayList<java.lang.Object>",
+   "uses": 7
+  },
+  {
+   "label": "jvm-primitive org/apache/commons/dbcp2/BasicDataSource.getUserName (on a subtype of javax/management/MBeanRegistration)",
+   "owner": "org/apache/commons/dbcp2/BasicDataSource",
+   "member": "getUserName",
+   "error": "Error: class not found: javax.sql.CommonDataSource,java.sql.Wrapper",
+   "uses": 1061
+  }
+ ],
+ "subtype_note_not_a_supertype": [
+  {
+   "label": "jvm-primitive cn/hutool/extra/template/engine/jetbrick/JetbrickTemplate$1.<init> (on a subtype of java/lang/reflect/Type)",
+   "owner": "cn/hutool/extra/template/engine/jetbrick/JetbrickTemplate$1",
+   "note": "java/lang/reflect/Type",
+   "uses": 2
+  },
+  {
+   "label": "jvm-primitive cn/hutool/extra/template/engine/rythm/RythmTemplate$1.<init> (on a subtype of java/lang/reflect/Type)",
+   "owner": "cn/hutool/extra/template/engine/rythm/RythmTemplate$1",
+   "note": "java/lang/reflect/Type",
+   "uses": 2
+  },
+  {
+   "label": "jvm-primitive cn/hutool/extra/template/engine/thymeleaf/ThymeleafTemplate$1.<init> (on a subtype of java/lang/reflect/Type)",
+   "owner": "cn/hutool/extra/template/engine/thymeleaf/ThymeleafTemplate$1",
+   "note": "java/lang/reflect/Type",
+   "uses": 2
+  },
+  {
+   "label": "jvm-primitive cn/hutool/extra/template/engine/velocity/VelocityTemplate$1.<init> (on a subtype of java/lang/reflect/Type)",
+   "owner": "cn/hutool/extra/template/engine/velocity/VelocityTemplate$1",
+   "note": "java/lang/reflect/Type",
+   "uses": 2
+  },
+  {
+   "label": "jvm-primitive cn/hutool/extra/template/engine/wit/WitTemplate$1.<init> (on a subtype of java/lang/reflect/Type)",
+   "owner": "cn/hutool/extra/template/engine/wit/WitTemplate$1",
+   "note": "java/lang/reflect/Type",
+   "uses": 2
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setAsyncInit (on a subtype of javax/naming/Referenceable) (method reference)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "note": "javax/naming/Referenceable) (method reference",
+   "uses": 397
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setKeepAlive (on a subtype of javax/naming/Referenceable) (method reference)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "note": "javax/naming/Referenceable) (method reference",
+   "uses": 397
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setKillWhenSocketReadTimeout (on a subtype of javax/naming/Referenceable) (method reference)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "note": "javax/naming/Referenceable) (method reference",
+   "uses": 397
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setMaxActive (on a subtype of javax/naming/Referenceable) (method reference)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "note": "javax/naming/Referenceable) (method reference",
+   "uses": 397
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setPoolPreparedStatements (on a subtype of javax/naming/Referenceable) (method reference)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "note": "javax/naming/Referenceable) (method reference",
+   "uses": 397
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setResetStatEnable (on a subtype of javax/naming/Referenceable) (method reference)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "note": "javax/naming/Referenceable) (method reference",
+   "uses": 397
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/pool/DruidDataSource.setUseGlobalDataSourceStat (on a subtype of javax/naming/Referenceable) (method reference)",
+   "owner": "com/alibaba/druid/pool/DruidDataSource",
+   "note": "javax/naming/Referenceable) (method reference",
+   "uses": 397
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/wall/WallFilter.lambda$initWallProviderWithSPI$0 (on a subtype of javax/management/NotificationBroadcasterSupport) (method reference)",
+   "owner": "com/alibaba/druid/wall/WallFilter",
+   "note": "javax/management/NotificationBroadcasterSupport) (method reference",
+   "uses": 397
+  },
+  {
+   "label": "jvm-primitive com/alibaba/druid/wall/WallFilter.lambda$initWallProviderWithSPI$1 (on a subtype of javax/management/NotificationBroadcasterSupport) (method reference)",
+   "owner": "com/alibaba/druid/wall/WallFilter",
+   "note": "javax/management/NotificationBroadcasterSupport) (method reference",
+   "uses": 397
+  },
+  {
+   "label": "jvm-primitive com/alibaba/nacos/plugin/datasource/proxy/MapperProxy.lambda$createSingleProxy$0 (on a subtype of java/lang/reflect/InvocationHandler) (method reference)",
+   "owner": "com/alibaba/nacos/plugin/datasource/proxy/MapperProxy",
+   "note": "java/lang/reflect/InvocationHandler) (method reference",
+   "uses": 448
+  },
+  {
+   "label": "jvm-primitive com/google/common/reflect/Invokable$ConstructorInvokable.<init> (on a subtype of java/lang/reflect/AnnotatedElement)",
+   "owner": "com/google/common/reflect/Invokable$ConstructorInvokable",
+   "note": "java/lang/reflect/AnnotatedElement",
+   "uses": 357
+  },
+  {
+   "label": "jvm-primitive com/google/common/reflect/Invokable$ConstructorInvokable.getDeclaringClass (on a subtype of java/lang/reflect/AnnotatedElement)",
+   "owner": "com/google/common/reflect/Invokable$ConstructorInvokable",
+   "note": "java/lang/reflect/AnnotatedElement",
+   "uses": 357
+  },
+  {
+   "label": "jvm-primitive com/google/common/reflect/Invokable$ConstructorInvokable.getGenericExceptionTypes (on a subtype of java/lang/reflect/AnnotatedElement)",
+   "owner": "com/google/common/reflect/Invokable$ConstructorInvokable",
+   "note": "java/lang/reflect/AnnotatedElement",
+   "uses": 357
+  },
+  {
+   "label": "jvm-primitive com/google/common/reflect/Invokable$ConstructorInvokable.getGenericParameterTypes (on a subtype of java/lang/reflect/AnnotatedElement)",
+   "owner": "com/google/common/reflect/Invokable$ConstructorInvokable",
+   "note": "java/lang/reflect/AnnotatedElement",
+   "uses": 357
+  },
+  {
+   "label": "jvm-primitive com/google/common/reflect/Invokable$ConstructorInvokable.getGenericReturnType (on a subtype of java/lang/reflect/AnnotatedElement)",
+   "owner": "com/google/common/reflect/Invokable$ConstructorInvokable",
+   "note": "java/lang/reflect/AnnotatedElement",
+   "uses": 357
+  },
+  {
+   "label": "jvm-primitive com/google/common/reflect/Invokable$ConstructorInvokable.mayNeedHiddenThis (on a subtype of java/lang/reflect/AnnotatedElement)",
+   "owner": "com/google/common/reflect/Invokable$ConstructorInvokable",
+   "note": "java/lang/reflect/AnnotatedElement",
+   "uses": 357
+  },
+  {
+   "label": "jvm-primitive com/google/common/reflect/Invokable$MethodInvokable.<init> (on a subtype of java/lang/reflect/AnnotatedElement)",
+   "owner": "com/google/common/reflect/Invokable$MethodInvokable",
+   "note": "java/lang/reflect/AnnotatedElement",
+   "uses": 357
+  },
+  {
+   "label": "jvm-primitive com/google/common/reflect/Invokable$MethodInvokable.getDeclaringClass (on a subtype of java/lang/reflect/AnnotatedElement)",
+   "owner": "com/google/common/reflect/Invokable$MethodInvokable",
+   "note": "java/lang/reflect/AnnotatedElement",
+   "uses": 357
+  },
+  {
+   "label": "jvm-primitive com/google/common/reflect/Invokable$MethodInvokable.getGenericExceptionTypes (on a subtype of java/lang/reflect/AnnotatedElement)",
+   "owner": "com/google/common/reflect/Invokable$MethodInvokable",
+   "note": "java/lang/reflect/AnnotatedElement",
+   "uses": 357
+  },
+  {
+   "label": "jvm-primitive com/google/common/reflect/Invokable$MethodInvokable.getGenericParameterTypes (on a subtype of java/lang/reflect/AnnotatedElement)",
+   "owner": "com/google/common/reflect/Invokable$MethodInvokable",
+   "note": "java/lang/reflect/AnnotatedElement",
+   "uses": 357
+  },
+  {
+   "label": "jvm-primitive com/google/common/reflect/Invokable$MethodInvokable.getGenericReturnType (on a subtype of java/lang/reflect/AnnotatedElement)",
+   "owner": "com/google/common/reflect/Invokable$MethodInvokable",
+   "note": "java/lang/reflect/AnnotatedElement",
+   "uses": 357
+  },
+  {
+   "label": "jvm-primitive com/google/common/reflect/Invokable$MethodInvokable.isFinal (on a subtype of java/lang/reflect/AnnotatedElement)",
+   "owner": "com/google/common/reflect/Invokable$MethodInvokable",
+   "note": "java/lang/reflect/AnnotatedElement",
+   "uses": 357
+  },
+  {
+   "label": "jvm-primitive com/google/common/reflect/Invokable$MethodInvokable.isPrivate (on a subtype of java/lang/reflect/AnnotatedElement)",
+   "owner": "com/google/common/reflect/Invokable$MethodInvokable",
+   "note": "java/lang/reflect/AnnotatedElement",
+   "uses": 357
+  },
+  {
+   "label": "jvm-primitive com/google/common/reflect/Invokable$MethodInvokable.isStatic (on a subtype of java/lang/reflect/AnnotatedElement)",
+   "owner": "com/google/common/reflect/Invokable$MethodInvokable",
+   "note": "java/lang/reflect/AnnotatedElement",
+   "uses": 357
+  },
+  {
+   "label": "jvm-primitive org/apache/catalina/connector/Connector.setEncodedSolidusHandling (on a subtype of javax/management/MBeanRegistration)",
+   "owner": "org/apache/catalina/connector/Connector",
+   "note": "javax/management/MBeanRegistration",
+   "uses": 453
+  },
+  {
+   "label": "jvm-primitive org/apache/commons/dbcp2/BasicDataSource.lambda$getConnection$0 (on a subtype of javax/management/MBeanRegistration) (method reference)",
+   "owner": "org/apache/commons/dbcp2/BasicDataSource",
+   "note": "javax/management/MBeanRegistration) (method reference",
+   "uses": 1061
+  },
+  {
+   "label": "jvm-primitive org/apache/commons/dbcp2/BasicDataSource.lambda$setConnectionInitSqls$1 (on a subtype of javax/management/MBeanRegistration) (method reference)",
+   "owner": "org/apache/commons/dbcp2/BasicDataSource",
+   "note": "javax/management/MBeanRegistration) (method reference",
+   "uses": 1061
+  },
+  {
+   "label": "jvm-primitive org/apache/commons/dbcp2/BasicDataSource.lambda$setConnectionProperties$2 (on a subtype of javax/management/MBeanRegistration) (method reference)",
+   "owner": "org/apache/commons/dbcp2/BasicDataSource",
+   "note": "javax/management/MBeanRegistration) (method reference",
+   "uses": 1061
+  },
+  {
+   "label": "jvm-primitive org/apache/commons/dbcp2/BasicDataSource.lambda$setConnectionProperties$3 (on a subtype of javax/management/MBeanRegistration) (method reference)",
+   "owner": "org/apache/commons/dbcp2/BasicDataSource",
+   "note": "javax/management/MBeanRegistration) (method reference",
+   "uses": 1061
+  },
+  {
+   "label": "jvm-primitive org/apache/commons/dbcp2/BasicDataSource.lambda$setDisconnectionIgnoreSqlCodes$4 (on a subtype of javax/management/MBeanRegistration) (method reference)",
+   "owner": "org/apache/commons/dbcp2/BasicDataSource",
+   "note": "javax/management/MBeanRegistration) (method reference",
+   "uses": 1061
+  },
+  {
+   "label": "jvm-primitive org/apache/commons/dbcp2/BasicDataSource.lambda$setDisconnectionSqlCodes$5 (on a subtype of javax/management/MBeanRegistration) (method reference)",
+   "owner": "org/apache/commons/dbcp2/BasicDataSource",
+   "note": "javax/management/MBeanRegistration) (method reference",
+   "uses": 1061
+  },
+  {
+   "label": "jvm-primitive org/apache/jmeter/engine/RemoteJMeterEngineImpl.lambda$rexit$0 (on a subtype of java/rmi/server/UnicastRemoteObject) (method reference)",
+   "owner": "org/apache/jmeter/engine/RemoteJMeterEngineImpl",
+   "note": "java/rmi/server/UnicastRemoteObject) (method reference",
+   "uses": 1061
+  },
+  {
+   "label": "jvm-primitive org/redisson/remote/AsyncRemoteProxy$1.<init> (on a subtype of java/lang/reflect/InvocationHandler)",
+   "owner": "org/redisson/remote/AsyncRemoteProxy$1",
+   "note": "java/lang/reflect/InvocationHandler",
+   "uses": 3
+  }
+ ],
+ "subtype_note_unchecked_because_class_missing": [],
+ "library_classes_missing": [],
+ "old_referenceable_resetStat_label_present": false
+}

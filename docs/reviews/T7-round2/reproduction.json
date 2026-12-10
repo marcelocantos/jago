@@ -1,0 +1,80 @@
+{
+  "frozen_tree": "/Volumes/Storage/worktrees/jago-review-census-r2",
+  "frozen_head": "81b24b20",
+  "census_documents_generated_at": "69e017f8",
+  "pack_commit_that_models_the_dropped_members": "5cad6671",
+  "pack_commit_is_ancestor_of_frozen_head": true,
+  "pack_commit_is_ancestor_of_69e017f8": false,
+  "jdk": "/Volumes/Storage/worktrees/jago-jdk25/jdk/Contents/Home",
+  "work_directory": "/Volumes/Storage/worktrees/jago-t7-r2/work-real",
+  "output_directory": "/Volumes/Storage/worktrees/jago-t7-r2/out-real",
+  "parallelism": 2,
+  "byte_identical": [
+    "services/eladmin.json",
+    "services/kkfileview.json",
+    "services/litemall.json",
+    "services/mall-admin.json",
+    "services/mall-portal.json",
+    "services/metersphere.json",
+    "services/nacos.json",
+    "services/shenyu.json",
+    "services/spring-petclinic-rest.json",
+    "services/spring-petclinic.json",
+    "services/wvp-gb28181-pro.json"
+  ],
+  "byte_different": [
+    "report.json",
+    "report.md",
+    "services/reitti.json",
+    "services/ruoyi.json"
+  ],
+  "rerun_totals": {
+    "services_measured": 13,
+    "operations": 3544,
+    "write_operations": 1904,
+    "distinct_blockers": 4072,
+    "open_sites": 165615,
+    "operations_closing": 0,
+    "write_operations_closing": 0
+  },
+  "rerun_verdict": {
+    "common_blockers": 364,
+    "operations_closing_with_common_supported": 1,
+    "write_operations_closing_with_common_supported": 0,
+    "operations_closing_with_common_supported_own_call_tree_only": 229,
+    "write_operations_closing_with_common_supported_own_call_tree_only": 119,
+    "blockers_covering_half_of_uses": 761,
+    "blockers_needed_for_half_of_operations": 2862,
+    "blockers_needed_for_half_of_writes": 2862,
+    "dense_head": false,
+    "lane_ladder_fails_as_headline": true
+  },
+  "committed_verdict_integers_that_moved": {
+    "distinct_blockers": [4077, 4072],
+    "open_sites": [165620, 165615],
+    "blockers_covering_half_of_uses": [762, 761],
+    "blockers_needed_for_half_of_operations": [2867, 2862],
+    "blockers_needed_for_half_of_writes": [2867, 2862]
+  },
+  "blockers_present_in_committed_census_absent_from_rerun": {
+    "reitti": [
+      "framework-member org/springframework/security/config/annotation/web/configurers/FormLoginConfigurer.loginPage(Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/configurers/FormLoginConfigurer;",
+      "framework-member org/springframework/security/config/annotation/web/configurers/FormLoginConfigurer.successHandler(Lorg/springframework/security/web/authentication/AuthenticationSuccessHandler;)Lorg/springframework/security/config/annotation/web/configurers/AbstractAuthenticationFilterConfigurer;",
+      "framework-type org/springframework/security/config/annotation/web/configurers/AbstractAuthenticationFilterConfigurer",
+      "framework-type org/springframework/security/web/authentication/AuthenticationSuccessHandler"
+    ],
+    "ruoyi": [
+      "framework-member org/springframework/security/config/annotation/web/configurers/FormLoginConfigurer.loginPage(Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/configurers/FormLoginConfigurer;",
+      "framework-member org/springframework/security/config/annotation/web/configurers/FormLoginConfigurer.permitAll()Lorg/springframework/security/config/annotation/web/configurers/AbstractAuthenticationFilterConfigurer;",
+      "framework-member org/springframework/security/config/annotation/web/configurers/FormLoginConfigurer.successHandler(Lorg/springframework/security/web/authentication/AuthenticationSuccessHandler;)Lorg/springframework/security/config/annotation/web/configurers/AbstractAuthenticationFilterConfigurer;",
+      "framework-type org/springframework/security/config/annotation/web/configurers/AbstractAuthenticationFilterConfigurer",
+      "framework-type org/springframework/security/web/authentication/AuthenticationSuccessHandler"
+    ]
+  },
+  "blockers_present_in_rerun_absent_from_committed_census": [],
+  "operations_with_a_different_blocker_list": {
+    "reitti": 284,
+    "ruoyi": 355
+  },
+  "note": "A first run whose work directory was symlinks into the cache is not this result. filepath.WalkDir does not follow symlinks, so ProjectClasses was empty and AdoptClasses adopted nothing. That run is discarded."
+}

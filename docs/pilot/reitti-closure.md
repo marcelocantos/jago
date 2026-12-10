@@ -98,3 +98,43 @@ None.
 
 - spring-web: `org.springframework.web.server.ResponseStatusException`
 
+## The handler's own code against the code around it
+
+A blocker is cross-cutting when every use of it is in code Spring applies to the operation (a filter, the security configuration, an advice, a bean method whose product the framework consumes) and none is in the handler's own call tree.
+
+| Operation | Blockers | In the handler's call tree | Cross-cutting only |
+|---|---|---|---|
+| `POST /settings/users` | 95 | 12 | 83 |
+| `POST /settings/users/{userId}/delete` | 93 | 10 | 83 |
+| `GET /api/v1/visits` | 94 | 5 | 89 |
+
+In the write's own call tree:
+
+- `tools.jackson.databind.ObjectMapper` in `ProcessedVisitJdbcService`
+- `tools.jackson.core.type.TypeReference` in `NotificationJdbcService`
+- `org.springframework.web.servlet.LocaleResolver` in `UserSettingsController`
+- `org.springframework.context.MessageSource` in `I18nService`
+- `org.springframework.web.multipart.MultipartFile` in `UserSettingsController`
+- `org.springframework.ui.Model` in `UserSettingsController`
+- `org.springframework.util.StringUtils` in `UserSettingsController`
+- `org.springframework.cache.annotation.Cacheable` in `UserJdbcService`
+- `org.springframework.context.i18n.LocaleContextHolder` in `I18nService`
+- `org.springframework.core.io.ClassPathResource` in `UserSettingsController`
+- `org.springframework.cache.annotation.CacheEvict` in `UserSettingsJdbcService`
+- `tools.jackson.core.JacksonException` in `ProcessedVisitJdbcService$1`
+
+Where the write's cross-cutting blockers are first met, by application class:
+
+`SecurityConfig` 14, `CustomOidcUserService` 10, `AppConfig` 7, `SetupFilter` 6, `OidcSecurityConfiguration` 6, `WebConfig` 4, `ClearCacheOnStartupListener` 4, `UserSseEmitterService` 4, `QuartzConfig` 3, `RedisSocketConnectionConfiguration` 3, `MapLibreMapStylesService` 3, `NotificationService` 2, `CustomErrorController` 2, `FlywayCustomizer` 2, `MagicLinkAuthenticationFilter` 2, `CsrfCookieFilter` 2, `QuartzConfig$AutowiringSpringBeanJobFactory` 2, `ReittiIntegrationService` 2, `CustomAuthenticationSuccessHandler` 1, `MapStyleControllerAdvice` 1, `NotificationConfig` 1, `SsoSafeTokenBasedRememberMeServices` 1, `VersionService` 1.
+
+Some of these classes act on every request (`SecurityConfig`,
+`SetupFilter`, `CsrfCookieFilter`, `MagicLinkAuthenticationFilter`,
+`WebConfig`, `MapStyleControllerAdvice`, the remember-me services).
+Others act at startup or in the background (`FlywayCustomizer`,
+`QuartzConfig`, `ClearCacheOnStartupListener`,
+`RedisSocketConnectionConfiguration`); the closure counts them because
+the framework, not the application, consumes what they produce, and
+the analysis does not yet tell a request-time consumer from a
+startup-time one. That makes the count an upper bound.
+
+Across the service's 295 operations, 3 have no blocker in their own call tree; all 295 have at least 45 once the cross-cutting code is counted.

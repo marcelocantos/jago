@@ -73,6 +73,12 @@ oracle-selftest-concurrent: oracle-fixture oracle-bin
 oracle-selftest-concurrent-loaded: oracle-fixture oracle-bin
 	JAVA_HOME="$(ORACLE_JAVA_HOME)" ORACLE_BIN="$(ORACLE_BIN)" ORACLE_LOAD=1 oracle/selftest-concurrent.sh "$(ORACLE_SCRATCH)"
 
+# The whole gate series as one job: five concurrent self-tests (two
+# beside a deliberate load) and the full self-test, in waves of two.
+.PHONY: oracle-gate-series
+oracle-gate-series: oracle-fixture oracle-bin
+	JAVA_HOME="$(ORACLE_JAVA_HOME)" ORACLE_BIN="$(ORACLE_BIN)" oracle/gate-series.sh "$(ORACLE_SCRATCH)"
+
 # Lombok and MapStruct for the front end's annotation-processor test.
 # They are fetched into a scratch directory, never into the repository.
 APT_LIBS := $(shell scratch-root)/jago-apt-libs

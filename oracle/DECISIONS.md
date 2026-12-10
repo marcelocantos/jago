@@ -505,9 +505,13 @@ timeout):
   30s; any of them would change what a run records (an event missing, a
   502 for a 201) only when the machine was slow. They are now 10s and
   30s (producer request and delivery, `max.block.ms` 30s), 30s (risk
-  read; connect 10s) and 120s (pool). No case relies on any of them
-  expiring except `broker-down`, which outlasts the delivery timeout by
-  15s after the answer.
+  read; connect 10s) and 120s (pool). Two more showed up in the first
+  gate runs at a load average of 300 to 1000, each making a reference
+  case an error (never a pass): the producer's metadata warm-up at start
+  (60s, now 300s) and pgjdbc's connection timeout (10s by default, now
+  120s; the fixture now logs the cause of a store failure it maps to
+  503). No case relies on any of them expiring except `broker-down`,
+  which outlasts the delivery timeout by 15s after the answer.
 - Bounds that expire under load make a run an error, never a pass, but a
   gate that errors under load is no gate. The fixture's stands now allow
   600s to start and 60s to stop, and the suite 120s per request,

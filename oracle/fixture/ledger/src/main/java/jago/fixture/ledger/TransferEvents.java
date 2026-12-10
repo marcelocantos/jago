@@ -36,7 +36,8 @@ import jago.fixture.ledger.Model.Transfer;
 @Component
 public class TransferEvents implements SmartInitializingSingleton {
     private static final Logger log = LoggerFactory.getLogger(TransferEvents.class);
-    private static final Duration WARM_UP_LIMIT = Duration.ofSeconds(60);
+    // Generous: on a loaded machine the broker took over a minute to give metadata (D21).
+    private static final Duration WARM_UP_LIMIT = Duration.ofSeconds(300);
     private final KafkaTemplate<String, String> kafka;
     private final ObjectMapper json;
     private final LedgerProperties props;

@@ -6,6 +6,7 @@ package jago.fixture.ledger;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -65,6 +66,8 @@ public class ErrorMapping {
 
     @ExceptionHandler({DataAccessException.class, TransactionException.class})
     ResponseEntity<Map<String, Object>> storage(Exception e) {
+        // Logged: a store failure the oracle did not induce must be explainable from the log.
+        LoggerFactory.getLogger(ErrorMapping.class).warn("storage failure mapped to 503: {}", e.toString());
         return body(HttpStatus.SERVICE_UNAVAILABLE, "storage_unavailable", "the ledger store did not confirm the operation");
     }
 

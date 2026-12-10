@@ -224,3 +224,28 @@ Java service answers (any status) on `-ready`, so a readiness probe
 through the binary means both are up. Either process exiting stops the
 other. The context path for the probe is not read from the
 application's properties; the stand names the full path.
+
+## G15. A condition assertion names the keys its condition reads
+
+**Question.** An assertion fixes an opaque condition's value for the
+whole region; nothing stops a configuration from changing what the
+condition would read.
+
+**What was measured.** The T8 check on the seeded application:
+`ExclaimCondition` reads `seed.quiet`; with the assertion `holds: true`
+and `--seed.quiet=true`, the binary registered `exclaim` where Spring
+registered `period`.
+
+**Choice.** An assertion's answer may carry `keys:`, each key with the
+values for which it holds (`(unset)` for absent). The build adds them to
+the constrained keys and the binary refuses any other value at startup,
+naming the key and the allowed set. The keys are part of the risky
+claim: the reviewer who accepts the assertion accepts the list.
+`--jago.beans` applies the region check before printing, so a refused
+configuration prints no beans.
+
+**Alternative.** Translating the condition class to run at startup
+(principles section 4's first option): the better answer where the
+condition's code closes.
+
+**Reversal cost.** Low.

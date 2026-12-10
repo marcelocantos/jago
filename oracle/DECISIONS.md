@@ -419,3 +419,10 @@ Each of these is shown in the report (`lenient` per case, or `info`):
   semantic (D8, D9).
 - `numbers: value`, `sqlMode: writes` and `compareStartup: false`, when
   a suite chooses them.
+- Not shown, because nothing a client or another service sees depends
+  on them: the text of a database error (its SQLSTATE is compared; the
+  message is the server's own), connection numbers and prepared-statement
+  names (pool and driver choices), whether a statement used the simple
+  or extended protocol (a statement with its values written into its
+  text already differs by text), and the kind of a transport failure
+  beyond refused, closed or timed out.

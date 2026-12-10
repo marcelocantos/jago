@@ -443,7 +443,10 @@ func cmdSelfCheck(args []string, stdout io.Writer) (int, error) {
 			bad++
 		}
 		on := ""
-		if m.On != "" && m.On != m.Channel {
+		switch {
+		case m.On != "" && m.Channel == "semantic":
+			on = " (reported on " + m.On + ")"
+		case m.On != "" && m.On != m.Channel:
 			on = " (reported on " + m.On + " instead)"
 		}
 		fmt.Fprintf(stdout, "%s %-30s %-9s %s%s\n", status, m.Case, m.Channel, m.What, on)

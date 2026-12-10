@@ -602,6 +602,36 @@ func config3(m *Mapper, cfg *rt.Config) []featureGroup {
 	}
 }
 
+// bound reports whether the JDK binding supplies a value type.
+func (b *builder) bound(kind rt.Kind) bool {
+	j := b.jdk
+	switch kind {
+	case rt.KindBigInteger:
+		return j.BigInteger.Make != nil
+	case rt.KindBigDecimal:
+		return j.BigDecimal.Make != nil
+	case rt.KindLocalDate:
+		return j.LocalDate.Make != nil
+	case rt.KindLocalTime:
+		return j.LocalTime.Make != nil
+	case rt.KindLocalDateTime:
+		return j.LocalDateTime.Make != nil
+	case rt.KindInstant:
+		return j.Instant.Make != nil
+	case rt.KindOffsetDateTime:
+		return j.OffsetDateTime.Make != nil
+	case rt.KindZonedDateTime:
+		return j.ZonedDateTime.Make != nil
+	case rt.KindDate:
+		return j.Date.Make != nil
+	case rt.KindDuration:
+		return j.Duration.Make != nil
+	case rt.KindUUID:
+		return j.UUID.Make != nil
+	}
+	return true
+}
+
 func include(name string) (rt.Include, error) {
 	switch name {
 	case "ALWAYS", "USE_DEFAULTS", "":
@@ -738,6 +768,9 @@ func (b *builder) build(key string) {
 		t.Kind, t.Boxed = s.kind, s.boxed
 		checkSer(s.ser...)
 		checkDeser(s.deser...)
+		if !b.bound(s.kind) {
+			both(unsupported(key, "the Java runtime binding has no %s", info.Raw))
+		}
 	case "enum":
 		b.enum(key, info, t)
 		checkSer(jacksonSer+"std.EnumSerializer", jacksonSer+"std.JsonValueSerializer")

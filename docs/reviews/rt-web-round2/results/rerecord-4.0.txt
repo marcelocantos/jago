@@ -1,0 +1,19 @@
+Boot 4.0.2 re-record, same recorder and the same fifteen profiles.
+Lib: /Volumes/Storage/worktrees/jago-review-web-r2g-build/recorder-4.0.2/install/recorder/lib (47 jars).
+Output: /Volumes/Storage/worktrees/jago-review-web-r2g-record40.
+Exit 0. jackson-zone skipped: its properties are Boot 3's.
+recorded 211 exchanges and cases over 15 profiles. HTTP exchanges: 211.
+
+After ISO-8601 timestamps, the whitelabel created date, and gzip bodies
+are normalised, every exchange matches the committed boot-4.0 fixtures.
+The only other difference is witness-validation.json cascaded bits on
+PartDto.notes and ThingDto.parts, the same flip as Boot 3.5.
+
+422, measured on the fresh reasons profile and on two requests that are
+not in that list:
+  GET /err/rse?code=422                         JSON error "Unprocessable Content"
+  GET /err/rse?code=422&reason=nope             same, in the fixture, matches
+  GET /err/rse?code=422&reason=custom-phrase    JSON error still "Unprocessable Content"
+  GET /err/rse?code=422  Accept: text/html      whitelabel "type=Unprocessable Content, status=422"
+The status line Tomcat sends is "HTTP/1.1 422 " with no reason phrase.
+Boot 3.5's fresh reasons body says "Unprocessable Entity".

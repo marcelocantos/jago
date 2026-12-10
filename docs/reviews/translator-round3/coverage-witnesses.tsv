@@ -1,0 +1,61 @@
+member	family	trace	operation	result
+java/util/concurrent/BlockingQueue.offer(Ljava/lang/Object;JLjava/util/concurrent/TimeUnit;)Z	concurrent	trace-1.txt.gz	#46 q.offer(Aa, 0 ms)	  -> true
+java/util/concurrent/BlockingQueue.poll(JLjava/util/concurrent/TimeUnit;)Ljava/lang/Object;	concurrent	trace-1.txt.gz	#416 q empty: poll with timeout 0	  -> null
+java/util/concurrent/ConcurrentHashMap.contains(Ljava/lang/Object;)Z	concurrent	trace-1.txt.gz	#145 contains(v1)	  -> false
+java/util/concurrent/BlockingQueue.put(Ljava/lang/Object;)V	concurrent	trace-1.txt.gz	#12 q.put(k27)	  = [k27]
+java/util/concurrent/BlockingQueue.drainTo(Ljava/util/Collection;)I	concurrent	trace-1.txt.gz	#373 q.drainTo(list)	  -> 4 [BB, BB, a, 5]
+java/lang/Math.signum(D)D	numbers	trace-1.txt.gz	#52 abs/signum/copySign/ulp 4.503599627370497E15/4330000000000001 0.561621246544598/3fe1f8cd1ed4baca	  -> 4.503599627370497E15/4330000000000001 1.0/3ff0000000000000 4.503599627370497E15/4330000000000001 1.0/3ff0000000000000 4.503599627370497E15/4330000000000001 4.5035996E15/59800000 1.0/3f800000
+java/lang/Character.getNumericValue(C)I	strings	trace-1.txt.gz	#5 '"\u0663"'(1635) conversions	  -> 1635 1635 3 3 25350 1635
+java/lang/Double.valueOf(D)Ljava/lang/Double;	numbers	trace-1.txt.gz	#10 compare 1.4958487501714566E-7/3e8413b279b198ed -2.7703525203145833E169/e31d5ce0684b83f2	  -> 1 1 false false false 1.4958487501714566E-7/3e8413b279b198ed -2.7703525203145833E169/e31d5ce0684b83f2 -2.7703525203145833E169/e31d5ce0684b83f2
+java/lang/StringBuffer.append(I)Ljava/lang/StringBuffer;	strings	trace-1.txt.gz	#53 sbf1" a.c\u01c6\ufb01\u03c2\u2003\u1e9ea.c\u0130\'".append(char/int/long/bool/double/float)	  -> " a.c\u01c6\ufb01\u03c2\u2003\u1e9ea.c\u0130\'c78false1.52.5"
+java/lang/Character.charCount(I)I	strings	trace-1.txt.gz	#134 15744 code point conversions	  -> 15744 15744 1
+java/lang/StrictMath.log10(D)D	numbers	trace-1.txt.gz	#6 StrictMath exp/log 3.6890894212390313/400d83415081edfe	  -> 40.008399566789386/404401133cac549b 39.008399566789386/404381133cac549b 1.3053796582879635/3ff4e2d5c7d35e0a 0.566919182383215/3fe22433b279f373 1.545238410354067/3ff8b94be94fe662
+java/lang/Math.exp(D)D	numbers	trace-1.txt.gz	#23 Math exp/log -8.75/c021800000000000	  -> 1.5846132511575126E-4/3f24c5146b08fdd6 -0.9998415386748842/bfeffeb3aeb94f70 NaN/7ff8000000000000 NaN/7ff8000000000000 NaN/7ff8000000000000
+java/io/PrintStream.printf(Ljava/lang/String;[Ljava/lang/Object;)Ljava/io/PrintStream;	format	trace-1.txt.gz	#3 printf("%#1.9S", Shown:Shown(n2))	  -> [(printed)]
+java/lang/Character.forDigit(II)C	strings	trace-1.txt.gz	#144 Character.forDigit(13, 8)	  -> 0
+java/lang/String.lastIndexOf(II)I	strings	trace-1.txt.gz	#70 ".*[\u0434\ude00".indexOf(69)	  -> -1 -1 -1 -1
+java/math/BigDecimal.multiply(Ljava/math/BigDecimal;Ljava/math/MathContext;)Ljava/math/BigDecimal;	bignum	trace-1.txt.gz	#3 0.056085.multiply(512.99, precision=12 roundingMode=HALF_UP) -> 5	  -> 28.77104415
+java/math/BigDecimal.subtract(Ljava/math/BigDecimal;Ljava/math/MathContext;)Ljava/math/BigDecimal;	bignum	trace-1.txt.gz	#24 57.51.subtract(-0.031269, precision=38 roundingMode=HALF_DOWN)	  -> 57.541269
+java/math/BigDecimal.min(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	bignum	trace-1.txt.gz	#88 9.84003898492E+19.compareTo(1.613624011153)	  -> 1 false 9.84003898492E+19 1.613624011153
+java/math/BigInteger.shiftLeft(I)Ljava/math/BigInteger;	bignum	trace-1.txt.gz	#72 -5099963960005808970990999290984031599292004049990098.shiftLeft(-19518)	  -> -1
+java/math/BigInteger.isProbablePrime(I)Z	bignum	trace-1.txt.gz	#27 11495.isProbablePrime(29)	  -> false
+java/math/BigDecimal.divide(Ljava/math/BigDecimal;II)Ljava/math/BigDecimal;	bignum	trace-1.txt.gz	#99 9.84003898492E+19.divide(8.6E+229, -5, 4)	  -> 0E+5
+java/math/BigInteger.multiply(Ljava/math/BigInteger;)Ljava/math/BigInteger;	bignum	trace-1.txt.gz	#26 90090690014998080090070996499.multiply(-4909998756990226810079960995983) -> 2	  -> -442345175990032411176091103067880830472560817419241346063517
+java/math/BigDecimal.divideToIntegralValue(Ljava/math/BigDecimal;)Ljava/math/BigDecimal;	bignum	trace-1.txt.gz	#29 -0.031269.divideToIntegralValue(-0.031269)	  -> 1
+java/math/BigDecimal.add(Ljava/math/BigDecimal;Ljava/math/MathContext;)Ljava/math/BigDecimal;	bignum	trace-1.txt.gz	#48 57.51.add(-0.031269, precision=25 roundingMode=HALF_EVEN) -> 0	  -> 57.478731
+java/math/BigInteger.max(Ljava/math/BigInteger;)Ljava/math/BigInteger;	bignum	trace-1.txt.gz	#65 0.compareTo(-5099963960005808970990999290984031599292004049990098)	  -> 1 false 0 -5099963960005808970990999290984031599292004049990098 false
+java/util/stream/Collectors.toMap(Ljava/util/function/Function;Ljava/util/function/Function;Ljava/util/function/BinaryOperator;)Ljava/util/stream/Collector;	streams	trace-1.txt.gz	#230 [bb, B, B, eee, a, c, dd] toMap(merge)	  -> {dd=1, bb=1, a=1, B=2, c=1, eee=1}
+java/util/stream/Collectors.joining(Ljava/lang/CharSequence;)Ljava/util/stream/Collector;	streams	trace-1.txt.gz	#162 [a, , , a, eee] joining	  -> aaeee|a, , , a, eee|<a, , , a, eee>
+java/util/stream/Collectors.partitioningBy(Ljava/util/function/Predicate;)Ljava/util/stream/Collector;	streams	trace-1.txt.gz	#121 [dd, c, cc, eee, c, a, c, c] partitioningBy(len>1)	  -> {false=[c, c, a, c, c], true=[dd, cc, eee]}
+java/util/stream/Collectors.groupingBy(Ljava/util/function/Function;)Ljava/util/stream/Collector;	streams	trace-1.txt.gz	#32 [bb, c, bb, a, a, bb, cc] groupingBy(length)	  -> {1=[c, a, a], 2=[bb, bb, bb, cc]}
+java/util/stream/Stream.mapToInt(Ljava/util/function/ToIntFunction;)Ljava/util/stream/IntStream;	streams	trace-1.txt.gz	#105 mapToInt [-5, 9, -5, 3, 7, -3, 0]	  -> 6
+java/util/stream/DoubleStream.map(Ljava/util/function/DoubleUnaryOperator;)Ljava/util/stream/DoubleStream;	streams	trace-1.txt.gz	#250 DoubleStream [1.0, 1.3333333333333333]	  -> 2.333333333333333 OptionalDouble[1.3333333333333333] OptionalDouble[1.0] OptionalDouble[1.1666666666666665] 2 [2.0, 2.6666666666666665] [1.0, 1.3333333333333333] [d1.0, d1.3333333333333333] 2.333333333333333
+java/util/stream/Stream.takeWhile(Ljava/util/function/Predicate;)Ljava/util/stream/Stream;	streams	trace-1.txt.gz	#12 [2, -3, 0].peek().takeWhile(<3).mapToLong/mapToDouble	  -> -10000000000 -0.25 [p2, p-3, p0]
+java/util/stream/Collectors.flatMapping(Ljava/util/function/Function;Ljava/util/stream/Collector;)Ljava/util/stream/Collector;	streams	trace-1.txt.gz	#78 [B, bb, eee, B, c, eee] mapping/filtering/flatMapping	  -> [1, 2, 3, 1, 1, 3] [B, bb, eee, B, c, eee] [66, 98, 98, 101, 101, 101, 66, 99, 101, 101, 101]
+java/util/stream/Stream.forEachOrdered(Ljava/util/function/Consumer;)V	streams	trace-1.txt.gz	#132 [3, -3, 9, -2].sorted().forEachOrdered	  -> [-3, -2, 3, 9] []
+java/util/function/IntBinaryOperator.applyAsInt(II)I	streams	trace-1.txt.gz	#58 IntStream reduce/summary [3, -2]	  -> -6 IntSummaryStatistics{count=2, sum=1, min=-2, average=0.500000, max=3} 1 0.5
+java/time/Month.valueOf(Ljava/lang/String;)Ljava/time/Month;	time	trace-1.txt.gz	#171 Month.valueOf(JANUARY)	  -> JANUARY
+java/time/Period.of(III)Ljava/time/Period;	time	trace-1.txt.gz	#64 Period.of(52, 14, 13) -> 1	  -> P52Y14M13D
+java/time/LocalDateTime.isAfter(Ljava/time/chrono/ChronoLocalDateTime;)Z	time	trace-1.txt.gz	#83 -50994-03-27T02:28:02.951.equals(2041-09-25T23:26:00.000000027)	  -> false false true false
+java/time/ZonedDateTime.withMonth(I)Ljava/time/ZonedDateTime;	time	trace-1.txt.gz	#162 1989-01-09T09:01:35.872Z[Europe/London].withMonth(17)	  !! java.time.DateTimeException: Invalid value for MonthOfYear (valid values 1 - 12): 17
+java/time/Instant.truncatedTo(Ljava/time/temporal/TemporalUnit;)Ljava/time/Instant;	time	trace-1.txt.gz	#222 1859-03-30T06:00:04.856702569Z.truncatedTo(Nanos)	  -> 1859-03-30T06:00:04.856702569Z
+java/time/Duration.equals(Ljava/lang/Object;)Z	time	trace-1.txt.gz	#7 PT-132H-31M-4.843564219S.compareTo(PT138H35M59.1847786S)	  -> -1 false
+java/time/LocalDateTime.withSecond(I)Ljava/time/LocalDateTime;	time	trace-1.txt.gz	#382 2022-02-08T10:24:59.999632029.withSecond(2147483647)	  !! java.time.DateTimeException: Invalid value for SecondOfMinute (valid values 0 - 59): 2147483647
+java/time/Instant.minusSeconds(J)Ljava/time/Instant;	time	trace-1.txt.gz	#19 1859-03-30T06:00:04.856702596Z.minusSeconds(-38) -> 1	  -> 1859-03-30T06:00:42.856702596Z
+java/time/Instant.minus(JLjava/time/temporal/TemporalUnit;)Ljava/time/Instant;	time	trace-1.txt.gz	#281 1859-03-30T06:00:04.856702569Z.minus(196, Millennia) -> 0	  !! java.time.temporal.UnsupportedTemporalTypeException: Unsupported unit: Millennia
+java/time/LocalDate.withMonth(I)Ljava/time/LocalDate;	time	trace-1.txt.gz	#23 1926-08-10.withMonth(38)	  !! java.time.DateTimeException: Invalid value for MonthOfYear (valid values 1 - 12): 38
+java/util/Arrays.toString([B)Ljava/lang/String;	misc	trace-1.txt.gz	#34 boolean/short/byte/float[] of [-1, 5, 4, -2]	  -> [false, true, true, false] [true, true, true, true] [false, true, true, false] false [-1000, 5000, 4000, -2000] true [-30, -106, 120, -60] false [-0.33333334, 1.6666666, 1.3333334, -0.6666667]
+java/util/Map.getOrDefault(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;	maps	trace-1.txt.gz	#95 hm1.getOrDefault(C26, v4)	  -> v4
+java/util/Optional.or(Ljava/util/function/Supplier;)Ljava/util/Optional;	misc	trace-1.txt.gz	#843 Optional.ofNullable(null).map/filter/flatMap	  -> Optional.empty Optional.empty Optional.empty Optional.empty Optional[alt]
+java/util/Collection.forEach(Ljava/util/function/Consumer;)V	lists	trace-2.txt.gz	#2644 uc506.forEach(append)	  -> e;a;
+java/util/NavigableSet.subSet(Ljava/lang/Object;ZLjava/lang/Object;Z)Ljava/util/NavigableSet;	maps	trace-2.txt.gz	#254 ts54.subSet(k46, false, 2, false)	  !! java.lang.ClassCastException: class java.lang.String cannot be cast to class java.lang.Integer (java.lang.String and java.lang.Integer are in module java.base of loader 'bootstrap')
+java/util/Optional.ifPresentOrElse(Ljava/util/function/Consumer;Ljava/lang/Runnable;)V	misc	trace-1.txt.gz	#20 Optional.ofNullable(a).ifPresent	  -> present a yes 1
+java/util/Optional.filter(Ljava/util/function/Predicate;)Ljava/util/Optional;	misc	trace-1.txt.gz	#36 Optional.ofNullable(b).map/filter/flatMap	  -> Optional[b!] Optional.empty Optional[b] Optional[98] Optional[b]
+java/util/OptionalDouble.of(D)Ljava/util/OptionalDouble;	misc	trace-1.txt.gz	#148 OptionalDouble 1.75	  -> OptionalDouble[1.75] true false 1.75 1.75 1073479680 true 1.75
+java/util/Map.compute(Ljava/lang/Object;Ljava/util/function/BiFunction;)Ljava/lang/Object;	maps	trace-1.txt.gz	#37 hm1.compute(C66, mode 2)	  -> 3
+java/util/NavigableMap.higherEntry(Ljava/lang/Object;)Ljava/util/Map$Entry;	maps	trace-1.txt.gz	#891 tm166.higherEntry(BBBB)	  -> null
+java/util/SortedSet.headSet(Ljava/lang/Object;)Ljava/util/SortedSet;	maps	trace-1.txt.gz	#2926 ((SortedSet) nsv513).headSet(x)	  !! java.lang.ClassCastException: class java.lang.String cannot be cast to class java.lang.Integer (java.lang.String and java.lang.Integer are in module java.base of loader 'bootstrap')
+java/util/Map.put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;	maps	trace-1.txt.gz	#4 hm1.put(32, v4)	  -> null
+java/util/Set.of(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Set;	maps	trace-1.txt.gz	#910 Set.of(2 args [AaBB, k59])	  made sof179 sorted[AaBB, k59]
+java/util/Collections.singletonMap(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;	maps	trace-1.txt.gz	#965 Collections.singletonMap(28, null)	  made sgm188 {28=null}
+java/util/SequencedCollection.addFirst(Ljava/lang/Object;)V	lists	trace-1.txt.gz	#71 ((SequencedCollection) ll17).addFirst(2)	  = ll17 [2, e]

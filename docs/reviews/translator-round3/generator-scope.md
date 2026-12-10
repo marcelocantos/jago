@@ -1,0 +1,24 @@
+# Generator scope at the reviewed commit
+
+These are limits found by reading the Java generators. Distinct seeds vary choices inside these domains. They cannot select an absent operand or operation.
+
+| Family | What remains outside the generated experiment |
+| --- | --- |
+| Lists | Only ten live subjects, bounded view depth, a small fixed element alphabet and a bounded number of iterators. No hostile element equality or callback that mutates a second view halfway through iteration. The independent experiment retains an iterator through six nested views and an exceptional predicate. |
+| Maps and sets | Key families include deliberate collisions, but many actions target a randomly selected *different* map. A generated reverse view rarely receives an extended run of insertion operations at a collision-heavy boundary. Comparator or mapping callbacks that recursively mutate related views are another untested state. |
+| Concurrent collections | Single-threaded scripts. Timed queue offers and polls use zero milliseconds. The queue test deliberately avoids blocking. The iterator walk does not run a competing update. It cannot establish wake-up, interruption, memory visibility, fairness or permissible iteration under contention. |
+| Queues | Bounded live subjects and a small element vocabulary. Iterators exercise structural mutation, but there is no competing producer, consumer or interruption schedule. Queue contents cannot establish the behaviour of arbitrary stateful or throwing comparators. |
+| Formatter | Generates grammar fragments and some custom Formattable objects. It samples values and precisions. It does not systematically cross subnormal bit patterns with precision and width, or drive arbitrary recursive formatters, locales and output streams that fail after partial writes. |
+| Time | Samples temporal types, periods, fields and zones from finite vocabularies. Formatting followed immediately by parsing with adversarial adjacent variable-width fields is a different test. Organising by receiver type also misses some transitions between related types. The comparison canonicalises some parsed-field output. |
+| BigDecimal and BigInteger | Includes all rounding modes and invalid values, but generated decimal and integer operands come from bounded digit/scale distributions. Probable-prime and division samples cannot cover every threshold in large-operand algorithms. Operand sizes are deliberately trimmed after selected operations. |
+| Strings | Representative UTF-16 values, slots and bounded slices. The regex pool does not challenge non-BMP matching semantics. Some sigma cases are suppressed at the generator. Stateful callbacks, aliasing a mutable buffer as its own input and arbitrary combinations of locale, case and normalization need separate evidence. |
+| Numbers and Math | Examples and randomized bit patterns are tested, with a one-ulp comparison for selected intrinsics. Near-rounding-boundary inputs across a multi-step calculation and exhaustive NaN payload propagation are outside the experiment. |
+| Miscellaneous | Arrays, optional values, UUIDs and Base64 have distinct fixed operation menus. Array sizes deliberately avoid allocatable-but-large lengths. Finite malformed input strings and short arrays cannot establish arbitrary lengths, callback exceptions or aliasing throughout a large object graph. |
+| Streams | Bounded sequential pipelines with built-in small predicates and source lists. Primitive operations and object pipelines are mostly separate. The generated map-to-primitive examples do not exhaust upstream side effects under a downstream zero limit, elided traversal or close handlers. |
+| Regex | No dedicated generator. A regex used incidentally inside another generator gives no coverage of arbitrary grammar, UTF-16 boundaries, region changes or matcher state after failure. |
+
+## What counts as exercised
+
+The coverage gate instruments entry to a translated *method*. Once the method has run, its statically resolved JDK calls receive credit. A call behind a branch that did not run, or after an earlier call that threw, can therefore inherit credit. Case-only evidence also uses statically resolved member uses. A descriptor, an operation that dispatches to it, and a result dependent on that operation are different checks.
+
+The case sample is twenty case-only URI members and twenty case-only regex members selected for observable parsing, identity, offset, region and replacement behaviour. The generator sample ranks argument-bearing methods (excluding constructors) by raw SHA-256 of the descriptor within each model file. It takes ten per file, all five eligible concurrent members, and another five from util. See the executable selection and per-member trace witnesses. A zero-time poll exercises the overload but supplies no evidence for a positive timeout.

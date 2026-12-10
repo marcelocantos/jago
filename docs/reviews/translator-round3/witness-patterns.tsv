@@ -1,0 +1,60 @@
+concurrent	q\.offer\(.+, 0 ms
+concurrent	q empty: poll with timeout
+concurrent	^contains\(
+concurrent	q\.put\(
+concurrent	q\.drainTo	 -> [1-9]
+numbers	^abs/signum
+strings	\) conversions$
+numbers	^compare [^ ]+/[a-f0-9]+ 
+strings	sbf.*append\(char/int
+strings	^[1-9][0-9]{4,} code point conversions
+numbers	^StrictMath exp/log
+numbers	^Math exp/log
+format	^printf.*Shown
+strings	Character.forDigit
+strings	^".+?"\.indexOf\(-?[0-9]+\)
+bignum	multiply\(.*, precision
+bignum	subtract\(.*, precision
+bignum	^[^ ]*\.[0-9].*compareTo
+bignum	shiftLeft\(-
+bignum	isProbablePrime
+bignum	\.divide\([^,]+, -?[0-9]+, -?[0-9]+\)
+bignum	^-?[0-9]{15,}\.multiply\(-?[0-9]{15,}\) ->
+bignum	divideToIntegralValue\(
+bignum	\.add\(.*, precision
+bignum	^-?[0-9]+\.compareTo\(-?[0-9]+\)	false\s*$
+streams	toMap\(merge\)
+streams	\[.+\] joining$
+streams	partitioningBy\(len>1\)
+streams	groupingBy\(length\)
+streams	^mapToInt 
+streams	^DoubleStream \[[0-9]
+streams	\[[0-9].*?\.takeWhile
+streams	mapping/filtering/flatMapping
+streams	sorted\(\)\.forEachOrdered
+streams	^IntStream reduce/summary \[[^\]]+,
+time	^Month.valueOf
+time	^Period.of\(
+time	T[0-9:.]+\.equals
+time	\[.*\]\.withMonth
+time	Z\.truncatedTo
+time	^PT.*\.compareTo\(
+time	T[0-9:.]+\.withSecond
+time	Z\.minusSeconds
+time	Z\.minus\(-?[0-9]+, 
+time	^[-+0-9]+-\d\d-\d\d\.withMonth
+misc	boolean/short/byte/float\[\] of \[[^\]]+
+maps	hm\d+\.getOrDefault
+misc	ofNullable\(null\).map/filter
+lists	uc\d+\.forEach\(append	-> \S
+maps	\.subSet\(.*, (true|false),
+misc	ofNullable\([^)]{1,}\)\.ifPresent$
+misc	ofNullable\(\w+\)\.map/filter
+misc	^OptionalDouble -?[0-9]
+maps	hm\d+\.compute\(
+maps	\.higherEntry\(
+maps	SortedSet.*\.headSet
+maps	hm\d+\.put\(
+maps	^Set.of\(2 args
+maps	Collections.singletonMap
+lists	SequencedCollection.*addFirst

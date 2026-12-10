@@ -1,0 +1,10 @@
+model 2125, table 2125, rows 2125
+missing: []
+extra: []
+case 192
+case-noargs 192
+gen 1722
+case25 17
+sam 2
+java/util/function/BooleanSupplier.getAsBoolean()Z	sam	the interface's representation
+java/util/function/ToIntBiFunction.applyAsInt(Ljava/lang/Object;Ljava/lang/Object;)I	sam	the interface's representation

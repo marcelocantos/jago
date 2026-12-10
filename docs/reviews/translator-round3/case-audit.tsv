@@ -1,0 +1,41 @@
+member	basis	maker cases	judgement
+java/net/URI.<init>(Ljava/lang/String;)V	case	uri_objects	pins parsing and malformed text across the full URI fixture input table
+java/net/URI.compareTo(Ljava/net/URI;)I	case	uri_objects	touches one path comparison with only case differing; no escaped-octet ordering
+java/net/URI.create(Ljava/lang/String;)Ljava/net/URI;	case	uri_objects	pins valid, malformed and null construction
+java/net/URI.equals(Ljava/lang/Object;)Z	case	uri_objects	touches host case and path case; missing escape-hex equivalence
+java/net/URI.getAuthority()Ljava/lang/String;	case-noargs	uri_objects	pins empty, IPv6 and decoded authority cases
+java/net/URI.getFragment()Ljava/lang/String;	case-noargs	uri_objects	pins present, absent and fragment-only inputs
+java/net/URI.getHost()Ljava/lang/String;	case-noargs	uri_objects	pins registered names, numeric hosts, IPv6 and invalid host names
+java/net/URI.getPath()Ljava/lang/String;	case-noargs	uri_objects	pins relative, opaque, empty and decoded paths
+java/net/URI.getPort()I	case-noargs	uri_objects	pins missing, valid and malformed port shapes
+java/net/URI.getQuery()Ljava/lang/String;	case-noargs	uri_objects	pins missing query, percent-encoded text and multiple parameters
+java/net/URI.getRawPath()Ljava/lang/String;	case-noargs	uri_objects	pins preservation of escaping in a path
+java/net/URI.getRawQuery()Ljava/lang/String;	case-noargs	uri_objects	pins preservation of percent encoding in query text
+java/net/URI.getScheme()Ljava/lang/String;	case-noargs	uri_objects	pins mixed case, absent and multiple URI schemes
+java/net/URI.getSchemeSpecificPart()Ljava/lang/String;	case-noargs	uri_objects	pins hierarchical and opaque decoded components
+java/net/URI.getUserInfo()Ljava/lang/String;	case-noargs	uri_objects	pins user credentials and their absence
+java/net/URI.hashCode()I	case-noargs	uri_objects	touches a few URI hashes; missing percent-hex and explicit-port combinations
+java/net/URI.isAbsolute()Z	case-noargs	uri_objects	pins relative paths versus absolute opaque and hierarchical addresses
+java/net/URI.isOpaque()Z	case-noargs	uri_objects	pins opaque mail/URN and hierarchical forms
+java/net/URI.normalize()Ljava/net/URI;	case-noargs	uri_objects	touches simple dot segments; missing colon in first normalized segment
+java/net/URI.toASCIIString()Ljava/lang/String;	case-noargs	uri_objects	touches a single precomposed accent; missing Unicode normalization
+java/util/regex/MatchResult.group()Ljava/lang/String;	case-noargs	regex_basic	touches one ASCII replacement callback
+java/util/regex/MatchResult.start()I	case-noargs	regex_basic	touches ASCII offsets in one replacement callback
+java/util/regex/Matcher.appendReplacement(Ljava/lang/StringBuilder;Ljava/lang/String;)Ljava/util/regex/Matcher;	case	regex_basic	pins optional capture expansion and repeated replacements
+java/util/regex/Matcher.appendTail(Ljava/lang/StringBuilder;)Ljava/lang/StringBuilder;	case	regex_basic	touches one completed append loop
+java/util/regex/Matcher.end()I	case-noargs	regex_basic	pins multiple match offsets and supplementary matches
+java/util/regex/Matcher.find()Z	case-noargs	regex_basic,text_processing	pins repeated, overlapping-alternative and zero-length scans
+java/util/regex/Matcher.find(I)Z	case	regex_basic	touches one valid ASCII restart
+java/util/regex/Matcher.group()Ljava/lang/String;	case-noargs	regex_basic	pins matched text and a pre-match error
+java/util/regex/Matcher.group(I)Ljava/lang/String;	case	regex_basic,text_processing	pins absent groups, repeated groups and invalid index
+java/util/regex/Matcher.group(Ljava/lang/String;)Ljava/lang/String;	case	model_probe_reviewer,regex_basic,text_processing	pins named capture, missing name and optional group
+java/util/regex/Matcher.groupCount()I	case-noargs	regex_basic	pins several nested and optional capture counts
+java/util/regex/Matcher.hitEnd()Z	case-noargs	regex_basic	touches one final state after find(int)
+java/util/regex/Matcher.lookingAt()Z	case-noargs	regex_basic	pins positive and negative prefixes
+java/util/regex/Matcher.matches()Z	case-noargs	model_probe_reviewer,regex_basic	pins whole-subject success and failure
+java/util/regex/Matcher.region(II)Ljava/util/regex/Matcher;	case	regex_basic	touches one aligned digit region
+java/util/regex/Matcher.reset()Ljava/util/regex/Matcher;	case-noargs	regex_basic	touches an ordinary reset without an active region
+java/util/regex/Matcher.start(Ljava/lang/String;)I	case	regex_basic	touches one participating group at ASCII offsets
+java/util/regex/Pattern.flags()I	case-noargs	regex_basic	touches one external flag combination
+java/util/regex/Pattern.quote(Ljava/lang/String;)Ljava/lang/String;	case	regex_basic,text_processing	touches metacharacters without an embedded quote terminator
+java/util/regex/PatternSyntaxException.getIndex()I	case-noargs	regex_basic	pins error positions for a dozen malformed patterns

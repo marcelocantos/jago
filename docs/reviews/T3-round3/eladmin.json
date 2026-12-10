@@ -1,0 +1,12 @@
+{
+  "service": "eladmin",
+  "pin": "6d7cddc64178ad1e2574a5f8c57d1fee31620b1d",
+  "clone": "PASS",
+  "build": "PASS",
+  "jar": "PASS",
+  "dependencies": "PASS",
+  "boot": "PASS",
+  "ready": "PASS 200",
+  "error": "",
+  "remapped": {}
+}

@@ -1,6 +1,7 @@
 | Service | Clone | Build | Jar | Dependencies | Boot | Ready (HTTP) | First failure |
 |---|---|---|---|---|---|---|---|
 | alf.io | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |
+| eladmin | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |
 | jeecg | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |
 | kkfileview | PASS | PASS | PASS | none | PASS | PASS 200 | — |
 | litemall | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |

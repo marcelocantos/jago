@@ -511,7 +511,7 @@ types:
       "headers()Lorg/springframework/security/config/annotation/web/configurers/HeadersConfigurer;": {go: HeadersChained}
       "anonymous(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: Anonymous}
       "logout(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: Logout}
-      # Refused by name.
+      # Without loginPage the chain is refused when it is built (S25).
       "formLogin(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: FormLogin}
       "authenticationProvider(Lorg/springframework/security/authentication/AuthenticationProvider;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: AuthenticationProvider}
       "userDetailsService(Lorg/springframework/security/core/userdetails/UserDetailsService;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: UserDetailsService}
@@ -704,8 +704,38 @@ types:
     go: "*security.RequestCacheConfigurer"
     members:
       disable: {go: Disable}
+  # formLogin(f -> f...): the members FormLoginConfigurer declares return
+  # it; those it inherits from AbstractAuthenticationFilterConfigurer<B, T, F>
+  # return T, erased to that class (the translator asserts the static type
+  # javac gave the call). The members of the class that are not here are
+  # in rt/security/testdata/members/refused.tsv with the diagnostic.
   org/springframework/security/config/annotation/web/configurers/FormLoginConfigurer:
     go: "*security.FormLoginConfigurer"
+    members:
+      "loginPage(Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/configurers/FormLoginConfigurer;": {go: LoginPage}
+      "usernameParameter(Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/configurers/FormLoginConfigurer;": {go: UsernameParameter}
+      "passwordParameter(Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/configurers/FormLoginConfigurer;": {go: PasswordParameter}
+      "loginProcessingUrl(Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/configurers/AbstractAuthenticationFilterConfigurer;": {go: LoginProcessingUrl}
+      "defaultSuccessUrl(Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/configurers/AbstractAuthenticationFilterConfigurer;": {go: DefaultSuccessUrl}
+      "defaultSuccessUrl(Ljava/lang/String;Z)Lorg/springframework/security/config/annotation/web/configurers/AbstractAuthenticationFilterConfigurer;": {go: DefaultSuccessUrlAlways}
+      "successHandler(Lorg/springframework/security/web/authentication/AuthenticationSuccessHandler;)Lorg/springframework/security/config/annotation/web/configurers/AbstractAuthenticationFilterConfigurer;": {go: SuccessHandler}
+      "failureUrl(Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/configurers/AbstractAuthenticationFilterConfigurer;": {go: FailureUrl}
+      "failureHandler(Lorg/springframework/security/web/authentication/AuthenticationFailureHandler;)Lorg/springframework/security/config/annotation/web/configurers/AbstractAuthenticationFilterConfigurer;": {go: FailureHandler}
+      "permitAll()Lorg/springframework/security/config/annotation/web/configurers/AbstractAuthenticationFilterConfigurer;": {go: PermitAll}
+      "permitAll(Z)Lorg/springframework/security/config/annotation/web/configurers/AbstractAuthenticationFilterConfigurer;": {go: PermitAllFlag}
+      "disable()Lorg/springframework/security/config/annotation/web/HttpSecurityBuilder;": {go: Disable}
+  org/springframework/security/config/annotation/web/configurers/AbstractAuthenticationFilterConfigurer:
+    go: "any"
+  org/springframework/security/web/authentication/AuthenticationSuccessHandler:
+    go: "security.AuthenticationSuccessHandler"
+    members:
+      "onAuthenticationSuccess(Ljakarta/servlet/http/HttpServletRequest;Ljakarta/servlet/http/HttpServletResponse;Lorg/springframework/security/core/Authentication;)V": {go: OnAuthenticationSuccess, thread: true}
+      "lambda:onAuthenticationSuccess(Ljakarta/servlet/http/HttpServletRequest;Ljakarta/servlet/http/HttpServletResponse;Lorg/springframework/security/core/Authentication;)V": {go: "security.AuthenticationSuccessHandlerFunc($0)", thread: true}
+  org/springframework/security/web/authentication/AuthenticationFailureHandler:
+    go: "security.AuthenticationFailureHandler"
+    members:
+      "onAuthenticationFailure(Ljakarta/servlet/http/HttpServletRequest;Ljakarta/servlet/http/HttpServletResponse;Lorg/springframework/security/core/AuthenticationException;)V": {go: OnAuthenticationFailure, thread: true}
+      "lambda:onAuthenticationFailure(Ljakarta/servlet/http/HttpServletRequest;Ljakarta/servlet/http/HttpServletResponse;Lorg/springframework/security/core/AuthenticationException;)V": {go: "security.AuthenticationFailureHandlerFunc($0)", thread: true}
 
   org/springframework/security/config/annotation/web/configurers/HeadersConfigurer:
     go: "*security.HeadersConfigurer"

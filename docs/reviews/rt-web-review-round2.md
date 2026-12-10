@@ -27,7 +27,9 @@ GOWORK=off go vet ./rt/web/... ./rt/json/... && GOWORK=off go test -count=1 ./rt
 
 This is the maker's suite, not this review's oracle.
 
-The re-record of the rework's fixtures has not run. cv job 1282 (`review-web-r2-gradle`) is still building `installDist` for Boot 3.5.16 into `/Volumes/Storage/worktrees/jago-review-web-r2g-build`. `recorder.jar` exists; the install lib directory does not yet. The job is left running. A second Gradle on `rt/web/testdata/recorder` was not started.
+The Boot 3.5.16 recorder `installDist` finished inside cv job 1282 (`review-web-r2-gradle`): 41 jars under `/Volumes/Storage/worktrees/jago-review-web-r2g-build/recorder-3.5.16/install/recorder/lib`. The same job is still building Boot 4.0.2 (`recorder-4.0.2` has `classes`, `generated` and `tmp`; the install lib is not there yet). No second Gradle was started on `rt/web/testdata/recorder`.
+
+The re-record was started as cv job 1375 (`review-web-r2-record35b`) against that 3.5.16 lib, profiles `views,viewadvice,bodyadvice,async,rvbind,rvjson,container,headerlimit,errcfg,reasons,removed,compress,latin,whitelabel,jackson-zone`, writing to `/Volumes/Storage/worktrees/jago-review-web-r2g-record35` (a copy of testdata, so an untouched profile still holds the committed fixture). The driver's start deadline is five minutes (`rt/web/internal/record/main.go`, `start`). `views` reached Spring context initialisation in about 73 seconds and never answered `GET /__rec/info`. `viewadvice` logged only "profile is active" and also missed the deadline. The driver prints `the recorder did not start` and does not overwrite that profile's fixtures. Both failures are the machine: `sysctl vm.loadavg` read `{ 861.89 796.42 765.67 }` and then `{ 905.56 825.31 779.28 }` while those JVMs were waiting. Job 1375 was cancelled after the second failure so it would not hold a JVM for five minutes on every remaining profile. An empty `diff` of `views` against the committed fixture is the pre-copy, not a re-record. The re-record will be run again when the load allows a JVM to pass `/__rec/info` inside five minutes. The review application build is cv job 1376, still in Gradle's initialising phase, output under `/Volumes/Storage/worktrees/jago-review-web-r2g-appbuild`. An orphaned Gradle client from an earlier fallback onto `~/work/wt` (pid 54059, parent launchd) was killed so it would not share `docs/reviews/rt-web-round2/app` with job 1376.
 
 ### 2. Round 1 harness, recounted
 
@@ -143,7 +145,11 @@ The case list was written to [docs/reviews/rt-web-round2/PRE_RUN.md](docs/review
 
 ## Security seam
 
-Not yet written up. `TestSecuritySeam` was read: it loads `rt/security/testdata/fixtures/boot-3.5/{basic,extra}.json` only. The passing `rt/web/webjava` test is the execution. Boot 4 fixtures exist and are not loaded. The write-up waits until this file is updated at step 5 so the line numbers are checked again.
+Measured from `rt/web/webjava/seam_test.go` at `eb6bce8d`, and from the maker suite: `go test ./rt/web/webjava` passed in 73.024s inside cv job 1267, which includes `TestSecuritySeam`.
+
+`TestSecuritySeam` (lines 350–357) loads only `rt/security/testdata/fixtures/boot-3.5/basic.json` and `boot-3.5/extra.json`, and the matching request lists filtered with `For("3")`. It compares every exchange, including the error bodies Boot's error controller negotiates. `build` (line 299) calls `security.UseVersion("6.5.11")`, builds the filter chain, and calls `web.ConfigFromProperties("3.5", …)` with `server.error.include-message=always` and `cfg.Locale = "en-AU"`.
+
+The frozen tree also has full fixture sets for Boot 4.0 and Boot 4.2 (`basic`, `extra`, and the other configuration names). `TestSecuritySeam` does not load them. Nothing in this test selects Boot 4's error property names, Jackson 3, or security 7. Round 1's limit is unchanged: the seam is Boot 3.5, configurations `basic` and `extra`, security 6.5.11.
 
 ## Measured and judgement
 

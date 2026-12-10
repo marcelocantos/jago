@@ -19,6 +19,7 @@ import (
 	"github.com/marcelocantos/jago/internal/model"
 	"github.com/marcelocantos/jago/internal/translate"
 	"github.com/marcelocantos/jago/packs"
+	"github.com/marcelocantos/jago/rt/web"
 )
 
 // The model files of this pack (packs/models/spring-web.yaml,
@@ -395,6 +396,40 @@ func TestModelProbe(t *testing.T) {
 		name, _, _ := strings.Cut(e.member, "(")
 		if !used[e.class+"."+e.member] && !implemented[e.class+"."+name] {
 			t.Errorf("the probe does not use %s %s: add a use to testdata/modelprobe", e.class, e.member)
+		}
+	}
+}
+
+// TestConvertersAreChecked: the dump's message converters are checked
+// against the ones the pack models, by name; every recorded profile
+// that lists them has only modelled ones.
+func TestConvertersAreChecked(t *testing.T) {
+	files, _ := filepath.Glob("testdata/fixtures/boot-*/*/witness-mvc.json")
+	listed := 0
+	for _, f := range files {
+		d, err := web.LoadMVCDump(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if d.MessageConverters != nil {
+			listed++
+		}
+		if err := d.ConverterRefusal(); err != nil {
+			t.Errorf("%s: %v", f, err)
+		}
+	}
+	if listed < 10 {
+		t.Errorf("only %d recorded dumps list the message converters", listed)
+	}
+	for _, class := range []string{
+		"org.springframework.http.converter.xml.MappingJackson2XmlHttpMessageConverter",
+		"org.springframework.http.converter.xml.Jaxb2RootElementHttpMessageConverter",
+		"org.springframework.http.converter.xml.SourceHttpMessageConverter",
+		"org.springframework.http.converter.json.GsonHttpMessageConverter",
+	} {
+		d := &web.MVCDump{MessageConverters: []web.MVCConverter{{Class: "org.springframework.http.converter.StringHttpMessageConverter"}, {Class: class, MediaTypes: []string{"application/xml"}}}}
+		if err := d.ConverterRefusal(); err == nil || !strings.Contains(err.Error(), class) {
+			t.Errorf("%s should be refused by name: %v", class, err)
 		}
 	}
 }

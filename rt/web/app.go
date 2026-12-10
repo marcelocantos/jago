@@ -509,9 +509,15 @@ func parseQuery(raw string, add func(name, value string)) (badName, badValue str
 		if pair == "" {
 			continue
 		}
-		k, v, _ := strings.Cut(pair, "=")
+		k, v, hasValue := strings.Cut(pair, "=")
 		name, err1 := url.QueryUnescape(k)
 		value, err2 := url.QueryUnescape(v)
+		if k == "" && hasValue {
+			// Tomcat's Parameters: a pair with a value and no name fails the
+			// parse (FailReason.NO_NAME); Tomcat 10 drops it, Tomcat 11 raises
+			// an InvalidParameterException when a parameter is read.
+			err1 = errNoName
+		}
 		if err1 != nil || err2 != nil {
 			if !bad {
 				badName, badValue, bad = k, v, true
@@ -522,6 +528,8 @@ func parseQuery(raw string, add func(name, value string)) (badName, badValue str
 	}
 	return badName, badValue, bad
 }
+
+var errNoName = fmt.Errorf("a parameter with no name")
 
 func (c *Ctx) addParam(name, value string) {
 	if _, ok := c.params[name]; !ok {
@@ -598,6 +606,27 @@ func rejectedByTomcat(path string) bool {
 	// A malformed escape, or one that does not decode to UTF-8.
 	decoded, ok := percentDecode(path)
 	return !ok || !utf8.ValidString(decoded)
+}
+
+// invalidTarget reports a request target Tomcat refuses with 400 before
+// Spring sees it: a character that may not appear in one (HttpParser's
+// IS_NOT_REQUEST_TARGET: controls, space, non-ASCII bytes, and
+// " < > \\ ^ ` { | } [ ]), in the path or the query; found by the generated
+// requests. Brackets are allowed in an absolute-form target's host, which
+// this does not look at.
+func invalidTarget(target string) bool {
+	if !strings.HasPrefix(target, "/") {
+		return false
+	}
+	for i := 0; i < len(target); i++ {
+		switch c := target[i]; {
+		case c <= ' ', c >= 0x7f:
+			return true
+		case strings.IndexByte("\"<>\\^`{|}[]", c) >= 0:
+			return true
+		}
+	}
+	return false
 }
 
 // isMultipart is Spring's StandardServletMultipartResolver.isMultipart:
@@ -728,11 +757,13 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			"] has been ignored. Note that the name and value quoted here may be corrupted due to the failed decoding. "+
 			"Use debug level logging to see the original, non-corrupted values.")
 	}
+	q.badParam = c.badParam
 	readConditions(q, r)
 
 	var lk *lookup
 	connect := r.Method == http.MethodConnect
 	container := outside || bare || connect || r.Method == http.MethodTrace || rejectedByTomcat(path) || strings.Contains(r.RequestURI, "#") ||
+		invalidTarget(r.RequestURI) ||
 		a.headSize(r, raw) > a.cfg.MaxRequestHeaderSize
 	q.preflight = isPreFlight(r)
 	if !container {
@@ -776,6 +807,13 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		slots.Set(requestKey{}, c)
 	}
 	switch {
+	case invalidTarget(r.RequestURI):
+		// Tomcat refuses a target that has a character no target may have
+		// before it looks at the method, the context or the path.
+		c.res.status = http.StatusBadRequest
+		c.res.header.Set("Content-Type", "text/html;charset=utf-8")
+		c.res.header.Set("Content-Language", "en")
+		c.res.body = []byte(tomcatErrorPage(http.StatusBadRequest))
 	case bare:
 		// Tomcat redirects the context root to its directory form.
 		location := ctxp + "/"
@@ -936,6 +974,10 @@ func (a *App) doDispatch(c *Ctx, lk *lookup) {
 		}
 	}()
 	q := c.q
+	if lk.paramFailure != nil {
+		// Evaluating a params condition read a parameter that does not decode.
+		panic(lk.paramFailure)
+	}
 	switch {
 	case lk.ambiguous != nil:
 		panic(a.javaException("java.lang.IllegalStateException",

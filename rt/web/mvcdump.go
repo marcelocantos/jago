@@ -27,6 +27,53 @@ type MVCDump struct {
 	// ExceptionTypes gives, for every exception type a handler names,
 	// its superclasses, nearest first.
 	ExceptionTypes map[string][]string `json:"exceptionTypes"`
+	// MessageConverters are the converters Spring MVC reads and writes
+	// bodies with, in order, with the media types each supports. Nil
+	// when the dump predates the field.
+	MessageConverters []MVCConverter `json:"messageConverters"`
+}
+
+// MVCConverter is an HttpMessageConverter of the application.
+type MVCConverter struct {
+	Class      string   `json:"class"`
+	MediaTypes []string `json:"mediaTypes"`
+}
+
+// modelledConverters are the converters this pack models: the ones whose
+// behaviour is part of what negotiation and writing do here. A String,
+// a byte array and a JSON value are written as the pack writes them;
+// the form converter reads parameters; a Resource or its region, which
+// the pack has no handler to return, only exists in the list.
+var modelledConverters = map[string]bool{
+	"org.springframework.http.converter.ByteArrayHttpMessageConverter":                   true,
+	"org.springframework.http.converter.StringHttpMessageConverter":                      true,
+	"org.springframework.http.converter.ResourceHttpMessageConverter":                    true,
+	"org.springframework.http.converter.ResourceRegionHttpMessageConverter":              true,
+	"org.springframework.http.converter.support.AllEncompassingFormHttpMessageConverter": true,
+	"org.springframework.http.converter.FormHttpMessageConverter":                        true,
+	// Multipart bodies are refused by name where they reach a converted handler.
+	"org.springframework.http.converter.multipart.MultipartHttpMessageConverter":  true,
+	"org.springframework.http.converter.json.MappingJackson2HttpMessageConverter": true,
+	"org.springframework.http.converter.json.JacksonJsonHttpMessageConverter":     true,
+}
+
+// ConverterRefusal is the check that the application's message
+// converters are the ones this pack models. Spring negotiates among all
+// of them: an Accept header that names the media types of a converter
+// this pack does not have (XML above all: Jackson's XML mapper, JAXB,
+// the Source converter, Atom and RSS feeds, Gson, Protobuf) is answered
+// by that converter where it can write the handler's result, and by
+// nothing here. Such an application's answers could differ, so it is
+// refused by the converter's name, whatever its mappings. A dump that
+// does not list the converters is not checked: the generator must
+// supply it.
+func (d *MVCDump) ConverterRefusal() error {
+	for _, c := range d.MessageConverters {
+		if !modelledConverters[c.Class] {
+			return fmt.Errorf("web: not implemented: the message converter %s (media types %s): a request that accepts them would be answered by it, and not by this pack", c.Class, strings.Join(c.MediaTypes, ", "))
+		}
+	}
+	return nil
 }
 
 // MVCControllerTypes is what advice selectors match a controller by.

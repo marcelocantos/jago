@@ -639,6 +639,11 @@ func CookieValue(c *Ctx, p *Param, conv *Converter) any {
 // first value, in the order the names first appear.
 func ParamMap(c *Ctx) [][2]string {
 	c.loadForm()
+	if c.badParam != nil {
+		// getParameterMap reads every parameter: Tomcat 11 raises its
+		// InvalidParameterException for a query that does not decode.
+		panic(c.badParam)
+	}
 	out := make([][2]string, 0, len(c.paramNames))
 	for _, n := range c.paramNames {
 		out = append(out, [2]string{n, c.params[n][0]})

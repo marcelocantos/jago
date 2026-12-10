@@ -151,9 +151,12 @@ type request struct {
 	rawPath string
 	// preflight marks a CORS preflight request: it is matched by the
 	// method it asks about, and by path alone otherwise.
-	preflight   bool
-	params      func(name string) ([]string, bool)
-	header      http.Header
+	preflight bool
+	params    func(name string) ([]string, bool)
+	header    http.Header
+	// badParam is Tomcat 11's exception for a query that does not decode,
+	// raised by the first read of a parameter.
+	badParam    any
 	contentType *MediaType // nil when absent
 	badContent  bool       // a Content-Type that does not parse
 	accept      []MediaType
@@ -232,12 +235,27 @@ func (r *Route) producesMatches(q *request) bool {
 	}
 	for _, e := range r.produces {
 		for _, a := range q.accept {
-			if e.media.CompatibleWith(a) != e.negated {
+			if (e.media.CompatibleWith(a) && producesParametersMatch(e.media, a)) != e.negated {
 				return true
 			}
 		}
 	}
 	return false
+}
+
+// producesParametersMatch is ProduceMediaTypeExpression.matchParameters:
+// a parameter both the expression and the accepted type carry (the
+// charset, say) must have the same value.
+func producesParametersMatch(produced, accepted MediaType) bool {
+	for _, p := range produced.Params {
+		if p[0] == "q" || p[1] == "" {
+			continue
+		}
+		if v, ok := accepted.Param(p[0]); ok && v != "" && !strings.EqualFold(v, p[1]) {
+			return false
+		}
+	}
+	return true
 }
 
 // match is one mapping that matches a request.
@@ -421,15 +439,37 @@ type lookup struct {
 	producible []MediaType // 406
 	params     [][]string  // 400: the unmet params conditions
 	pathMatch  bool        // some mapping matched the path
+	// paramFailure is what reading a parameter raised while the params
+	// conditions were evaluated.
+	paramFailure any
 }
 
-// find is AbstractHandlerMethodMapping.lookupHandlerMethod with
-// RequestMappingInfoHandlerMapping.handleNoMatch.
+// find is lookup, with what evaluating the mappings' params conditions
+// read: on Tomcat 11 a query that does not decode fails the first read of
+// a parameter, and Spring evaluates the params condition of every mapping
+// whose method matches (the methods condition first, the path last)
+// before it has a handler: a lookup that gets that far fails, whichever
+// mapping it would have chosen.
 func (a *App) find(q *request) *lookup {
+	var failure any
+	lk := a.lookup(q, &failure)
+	lk.paramFailure = failure
+	return lk
+}
+
+// lookup is AbstractHandlerMethodMapping.lookupHandlerMethod with
+// RequestMappingInfoHandlerMapping.handleNoMatch.
+func (a *App) lookup(q *request, failure *any) *lookup {
 	var matches []*match
 	collect := func(routes []*Route) {
 		for _, r := range routes {
-			if !r.methodMatches(q) || !nameValuesMatch(r.params, q.params, false) {
+			if !r.methodMatches(q) {
+				continue
+			}
+			if len(r.params) > 0 && q.badParam != nil && *failure == nil {
+				*failure = q.badParam
+			}
+			if !nameValuesMatch(r.params, q.params, false) {
 				continue
 			}
 			// The headers, consumes and produces conditions let a
@@ -445,7 +485,7 @@ func (a *App) find(q *request) *lookup {
 	}
 	// Mappings whose pattern is the path itself are tried first, and
 	// alone if any of them matches.
-	collect(a.direct[q.rawPath])
+	collect(a.direct[removeSemicolonContent(q.rawPath)])
 	if len(matches) == 0 {
 		collect(a.routes)
 	}
@@ -466,6 +506,13 @@ func (a *App) find(q *request) *lookup {
 	res := &lookup{pathMatch: len(partial) > 0}
 	if len(partial) == 0 {
 		return res
+	}
+	// PartialMatchHelper evaluates every condition of every mapping the
+	// path matched, the params one included.
+	for _, r := range partial {
+		if len(r.params) > 0 && q.badParam != nil && *failure == nil {
+			*failure = q.badParam
+		}
 	}
 	keep := func(in []*Route, ok func(*Route) bool) []*Route {
 		var out []*Route
@@ -570,4 +617,28 @@ func allowHeader(declared []string, query bool) []string {
 		out = append(out, "OPTIONS")
 	}
 	return out
+}
+
+// removeSemicolonContent is UrlPathHelper.removeSemicolonContent: the
+// path parameters of every segment (";name=value") are dropped, which
+// is the path Spring looks a mapping up by directly.
+func removeSemicolonContent(path string) string {
+	if !strings.Contains(path, ";") {
+		return path
+	}
+	var b strings.Builder
+	for i := 0; i < len(path); {
+		j := strings.IndexByte(path[i:], ';')
+		if j < 0 {
+			b.WriteString(path[i:])
+			break
+		}
+		b.WriteString(path[i : i+j])
+		k := strings.IndexByte(path[i+j:], '/')
+		if k < 0 {
+			break
+		}
+		i += j + k
+	}
+	return b.String()
 }

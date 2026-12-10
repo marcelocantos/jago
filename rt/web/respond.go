@@ -61,6 +61,28 @@ func (c *Ctx) Entity(e *ResponseEntity, t *json.Type) {
 	if c.res.handled || e == nil {
 		return
 	}
+	// The entity's headers reach the response only when its body is
+	// written (ServletServerHttpResponse.writeHeaders): a failure to
+	// write it (406, no converter) leaves them behind.
+	saved := c.res.header.Clone()
+	defer func() {
+		if r := recover(); r != nil {
+			if _, notAcceptable := r.(*HttpMediaTypeNotAcceptableException); notAcceptable {
+				c.res.header = saved
+				// isResourceNotModified has set the validators on the response
+				// by now (ServletWebRequest.checkNotModified), before it was
+				// known that no converter can write the body.
+				if e.Status == http.StatusOK && (c.orig.Method == http.MethodGet || c.orig.Method == http.MethodHead) {
+					for _, name := range []string{"ETag", "Last-Modified"} {
+						if v := e.Headers.GetFirst(name); v != "" && v != NullString {
+							c.res.header.Set(name, v)
+						}
+					}
+				}
+			}
+			panic(r)
+		}
+	}()
 	e.Headers.Each(func(name string, values []string) {
 		key := http.CanonicalHeaderKey(name)
 		if key == "Vary" || c.out != nil {
@@ -223,6 +245,12 @@ func (c *Ctx) write(v any, t *json.Type) {
 	case string:
 		preset := c.res.header.Get("Content-Type") != ""
 		m := c.selectMediaType(stringProducible, nil)
+		if m.EqualsTypeAndSubtype(MediaOctet) && !preset {
+			// AbstractHttpMessageConverter.addDefaultHeaders: a converter
+			// writes its own default type where the negotiated one is
+			// application/octet-stream (a String's is text/plain).
+			m = MediaTextPlain
+		}
 		// StringHttpMessageConverter adds its charset to the type it
 		// chose, except for JSON; a Content-Type the handler set stays.
 		if _, has := m.Param("charset"); !has && !preset && !(MediaJSON.Includes(m) || m.Type == "application" && strings.HasSuffix(m.Subtype, "+json")) {
@@ -385,6 +413,11 @@ func boxInt(v int) *int32 {
 // application/problem+json and falls back to that type whatever the
 // client accepts.
 func (c *Ctx) writeProblem(p *ProblemDetail) {
+	if s := c.res.status / 100; c.q.badAccept && (s == 4 || s == 5) {
+		// An Accept header that does not parse: Spring leaves the body of
+		// an error response out rather than fail again (see write).
+		return
+	}
 	jdk := c.app.cfg.JSON.Config().JDK
 	m := jdk.NewMap("java.util.LinkedHashMap")
 	instance := p.Instance
@@ -528,7 +561,20 @@ func (a *App) renderError(c *Ctx) {
 	showErrors := result != nil && c.include(e.IncludeBindingErrors, "errors")
 	showPath := c.include(e.IncludePath, "path")
 
+	// An OPTIONS request that found no handler: FrameworkServlet.doOptions
+	// finds no Allow header after the dispatch and writes HttpServlet's,
+	// with PATCH added. Boot 3's error mapping keeps it unless it writes
+	// its JSON body, which leaves it out; Boot 4 never has it (recorded by
+	// the generated requests).
+	optionsAllow := func() {
+		if !a.boot4 && c.q.method == http.MethodOptions && c.exception != nil {
+			if class, _, _, _ := a.describe(c.exception); class == "org.springframework.web.servlet.resource.NoResourceFoundException" {
+				c.res.header.Set("Allow", "GET, HEAD, POST, PUT, DELETE, OPTIONS, TRACE, PATCH")
+			}
+		}
+	}
 	if wantHTML && e.Whitelabel {
+		optionsAllow()
 		var b strings.Builder
 		b.WriteString("<html><body><h1>Whitelabel Error Page</h1><p>This application has no explicit mapping for /error, so you are seeing this as a fallback.</p>")
 		b.WriteString("<div id='created'>" + now.UTC().Format("Mon Jan 02 15:04:05 MST 2006") + "</div>")
@@ -553,6 +599,7 @@ func (a *App) renderError(c *Ctx) {
 		}
 	}
 	if !acceptsJSON {
+		optionsAllow()
 		c.res.body = nil
 		return
 	}

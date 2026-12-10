@@ -10,6 +10,7 @@ package sweep
 import (
 	"bytes"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -135,6 +136,11 @@ type sweeper struct {
 	model      *packs.Model
 	kept       map[string]bool
 	missing    map[string]bool
+	// annKind is the participant kind an annotation gives a class.
+	annKind map[string]string
+	// libClasses are the dependency classes outside every framework
+	// and the JDK, sorted, for finding those under a package.
+	libClasses []string
 }
 
 // Run sweeps a loaded application.
@@ -144,6 +150,18 @@ func Run(app *appjar.App, cat *packs.Catalog, model *packs.Model) *Report {
 	for _, b := range cat.BenignMembers {
 		s.benign[b] = true
 	}
+	s.annKind = map[string]string{}
+	for kind, anns := range cat.AnnotationParticipants {
+		for _, a := range anns {
+			s.annKind[a] = kind
+		}
+	}
+	for name, e := range app.Classes {
+		if e.Origin != appjar.OriginApp && cat.FrameworkOf(name) == "" && !jdkPackage(name) {
+			s.libClasses = append(s.libClasses, name)
+		}
+	}
+	sort.Strings(s.libClasses)
 	s.closeKept()
 
 	rep := &Report{Skipped: app.Skipped}
@@ -196,7 +214,16 @@ func Run(app *appjar.App, cat *packs.Catalog, model *packs.Model) *Report {
 		for _, t := range classfile.DescriptorClasses(c.Signature) {
 			noteType(name, t, "signature")
 		}
-		s.noteAnnotations(name, c.Annotations, noteType)
+		// An annotation is a reference to its type, to each element it
+		// assigns and to each enum constant among the values: the
+		// framework reads them, so each is a seam member.
+		annotated := func(as []*classfile.Annotation, member string) {
+			s.noteAnnotations(name, as, noteType)
+			w := Where{Class: name, Member: member, Variant: variant}
+			s.annotationMembers(as, w, members, func(t, use string) { noteType(name, t, use) })
+		}
+		annotated(c.Annotations, "")
+		annotated(c.TypeAnnotations, "")
 		for _, k := range c.ConstantClasses() {
 			noteType(name, k, "constant")
 		}
@@ -227,12 +254,14 @@ func Run(app *appjar.App, cat *packs.Catalog, model *packs.Model) *Report {
 				for _, t := range m.Exceptions {
 					noteType(name, t, "signature")
 				}
-				s.noteAnnotations(name, m.Annotations, noteType)
+				annotated(m.Annotations, m.Name+m.Descriptor)
+				annotated(m.TypeAnnotations, m.Name+m.Descriptor)
 				for _, pa := range m.ParamAnnotations {
-					s.noteAnnotations(name, pa, noteType)
+					annotated(pa, m.Name+m.Descriptor)
 				}
 				if m.AnnotationDefault != nil {
 					s.noteElement(name, *m.AnnotationDefault, noteType)
+					s.elementMembers(*m.AnnotationDefault, Where{Class: name, Member: m.Name + m.Descriptor, Variant: variant}, members, func(t, use string) { noteType(name, t, use) })
 				}
 				if m.Code == nil {
 					continue
@@ -689,6 +718,84 @@ func (s *sweeper) noteElement(from string, v classfile.ElementValue, noteType fu
 	}
 }
 
+// annotationMembers reports, for each annotation, the elements it
+// assigns and the enum constants among its values as member
+// references. An element is a method of the annotation type; its
+// descriptor is read from that type when the archive holds it.
+func (s *sweeper) annotationMembers(as []*classfile.Annotation, w Where, members map[string]*SeamMember, noteType func(t, use string)) {
+	for _, a := range as {
+		owner := a.TypeName()
+		for _, el := range a.Elements {
+			s.memberRef(classfile.MemberRef{Owner: owner, Name: el.Name, Descriptor: s.elementDescriptor(owner, el.Name)}, w, members, noteType, nil)
+			s.elementMembers(el.Value, w, members, noteType)
+		}
+	}
+}
+
+func (s *sweeper) elementMembers(v classfile.ElementValue, w Where, members map[string]*SeamMember, noteType func(t, use string)) {
+	switch v.Tag {
+	case 'e':
+		if owner := strings.TrimSuffix(strings.TrimPrefix(v.EnumType, "L"), ";"); owner != "" {
+			s.memberRef(classfile.MemberRef{Owner: owner, Name: v.EnumName, Descriptor: v.EnumType}, w, members, noteType, nil)
+		}
+	case '@':
+		s.annotationMembers([]*classfile.Annotation{v.Annotation}, w, members, noteType)
+	case '[':
+		for _, x := range v.Array {
+			s.elementMembers(x, w, members, noteType)
+		}
+	}
+}
+
+// unknownElementDescriptor stands for the descriptor of an annotation
+// element whose annotation type the archive does not hold.
+const unknownElementDescriptor = "()Ljava/lang/Object;"
+
+// elementDescriptor returns the descriptor of an annotation type's
+// element, a method without parameters.
+func (s *sweeper) elementDescriptor(owner, element string) string {
+	for _, c := range s.bodies(owner) {
+		for _, m := range c.Methods {
+			if m.Name == element && strings.HasPrefix(m.Descriptor, "()") {
+				return m.Descriptor
+			}
+		}
+	}
+	return unknownElementDescriptor
+}
+
+// metaAnnotations returns the types of the annotations on any body of
+// a class and of the annotations on those annotation types, to any
+// depth: @SpringBootApplication is a @Configuration because its own
+// declaration carries one.
+func (s *sweeper) metaAnnotations(name string) []string {
+	seen := map[string]bool{}
+	var out []string
+	var visit func(as []*classfile.Annotation)
+	visit = func(as []*classfile.Annotation) {
+		for _, a := range as {
+			t := a.TypeName()
+			if seen[t] || strings.HasPrefix(t, "java/lang/annotation/") {
+				continue
+			}
+			seen[t] = true
+			out = append(out, t)
+			for _, c := range s.bodies(t) {
+				visit(c.Annotations)
+			}
+		}
+	}
+	for _, c := range s.bodies(name) {
+		visit(c.Annotations)
+		// A class is also what its methods' annotations make it: a
+		// component with @Bean methods is a configuration source.
+		for _, m := range c.Methods {
+			visit(m.Annotations)
+		}
+	}
+	return out
+}
+
 // participant reports a kept class with a framework supertype.
 func (s *sweeper) participant(name string, extKind map[string]string) *Participant {
 	rank := map[string]int{"definition-phase": 0, "container-access": 1, "runtime-extension": 2, "data-repository": 3, "lifecycle": 4, "exception": 5, "unclassified": 6}
@@ -705,6 +812,19 @@ func (s *sweeper) participant(name string, extKind map[string]string) *Participa
 			continue
 		}
 		via[sup] = true
+		if kind == "" || rank[k] < rank[kind] {
+			kind = k
+		}
+	}
+	// By annotation: a configuration class, an advice, an aspect take
+	// part without implementing anything.
+	for _, ann := range s.metaAnnotations(name) {
+		k, ok := s.annKind[ann]
+		if !ok {
+			continue
+		}
+		any = true
+		via[ann] = true
 		if kind == "" || rank[k] < rank[kind] {
 			kind = k
 		}
@@ -838,10 +958,6 @@ func registrationNames(data []byte) []string {
 	return out
 }
 
-// maxScannedResource bounds the application resources read for class
-// names; larger files are assets, not configuration.
-const maxScannedResource = 8 << 20
-
 // classNamesIn returns the classes on the class path that a text
 // names: every run of name characters that is the name of a class the
 // archive holds, written with dots or with slashes, bare, as a
@@ -884,18 +1000,87 @@ func (s *sweeper) classNamesIn(data []byte) []string {
 	return out
 }
 
+// annotationStrings returns every string value of every annotation in
+// a class: on the class, its fields, methods and parameters, in
+// defaults and in type annotations, nested to any depth.
+func annotationStrings(c *classfile.Class) []string {
+	var out []string
+	var value func(v classfile.ElementValue)
+	var list func(as []*classfile.Annotation)
+	value = func(v classfile.ElementValue) {
+		switch v.Tag {
+		case 's':
+			if str, ok := v.Const.(string); ok {
+				out = append(out, str)
+			}
+		case '@':
+			list([]*classfile.Annotation{v.Annotation})
+		case '[':
+			for _, x := range v.Array {
+				value(x)
+			}
+		}
+	}
+	list = func(as []*classfile.Annotation) {
+		for _, a := range as {
+			for _, el := range a.Elements {
+				value(el.Value)
+			}
+		}
+	}
+	list(c.Annotations)
+	list(c.TypeAnnotations)
+	for _, members := range [][]*classfile.Member{c.Fields, c.Methods} {
+		for _, m := range members {
+			list(m.Annotations)
+			list(m.TypeAnnotations)
+			for _, pa := range m.ParamAnnotations {
+				list(pa)
+			}
+			if m.AnnotationDefault != nil {
+				value(*m.AnnotationDefault)
+			}
+		}
+	}
+	return out
+}
+
+// underPackage returns the dependency classes outside every framework
+// and the JDK in a package or below it, when the text is a package
+// name written with dots or slashes; nil otherwise.
+func (s *sweeper) underPackage(text string) []string {
+	if text == "" || strings.ContainsFunc(text, func(r rune) bool {
+		return !(r == '.' || r == '/' || r == '_' || r == '$' || r >= '0' && r <= '9' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z')
+	}) {
+		return nil
+	}
+	prefix := strings.Trim(strings.ReplaceAll(text, ".", "/"), "/") + "/"
+	i := sort.SearchStrings(s.libClasses, prefix)
+	var out []string
+	for ; i < len(s.libClasses) && strings.HasPrefix(s.libClasses[i], prefix); i++ {
+		out = append(out, s.libClasses[i])
+	}
+	return out
+}
+
 // resourceNamed returns the dependency classes outside every
 // framework and the JDK that the application's own resources name.
 func (s *sweeper) resourceNamed() []string {
 	found := map[string]bool{}
-	for _, data := range s.app.Resources {
-		if len(data) > maxScannedResource || bytes.IndexByte(data[:min(len(data), 1024)], 0) >= 0 {
-			continue
-		}
+	note := func(data []byte) {
 		for _, name := range s.classNamesIn(data) {
 			if e := s.app.Classes[name]; e.Origin != appjar.OriginApp && s.cat.FrameworkOf(name) == "" && !jdkPackage(name) {
 				found[name] = true
 			}
+		}
+	}
+	for _, data := range s.app.Resources {
+		// Every resource, whatever its size. A text in UTF-16 has a
+		// zero byte beside each ASCII character: it is read again
+		// with the zero bytes removed.
+		note(data)
+		if bytes.IndexByte(data, 0) >= 0 {
+			note(bytes.ReplaceAll(data, []byte{0}, nil))
 		}
 	}
 	return sortedKeys(found)
@@ -1000,6 +1185,24 @@ func (s *sweeper) closeKept() {
 		for _, body := range bodies {
 			for _, str := range body.ConstantStrings() {
 				refs = append(refs, s.classNamesIn([]byte(str))...)
+			}
+			// A string value of an annotation is not a string constant
+			// of the pool. It may name a class (@ConditionalOnClass)
+			// or a package the framework scans for components.
+			for _, str := range annotationStrings(body) {
+				refs = append(refs, s.classNamesIn([]byte(str))...)
+				refs = append(refs, s.underPackage(str)...)
+			}
+		}
+		// A class that carries a scanning annotation, directly or
+		// through another annotation, has its own package scanned:
+		// the modules of a multi-module application are found so.
+		for _, ann := range s.metaAnnotations(name) {
+			if slices.Contains(s.cat.ScanAnnotations, ann) {
+				if i := strings.LastIndexByte(name, '/'); i > 0 {
+					refs = append(refs, s.underPackage(name[:i])...)
+				}
+				break
 			}
 		}
 		for i, ref := range refs {

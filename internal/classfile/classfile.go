@@ -42,10 +42,14 @@ type Class struct {
 	Signature    string // generic signature, "" if none
 	SourceFile   string
 	Annotations  []*Annotation // visible then invisible
-	InnerClasses []InnerClass
-	NestHost     string
-	Record       bool
-	Bootstrap    []BootstrapMethod
+	// TypeAnnotations are the annotations on uses of types in the
+	// class's own declaration (JVMS 4.7.20) and the annotations of its
+	// record components. Reflection reads them like any other.
+	TypeAnnotations []*Annotation
+	InnerClasses    []InnerClass
+	NestHost        string
+	Record          bool
+	Bootstrap       []BootstrapMethod
 
 	cp []cpEntry
 }
@@ -57,6 +61,9 @@ type Member struct {
 	Descriptor  string
 	Signature   string
 	Annotations []*Annotation
+	// TypeAnnotations are the annotations on uses of types in the
+	// member's declaration and, for a method, inside its body.
+	TypeAnnotations []*Annotation
 	// ParamAnnotations is indexed by declared parameter (methods only).
 	ParamAnnotations [][]*Annotation
 	// ParamNames are the declared parameter names when the class was
@@ -296,6 +303,8 @@ func Parse(data []byte) (*Class, error) {
 			c.Annotations = append(c.Annotations, c.annotations(body, true)...)
 		case "RuntimeInvisibleAnnotations":
 			c.Annotations = append(c.Annotations, c.annotations(body, false)...)
+		case "RuntimeVisibleTypeAnnotations", "RuntimeInvisibleTypeAnnotations":
+			c.TypeAnnotations = append(c.TypeAnnotations, c.typeAnnotations(body, name == "RuntimeVisibleTypeAnnotations")...)
 		case "InnerClasses":
 			for j, m := 0, int(body.u2()); j < m; j++ {
 				ic := InnerClass{Inner: c.className(body.u2()), Outer: c.className(body.u2()), Name: c.utf8(body.u2()), Access: body.u2()}
@@ -305,6 +314,25 @@ func Parse(data []byte) (*Class, error) {
 			c.NestHost = c.className(body.u2())
 		case "Record":
 			c.Record = true
+			// Each component carries its own attributes; its
+			// annotations are kept with the class's type annotations.
+			for j, m := 0, int(body.u2()); j < m && body.err == nil; j++ {
+				body.u2() // name
+				body.u2() // descriptor
+				for k, na := 0, int(body.u2()); k < na && body.err == nil; k++ {
+					attr := c.utf8(body.u2())
+					sub := &reader{b: body.bytes(int(body.u4()))}
+					switch attr {
+					case "RuntimeVisibleAnnotations", "RuntimeInvisibleAnnotations":
+						c.TypeAnnotations = append(c.TypeAnnotations, c.annotations(sub, attr == "RuntimeVisibleAnnotations")...)
+					case "RuntimeVisibleTypeAnnotations", "RuntimeInvisibleTypeAnnotations":
+						c.TypeAnnotations = append(c.TypeAnnotations, c.typeAnnotations(sub, attr == "RuntimeVisibleTypeAnnotations")...)
+					}
+					if sub.err != nil && body.err == nil {
+						body.err = sub.err
+					}
+				}
+			}
 		case "BootstrapMethods":
 			for j, m := 0, int(body.u2()); j < m; j++ {
 				bm := BootstrapMethod{}
@@ -346,6 +374,8 @@ func (c *Class) member(r *reader, method bool) *Member {
 			m.Annotations = append(m.Annotations, c.annotations(body, true)...)
 		case "RuntimeInvisibleAnnotations":
 			m.Annotations = append(m.Annotations, c.annotations(body, false)...)
+		case "RuntimeVisibleTypeAnnotations", "RuntimeInvisibleTypeAnnotations":
+			m.TypeAnnotations = append(m.TypeAnnotations, c.typeAnnotations(body, name == "RuntimeVisibleTypeAnnotations")...)
 		case "RuntimeVisibleParameterAnnotations", "RuntimeInvisibleParameterAnnotations":
 			np := int(body.u1())
 			for len(m.ParamAnnotations) < np {
@@ -371,6 +401,8 @@ func (c *Class) member(r *reader, method bool) *Member {
 		case "Code":
 			if method {
 				m.Code = c.code(body)
+				m.TypeAnnotations = append(m.TypeAnnotations, m.Code.typeAnnotations...)
+				m.Code.typeAnnotations = nil
 			}
 		}
 		if body.err != nil && r.err == nil {
@@ -485,6 +517,48 @@ func (c *Class) annotations(r *reader, visible bool) []*Annotation {
 	out := make([]*Annotation, 0, n)
 	for i := 0; i < n && r.err == nil; i++ {
 		out = append(out, c.annotation(r, visible))
+	}
+	return out
+}
+
+// typeAnnotations reads a Runtime(In)VisibleTypeAnnotations attribute
+// (JVMS 4.7.20): each entry says where the annotated type stands and
+// then is an ordinary annotation.
+func (c *Class) typeAnnotations(r *reader, visible bool) []*Annotation {
+	n := int(r.u2())
+	out := make([]*Annotation, 0, n)
+	for i := 0; i < n && r.err == nil; i++ {
+		switch target := r.u1(); {
+		case target <= 0x01, target == 0x16:
+			r.u1() // type parameter, or formal parameter
+		case target == 0x10, target == 0x17, target == 0x42, target >= 0x43 && target <= 0x46:
+			r.u2() // supertype, throws, catch, or a bytecode offset
+		case target == 0x11, target == 0x12:
+			r.u1() // type parameter bound
+			r.u1()
+		case target >= 0x13 && target <= 0x15:
+			// field, return type or receiver: nothing follows
+		case target == 0x40, target == 0x41:
+			for j, m := 0, int(r.u2()); j < m && r.err == nil; j++ {
+				r.u2() // local variable: start, length, index
+				r.u2()
+				r.u2()
+			}
+		case target >= 0x47 && target <= 0x4b:
+			r.u2() // type argument: offset and index
+			r.u1()
+		default:
+			if r.err == nil {
+				r.err = fmt.Errorf("unknown type annotation target %#x", target)
+			}
+		}
+		for j, m := 0, int(r.u1()); j < m && r.err == nil; j++ {
+			r.u1() // type path: kind and argument index
+			r.u1()
+		}
+		if r.err == nil {
+			out = append(out, c.annotation(r, visible))
+		}
 	}
 	return out
 }

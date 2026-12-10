@@ -23,6 +23,10 @@ type Code struct {
 	// operand replaced by what it names, so it changes when the method
 	// changes and not when the constant pool is merely renumbered.
 	Digest [32]byte
+
+	// typeAnnotations holds the body's type annotations until the
+	// member takes them over.
+	typeAnnotations []*Annotation
 }
 
 // Ref is one referring instruction.
@@ -118,9 +122,17 @@ func (c *Class) code(r *reader) *Code {
 	for i, n := 0, int(r.u2()); i < n; i++ {
 		name := c.utf8(r.u2())
 		body := &reader{b: r.bytes(int(r.u4()))}
-		if name == "LineNumberTable" {
+		switch name {
+		case "LineNumberTable":
 			for j, m := 0, int(body.u2()); j < m; j++ {
 				lines = append(lines, lineEntry{int(body.u2()), int(body.u2())})
+			}
+		case "RuntimeVisibleTypeAnnotations", "RuntimeInvisibleTypeAnnotations":
+			// On types used inside the body: a cast, a local variable,
+			// a new expression. A malformed attribute here does not
+			// stop the instructions from being read.
+			if ann := c.typeAnnotations(body, name == "RuntimeVisibleTypeAnnotations"); body.err == nil {
+				out.typeAnnotations = append(out.typeAnnotations, ann...)
 			}
 		}
 	}

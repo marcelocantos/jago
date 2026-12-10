@@ -590,3 +590,201 @@ func TestClassNamedByAStringInAnyFormIsKept(t *testing.T) {
 		t.Error("fm/Never is named by nothing and is kept")
 	}
 }
+
+// The cases of the round 12 review: what a class is and refers to
+// through its annotations.
+
+// springStubs compiles just enough of the framework's declarations to
+// compile test sources against; the stubs are not put in any jar.
+func springStubs(t *testing.T) string {
+	t.Helper()
+	ann := func(pkg, name, body string) (string, string) {
+		return strings.ReplaceAll(pkg, ".", "/") + "/" + name + ".java",
+			"package " + pkg + "; import java.lang.annotation.*; @Retention(RetentionPolicy.RUNTIME) public @interface " + name + " { " + body + " }"
+	}
+	sources := map[string]string{}
+	add := func(path, src string) { sources[path] = src }
+	add(ann("org.springframework.context.annotation", "Configuration", "boolean proxyBeanMethods() default true;"))
+	add(ann("org.springframework.context.annotation", "Bean", ""))
+	add(ann("org.springframework.context.annotation", "ComponentScan", "String[] value() default {};"))
+	add(ann("org.springframework.web.bind.annotation", "ControllerAdvice", ""))
+	add(ann("org.springframework.data.jpa.repository", "Query", "String value() default \"\"; String countQuery() default \"\";"))
+	add(ann("org.springframework.web.bind.annotation", "RequestMapping", "RequestMethod[] method() default {};"))
+	add("org/springframework/web/bind/annotation/RequestMethod.java", "package org.springframework.web.bind.annotation; public enum RequestMethod { GET, POST }")
+	add("org/springframework/util/StringUtils.java", "package org.springframework.util; public class StringUtils { public static String trimAllWhitespace(String s) { return s; } }")
+	add("org/jspecify/annotations/Nullable.java", "package org.jspecify.annotations; import java.lang.annotation.*; @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.TYPE_USE) public @interface Nullable { }")
+	return classDir(t, compiled(t, sources, ""))
+}
+
+func participantsOf(rep *Report) map[string]string {
+	out := map[string]string{}
+	for _, p := range rep.Participants {
+		if p.Kind != "registered" {
+			out[p.Class] = p.Kind
+		}
+	}
+	return out
+}
+
+func memberListed(rep *Report, member, class string) bool {
+	for _, m := range rep.SeamMembers {
+		if strings.HasPrefix(m.Member, member) {
+			for _, w := range m.Sites {
+				if w.Class == class {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
+// A class takes part in the framework through an annotation as much
+// as through an interface: a configuration class, one made so by an
+// annotation of the application's own, a class with factory methods,
+// an advice.
+func TestParticipantsByAnnotation(t *testing.T) {
+	stubs := springStubs(t)
+	app := compiled(t, map[string]string{
+		"app/Conf.java":   `package app; @org.springframework.context.annotation.Configuration public class Conf { }`,
+		"app/MyApp.java":  `package app; import java.lang.annotation.*; @Retention(RetentionPolicy.RUNTIME) @org.springframework.context.annotation.Configuration public @interface MyApp { }`,
+		"app/Main.java":   `package app; @MyApp public class Main { public static void main(String[] a) {} }`,
+		"app/Lite.java":   `package app; public class Lite { @org.springframework.context.annotation.Bean public String title() { return "t"; } }`,
+		"app/Advice.java": `package app; @org.springframework.web.bind.annotation.ControllerAdvice public class Advice { }`,
+		"app/Plain.java":  `package app; public class Plain { }`,
+	}, stubs)
+	entries := []zipEntry{{"META-INF/MANIFEST.MF", []byte("Manifest-Version: 1.0\r\n\r\n")}}
+	for name, data := range app {
+		entries = append(entries, zipEntry{"BOOT-INF/classes/" + name, data})
+	}
+	path := filepath.Join(t.TempDir(), "app.jar")
+	if err := os.WriteFile(path, zipOf(t, entries), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	got := participantsOf(sweepJar(t, path))
+	t.Logf("participants %v", got)
+	for class, kind := range map[string]string{
+		"app/Conf":   "definition-phase",
+		"app/Main":   "definition-phase",
+		"app/Lite":   "definition-phase",
+		"app/Advice": "runtime-extension",
+	} {
+		if got[class] != kind {
+			t.Errorf("%s: participant kind %q, want %q", class, got[class], kind)
+		}
+	}
+	if _, ok := got["app/Plain"]; ok {
+		t.Error("app/Plain carries no annotation and is a participant")
+	}
+}
+
+// @ComponentScan("cookbook") names a package of a dependency jar.
+// Spring scans it, registers the configuration class there and calls
+// its factory method, which calls the framework.
+func TestComponentScannedDependencyPackageIsKept(t *testing.T) {
+	stubs := springStubs(t)
+	lib := compiled(t, map[string]string{
+		"cookbook/Cookbook.java":   `package cookbook; @org.springframework.context.annotation.Configuration public class Cookbook { @org.springframework.context.annotation.Bean public String recipeTitle() { return org.springframework.util.StringUtils.trimAllWhitespace("Spring Soup"); } }`,
+		"cookbook/sub/Deeper.java": `package cookbook.sub; public class Deeper { }`,
+		"pantry/Unscanned.java":    `package pantry; public class Unscanned { }`,
+	}, stubs)
+	app := compiled(t, map[string]string{
+		"recipe/ScanApp.java": `package recipe; @org.springframework.context.annotation.Configuration @org.springframework.context.annotation.ComponentScan("cookbook") public class ScanApp { public static void main(String[] a) {} }`,
+	}, stubs)
+	var libEntries []zipEntry
+	for name, data := range lib {
+		libEntries = append(libEntries, zipEntry{name, data})
+	}
+	rep := sweepJar(t, bootJar(t, app, "cookbook.jar", zipOf(t, libEntries)))
+	t.Logf("kept %v; participants %v", rep.KeptLibrary, participantsOf(rep))
+	for _, want := range []string{"cookbook/Cookbook", "cookbook/sub/Deeper"} {
+		if !contains(rep.KeptLibrary, want) {
+			t.Errorf("%s is in a scanned package and not kept", want)
+		}
+	}
+	if contains(rep.KeptLibrary, "pantry/Unscanned") {
+		t.Error("pantry/Unscanned is in no scanned package and is kept")
+	}
+	if participantsOf(rep)["cookbook/Cookbook"] != "definition-phase" {
+		t.Error("cookbook/Cookbook is not a definition-phase participant")
+	}
+	if !memberListed(rep, "org/springframework/util/StringUtils.trimAllWhitespace", "cookbook/Cookbook") {
+		t.Error("the framework call in cookbook/Cookbook is not a seam member")
+	}
+}
+
+// An annotation is a reference to each element it assigns and to each
+// enum constant among its values, and a type-use annotation is a
+// reference to its type.
+func TestAnnotationElementsAndTypeUsesAreSeamReferences(t *testing.T) {
+	stubs := springStubs(t)
+	app := compiled(t, map[string]string{
+		"app/Repo.java": `package app; import org.springframework.data.jpa.repository.Query; import org.springframework.web.bind.annotation.*;
+			public interface Repo {
+				@Query(value = "select 1", countQuery = "select count(*)") Object find(String name);
+				@RequestMapping(method = RequestMethod.GET) Object list();
+			}`,
+		"app/TypeUse.java": `package app; import java.util.List; public class TypeUse { public List<@org.jspecify.annotations.Nullable String> titles; }`,
+	}, stubs)
+	entries := []zipEntry{{"META-INF/MANIFEST.MF", []byte("Manifest-Version: 1.0\r\n\r\n")}}
+	for name, data := range app {
+		entries = append(entries, zipEntry{"BOOT-INF/classes/" + name, data})
+	}
+	path := filepath.Join(t.TempDir(), "app.jar")
+	if err := os.WriteFile(path, zipOf(t, entries), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	rep := sweepJar(t, path)
+	for _, want := range []string{
+		"org/springframework/data/jpa/repository/Query.value",
+		"org/springframework/data/jpa/repository/Query.countQuery",
+		"org/springframework/web/bind/annotation/RequestMapping.method",
+		"org/springframework/web/bind/annotation/RequestMethod.GET",
+	} {
+		if !memberListed(rep, want, "app/Repo") {
+			t.Errorf("%s, used in an annotation on app/Repo, is not a seam member", want)
+		}
+	}
+	nullable := false
+	for _, st := range rep.SeamTypes {
+		nullable = nullable || st.Type == "org/jspecify/annotations/Nullable"
+	}
+	if !nullable {
+		t.Error("org/jspecify/annotations/Nullable, a type-use annotation, is not a seam type")
+	}
+}
+
+// The application's resources are read whatever their encoding and
+// size: a UTF-16 properties file, and one a byte over eight mebibytes.
+func TestResourcesAreScannedWhateverTheirEncodingOrSize(t *testing.T) {
+	lib := zipOf(t, []zipEntry{
+		{"lb/Wide.class", initBody(t, "lb/Wide")},
+		{"lb/Large.class", initBody(t, "lb/Large")},
+	})
+	app := compiled(t, map[string]string{
+		"app/Main.java": `package app; public class Main { public static void main(String[] a) {} }`,
+	}, "")
+	utf16 := []byte{0xFF, 0xFE}
+	for _, r := range "formatter=lb.Wide\n" {
+		utf16 = append(utf16, byte(r), 0)
+	}
+	const eightMebibytes = 8 << 20
+	large := append([]byte("formatter=lb.Large\n# "), bytes.Repeat([]byte{'x'}, eightMebibytes)...)
+	entries := []zipEntry{
+		{"META-INF/MANIFEST.MF", []byte("Manifest-Version: 1.0\r\n\r\n")},
+		{"BOOT-INF/classes/app/Main.class", app["app/Main.class"]},
+		{"BOOT-INF/classes/wide.properties", utf16},
+		{"BOOT-INF/classes/large.properties", large},
+		{"BOOT-INF/lib/lb.jar", lib},
+	}
+	path := filepath.Join(t.TempDir(), "app.jar")
+	if err := os.WriteFile(path, zipOf(t, entries), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	rep := sweepJar(t, path)
+	for _, want := range []string{"lb/Wide", "lb/Large"} {
+		if !contains(rep.KeptLibrary, want) {
+			t.Errorf("%s is named by a resource and not kept: %v", want, rep.KeptLibrary)
+		}
+	}
+}

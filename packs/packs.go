@@ -51,8 +51,17 @@ type DynamicPackage struct {
 type Catalog struct {
 	Frameworks      []Framework         `yaml:"frameworks"`
 	ExtensionPoints map[string][]string `yaml:"extension_points"`
-	Primitives      []Primitive         `yaml:"primitives"`
-	KnownBootstraps []string            `yaml:"known_bootstraps"`
+	// AnnotationParticipants lists, by kind, the annotations that make
+	// a class take part in the framework without implementing one of
+	// its interfaces: a configuration class, an advice, an aspect. An
+	// annotation carrying one of these on its own declaration counts.
+	AnnotationParticipants map[string][]string `yaml:"annotation_participants"`
+	// ScanAnnotations are the annotations that make the framework scan
+	// packages for components: the package of the class that carries
+	// one, and any package its values name.
+	ScanAnnotations []string    `yaml:"scan_annotations"`
+	Primitives      []Primitive `yaml:"primitives"`
+	KnownBootstraps []string    `yaml:"known_bootstraps"`
 	// DynamicTypes and DynamicPackages are denied whole: every member
 	// is a primitive unless Primitives gives it a rule or
 	// BenignMembers ("owner.name" or "owner.*") lists it.

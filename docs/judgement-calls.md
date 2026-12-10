@@ -364,6 +364,40 @@ providers a **dependency** jar registers under `META-INF/services`
 (the `ServiceLoader` call is what is listed), and classes named only
 in a dependency's other resources.
 
+**After round 12 (`docs/reviews/T4-review-round12.md`, the first
+round by GPT-6.2 Astra; rounds 1 to 11 were Grok 4.7):** round 11's
+seven defects are fixed, and a reviewer from another vendor looked
+where eleven rounds had not: at real services booted under real
+Spring, not at seeded jars. It found that the sweep had read
+annotations only as types. Fixed:
+
+- **Participants by annotation.** A `@Configuration` class, a
+  `@ControllerAdvice`, an aspect, a class with `@Bean` methods take
+  part without implementing an interface, and were not participants
+  (four classes of spring-petclinic-rest that Spring used). The
+  catalogue now lists the annotations that make a class one; an
+  annotation carrying one of them on its own declaration counts, so
+  `@SpringBootApplication` and an application's own `@EnableX` do.
+- **Annotation elements and enum constants are seam members.**
+  `@Query(value = ...)` refers to `Query.value()`, and
+  `@RequestMapping(method = GET)` to `RequestMethod.GET`; 2,268 such
+  references in spring-petclinic-rest were in no list.
+- **Type-use annotations and record-component annotations** are read.
+- **Packages the framework scans.** A string value of an annotation
+  that names a package (`@ComponentScan("cookbook")`) keeps the
+  dependency classes under it, and a class carrying a scanning
+  annotation has its own package scanned in dependency jars, which is
+  how the modules of a multi-module application are found.
+- **Resources are read whatever their size and in UTF-16**; the
+  eight-mebibyte bound and the binary-file guess are gone.
+
+Which annotations make a participant, and which scan, is catalogue
+data (`annotation_participants`, `scan_annotations`): a judgement
+about the framework, like the extension-point list beside it. An
+annotation absent from those lists that makes a class take part is
+the next finding of this kind; the seam lists still report the
+annotation's type as open, so it is not silent.
+
 **Entry points the primitives list does not classify, by name**
 (round 3 and round 4 judged these disclosed limits; each now appears
 in `jdk_members` as open unless a model entry covers it): other `java.lang.Class` methods

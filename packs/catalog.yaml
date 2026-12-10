@@ -62,6 +62,46 @@ self_contained:
 # Framework types that kept code extends or implements, by what that
 # makes the kept class. A kept class with a framework supertype not
 # listed here is still reported, as "unclassified".
+# Annotations that make a class take part in the framework without
+# implementing one of its interfaces. An annotation that carries one of
+# these on its own declaration counts (@SpringBootApplication is a
+# @Configuration; @RestControllerAdvice is a @ControllerAdvice; an
+# @EnableX of the application's own is an @Import). @Bean stands for a
+# class with factory methods and no @Configuration of its own.
+annotation_participants:
+  definition-phase:
+    - org/springframework/context/annotation/Configuration
+    - org/springframework/boot/autoconfigure/AutoConfiguration
+    - org/springframework/context/annotation/Bean
+    - org/springframework/context/annotation/Import
+    - org/springframework/context/annotation/ImportResource
+    - org/springframework/context/annotation/ComponentScan
+    - org/springframework/context/annotation/PropertySource
+    - org/springframework/context/annotation/Conditional
+    - org/springframework/boot/autoconfigure/EnableAutoConfiguration
+    - org/springframework/boot/context/properties/EnableConfigurationProperties
+    - org/springframework/boot/context/properties/ConfigurationPropertiesScan
+  runtime-extension:
+    - org/springframework/web/bind/annotation/ControllerAdvice
+    - org/aspectj/lang/annotation/Aspect
+    - jakarta/servlet/annotation/WebFilter
+    - jakarta/servlet/annotation/WebListener
+    - jakarta/servlet/annotation/WebServlet
+    - javax/servlet/annotation/WebFilter
+    - javax/servlet/annotation/WebListener
+    - javax/servlet/annotation/WebServlet
+
+# Annotations that make the framework scan packages for components.
+scan_annotations:
+  - org/springframework/context/annotation/ComponentScan
+  - org/springframework/boot/context/properties/ConfigurationPropertiesScan
+  - org/springframework/boot/persistence/autoconfigure/EntityScan
+  - org/springframework/boot/autoconfigure/domain/EntityScan
+  - org/springframework/data/jpa/repository/config/EnableJpaRepositories
+  - org/springframework/data/jdbc/repository/config/EnableJdbcRepositories
+  - org/mybatis/spring/annotation/MapperScan
+  - org/springframework/boot/web/servlet/ServletComponentScan
+
 extension_points:
   definition-phase:
     - org/springframework/context/annotation/Condition

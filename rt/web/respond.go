@@ -469,6 +469,16 @@ func (a *App) renderError(c *Ctx) {
 		// empty. Boot 4 renders the error.
 		return
 	}
+	if !a.boot4 && isPreFlight(c.Request) {
+		// The error dispatch is a request Spring MVC maps again, to the
+		// error controller, which has no CORS configuration: on Spring
+		// Framework 6 a preflight request for such a handler is rejected
+		// there (403 "Invalid CORS request", the chain's headers kept).
+		// Framework 7 lets it through to the error page.
+		if !c.processCors(nil) {
+			return
+		}
+	}
 	status := c.res.status
 	hasMessage, errMessage, path := c.res.hasMessage, c.res.message, c.uri
 	if c.in != nil {
@@ -486,6 +496,14 @@ func (a *App) renderError(c *Ctx) {
 		}
 	}
 	direct := c.exception == nil && !hasMessage && c.q.rawPath == a.cfg.Error.Path && c.route == nil
+	if direct && a.boot4 && isPreFlight(c.Request) {
+		// Spring Framework 7 leaves a preflight request for a handler with
+		// no CORS configuration to the servlet's OPTIONS: the mapping's
+		// methods (the error controller maps all of them) and no body.
+		c.res.status = http.StatusOK
+		c.res.header.Set("Allow", "DELETE,GET,HEAD,OPTIONS,PATCH,POST,PUT")
+		return
+	}
 	// BasicErrorController sets the status through the response (a
 	// ResponseEntity's, or errorHtml's): the filters' wrapper sees it.
 	c.setStatus(status)

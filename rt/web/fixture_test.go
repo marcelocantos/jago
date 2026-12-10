@@ -616,6 +616,7 @@ var refusedProfiles = map[string]string{
 var replayedElsewhere = map[string]string{
 	"wrap":     "rt/web/webjava TestFilterWrappers",
 	"dispatch": "rt/web/webjava TestFilterDispatch",
+	"corserr":  "rt/web/webjava TestCorsErrorDispatch",
 }
 
 // TestFixtures replays every recorded exchange of every recorded profile.

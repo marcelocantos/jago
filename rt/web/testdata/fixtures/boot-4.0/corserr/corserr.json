@@ -1,0 +1,3822 @@
+{
+ "recorded": {
+  "boot": "4.0.2",
+  "jackson": "3.0.4",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "corserr",
+  "profiles": "corserr",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.0.3",
+  "timezone": "UTC",
+  "validator": "9.0.1.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "corserr.txt:4",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/plain/401",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.144Z\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/rv/corserr/filter/plain/401\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:9",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/plain/401",
+    "headers": [
+     [
+      "Origin",
+      "https://other.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Access-Control-Request-Headers",
+      "x-custom"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.152Z\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/rv/corserr/filter/plain/401\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:15",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/plain/401",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.153Z\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/rv/corserr/filter/plain/401\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:19",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/plain/401",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.154Z\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/rv/corserr/filter/plain/401\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:22",
+    "method": "GET",
+    "path": "/rv/corserr/filter/plain/401",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.155Z\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/rv/corserr/filter/plain/401\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:26",
+    "method": "GET",
+    "path": "/rv/corserr/filter/plain/401",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.156Z\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/rv/corserr/filter/plain/401\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:29",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/plain/401",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "278"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "length",
+    "contentLength": 278,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:26:43 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Unauthorized, status=401).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:34",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/plain/403",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.161Z\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/rv/corserr/filter/plain/403\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:39",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/plain/403",
+    "headers": [
+     [
+      "Origin",
+      "https://other.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Access-Control-Request-Headers",
+      "x-custom"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.162Z\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/rv/corserr/filter/plain/403\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:45",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/plain/403",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.163Z\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/rv/corserr/filter/plain/403\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:49",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/plain/403",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.165Z\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/rv/corserr/filter/plain/403\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:52",
+    "method": "GET",
+    "path": "/rv/corserr/filter/plain/403",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.165Z\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/rv/corserr/filter/plain/403\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:56",
+    "method": "GET",
+    "path": "/rv/corserr/filter/plain/403",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.166Z\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/rv/corserr/filter/plain/403\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:59",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/plain/403",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "275"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "length",
+    "contentLength": 275,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:26:43 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Forbidden, status=403).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:64",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/plain/404",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.168Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/corserr/filter/plain/404\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:69",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/plain/404",
+    "headers": [
+     [
+      "Origin",
+      "https://other.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Access-Control-Request-Headers",
+      "x-custom"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.170Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/corserr/filter/plain/404\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:75",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/plain/404",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.170Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/corserr/filter/plain/404\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:79",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/plain/404",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.171Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/corserr/filter/plain/404\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:82",
+    "method": "GET",
+    "path": "/rv/corserr/filter/plain/404",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.172Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/corserr/filter/plain/404\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:86",
+    "method": "GET",
+    "path": "/rv/corserr/filter/plain/404",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.173Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/corserr/filter/plain/404\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:89",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/plain/404",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "275"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "length",
+    "contentLength": 275,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:26:43 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Found, status=404).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:94",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/plain/500",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.175Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/corserr/filter/plain/500\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:99",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/plain/500",
+    "headers": [
+     [
+      "Origin",
+      "https://other.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Access-Control-Request-Headers",
+      "x-custom"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.176Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/corserr/filter/plain/500\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:105",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/plain/500",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.177Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/corserr/filter/plain/500\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:109",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/plain/500",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.178Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/corserr/filter/plain/500\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:112",
+    "method": "GET",
+    "path": "/rv/corserr/filter/plain/500",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.179Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/corserr/filter/plain/500\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:116",
+    "method": "GET",
+    "path": "/rv/corserr/filter/plain/500",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.179Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/corserr/filter/plain/500\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:119",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/plain/500",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "287"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "length",
+    "contentLength": 287,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:26:43 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Internal Server Error, status=500).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:124",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/open/401",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.181Z\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/rv/corserr/filter/open/401\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:129",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/open/401",
+    "headers": [
+     [
+      "Origin",
+      "https://other.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Access-Control-Request-Headers",
+      "x-custom"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.182Z\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/rv/corserr/filter/open/401\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:135",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/open/401",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.183Z\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/rv/corserr/filter/open/401\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:139",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/open/401",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.184Z\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/rv/corserr/filter/open/401\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:142",
+    "method": "GET",
+    "path": "/rv/corserr/filter/open/401",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.184Z\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/rv/corserr/filter/open/401\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:146",
+    "method": "GET",
+    "path": "/rv/corserr/filter/open/401",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.185Z\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/rv/corserr/filter/open/401\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:149",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/open/401",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "278"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "length",
+    "contentLength": 278,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:26:43 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Unauthorized, status=401).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:154",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/open/403",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.187Z\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/rv/corserr/filter/open/403\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:159",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/open/403",
+    "headers": [
+     [
+      "Origin",
+      "https://other.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Access-Control-Request-Headers",
+      "x-custom"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.188Z\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/rv/corserr/filter/open/403\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:165",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/open/403",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.188Z\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/rv/corserr/filter/open/403\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:169",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/open/403",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.189Z\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/rv/corserr/filter/open/403\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:172",
+    "method": "GET",
+    "path": "/rv/corserr/filter/open/403",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.190Z\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/rv/corserr/filter/open/403\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:176",
+    "method": "GET",
+    "path": "/rv/corserr/filter/open/403",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.191Z\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/rv/corserr/filter/open/403\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:179",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/open/403",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "275"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "length",
+    "contentLength": 275,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:26:43 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Forbidden, status=403).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:184",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/open/404",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.193Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/corserr/filter/open/404\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:189",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/open/404",
+    "headers": [
+     [
+      "Origin",
+      "https://other.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Access-Control-Request-Headers",
+      "x-custom"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.194Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/corserr/filter/open/404\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:195",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/open/404",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.195Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/corserr/filter/open/404\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:199",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/open/404",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.195Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/corserr/filter/open/404\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:202",
+    "method": "GET",
+    "path": "/rv/corserr/filter/open/404",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.196Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/corserr/filter/open/404\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:206",
+    "method": "GET",
+    "path": "/rv/corserr/filter/open/404",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.196Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/corserr/filter/open/404\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:209",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/open/404",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "275"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "length",
+    "contentLength": 275,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:26:43 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Found, status=404).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:214",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/open/500",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.200Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/corserr/filter/open/500\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:219",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/open/500",
+    "headers": [
+     [
+      "Origin",
+      "https://other.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Access-Control-Request-Headers",
+      "x-custom"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.201Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/corserr/filter/open/500\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:225",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/open/500",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.202Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/corserr/filter/open/500\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:229",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/open/500",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.203Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/corserr/filter/open/500\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:232",
+    "method": "GET",
+    "path": "/rv/corserr/filter/open/500",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.203Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/corserr/filter/open/500\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:236",
+    "method": "GET",
+    "path": "/rv/corserr/filter/open/500",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.204Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/corserr/filter/open/500\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:239",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/open/500",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "287"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "length",
+    "contentLength": 287,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:26:43 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Internal Server Error, status=500).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:244",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/plain/401",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Allow": [
+      "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:249",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/plain/401",
+    "headers": [
+     [
+      "Origin",
+      "https://other.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Access-Control-Request-Headers",
+      "x-custom"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Allow": [
+      "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:255",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/plain/401",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Allow": [
+      "GET,HEAD,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:259",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/plain/401",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Allow": [
+      "GET,HEAD,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:262",
+    "method": "GET",
+    "path": "/rv/corserr/plain/401",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.212Z\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/rv/corserr/plain/401\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:266",
+    "method": "GET",
+    "path": "/rv/corserr/plain/401",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.213Z\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/rv/corserr/plain/401\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:269",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/plain/401",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Allow": [
+      "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:274",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/plain/403",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Allow": [
+      "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:279",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/plain/403",
+    "headers": [
+     [
+      "Origin",
+      "https://other.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Access-Control-Request-Headers",
+      "x-custom"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Allow": [
+      "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:285",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/plain/403",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Allow": [
+      "GET,HEAD,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:289",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/plain/403",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Allow": [
+      "GET,HEAD,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:292",
+    "method": "GET",
+    "path": "/rv/corserr/plain/403",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.217Z\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/rv/corserr/plain/403\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:296",
+    "method": "GET",
+    "path": "/rv/corserr/plain/403",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.218Z\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/rv/corserr/plain/403\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:299",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/plain/403",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Allow": [
+      "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:304",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/plain/404",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Allow": [
+      "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:309",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/plain/404",
+    "headers": [
+     [
+      "Origin",
+      "https://other.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Access-Control-Request-Headers",
+      "x-custom"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Allow": [
+      "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:315",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/plain/404",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Allow": [
+      "GET,HEAD,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:319",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/plain/404",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Allow": [
+      "GET,HEAD,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:322",
+    "method": "GET",
+    "path": "/rv/corserr/plain/404",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.221Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/corserr/plain/404\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:326",
+    "method": "GET",
+    "path": "/rv/corserr/plain/404",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.222Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/corserr/plain/404\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:329",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/plain/404",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Allow": [
+      "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:334",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/plain/500",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Allow": [
+      "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:339",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/plain/500",
+    "headers": [
+     [
+      "Origin",
+      "https://other.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Access-Control-Request-Headers",
+      "x-custom"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Allow": [
+      "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:345",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/plain/500",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Allow": [
+      "GET,HEAD,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:349",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/plain/500",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Allow": [
+      "GET,HEAD,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:352",
+    "method": "GET",
+    "path": "/rv/corserr/plain/500",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.225Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/corserr/plain/500\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:356",
+    "method": "GET",
+    "path": "/rv/corserr/plain/500",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.226Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/corserr/plain/500\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:359",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/plain/500",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Allow": [
+      "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:364",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/open/401",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Methods": [
+      "GET"
+     ],
+     "Access-Control-Allow-Origin": [
+      "https://app.example"
+     ],
+     "Access-Control-Max-Age": [
+      "1800"
+     ],
+     "Allow": [
+      "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:369",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/open/401",
+    "headers": [
+     [
+      "Origin",
+      "https://other.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Access-Control-Request-Headers",
+      "x-custom"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:375",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/open/401",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Allow": [
+      "GET,HEAD,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:379",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/open/401",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Allow": [
+      "GET,HEAD,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:382",
+    "method": "GET",
+    "path": "/rv/corserr/open/401",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Access-Control-Allow-Origin": [
+      "https://app.example"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.235Z\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/rv/corserr/open/401\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:386",
+    "method": "GET",
+    "path": "/rv/corserr/open/401",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.238Z\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/rv/corserr/open/401\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:389",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/open/401",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Methods": [
+      "GET"
+     ],
+     "Access-Control-Allow-Origin": [
+      "https://app.example"
+     ],
+     "Access-Control-Max-Age": [
+      "1800"
+     ],
+     "Allow": [
+      "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:394",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/open/403",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Methods": [
+      "GET"
+     ],
+     "Access-Control-Allow-Origin": [
+      "https://app.example"
+     ],
+     "Access-Control-Max-Age": [
+      "1800"
+     ],
+     "Allow": [
+      "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:399",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/open/403",
+    "headers": [
+     [
+      "Origin",
+      "https://other.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Access-Control-Request-Headers",
+      "x-custom"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:405",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/open/403",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Allow": [
+      "GET,HEAD,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:409",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/open/403",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Allow": [
+      "GET,HEAD,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:412",
+    "method": "GET",
+    "path": "/rv/corserr/open/403",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Access-Control-Allow-Origin": [
+      "https://app.example"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.242Z\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/rv/corserr/open/403\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:416",
+    "method": "GET",
+    "path": "/rv/corserr/open/403",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.242Z\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/rv/corserr/open/403\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:419",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/open/403",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Methods": [
+      "GET"
+     ],
+     "Access-Control-Allow-Origin": [
+      "https://app.example"
+     ],
+     "Access-Control-Max-Age": [
+      "1800"
+     ],
+     "Allow": [
+      "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:424",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/open/404",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Methods": [
+      "GET"
+     ],
+     "Access-Control-Allow-Origin": [
+      "https://app.example"
+     ],
+     "Access-Control-Max-Age": [
+      "1800"
+     ],
+     "Allow": [
+      "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:429",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/open/404",
+    "headers": [
+     [
+      "Origin",
+      "https://other.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Access-Control-Request-Headers",
+      "x-custom"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:435",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/open/404",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Allow": [
+      "GET,HEAD,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:439",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/open/404",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Allow": [
+      "GET,HEAD,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:442",
+    "method": "GET",
+    "path": "/rv/corserr/open/404",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Access-Control-Allow-Origin": [
+      "https://app.example"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.246Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/corserr/open/404\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:446",
+    "method": "GET",
+    "path": "/rv/corserr/open/404",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.247Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/corserr/open/404\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:449",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/open/404",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Methods": [
+      "GET"
+     ],
+     "Access-Control-Allow-Origin": [
+      "https://app.example"
+     ],
+     "Access-Control-Max-Age": [
+      "1800"
+     ],
+     "Allow": [
+      "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:454",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/open/500",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Methods": [
+      "GET"
+     ],
+     "Access-Control-Allow-Origin": [
+      "https://app.example"
+     ],
+     "Access-Control-Max-Age": [
+      "1800"
+     ],
+     "Allow": [
+      "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:459",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/open/500",
+    "headers": [
+     [
+      "Origin",
+      "https://other.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Access-Control-Request-Headers",
+      "x-custom"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:465",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/open/500",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Allow": [
+      "GET,HEAD,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:469",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/open/500",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Allow": [
+      "GET,HEAD,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:472",
+    "method": "GET",
+    "path": "/rv/corserr/open/500",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Access-Control-Allow-Origin": [
+      "https://app.example"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.250Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/corserr/open/500\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:476",
+    "method": "GET",
+    "path": "/rv/corserr/open/500",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.251Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/corserr/open/500\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:479",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/open/500",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Methods": [
+      "GET"
+     ],
+     "Access-Control-Allow-Origin": [
+      "https://app.example"
+     ],
+     "Access-Control-Max-Age": [
+      "1800"
+     ],
+     "Allow": [
+      "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:484",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/plain/401",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.252Z\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/rv/corserr/filter/plain/401\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:489",
+    "method": "OPTIONS",
+    "path": "/rv/corserr/filter/plain/401",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "POST"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"recorder\""
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:26:43.252Z\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/rv/corserr/filter/plain/401\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "corserr.txt:494",
+    "method": "OPTIONS",
+    "path": "/error",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Allow": [
+      "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "framing": "length",
+    "body": ""
+   }
+  }
+ ]
+}

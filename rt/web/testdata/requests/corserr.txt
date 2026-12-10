@@ -1,0 +1,498 @@
+# A preflight request that a filter or a handler denies with sendError: what the error dispatch does (recorder.rv.CorsErrorFilters).
+@@ profiles=corserr
+
+OPTIONS /rv/corserr/filter/plain/401
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: application/json
+
+OPTIONS /rv/corserr/filter/plain/401
+Origin: https://other.example
+Access-Control-Request-Method: GET
+Access-Control-Request-Headers: x-custom
+Accept: application/json
+
+OPTIONS /rv/corserr/filter/plain/401
+Origin: https://app.example
+Accept: application/json
+
+OPTIONS /rv/corserr/filter/plain/401
+Accept: application/json
+
+GET /rv/corserr/filter/plain/401
+Origin: https://app.example
+Accept: application/json
+
+GET /rv/corserr/filter/plain/401
+Accept: application/json
+
+OPTIONS /rv/corserr/filter/plain/401
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: text/html
+
+OPTIONS /rv/corserr/filter/plain/403
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: application/json
+
+OPTIONS /rv/corserr/filter/plain/403
+Origin: https://other.example
+Access-Control-Request-Method: GET
+Access-Control-Request-Headers: x-custom
+Accept: application/json
+
+OPTIONS /rv/corserr/filter/plain/403
+Origin: https://app.example
+Accept: application/json
+
+OPTIONS /rv/corserr/filter/plain/403
+Accept: application/json
+
+GET /rv/corserr/filter/plain/403
+Origin: https://app.example
+Accept: application/json
+
+GET /rv/corserr/filter/plain/403
+Accept: application/json
+
+OPTIONS /rv/corserr/filter/plain/403
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: text/html
+
+OPTIONS /rv/corserr/filter/plain/404
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: application/json
+
+OPTIONS /rv/corserr/filter/plain/404
+Origin: https://other.example
+Access-Control-Request-Method: GET
+Access-Control-Request-Headers: x-custom
+Accept: application/json
+
+OPTIONS /rv/corserr/filter/plain/404
+Origin: https://app.example
+Accept: application/json
+
+OPTIONS /rv/corserr/filter/plain/404
+Accept: application/json
+
+GET /rv/corserr/filter/plain/404
+Origin: https://app.example
+Accept: application/json
+
+GET /rv/corserr/filter/plain/404
+Accept: application/json
+
+OPTIONS /rv/corserr/filter/plain/404
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: text/html
+
+OPTIONS /rv/corserr/filter/plain/500
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: application/json
+
+OPTIONS /rv/corserr/filter/plain/500
+Origin: https://other.example
+Access-Control-Request-Method: GET
+Access-Control-Request-Headers: x-custom
+Accept: application/json
+
+OPTIONS /rv/corserr/filter/plain/500
+Origin: https://app.example
+Accept: application/json
+
+OPTIONS /rv/corserr/filter/plain/500
+Accept: application/json
+
+GET /rv/corserr/filter/plain/500
+Origin: https://app.example
+Accept: application/json
+
+GET /rv/corserr/filter/plain/500
+Accept: application/json
+
+OPTIONS /rv/corserr/filter/plain/500
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: text/html
+
+OPTIONS /rv/corserr/filter/open/401
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: application/json
+
+OPTIONS /rv/corserr/filter/open/401
+Origin: https://other.example
+Access-Control-Request-Method: GET
+Access-Control-Request-Headers: x-custom
+Accept: application/json
+
+OPTIONS /rv/corserr/filter/open/401
+Origin: https://app.example
+Accept: application/json
+
+OPTIONS /rv/corserr/filter/open/401
+Accept: application/json
+
+GET /rv/corserr/filter/open/401
+Origin: https://app.example
+Accept: application/json
+
+GET /rv/corserr/filter/open/401
+Accept: application/json
+
+OPTIONS /rv/corserr/filter/open/401
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: text/html
+
+OPTIONS /rv/corserr/filter/open/403
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: application/json
+
+OPTIONS /rv/corserr/filter/open/403
+Origin: https://other.example
+Access-Control-Request-Method: GET
+Access-Control-Request-Headers: x-custom
+Accept: application/json
+
+OPTIONS /rv/corserr/filter/open/403
+Origin: https://app.example
+Accept: application/json
+
+OPTIONS /rv/corserr/filter/open/403
+Accept: application/json
+
+GET /rv/corserr/filter/open/403
+Origin: https://app.example
+Accept: application/json
+
+GET /rv/corserr/filter/open/403
+Accept: application/json
+
+OPTIONS /rv/corserr/filter/open/403
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: text/html
+
+OPTIONS /rv/corserr/filter/open/404
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: application/json
+
+OPTIONS /rv/corserr/filter/open/404
+Origin: https://other.example
+Access-Control-Request-Method: GET
+Access-Control-Request-Headers: x-custom
+Accept: application/json
+
+OPTIONS /rv/corserr/filter/open/404
+Origin: https://app.example
+Accept: application/json
+
+OPTIONS /rv/corserr/filter/open/404
+Accept: application/json
+
+GET /rv/corserr/filter/open/404
+Origin: https://app.example
+Accept: application/json
+
+GET /rv/corserr/filter/open/404
+Accept: application/json
+
+OPTIONS /rv/corserr/filter/open/404
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: text/html
+
+OPTIONS /rv/corserr/filter/open/500
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: application/json
+
+OPTIONS /rv/corserr/filter/open/500
+Origin: https://other.example
+Access-Control-Request-Method: GET
+Access-Control-Request-Headers: x-custom
+Accept: application/json
+
+OPTIONS /rv/corserr/filter/open/500
+Origin: https://app.example
+Accept: application/json
+
+OPTIONS /rv/corserr/filter/open/500
+Accept: application/json
+
+GET /rv/corserr/filter/open/500
+Origin: https://app.example
+Accept: application/json
+
+GET /rv/corserr/filter/open/500
+Accept: application/json
+
+OPTIONS /rv/corserr/filter/open/500
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: text/html
+
+OPTIONS /rv/corserr/plain/401
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: application/json
+
+OPTIONS /rv/corserr/plain/401
+Origin: https://other.example
+Access-Control-Request-Method: GET
+Access-Control-Request-Headers: x-custom
+Accept: application/json
+
+OPTIONS /rv/corserr/plain/401
+Origin: https://app.example
+Accept: application/json
+
+OPTIONS /rv/corserr/plain/401
+Accept: application/json
+
+GET /rv/corserr/plain/401
+Origin: https://app.example
+Accept: application/json
+
+GET /rv/corserr/plain/401
+Accept: application/json
+
+OPTIONS /rv/corserr/plain/401
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: text/html
+
+OPTIONS /rv/corserr/plain/403
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: application/json
+
+OPTIONS /rv/corserr/plain/403
+Origin: https://other.example
+Access-Control-Request-Method: GET
+Access-Control-Request-Headers: x-custom
+Accept: application/json
+
+OPTIONS /rv/corserr/plain/403
+Origin: https://app.example
+Accept: application/json
+
+OPTIONS /rv/corserr/plain/403
+Accept: application/json
+
+GET /rv/corserr/plain/403
+Origin: https://app.example
+Accept: application/json
+
+GET /rv/corserr/plain/403
+Accept: application/json
+
+OPTIONS /rv/corserr/plain/403
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: text/html
+
+OPTIONS /rv/corserr/plain/404
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: application/json
+
+OPTIONS /rv/corserr/plain/404
+Origin: https://other.example
+Access-Control-Request-Method: GET
+Access-Control-Request-Headers: x-custom
+Accept: application/json
+
+OPTIONS /rv/corserr/plain/404
+Origin: https://app.example
+Accept: application/json
+
+OPTIONS /rv/corserr/plain/404
+Accept: application/json
+
+GET /rv/corserr/plain/404
+Origin: https://app.example
+Accept: application/json
+
+GET /rv/corserr/plain/404
+Accept: application/json
+
+OPTIONS /rv/corserr/plain/404
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: text/html
+
+OPTIONS /rv/corserr/plain/500
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: application/json
+
+OPTIONS /rv/corserr/plain/500
+Origin: https://other.example
+Access-Control-Request-Method: GET
+Access-Control-Request-Headers: x-custom
+Accept: application/json
+
+OPTIONS /rv/corserr/plain/500
+Origin: https://app.example
+Accept: application/json
+
+OPTIONS /rv/corserr/plain/500
+Accept: application/json
+
+GET /rv/corserr/plain/500
+Origin: https://app.example
+Accept: application/json
+
+GET /rv/corserr/plain/500
+Accept: application/json
+
+OPTIONS /rv/corserr/plain/500
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: text/html
+
+OPTIONS /rv/corserr/open/401
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: application/json
+
+OPTIONS /rv/corserr/open/401
+Origin: https://other.example
+Access-Control-Request-Method: GET
+Access-Control-Request-Headers: x-custom
+Accept: application/json
+
+OPTIONS /rv/corserr/open/401
+Origin: https://app.example
+Accept: application/json
+
+OPTIONS /rv/corserr/open/401
+Accept: application/json
+
+GET /rv/corserr/open/401
+Origin: https://app.example
+Accept: application/json
+
+GET /rv/corserr/open/401
+Accept: application/json
+
+OPTIONS /rv/corserr/open/401
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: text/html
+
+OPTIONS /rv/corserr/open/403
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: application/json
+
+OPTIONS /rv/corserr/open/403
+Origin: https://other.example
+Access-Control-Request-Method: GET
+Access-Control-Request-Headers: x-custom
+Accept: application/json
+
+OPTIONS /rv/corserr/open/403
+Origin: https://app.example
+Accept: application/json
+
+OPTIONS /rv/corserr/open/403
+Accept: application/json
+
+GET /rv/corserr/open/403
+Origin: https://app.example
+Accept: application/json
+
+GET /rv/corserr/open/403
+Accept: application/json
+
+OPTIONS /rv/corserr/open/403
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: text/html
+
+OPTIONS /rv/corserr/open/404
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: application/json
+
+OPTIONS /rv/corserr/open/404
+Origin: https://other.example
+Access-Control-Request-Method: GET
+Access-Control-Request-Headers: x-custom
+Accept: application/json
+
+OPTIONS /rv/corserr/open/404
+Origin: https://app.example
+Accept: application/json
+
+OPTIONS /rv/corserr/open/404
+Accept: application/json
+
+GET /rv/corserr/open/404
+Origin: https://app.example
+Accept: application/json
+
+GET /rv/corserr/open/404
+Accept: application/json
+
+OPTIONS /rv/corserr/open/404
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: text/html
+
+OPTIONS /rv/corserr/open/500
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: application/json
+
+OPTIONS /rv/corserr/open/500
+Origin: https://other.example
+Access-Control-Request-Method: GET
+Access-Control-Request-Headers: x-custom
+Accept: application/json
+
+OPTIONS /rv/corserr/open/500
+Origin: https://app.example
+Accept: application/json
+
+OPTIONS /rv/corserr/open/500
+Accept: application/json
+
+GET /rv/corserr/open/500
+Origin: https://app.example
+Accept: application/json
+
+GET /rv/corserr/open/500
+Accept: application/json
+
+OPTIONS /rv/corserr/open/500
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: text/html
+
+OPTIONS /rv/corserr/filter/plain/401
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: */*
+
+OPTIONS /rv/corserr/filter/plain/401
+Origin: https://app.example
+Access-Control-Request-Method: POST
+Accept: application/json
+
+OPTIONS /error
+Origin: https://app.example
+Access-Control-Request-Method: GET
+Accept: application/json
+

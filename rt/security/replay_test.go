@@ -205,7 +205,9 @@ func TestEveryFixtureIsReplayed(t *testing.T) {
 		name := strings.TrimSuffix(filepath.Base(p), ".json")
 		_, replayed := configurations[name]
 		_, refused := refusedConfigurations[name]
-		if !replayed && !refused {
+		// The pilot configurations are replayed by TestPilot, against a database.
+		pilot := name == "pilot" || name == "pilot-plain"
+		if !replayed && !refused && !pilot {
 			t.Errorf("fixture %s has no configuration in the replay", name)
 		}
 	}

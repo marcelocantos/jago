@@ -1,0 +1,387 @@
+{
+ "recorded": {
+  "configuration": "pilot-plain",
+  "spring-boot": "4.2.0",
+  "spring-security-config": "7.2.0",
+  "spring-security-crypto": "7.2.0",
+  "spring-security-web": "7.2.0",
+  "spring-webmvc": "7.1.0",
+  "tomcat-embed-core": "11.0.27"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "pilot-plain.txt:4",
+    "method": "GET",
+    "path": "/petclinic/api/owners"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/petclinic; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "pilot-plain.txt:6",
+    "method": "GET",
+    "path": "/petclinic/api/owners",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:admin:admin}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "205"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET owners name=admin type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_ADMIN, ROLE_OWNER_ADMIN, ROLE_VET_ADMIN]"
+   },
+   "sql": [
+    {
+     "conn": 1,
+     "sql": "SHOW TRANSACTION ISOLATION LEVEL"
+    },
+    {
+     "conn": 1,
+     "sql": "select username,password,enabled from users where username=$1",
+     "parameters": "$1 = 'admin'"
+    },
+    {
+     "conn": 1,
+     "sql": "select username,role from roles where username=$1",
+     "parameters": "$1 = 'admin'"
+    }
+   ]
+  },
+  {
+   "request": {
+    "id": "pilot-plain.txt:9",
+    "method": "GET",
+    "path": "/petclinic/api/owners",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:vet:admin}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/petclinic/api/owners\"}"
+   },
+   "sql": [
+    {
+     "conn": 1,
+     "sql": "select username,password,enabled from users where username=$1",
+     "parameters": "$1 = 'vet'"
+    },
+    {
+     "conn": 1,
+     "sql": "select username,role from roles where username=$1",
+     "parameters": "$1 = 'vet'"
+    }
+   ]
+  },
+  {
+   "request": {
+    "id": "pilot-plain.txt:12",
+    "method": "POST",
+    "path": "/petclinic/api/owners",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:vet:admin}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/petclinic/api/owners\"}"
+   },
+   "sql": [
+    {
+     "conn": 1,
+     "sql": "select username,password,enabled from users where username=$1",
+     "parameters": "$1 = 'vet'"
+    },
+    {
+     "conn": 1,
+     "sql": "select username,role from roles where username=$1",
+     "parameters": "$1 = 'vet'"
+    }
+   ]
+  },
+  {
+   "request": {
+    "id": "pilot-plain.txt:15",
+    "method": "GET",
+    "path": "/petclinic/api/visits",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:vet:admin}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "visits"
+   },
+   "sql": [
+    {
+     "conn": 1,
+     "sql": "select username,password,enabled from users where username=$1",
+     "parameters": "$1 = 'vet'"
+    },
+    {
+     "conn": 1,
+     "sql": "select username,role from roles where username=$1",
+     "parameters": "$1 = 'vet'"
+    }
+   ]
+  },
+  {
+   "request": {
+    "id": "pilot-plain.txt:18",
+    "method": "GET",
+    "path": "/petclinic/api/owners",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:admin:wrong}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/petclinic; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   },
+   "sql": [
+    {
+     "conn": 1,
+     "sql": "select username,password,enabled from users where username=$1",
+     "parameters": "$1 = 'admin'"
+    },
+    {
+     "conn": 1,
+     "sql": "select username,role from roles where username=$1",
+     "parameters": "$1 = 'admin'"
+    }
+   ]
+  },
+  {
+   "request": {
+    "id": "pilot-plain.txt:21",
+    "method": "GET",
+    "path": "/petclinic/api/owners",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:bare:admin}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/petclinic; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\", charset=\"UTF-8\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   },
+   "sql": [
+    {
+     "conn": 1,
+     "sql": "select username,password,enabled from users where username=$1",
+     "parameters": "$1 = 'bare'"
+    },
+    {
+     "conn": 1,
+     "sql": "select username,role from roles where username=$1",
+     "parameters": "$1 = 'bare'"
+    }
+   ]
+  }
+ ]
+}

@@ -432,7 +432,11 @@ func (c *Container) ServeHTTP(out http.ResponseWriter, in *http.Request) {
 		// nothing outside the context exists.
 		if uri == c.ContextPath {
 			out.Header()["Content-Type"] = nil
-			out.Header().Set("Location", "http://"+in.Host+c.ContextPath+"/")
+			location := c.ContextPath + "/"
+			if !c.RelativeRedirects {
+				location = "http://" + in.Host + location
+			}
+			out.Header().Set("Location", location)
 			out.WriteHeader(302)
 			return
 		}

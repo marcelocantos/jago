@@ -86,10 +86,25 @@ func (a *pilotApp) handle(th *java.Thread, request security.HttpServletRequest, 
 				panic(r)
 			}
 			url := request.GetScheme() + "://" + request.GetServerName() + request.GetRequestURI()
+			stamp := time.Now().UTC().Format("2006-01-02T15:04:05.000000Z")
+			title := java.GetClass(t.Self()).GetSimpleName()
+			const detail = "An unexpected error occurred while processing your request"
+			// The order Jackson writes a ProblemDetail's fields in, and
+			// whether "instance" is among them, is each Boot line's own.
+			var body string
+			switch a.who.boot {
+			case "3.5":
+				body = fmt.Sprintf(`{"type":%q,"title":%q,"status":500,"detail":%q,"instance":%q,"timestamp":"%s","schemaValidationErrors":[]}`,
+					url, title, detail, request.GetRequestURI(), stamp)
+			case "4.0":
+				body = fmt.Sprintf(`{"detail":%q,"instance":%q,"status":500,"title":%q,"type":%q,"timestamp":"%s","schemaValidationErrors":[]}`,
+					detail, request.GetRequestURI(), title, url, stamp)
+			default:
+				body = fmt.Sprintf(`{"detail":%q,"status":500,"title":%q,"type":%q,"timestamp":"%s","schemaValidationErrors":[]}`,
+					detail, title, url, stamp)
+			}
 			response.SetStatus(500)
-			out.WriteBody("application/problem+json", fmt.Sprintf(
-				`{"detail":"An unexpected error occurred while processing your request","instance":%q,"status":500,"title":%q,"type":%q,"timestamp":"%s","schemaValidationErrors":[]}`,
-				request.GetRequestURI(), java.GetClass(t.Self()).GetSimpleName(), url, time.Now().UTC().Format("2006-01-02T15:04:05.000000Z")))
+			out.WriteBody("application/problem+json", body)
 		}()
 	}
 	path, method := request.GetServletPath(), request.GetMethod()
@@ -98,8 +113,14 @@ func (a *pilotApp) handle(th *java.Thread, request security.HttpServletRequest, 
 	get := method == "GET" || method == "HEAD"
 	switch {
 	case path == "/api/owners" && method == "OPTIONS":
-		response.SetHeader("Allow", "GET,HEAD,POST,PUT,PATCH,DELETE,OPTIONS")
-		response.SetHeader("Accept-Patch", "")
+		if a.who.boot == "4.2" {
+			response.SetHeader("Allow", "GET,HEAD,POST,PUT,PATCH,DELETE,OPTIONS,QUERY")
+			response.SetHeader("Accept-Patch", "")
+			response.SetHeader("Accept-Query", "")
+		} else {
+			response.SetHeader("Allow", "GET,HEAD,POST,PUT,PATCH,DELETE,OPTIONS")
+			response.SetHeader("Accept-Patch", "")
+		}
 	case path == "/api/owners":
 		a.owners.Before(th, pilotVariables)
 		text(method + " owners " + describe(current()))
@@ -112,6 +133,12 @@ func (a *pilotApp) handle(th *java.Thread, request security.HttpServletRequest, 
 	case strings.HasPrefix(path, "/api/"):
 		a.who.handle(th, request, response)
 	default:
+		if a.who.boot == "3.5" {
+			// Spring MVC 6's resource handler does its CORS processing first.
+			for _, v := range []string{"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers"} {
+				response.AddHeader("Vary", v)
+			}
+		}
 		if a.advice {
 			// NoResourceFoundException reaches the advice too.
 			panic(java.New1((*noResourceFound).InitM, "No static resource "+strings.Trim(path, "/")+"."))
@@ -127,15 +154,15 @@ var noResourceFoundClass = java.JDKClass("org.springframework.web.servlet.resour
 func (e *noResourceFound) Class_() *java.Class { return noResourceFoundClass }
 
 // buildPilot wires the pilot's beans as generated code would.
-func buildPilot(db *sectest.Database, line bootLine, advice bool) (*sectest.Container, error) {
+func buildPilot(db *sectest.Database, line bootLine, advice bool) (*sectest.Container, *security.DefaultSecurityFilterChain, error) {
 	if err := security.UseVersion(line.security); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	ds, err := jdbc.NewDataSource(mapEnv{
 		"spring.datasource.url": db.JDBCURL(), "spring.datasource.username": db.User, "spring.datasource.password": db.Password,
 	})
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	// Boot's default user exists beside the application's configuration
 	// and is not consulted: the global builder is configured.
@@ -146,7 +173,7 @@ func buildPilot(db *sectest.Database, line bootLine, advice bool) (*sectest.Cont
 		PasswordEncoder: security.NewBCryptPasswordEncoder(nil),
 	})
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	// @Autowired configureGlobal(AuthenticationManagerBuilder auth)
 	config.AuthenticationManagerBuilder().JdbcAuthentication().
@@ -158,18 +185,19 @@ func buildPilot(db *sectest.Database, line bootLine, advice bool) (*sectest.Cont
 	http.Csrf(func(c *security.CsrfConfigurer) { c.Disable() }). // AbstractHttpConfigurer::disable
 									AuthorizeHttpRequests(func(authz *az) { authz.AnyRequest().Authenticated() }).
 									HttpBasic(security.WithDefaults[*security.HttpBasicConfigurer]())
-	proxy, err := security.NewFilterChainProxy(&security.FilterChainProxyArgs{Chains: []sfc{http.Build()}})
+	chain := http.Build()
+	proxy, err := security.NewFilterChainProxy(&security.FilterChainProxyArgs{Chains: []sfc{chain}})
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	app, err := newPilotApp(advice, line.boot)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	return &sectest.Container{
 		Filter: proxy, Handler: app.handle, ContextPath: "/petclinic",
 		Tomcat11: line.major == "4", Boot4: line.major == "4", RelativeRedirects: line.boot == "4.2",
-	}, nil
+	}, chain, nil
 }
 
 // TestPilot replays the pilot configuration against PostgreSQL in
@@ -190,9 +218,21 @@ func TestPilot(t *testing.T) {
 					t.Fatal(err)
 				}
 				defer db.Close()
-				container, err := buildPilot(db, line, name == "pilot")
+				container, chain, err := buildPilot(db, line, name == "pilot")
 				if err != nil {
 					t.Fatal(err)
+				}
+				// The chain has the filters Spring logged for it.
+				logged, err := os.ReadFile(filepath.Join("testdata", "fixtures", "boot-"+line.boot, name+".chains.txt"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				var filters []string
+				for _, full := range chain.FilterClassNames() {
+					filters = append(filters, full[strings.LastIndexByte(full, '.')+1:])
+				}
+				if got := strings.Join(filters, " "); got != strings.TrimSpace(string(logged)) {
+					t.Errorf("filters:\n  spring %s\n  go     %s", strings.TrimSpace(string(logged)), got)
 				}
 				fixture, err := sectest.Load(path)
 				if err != nil {

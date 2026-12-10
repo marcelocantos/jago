@@ -8,7 +8,7 @@ spring-security-web: 7.0.2
 spring-webmvc: 7.0.3
 tomcat-embed-core: 11.0.15
 jvm: openjdk version "21.0.13.1" 2026-11-17 LTS
-exchanges: 910 over 19 configurations
+exchanges: 965 over 21 configurations
   anonymous        17
   basic-noerror    20
   basic            155
@@ -24,6 +24,8 @@ exchanges: 910 over 19 configurations
   headers          26
   method           248
   no-entry-point   7
+  pilot-plain      7
+  pilot            48
   sessions         43
   stateless        16
   token            41

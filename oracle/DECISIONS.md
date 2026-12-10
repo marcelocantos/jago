@@ -765,7 +765,11 @@ candidate run or in the reference run, is an error naming the operation
 and listing what it sent, whatever else it compared. At load the suite
 only warns (`jago-oracle: warning: case …`): refusing the whole suite (b)
 would block every other case of a suite for one label, and the run is
-still needed to know what was sent.
+still needed to know what was sent. Coverage is judged after the
+comparison, so a case that covers nothing still lists its differences
+(the self-check drops a case's only request and must see it named on the
+http channel; the first version stopped at the coverage error and the
+self-check counted seven misses, cv job 1768).
 
 **Found at once.** `corpus/suites/spring-petclinic-rest/suite.yaml`, case
 `owner-create-trailing-slash`, declares `POST /petclinic/api/owners` and

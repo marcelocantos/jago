@@ -162,12 +162,6 @@ func compareCase(ref, cand, repeat *model.Case, noise *model.CaseNoise, o projec
 			" unstable (not comparable); the reference is not reproducible there. Fix the suite and derive the noise again"
 		return rep, nil, nil
 	}
-	rep.Dispatched, rep.Covered = Coverage(cand)
-	if msg := operationError(ref, cand, rep.Dispatched, rep.Covered); msg != "" {
-		rep.Result = model.ResultError
-		rep.Error = msg
-		return rep, nil, nil
-	}
 	rv, cv := project.Project(ref, o), project.Project(cand, o)
 	cc := &caseCheck{o: o, b: newBinder(), idx: idx, ref: ref, cand: cand, cv: cv, seen: map[int]string{}, where: map[int]string{},
 		applied: map[int]*model.Leniency{}}
@@ -229,6 +223,13 @@ func compareCase(ref, cand, repeat *model.Case, noise *model.CaseNoise, o projec
 	rep.Result = model.ResultPass
 	if len(rep.Differences) > 0 {
 		rep.Result = model.ResultFail
+	}
+	// Coverage is judged after the comparison, so the differences of a
+	// case that covers nothing are still listed; the case is an error.
+	rep.Dispatched, rep.Covered = Coverage(cand)
+	if msg := operationError(ref, cand, rep.Dispatched, rep.Covered); msg != "" {
+		rep.Result = model.ResultError
+		rep.Error = msg
 	}
 	return rep, cc.gen, cc.precision
 }

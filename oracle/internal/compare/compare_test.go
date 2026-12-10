@@ -692,3 +692,34 @@ func TestMislabelledOperationIsAnError(t *testing.T) {
 		t.Errorf("an unsent request covered: %v", cov)
 	}
 }
+
+// TestSelfCheckNoticesADroppedOnlyRequest: dropping a case's only request
+// leaves it covering nothing (an error), and the missing exchange must
+// still be named on the http channel, so the self-check counts it.
+func TestSelfCheckNoticesADroppedOnlyRequest(t *testing.T) {
+	one := func() *model.Case {
+		return &model.Case{
+			Case: "one", Operation: "GET /status", SQLMode: suite.SQLExact,
+			Steps: []model.StepInfo{{Index: 0, Kind: "request", Name: "status"}},
+			HTTP: []model.Exchange{{Step: 0, Name: "status", Method: "GET", Path: "/status", RequestBody: model.Body{Kind: "empty"},
+				Status: 200, Body: model.Body{Kind: "json", Value: map[string]any{"ok": true}}}},
+			State: map[string]*model.Table{},
+		}
+	}
+	ms := SelfCheck(map[string]*model.Case{"one": one()}, []string{"one"}, &model.Noise{Cases: map[string]*model.CaseNoise{"one": {}}}, opts)
+	for _, m := range ms {
+		ok := m.Noticed
+		if m.Channel == "*" {
+			ok = !m.Noticed
+		}
+		if !ok && !m.NA {
+			t.Errorf("missed: %+v", m)
+		}
+	}
+	cand := one()
+	cand.HTTP = nil
+	rep := CompareCase(one(), cand, &model.CaseNoise{}, opts)
+	if rep.Result != model.ResultError || len(rep.Differences) == 0 || rep.Differences[0].Channel != model.ChanHTTP {
+		t.Fatalf("want an error that still names the missing exchange: %+v", rep)
+	}
+}

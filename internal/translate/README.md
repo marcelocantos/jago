@@ -706,10 +706,12 @@ instead, it does (see "Diagnosed" and "Failing loudly" below).
   of NaN or infinity (bignum); the case mappings and `Character`
   properties of characters Unicode 16 added (strings); `Long.parseUnsignedLong`'s
   messages (numbers); `copyOfRange` of wrapping lengths and
-  `UUID.fromString`'s empty group (misc); the order of a
-  `ConcurrentHashMap` built by `putAll` (case `concurrent_hashmap`, D50).
-  The lists, maps, concurrent, queues, time and streams traces are
-  identical on both.
+  `UUID.fromString`'s empty group (misc); `removeFirst` and `removeLast`
+  of an empty immutable list (`List.of`, `List.copyOf`), which JDK 25
+  answers with `UnsupportedOperationException` (lists); the order of a
+  `ConcurrentHashMap` built from a map or by `putAll` (concurrent, and
+  case `concurrent_hashmap`, D50). The maps, queues, time and streams
+  traces are identical on both.
 
 **Front end, not the translator's (reported)**
 

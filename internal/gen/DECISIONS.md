@@ -864,3 +864,35 @@ configurations (only the filters): the pack builds the matchers in Go
 under each configuration. The model's `AuthenticationConfiguration`
 constructor names the container by the new template placeholder
 `$container` (`TestPackFactoryPlaceholders`).
+## G31. What the petclinic binary needed of the generator to start and serve
+
+Found by starting the binary behind `jago hybrid` (a diagnostic on the
+default port; see the pilot's README), each a defect in the generator's
+paths:
+
+- **Bean descriptors for rt/jdbc.** `BeanPropertySqlParameterSource`
+  and the bean row mappers need each class's properties
+  (`jdbc.RegisterBean`); none were emitted, so `POST /api/owners`
+  answered 500. The witness now records Spring's own view of every
+  concrete class under Boot's auto-configuration packages
+  (`BeanUtils.getPropertyDescriptors`, the `class` property included:
+  `bean_properties`, with `bean_properties_error`), and when converted
+  code uses rt/jdbc the startup registers, before any bean is built,
+  each such class that is translated and not a Spring bean, bound to
+  its translated accessors (`jago_beans.go`). A class one of whose
+  accessors has no translation (or is declared on an interface) is
+  left out whole and named in a comment; rt/jdbc refuses it by name if
+  it is used. Facts without `bean_properties` stop the build when
+  rt/jdbc is used. `TestBeanDescriptorsBindTheTranslatedAccessors`.
+- **The validation dump.** It held every translated class; petclinic's
+  `PetDto`, translated because `GET /api/owners` returns owners with
+  their pets, carries a constraint whose validator (`PetAgeValidator`)
+  no converted operation runs, and the start was refused. It now holds
+  the classes the converted handlers' parameter, method-validation and
+  return types name, and what they cascade to.
+  `TestValidatedClassesFollowCascades`.
+- **`ResponseEntity<ProblemDetail>` from advice.** The writer asked
+  the JSON dump for `ProblemDetail`, which the witness leaves out
+  because rt/web writes it itself (`Ctx.Entity`); the start panicked.
+  `TestProblemDetailEntityFromAdvice` (seed variant `advice`, compared
+  with the JVM; it fails on the old template).

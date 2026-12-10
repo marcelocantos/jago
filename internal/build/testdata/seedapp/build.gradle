@@ -74,6 +74,12 @@ if (project.findProperty('variant') == 'background') {
     sourceSets.main.java.srcDirs = ['src/main/java', 'src/background/java']
 }
 
+if (project.findProperty('variant') == 'advice') {
+    // The advice variant: an operation that throws and advice that
+    // answers with a ResponseEntity of a ProblemDetail.
+    sourceSets.main.java.srcDirs = ['src/main/java', 'src/advice/java']
+}
+
 tasks.withType(AbstractArchiveTask).configureEach {
     preserveFileTimestamps = false
     reproducibleFileOrder = true

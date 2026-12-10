@@ -10752,6 +10752,3202 @@
    ]
   }
  ],
+ "bean_properties": {
+  "org.springframework.samples.petclinic.PetClinicApplication": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.config.SwaggerConfig": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.mapper.OwnerMapperImpl": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.mapper.PetMapperImpl": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.mapper.PetTypeMapperImpl": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.mapper.SpecialtyMapperImpl": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.mapper.UserMapperImpl": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.mapper.VetMapperImpl": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.mapper.VisitMapperImpl": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.model.BaseEntity": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "id",
+     "type": "java.lang.Integer",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.BaseEntity",
+      "name": "getId",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.BaseEntity",
+      "name": "setId",
+      "params": [
+       "java.lang.Integer"
+      ]
+     }
+    },
+    {
+     "name": "new",
+     "type": "boolean",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.BaseEntity",
+      "name": "isNew",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.model.NamedEntity": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "id",
+     "type": "java.lang.Integer",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.BaseEntity",
+      "name": "getId",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.BaseEntity",
+      "name": "setId",
+      "params": [
+       "java.lang.Integer"
+      ]
+     }
+    },
+    {
+     "name": "name",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.NamedEntity",
+      "name": "getName",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.NamedEntity",
+      "name": "setName",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "new",
+     "type": "boolean",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.BaseEntity",
+      "name": "isNew",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.model.Owner": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "address",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.Owner",
+      "name": "getAddress",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.Owner",
+      "name": "setAddress",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "city",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.Owner",
+      "name": "getCity",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.Owner",
+      "name": "setCity",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "firstName",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.Person",
+      "name": "getFirstName",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.Person",
+      "name": "setFirstName",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "id",
+     "type": "java.lang.Integer",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.BaseEntity",
+      "name": "getId",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.BaseEntity",
+      "name": "setId",
+      "params": [
+       "java.lang.Integer"
+      ]
+     }
+    },
+    {
+     "name": "lastName",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.Person",
+      "name": "getLastName",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.Person",
+      "name": "setLastName",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "new",
+     "type": "boolean",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.BaseEntity",
+      "name": "isNew",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "pets",
+     "type": "java.util.List",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.Owner",
+      "name": "getPets",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.Owner",
+      "name": "setPets",
+      "params": [
+       "java.util.List"
+      ]
+     }
+    },
+    {
+     "name": "telephone",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.Owner",
+      "name": "getTelephone",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.Owner",
+      "name": "setTelephone",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.model.Person": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "firstName",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.Person",
+      "name": "getFirstName",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.Person",
+      "name": "setFirstName",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "id",
+     "type": "java.lang.Integer",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.BaseEntity",
+      "name": "getId",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.BaseEntity",
+      "name": "setId",
+      "params": [
+       "java.lang.Integer"
+      ]
+     }
+    },
+    {
+     "name": "lastName",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.Person",
+      "name": "getLastName",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.Person",
+      "name": "setLastName",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "new",
+     "type": "boolean",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.BaseEntity",
+      "name": "isNew",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.model.Pet": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "birthDate",
+     "type": "java.time.LocalDate",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.Pet",
+      "name": "getBirthDate",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.Pet",
+      "name": "setBirthDate",
+      "params": [
+       "java.time.LocalDate"
+      ]
+     }
+    },
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "id",
+     "type": "java.lang.Integer",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.BaseEntity",
+      "name": "getId",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.BaseEntity",
+      "name": "setId",
+      "params": [
+       "java.lang.Integer"
+      ]
+     }
+    },
+    {
+     "name": "name",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.NamedEntity",
+      "name": "getName",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.NamedEntity",
+      "name": "setName",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "new",
+     "type": "boolean",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.BaseEntity",
+      "name": "isNew",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "owner",
+     "type": "org.springframework.samples.petclinic.model.Owner",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.Pet",
+      "name": "getOwner",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.Pet",
+      "name": "setOwner",
+      "params": [
+       "org.springframework.samples.petclinic.model.Owner"
+      ]
+     }
+    },
+    {
+     "name": "type",
+     "type": "org.springframework.samples.petclinic.model.PetType",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.Pet",
+      "name": "getType",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.Pet",
+      "name": "setType",
+      "params": [
+       "org.springframework.samples.petclinic.model.PetType"
+      ]
+     }
+    },
+    {
+     "name": "visits",
+     "type": "java.util.List",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.Pet",
+      "name": "getVisits",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.Pet",
+      "name": "setVisits",
+      "params": [
+       "java.util.List"
+      ]
+     }
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.model.PetType": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "id",
+     "type": "java.lang.Integer",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.BaseEntity",
+      "name": "getId",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.BaseEntity",
+      "name": "setId",
+      "params": [
+       "java.lang.Integer"
+      ]
+     }
+    },
+    {
+     "name": "name",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.NamedEntity",
+      "name": "getName",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.NamedEntity",
+      "name": "setName",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "new",
+     "type": "boolean",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.BaseEntity",
+      "name": "isNew",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.model.Role": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "id",
+     "type": "java.lang.Integer",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.BaseEntity",
+      "name": "getId",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.BaseEntity",
+      "name": "setId",
+      "params": [
+       "java.lang.Integer"
+      ]
+     }
+    },
+    {
+     "name": "name",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.Role",
+      "name": "getName",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.Role",
+      "name": "setName",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "new",
+     "type": "boolean",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.BaseEntity",
+      "name": "isNew",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "user",
+     "type": "org.springframework.samples.petclinic.model.User",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.Role",
+      "name": "getUser",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.Role",
+      "name": "setUser",
+      "params": [
+       "org.springframework.samples.petclinic.model.User"
+      ]
+     }
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.model.Specialty": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "id",
+     "type": "java.lang.Integer",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.BaseEntity",
+      "name": "getId",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.BaseEntity",
+      "name": "setId",
+      "params": [
+       "java.lang.Integer"
+      ]
+     }
+    },
+    {
+     "name": "name",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.NamedEntity",
+      "name": "getName",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.NamedEntity",
+      "name": "setName",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "new",
+     "type": "boolean",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.BaseEntity",
+      "name": "isNew",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.model.User": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "enabled",
+     "type": "java.lang.Boolean",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.User",
+      "name": "getEnabled",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.User",
+      "name": "setEnabled",
+      "params": [
+       "java.lang.Boolean"
+      ]
+     }
+    },
+    {
+     "name": "password",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.User",
+      "name": "getPassword",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.User",
+      "name": "setPassword",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "roles",
+     "type": "java.util.Set",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.User",
+      "name": "getRoles",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.User",
+      "name": "setRoles",
+      "params": [
+       "java.util.Set"
+      ]
+     }
+    },
+    {
+     "name": "username",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.User",
+      "name": "getUsername",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.User",
+      "name": "setUsername",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.model.Vet": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "firstName",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.Person",
+      "name": "getFirstName",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.Person",
+      "name": "setFirstName",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "id",
+     "type": "java.lang.Integer",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.BaseEntity",
+      "name": "getId",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.BaseEntity",
+      "name": "setId",
+      "params": [
+       "java.lang.Integer"
+      ]
+     }
+    },
+    {
+     "name": "lastName",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.Person",
+      "name": "getLastName",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.Person",
+      "name": "setLastName",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "new",
+     "type": "boolean",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.BaseEntity",
+      "name": "isNew",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "nrOfSpecialties",
+     "type": "int",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.Vet",
+      "name": "getNrOfSpecialties",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "specialties",
+     "type": "java.util.List",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.Vet",
+      "name": "getSpecialties",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.Vet",
+      "name": "setSpecialties",
+      "params": [
+       "java.util.List"
+      ]
+     }
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.model.Visit": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "date",
+     "type": "java.time.LocalDate",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.Visit",
+      "name": "getDate",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.Visit",
+      "name": "setDate",
+      "params": [
+       "java.time.LocalDate"
+      ]
+     }
+    },
+    {
+     "name": "description",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.Visit",
+      "name": "getDescription",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.Visit",
+      "name": "setDescription",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "id",
+     "type": "java.lang.Integer",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.BaseEntity",
+      "name": "getId",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.BaseEntity",
+      "name": "setId",
+      "params": [
+       "java.lang.Integer"
+      ]
+     }
+    },
+    {
+     "name": "new",
+     "type": "boolean",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.BaseEntity",
+      "name": "isNew",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "pet",
+     "type": "org.springframework.samples.petclinic.model.Pet",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.Visit",
+      "name": "getPet",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.Visit",
+      "name": "setPet",
+      "params": [
+       "org.springframework.samples.petclinic.model.Pet"
+      ]
+     }
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.repository.jdbc.JdbcOwnerRepositoryImpl": {
+   "no_arg_constructor": false,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "petTypes",
+     "type": "java.util.Collection",
+     "read": {
+      "class": "org.springframework.samples.petclinic.repository.jdbc.JdbcOwnerRepositoryImpl",
+      "name": "getPetTypes",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.repository.jdbc.JdbcPet": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "birthDate",
+     "type": "java.time.LocalDate",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.Pet",
+      "name": "getBirthDate",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.Pet",
+      "name": "setBirthDate",
+      "params": [
+       "java.time.LocalDate"
+      ]
+     }
+    },
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "id",
+     "type": "java.lang.Integer",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.BaseEntity",
+      "name": "getId",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.BaseEntity",
+      "name": "setId",
+      "params": [
+       "java.lang.Integer"
+      ]
+     }
+    },
+    {
+     "name": "name",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.NamedEntity",
+      "name": "getName",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.NamedEntity",
+      "name": "setName",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "new",
+     "type": "boolean",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.BaseEntity",
+      "name": "isNew",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "owner",
+     "type": "org.springframework.samples.petclinic.model.Owner",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.Pet",
+      "name": "getOwner",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.Pet",
+      "name": "setOwner",
+      "params": [
+       "org.springframework.samples.petclinic.model.Owner"
+      ]
+     }
+    },
+    {
+     "name": "ownerId",
+     "type": "int",
+     "read": {
+      "class": "org.springframework.samples.petclinic.repository.jdbc.JdbcPet",
+      "name": "getOwnerId",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.repository.jdbc.JdbcPet",
+      "name": "setOwnerId",
+      "params": [
+       "int"
+      ]
+     }
+    },
+    {
+     "name": "type",
+     "type": "org.springframework.samples.petclinic.model.PetType",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.Pet",
+      "name": "getType",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.Pet",
+      "name": "setType",
+      "params": [
+       "org.springframework.samples.petclinic.model.PetType"
+      ]
+     }
+    },
+    {
+     "name": "typeId",
+     "type": "int",
+     "read": {
+      "class": "org.springframework.samples.petclinic.repository.jdbc.JdbcPet",
+      "name": "getTypeId",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.repository.jdbc.JdbcPet",
+      "name": "setTypeId",
+      "params": [
+       "int"
+      ]
+     }
+    },
+    {
+     "name": "visits",
+     "type": "java.util.List",
+     "read": {
+      "class": "org.springframework.samples.petclinic.model.Pet",
+      "name": "getVisits",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.model.Pet",
+      "name": "setVisits",
+      "params": [
+       "java.util.List"
+      ]
+     }
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.repository.jdbc.JdbcPetRepositoryImpl": {
+   "no_arg_constructor": false,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.repository.jdbc.JdbcPetRowMapper": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.repository.jdbc.JdbcPetTypeRepositoryImpl": {
+   "no_arg_constructor": false,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.repository.jdbc.JdbcPetVisitExtractor": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.repository.jdbc.JdbcSpecialtyRepositoryImpl": {
+   "no_arg_constructor": false,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.repository.jdbc.JdbcUserRepositoryImpl": {
+   "no_arg_constructor": false,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.repository.jdbc.JdbcVetRepositoryImpl": {
+   "no_arg_constructor": false,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.repository.jdbc.JdbcVisitRepositoryImpl": {
+   "no_arg_constructor": false,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.repository.jdbc.JdbcVisitRowMapper": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.repository.jpa.JpaOwnerRepositoryImpl": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.repository.jpa.JpaPetRepositoryImpl": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.repository.jpa.JpaPetTypeRepositoryImpl": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.repository.jpa.JpaSpecialtyRepositoryImpl": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.repository.jpa.JpaUserRepositoryImpl": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.repository.jpa.JpaVetRepositoryImpl": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.repository.jpa.JpaVisitRepositoryImpl": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.repository.springdatajpa.SpringDataPetRepositoryImpl": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.repository.springdatajpa.SpringDataPetTypeRepositoryImpl": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.repository.springdatajpa.SpringDataSpecialtyRepositoryImpl": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.repository.springdatajpa.SpringDataVisitRepositoryImpl": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.rest.advice.ExceptionControllerAdvice": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.rest.api.ApiUtil": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.rest.controller.BindingErrorsResponse": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.rest.controller.BindingErrorsResponse$BindingError": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.rest.controller.v1.OwnerRestControllerV1": {
+   "no_arg_constructor": false,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "request",
+     "type": "java.util.Optional",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.api.OwnersApi",
+      "name": "getRequest",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.rest.controller.v1.PetRestControllerV1": {
+   "no_arg_constructor": false,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "request",
+     "type": "java.util.Optional",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.api.PetsApi",
+      "name": "getRequest",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.rest.controller.v1.PetTypeRestControllerV1": {
+   "no_arg_constructor": false,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "request",
+     "type": "java.util.Optional",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.api.PettypesApi",
+      "name": "getRequest",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.rest.controller.v1.ResourceLocation": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.rest.controller.v1.RootRestControllerV1": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.rest.controller.v1.SpecialtyRestControllerV1": {
+   "no_arg_constructor": false,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "request",
+     "type": "java.util.Optional",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.api.SpecialtiesApi",
+      "name": "getRequest",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.rest.controller.v1.UserRestControllerV1": {
+   "no_arg_constructor": false,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "request",
+     "type": "java.util.Optional",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.api.UsersApi",
+      "name": "getRequest",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.rest.controller.v1.VetRestControllerV1": {
+   "no_arg_constructor": false,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "request",
+     "type": "java.util.Optional",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.api.VetsApi",
+      "name": "getRequest",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.rest.controller.v1.VisitRestControllerV1": {
+   "no_arg_constructor": false,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "request",
+     "type": "java.util.Optional",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.api.VisitsApi",
+      "name": "getRequest",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.rest.controller.v2.OwnerRestControllerV2": {
+   "no_arg_constructor": false,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "request",
+     "type": "java.util.Optional",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.api.OwnerV2Api",
+      "name": "getRequest",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.rest.controller.v2.PetRestControllerV2": {
+   "no_arg_constructor": false,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "request",
+     "type": "java.util.Optional",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.api.PetV2Api",
+      "name": "getRequest",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.rest.dto.OwnerDto": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "address",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerDto",
+      "name": "getAddress",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerDto",
+      "name": "setAddress",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "city",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerDto",
+      "name": "getCity",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerDto",
+      "name": "setCity",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "firstName",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerDto",
+      "name": "getFirstName",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerDto",
+      "name": "setFirstName",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "id",
+     "type": "java.lang.Integer",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerDto",
+      "name": "getId",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerDto",
+      "name": "setId",
+      "params": [
+       "java.lang.Integer"
+      ]
+     }
+    },
+    {
+     "name": "lastName",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerDto",
+      "name": "getLastName",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerDto",
+      "name": "setLastName",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "pets",
+     "type": "java.util.List",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerDto",
+      "name": "getPets",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerDto",
+      "name": "setPets",
+      "params": [
+       "java.util.List"
+      ]
+     }
+    },
+    {
+     "name": "telephone",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerDto",
+      "name": "getTelephone",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerDto",
+      "name": "setTelephone",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.rest.dto.OwnerFieldsDto": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "address",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerFieldsDto",
+      "name": "getAddress",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerFieldsDto",
+      "name": "setAddress",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "city",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerFieldsDto",
+      "name": "getCity",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerFieldsDto",
+      "name": "setCity",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "firstName",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerFieldsDto",
+      "name": "getFirstName",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerFieldsDto",
+      "name": "setFirstName",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "lastName",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerFieldsDto",
+      "name": "getLastName",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerFieldsDto",
+      "name": "setLastName",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "telephone",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerFieldsDto",
+      "name": "getTelephone",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerFieldsDto",
+      "name": "setTelephone",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.rest.dto.OwnerPageDto": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "content",
+     "type": "java.util.List",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerPageDto",
+      "name": "getContent",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerPageDto",
+      "name": "setContent",
+      "params": [
+       "java.util.List"
+      ]
+     }
+    },
+    {
+     "name": "page",
+     "type": "java.lang.Integer",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerPageDto",
+      "name": "getPage",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerPageDto",
+      "name": "setPage",
+      "params": [
+       "java.lang.Integer"
+      ]
+     }
+    },
+    {
+     "name": "size",
+     "type": "java.lang.Integer",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerPageDto",
+      "name": "getSize",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerPageDto",
+      "name": "setSize",
+      "params": [
+       "java.lang.Integer"
+      ]
+     }
+    },
+    {
+     "name": "totalElements",
+     "type": "java.lang.Long",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerPageDto",
+      "name": "getTotalElements",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerPageDto",
+      "name": "setTotalElements",
+      "params": [
+       "java.lang.Long"
+      ]
+     }
+    },
+    {
+     "name": "totalPages",
+     "type": "java.lang.Integer",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerPageDto",
+      "name": "getTotalPages",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.OwnerPageDto",
+      "name": "setTotalPages",
+      "params": [
+       "java.lang.Integer"
+      ]
+     }
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.rest.dto.PetDto": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "birthDate",
+     "type": "java.time.LocalDate",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetDto",
+      "name": "getBirthDate",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetDto",
+      "name": "setBirthDate",
+      "params": [
+       "java.time.LocalDate"
+      ]
+     }
+    },
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "id",
+     "type": "java.lang.Integer",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetDto",
+      "name": "getId",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetDto",
+      "name": "setId",
+      "params": [
+       "java.lang.Integer"
+      ]
+     }
+    },
+    {
+     "name": "name",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetDto",
+      "name": "getName",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetDto",
+      "name": "setName",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "ownerId",
+     "type": "java.lang.Integer",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetDto",
+      "name": "getOwnerId",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetDto",
+      "name": "setOwnerId",
+      "params": [
+       "java.lang.Integer"
+      ]
+     }
+    },
+    {
+     "name": "type",
+     "type": "org.springframework.samples.petclinic.rest.dto.PetTypeDto",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetDto",
+      "name": "getType",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetDto",
+      "name": "setType",
+      "params": [
+       "org.springframework.samples.petclinic.rest.dto.PetTypeDto"
+      ]
+     }
+    },
+    {
+     "name": "visits",
+     "type": "java.util.List",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetDto",
+      "name": "getVisits",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetDto",
+      "name": "setVisits",
+      "params": [
+       "java.util.List"
+      ]
+     }
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.rest.dto.PetFieldsDto": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "birthDate",
+     "type": "java.time.LocalDate",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetFieldsDto",
+      "name": "getBirthDate",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetFieldsDto",
+      "name": "setBirthDate",
+      "params": [
+       "java.time.LocalDate"
+      ]
+     }
+    },
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "name",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetFieldsDto",
+      "name": "getName",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetFieldsDto",
+      "name": "setName",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "type",
+     "type": "org.springframework.samples.petclinic.rest.dto.PetTypeDto",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetFieldsDto",
+      "name": "getType",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetFieldsDto",
+      "name": "setType",
+      "params": [
+       "org.springframework.samples.petclinic.rest.dto.PetTypeDto"
+      ]
+     }
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.rest.dto.PetPageDto": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "content",
+     "type": "java.util.List",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetPageDto",
+      "name": "getContent",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetPageDto",
+      "name": "setContent",
+      "params": [
+       "java.util.List"
+      ]
+     }
+    },
+    {
+     "name": "page",
+     "type": "java.lang.Integer",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetPageDto",
+      "name": "getPage",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetPageDto",
+      "name": "setPage",
+      "params": [
+       "java.lang.Integer"
+      ]
+     }
+    },
+    {
+     "name": "size",
+     "type": "java.lang.Integer",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetPageDto",
+      "name": "getSize",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetPageDto",
+      "name": "setSize",
+      "params": [
+       "java.lang.Integer"
+      ]
+     }
+    },
+    {
+     "name": "totalElements",
+     "type": "java.lang.Long",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetPageDto",
+      "name": "getTotalElements",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetPageDto",
+      "name": "setTotalElements",
+      "params": [
+       "java.lang.Long"
+      ]
+     }
+    },
+    {
+     "name": "totalPages",
+     "type": "java.lang.Integer",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetPageDto",
+      "name": "getTotalPages",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetPageDto",
+      "name": "setTotalPages",
+      "params": [
+       "java.lang.Integer"
+      ]
+     }
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.rest.dto.PetTypeDto": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "id",
+     "type": "java.lang.Integer",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetTypeDto",
+      "name": "getId",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetTypeDto",
+      "name": "setId",
+      "params": [
+       "java.lang.Integer"
+      ]
+     }
+    },
+    {
+     "name": "name",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetTypeDto",
+      "name": "getName",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetTypeDto",
+      "name": "setName",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.rest.dto.PetTypeFieldsDto": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "name",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetTypeFieldsDto",
+      "name": "getName",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.PetTypeFieldsDto",
+      "name": "setName",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.rest.dto.ProblemDetailDto": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "detail",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.ProblemDetailDto",
+      "name": "getDetail",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.ProblemDetailDto",
+      "name": "setDetail",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "schemaValidationErrors",
+     "type": "java.util.List",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.ProblemDetailDto",
+      "name": "getSchemaValidationErrors",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.ProblemDetailDto",
+      "name": "setSchemaValidationErrors",
+      "params": [
+       "java.util.List"
+      ]
+     }
+    },
+    {
+     "name": "status",
+     "type": "java.lang.Integer",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.ProblemDetailDto",
+      "name": "getStatus",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.ProblemDetailDto",
+      "name": "setStatus",
+      "params": [
+       "java.lang.Integer"
+      ]
+     }
+    },
+    {
+     "name": "timestamp",
+     "type": "java.time.OffsetDateTime",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.ProblemDetailDto",
+      "name": "getTimestamp",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.ProblemDetailDto",
+      "name": "setTimestamp",
+      "params": [
+       "java.time.OffsetDateTime"
+      ]
+     }
+    },
+    {
+     "name": "title",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.ProblemDetailDto",
+      "name": "getTitle",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.ProblemDetailDto",
+      "name": "setTitle",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "type",
+     "type": "java.net.URI",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.ProblemDetailDto",
+      "name": "getType",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.ProblemDetailDto",
+      "name": "setType",
+      "params": [
+       "java.net.URI"
+      ]
+     }
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.rest.dto.RoleDto": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "name",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.RoleDto",
+      "name": "getName",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.RoleDto",
+      "name": "setName",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.rest.dto.SpecialtyDto": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "id",
+     "type": "java.lang.Integer",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.SpecialtyDto",
+      "name": "getId",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.SpecialtyDto",
+      "name": "setId",
+      "params": [
+       "java.lang.Integer"
+      ]
+     }
+    },
+    {
+     "name": "name",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.SpecialtyDto",
+      "name": "getName",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.SpecialtyDto",
+      "name": "setName",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.rest.dto.UserDto": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "enabled",
+     "type": "java.lang.Boolean",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.UserDto",
+      "name": "getEnabled",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.UserDto",
+      "name": "setEnabled",
+      "params": [
+       "java.lang.Boolean"
+      ]
+     }
+    },
+    {
+     "name": "password",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.UserDto",
+      "name": "getPassword",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.UserDto",
+      "name": "setPassword",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "roles",
+     "type": "java.util.List",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.UserDto",
+      "name": "getRoles",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.UserDto",
+      "name": "setRoles",
+      "params": [
+       "java.util.List"
+      ]
+     }
+    },
+    {
+     "name": "username",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.UserDto",
+      "name": "getUsername",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.UserDto",
+      "name": "setUsername",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.rest.dto.ValidationMessageDto": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "additionalProperties",
+     "type": "java.util.Map",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.ValidationMessageDto",
+      "name": "getAdditionalProperties",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "message",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.ValidationMessageDto",
+      "name": "getMessage",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.ValidationMessageDto",
+      "name": "setMessage",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.rest.dto.VetDto": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "firstName",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.VetDto",
+      "name": "getFirstName",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.VetDto",
+      "name": "setFirstName",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "id",
+     "type": "java.lang.Integer",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.VetDto",
+      "name": "getId",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.VetDto",
+      "name": "setId",
+      "params": [
+       "java.lang.Integer"
+      ]
+     }
+    },
+    {
+     "name": "lastName",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.VetDto",
+      "name": "getLastName",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.VetDto",
+      "name": "setLastName",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "specialties",
+     "type": "java.util.List",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.VetDto",
+      "name": "getSpecialties",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.VetDto",
+      "name": "setSpecialties",
+      "params": [
+       "java.util.List"
+      ]
+     }
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.rest.dto.VetFieldsDto": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "firstName",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.VetFieldsDto",
+      "name": "getFirstName",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.VetFieldsDto",
+      "name": "setFirstName",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "lastName",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.VetFieldsDto",
+      "name": "getLastName",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.VetFieldsDto",
+      "name": "setLastName",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "specialties",
+     "type": "java.util.List",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.VetFieldsDto",
+      "name": "getSpecialties",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.VetFieldsDto",
+      "name": "setSpecialties",
+      "params": [
+       "java.util.List"
+      ]
+     }
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.rest.dto.VisitDto": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "date",
+     "type": "java.time.LocalDate",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.VisitDto",
+      "name": "getDate",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.VisitDto",
+      "name": "setDate",
+      "params": [
+       "java.time.LocalDate"
+      ]
+     }
+    },
+    {
+     "name": "description",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.VisitDto",
+      "name": "getDescription",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.VisitDto",
+      "name": "setDescription",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    },
+    {
+     "name": "id",
+     "type": "java.lang.Integer",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.VisitDto",
+      "name": "getId",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.VisitDto",
+      "name": "setId",
+      "params": [
+       "java.lang.Integer"
+      ]
+     }
+    },
+    {
+     "name": "petId",
+     "type": "java.lang.Integer",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.VisitDto",
+      "name": "getPetId",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.VisitDto",
+      "name": "setPetId",
+      "params": [
+       "java.lang.Integer"
+      ]
+     }
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.rest.dto.VisitFieldsDto": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "date",
+     "type": "java.time.LocalDate",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.VisitFieldsDto",
+      "name": "getDate",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.VisitFieldsDto",
+      "name": "setDate",
+      "params": [
+       "java.time.LocalDate"
+      ]
+     }
+    },
+    {
+     "name": "description",
+     "type": "java.lang.String",
+     "read": {
+      "class": "org.springframework.samples.petclinic.rest.dto.VisitFieldsDto",
+      "name": "getDescription",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.rest.dto.VisitFieldsDto",
+      "name": "setDescription",
+      "params": [
+       "java.lang.String"
+      ]
+     }
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.rest.validation.PetAgeValidator": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.security.BasicAuthenticationConfig": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.security.DisableSecurityConfig": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.security.Roles": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.service.ClinicServiceImpl": {
+   "no_arg_constructor": false,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.service.UserServiceImpl": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    }
+   ]
+  },
+  "org.springframework.samples.petclinic.util.CallMonitoringAspect": {
+   "no_arg_constructor": true,
+   "properties": [
+    {
+     "name": "callCount",
+     "type": "int",
+     "read": {
+      "class": "org.springframework.samples.petclinic.util.CallMonitoringAspect",
+      "name": "getCallCount",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "callTime",
+     "type": "long",
+     "read": {
+      "class": "org.springframework.samples.petclinic.util.CallMonitoringAspect",
+      "name": "getCallTime",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "class",
+     "type": "java.lang.Class",
+     "read": {
+      "class": "java.lang.Object",
+      "name": "getClass",
+      "params": []
+     },
+     "write": null
+    },
+    {
+     "name": "enabled",
+     "type": "boolean",
+     "read": {
+      "class": "org.springframework.samples.petclinic.util.CallMonitoringAspect",
+      "name": "isEnabled",
+      "params": []
+     },
+     "write": {
+      "class": "org.springframework.samples.petclinic.util.CallMonitoringAspect",
+      "name": "setEnabled",
+      "params": [
+       "boolean"
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "bean_properties_error": "",
  "active_profiles": [
   "postgres",
   "jdbc"
@@ -10771,15 +13967,15 @@
   "Management Server"
  ],
  "properties": {
-  "local.management.port": "51743",
-  "local.server.port": "51743",
+  "local.management.port": "62788",
+  "local.server.port": "62788",
   "logging.level.org.springframework": "INFO",
   "petclinic.security.enable": "true",
   "server.port": "0",
   "server.servlet.context-path": "/petclinic/",
-  "spring.application.pid": "84953",
+  "spring.application.pid": "59967",
   "spring.datasource.password": "petclinic",
-  "spring.datasource.url": "jdbc:postgresql://127.0.0.1:34059/petclinic",
+  "spring.datasource.url": "jdbc:postgresql://127.0.0.1:34282/petclinic",
   "spring.datasource.username": "petclinic",
   "spring.docker.compose.enabled": "false",
   "spring.docker.compose.profiles.active": "postgres",
@@ -38197,32 +41393,695 @@
     "mediaTypes": [
      "application/octet-stream",
      "*/*"
-    ]
+    ],
+    "canWrite": {
+     "byte[]": {
+      "supported": true,
+      "mediaTypes": [
+       "application/octet-stream",
+       "*/*"
+      ]
+     },
+     "java.util.Map\u003cjava.lang.String, java.lang.Object\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ProblemDetail": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.lang.Void\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springdoc.api.ErrorMessage\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.http.ProblemDetail\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerPageDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetPageDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.UserDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "void": {
+      "supported": false,
+      "mediaTypes": []
+     }
+    },
+    "canRead": {
+     "org.springframework.samples.petclinic.rest.dto.OwnerFieldsDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetFieldsDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetTypeDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetTypeFieldsDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.SpecialtyDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.UserDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.VetDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.VisitDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.VisitFieldsDto": {
+      "supported": false,
+      "mediaTypes": []
+     }
+    }
    },
    {
     "class": "org.springframework.http.converter.StringHttpMessageConverter",
     "mediaTypes": [
      "text/plain",
      "*/*"
-    ]
+    ],
+    "canWrite": {
+     "byte[]": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.Map\u003cjava.lang.String, java.lang.Object\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ProblemDetail": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.lang.Void\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springdoc.api.ErrorMessage\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.http.ProblemDetail\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerPageDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetPageDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.UserDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "void": {
+      "supported": false,
+      "mediaTypes": []
+     }
+    },
+    "canRead": {
+     "org.springframework.samples.petclinic.rest.dto.OwnerFieldsDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetFieldsDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetTypeDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetTypeFieldsDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.SpecialtyDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.UserDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.VetDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.VisitDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.VisitFieldsDto": {
+      "supported": false,
+      "mediaTypes": []
+     }
+    }
    },
    {
     "class": "org.springframework.http.converter.FormHttpMessageConverter",
     "mediaTypes": [
      "application/x-www-form-urlencoded"
-    ]
+    ],
+    "canWrite": {
+     "byte[]": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.Map\u003cjava.lang.String, java.lang.Object\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ProblemDetail": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.lang.Void\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springdoc.api.ErrorMessage\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.http.ProblemDetail\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerPageDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetPageDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.UserDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "void": {
+      "supported": false,
+      "mediaTypes": []
+     }
+    },
+    "canRead": {
+     "org.springframework.samples.petclinic.rest.dto.OwnerFieldsDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetFieldsDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetTypeDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetTypeFieldsDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.SpecialtyDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.UserDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.VetDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.VisitDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.VisitFieldsDto": {
+      "supported": false,
+      "mediaTypes": []
+     }
+    }
    },
    {
     "class": "org.springframework.http.converter.ResourceHttpMessageConverter",
     "mediaTypes": [
      "*/*"
-    ]
+    ],
+    "canWrite": {
+     "byte[]": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.Map\u003cjava.lang.String, java.lang.Object\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ProblemDetail": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.lang.Void\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springdoc.api.ErrorMessage\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.http.ProblemDetail\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerPageDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetPageDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.UserDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "void": {
+      "supported": false,
+      "mediaTypes": []
+     }
+    },
+    "canRead": {
+     "org.springframework.samples.petclinic.rest.dto.OwnerFieldsDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetFieldsDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetTypeDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetTypeFieldsDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.SpecialtyDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.UserDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.VetDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.VisitDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.VisitFieldsDto": {
+      "supported": false,
+      "mediaTypes": []
+     }
+    }
    },
    {
     "class": "org.springframework.http.converter.ResourceRegionHttpMessageConverter",
     "mediaTypes": [
      "*/*"
-    ]
+    ],
+    "canWrite": {
+     "byte[]": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.Map\u003cjava.lang.String, java.lang.Object\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ProblemDetail": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.lang.Void\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springdoc.api.ErrorMessage\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.http.ProblemDetail\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerPageDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetPageDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.UserDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "void": {
+      "supported": false,
+      "mediaTypes": []
+     }
+    },
+    "canRead": {
+     "org.springframework.samples.petclinic.rest.dto.OwnerFieldsDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetFieldsDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetTypeDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetTypeFieldsDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.SpecialtyDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.UserDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.VetDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.VisitDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.VisitFieldsDto": {
+      "supported": false,
+      "mediaTypes": []
+     }
+    }
    },
    {
     "class": "org.springframework.http.converter.multipart.MultipartHttpMessageConverter",
@@ -38230,20 +42089,570 @@
      "multipart/form-data",
      "multipart/mixed",
      "multipart/related"
-    ]
+    ],
+    "canWrite": {
+     "byte[]": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.Map\u003cjava.lang.String, java.lang.Object\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ProblemDetail": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.lang.Void\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springdoc.api.ErrorMessage\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.http.ProblemDetail\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerPageDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetPageDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.UserDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "void": {
+      "supported": false,
+      "mediaTypes": []
+     }
+    },
+    "canRead": {
+     "org.springframework.samples.petclinic.rest.dto.OwnerFieldsDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetFieldsDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetTypeDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetTypeFieldsDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.SpecialtyDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.UserDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.VetDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.VisitDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.VisitFieldsDto": {
+      "supported": false,
+      "mediaTypes": []
+     }
+    }
    },
    {
     "class": "org.springframework.http.converter.json.JacksonJsonHttpMessageConverter",
     "mediaTypes": [
      "application/json",
      "application/*+json"
-    ]
+    ],
+    "canWrite": {
+     "byte[]": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "java.util.Map\u003cjava.lang.String, java.lang.Object\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "org.springframework.http.ProblemDetail": {
+      "supported": true,
+      "mediaTypes": [
+       "application/problem+json"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.lang.Void\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springdoc.api.ErrorMessage\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.http.ProblemDetail\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/problem+json"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerPageDto\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetPageDto\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.UserDto\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "void": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     }
+    },
+    "canRead": {
+     "org.springframework.samples.petclinic.rest.dto.OwnerFieldsDto": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetDto": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetFieldsDto": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetTypeDto": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetTypeFieldsDto": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "org.springframework.samples.petclinic.rest.dto.SpecialtyDto": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "org.springframework.samples.petclinic.rest.dto.UserDto": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "org.springframework.samples.petclinic.rest.dto.VetDto": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "org.springframework.samples.petclinic.rest.dto.VisitDto": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     },
+     "org.springframework.samples.petclinic.rest.dto.VisitFieldsDto": {
+      "supported": true,
+      "mediaTypes": [
+       "application/json",
+       "application/*+json"
+      ]
+     }
+    }
    },
    {
     "class": "org.springframework.http.converter.yaml.JacksonYamlHttpMessageConverter",
     "mediaTypes": [
      "application/yaml"
-    ]
+    ],
+    "canWrite": {
+     "byte[]": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "java.util.Map\u003cjava.lang.String, java.lang.Object\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "org.springframework.http.ProblemDetail": {
+      "supported": true,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.lang.Void\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springdoc.api.ErrorMessage\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.http.ProblemDetail\u003e": {
+      "supported": true,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerPageDto\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetPageDto\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.UserDto\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "void": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     }
+    },
+    "canRead": {
+     "org.springframework.samples.petclinic.rest.dto.OwnerFieldsDto": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetDto": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetFieldsDto": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetTypeDto": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetTypeFieldsDto": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "org.springframework.samples.petclinic.rest.dto.SpecialtyDto": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "org.springframework.samples.petclinic.rest.dto.UserDto": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "org.springframework.samples.petclinic.rest.dto.VetDto": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "org.springframework.samples.petclinic.rest.dto.VisitDto": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     },
+     "org.springframework.samples.petclinic.rest.dto.VisitFieldsDto": {
+      "supported": true,
+      "mediaTypes": [
+       "application/yaml"
+      ]
+     }
+    }
    },
    {
     "class": "org.springframework.http.converter.xml.Jaxb2RootElementHttpMessageConverter",
@@ -38251,7 +42660,139 @@
      "application/xml",
      "text/xml",
      "application/*+xml"
-    ]
+    ],
+    "canWrite": {
+     "byte[]": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "java.util.Map\u003cjava.lang.String, java.lang.Object\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ProblemDetail": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.lang.Void\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springdoc.api.ErrorMessage\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.http.ProblemDetail\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerPageDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetPageDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.UserDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "void": {
+      "supported": false,
+      "mediaTypes": []
+     }
+    },
+    "canRead": {
+     "org.springframework.samples.petclinic.rest.dto.OwnerFieldsDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetFieldsDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetTypeDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.PetTypeFieldsDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.SpecialtyDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.UserDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.VetDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.VisitDto": {
+      "supported": false,
+      "mediaTypes": []
+     },
+     "org.springframework.samples.petclinic.rest.dto.VisitFieldsDto": {
+      "supported": false,
+      "mediaTypes": []
+     }
+    }
    }
   ]
  },

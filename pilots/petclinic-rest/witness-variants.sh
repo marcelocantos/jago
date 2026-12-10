@@ -8,7 +8,10 @@
 # a container labelled jago-gen, loaded with the suite's schema and data,
 # removed at the end. Usage, from the repository root:
 #
-#   JAGO_INPUTS=<census inputs> pilots/petclinic-rest/witness-variants.sh
+#   JAGO_INPUTS=<census inputs> pilots/petclinic-rest/witness-variants.sh [config...]
+#
+# With configuration names, only those are witnessed (reference,
+# open-in-view-true, virtual-threads, management-port, security-off).
 #
 # JAGO_INPUTS is the directory holding spring-petclinic-rest/src/target/
 # spring-petclinic-rest-4.0.2.jar (pilots/README.md says how to make it).
@@ -48,9 +51,13 @@ for f in schema.sql data.sql; do
 done
 export POSTGRES_URL="jdbc:postgresql://127.0.0.1:$port/petclinic" POSTGRES_USER=petclinic POSTGRES_PASS=petclinic
 
+only=" $* "
 witness() {
     local config="$1"
     shift
+    if [ "$only" != "  " ] && [[ "$only" != *" $config "* ]]; then
+        return
+    fi
     echo "witness $config"
     "$jago" witness -work "$work/$config" -config "$config" -timeout 45m \
         -o "$here/facts/variants/$config.json" "$jar" \

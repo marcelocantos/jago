@@ -5,6 +5,7 @@ package build
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -218,5 +219,73 @@ func TestConverterInventoryIsRequiredAndChecked(t *testing.T) {
 	}
 	if status, why := ask(map[string]any{"seed.web.Greeting": map[string]any{"supported": false, "mediaTypes": []any{}}}); status == http.StatusNotImplemented || why != "" {
 		t.Errorf("Accept: application/xml when the converter cannot write the type: %d %q, want an answer from Go", status, why)
+	}
+}
+
+var adviceSeed seedVariant
+
+// TestProblemDetailEntityFromAdvice: an exception handler returning
+// ResponseEntity<ProblemDetail> is written by rt/web itself, with no
+// JSON description of ProblemDetail (petclinic's advice panicked at
+// startup asking for one). The advice variant's GET /fail, answered by
+// the advice, is compared with the JVM's.
+func TestProblemDetailEntityFromAdvice(t *testing.T) {
+	seedApp(t)
+	fingerprints(t)
+	adviceSeed.build(t, "advice")
+	home, err := java21()
+	if err != nil {
+		t.Fatal(err)
+	}
+	root, _ := filepath.Abs(filepath.Join("testdata", "seedapp", "src", "advice", "java"))
+	variant := func(dec string) *Manifest {
+		m, _ := manifest(t, adviceSeed.jar, dec)
+		m.Facts = adviceSeed.facts
+		m.SourceRoots = append(m.SourceRoots, root)
+		return m
+	}
+	// The advice is in every operation's closure: GET /env's keep
+	// decision takes the fingerprint its question has here.
+	_, err = Build(variant(decisionsFile("")), &Options{Version: "test", Provisional: true})
+	var qe *QuestionsError
+	if !errors.As(err, &qe) || questionByID(qe.Questions, "op:GET /env") == nil {
+		t.Fatalf("want the GET /env question, got %v", err)
+	}
+	dec := strings.Replace(decisionsFile(""), seed.envFP, questionByID(qe.Questions, "op:GET /env").Fingerprint, 1)
+	res, err := Build(variant(dec), &Options{Version: "test", Provisional: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	converted := false
+	for _, op := range res.State.Plan.Operations {
+		converted = converted || (op.Name == "GET /fail" && op.Lane == "go")
+	}
+	if !converted {
+		t.Fatalf("GET /fail did not convert: %+v", res.State.Plan.Operations)
+	}
+	javaPort, goPort := freePort(t), freePort(t)
+	java := exec.Command(filepath.Join(home, "bin", "java"), "-jar", adviceSeed.jar, fmt.Sprintf("--server.port=%d", javaPort))
+	java.Dir = t.TempDir()
+	if err := java.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer java.Process.Kill()
+	waitPort(t, javaPort, 3*time.Minute)
+	bin := exec.Command(res.Binary, fmt.Sprintf("--server.port=%d", goPort))
+	bin.Dir = t.TempDir()
+	bin.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + os.Getenv("HOME")}
+	var stderr strings.Builder
+	bin.Stderr = &stderr
+	if err := bin.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer bin.Process.Kill()
+	waitPort(t, goPort, time.Minute)
+	for _, path := range []string{"/fail", "/fail?why=other"} {
+		js, jb := get(t, javaPort, path)
+		gs, gb := get(t, goPort, path)
+		if js != gs || jb != gb {
+			t.Errorf("%s: JVM %d %q, Go %d %q\n%s", path, js, jb, gs, gb, stderr.String())
+		}
 	}
 }

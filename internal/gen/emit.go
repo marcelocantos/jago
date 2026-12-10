@@ -82,6 +82,10 @@ type EmitArgs struct {
 	// MVC, JSON and Validation are the dumps (JSON pruned to the types
 	// the converted operations use, normalised as rt/json loads it).
 	MVC, JSON, Validation []byte
+	// BeanClasses are the translated application classes rt/jdbc may
+	// use as beans, registered at startup (jdbc.RegisterBean); empty
+	// when no converted code uses rt/jdbc.
+	BeanClasses []*BeanClass
 	// JSONBeans, JSONEnums are the bean and enum types of the JSON dump
 	// by Java name, with the members it reads.
 	JSONBeans map[string]*JSONBean
@@ -138,6 +142,21 @@ type SecurityRule struct {
 	BeforePaths []string
 	BeanClasses map[string]string
 	ParamNames  []string
+}
+
+// BeanClass is an application class as Spring's BeanWrapper sees it
+// (the witness's bean_properties): rt/jdbc's bean-based parameter
+// sources and row mappers read and write it through these.
+type BeanClass struct {
+	Class            string // binary name
+	NoArgConstructor bool
+	Properties       []BeanClassProperty
+}
+
+// BeanClassProperty is one PropertyDescriptor.
+type BeanClassProperty struct {
+	Name, Type  string      // the type's binary name
+	Read, Write *JSONMember // nil when absent
 }
 
 // JSONBean is a bean type of the JSON dump.
@@ -215,6 +234,7 @@ func Emit(a *EmitArgs, out *Output) error {
 		"jago_proxies.go": e.proxies(),
 		"jago_routes.go":  e.routes(),
 		"jago_json.go":    e.json(),
+		"jago_beans.go":   e.beanDescriptors(),
 	}
 	if len(e.errs) > 0 {
 		sort.Strings(e.errs)
@@ -532,6 +552,9 @@ func jagoRun(args []string) (status int) {
 		return jagoRefuse("%%v", err)
 	}
 	jagoEnv = env
+	// rt/jdbc's bean descriptors of the application's classes, before
+	// any bean is built.
+	jagoRegisterBeans()
 	defer func() {
 		// rt/config panics with Boot's error on a read Boot throws on.
 		if r := recover(); r != nil {
@@ -1926,4 +1949,121 @@ func MarshalIndentSorted(v any) ([]byte, error) {
 		return nil, err
 	}
 	return append(data, '\n'), nil
+}
+
+// beanDescriptors is jago_beans.go: jagoRegisterBeans gives rt/jdbc the
+// descriptors of each application class it may use as a bean, bound to
+// the translated accessors (translated classes have no reflection).
+// Values cross as rt/jdbc's tests give them: a primitive boxed, a
+// String as a Java string, anything else as its Java object.
+func (e *emitter) beanDescriptors() string {
+	a := e.a
+	var b strings.Builder
+	var left []string
+	b.WriteString("// jagoRegisterBeans registers rt/jdbc's bean descriptors of the\n// application's classes (the witness's bean_properties).\nfunc jagoRegisterBeans() {\n")
+	for _, bc := range a.BeanClasses {
+		internal := strings.ReplaceAll(bc.Class, ".", "/")
+		cs, ok := e.sym.Classes[internal]
+		if !ok || cs.Shell || cs.Interface {
+			continue
+		}
+		// A class is registered whole or not at all: one whose
+		// accessor has no translation is left out, and rt/jdbc refuses it
+		// by name if converted code uses it as a bean.
+		var cb strings.Builder
+		why := ""
+		o := "o.(" + cs.GoType + ")"
+		fmt.Fprintf(&cb, "\tjdbc.RegisterBean(&jdbc.BeanInfo{Class: %s_class,\n", strings.TrimPrefix(cs.GoType, "*"))
+		if bc.NoArgConstructor {
+			if _, m, ok := e.methodByJava(internal, "<init>", nil); ok && !m.Stub {
+				fmt.Fprintf(&cb, "\t\tNew: func() any { return %s },\n", call("", m, "java.CurrentThread()", nil))
+			} else {
+				why = "its no-argument constructor"
+			}
+		}
+		cb.WriteString("\t\tProperties: []jdbc.BeanProperty{\n")
+		bind := func(acc *JSONMember) (translate.MethodSymbol, string, bool) {
+			owner := strings.ReplaceAll(acc.Class, ".", "/")
+			if ocs, ok := e.sym.Classes[owner]; !ok || ocs.Interface {
+				return translate.MethodSymbol{}, "", false
+			}
+			_, m, ok := e.methodByJava(owner, acc.Name, acc.Params)
+			return m, owner, ok && !m.Stub
+		}
+		for _, p := range bc.Properties {
+			fmt.Fprintf(&cb, "\t\t\t{Name: %q, Type: %s", p.Name, e.classExpr(p.Type))
+			if r := p.Read; r != nil {
+				if r.Class == "java.lang.Object" && r.Name == "getClass" {
+					cb.WriteString(", Get: func(o any) any { return java.GetClass(o) }")
+				} else if m, owner, ok := bind(r); ok {
+					e.useQualifiers(m.Result)
+					fmt.Fprintf(&cb, ", Get: func(o any) any { return %s }", beanOut(m.Result, call(e.upcast(o, internal, owner), m, "java.CurrentThread()", nil)))
+				} else if why == "" {
+					why = r.Class + "." + r.Name
+				}
+			}
+			if w := p.Write; w != nil {
+				if m, owner, ok := bind(w); ok && len(m.Params) == 1 {
+					e.useQualifiers(m.Params[0])
+					fmt.Fprintf(&cb, ", Set: func(o, v any) { %s }", call(e.upcast(o, internal, owner), m, "java.CurrentThread()", []string{beanIn(m.Params[0], "v")}))
+				} else if why == "" {
+					why = w.Class + "." + w.Name
+				}
+			}
+			cb.WriteString("},\n")
+		}
+		cb.WriteString("\t\t},\n\t})\n")
+		if why != "" {
+			left = append(left, bc.Class+": "+why+" has no translation")
+			continue
+		}
+		b.WriteString(cb.String())
+	}
+	b.WriteString("}\n")
+	if len(left) > 0 {
+		b.WriteString("\n// Not registered (rt/jdbc refuses them by name as beans):\n")
+		for _, l := range left {
+			b.WriteString("//   " + l + "\n")
+		}
+	}
+	imports := []string{q(a.Module + "/rt/java")}
+	body := b.String()
+	if strings.Contains(body, "jdbc.RegisterBean") {
+		imports = append(imports, q(a.Module+"/rt/jdbc"))
+	}
+	return "// Code generated by jago; DO NOT EDIT.\n\npackage app\n\n" + e.importBlock(imports...) + "\nvar _ = java.Any[int]\n\n" + body
+}
+
+// classExpr is the *java.Class of a type by binary name: an application
+// class's own, a JDK or framework type's by name.
+func (e *emitter) classExpr(name string) string {
+	if cs, ok := e.sym.Classes[strings.ReplaceAll(name, ".", "/")]; ok && !cs.Interface {
+		return strings.TrimPrefix(cs.GoType, "*") + "_class"
+	}
+	if name == "" {
+		return "nil"
+	}
+	return "java.JDKClass(" + q(name) + ")"
+}
+
+// beanBoxes are the boxing functions of the primitive Go types.
+var beanBoxes = map[string]string{"int32": "BoxInt", "int64": "BoxLong", "int16": "BoxShort", "int8": "BoxByte", "uint16": "BoxChar", "bool": "BoxBool", "float64": "BoxDouble", "float32": "BoxFloat"}
+
+// beanOut converts a getter's result to the value rt/jdbc reads.
+func beanOut(goType, v string) string {
+	if box, ok := beanBoxes[goType]; ok {
+		return "java." + box + "(" + v + ")"
+	}
+	return "java.Any(" + v + ")"
+}
+
+// beanIn converts the value rt/jdbc writes to a setter's parameter.
+func beanIn(goType, v string) string {
+	if _, ok := beanBoxes[goType]; ok {
+		return "java.Unbox(java.As[*" + goType + "](" + v + "), \"\")"
+	}
+	if goType == "string" {
+		return "java.AStr(" + v + ")"
+	}
+	return asType(goType, v)
 }

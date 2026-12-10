@@ -530,6 +530,13 @@ func (w *jagoWeb) writer(returns string) (func(c *web.Ctx, v any), error) {
 			p, _ := v.(*web.ProblemDetail)
 			c.Problem(p)
 		}, nil
+	case jagoRaw(generic) == jagoEntity && jagoTypeArg(generic) == "org.springframework.http.ProblemDetail":
+		// rt/web writes a ProblemDetail body itself (Ctx.Entity); the
+		// JSON dump does not describe it.
+		return func(c *web.Ctx, v any) {
+			e, _ := v.(*web.ResponseEntity)
+			c.Entity(e, nil)
+		}, nil
 	case jagoRaw(generic) == jagoEntity:
 		t, err := describe(jagoTypeArg(generic))
 		if err != nil {

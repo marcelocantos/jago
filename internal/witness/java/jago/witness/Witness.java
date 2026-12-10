@@ -57,6 +57,8 @@ public final class Witness implements ApplicationListener<ApplicationReadyEvent>
         sb.append(",\n");
         security(sb, ctx);
         sb.append(",\n");
+        beanProperties(sb, ctx);
+        sb.append(",\n");
         environment(sb, ctx.getEnvironment());
         dumps(sb, ctx);
         sb.append("\n}\n");
@@ -237,6 +239,93 @@ public final class Witness implements ApplicationListener<ApplicationReadyEvent>
             sb.append(i == 0 ? "\n" : ",\n").append(rows.get(i));
         }
         sb.append(']');
+    }
+
+    /**
+     * Spring's own view of each application class as a bean (BeanUtils.getPropertyDescriptors,
+     * through CachedIntrospectionResults, as BeanWrapper sees it): rt/jdbc's
+     * BeanPropertySqlParameterSource and row mappers need it (jdbc.RegisterBean), and translated
+     * classes have no reflection. The classes are those under Boot's auto-configuration
+     * packages (the application's), concrete and not annotations. A class that does not load is
+     * left out; an error reading the packages is recorded in bean_properties_error.
+     */
+    private static void beanProperties(StringBuilder sb, ConfigurableApplicationContext ctx) {
+        Map<String, String> rows = new TreeMap<>();
+        String error = null;
+        try {
+            ClassLoader loader = ctx.getClassLoader() != null ? ctx.getClassLoader() : Witness.class.getClassLoader();
+            List<String> packages = org.springframework.boot.autoconfigure.AutoConfigurationPackages.has(ctx.getBeanFactory())
+                    ? org.springframework.boot.autoconfigure.AutoConfigurationPackages.get(ctx.getBeanFactory()) : List.of();
+            org.springframework.core.io.support.PathMatchingResourcePatternResolver resolver =
+                    new org.springframework.core.io.support.PathMatchingResourcePatternResolver(loader);
+            org.springframework.core.type.classreading.MetadataReaderFactory readers =
+                    new org.springframework.core.type.classreading.SimpleMetadataReaderFactory(resolver);
+            for (String pkg : packages) {
+                for (org.springframework.core.io.Resource r : resolver.getResources("classpath*:" + pkg.replace('.', '/') + "/**/*.class")) {
+                    org.springframework.core.type.ClassMetadata meta = readers.getMetadataReader(r).getClassMetadata();
+                    if (meta.isInterface() || meta.isAbstract() || meta.isAnnotation() || (meta.hasEnclosingClass() && !meta.isIndependent())) {
+                        continue;
+                    }
+                    Class<?> c;
+                    try {
+                        c = Class.forName(meta.getClassName(), false, loader);
+                    } catch (ClassNotFoundException | LinkageError e) {
+                        continue;
+                    }
+                    StringBuilder b = new StringBuilder("{\"no_arg_constructor\":");
+                    boolean noArg;
+                    try {
+                        c.getDeclaredConstructor();
+                        noArg = true;
+                    } catch (NoSuchMethodException e) {
+                        noArg = false;
+                    }
+                    b.append(noArg).append(",\"properties\":[");
+                    boolean first = true;
+                    for (java.beans.PropertyDescriptor pd : org.springframework.beans.BeanUtils.getPropertyDescriptors(c)) {
+                        if (!first) {
+                            b.append(',');
+                        }
+                        first = false;
+                        b.append('{');
+                        field(b, "name", pd.getName());
+                        b.append(',');
+                        field(b, "type", pd.getPropertyType() == null ? null : pd.getPropertyType().getName());
+                        b.append(",\"read\":");
+                        accessor(b, pd.getReadMethod());
+                        b.append(",\"write\":");
+                        accessor(b, pd.getWriteMethod());
+                        b.append('}');
+                    }
+                    b.append("]}");
+                    rows.put(c.getName(), b.toString());
+                }
+            }
+        } catch (IOException | RuntimeException | LinkageError e) {
+            error = String.valueOf(e);
+        }
+        sb.append("\"bean_properties\":{");
+        join(sb, rows);
+        sb.append("},");
+        field(sb, "bean_properties_error", error);
+    }
+
+    private static void accessor(StringBuilder sb, Method m) {
+        if (m == null) {
+            sb.append("null");
+            return;
+        }
+        sb.append('{');
+        field(sb, "class", m.getDeclaringClass().getName());
+        sb.append(',');
+        field(sb, "name", m.getName());
+        sb.append(",\"params\":");
+        List<String> params = new ArrayList<>();
+        for (Class<?> p : m.getParameterTypes()) {
+            params.add(p.getName());
+        }
+        strings(sb, params);
+        sb.append('}');
     }
 
     private static void environment(StringBuilder sb, ConfigurableEnvironment env) {

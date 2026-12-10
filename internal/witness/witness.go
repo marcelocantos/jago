@@ -39,15 +39,22 @@ var source embed.FS
 
 // Facts is what one witness boot reported.
 type Facts struct {
-	Beans           map[string]Bean         `json:"beans"`
-	Conditions      map[string]SourceResult `json:"conditions"`
-	Exclusions      []string                `json:"exclusions"`
-	Mappings        []Mapping               `json:"mappings"`
-	Chains          []Chain                 `json:"security_chains"`
-	Profiles        []string                `json:"active_profiles"`
-	Sources         []string                `json:"property_sources"`
-	Properties      map[string]string       `json:"properties"`
-	DefaultProfiles []string                `json:"default_profiles"`
+	Beans      map[string]Bean         `json:"beans"`
+	Conditions map[string]SourceResult `json:"conditions"`
+	Exclusions []string                `json:"exclusions"`
+	Mappings   []Mapping               `json:"mappings"`
+	Chains     []Chain                 `json:"security_chains"`
+	// BeanProperties are Spring's property descriptors of each concrete
+	// application class (BeanUtils.getPropertyDescriptors), by binary
+	// name: what rt/jdbc's bean-based parameter sources and row mappers
+	// read and write. Nil in facts that predate it;
+	// BeanPropertiesError says why the witness could not read them.
+	BeanProperties      map[string]*BeanProps `json:"bean_properties"`
+	BeanPropertiesError string                `json:"bean_properties_error"`
+	Profiles            []string              `json:"active_profiles"`
+	Sources             []string              `json:"property_sources"`
+	Properties          map[string]string     `json:"properties"`
+	DefaultProfiles     []string              `json:"default_profiles"`
 
 	// MVC, JSON and Validation are the dumps rt/web and rt/json read
 	// (their README sections "For the witness"), as the witness wrote
@@ -101,6 +108,29 @@ type Mapping struct {
 	Info   string   `json:"info"`
 	Class  string   `json:"class"`
 	Method string   `json:"method"`
+	Params []string `json:"params"`
+}
+
+// BeanProps is one class as Spring's BeanWrapper sees it.
+type BeanProps struct {
+	NoArgConstructor bool           `json:"no_arg_constructor"`
+	Properties       []BeanProperty `json:"properties"`
+}
+
+// BeanProperty is one PropertyDescriptor: its name, its type's binary
+// name, and its read and write methods (nil when absent).
+type BeanProperty struct {
+	Name  string    `json:"name"`
+	Type  string    `json:"type"`
+	Read  *Accessor `json:"read"`
+	Write *Accessor `json:"write"`
+}
+
+// Accessor is a property's method: its declaring class, name and
+// parameter types (binary names).
+type Accessor struct {
+	Class  string   `json:"class"`
+	Name   string   `json:"name"`
 	Params []string `json:"params"`
 }
 

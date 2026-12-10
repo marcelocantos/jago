@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -23,6 +24,7 @@ import (
 	"github.com/marcelocantos/jago/internal/gen"
 	"github.com/marcelocantos/jago/internal/spring"
 	"github.com/marcelocantos/jago/internal/translate"
+	"github.com/marcelocantos/jago/internal/witness"
 	rtjson "github.com/marcelocantos/jago/rt/json"
 	jsonwitness "github.com/marcelocantos/jago/rt/json/witness"
 	"github.com/marcelocantos/jago/rt/security"
@@ -288,7 +290,7 @@ func (st *State) emitArgs(in *emitInputs) (*gen.EmitArgs, error) {
 		convertedOp[r.Operation.Name] = r
 	}
 	routeFor := map[string]bool{}
-	var bodyTypes []string
+	var bodyTypes, validated []string
 	var controllers []string
 	if mvc != nil {
 		for i := range mvc.Routes {
@@ -306,6 +308,17 @@ func (st *State) emitArgs(in *emitInputs) (*gen.EmitArgs, error) {
 				if op.Class == class && strings.HasPrefix(op.Method, name+desc) {
 					a.Handlers[key] = op.Class + "." + op.Method
 					routeFor[opName] = true
+					// What the handler's validation may reach: its
+					// parameters' and return value's types.
+					validated = append(validated, r.Returns)
+					for _, p := range r.Parameters {
+						validated = append(validated, p.Type)
+					}
+					if mv := r.MethodValidation; mv != nil {
+						for _, p := range mv.Parameters {
+							validated = append(validated, p.Type)
+						}
+					}
 					bodyTypes = append(bodyTypes, jsonNorm(unwrap(r.Returns, "org.springframework.http.ResponseEntity")))
 					for _, p := range r.Parameters {
 						if p.Annotation("org.springframework.web.bind.annotation.RequestBody") != nil {
@@ -463,16 +476,62 @@ func (st *State) emitArgs(in *emitInputs) (*gen.EmitArgs, error) {
 			return nil, &opReplan{op: in.ops[0], all: true, blocker: &LaterBlocker{Stage: "json", What: "the application's ObjectMapper: " + err.Error(), Count: 1}}
 		}
 	}
+	// The application's classes rt/jdbc may use as beans, when converted
+	// code uses rt/jdbc: Spring's own descriptors of each, from the
+	// witness (bean_properties), for jdbc.RegisterBean.
+	usesJDBC := false
+	for _, entries := range in.tres.Uses {
+		for _, u := range entries {
+			usesJDBC = usesJDBC || strings.HasPrefix(u, "org/springframework/jdbc/")
+		}
+	}
+	if usesJDBC {
+		if first.facts.BeanPropertiesError != "" {
+			return nil, fmt.Errorf("stage 5: the witness of %q could not read the application's bean properties: %s", first.rc.Name, first.facts.BeanPropertiesError)
+		}
+		if first.facts.BeanProperties == nil {
+			return nil, fmt.Errorf("stage 5: the witness facts of %q record no bean properties (made by a witness older than bean_properties), which rt/jdbc's bean-based parameter sources and row mappers need: record them again with jago witness", first.rc.Name)
+		}
+		// A class Spring registered as a bean is a component, not data
+		// rt/jdbc reads or fills.
+		components := map[string]bool{}
+		for _, b := range first.facts.Beans {
+			components[stripCGLIB(b.Type)] = true
+			components[stripCGLIB(b.DefinitionClass)] = true
+		}
+		for _, class := range sortedKeys(first.facts.BeanProperties) {
+			if components[class] {
+				continue
+			}
+			bp := first.facts.BeanProperties[class]
+			bc := &gen.BeanClass{Class: class, NoArgConstructor: bp.NoArgConstructor}
+			member := func(acc *witness.Accessor) *gen.JSONMember {
+				if acc == nil {
+					return nil
+				}
+				return &gen.JSONMember{Kind: "method", Class: acc.Class, Name: acc.Name, Params: acc.Params}
+			}
+			for _, p := range bp.Properties {
+				bc.Properties = append(bc.Properties, gen.BeanClassProperty{Name: p.Name, Type: p.Type, Read: member(p.Read), Write: member(p.Write)})
+			}
+			a.BeanClasses = append(a.BeanClasses, bc)
+		}
+	}
 	if v := first.facts.Validation; len(v) > 0 && string(v) != "null" {
 		vd := &web.ValidationDump{}
 		if err := json.Unmarshal(v, vd); err != nil {
 			return nil, fmt.Errorf("stage 5: the validation dump: %w", err)
 		}
-		// Only the classes the converted operations validate: their
-		// translation is what the validators read.
+		// Only the classes the converted operations validate: those named
+		// in their handlers' parameter and return types, and what those
+		// cascade to (a cascaded property or container element, by the
+		// classes its type names). A class only other operations validate
+		// is left out, with its constraint validators. Each kept class
+		// must be translated: the validators read its translation.
+		reach := validatedClasses(vd, validated)
 		for class := range vd.Types {
 			cs, ok := in.tres.Symbols.Classes[strings.ReplaceAll(class, ".", "/")]
-			if !ok || cs.Shell {
+			if !reach[class] || !ok || cs.Shell {
 				delete(vd.Types, class)
 			}
 		}
@@ -742,4 +801,46 @@ func adviceApplies(a *web.MVCAdvice, d *web.MVCDump, class string) bool {
 		}
 	}
 	return false
+}
+
+// typeNames are the qualified class names in a generic type's spelling.
+var typeNames = regexp.MustCompile(`[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+`)
+
+// validatedClasses are the classes of a validation dump that validating
+// the given types can reach: each class a type names, and through each
+// cascaded property or container element of a reached class, the
+// classes its type names.
+func validatedClasses(vd *web.ValidationDump, roots []string) map[string]bool {
+	reach := map[string]bool{}
+	var queue []string
+	add := func(typ string) {
+		for _, n := range typeNames.FindAllString(typ, -1) {
+			if _, ok := vd.Types[n]; ok && !reach[n] {
+				reach[n] = true
+				queue = append(queue, n)
+			}
+		}
+	}
+	for _, r := range roots {
+		add(r)
+	}
+	var cascades func([]web.ElementInfo) bool
+	cascades = func(es []web.ElementInfo) bool {
+		for _, e := range es {
+			if e.Cascaded || cascades(e.Elements) {
+				return true
+			}
+		}
+		return false
+	}
+	for len(queue) > 0 {
+		c := vd.Types[queue[0]]
+		queue = queue[1:]
+		for _, p := range c.Properties {
+			if p.Cascaded || cascades(p.Elements) {
+				add(p.Type)
+			}
+		}
+	}
+	return reach
 }

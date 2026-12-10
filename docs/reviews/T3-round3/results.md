@@ -16,3 +16,4 @@
 | shenyu | PASS | PASS | PASS | none | PASS | PASS 200 | — |
 | spring-petclinic-rest | PASS | PASS | PASS | PASS | PASS | PASS 200/401 | — |
 | wvp-gb28181-pro | PASS | PASS | PASS | PASS | PASS | PASS 400 | — |
+| xxl-job | PASS | PASS | PASS | PASS | PASS | PASS 302 | — |

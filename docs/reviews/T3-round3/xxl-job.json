@@ -1,0 +1,12 @@
+{
+  "service": "xxl-job",
+  "pin": "693d27640be76d02ed7214ede57ce75f7f9ebb71",
+  "clone": "PASS",
+  "build": "PASS",
+  "jar": "PASS",
+  "dependencies": "PASS",
+  "boot": "PASS",
+  "ready": "PASS 302",
+  "error": "",
+  "remapped": {}
+}

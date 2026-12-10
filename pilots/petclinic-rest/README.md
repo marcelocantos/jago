@@ -26,18 +26,21 @@ three operations under study (`jago build -provisional -inputs
 because of the two participant assertions in
 [decisions.yaml](decisions.yaml)):
 
-| Operation | Stage reached | Stop |
+| Operation | Stage reached | Stops, in order |
 |---|---|---|
-| `GET /api/owners` | 5 (generate) | rt/json refuses the application's `ObjectMapper`: `json: not implemented: SerializationFeature.APPLY_JSON_INCLUDE_FOR_CONTAINERS (a feature this pack has no record of)` |
+| `GET /api/owners` | 5 (generate) | 1. rt/web refuses the application's message converters: `web: not implemented: the message converter org.springframework.http.converter.yaml.JacksonYamlHttpMessageConverter (media types application/yaml)`; `Jaxb2RootElementHttpMessageConverter` (`application/xml`, `text/xml`, `application/*+xml`) is the other one it does not model. 2. rt/json refuses the application's `ObjectMapper`: `json: not implemented: SerializationFeature.APPLY_JSON_INCLUDE_FOR_CONTAINERS (a feature this pack has no record of)` |
 | `POST /api/owners` | 5 | the same |
 | `POST /api/owners/{ownerId}/pets/{petId}/visits` | 5 | the same |
 
 All three close at stage 1, their wiring holds under the reference
 configuration (the JPA transaction manager is `rt/jdbc`'s
 `NewJpaTransactionManager`), and their closures translate with no
-diagnostic (stage 4). The mapper's configuration is global, so rt/json's
-refusal keeps every converted HTTP operation on Java (G11); it is the
-first and only stop. Jackson 3.1's features rt/json has no record of
+diagnostic (stage 4). The converter list and the mapper's configuration
+are global, so each refusal keeps every converted HTTP operation on
+Java (G11). The converter stop comes from the witness's converter
+inventory (G29), recorded since the re-witness of 11 December; a
+diagnostic build with it switched off stops at rt/json, as before.
+Jackson 3.1's features rt/json has no record of
 (measured from the witness's dump): `SerializationFeature.APPLY_JSON_INCLUDE_FOR_CONTAINERS`,
 `DeserializationFeature.IGNORE_ABSTRACT_TYPES_FOR_DEDUCTION`,
 `USE_NULL_FOR_EMPTY_UNWRAPPED`, `USE_NULL_FOR_MISSING_REFERENCE_VALUES`,
@@ -46,11 +49,11 @@ first and only stop. Jackson 3.1's features rt/json has no record of
 `TRUNCATE_TO_MSECS_ON_WRITE`, `WRITE_UTC_AS_OFFSET`, and
 `StreamReadConstraints.maxStringLength = 100000000`.
 
-A diagnostic build with that one refusal switched off (a scratch copy,
+Earlier, before the converter inventory was recorded, a diagnostic build with the mapper refusal switched off (a scratch copy,
 never committed, never given to the oracle) completed every stage and
 compiled; its binary built its wiring at startup (29 beans) and stopped
-only at rt/json's mapper. So the mapper is the one stop between these
-operations and an oracle verdict. Its wiring against Spring's (`jago
+only at rt/json's mapper. So the converters and the mapper are the
+stops between these operations and an oracle verdict. Its wiring against Spring's (`jago
 wiringcheck -bin`): reference, virtual threads and management port
 differ as the section below says; `spring.jpa.open-in-view=true` and
 `petclinic.security.enable=false` are refused at startup, naming the

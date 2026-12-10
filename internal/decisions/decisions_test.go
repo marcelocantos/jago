@@ -194,6 +194,18 @@ func TestCoversMatchesTemplatesAndContextPaths(t *testing.T) {
 	if rep.Covers("GET /api/owners/{ownerId}", nil) {
 		t.Error("a case under a context path covered an operation without one")
 	}
+	// A trailing slash is a segment (the suite's owner-create-trailing-slash,
+	// relabelled POST /petclinic/api/owners/ in corpus commit 02cad250): it
+	// covers no POST /api/owners, and an empty segment fills no placeholder.
+	slash := &Report{Cases: []ReportCase{{Operation: "POST /petclinic/api/owners/", Result: "pass"}}}
+	for op, want := range map[string]bool{
+		"POST /api/owners":           false,
+		"POST /api/owners/{ownerId}": false,
+	} {
+		if got := slash.Covers(op, []string{"/petclinic"}); got != want {
+			t.Errorf("trailing slash, %s: covered %v, want %v", op, got, want)
+		}
+	}
 }
 
 func TestCountsByKindAndStale(t *testing.T) {

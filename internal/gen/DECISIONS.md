@@ -436,7 +436,12 @@ is not checked against the requests dispatched (residue, stated in the
 review). *Covers*: a passed case for every converted
 operation the decision can affect, matching the case's `operation`
 (`METHOD /path` as sent) against the operation's template under each
-reference configuration's servlet context path. What a decision can
+reference configuration's servlet context path; a trailing slash is a
+segment, as Spring 6 and 7 route it and as the oracle's own matcher
+reads it (oracle D27), so `POST /petclinic/api/owners/` covers no
+`POST /api/owners`. Since oracle D27 a case whose requests do not match
+its label is an error in the report, so the label the build reads is
+one the oracle checked against what was sent. What a decision can
 affect: for a condition, every converted operation whose own wiring
 (without the inactive beans every wiring carries for the startup
 refusal) reaches a bean it governs; a condition that governs only

@@ -90,10 +90,13 @@ func (r *Report) Covers(op string, contextPaths []string) bool {
 }
 
 // pathMatches matches a request path or template against an operation's
-// template: segments in braces match any one segment.
+// template: segments in braces match any one non-empty segment, and a
+// trailing slash is a segment of its own, as Spring 6 and 7 route it
+// (and as the oracle's coverage matcher reads it, oracle D27): a case
+// sending POST /api/owners/ does not cover POST /api/owners.
 func pathMatches(template, path string) bool {
-	ts := strings.Split(strings.Trim(template, "/"), "/")
-	ps := strings.Split(strings.Trim(path, "/"), "/")
+	ts := strings.Split(strings.TrimPrefix(template, "/"), "/")
+	ps := strings.Split(strings.TrimPrefix(path, "/"), "/")
 	if len(ts) != len(ps) {
 		return false
 	}

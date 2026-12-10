@@ -973,3 +973,50 @@ func TestT9ConditionAffectsOnlyTheOperationsThatReachIt(t *testing.T) {
 		t.Errorf("GET /status, which reaches nothing unmodelled, was asked about")
 	}
 }
+
+// TestT9ReplacementQuestionCarriesTheWitness: the question about a bean
+// replacement observes what the replacement must reproduce, the
+// witnessed concrete class and factory under each reference
+// configuration (second review, finding 9). The review asked about the
+// JPA transaction manager of petclinic; this asks about the seeded
+// application's own factory method SeedConfig#exclaim, and about
+// SeedConfig#period, which the witness saw not registered.
+func TestT9ReplacementQuestionCarriesTheWitness(t *testing.T) {
+	seedApp(t)
+	fingerprints(t)
+	extra := `  - id: bean:seed/config/SeedConfig#exclaim
+    kind: replacement
+    fingerprint: x
+    answer: {go: "nil", go_type: "any"}
+    by: build_test
+    reason: probe
+  - id: bean:seed/config/SeedConfig#period
+    kind: replacement
+    fingerprint: x
+    answer: {go: "nil", go_type: "any"}
+    by: build_test
+    reason: probe
+`
+	m, _ := manifest(t, seed.jar, decisionsFile(extra))
+	_, err := Build(m, &Options{Version: "test", NoCheck: true, Provisional: true})
+	var qe *QuestionsError
+	if !errors.As(err, &qe) {
+		t.Fatalf("want open questions, got %v", err)
+	}
+	for id, want := range map[string][]string{
+		"bean:seed/config/SeedConfig#exclaim": {`"concrete_type":"seed.config.Punctuation"`, `"factory_bean":"seedConfig"`, `"factory_method":"exclaim"`, `"declared_type":"seed.config.Punctuation"`},
+		"bean:seed/config/SeedConfig#period":  {`"default":"not registered by this source"`},
+	} {
+		q := questionByID(qe.Questions, id)
+		if q == nil {
+			t.Errorf("no question %s", id)
+			continue
+		}
+		obs, _ := json.Marshal(q.Observed)
+		for _, w := range want {
+			if !strings.Contains(string(obs), w) {
+				t.Errorf("%s: the observation lacks %s: %s", id, w, obs)
+			}
+		}
+	}
+}

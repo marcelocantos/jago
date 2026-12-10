@@ -207,9 +207,14 @@ A `replacement` decision with id `bean:<candidate source>` and answer
 `go`, `go_type`, `fallible` makes the generator build that framework
 bean with the given Go expression instead of a pack's. It is risky:
 honoured only with an accepted oracle report and another reviewer, or
-under `-provisional`. Used only by the spring-petclinic-rest experiment
-(pilots/petclinic-rest/experiment-jpa-tm), never by its reference
-decisions.
+under `-provisional`. Its question observes what the replacement must
+reproduce: the candidate's name and declared type and, under each
+reference configuration, the bean the witness saw that source register
+(its concrete class, definition class, factory bean and method) or that
+it registered none (second review, finding 9;
+`TestT9ReplacementQuestionCarriesTheWitness`). The spring-petclinic-rest
+experiment that used one (experiment-jpa-tm) was removed when rt/jdbc
+gained the JPA transaction manager; no pilot's decisions use one.
 
 ## G10. The closure resolves modelled members through supertypes and leaves descriptor types to the translator
 

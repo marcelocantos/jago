@@ -210,7 +210,7 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 		bootLine = parts[0] + "." + parts[1]
 	}
 
-	replacements := st.beanReplacements(a.universe)
+	replacements := st.beanReplacements(a.universe, a.refs)
 	ops := map[string]*opWork{}
 	opNames := []string{}
 	for _, res := range converted {
@@ -602,8 +602,12 @@ func (e *opReplan) Error() string { return e.op + ": " + e.blocker.What }
 // fallible: the Go that builds it instead of a pack) and returns those
 // honoured. A replacement is risky: it needs a passed oracle report of
 // this build with a case for every converted operation (a framework
-// bean may serve any of them), or -provisional.
-func (st *State) beanReplacements(u *spring.Universe) map[string]*packs.ModelBean {
+// bean may serve any of them), or -provisional. The question's
+// observation is what the replacement must reproduce: the candidate's
+// declaration and, under each reference configuration, the bean the
+// witness saw it register, with its concrete class and factory (second
+// review, finding 9).
+func (st *State) beanReplacements(u *spring.Universe, refs []*referenceEnv) map[string]*packs.ModelBean {
 	out := map[string]*packs.ModelBean{}
 	var converted []string
 	for _, op := range st.Plan.Operations {
@@ -628,7 +632,27 @@ func (st *State) beanReplacements(u *spring.Universe) map[string]*packs.ModelBea
 			fmt.Fprintf(h, "%s %s %v %+v\n", cand.Source, cand.Type, cand.Types, cand.Guards)
 			fp = hex.EncodeToString(h.Sum(nil))
 		}
-		q := decisions.Question{ID: d.ID, Site: "framework bean " + strings.ReplaceAll(src, "/", "."), Observed: "a replacement decision supplies its Go implementation", Permitted: []string{decisions.KindReplacement}, Fingerprint: fp, Affects: converted}
+		obs := map[string]any{"answer": "replacement: go (a Go expression that builds the bean), go_type, fallible; it must build what the witness saw under every reference configuration"}
+		if cand == nil {
+			obs["candidate"] = "no bean candidate in the universe has this source"
+		} else {
+			obs["candidate"] = map[string]any{"name": cand.Name, "declared_type": strings.ReplaceAll(cand.Type, "/", "."), "guards": len(cand.Guards)}
+			seen := map[string]any{}
+			for _, r := range refs {
+				b, ok := r.facts.Beans[cand.Name]
+				if !ok || !springRegistered(r.facts, cand) {
+					seen[r.rc.Name] = "not registered by this source"
+					continue
+				}
+				w := map[string]any{"concrete_type": b.Type, "definition_class": b.DefinitionClass}
+				if b.FactoryMethod != "" {
+					w["factory_bean"], w["factory_method"] = b.FactoryBean, b.FactoryMethod
+				}
+				seen[r.rc.Name] = w
+			}
+			obs["witness"] = seen
+		}
+		q := decisions.Question{ID: d.ID, Site: "framework bean " + strings.ReplaceAll(src, "/", "."), Observed: obs, Permitted: []string{decisions.KindReplacement}, Fingerprint: fp, Affects: converted}
 		got := st.Resolver.Ask(q)
 		if got == nil {
 			continue

@@ -7,6 +7,7 @@ import (
 	"bytes"
 	stdjson "encoding/json"
 	"fmt"
+	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
@@ -69,6 +70,17 @@ type application struct {
 // build wires the recorder application for one fixture directory.
 func build(t *testing.T, dir string, adjust func(cfg *web.Config)) *application {
 	t.Helper()
+	a, err := tryBuild(t, dir, adjust)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return a
+}
+
+// tryBuild is build for a profile whose registration may be refused:
+// the error is the refusal.
+func tryBuild(t *testing.T, dir string, adjust func(cfg *web.Config)) (*application, error) {
+	t.Helper()
 	jdk := jsontest.JDK()
 	acc := jsonrecorder.Accessors()
 	dump, err := witness.Load(filepath.Join(dir, "witness-json.json"))
@@ -81,7 +93,7 @@ func build(t *testing.T, dir string, adjust func(cfg *web.Config)) *application 
 	}
 	mapper, err := json.NewMapper(built.Config)
 	if err != nil {
-		t.Fatal(err)
+		return nil, err
 	}
 	vdump, err := web.LoadValidationDump(filepath.Join(dir, "witness-validation.json"))
 	if err != nil {
@@ -114,7 +126,7 @@ func build(t *testing.T, dir string, adjust func(cfg *web.Config)) *application 
 	boot := strings.TrimPrefix(filepath.Base(filepath.Dir(dir)), "boot-")
 	cfg, err := web.ConfigFromProperties(boot, properties(t, filepath.Base(dir)))
 	if err != nil {
-		t.Fatal(err)
+		return nil, err
 	}
 	cfg.JSON, cfg.Java, cfg.ResponseStatus = mapper, recorder.Java(), recorder.ResponseStatus
 	world := &webtest.World{
@@ -143,16 +155,18 @@ func build(t *testing.T, dir string, adjust func(cfg *web.Config)) *application 
 	for class, e := range acc.Enums {
 		world.Enums[class] = e.Constants
 	}
-	cfg.Advice = world.Advice(mvc)
+	if cfg.Advice, err = world.AdviceChecked(mvc); err != nil {
+		return nil, err
+	}
 	if adjust != nil {
 		adjust(cfg)
 	}
 	app, err := web.New(cfg)
 	if err != nil {
-		t.Fatal(err)
+		return nil, err
 	}
 	world.Register(app, mvc)
-	return &application{app: app, world: world, boot: cfg.Boot}
+	return &application{app: app, world: world, boot: cfg.Boot}, nil
 }
 
 func fixtureDirs(t *testing.T) []string {
@@ -209,6 +223,8 @@ func compareHeaders(want, got map[string][]string) []string {
 	return diffs
 }
 
+var errorClock = regexp.MustCompile(`"timestamp":"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}(?:\+00:00|Z)"`)
+
 var (
 	whitelabelDate = regexp.MustCompile(`<div id='created'>[^<]*</div>`)
 	isoTimestamp   = regexp.MustCompile(`^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}(\+00:00|Z)$`)
@@ -230,6 +246,9 @@ var (
 // stable removes what varies between runs of the same Spring application.
 func stable(text []byte) []byte {
 	text = whitelabelDate.ReplaceAll(text, []byte("<created>"))
+	// The clock inside text that is not JSON as a whole (an error body
+	// appended to a committed response).
+	text = errorClock.ReplaceAll(text, []byte(`"timestamp":"<timestamp>"`))
 	text = representations.ReplaceAllFunc(text, sortList)
 	text = arrayID.ReplaceAll(text, []byte("[Ljava.lang.String;@<identity>"))
 	text = violations.ReplaceAllFunc(text, func(m []byte) []byte {
@@ -477,6 +496,49 @@ func compareBodies(e *fixture.Exchange, got *fixture.Response, jackson3 bool) st
 // generated service they are proxied to Java.
 var refused = map[string]string{
 	"recorder.web.BindController.paramDatePlain": "a java.time parameter without @DateTimeFormat",
+	// A @Controller whose methods return a view name (and whose own
+	// @ExceptionHandler does): every operation of it stays on Java.
+	"recorder.rv.ViewController.string":    "view resolution",
+	"recorder.rv.ViewController.redirect":  "view resolution",
+	"recorder.rv.ViewController.forward":   "view resolution",
+	"recorder.rv.ViewController.model":     "view resolution",
+	"recorder.rv.ViewController.plainVoid": "view resolution",
+	"recorder.rv.ViewController.state":     "view resolution",
+	"recorder.rv.ViewController.target":    "view resolution",
+	// Asynchronous results.
+	"recorder.rv.AsyncController.callable": "asynchronous handling",
+	"recorder.rv.AsyncController.deferred": "asynchronous handling",
+	"recorder.rv.AsyncController.future":   "asynchronous handling",
+	"recorder.rv.AsyncController.stream":   "asynchronous handling",
+	"recorder.rv.AsyncController.sse":      "asynchronous handling",
+}
+
+// residue is what Go's HTTP server answers, before any handler, to the
+// requests Tomcat answers itself in another way (README.md, "Declared
+// residue"): the answer is pinned so that it cannot change unnoticed.
+// Each name is a request in testdata/requests/container.txt marked
+// @ residue=<name>, whose Tomcat answer is recorded beside it.
+var residue = map[string]struct {
+	status int
+	body   string
+}{
+	"bad-percent":      {400, "400 Bad Request"},
+	"bad-percent-path": {400, "400 Bad Request"},
+	"no-version":       {400, "400 Bad Request"},
+}
+
+// refusedProfiles are the recorded profiles whose configuration or
+// registration the pack refuses as a whole, by name: what real Spring
+// did under them is recorded, and the pack must stop with this text.
+var refusedProfiles = map[string]string{
+	// The advice's String is a view name to Spring.
+	"viewadvice": "recorder.rv.Advice$View.onState",
+	// Features the pack does not implement.
+	"compress":   "server.compression.enabled=true",
+	"whitelabel": "whitelabel.enabled=false",
+	"latin":      "encoding.charset=ISO-8859-1",
+	// Jackson 2's WRITE_DATES_WITH_ZONE_ID, which rt/json refuses.
+	"jackson-zone": "WRITE_DATES_WITH_ZONE_ID",
 }
 
 // TestFixtures replays every recorded exchange of every recorded profile.
@@ -484,7 +546,17 @@ func TestFixtures(t *testing.T) {
 	for _, dir := range fixtureDirs(t) {
 		profile := filepath.Base(filepath.Dir(dir)) + "/" + filepath.Base(dir)
 		t.Run(profile, func(t *testing.T) {
-			a := build(t, dir, nil)
+			a, err := tryBuild(t, dir, nil)
+			if want, ok := refusedProfiles[filepath.Base(dir)]; ok {
+				if err == nil || !strings.Contains(err.Error(), want) {
+					t.Fatalf("the profile is refused by name with %q: got %v", want, err)
+				}
+				t.Logf("%s refused: %v", profile, err)
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
 			for key, err := range a.world.Refused {
 				if want, ok := refused[key]; !ok || !strings.Contains(err.Error(), want) {
 					t.Errorf("%s is not converted: %v", key, err)
@@ -512,6 +584,26 @@ func TestFixtures(t *testing.T) {
 						t.Errorf("%s: %v", e.Request.ID, err)
 						continue
 					}
+					if name := e.Request.Options["refused"]; name != "" {
+						// A request the pack refuses by name (a multipart body to
+						// a converted handler): answered 501, or proxied.
+						if got.Status != http.StatusNotImplemented || len(got.Headers[web.NotConvertedHeader]) == 0 ||
+							!strings.Contains(string(got.Body), name) {
+							failed++
+							t.Errorf("%s: a %s request should be refused by name: got %d %q", e.Request.ID, name, got.Status, got.Body)
+						}
+						skipped++
+						continue
+					}
+					if name := e.Request.Options["residue"]; name != "" {
+						want, ok := residue[name]
+						if !ok || got.Status != want.status || string(got.Body) != want.body {
+							failed++
+							t.Errorf("%s: declared residue %q: Go answered %d %q, the README pins %+v", e.Request.ID, name, got.Status, got.Body, want)
+						}
+						skipped++
+						continue
+					}
 					if method := got.Headers[web.NotConvertedHeader]; len(method) > 0 {
 						if _, ok := refused[webtest.Key(method[0])]; !ok {
 							failed++
@@ -523,6 +615,9 @@ func TestFixtures(t *testing.T) {
 					var diffs []string
 					if got.Status != e.Response.Status {
 						diffs = append(diffs, fmt.Sprintf("status: want %d, got %d", e.Response.Status, got.Status))
+					}
+					if got.Aborted != e.Response.Aborted {
+						diffs = append(diffs, fmt.Sprintf("aborted: want %v, got %v", e.Response.Aborted, got.Aborted))
 					}
 					diffs = append(diffs, compareHeaders(e.Response.Headers, got.Headers)...)
 					if d := compareBodies(e, got, strings.HasPrefix(a.boot, "4.")); d != "" {

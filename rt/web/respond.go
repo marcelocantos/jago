@@ -267,6 +267,11 @@ func latin1(s string) []byte {
 	return out
 }
 
+// tomcatOutputBuffer is the size of Tomcat's response buffer: it commits
+// the response (sends the status and headers) when more than this many
+// bytes have been written.
+const tomcatOutputBuffer = 8192
+
 func (c *Ctx) writeJSON(m MediaType, v any, t *json.Type) {
 	if t == nil {
 		t = json.ObjectType
@@ -274,6 +279,26 @@ func (c *Ctx) writeJSON(m MediaType, v any, t *json.Type) {
 	body, err := c.app.cfg.JSON.Write(t, v)
 	if err != nil {
 		if we, ok := err.(*json.WriteError); ok {
+			if len(we.Partial) > tomcatOutputBuffer {
+				// The generator had written more than Tomcat buffers before it
+				// failed, so the response was committed: its status is the one
+				// already sent (200), its body what was written, closed, and the
+				// exception can no longer change either.
+				c.commit(m, we.Partial)
+				if we.Class == json.ClassDefinition {
+					// An HttpMessageConversionException is no handler's: it
+					// reaches the container, whose error page (Boot's) writes
+					// its body after what was sent, with the status already
+					// sent (200: the error body says so), and the connection
+					// is dropped with the chunked body unfinished.
+					partial := c.res.body
+					c.exception = newConversion("Type definition error: "+we.Message, err)
+					c.app.renderError(c)
+					c.res.body = append(append([]byte{}, partial...), c.res.body...)
+					c.res.aborted = true
+				}
+				return
+			}
 			if we.Class == json.ClassDefinition {
 				panic(newConversion("Type definition error: "+we.Message, err))
 			}

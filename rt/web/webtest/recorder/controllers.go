@@ -576,6 +576,9 @@ func Methods() map[string]webtest.Method {
 	for key, impl := range pilotMethods() {
 		out[key] = impl
 	}
+	for key, impl := range rvMethods() {
+		out[key] = impl
+	}
 	for class, methods := range map[string]map[string]m{
 		webPkg + "RoutingController": routing, webPkg + "BindController": bind, webPkg + "ResponseController": resp,
 		webPkg + "ErrorsController": errs, advised + "AdvisedController": adv, webPkg + "ValidationController": val,
@@ -608,6 +611,9 @@ func Handlers() map[string]webtest.Handler {
 		}
 	}
 	out := pilotHandlers()
+	for key, impl := range rvHandlers() {
+		out[key] = impl
+	}
 	for key, impl := range advisedHandlers(state) {
 		out[key] = impl
 	}

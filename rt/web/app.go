@@ -18,9 +18,11 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"io/fs"
 	"net/http"
 	"net/url"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -87,12 +89,25 @@ type Config struct {
 	Advice []*Advice
 	// ResponseStatus reports the @ResponseStatus of an exception's class.
 	ResponseStatus func(ex any) (status int, reason string, ok bool)
+	// Classpath is the application's packaged resources. When set and
+	// there is no Upstream, New refuses an application that has static
+	// content (CheckStaticResources).
+	Classpath fs.FS
+	// MaxRequestHeaderSize is server.max-http-request-header-size:
+	// Tomcat answers 400 when the request line, the headers and the blank
+	// line that ends them total more than this many bytes. Zero is
+	// Tomcat's 8192.
+	MaxRequestHeaderSize int
 	// Locale is the locale Spring resolves for a request without
 	// Accept-Language (the JVM's default): "en-US".
 	Locale string
 	// Now is the clock; time.Now when nil.
 	Now func() time.Time
 }
+
+// defaultMaxRequestHeaderSize is Tomcat's maxHttpHeaderSize, and
+// server.max-http-request-header-size's default (8KB).
+const defaultMaxRequestHeaderSize = 8192
 
 // DefaultErrorProperties are Boot 3's defaults.
 func DefaultErrorProperties() ErrorProperties {
@@ -107,6 +122,25 @@ func DefaultErrorProperties() ErrorProperties {
 // reads the error properties under spring.web.error and ignores the
 // server.error names Boot 3 used.
 func ConfigFromProperties(boot string, get func(key string) (string, bool)) (*Config, error) {
+	return ConfigFromSource(boot, &PropertySource{Get: get})
+}
+
+// propertyLine is the Boot line whose property table applies to a Boot
+// version ("3.5.16" and "3.5" are "3.5"; "4.0.2" is "4.0").
+func propertyLine(boot string) string {
+	if strings.HasPrefix(boot, "4.") {
+		return "4.0"
+	}
+	return "3.5"
+}
+
+// ConfigFromSource is ConfigFromProperties for a source that can list
+// its keys (rt/config's Environment can): it also sees a property the
+// Boot jars do not declare by name, such as an entry of a map
+// (spring.mvc.contentnegotiation.media-types.xml), and a property
+// spelled in any of the binder's relaxed forms.
+func ConfigFromSource(boot string, src *PropertySource) (*Config, error) {
+	get := src.Get
 	cfg := &Config{Boot: boot, Error: DefaultErrorProperties()}
 	errorPrefix := "server.error."
 	if strings.HasPrefix(boot, "4.") {
@@ -144,6 +178,13 @@ func ConfigFromProperties(boot string, get func(key string) (string, bool)) (*Co
 	if v, ok := get(errorPrefix + "path"); ok {
 		cfg.Error.Path = v
 	}
+	if v, ok := get("server.max-http-request-header-size"); ok {
+		n, err := parseDataSize(v)
+		if err != nil || n <= 0 {
+			return nil, fmt.Errorf("web: server.max-http-request-header-size=%s is not a size (a number of bytes, or with B, KB, MB, GB, TB)", v)
+		}
+		cfg.MaxRequestHeaderSize = int(n)
+	}
 	if v, ok := get("server.servlet.context-path"); ok {
 		// Tomcat drops a trailing slash; "/" is the root context.
 		cfg.ContextPath = strings.TrimRight(v, "/")
@@ -151,23 +192,8 @@ func ConfigFromProperties(boot string, get func(key string) (string, bool)) (*Co
 			return nil, fmt.Errorf("web: server.servlet.context-path=%s must start with '/'", v)
 		}
 	}
-	refuse := map[string]string{
-		errorPrefix + "include-stacktrace":               "never",
-		"spring.mvc.pathmatch.matching-strategy":         "path_pattern_parser",
-		"spring.mvc.servlet.path":                        "/",
-		"spring.mvc.throw-exception-if-no-handler-found": "false",
-		"spring.mvc.contentnegotiation.favor-parameter":  "false",
-		"server.forward-headers-strategy":                "none",
-	}
-	keys := make([]string, 0, len(refuse))
-	for k := range refuse {
-		keys = append(keys, k)
-	}
-	sort.Strings(keys)
-	for _, k := range keys {
-		if v, ok := get(k); ok && !strings.EqualFold(strings.ReplaceAll(v, "-", "_"), refuse[k]) && v != refuse[k] {
-			return nil, fmt.Errorf("web: not implemented: %s=%s", k, v)
-		}
+	if err := checkProperties(propertyLine(boot), src); err != nil {
+		return nil, err
 	}
 	return cfg, nil
 }
@@ -269,6 +295,9 @@ func New(cfg *Config) (*App, error) {
 	if a.cfg.Locale == "" {
 		a.cfg.Locale = "en-US"
 	}
+	if a.cfg.MaxRequestHeaderSize == 0 {
+		a.cfg.MaxRequestHeaderSize = defaultMaxRequestHeaderSize
+	}
 	if a.cfg.Now == nil {
 		a.cfg.Now = time.Now
 	}
@@ -280,6 +309,11 @@ func New(cfg *Config) (*App, error) {
 		a.advice = append(a.advice, problemDetailsAdvice())
 	}
 	sort.SliceStable(a.advice, func(i, j int) bool { return a.advice[i].Order < a.advice[j].Order })
+	if cfg.Classpath != nil && cfg.Upstream == "" {
+		if err := CheckStaticResources(cfg.Classpath); err != nil {
+			return nil, err
+		}
+	}
 	if cfg.Upstream != "" {
 		p, err := newProxy(cfg.Upstream)
 		if err != nil {
@@ -291,10 +325,27 @@ func New(cfg *Config) (*App, error) {
 }
 
 // Handle registers a mapping. It panics on a mapping this package
-// cannot express, naming it: registration happens at startup.
+// cannot express, naming it: registration happens at startup. Register
+// is the same with the refusal as an error.
 func (a *App) Handle(r *Route) {
-	if err := r.compile(); err != nil {
+	if err := a.Register(r); err != nil {
 		panic(err)
+	}
+}
+
+// Register registers a mapping, or refuses it by name: a mapping this
+// package cannot express, or a converted one (with a Handler) that
+// produces or consumes XML, which no converter here reads or writes.
+func (a *App) Register(r *Route) error {
+	if err := r.compile(); err != nil {
+		return err
+	}
+	if r.Handler != nil {
+		for _, m := range append(append([]mediaExpr{}, r.consumes...), r.produces...) {
+			if m.media.Subtype == "xml" || strings.HasSuffix(m.media.Subtype, "+xml") {
+				return fmt.Errorf("web: not implemented: XML (%s %s): no XML message converter is implemented", m.media.String(), r.Method)
+			}
+		}
 	}
 	a.routes = append(a.routes, r)
 	for _, p := range r.patterns {
@@ -302,6 +353,7 @@ func (a *App) Handle(r *Route) {
 			a.direct[lit] = append(a.direct[lit], r)
 		}
 	}
+	return nil
 }
 
 func (a *App) javaException(class, message string) any {
@@ -447,8 +499,27 @@ func (c *Ctx) loadForm() {
 	if r.Method != http.MethodPost || c.q.contentType == nil || !c.q.contentType.EqualsTypeAndSubtype(MediaForm) {
 		return
 	}
-	_, _, _ = parseQuery(string(c.readBody()), c.addParam)
+	body := c.readBody()
+	if len(body) > maxFormPostSize {
+		// Tomcat's maxPostSize (server.tomcat.max-http-form-post-size,
+		// 2MB, refused when changed). Tomcat 10 parses none of the body
+		// and logs a warning, so the parameters are those of the query;
+		// Tomcat 11 answers 413 when a parameter is read.
+		if c.app.boot4 {
+			c.badParam = c.app.javaException(postTooLarge, "The request body is larger than the maximum form post size ("+strconv.Itoa(maxFormPostSize)+" bytes)")
+		}
+		return
+	}
+	_, _, _ = parseQuery(string(body), c.addParam)
 }
+
+// maxFormPostSize is Tomcat's default maxPostSize.
+const maxFormPostSize = 2 * 1024 * 1024
+
+// postTooLarge names, as this pack's stand-in, what Tomcat 11 raises for a
+// form body past the limit when a parameter is read: the recordings
+// show its 413 and not the class that carries it.
+const postTooLarge = "org.apache.tomcat.util.http.PostTooLargeException"
 
 func (c *Ctx) readBody() []byte {
 	if !c.bodyRead {
@@ -466,6 +537,9 @@ func (c *Ctx) param(name string) ([]string, bool) {
 		panic(c.badParam)
 	}
 	c.loadForm()
+	if c.badParam != nil && c.route != nil {
+		panic(c.badParam)
+	}
 	v, ok := c.params[name]
 	return v, ok
 }
@@ -482,6 +556,44 @@ func rejectedByTomcat(path string) bool {
 	// A malformed escape, or one that does not decode to UTF-8.
 	decoded, ok := percentDecode(path)
 	return !ok || !utf8.ValidString(decoded)
+}
+
+// isMultipart is Spring's StandardServletMultipartResolver.isMultipart:
+// a content type that starts with multipart/.
+func isMultipart(r *http.Request) bool {
+	ct := r.Header.Get("Content-Type")
+	return len(ct) >= len("multipart/") && strings.EqualFold(ct[:len("multipart/")], "multipart/")
+}
+
+// requestHeadSize is the size Tomcat measures against its header limit:
+// the request line, every header line and the blank line that ends the
+// head, as the client sent them. Go's server has parsed the head by the
+// time a handler runs, so this is rebuilt from what it kept (a header
+// line is "Name: value" with CRLF; names keep their length when Go
+// canonicalises them; whitespace around a value, which Go trims, is not
+// counted; Transfer-Encoding and Trailer, which Go moves out of the
+// header map, are put back).
+func requestHeadSize(r *http.Request) int {
+	n := len(r.Method) + 1 + len(r.RequestURI) + 1 + len(r.Proto) + 2
+	if r.Host != "" {
+		n += len("Host: ") + len(r.Host) + 2
+	}
+	for k, vs := range r.Header {
+		for _, v := range vs {
+			n += len(k) + 2 + len(v) + 2
+		}
+	}
+	if len(r.TransferEncoding) > 0 {
+		n += len("Transfer-Encoding: ") + len(strings.Join(r.TransferEncoding, ", ")) + 2
+	}
+	if len(r.Trailer) > 0 {
+		keys := make([]string, 0, len(r.Trailer))
+		for k := range r.Trailer {
+			keys = append(keys, k)
+		}
+		n += len("Trailer: ") + len(strings.Join(keys, ", ")) + 2
+	}
+	return n + 2
 }
 
 // NotConvertedHeader marks the 501 this package answers when the
@@ -551,16 +663,23 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var lk *lookup
-	container := outside || bare || r.Method == http.MethodTrace || rejectedByTomcat(path) || strings.Contains(r.RequestURI, "#")
+	connect := r.Method == http.MethodConnect
+	container := outside || bare || connect || r.Method == http.MethodTrace || rejectedByTomcat(path) || strings.Contains(r.RequestURI, "#") ||
+		requestHeadSize(r) > a.cfg.MaxRequestHeaderSize
 	q.preflight = isPreFlight(r)
 	if !container {
 		q.path, _ = parsePath(path)
 		lk = a.find(q)
 	}
 	// converted is false only when Spring would choose a mapping that
-	// stays on Java; without an upstream, everything else is answered here.
+	// stays on Java; without an upstream, everything else is answered
+	// here. A multipart request to a converted mapping goes to the
+	// upstream too (Spring parses its parts into parameters before the
+	// handler, and this pack does not); without one, dispatch refuses it
+	// after the filters have run.
+	multipart := isMultipart(r)
 	converted := lk == nil || lk.match == nil || lk.match.route.Handler != nil
-	if a.proxy != nil && !(lk != nil && lk.match != nil && lk.match.route.Handler != nil) {
+	if a.proxy != nil && !(lk != nil && lk.match != nil && lk.match.route.Handler != nil && !multipart) {
 		a.proxy.ServeHTTP(w, r)
 		return
 	}
@@ -597,6 +716,12 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		c.res.header.Set("Content-Type", "text/html;charset=utf-8")
 		c.res.header.Set("Content-Language", "en")
 		c.res.body = []byte(tomcatErrorPage(http.StatusNotFound))
+	case connect:
+		// Tomcat does not implement CONNECT: its own 501 page.
+		c.res.status = http.StatusNotImplemented
+		c.res.header.Set("Content-Type", "text/html;charset=utf-8")
+		c.res.header.Set("Content-Language", "en")
+		c.res.body = []byte(tomcatErrorPage(http.StatusNotImplemented))
 	case r.Method == http.MethodTrace:
 		// Tomcat refuses TRACE itself, before any filter runs; the error
 		// dispatch follows as for any sendError.
@@ -620,9 +745,12 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if thrown != nil && !c.res.committed {
 			c.exception = thrown
 			status := http.StatusInternalServerError
-			if class, _, _, _ := a.describe(thrown); class == invalidParameter {
+			switch class, _, _, _ := a.describe(thrown); class {
+			case invalidParameter:
 				// The exception carries its own status.
 				status = http.StatusBadRequest
+			case postTooLarge:
+				status = http.StatusRequestEntityTooLarge
 			}
 			c.res.SendError(int32(status), NullString)
 		}
@@ -694,6 +822,12 @@ func (c *Ctx) flush(w http.ResponseWriter) {
 	}
 	w.WriteHeader(c.res.status)
 	_, _ = w.Write(body)
+	if c.res.aborted {
+		if f, ok := w.(http.Flusher); ok {
+			f.Flush()
+		}
+		panic(http.ErrAbortHandler)
+	}
 }
 
 // dispatch is the DispatcherServlet's service of a request this App answers.
@@ -726,6 +860,15 @@ func (a *App) doDispatch(c *Ctx, lk *lookup) {
 		c.route = lk.match.route
 		c.vars = lk.match.vars
 		c.pattern = lk.match.pattern.text
+		if isMultipart(c.Request) && c.route.Handler != nil {
+			// DispatcherServlet.checkMultipart: the parts become request
+			// parameters before the handler is chosen. Not implemented.
+			c.res.status = http.StatusNotImplemented
+			c.res.header.Set(NotConvertedHeader, c.route.Method)
+			c.res.header.Set("Content-Type", "text/plain;charset=UTF-8")
+			c.res.body = []byte("jago: " + c.route.Method + " is converted, but a multipart request is not implemented and no upstream is configured")
+			return
+		}
 		if c.route.Cors != nil || q.preflight {
 			if q.preflight && c.route.Cors == nil && a.boot4 {
 				// Spring 7 leaves a preflight request for a mapping

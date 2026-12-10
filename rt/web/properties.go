@@ -1,0 +1,366 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+package web
+
+import (
+	"fmt"
+	"sort"
+	"strings"
+)
+
+// Configuration properties are default-deny. Every property that the
+// auto-configuration behind this pack binds (properties_table.go, from
+// the spring-configuration-metadata.json of the Boot jars of each line)
+// is in exactly one of three sets:
+//
+//   - honoured: the pack implements it and a recording from real Spring
+//     (a recorder profile that sets it) shows the effect;
+//   - harmless: it cannot change what a converted operation answers,
+//     for the one-line reason given;
+//   - refused: setting it to anything but Spring's default stops the
+//     application from starting, naming the property.
+//
+// TestEveryBindablePropertyIsClassified fails when a property of either
+// line is in none of them.
+type propClass int
+
+const (
+	classHonoured propClass = iota + 1
+	classHarmless
+	classRefused
+)
+
+func (c propClass) String() string {
+	switch c {
+	case classHonoured:
+		return "honoured"
+	case classHarmless:
+		return "harmless"
+	}
+	return "refused"
+}
+
+type bindableProperty struct {
+	typ, def, deprecation string
+}
+
+// propRule classifies a property name: match is the exact name, or a
+// prefix when it ends in ".".
+type propRule struct {
+	match string
+	// lines restricts the rule to Boot lines ("3.5", "4.0"); empty for both.
+	lines []string
+	class propClass
+	// why is the reason: for a harmless property, why it cannot change
+	// an answer; for a refused one, what the pack does not implement;
+	// for an honoured one, how it is held to Spring.
+	why string
+	// evidence is, for an honoured property, the recorder profile whose
+	// properties file sets it (TestHonouredPropertiesHaveRecordings);
+	// "witness" for what the witness reads off the application's own
+	// mapper, held by the rt/json fixtures.
+	evidence string
+}
+
+func (r *propRule) appliesTo(line string) bool {
+	if len(r.lines) == 0 {
+		return true
+	}
+	for _, l := range r.lines {
+		if l == line {
+			return true
+		}
+	}
+	return false
+}
+
+var (
+	both  []string
+	boot3 = []string{"3.5"}
+	boot4 = []string{"4.0"}
+)
+
+// propertyRules are tried in order; the first that matches decides.
+var propertyRules = []propRule{
+	// ---- honoured, each with a recording
+	{match: "server.servlet.context-path", class: classHonoured, evidence: "pilot", why: "the context path; the bare path redirects, other paths are Tomcat's 404"},
+	{match: "spring.mvc.problemdetails.enabled", class: classHonoured, evidence: "problem", why: "ProblemDetailsExceptionHandler"},
+	{match: "server.error.include-message", lines: boot3, class: classHonoured, evidence: "errors", why: "Boot's error body"},
+	{match: "server.error.include-binding-errors", lines: boot3, class: classHonoured, evidence: "errors", why: "Boot's error body"},
+	{match: "server.error.include-exception", lines: boot3, class: classHonoured, evidence: "errors", why: "Boot's error body"},
+	{match: "server.error.include-path", lines: boot3, class: classHonoured, evidence: "errcfg", why: "Boot's error body"},
+	{match: "server.error.path", lines: boot3, class: classHonoured, evidence: "errcfg", why: "where the error page is dispatched"},
+	{match: "server.error.whitelabel.enabled", lines: boot3, class: classRefused, why: "without the whitelabel page an HTML error is the view \"error\", which Spring does not find (404, no body: recorded in the whitelabel profile); view resolution is not implemented"},
+	{match: "spring.web.error.include-message", lines: boot4, class: classHonoured, evidence: "errors", why: "Boot's error body"},
+	{match: "spring.web.error.include-binding-errors", lines: boot4, class: classHonoured, evidence: "errors", why: "Boot's error body"},
+	{match: "spring.web.error.include-exception", lines: boot4, class: classHonoured, evidence: "errors", why: "Boot's error body"},
+	{match: "spring.web.error.include-path", lines: boot4, class: classHonoured, evidence: "errcfg", why: "Boot's error body"},
+	{match: "spring.web.error.path", lines: boot4, class: classHonoured, evidence: "errcfg", why: "where the error page is dispatched"},
+	{match: "spring.web.error.whitelabel.enabled", lines: boot4, class: classRefused, why: "without the whitelabel page an HTML error is the view \"error\", which Spring does not find (404, no body: recorded in the whitelabel profile); view resolution is not implemented"},
+	{match: "server.max-http-request-header-size", class: classHonoured, evidence: "headerlimit", why: "Tomcat's limit on the request line and headers, 400 past it"},
+	// The JSON mapper's own configuration reaches the pack through the
+	// witness, which reads the application's ObjectMapper after startup
+	// and records every feature, the date format, the time zone, the
+	// inclusion and the naming strategy; rt/json refuses by name a
+	// setting it does not implement (rt/json/README.md, "What fails
+	// loudly"). The recorder's jackson-a, -b and -c profiles set sixteen
+	// of the properties and the 7,204 JSON cases are compared under them.
+	{match: "spring.jackson.", class: classHonoured, evidence: "witness", why: "read through the witness from the application's own ObjectMapper; rt/json refuses an unimplemented setting"},
+
+	// ---- refused although they sound harmless: they change an answer
+	{match: "server.compression.enabled", class: classRefused, why: "response compression (Tomcat gzips a response and adds Vary: accept-encoding; recorded in the compress profile) is not implemented"},
+	{match: "server.compression.", class: classHarmless, why: "inert while server.compression.enabled, which is refused, is false"},
+	{match: "server.servlet.encoding.", class: classRefused, why: "a response and request character encoding other than UTF-8, or forcing it (recorded in the latin profile), is not implemented"},
+	{match: "spring.servlet.encoding.", class: classRefused, why: "a response and request character encoding other than UTF-8, or forcing it, is not implemented"},
+	{match: "spring.http.encoding.", class: classHarmless, why: "removed (deprecation level error): Boot's binder ignores it"},
+	{match: "server.tomcat.max-http-form-post-size", class: classRefused, why: "Tomcat's limit on a form body (2MB by default) is reproduced only at its default"},
+	{match: "server.tomcat.max-swallow-size", class: classRefused, why: "Tomcat's limit on a body a handler leaves unread is reproduced only at its default"},
+	{match: "server.tomcat.max-parameter-count", class: classRefused, why: "Tomcat's limit on request parameters is reproduced only at its default"},
+	{match: "server.tomcat.max-http-response-header-size", class: classRefused, why: "Tomcat's limit on response headers is reproduced only at its default"},
+	{match: "server.tomcat.uri-encoding", class: classRefused, why: "request paths and queries are decoded as UTF-8"},
+	{match: "server.tomcat.relaxed-", class: classRefused, why: "Tomcat's rules for which characters a request target may carry are reproduced only at their default"},
+	{match: "server.tomcat.redirect-context-root", class: classRefused, why: "the redirect of the bare context path is reproduced only when it is on"},
+	{match: "server.tomcat.use-relative-redirects", class: classRefused, why: "redirects are made absolute, as Tomcat does by default"},
+	{match: "server.tomcat.remoteip.", class: classRefused, why: "the remote address, scheme and port a proxy's headers would set are not implemented"},
+	{match: "server.tomcat.max-part-", class: classHarmless, why: "limits of multipart parsing; multipart requests are refused (answered 501 or proxied)"},
+	{match: "server.tomcat.accesslog.", class: classHarmless, why: "writes an access log; no response changes"},
+	{match: "server.tomcat.threads.", class: classHarmless, why: "thread pool sizing of the container"},
+	{match: "server.tomcat.mbeanregistry.", class: classHarmless, why: "JMX registration of the container"},
+	{match: "server.tomcat.resource.", class: classHarmless, why: "cache of Tomcat's static resource lookups; static resources are not served"},
+	{match: "server.tomcat.accept-count", class: classHarmless, why: "length of the connection backlog"},
+	{match: "server.tomcat.max-connections", class: classHarmless, why: "how many connections the container accepts at once"},
+	{match: "server.tomcat.connection-timeout", class: classHarmless, why: "when an idle connection is dropped"},
+	{match: "server.tomcat.keep-alive-timeout", class: classHarmless, why: "when an idle connection is dropped"},
+	{match: "server.tomcat.max-keep-alive-requests", class: classHarmless, why: "how many requests share a connection"},
+	{match: "server.tomcat.processor-cache", class: classHarmless, why: "reuse of request processors"},
+	{match: "server.tomcat.background-processor-delay", class: classHarmless, why: "the container's housekeeping interval"},
+	{match: "server.tomcat.use-apr", class: classHarmless, why: "native connector selection; the same protocol"},
+	{match: "server.tomcat.basedir", class: classHarmless, why: "the container's scratch directory"},
+	{match: "server.tomcat.additional-tld-skip-patterns", class: classHarmless, why: "JSP tag library scanning"},
+	{match: "server.tomcat.", class: classRefused, why: "a Tomcat setting this pack does not reproduce"},
+	{match: "server.jetty.", class: classRefused, why: "configures Jetty; this pack reproduces Tomcat"},
+	{match: "server.undertow.", class: classRefused, why: "configures Undertow; this pack reproduces Tomcat"},
+	{match: "server.netty.", class: classRefused, why: "configures Netty, the reactive server; this pack reproduces Tomcat"},
+	{match: "server.reactive.", class: classRefused, why: "configures the reactive web stack; this pack reproduces Spring MVC"},
+	{match: "server.ssl.", class: classRefused, why: "TLS is not terminated by the generated server"},
+	{match: "server.http2.", class: classRefused, why: "HTTP/2 is not negotiated by the generated server"},
+	{match: "server.server-header", class: classRefused, why: "the Server response header is not written"},
+	{match: "server.forward-headers-strategy", class: classRefused, why: "X-Forwarded-* headers are honoured only for the framework strategy off (the native strategy is implemented in Config.ForwardHeaders but not recorded)"},
+	{match: "server.use-forward-headers", class: classHarmless, why: "removed (deprecation level error): Boot's binder ignores it"},
+	{match: "server.servlet.path", class: classRefused, why: "the dispatcher servlet is mapped at /"},
+	{match: "server.servlet.session.", class: classRefused, why: "session timeout, cookie attributes and persistence are reproduced only at their defaults"},
+	{match: "server.servlet.context-parameters", class: classRefused, why: "servlet context parameters are not modelled"},
+	{match: "server.servlet.register-default-servlet", class: classRefused, why: "Tomcat's default servlet would serve static files"},
+	{match: "server.servlet.jsp.", class: classHarmless, why: "configures the JSP servlet; view resolution, which JSPs need, is refused"},
+	{match: "server.servlet.application-display-name", class: classHarmless, why: "the servlet context's display name"},
+	{match: "server.port", class: classHarmless, why: "which port the generated server listens on (read by the generated main)"},
+	{match: "server.address", class: classHarmless, why: "which address the generated server listens on (read by the generated main)"},
+	{match: "server.shutdown", class: classHarmless, why: "how the process stops, not what it answers"},
+	{match: "server.connection-timeout", class: classHarmless, why: "removed (deprecation level error): Boot's binder ignores it"},
+	{match: "server.max-http-header-size", class: classHarmless, why: "removed (deprecation level error): Boot's binder ignores it; server.max-http-request-header-size replaced it"},
+	{match: "server.max-http-post-size", class: classHarmless, why: "removed (deprecation level error): Boot's binder ignores it"},
+	{match: "server.error.include-stacktrace", lines: boot3, class: classRefused, why: "a stack trace in Boot's error body is not implemented"},
+	{match: "server.error.", class: classHarmless, why: "Boot 4 no longer binds server.error.* (deprecation level error): the binder ignores it"},
+	{match: "server.", class: classRefused, why: "a server setting this pack does not reproduce"},
+
+	{match: "spring.mvc.converters.preferred-json-mapper", class: classRefused, why: "only Jackson is implemented"},
+	{match: "spring.http.converters.preferred-json-mapper", class: classRefused, why: "only Jackson is implemented"},
+	{match: "spring.http.converters.string-encoding-charset", class: classRefused, why: "String bodies are written as UTF-8"},
+	{match: "spring.http.client.", class: classHarmless, why: "configures outgoing HTTP clients, which no converted operation can create without a model entry"},
+	{match: "spring.http.reactiveclient.", class: classHarmless, why: "configures outgoing reactive HTTP clients"},
+	{match: "spring.http.codecs.", class: classHarmless, why: "configures the reactive codecs; a Spring MVC application does not use them"},
+	{match: "spring.http.log-request-details", class: classHarmless, why: "removed (deprecation level error): Boot's binder ignores it"},
+	{match: "spring.http.", class: classRefused, why: "an HTTP setting this pack does not reproduce"},
+	{match: "spring.mvc.problemdetails.", class: classRefused, why: "a problem-details setting this pack does not reproduce"},
+	{match: "spring.mvc.async.request-timeout", class: classHarmless, why: "applies to asynchronous handler results, which are refused by name (DeferredResult, Callable, ...)"},
+	{match: "spring.mvc.log-resolved-exception", class: classHarmless, why: "logs a resolved exception; the response is the same"},
+	{match: "spring.mvc.log-request-details", class: classHarmless, why: "logs request details; the response is the same"},
+	{match: "spring.mvc.publish-request-handled-events", class: classHarmless, why: "publishes an application event after a request; the response is the same"},
+	{match: "spring.mvc.servlet.load-on-startup", class: classHarmless, why: "when the dispatcher servlet is initialised"},
+	{match: "spring.mvc.servlet.path", class: classRefused, why: "the dispatcher servlet is mapped at /"},
+	{match: "spring.mvc.view.", class: classHarmless, why: "prefix and suffix of view names; views are refused (a handler that returns one stays on Java)"},
+	{match: "spring.mvc.format.", class: classHarmless, why: "default date and time formats of parameters without @DateTimeFormat, which are refused by name (java.time parameter without @DateTimeFormat)"},
+	{match: "spring.mvc.date-format", class: classHarmless, why: "removed (deprecation level error): Boot's binder ignores it"},
+	{match: "spring.mvc.favicon.", class: classHarmless, why: "removed (deprecation level error): Boot's binder ignores it"},
+	{match: "spring.mvc.ignore-default-model-on-redirect", class: classHarmless, why: "removed (deprecation level error): Boot's binder ignores it"},
+	{match: "spring.mvc.formcontent.putfilter.", class: classHarmless, why: "removed (deprecation level error): Boot's binder ignores it"},
+	{match: "spring.mvc.locale", class: classHarmless, why: "removed (deprecation level error): Boot's binder ignores it"},
+	{match: "spring.mvc.locale-resolver", class: classHarmless, why: "removed (deprecation level error): Boot's binder ignores it"},
+	{match: "spring.mvc.throw-exception-if-no-handler-found", class: classHarmless, why: "removed (deprecation level error): Boot's binder ignores it"},
+	{match: "spring.mvc.pathmatch.", class: classRefused, why: "only the path pattern parser is implemented"},
+	{match: "spring.mvc.contentnegotiation.", class: classRefused, why: "content negotiation by parameter, default types and media type mappings are not implemented"},
+	{match: "spring.mvc.dispatch-options-request", class: classRefused, why: "OPTIONS is dispatched to the handlers, as Spring does by default"},
+	{match: "spring.mvc.dispatch-trace-request", class: classRefused, why: "TRACE is refused by the container, as by default"},
+	{match: "spring.mvc.hiddenmethod.", class: classRefused, why: "the hidden HTTP method filter is not implemented"},
+	{match: "spring.mvc.formcontent.", class: classRefused, why: "the form content filter (parameters of PUT, PATCH and DELETE bodies) is reproduced only as on by default"},
+	{match: "spring.mvc.static-path-pattern", class: classRefused, why: "static resources are not served"},
+	{match: "spring.mvc.webjars-path-pattern", class: classRefused, why: "static resources are not served"},
+	{match: "spring.mvc.message-codes-resolver-format", class: classRefused, why: "the format of binding error codes is reproduced only as the default"},
+	{match: "spring.mvc.apiversion.", class: classRefused, why: "API versioning is not implemented"},
+	{match: "spring.mvc.", class: classRefused, why: "a Spring MVC setting this pack does not reproduce"},
+	{match: "spring.web.error.include-stacktrace", lines: boot4, class: classRefused, why: "a stack trace in Boot's error body is not implemented"},
+	{match: "spring.web.error.", lines: boot3, class: classHarmless, why: "Boot 3 does not bind spring.web.error.*: the binder ignores it"},
+	{match: "spring.web.locale", class: classRefused, why: "locale resolution beyond Accept-Language is not implemented"},
+	{match: "spring.web.resources.", class: classRefused, why: "static resources are not served (every unmapped path is a 404)"},
+	{match: "spring.web.", class: classRefused, why: "a web setting this pack does not reproduce"},
+	{match: "spring.resources.", class: classHarmless, why: "removed (deprecation level error): Boot's binder ignores it"},
+	{match: "spring.servlet.multipart.", class: classHarmless, why: "multipart requests are refused (a multipart request to a converted handler is answered 501 or proxied), whatever the limits"},
+	{match: "spring.validation.", class: classRefused, why: "adapting constraint violations of Spring MVC's built-in method validation, which is refused"},
+	{match: "spring.mandatory-file-encoding", class: classHarmless, why: "the file encoding the JVM must run with; a Go process has none"},
+}
+
+// classify is the class of a property on a Boot line. A property the
+// line's Boot no longer binds (deprecation level error) or never bound
+// is ignored by Spring's binder, and so here: harmless.
+func classify(line, name string) (propClass, string) {
+	meta, known := bindable[line][name]
+	for i := range propertyRules {
+		r := &propertyRules[i]
+		if !r.appliesTo(line) {
+			continue
+		}
+		if r.match == name || (strings.HasSuffix(r.match, ".") && strings.HasPrefix(name, r.match)) ||
+			(!strings.HasSuffix(r.match, ".") && strings.HasSuffix(r.match, "-") && strings.HasPrefix(name, r.match)) {
+			if r.class == classHonoured {
+				return classHonoured, r.why
+			}
+			if known && meta.deprecation == "error" {
+				return classHarmless, "removed on this Boot line (deprecation level error): its binder ignores it"
+			}
+			return r.class, r.why
+		}
+	}
+	if known && meta.deprecation == "error" {
+		return classHarmless, "removed on this Boot line (deprecation level error): its binder ignores it"
+	}
+	if known {
+		return classRefused, "unclassified"
+	}
+	return classHarmless, "not bound on this Boot line: its binder ignores it"
+}
+
+// canonicalKey is the kebab-case name of a property as the binder
+// compares: lower case, underscores and camel case as hyphens.
+func canonicalKey(k string) string {
+	var b strings.Builder
+	for i, r := range k {
+		switch {
+		case r >= 'A' && r <= 'Z':
+			if i > 0 && k[i-1] != '.' && k[i-1] != '-' && k[i-1] != '_' && !(k[i-1] >= 'A' && k[i-1] <= 'Z') {
+				b.WriteByte('-')
+			}
+			b.WriteRune(r + ('a' - 'A'))
+		case r == '_':
+			b.WriteByte('-')
+		default:
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
+}
+
+func isOwnedProperty(name string) bool {
+	for _, p := range ownedPrefixes {
+		if strings.HasPrefix(name, p) {
+			return true
+		}
+	}
+	return false
+}
+
+// sameValue compares a configured value with a default, as the binder
+// would see them for the types involved: case, hyphens and underscores
+// are ignored.
+func sameValue(a, b string) bool {
+	norm := func(s string) string {
+		s = strings.ToLower(strings.TrimSpace(s))
+		return strings.NewReplacer("-", "", "_", "").Replace(s)
+	}
+	return norm(a) == norm(b)
+}
+
+// PropertySource is the configuration the pack checks: rt/config's
+// Environment satisfies it. Keys may be nil; then only the properties
+// the Boot jars declare are looked up, and a map-valued property whose
+// keys the application invents (spring.mvc.contentnegotiation.media-types.x)
+// is not seen.
+type PropertySource struct {
+	Get  func(key string) (string, bool)
+	Keys func() []string
+}
+
+// checkProperties refuses, by name, every property under a prefix the
+// pack owns that is not honoured and not harmless, unless it is set to
+// Spring's default.
+func checkProperties(line string, src *PropertySource) error {
+	seen := map[string]string{}
+	for name := range bindable[line] {
+		if v, ok := src.Get(name); ok {
+			seen[name] = v
+		}
+	}
+	for i := range propertyRules {
+		// A rule's own name, for a property the jars of this recorder do
+		// not carry (a server module that is not on its class path).
+		if r := &propertyRules[i]; !strings.HasSuffix(r.match, ".") && !strings.HasSuffix(r.match, "-") && r.appliesTo(line) {
+			if v, ok := src.Get(r.match); ok {
+				seen[r.match] = v
+			}
+		}
+	}
+	if src.Keys != nil {
+		for _, k := range src.Keys() {
+			name := canonicalKey(k)
+			if !isOwnedProperty(name) {
+				continue
+			}
+			if v, ok := src.Get(k); ok {
+				seen[name] = v
+			} else if v, ok := src.Get(name); ok {
+				seen[name] = v
+			}
+		}
+	}
+	names := make([]string, 0, len(seen))
+	for n := range seen {
+		names = append(names, n)
+	}
+	sort.Strings(names)
+	for _, name := range names {
+		class, why := classify(line, name)
+		if class != classRefused {
+			continue
+		}
+		if meta, ok := bindable[line][name]; ok && meta.def != "" && sameValue(seen[name], meta.def) {
+			continue
+		}
+		if ok := refusedAtValue(name, seen[name]); ok {
+			continue
+		}
+		return fmt.Errorf("web: not implemented: %s=%s: %s", name, seen[name], why)
+	}
+	return nil
+}
+
+// refusedAtValue lists values of a refused property that are Spring's
+// default although the metadata records no default for it.
+func refusedAtValue(name, value string) bool {
+	switch name {
+	case "server.servlet.path", "spring.mvc.servlet.path":
+		return value == "/"
+	case "server.forward-headers-strategy":
+		return strings.EqualFold(value, "none")
+	case "server.servlet.encoding.charset", "spring.servlet.encoding.charset":
+		return strings.EqualFold(value, "UTF-8")
+	case "server.servlet.encoding.enabled", "spring.servlet.encoding.enabled":
+		return strings.EqualFold(value, "true")
+	case "server.servlet.encoding.force", "server.servlet.encoding.force-response", "spring.servlet.encoding.force", "spring.servlet.encoding.force-response":
+		// Unset is the default; "false" is what unset means for a
+		// response (force-request defaults to true).
+		return strings.EqualFold(value, "false")
+	case "server.servlet.encoding.force-request", "spring.servlet.encoding.force-request":
+		return strings.EqualFold(value, "true")
+	}
+	return false
+}

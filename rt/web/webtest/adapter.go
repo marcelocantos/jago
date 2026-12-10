@@ -84,6 +84,10 @@ func (w *World) instanceOf(ex any, class string) bool {
 // handlers turns @ExceptionHandler methods into entries, one per
 // mapped exception type, the type farthest from Throwable first.
 func (w *World) handlers(d *web.MVCDump, in []web.MVCHandler) []*web.ExceptionHandler {
+	return w.handlersOf(d, in)
+}
+
+func (w *World) handlersOf(d *web.MVCDump, in []web.MVCHandler) []*web.ExceptionHandler {
 	type entry struct {
 		depth int
 		h     *web.ExceptionHandler
@@ -121,8 +125,22 @@ func (w *World) handlers(d *web.MVCDump, in []web.MVCHandler) []*web.ExceptionHa
 	return out
 }
 
-// Advice builds the application's @ControllerAdvice beans.
+// Advice is AdviceChecked for a dump known to have nothing to refuse; it
+// panics with the refusal otherwise.
 func (w *World) Advice(d *web.MVCDump) []*web.Advice {
+	out, err := w.AdviceChecked(d)
+	if err != nil {
+		panic(err)
+	}
+	return out
+}
+
+// AdviceChecked builds the application's @ControllerAdvice beans. An
+// advice method whose return value is not written as a body (Spring
+// resolves a String as a view name) cannot be honoured, and advice
+// reaches every operation of the controllers it selects: registration
+// fails, naming the method.
+func (w *World) AdviceChecked(d *web.MVCDump) ([]*web.Advice, error) {
 	var out []*web.Advice
 	for i := range d.Advice {
 		a := &d.Advice[i]
@@ -131,13 +149,16 @@ func (w *World) Advice(d *web.MVCDump) []*web.Advice {
 			// web.Config.ProblemDetails stands for.
 			continue
 		}
+		if err := a.ReturnRefusal(); err != nil {
+			return nil, fmt.Errorf("advice %s: %w", a.Class, err)
+		}
 		out = append(out, &web.Advice{
 			Class: a.Class, Order: a.Order, BasePackages: a.Packages(),
 			AssignableTypes: a.AssignableTypes, Annotations: a.Annotations,
 			Handlers: w.handlers(d, a.Handlers),
 		})
 	}
-	return out
+	return out, nil
 }
 
 // Register registers every mapping of the dump. A mapping the pack
@@ -147,12 +168,19 @@ func (w *World) Register(app *web.App, d *web.MVCDump) {
 		w.Refused = map[string]error{}
 	}
 	controllers := map[string]*web.Controller{}
+	refusedController := map[string]error{}
 	for class, hs := range d.Controllers {
 		types := d.ControllerTypes[class]
-		controllers[class] = &web.Controller{
-			Class: class, Assignable: types.Assignable, Annotations: types.Annotations,
-			Handlers: w.handlers(d, hs),
+		ctl := &web.Controller{Class: class, Assignable: types.Assignable, Annotations: types.Annotations}
+		// A controller's own @ExceptionHandler that cannot be honoured
+		// is reachable from every operation of the controller: they all
+		// stay on Java.
+		if err := d.ControllerReturnRefusal(class); err != nil {
+			refusedController[class] = err
+		} else {
+			ctl.Handlers = w.handlers(d, hs)
 		}
+		controllers[class] = ctl
 	}
 	for i := range d.Routes {
 		r := &d.Routes[i]
@@ -166,9 +194,17 @@ func (w *World) Register(app *web.App, d *web.MVCDump) {
 				route.BodyOptional = true
 			}
 		}
-		handler, err := w.handler(r)
+		var handler func(c *web.Ctx)
+		err := r.ReturnRefusal(d)
+		if err == nil {
+			err = refusedController[r.Controller]
+		}
+		if err == nil {
+			handler, err = w.handler(r)
+		}
 		if err != nil {
 			w.Refused[Key(r.Method)] = err
+			handler = nil
 		}
 		route.Handler = handler
 		app.Handle(route)
@@ -259,6 +295,12 @@ func (w *World) argument(index int, p *web.MVCParameter) (func(c *web.Ctx) any, 
 		}
 	}
 	if ann == nil {
+		if p.Type == "jakarta.servlet.http.HttpServletResponse" {
+			return func(c *web.Ctx) any {
+				_, res := c.Servlet()
+				return res
+			}, nil
+		}
 		if p.Type == "org.springframework.web.util.UriComponentsBuilder" {
 			// The builder Spring passes is for the servlet mapping: the
 			// mirror takes the request's base URL.

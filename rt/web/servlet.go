@@ -248,6 +248,9 @@ type ServletResponse struct {
 	// base is scheme://host[:port] of the request, for redirects.
 	base      string
 	committed bool
+	// aborted is set when the container drops the connection after
+	// sending the body: the chunked response is left unfinished.
+	aborted bool
 	// error is set by sendError: Boot's error response follows.
 	error      bool
 	message    string

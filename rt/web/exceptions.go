@@ -602,6 +602,7 @@ var superclass = map[string]string{
 	"jakarta.validation.ValidationException":          javaRuntime,
 	// Tomcat 11's refusal of a parameter it cannot decode.
 	invalidParameter: "java.lang.IllegalStateException",
+	postTooLarge:     "java.lang.IllegalStateException",
 	// The JDK exceptions this package raises itself (JavaException).
 	"java.lang.IllegalStateException":    javaRuntime,
 	"java.lang.IllegalArgumentException": javaRuntime,

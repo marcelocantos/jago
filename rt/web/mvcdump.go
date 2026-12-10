@@ -50,6 +50,10 @@ type MVCRoute struct {
 	Parameters     []MVCParameter `json:"parameters"`
 	// Returns is the generic return type.
 	Returns string `json:"returns"`
+	// ResponseBody says whether Spring writes the return value as a
+	// body: @ResponseBody on the method or its class, directly or
+	// through @RestController. Nil when the dump predates the field.
+	ResponseBody *bool `json:"responseBody"`
 	// Cors is the CorsConfiguration registered for the handler method
 	// (@CrossOrigin, merged and defaulted), or null.
 	Cors *MVCCors `json:"cors"`
@@ -168,6 +172,9 @@ type MVCHandler struct {
 	Parameters     []string   `json:"parameters"`
 	ResponseStatus *MVCStatus `json:"responseStatus"`
 	Returns        string     `json:"returns"`
+	// ResponseBody is as on MVCRoute, for the class the handler is
+	// declared in (the controller or the advice).
+	ResponseBody *bool `json:"responseBody"`
 }
 
 // MVCAdvice is one @ControllerAdvice bean.
@@ -217,4 +224,142 @@ func LoadMVCDump(path string) (*MVCDump, error) {
 func LoadValidationDump(path string) (*ValidationDump, error) {
 	d := &ValidationDump{}
 	return d, loadDump(path, d, &d.Format)
+}
+
+// ---- what Spring does with a return value that is not a body
+
+const (
+	responseBodyAnnotation = "org.springframework.web.bind.annotation.ResponseBody"
+	restControllerAnnot    = "org.springframework.web.bind.annotation.RestController"
+	restAdviceAnnot        = "org.springframework.web.bind.annotation.RestControllerAdvice"
+)
+
+// entityReturns are the return types Spring's HttpEntityMethodProcessor
+// writes (and the pack's writers cope with) without @ResponseBody.
+var entityReturns = map[string]bool{
+	"org.springframework.http.ResponseEntity": true,
+	"org.springframework.http.HttpEntity":     true,
+	"org.springframework.http.ProblemDetail":  true,
+}
+
+// asyncReturns are the return types with which Spring starts
+// asynchronous handling: the request thread returns, and the response
+// is written when the result is there. Not implemented, whatever
+// @ResponseBody says.
+var asyncReturns = map[string]bool{
+	"java.util.concurrent.Callable":                                               true,
+	"java.util.concurrent.CompletableFuture":                                      true,
+	"java.util.concurrent.CompletionStage":                                        true,
+	"java.util.concurrent.Future":                                                 true,
+	"org.springframework.web.context.request.async.DeferredResult":                true,
+	"org.springframework.web.context.request.async.WebAsyncTask":                  true,
+	"org.springframework.util.concurrent.ListenableFuture":                        true,
+	"org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitter":   true,
+	"org.springframework.web.servlet.mvc.method.annotation.SseEmitter":            true,
+	"org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody": true,
+	"reactor.core.publisher.Mono":                                                 true,
+	"reactor.core.publisher.Flux":                                                 true,
+	"org.reactivestreams.Publisher":                                               true,
+	"kotlin.coroutines.Continuation":                                              true,
+}
+
+// returnRefusal decides whether the pack can honour a handler method's
+// return value. Without @ResponseBody (on the method or its class)
+// Spring does not write a String as a body: it resolves it as a view
+// name (and any other object as a model attribute), and with a Boot
+// application's default view resolver that is a forward or a redirect
+// ("redirect:/x" answers 302) or a 404 from the static resource
+// handler. This pack does not implement view resolution, so such a
+// method is refused by name and its operation stays on Java: the
+// message names the method.
+//
+// A void method with neither @ResponseBody nor @ResponseStatus nor a
+// response parameter gets the default view name too.
+func returnRefusal(method, returns string, parameters []string, status *MVCStatus, body *bool, classAnnotations []string) error {
+	rawType := returns
+	if i := strings.IndexByte(rawType, '<'); i >= 0 {
+		rawType = rawType[:i]
+	}
+	if asyncReturns[rawType] {
+		return fmt.Errorf("web: not implemented: asynchronous handling: %s returns %s", method, returns)
+	}
+	writes := false
+	if body != nil {
+		writes = *body
+	} else {
+		// A dump from before the field: only what the class says.
+		for _, a := range classAnnotations {
+			writes = writes || a == responseBodyAnnotation || a == restControllerAnnot || a == restAdviceAnnot
+		}
+	}
+	if writes {
+		return nil
+	}
+	raw := returns
+	if i := strings.IndexByte(raw, '<'); i >= 0 {
+		raw = raw[:i]
+	}
+	if entityReturns[raw] {
+		return nil
+	}
+	if raw == "void" {
+		if status != nil {
+			return nil
+		}
+		for _, p := range parameters {
+			if p == "jakarta.servlet.http.HttpServletResponse" || p == "javax.servlet.http.HttpServletResponse" || p == "jakarta.servlet.ServletResponse" {
+				return nil
+			}
+		}
+	}
+	return fmt.Errorf("web: not implemented: view resolution: %s returns %s without @ResponseBody, which Spring resolves as a view name or a model attribute", method, returns)
+}
+
+// ReturnRefusal is the error that refuses this mapping, or nil when
+// the pack can write what the method returns. The generator calls it
+// before it registers a converted handler; an operation it refuses
+// stays on Java.
+func (r *MVCRoute) ReturnRefusal(d *MVCDump) error {
+	var annotations []string
+	if d != nil {
+		annotations = d.ControllerTypes[r.Controller].Annotations
+	}
+	var params []string
+	for i := range r.Parameters {
+		params = append(params, r.Parameters[i].QualifiedType)
+	}
+	return returnRefusal(r.Method, r.Returns, params, r.ResponseStatus, r.ResponseBody, annotations)
+}
+
+// ReturnRefusal is the error that refuses this exception handler
+// method. class is the controller or advice class that declares it;
+// annotations are that class's annotation types (a controller's are in
+// MVCDump.ControllerTypes; an advice's handler records responseBody).
+func (h *MVCHandler) ReturnRefusal(class string, annotations []string) error {
+	return returnRefusal(h.Method, h.Returns, h.Parameters, h.ResponseStatus, h.ResponseBody, annotations)
+}
+
+// ReturnRefusal is the error that refuses the advice bean: the first
+// of its handlers whose return value is not written as a body. Advice
+// applies to every operation of the controllers it selects, so an
+// advice method the pack cannot honour fails registration, naming the
+// method, rather than being left out.
+func (a *MVCAdvice) ReturnRefusal() error {
+	for i := range a.Handlers {
+		if err := a.Handlers[i].ReturnRefusal(a.Class, nil); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// ReturnRefusals is the controller class's @ExceptionHandler methods'
+// refusals: the controller's operations stay on Java.
+func (d *MVCDump) ControllerReturnRefusal(class string) error {
+	for i := range d.Controllers[class] {
+		if err := d.Controllers[class][i].ReturnRefusal(class, d.ControllerTypes[class].Annotations); err != nil {
+			return err
+		}
+	}
+	return nil
 }

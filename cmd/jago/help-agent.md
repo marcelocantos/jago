@@ -23,16 +23,31 @@ boots the real application once per reference configuration and records
 what Spring decided, with the MVC, JSON and validation dumps and the
 jar's SHA-256. Its facts are an input of `jago build`.
 
-`jago build [-provisional] <jago.yaml>` runs every stage of
-docs/design/generator.md. It exits 3 with the plan (every open
-question, structured) when a decision point has no answer, and writes
-no Go then. `-provisional` honours replacement and assertion decisions
-that have no accepted oracle evidence and says so in the output and at
-startup; never present such a build as accepted.
+`jago build [-provisional] [-inputs DIR] <jago.yaml>` runs every stage
+of docs/design/generator.md and prints the build identity. It exits 3
+with the plan (every open question, structured: site, what was
+observed, the kinds the build honours here and why, the fingerprint,
+the operations a decision can affect) when a decision point has no
+answer, and writes no Go then. A replacement or assertion is honoured
+only with an oracle report of this build (its identity) that has a
+passed case for every operation the decision can affect, accepted by a
+reviewer other than its author (internal/gen/DECISIONS.md G19).
+`-provisional` honours them without that and says so in the plan, the
+output and at startup; never present such a build as accepted. `jago
+plan` prints the same plan without translating; `jago decide -refresh`
+re-records voided risk-free decisions with their new fingerprints.
+`-inputs DIR` sets `JAGO_INPUTS`, the root a manifest's
+`${JAGO_INPUTS}` paths name.
 
 `jago hybrid -go BIN -jar APP.jar -- [spring args]` runs the Java
 service on an internal port and the generated binary in front of it:
 one command line for an oracle stand.
 
-`jago wiringcheck <jago.yaml> <facts.json>...` compares the guarded
-wiring's registered beans with Spring's for each witness boot (T8).
+`jago wiringcheck [-bin BINARY] <jago.yaml> <facts.json>...` compares
+the beans the Go wiring registers with Spring's for each witness boot
+(T8): every application bean and every pack-modelled framework bean, by
+name, type and factory. With `-bin` it runs the built binary's
+`--jago.beans` (the form that counts; a configuration the binary refuses
+is reported as refused). `jago candidates <app.jar> <facts.json>`
+compares the whole candidate universe, with the modelled
+definition-phase participants, against a witness boot.

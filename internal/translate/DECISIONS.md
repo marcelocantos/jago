@@ -1857,7 +1857,7 @@ classes on JDK 25.0.5.1: **129 print what JDK 21 printed; two differ.**
   generator makes lone surrogates at run time instead. Turkish, Azeri and
   Lithuanian case mapping stays refused at run time. `toLowerCase` of text
   holding both a capital sigma and a supplementary character stays
-  refused (D-earlier, the word-break iterator). Regexes over text with
+  refused (D34, the word-break iterator). Regexes over text with
   supplementary characters are left to the regex generator (family 12).
   Lengths near 2^31 are `OutOfMemoryError`s whose threshold is the heap's.
 - **JDK 25.** Its Unicode 16 maps `U+019B` and `U+0264` to new upper-case
@@ -1872,3 +1872,19 @@ classes on JDK 25.0.5.1: **129 print what JDK 21 printed; two differ.**
   zero-width space, `\b` before a combining mark, and Unicode 17 versus 15
   answers). All 211 String, StringBuilder, StringBuffer, Character and
   CharSequence members are covered.
+
+## D71. instanceof of a pack's throwable reads its embedded classes (D62 follow-up)
+
+- **Question.** D62 answers `isInstance` between JDK classes from the
+  JDK's table and throws when it does not know. A runtime pack's
+  throwable (rt/tx's `org.springframework.dao.DuplicateKeyException`,
+  registered with `JDKClass`) is in no table, so rt/tx's
+  `instanceOf(SQLException, x)` threw where it answered false before
+  (rt/jdbc `TestFixtures/exception-accessors`, reported by the family-6
+  run).
+- **Choice.** For a throwable, `isInstance` first reads the classes its
+  Go struct embeds (the pack's own superclass chain, as rt/tx's
+  `classChain` does) down to one whose supertypes are known, and answers
+  from those; it throws only when that chain ends unknown. The packs are
+  not edited.
+- **Evidence.** rt/jdbc `TestFixtures` passes again.

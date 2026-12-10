@@ -531,7 +531,53 @@ func (c *Class) IsInstance(x any) bool {
 		_, ok := x.(Throwable)
 		return ok
 	}
+	if t, ok := x.(Throwable); ok {
+		// A throwable a runtime pack defines (a Spring exception) has a
+		// class the JDK table does not know; its superclasses are the
+		// structs its struct embeds, down to one the table does.
+		if sup, complete := throwableSupertypes(t); sup[c.name] {
+			return true
+		} else if complete {
+			return false
+		}
+	}
 	return c.IsAssignableFrom(GetClass(x))
+}
+
+// throwableSupertypes is the classes a throwable is assignable to, read
+// from its Go struct's chain of embedded throwables, and whether that
+// reached a class whose supertypes are all known.
+func throwableSupertypes(t Throwable) (map[string]bool, bool) {
+	out := map[string]bool{}
+	v := reflect.ValueOf(t.Self())
+	if !v.IsValid() || v.Kind() != reflect.Pointer {
+		return out, false
+	}
+	throwable := reflect.TypeFor[interface{ As_Throwable() *ThrowableObject }]()
+	classed := reflect.TypeFor[interface{ Class_() *Class }]()
+	for typ := v.Type().Elem(); typ != nil && typ.Kind() == reflect.Struct; {
+		if ptr := reflect.PointerTo(typ); ptr.Implements(classed) {
+			k := reflect.New(typ).Interface().(interface{ Class_() *Class }).Class_()
+			if k != nil {
+				sup, complete := k.supertypes()
+				for n := range sup {
+					out[n] = true
+				}
+				if complete {
+					return out, true
+				}
+			}
+		}
+		var next reflect.Type
+		for i := 0; i < typ.NumField(); i++ {
+			if f := typ.Field(i); f.Anonymous && f.Type.Kind() == reflect.Struct && reflect.PointerTo(f.Type).Implements(throwable) {
+				next = f.Type
+				break
+			}
+		}
+		typ = next
+	}
+	return out, false
 }
 
 // IsAssignableFrom is Class.isAssignableFrom where the runtime knows

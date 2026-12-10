@@ -95,7 +95,9 @@ type synth struct {
 	used      map[string]bool
 }
 
-func javaName(internal string) string { return strings.ReplaceAll(strings.ReplaceAll(internal, "/", "."), "$", ".") }
+func javaName(internal string) string {
+	return strings.ReplaceAll(strings.ReplaceAll(internal, "/", "."), "$", ".")
+}
 
 func (s *synth) value(desc string, depth int) (string, bool) {
 	return s.valueSig(desc, "", depth)

@@ -9,7 +9,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/ingestion/gpslogger/GPSLoggerApiController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/ingestion/gpslogger/GPSLoggerApiController.class]"
   },
   "GPSLoggerIngestionApiController": {
    "type": "com.dedicatedcode.reitti.controller.api.ingestion.gpslogger.GPSLoggerIngestionApiController",
@@ -20,7 +20,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/ingestion/gpslogger/GPSLoggerIngestionApiController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/ingestion/gpslogger/GPSLoggerIngestionApiController.class]"
   },
   "aboutController": {
    "type": "com.dedicatedcode.reitti.controller.settings.AboutController",
@@ -31,7 +31,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/AboutController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/AboutController.class]"
   },
   "anomalyProcessingService": {
    "type": "com.dedicatedcode.reitti.service.processing.AnomalyProcessingService",
@@ -42,7 +42,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/AnomalyProcessingService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/AnomalyProcessingService.class]"
   },
   "apiTokenJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.ApiTokenJdbcService",
@@ -53,7 +53,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/ApiTokenJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/ApiTokenJdbcService.class]"
   },
   "apiTokenService": {
    "type": "com.dedicatedcode.reitti.service.ApiTokenService",
@@ -64,7 +64,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/ApiTokenService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/ApiTokenService.class]"
   },
   "apiTokenSettingsController": {
    "type": "com.dedicatedcode.reitti.controller.settings.ApiTokenSettingsController",
@@ -75,7 +75,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/ApiTokenSettingsController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/ApiTokenSettingsController.class]"
   },
   "appConfig": {
    "type": "com.dedicatedcode.reitti.config.AppConfig",
@@ -86,7 +86,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/AppConfig.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/AppConfig.class]"
   },
   "applicationAvailability": {
    "type": "org.springframework.boot.availability.ApplicationAvailabilityBean",
@@ -108,7 +108,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/channel/AppriseNotificationChannel.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/channel/AppriseNotificationChannel.class]"
   },
   "authenticationEventPublisher": {
    "type": "org.springframework.security.authentication.DefaultAuthenticationEventPublisher",
@@ -174,7 +174,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/AvatarController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/AvatarController.class]"
   },
   "avatarService": {
    "type": "com.dedicatedcode.reitti.service.AvatarService",
@@ -185,7 +185,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/AvatarService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/AvatarService.class]"
   },
   "batchFailureTracker": {
    "type": "com.dedicatedcode.reitti.service.processing.BatchFailureTracker",
@@ -196,7 +196,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/BatchFailureTracker.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/BatchFailureTracker.class]"
   },
   "beanNameHandlerMapping": {
    "type": "org.springframework.web.servlet.handler.BeanNameUrlHandlerMapping",
@@ -240,7 +240,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/geocoding/BulkReverseGeocodingListener.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/geocoding/BulkReverseGeocodingListener.class]"
   },
   "cacheAutoConfigurationValidator": {
    "type": "org.springframework.boot.cache.autoconfigure.CacheAutoConfiguration$CacheManagerValidator",
@@ -328,7 +328,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/ChunkFeatureExtractor.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/ChunkFeatureExtractor.class]"
   },
   "classLoaderMetrics": {
    "type": "io.micrometer.core.instrument.binder.jvm.ClassLoaderMetrics",
@@ -350,7 +350,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/ClearCacheOnStartupListener.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/ClearCacheOnStartupListener.class]"
   },
   "clientConvertersCustomizer": {
    "type": "org.springframework.boot.http.converter.autoconfigure.DefaultClientHttpMessageConvertersCustomizer",
@@ -372,7 +372,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/ContextPathHolder.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/ContextPathHolder.class]"
   },
   "controllerEndpointDiscoverer": {
    "type": "org.springframework.boot.actuate.endpoint.web.annotation.ControllerEndpointDiscoverer",
@@ -438,7 +438,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/CoverageContextService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/CoverageContextService.class]"
   },
   "coverageRegionJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.CoverageRegionJdbcService",
@@ -449,7 +449,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/CoverageRegionJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/CoverageRegionJdbcService.class]"
   },
   "csrfTokenRepository": {
    "type": "org.springframework.security.web.csrf.CookieCsrfTokenRepository",
@@ -471,7 +471,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/security/CustomAuthenticationSuccessHandler.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/security/CustomAuthenticationSuccessHandler.class]"
   },
   "customErrorController": {
    "type": "com.dedicatedcode.reitti.controller.error.CustomErrorController",
@@ -482,7 +482,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/error/CustomErrorController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/error/CustomErrorController.class]"
   },
   "customOidcUserService": {
    "type": "com.dedicatedcode.reitti.config.security.CustomOidcUserService",
@@ -493,7 +493,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/security/CustomOidcUserService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/security/CustomOidcUserService.class]"
   },
   "data-redis.repository-aot-processor#0": {
    "type": "org.springframework.data.repository.config.RepositoryRegistrationAotProcessor",
@@ -515,7 +515,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/security/DataAccessGuard.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/security/DataAccessGuard.class]"
   },
   "dataCleanupService": {
    "type": "com.dedicatedcode.reitti.service.DataCleanupService",
@@ -526,7 +526,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/DataCleanupService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/DataCleanupService.class]"
   },
   "dataSource": {
    "type": "com.zaxxer.hikari.HikariDataSource",
@@ -581,7 +581,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/DatabaseJanitorService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/DatabaseJanitorService.class]"
   },
   "dbHealthContributor": {
    "type": "org.springframework.boot.jdbc.health.DataSourceHealthIndicator",
@@ -603,7 +603,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/geocoding/DefaultGeocodeServiceManager.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/geocoding/DefaultGeocodeServiceManager.class]"
   },
   "defaultMeterObservationHandler": {
    "type": "io.micrometer.core.instrument.observation.DefaultMeterObservationHandler",
@@ -680,7 +680,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/DeviceInactivityJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/DeviceInactivityJdbcService.class]"
   },
   "deviceInactivityMonitor": {
    "type": "com.dedicatedcode.reitti.service.notification.producer.DeviceInactivityMonitor",
@@ -691,7 +691,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/producer/DeviceInactivityMonitor.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/producer/DeviceInactivityMonitor.class]"
   },
   "deviceInactivityNotificationType": {
    "type": "com.dedicatedcode.reitti.service.notification.type.DeviceInactivityNotificationType",
@@ -702,7 +702,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/type/DeviceInactivityNotificationType.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/type/DeviceInactivityNotificationType.class]"
   },
   "deviceJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.DeviceJdbcService",
@@ -713,7 +713,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/DeviceJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/DeviceJdbcService.class]"
   },
   "deviceSettingsController": {
    "type": "com.dedicatedcode.reitti.controller.settings.DeviceSettingsController",
@@ -724,7 +724,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/DeviceSettingsController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/DeviceSettingsController.class]"
   },
   "diskSpaceHealthIndicator": {
    "type": "org.springframework.boot.health.application.DiskSpaceHealthIndicator",
@@ -779,7 +779,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/DynamicMqttProvider.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/DynamicMqttProvider.class]"
   },
   "eagerTaskExecutorMetrics": {
    "type": "java.lang.Object",
@@ -878,7 +878,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/error/ErrorHandlingControllerAdvice.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/error/ErrorHandlingControllerAdvice.class]"
   },
   "errorPageCustomizer": {
    "type": "org.springframework.boot.webmvc.autoconfigure.error.ErrorMvcAutoConfiguration$ErrorPageCustomizer",
@@ -911,7 +911,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/ExcessDensityHandler.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/ExcessDensityHandler.class]"
   },
   "exportDataController": {
    "type": "com.dedicatedcode.reitti.controller.settings.ExportDataController",
@@ -922,7 +922,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/ExportDataController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/ExportDataController.class]"
   },
   "extensionApiController": {
    "type": "com.dedicatedcode.reitti.controller.api.ExtensionApiController",
@@ -933,7 +933,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/ExtensionApiController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/ExtensionApiController.class]"
   },
   "extensionCatalogService": {
    "type": "com.dedicatedcode.reitti.service.extension.ExtensionCatalogService",
@@ -944,7 +944,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/extension/ExtensionCatalogService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/extension/ExtensionCatalogService.class]"
   },
   "extensionCredentialService": {
    "type": "com.dedicatedcode.reitti.service.extension.ExtensionCredentialService",
@@ -955,7 +955,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/extension/ExtensionCredentialService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/extension/ExtensionCredentialService.class]"
   },
   "extensionDataCache": {
    "type": "com.dedicatedcode.reitti.service.extension.ExtensionDataCache",
@@ -966,7 +966,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/extension/ExtensionDataCache.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/extension/ExtensionDataCache.class]"
   },
   "extensionHttpClient": {
    "type": "com.dedicatedcode.reitti.service.extension.ExtensionHttpClient",
@@ -977,7 +977,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/extension/ExtensionHttpClient.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/extension/ExtensionHttpClient.class]"
   },
   "extensionManifestService": {
    "type": "com.dedicatedcode.reitti.service.extension.ExtensionManifestService",
@@ -988,7 +988,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/extension/ExtensionManifestService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/extension/ExtensionManifestService.class]"
   },
   "extensionProxyService": {
    "type": "com.dedicatedcode.reitti.service.extension.ExtensionProxyService",
@@ -999,7 +999,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/extension/ExtensionProxyService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/extension/ExtensionProxyService.class]"
   },
   "extensionsSettingsController": {
    "type": "com.dedicatedcode.reitti.controller.settings.ExtensionsSettingsController",
@@ -1010,7 +1010,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/ExtensionsSettingsController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/ExtensionsSettingsController.class]"
   },
   "failedLoginNotificationType": {
    "type": "com.dedicatedcode.reitti.service.notification.type.FailedLoginNotificationType",
@@ -1021,7 +1021,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/type/FailedLoginNotificationType.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/type/FailedLoginNotificationType.class]"
   },
   "fileDescriptorMetrics": {
    "type": "io.micrometer.core.instrument.binder.system.FileDescriptorMetrics",
@@ -1043,7 +1043,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/FileImportController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/FileImportController.class]"
   },
   "fileWatcher": {
    "type": "org.springframework.boot.autoconfigure.ssl.FileWatcher",
@@ -1076,7 +1076,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/v2/FitApiController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/v2/FitApiController.class]"
   },
   "fitFileImporter": {
    "type": "com.dedicatedcode.reitti.service.importer.FitFileImporter",
@@ -1087,7 +1087,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/importer/FitFileImporter.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/importer/FitFileImporter.class]"
   },
   "flashMapManager": {
    "type": "org.springframework.web.servlet.support.SessionFlashMapManager",
@@ -1142,7 +1142,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/FlywayCustomizer.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/FlywayCustomizer.class]"
   },
   "flywayDefaultDdlModeProvider": {
    "type": "org.springframework.boot.flyway.autoconfigure.FlywaySchemaManagementProvider",
@@ -1208,7 +1208,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/GeoCodingSettingsController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/GeoCodingSettingsController.class]"
   },
   "geoJsonApiController": {
    "type": "com.dedicatedcode.reitti.controller.api.GeoJsonApiController",
@@ -1219,7 +1219,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/GeoJsonApiController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/GeoJsonApiController.class]"
   },
   "geoJsonExportService": {
    "type": "com.dedicatedcode.reitti.service.GeoJsonExportService",
@@ -1230,7 +1230,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/GeoJsonExportService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/GeoJsonExportService.class]"
   },
   "geoJsonImporter": {
    "type": "com.dedicatedcode.reitti.service.importer.GeoJsonImporter",
@@ -1241,7 +1241,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/importer/GeoJsonImporter.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/importer/GeoJsonImporter.class]"
   },
   "geoLocationTimezoneService": {
    "type": "com.dedicatedcode.reitti.service.GeoLocationTimezoneService",
@@ -1252,7 +1252,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/GeoLocationTimezoneService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/GeoLocationTimezoneService.class]"
   },
   "geoPointFilterConfig": {
    "type": "com.dedicatedcode.reitti.service.processing.GeoPointFilterConfig",
@@ -1263,7 +1263,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/GeoPointFilterConfig.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/GeoPointFilterConfig.class]"
   },
   "geoapifyResultHandler": {
    "type": "com.dedicatedcode.reitti.service.geocoding.services.GeoapifyResultHandler",
@@ -1274,7 +1274,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/geocoding/services/GeoapifyResultHandler.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/geocoding/services/GeoapifyResultHandler.class]"
   },
   "geocodeJsonResultHandler": {
    "type": "com.dedicatedcode.reitti.service.geocoding.services.GeocodeJsonResultHandler",
@@ -1285,7 +1285,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/geocoding/services/GeocodeJsonResultHandler.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/geocoding/services/GeocodeJsonResultHandler.class]"
   },
   "geocodeServiceJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.GeocodeServiceJdbcService",
@@ -1296,7 +1296,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/GeocodeServiceJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/GeocodeServiceJdbcService.class]"
   },
   "geocodingResponseJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.GeocodingResponseJdbcService",
@@ -1307,7 +1307,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/GeocodingResponseJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/GeocodingResponseJdbcService.class]"
   },
   "geometryFactory": {
    "type": "org.locationtech.jts.geom.GeometryFactory",
@@ -1351,7 +1351,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/importer/GoogleAndroidTimelineImporter.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/importer/GoogleAndroidTimelineImporter.class]"
   },
   "googleIOSTimelineImporter": {
    "type": "com.dedicatedcode.reitti.service.importer.GoogleIOSTimelineImporter",
@@ -1362,7 +1362,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/importer/GoogleIOSTimelineImporter.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/importer/GoogleIOSTimelineImporter.class]"
   },
   "googleRecordsImporter": {
    "type": "com.dedicatedcode.reitti.service.importer.GoogleRecordsImporter",
@@ -1373,7 +1373,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/importer/GoogleRecordsImporter.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/importer/GoogleRecordsImporter.class]"
   },
   "gpxApiController": {
    "type": "com.dedicatedcode.reitti.controller.api.GpxApiController",
@@ -1384,7 +1384,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/GpxApiController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/GpxApiController.class]"
   },
   "gpxExportService": {
    "type": "com.dedicatedcode.reitti.service.GpxExportService",
@@ -1395,7 +1395,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/GpxExportService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/GpxExportService.class]"
   },
   "gpxImporter": {
    "type": "com.dedicatedcode.reitti.service.importer.GpxImporter",
@@ -1406,7 +1406,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/importer/GpxImporter.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/importer/GpxImporter.class]"
   },
   "groupsHealthContributorNameValidator": {
    "type": "org.springframework.boot.health.autoconfigure.actuate.endpoint.GroupsHealthContributorNameValidator",
@@ -1428,7 +1428,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/h3/H3TaskConfig.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/h3/H3TaskConfig.class]"
   },
   "h3TaskConfig.H3DisabledHousekeeper": {
    "type": "com.dedicatedcode.reitti.service.h3.H3TaskConfig$H3DisabledHousekeeper",
@@ -1439,7 +1439,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/h3/H3TaskConfig$H3DisabledHousekeeper.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/h3/H3TaskConfig$H3DisabledHousekeeper.class]"
   },
   "handlerExceptionResolver": {
    "type": "org.springframework.web.servlet.handler.HandlerExceptionResolverComposite",
@@ -1593,7 +1593,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/HomeDetectionService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/HomeDetectionService.class]"
   },
   "htmxAuthenticationEntryPoint": {
    "type": "com.dedicatedcode.reitti.config.security.HtmxAuthenticationEntryPoint",
@@ -1604,7 +1604,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/security/HtmxAuthenticationEntryPoint.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/security/HtmxAuthenticationEntryPoint.class]"
   },
   "httpRequestHandlerAdapter": {
    "type": "org.springframework.web.servlet.mvc.HttpRequestHandlerAdapter",
@@ -1626,7 +1626,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/translations/I18NController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/translations/I18NController.class]"
   },
   "i18nService": {
    "type": "com.dedicatedcode.reitti.service.I18nService",
@@ -1637,7 +1637,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/I18nService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/I18nService.class]"
   },
   "imageTypeDetector": {
    "type": "com.dedicatedcode.reitti.service.ImageTypeDetector",
@@ -1648,7 +1648,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/ImageTypeDetector.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/ImageTypeDetector.class]"
   },
   "immichIntegrationJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.ImmichIntegrationJdbcService",
@@ -1659,7 +1659,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/ImmichIntegrationJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/ImmichIntegrationJdbcService.class]"
   },
   "immichIntegrationService": {
    "type": "com.dedicatedcode.reitti.service.integration.ImmichIntegrationService",
@@ -1670,7 +1670,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/integration/ImmichIntegrationService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/integration/ImmichIntegrationService.class]"
   },
   "immichPhotoApiController": {
    "type": "com.dedicatedcode.reitti.controller.api.ImmichPhotoApiController",
@@ -1681,7 +1681,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/ImmichPhotoApiController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/ImmichPhotoApiController.class]"
   },
   "inAppNotificationChannel": {
    "type": "com.dedicatedcode.reitti.service.notification.channel.InAppNotificationChannel",
@@ -1692,7 +1692,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/channel/InAppNotificationChannel.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/channel/InAppNotificationChannel.class]"
   },
   "inMemoryLogAppender": {
    "type": "com.dedicatedcode.reitti.service.logging.InMemoryLogAppender",
@@ -1703,7 +1703,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/logging/InMemoryLogAppender.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/logging/InMemoryLogAppender.class]"
   },
   "initializeAuthenticationProviderBeanManagerConfigurer": {
    "type": "org.springframework.security.config.annotation.authentication.configuration.InitializeAuthenticationProviderBeanManagerConfigurer",
@@ -1736,7 +1736,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/IntegrationsSettingsController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/IntegrationsSettingsController.class]"
   },
   "intervalsIcuHistoricalImportJob": {
    "type": "org.quartz.impl.JobDetailImpl",
@@ -1758,7 +1758,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/integration/IntervalsIcuHistoricalImportTask.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/integration/IntervalsIcuHistoricalImportTask.class]"
   },
   "intervalsIcuImportedActivityJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.IntervalsIcuImportedActivityJdbcService",
@@ -1769,7 +1769,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/IntervalsIcuImportedActivityJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/IntervalsIcuImportedActivityJdbcService.class]"
   },
   "intervalsIcuIntegrationJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.IntervalsIcuIntegrationJdbcService",
@@ -1780,7 +1780,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/IntervalsIcuIntegrationJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/IntervalsIcuIntegrationJdbcService.class]"
   },
   "intervalsIcuIntegrationService": {
    "type": "com.dedicatedcode.reitti.service.integration.IntervalsIcuIntegrationService",
@@ -1791,7 +1791,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/integration/IntervalsIcuIntegrationService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/integration/IntervalsIcuIntegrationService.class]"
   },
   "jackson3GeoModule": {
    "type": "org.springframework.data.geo.GeoJacksonModule",
@@ -1901,7 +1901,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/JdbcPropertyService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/JdbcPropertyService.class]"
   },
   "jdbcTemplate": {
    "type": "org.springframework.jdbc.core.JdbcTemplate",
@@ -1923,7 +1923,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/type/JobCompletedNotificationType.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/type/JobCompletedNotificationType.class]"
   },
   "jobFailedNotificationType": {
    "type": "com.dedicatedcode.reitti.service.notification.type.JobFailedNotificationType",
@@ -1934,7 +1934,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/type/JobFailedNotificationType.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/type/JobFailedNotificationType.class]"
   },
   "jobMetadataCleanupService": {
    "type": "com.dedicatedcode.reitti.service.jobs.JobMetadataCleanupService",
@@ -1945,7 +1945,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/jobs/JobMetadataCleanupService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/jobs/JobMetadataCleanupService.class]"
   },
   "jobMetadataRepository": {
    "type": "com.dedicatedcode.reitti.repository.JobMetadataRepository",
@@ -1956,7 +1956,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/JobMetadataRepository.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/JobMetadataRepository.class]"
   },
   "jobSchedulingService": {
    "type": "com.dedicatedcode.reitti.service.jobs.JobSchedulingService",
@@ -1967,7 +1967,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/jobs/JobSchedulingService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/jobs/JobSchedulingService.class]"
   },
   "jobStatusController": {
    "type": "com.dedicatedcode.reitti.controller.settings.JobStatusController",
@@ -1978,7 +1978,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/JobStatusController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/JobStatusController.class]"
   },
   "jsonComponentModule": {
    "type": "org.springframework.boot.jackson.JacksonComponentModule",
@@ -2132,7 +2132,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/LiveModeOnlyUpdateTask.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/LiveModeOnlyUpdateTask.class]"
   },
   "liveModeUserUpdateJob": {
    "type": "org.quartz.impl.JobDetailImpl",
@@ -2176,7 +2176,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/v2/LocationApiController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/v2/LocationApiController.class]"
   },
   "locationBatchingService": {
    "type": "com.dedicatedcode.reitti.service.LocationBatchingService",
@@ -2187,7 +2187,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/LocationBatchingService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/LocationBatchingService.class]"
   },
   "locationDataApiController": {
    "type": "com.dedicatedcode.reitti.controller.api.LocationDataApiController",
@@ -2198,7 +2198,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/LocationDataApiController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/LocationDataApiController.class]"
   },
   "locationDataCleanupJob": {
    "type": "org.quartz.impl.JobDetailImpl",
@@ -2220,7 +2220,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/LocationDataCleanupTask.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/LocationDataCleanupTask.class]"
   },
   "locationDensityConfig": {
    "type": "com.dedicatedcode.reitti.config.LocationDensityConfig",
@@ -2231,7 +2231,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/LocationDensityConfig.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/LocationDensityConfig.class]"
   },
   "locationPointStagingService": {
    "type": "com.dedicatedcode.reitti.service.processing.LocationPointStagingService",
@@ -2242,7 +2242,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/LocationPointStagingService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/LocationPointStagingService.class]"
   },
   "locationStreamApiController": {
    "type": "com.dedicatedcode.reitti.controller.api.v3.LocationStreamApiController",
@@ -2253,7 +2253,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/v3/LocationStreamApiController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/v3/LocationStreamApiController.class]"
   },
   "logbackMetrics": {
    "type": "io.micrometer.core.instrument.binder.logging.LogbackMetrics",
@@ -2275,7 +2275,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/LoggingController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/LoggingController.class]"
   },
   "loggingProperties": {
    "type": "com.dedicatedcode.reitti.config.LoggingProperties",
@@ -2286,7 +2286,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/LoggingProperties.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/LoggingProperties.class]"
   },
   "loggingService": {
    "type": "com.dedicatedcode.reitti.service.logging.LoggingService",
@@ -2297,7 +2297,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/logging/LoggingService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/logging/LoggingService.class]"
   },
   "loginAttemptService": {
    "type": "com.dedicatedcode.reitti.config.security.LoginAttemptService",
@@ -2308,7 +2308,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/security/LoginAttemptService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/security/LoginAttemptService.class]"
   },
   "magicLinkAuthenticationFilter": {
    "type": "com.dedicatedcode.reitti.config.security.MagicLinkAuthenticationFilter",
@@ -2319,7 +2319,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/security/MagicLinkAuthenticationFilter.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/security/MagicLinkAuthenticationFilter.class]"
   },
   "magicLinkErrorController": {
    "type": "com.dedicatedcode.reitti.controller.MagicLinkErrorController",
@@ -2330,7 +2330,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/MagicLinkErrorController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/MagicLinkErrorController.class]"
   },
   "magicLinkJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.MagicLinkJdbcService",
@@ -2341,7 +2341,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/MagicLinkJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/MagicLinkJdbcService.class]"
   },
   "magicLinkSessionValidationFilter": {
    "type": "com.dedicatedcode.reitti.config.security.MagicLinkSessionValidationFilter",
@@ -2352,7 +2352,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/security/MagicLinkSessionValidationFilter.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/security/MagicLinkSessionValidationFilter.class]"
   },
   "magicLinkTokenService": {
    "type": "com.dedicatedcode.reitti.service.MagicLinkTokenService",
@@ -2363,7 +2363,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/MagicLinkTokenService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/MagicLinkTokenService.class]"
   },
   "manageDataController": {
    "type": "com.dedicatedcode.reitti.controller.settings.ManageDataController",
@@ -2374,7 +2374,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/ManageDataController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/ManageDataController.class]"
   },
   "management.endpoint.health-org.springframework.boot.health.autoconfigure.actuate.endpoint.HealthEndpointProperties": {
    "type": "org.springframework.boot.health.autoconfigure.actuate.endpoint.HealthEndpointProperties",
@@ -2517,7 +2517,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/ManifestController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/ManifestController.class]"
   },
   "manualRecalculationService": {
    "type": "com.dedicatedcode.reitti.service.ManualRecalculationService",
@@ -2528,7 +2528,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/ManualRecalculationService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/ManualRecalculationService.class]"
   },
   "mapExtensionJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.MapExtensionJdbcService",
@@ -2539,7 +2539,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/MapExtensionJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/MapExtensionJdbcService.class]"
   },
   "mapLibreMapStylesService": {
    "type": "com.dedicatedcode.reitti.service.MapLibreMapStylesService",
@@ -2550,7 +2550,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/MapLibreMapStylesService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/MapLibreMapStylesService.class]"
   },
   "mapStyleControllerAdvice": {
    "type": "com.dedicatedcode.reitti.controller.MapStyleControllerAdvice",
@@ -2561,7 +2561,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/MapStyleControllerAdvice.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/MapStyleControllerAdvice.class]"
   },
   "mapStylesSettingsController": {
    "type": "com.dedicatedcode.reitti.controller.settings.MapStylesSettingsController",
@@ -2572,7 +2572,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/MapStylesSettingsController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/MapStylesSettingsController.class]"
   },
   "materializedViewRefreshService": {
    "type": "com.dedicatedcode.reitti.service.MaterializedViewRefreshService",
@@ -2583,7 +2583,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/MaterializedViewRefreshService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/MaterializedViewRefreshService.class]"
   },
   "memoryBlockController": {
    "type": "com.dedicatedcode.reitti.controller.MemoryBlockController",
@@ -2594,7 +2594,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/MemoryBlockController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/MemoryBlockController.class]"
   },
   "memoryBlockGenerationService": {
    "type": "com.dedicatedcode.reitti.service.MemoryBlockGenerationService",
@@ -2605,7 +2605,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/MemoryBlockGenerationService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/MemoryBlockGenerationService.class]"
   },
   "memoryBlockImageGalleryJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.MemoryBlockImageGalleryJdbcService",
@@ -2616,7 +2616,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/MemoryBlockImageGalleryJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/MemoryBlockImageGalleryJdbcService.class]"
   },
   "memoryBlockJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.MemoryBlockJdbcService",
@@ -2627,7 +2627,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/MemoryBlockJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/MemoryBlockJdbcService.class]"
   },
   "memoryBlockTextJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.MemoryBlockTextJdbcService",
@@ -2638,7 +2638,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/MemoryBlockTextJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/MemoryBlockTextJdbcService.class]"
   },
   "memoryCleanupJob": {
    "type": "com.dedicatedcode.reitti.service.MemoryCleanupJob",
@@ -2649,7 +2649,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/MemoryCleanupJob.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/MemoryCleanupJob.class]"
   },
   "memoryClusterBlockRepository": {
    "type": "com.dedicatedcode.reitti.repository.MemoryClusterBlockRepository",
@@ -2660,7 +2660,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/MemoryClusterBlockRepository.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/MemoryClusterBlockRepository.class]"
   },
   "memoryController": {
    "type": "com.dedicatedcode.reitti.controller.MemoryController",
@@ -2671,7 +2671,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/MemoryController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/MemoryController.class]"
   },
   "memoryDataController": {
    "type": "com.dedicatedcode.reitti.controller.api.v2.MemoryDataController",
@@ -2682,7 +2682,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/v2/MemoryDataController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/v2/MemoryDataController.class]"
   },
   "memoryJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.MemoryJdbcService",
@@ -2693,7 +2693,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/MemoryJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/MemoryJdbcService.class]"
   },
   "memoryService": {
    "type": "com.dedicatedcode.reitti.service.MemoryService",
@@ -2704,7 +2704,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/MemoryService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/MemoryService.class]"
   },
   "memoryTripJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.MemoryTripJdbcService",
@@ -2715,7 +2715,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/MemoryTripJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/MemoryTripJdbcService.class]"
   },
   "memoryVisitJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.MemoryVisitJdbcService",
@@ -2726,7 +2726,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/MemoryVisitJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/MemoryVisitJdbcService.class]"
   },
   "messageSource": {
    "type": "org.springframework.context.support.ResourceBundleMessageSource",
@@ -2748,7 +2748,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/v2/MetadataApiController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/v2/MetadataApiController.class]"
   },
   "metadataController": {
    "type": "com.dedicatedcode.reitti.controller.MetadataController",
@@ -2759,7 +2759,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/MetadataController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/MetadataController.class]"
   },
   "metadataOverrideJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.MetadataOverrideJdbcService",
@@ -2770,7 +2770,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/MetadataOverrideJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/MetadataOverrideJdbcService.class]"
   },
   "metadataOverrideService": {
    "type": "com.dedicatedcode.reitti.service.MetadataOverrideService",
@@ -2781,7 +2781,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/MetadataOverrideService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/MetadataOverrideService.class]"
   },
   "meterRegistryCloser": {
    "type": "org.springframework.boot.micrometer.metrics.autoconfigure.MeterRegistryCloser",
@@ -2880,7 +2880,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/ModeEmissionModel.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/ModeEmissionModel.class]"
   },
   "mqttIntegrationJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.MqttIntegrationJdbcService",
@@ -2891,7 +2891,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/MqttIntegrationJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/MqttIntegrationJdbcService.class]"
   },
   "multipartConfigElement": {
    "type": "jakarta.servlet.MultipartConfigElement",
@@ -3067,7 +3067,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/type/NewVersionNotificationType.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/type/NewVersionNotificationType.class]"
   },
   "noOpSpatialCoverageService": {
    "type": "com.dedicatedcode.reitti.service.NoOpSpatialCoverageService",
@@ -3078,7 +3078,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/NoOpSpatialCoverageService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/NoOpSpatialCoverageService.class]"
   },
   "noVisitZoneJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.NoVisitZoneJdbcService",
@@ -3089,7 +3089,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/NoVisitZoneJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/NoVisitZoneJdbcService.class]"
   },
   "noVisitZoneService": {
    "type": "com.dedicatedcode.reitti.service.NoVisitZoneService",
@@ -3100,7 +3100,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/NoVisitZoneService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/NoVisitZoneService.class]"
   },
   "nominatimRateLimiter": {
    "type": "com.dedicatedcode.reitti.service.geocoding.services.NominatimRateLimiter",
@@ -3111,7 +3111,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/geocoding/services/NominatimRateLimiter.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/geocoding/services/NominatimRateLimiter.class]"
   },
   "notificationChannelJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.NotificationChannelJdbcService",
@@ -3122,7 +3122,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/NotificationChannelJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/NotificationChannelJdbcService.class]"
   },
   "notificationChannelRegistry": {
    "type": "com.dedicatedcode.reitti.service.notification.NotificationChannelRegistry",
@@ -3133,7 +3133,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/NotificationChannelRegistry.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/NotificationChannelRegistry.class]"
   },
   "notificationConfig": {
    "type": "com.dedicatedcode.reitti.config.NotificationConfig",
@@ -3144,7 +3144,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/NotificationConfig.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/NotificationConfig.class]"
   },
   "notificationController": {
    "type": "com.dedicatedcode.reitti.controller.NotificationController",
@@ -3155,7 +3155,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/NotificationController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/NotificationController.class]"
   },
   "notificationExecutor": {
    "type": "org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor",
@@ -3177,7 +3177,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/NotificationIndicatorAdvice.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/NotificationIndicatorAdvice.class]"
   },
   "notificationJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.NotificationJdbcService",
@@ -3188,7 +3188,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/NotificationJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/NotificationJdbcService.class]"
   },
   "notificationPresentationService": {
    "type": "com.dedicatedcode.reitti.service.notification.NotificationPresentationService",
@@ -3199,7 +3199,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/NotificationPresentationService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/NotificationPresentationService.class]"
   },
   "notificationProducers": {
    "type": "com.dedicatedcode.reitti.service.notification.producer.NotificationProducers",
@@ -3210,7 +3210,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/producer/NotificationProducers.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/producer/NotificationProducers.class]"
   },
   "notificationRenderer": {
    "type": "com.dedicatedcode.reitti.service.notification.NotificationRenderer",
@@ -3221,7 +3221,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/NotificationRenderer.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/NotificationRenderer.class]"
   },
   "notificationRestTemplate": {
    "type": "org.springframework.web.client.RestTemplate",
@@ -3243,7 +3243,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/NotificationService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/NotificationService.class]"
   },
   "notificationSettingsController": {
    "type": "com.dedicatedcode.reitti.controller.settings.NotificationSettingsController",
@@ -3254,7 +3254,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/NotificationSettingsController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/NotificationSettingsController.class]"
   },
   "notificationSettingsJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.NotificationSettingsJdbcService",
@@ -3265,7 +3265,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/NotificationSettingsJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/NotificationSettingsJdbcService.class]"
   },
   "notificationTestMessageFactory": {
    "type": "com.dedicatedcode.reitti.service.notification.NotificationTestMessageFactory",
@@ -3276,7 +3276,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/NotificationTestMessageFactory.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/NotificationTestMessageFactory.class]"
   },
   "notificationTypePreferenceJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.NotificationTypePreferenceJdbcService",
@@ -3287,7 +3287,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/NotificationTypePreferenceJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/NotificationTypePreferenceJdbcService.class]"
   },
   "notificationTypeRegistry": {
    "type": "com.dedicatedcode.reitti.service.notification.NotificationTypeRegistry",
@@ -3298,7 +3298,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/NotificationTypeRegistry.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/NotificationTypeRegistry.class]"
   },
   "notificationUrlBuilder": {
    "type": "com.dedicatedcode.reitti.service.notification.NotificationUrlBuilder",
@@ -3309,7 +3309,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/NotificationUrlBuilder.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/NotificationUrlBuilder.class]"
   },
   "ntfyNotificationChannel": {
    "type": "com.dedicatedcode.reitti.service.notification.channel.NtfyNotificationChannel",
@@ -3320,7 +3320,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/channel/NtfyNotificationChannel.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/channel/NtfyNotificationChannel.class]"
   },
   "objectPostProcessor": {
    "type": "org.springframework.security.config.annotation.configuration.AutowireBeanFactoryObjectPostProcessor",
@@ -5322,7 +5322,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/ingestion/overland/OverlandIngestionApiController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/ingestion/overland/OverlandIngestionApiController.class]"
   },
   "ownTracksProcessor": {
    "type": "com.dedicatedcode.reitti.service.integration.mqtt.OwnTracksProcessor",
@@ -5333,7 +5333,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/integration/mqtt/OwnTracksProcessor.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/integration/mqtt/OwnTracksProcessor.class]"
   },
   "ownTracksRecorderIntegrationJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.OwnTracksRecorderIntegrationJdbcService",
@@ -5344,7 +5344,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/OwnTracksRecorderIntegrationJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/OwnTracksRecorderIntegrationJdbcService.class]"
   },
   "ownTracksRecorderIntegrationService": {
    "type": "com.dedicatedcode.reitti.service.integration.OwnTracksRecorderIntegrationService",
@@ -5355,7 +5355,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/integration/OwnTracksRecorderIntegrationService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/integration/OwnTracksRecorderIntegrationService.class]"
   },
   "owntracksIngestionApiController": {
    "type": "com.dedicatedcode.reitti.controller.api.ingestion.owntracks.OwntracksIngestionApiController",
@@ -5366,7 +5366,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/ingestion/owntracks/OwntracksIngestionApiController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/ingestion/owntracks/OwntracksIngestionApiController.class]"
   },
   "pageableCustomizer": {
    "type": "java.lang.Object",
@@ -5399,7 +5399,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/geocoding/services/PaikkaResultHandler.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/geocoding/services/PaikkaResultHandler.class]"
   },
   "panoramaxApiController": {
    "type": "com.dedicatedcode.reitti.controller.api.PanoramaxApiController",
@@ -5410,7 +5410,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/PanoramaxApiController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/PanoramaxApiController.class]"
   },
   "panoramaxPanelController": {
    "type": "com.dedicatedcode.reitti.controller.PanoramaxPanelController",
@@ -5421,7 +5421,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/PanoramaxPanelController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/PanoramaxPanelController.class]"
   },
   "panoramaxService": {
    "type": "com.dedicatedcode.reitti.service.PanoramaxService",
@@ -5432,7 +5432,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/PanoramaxService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/PanoramaxService.class]"
   },
   "passwordEncoder": {
    "type": "org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder",
@@ -5465,7 +5465,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/PatchDeviceOntoTimelineTask.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/PatchDeviceOntoTimelineTask.class]"
   },
   "pathMappedEndpoints": {
    "type": "org.springframework.boot.actuate.endpoint.web.PathMappedEndpoints",
@@ -5509,7 +5509,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/geocoding/services/PhotonResultHandler.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/geocoding/services/PhotonResultHandler.class]"
   },
   "pingHealthContributor": {
    "type": "org.springframework.boot.health.contributor.PingHealthIndicator",
@@ -5531,7 +5531,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/PlaceChangeDetectionService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/PlaceChangeDetectionService.class]"
   },
   "placeService": {
    "type": "com.dedicatedcode.reitti.service.PlaceService",
@@ -5542,7 +5542,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/PlaceService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/PlaceService.class]"
   },
   "placesSettingsController": {
    "type": "com.dedicatedcode.reitti.controller.settings.PlacesSettingsController",
@@ -5553,7 +5553,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/PlacesSettingsController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/PlacesSettingsController.class]"
   },
   "platformTransactionManagerCustomizers": {
    "type": "org.springframework.boot.transaction.autoconfigure.TransactionManagerCustomizers",
@@ -5575,7 +5575,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/PointReaderWriter.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/PointReaderWriter.class]"
   },
   "polygonUpdateJob": {
    "type": "org.quartz.impl.JobDetailImpl",
@@ -5619,7 +5619,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/PreviewApiController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/PreviewApiController.class]"
   },
   "previewCleanupJob": {
    "type": "com.dedicatedcode.reitti.service.PreviewCleanupJob",
@@ -5630,7 +5630,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/PreviewCleanupJob.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/PreviewCleanupJob.class]"
   },
   "previewProcessedVisitJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.PreviewProcessedVisitJdbcService",
@@ -5641,7 +5641,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/PreviewProcessedVisitJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/PreviewProcessedVisitJdbcService.class]"
   },
   "previewRawLocationPointJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.PreviewRawLocationPointJdbcService",
@@ -5652,7 +5652,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/PreviewRawLocationPointJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/PreviewRawLocationPointJdbcService.class]"
   },
   "previewSignificantPlaceJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.PreviewSignificantPlaceJdbcService",
@@ -5663,7 +5663,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/PreviewSignificantPlaceJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/PreviewSignificantPlaceJdbcService.class]"
   },
   "previewTripJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.PreviewTripJdbcService",
@@ -5674,7 +5674,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/PreviewTripJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/PreviewTripJdbcService.class]"
   },
   "previewTripTransportModeJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.PreviewTripTransportModeJdbcService",
@@ -5685,7 +5685,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/PreviewTripTransportModeJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/PreviewTripTransportModeJdbcService.class]"
   },
   "previewVisitDetectionParametersJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.PreviewVisitDetectionParametersJdbcService",
@@ -5696,7 +5696,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/PreviewVisitDetectionParametersJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/PreviewVisitDetectionParametersJdbcService.class]"
   },
   "privilegeEvaluator": {
    "type": "org.springframework.security.web.access.RequestMatcherDelegatingWebInvocationPrivilegeEvaluator",
@@ -5729,7 +5729,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/ProcessedVisitApiController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/ProcessedVisitApiController.class]"
   },
   "processedVisitJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.ProcessedVisitJdbcService",
@@ -5740,7 +5740,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/ProcessedVisitJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/ProcessedVisitJdbcService.class]"
   },
   "processingPipelineJob": {
    "type": "org.quartz.impl.JobDetailImpl",
@@ -5762,7 +5762,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/ProcessingPipelineTask.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/ProcessingPipelineTask.class]"
   },
   "processingWindowResolver": {
    "type": "com.dedicatedcode.reitti.service.processing.ProcessingWindowResolver",
@@ -5773,7 +5773,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/ProcessingWindowResolver.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/ProcessingWindowResolver.class]"
   },
   "processorMetrics": {
    "type": "io.micrometer.core.instrument.binder.system.ProcessorMetrics",
@@ -5806,7 +5806,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/jobs/PromotionInflightGuard.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/jobs/PromotionInflightGuard.class]"
   },
   "promotionJob": {
    "type": "org.quartz.impl.JobDetailImpl",
@@ -5828,7 +5828,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/importer/PromotionJobHandler.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/importer/PromotionJobHandler.class]"
   },
   "propertiesEndpointAccessResolver": {
    "type": "org.springframework.boot.actuate.autoconfigure.endpoint.PropertiesEndpointAccessResolver",
@@ -5883,7 +5883,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/QuartzConfig.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/QuartzConfig.class]"
   },
   "quartzScheduler": {
    "type": "org.quartz.impl.StdScheduler",
@@ -5905,7 +5905,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/RawLocationPointJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/RawLocationPointJdbcService.class]"
   },
   "reactiveHealthContributorRegistry": {
    "type": "org.springframework.boot.health.registry.DefaultReactiveHealthContributorRegistry",
@@ -6125,7 +6125,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/RedisSocketConnectionConfiguration.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/RedisSocketConnectionConfiguration.class]"
   },
   "redisTemplate": {
    "type": "org.springframework.data.redis.core.RedisTemplate",
@@ -6158,7 +6158,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/ReittiIntegrationApiController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/ReittiIntegrationApiController.class]"
   },
   "reittiIntegrationController": {
    "type": "com.dedicatedcode.reitti.controller.ReittiIntegrationController",
@@ -6169,7 +6169,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/ReittiIntegrationController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/ReittiIntegrationController.class]"
   },
   "reittiIntegrationJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.ReittiIntegrationJdbcService",
@@ -6180,7 +6180,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/ReittiIntegrationJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/ReittiIntegrationJdbcService.class]"
   },
   "reittiIntegrationService": {
    "type": "com.dedicatedcode.reitti.service.integration.ReittiIntegrationService",
@@ -6191,7 +6191,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/integration/ReittiIntegrationService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/integration/ReittiIntegrationService.class]"
   },
   "reittiIntegrationSettingsController": {
    "type": "com.dedicatedcode.reitti.controller.settings.ReittiIntegrationSettingsController",
@@ -6202,7 +6202,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/ReittiIntegrationSettingsController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/ReittiIntegrationSettingsController.class]"
   },
   "reittiPhotoApiController": {
    "type": "com.dedicatedcode.reitti.controller.api.ReittiPhotoApiController",
@@ -6213,7 +6213,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/ReittiPhotoApiController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/ReittiPhotoApiController.class]"
   },
   "reittiSubscriptionService": {
    "type": "com.dedicatedcode.reitti.service.integration.ReittiSubscriptionService",
@@ -6224,7 +6224,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/integration/ReittiSubscriptionService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/integration/ReittiSubscriptionService.class]"
   },
   "rememberMeKeyProvider": {
    "type": "com.dedicatedcode.reitti.config.security.RememberMeKeyProvider",
@@ -6235,7 +6235,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/security/RememberMeKeyProvider.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/security/RememberMeKeyProvider.class]"
   },
   "rememberMeServices": {
    "type": "com.dedicatedcode.reitti.config.security.SsoSafeTokenBasedRememberMeServices",
@@ -6367,7 +6367,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/geocoding/ReverseGeocodingListener.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/geocoding/ReverseGeocodingListener.class]"
   },
   "routerFunctionMapping": {
    "type": "org.springframework.web.servlet.function.support.RouterFunctionMapping",
@@ -6411,7 +6411,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/SecurityConfig.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/SecurityConfig.class]"
   },
   "securityDialect": {
    "type": "org.thymeleaf.extras.springsecurity6.dialect.SpringSecurityDialect",
@@ -6532,7 +6532,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/SettingsController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/SettingsController.class]"
   },
   "settingsVisitSensitivityController": {
    "type": "com.dedicatedcode.reitti.controller.settings.SettingsVisitSensitivityController",
@@ -6543,7 +6543,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/SettingsVisitSensitivityController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/SettingsVisitSensitivityController.class]"
   },
   "setupController": {
    "type": "com.dedicatedcode.reitti.controller.SetupController",
@@ -6554,7 +6554,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/SetupController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/SetupController.class]"
   },
   "setupFilter": {
    "type": "com.dedicatedcode.reitti.config.SetupFilter",
@@ -6565,7 +6565,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/SetupFilter.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/SetupFilter.class]"
   },
   "shareAccessController": {
    "type": "com.dedicatedcode.reitti.controller.settings.ShareAccessController",
@@ -6576,7 +6576,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/ShareAccessController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/ShareAccessController.class]"
   },
   "significantPlaceJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.SignificantPlaceJdbcService",
@@ -6587,7 +6587,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/SignificantPlaceJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/SignificantPlaceJdbcService.class]"
   },
   "significantPlaceOverrideJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.SignificantPlaceOverrideJdbcService",
@@ -6598,7 +6598,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/SignificantPlaceOverrideJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/SignificantPlaceOverrideJdbcService.class]"
   },
   "simpleAsyncTaskExecutorBuilder": {
    "type": "org.springframework.boot.task.SimpleAsyncTaskExecutorBuilder",
@@ -6686,7 +6686,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/SourceLocationPointJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/SourceLocationPointJdbcService.class]"
   },
   "spelValueExpressionResolver": {
    "type": "org.springframework.boot.micrometer.observation.autoconfigure.SpelValueExpressionResolver",
@@ -7027,7 +7027,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/SseController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/SseController.class]"
   },
   "sslBundleRegistry": {
    "type": "org.springframework.boot.ssl.DefaultSslBundleRegistry",
@@ -7093,7 +7093,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/security/SsoSafeTokenBasedRememberMeServices.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/security/SsoSafeTokenBasedRememberMeServices.class]"
   },
   "standardJsonFactoryBuilderCustomizer": {
    "type": "org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration$JacksonJsonCustomizerConfiguration$StandardJsonFactoryBuilderCustomizer",
@@ -7137,7 +7137,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/StatisticsController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/StatisticsController.class]"
   },
   "statisticsCoverageService": {
    "type": "com.dedicatedcode.reitti.service.statistics.StatisticsCoverageService",
@@ -7148,7 +7148,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/statistics/StatisticsCoverageService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/statistics/StatisticsCoverageService.class]"
   },
   "statisticsDataVersionService": {
    "type": "com.dedicatedcode.reitti.service.statistics.StatisticsDataVersionService",
@@ -7159,7 +7159,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/statistics/StatisticsDataVersionService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/statistics/StatisticsDataVersionService.class]"
   },
   "statisticsJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.StatisticsJdbcService",
@@ -7170,7 +7170,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/StatisticsJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/StatisticsJdbcService.class]"
   },
   "statisticsPhotoService": {
    "type": "com.dedicatedcode.reitti.service.statistics.StatisticsPhotoService",
@@ -7181,7 +7181,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/statistics/StatisticsPhotoService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/statistics/StatisticsPhotoService.class]"
   },
   "statisticsReportService": {
    "type": "com.dedicatedcode.reitti.service.statistics.StatisticsReportService",
@@ -7192,7 +7192,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/statistics/StatisticsReportService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/statistics/StatisticsReportService.class]"
   },
   "storageService": {
    "type": "com.dedicatedcode.reitti.service.StorageService",
@@ -7203,7 +7203,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/StorageService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/StorageService.class]"
   },
   "streamingRawLocationPointJdbcService": {
    "type": "com.dedicatedcode.reitti.service.StreamingRawLocationPointJdbcService",
@@ -7214,7 +7214,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/StreamingRawLocationPointJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/StreamingRawLocationPointJdbcService.class]"
   },
   "stringHttpMessageConvertersCustomizer": {
    "type": "org.springframework.boot.http.converter.autoconfigure.HttpMessageConvertersAutoConfiguration$StringHttpMessageConvertersCustomizer",
@@ -7258,7 +7258,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/SuppressedVisitJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/SuppressedVisitJdbcService.class]"
   },
   "suppressedVisitService": {
    "type": "com.dedicatedcode.reitti.service.SuppressedVisitService",
@@ -7269,7 +7269,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/SuppressedVisitService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/SuppressedVisitService.class]"
   },
   "syntheticLocationPointGenerator": {
    "type": "com.dedicatedcode.reitti.service.processing.SyntheticLocationPointGenerator",
@@ -7280,7 +7280,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/SyntheticLocationPointGenerator.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/SyntheticLocationPointGenerator.class]"
   },
   "syntheticPointGeneratorService": {
    "type": "com.dedicatedcode.reitti.service.processing.SyntheticPointGeneratorService",
@@ -7291,7 +7291,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/SyntheticPointGeneratorService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/SyntheticPointGeneratorService.class]"
   },
   "taskConfig": {
    "type": "com.dedicatedcode.reitti.config.TaskConfig",
@@ -7302,7 +7302,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/TaskConfig.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/TaskConfig.class]"
   },
   "taskScheduler": {
    "type": "org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler",
@@ -7335,7 +7335,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/type/TestNotificationType.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/type/TestNotificationType.class]"
   },
   "threadPoolTaskExecutorBuilder": {
    "type": "org.springframework.boot.task.ThreadPoolTaskExecutorBuilder",
@@ -7379,7 +7379,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/TileProxyController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/TileProxyController.class]"
   },
   "tilesCustomizationProvider": {
    "type": "com.dedicatedcode.reitti.service.TilesCustomizationProvider",
@@ -7390,7 +7390,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/TilesCustomizationProvider.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/TilesCustomizationProvider.class]"
   },
   "timelineApiController": {
    "type": "com.dedicatedcode.reitti.controller.api.TimelineApiController",
@@ -7401,7 +7401,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/TimelineApiController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/TimelineApiController.class]"
   },
   "timelineController": {
    "type": "com.dedicatedcode.reitti.controller.TimelineController",
@@ -7412,7 +7412,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/TimelineController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/TimelineController.class]"
   },
   "timelineOverrideService": {
    "type": "com.dedicatedcode.reitti.service.workbench.TimelineOverrideService",
@@ -7423,7 +7423,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/workbench/TimelineOverrideService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/workbench/TimelineOverrideService.class]"
   },
   "timelineOverviewStatisticsService": {
    "type": "com.dedicatedcode.reitti.repository.TimelineOverviewStatisticsService",
@@ -7434,7 +7434,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/TimelineOverviewStatisticsService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/TimelineOverviewStatisticsService.class]"
   },
   "timelinePointService": {
    "type": "com.dedicatedcode.reitti.service.TimelinePointService",
@@ -7445,7 +7445,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/TimelinePointService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/TimelinePointService.class]"
   },
   "timelineService": {
    "type": "com.dedicatedcode.reitti.service.TimelineService",
@@ -7456,7 +7456,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/TimelineService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/TimelineService.class]"
   },
   "tokenAuthenticationFilter": {
    "type": "com.dedicatedcode.reitti.config.security.TokenAuthenticationFilter",
@@ -7467,7 +7467,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/security/TokenAuthenticationFilter.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/security/TokenAuthenticationFilter.class]"
   },
   "tomcatForwardedHeaderFilterCustomizer": {
    "type": "java.lang.Object",
@@ -7588,7 +7588,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/TransportModeClassifier.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/TransportModeClassifier.class]"
   },
   "transportModeJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.TransportModeJdbcService",
@@ -7599,7 +7599,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/TransportModeJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/TransportModeJdbcService.class]"
   },
   "transportModeOverrideJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.TransportModeOverrideJdbcService",
@@ -7610,7 +7610,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/TransportModeOverrideJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/TransportModeOverrideJdbcService.class]"
   },
   "transportModeRecalculationJob": {
    "type": "org.quartz.impl.JobDetailImpl",
@@ -7632,7 +7632,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/jobs/TransportModeRecalculationTask.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/jobs/TransportModeRecalculationTask.class]"
   },
   "transportModeService": {
    "type": "com.dedicatedcode.reitti.service.processing.TransportModeService",
@@ -7643,7 +7643,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/TransportModeService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/TransportModeService.class]"
   },
   "transportationModesController": {
    "type": "com.dedicatedcode.reitti.controller.settings.TransportationModesController",
@@ -7654,7 +7654,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/TransportationModesController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/TransportationModesController.class]"
   },
   "tripApiQueryService": {
    "type": "com.dedicatedcode.reitti.service.TripApiQueryService",
@@ -7665,7 +7665,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/TripApiQueryService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/TripApiQueryService.class]"
   },
   "tripController": {
    "type": "com.dedicatedcode.reitti.controller.api.v2.TripController",
@@ -7676,7 +7676,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/v2/TripController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/v2/TripController.class]"
   },
   "tripJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.TripJdbcService",
@@ -7687,7 +7687,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/TripJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/TripJdbcService.class]"
   },
   "tripTransportModeJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.TripTransportModeJdbcService",
@@ -7698,7 +7698,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/TripTransportModeJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/TripTransportModeJdbcService.class]"
   },
   "unifiedLocationProcessingService": {
    "type": "com.dedicatedcode.reitti.service.processing.UnifiedLocationProcessingService",
@@ -7709,7 +7709,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/UnifiedLocationProcessingService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/UnifiedLocationProcessingService.class]"
   },
   "updateCheckService": {
    "type": "com.dedicatedcode.reitti.service.notification.producer.UpdateCheckService",
@@ -7720,7 +7720,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/producer/UpdateCheckService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/notification/producer/UpdateCheckService.class]"
   },
   "updateCuratedTimelineJob": {
    "type": "org.quartz.impl.JobDetailImpl",
@@ -7742,7 +7742,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/UpdateCuratedTimelineTask.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/UpdateCuratedTimelineTask.class]"
   },
   "uptimeMetrics": {
    "type": "io.micrometer.core.instrument.binder.system.UptimeMetrics",
@@ -7764,7 +7764,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/security/UrlTokenAuthenticationFilter.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/security/UrlTokenAuthenticationFilter.class]"
   },
   "userCssController": {
    "type": "com.dedicatedcode.reitti.controller.UserCssController",
@@ -7775,7 +7775,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/UserCssController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/UserCssController.class]"
   },
   "userDetailsServiceImpl": {
    "type": "com.dedicatedcode.reitti.service.UserDetailsServiceImpl",
@@ -7786,7 +7786,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/UserDetailsServiceImpl.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/UserDetailsServiceImpl.class]"
   },
   "userJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.UserJdbcService",
@@ -7797,7 +7797,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/UserJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/UserJdbcService.class]"
   },
   "userMapStyleJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.UserMapStyleJdbcService",
@@ -7808,7 +7808,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/UserMapStyleJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/UserMapStyleJdbcService.class]"
   },
   "userNotificationService": {
    "type": "com.dedicatedcode.reitti.service.UserNotificationService",
@@ -7819,7 +7819,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/UserNotificationService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/UserNotificationService.class]"
   },
   "userProcessingLock": {
    "type": "com.dedicatedcode.reitti.service.processing.UserProcessingLock",
@@ -7830,7 +7830,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/UserProcessingLock.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/UserProcessingLock.class]"
   },
   "userService": {
    "type": "com.dedicatedcode.reitti.service.UserService",
@@ -7841,7 +7841,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/UserService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/UserService.class]"
   },
   "userSettingsController": {
    "type": "com.dedicatedcode.reitti.controller.settings.UserSettingsController",
@@ -7852,7 +7852,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/UserSettingsController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/settings/UserSettingsController.class]"
   },
   "userSettingsControllerAdvice": {
    "type": "com.dedicatedcode.reitti.controller.UserSettingsControllerAdvice",
@@ -7863,7 +7863,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/UserSettingsControllerAdvice.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/UserSettingsControllerAdvice.class]"
   },
   "userSettingsJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.UserSettingsJdbcService",
@@ -7874,7 +7874,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/UserSettingsJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/UserSettingsJdbcService.class]"
   },
   "userSharingJdbcService": {
    "type": "com.dedicatedcode.reitti.repository.UserSharingJdbcService",
@@ -7885,7 +7885,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/UserSharingJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/UserSharingJdbcService.class]"
   },
   "userSseEmitterService": {
    "type": "com.dedicatedcode.reitti.service.UserSseEmitterService",
@@ -7896,7 +7896,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/UserSseEmitterService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/UserSseEmitterService.class]"
   },
   "versionAdvice": {
    "type": "com.dedicatedcode.reitti.controller.VersionAdvice",
@@ -7907,7 +7907,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/VersionAdvice.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/VersionAdvice.class]"
   },
   "versionService": {
    "type": "com.dedicatedcode.reitti.service.VersionService",
@@ -7918,7 +7918,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/VersionService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/VersionService.class]"
   },
   "viewControllerHandlerMapping": {
    "type": "org.springframework.web.servlet.HandlerMapping",
@@ -7962,7 +7962,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/VisitDetectionParametersJdbcService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/repository/VisitDetectionParametersJdbcService.class]"
   },
   "visitDetectionParametersService": {
    "type": "com.dedicatedcode.reitti.service.VisitDetectionParametersService",
@@ -7973,7 +7973,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/VisitDetectionParametersService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/VisitDetectionParametersService.class]"
   },
   "visitDetectionPreviewService": {
    "type": "com.dedicatedcode.reitti.service.VisitDetectionPreviewService",
@@ -7984,7 +7984,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/VisitDetectionPreviewService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/VisitDetectionPreviewService.class]"
   },
   "visitSensitivityConfigurationRecalculationTask": {
    "type": "com.dedicatedcode.reitti.service.jobs.VisitSensitivityConfigurationRecalculationTask",
@@ -7995,7 +7995,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/jobs/VisitSensitivityConfigurationRecalculationTask.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/jobs/VisitSensitivityConfigurationRecalculationTask.class]"
   },
   "visitSensitivityRecalculationJob": {
    "type": "org.quartz.impl.JobDetailImpl",
@@ -8017,7 +8017,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/VisitSuppressionService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/VisitSuppressionService.class]"
   },
   "viterbiDecoder": {
    "type": "com.dedicatedcode.reitti.service.processing.ViterbiDecoder",
@@ -8028,7 +8028,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/ViterbiDecoder.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/processing/ViterbiDecoder.class]"
   },
   "webAccessPropertiesOperationFilter": {
    "type": "java.lang.Object",
@@ -8061,7 +8061,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/WebConfig.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/config/WebConfig.class]"
   },
   "webEndpointDiscoverer": {
    "type": "org.springframework.boot.actuate.endpoint.web.annotation.WebEndpointDiscoverer",
@@ -8160,7 +8160,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/WebViewController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/WebViewController.class]"
   },
   "welcomePageHandlerMapping": {
    "type": "org.springframework.boot.webmvc.autoconfigure.WelcomePageHandlerMapping",
@@ -8193,7 +8193,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/v2/WorkbenchApiController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/api/v2/WorkbenchApiController.class]"
   },
   "workbenchController": {
    "type": "com.dedicatedcode.reitti.controller.WorkbenchController",
@@ -8204,7 +8204,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/WorkbenchController.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/controller/WorkbenchController.class]"
   },
   "workbenchService": {
    "type": "com.dedicatedcode.reitti.service.workbench.WorkbenchService",
@@ -8215,7 +8215,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/workbench/WorkbenchService.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/workbench/WorkbenchService.class]"
   },
   "zoneRecalculationJob": {
    "type": "org.quartz.impl.JobDetailImpl",
@@ -8237,7 +8237,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/jobs/ZoneRecalculationTask.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/com/dedicatedcode/reitti/service/jobs/ZoneRecalculationTask.class]"
   }
  },
  "conditions": {
@@ -8902,7 +8902,7 @@
     {
      "condition": "org.springframework.boot.autoconfigure.context.MessageSourceAutoConfiguration$ResourceBundleCondition",
      "match": true,
-     "message": "ResourceBundle found bundle file [/Volumes/Storage/worktrees/jago-gen-reitti/witness/exploded/BOOT-INF/classes/messages.properties]"
+     "message": "ResourceBundle found bundle file [/Volumes/Storage/worktrees/jago-gen-reitti-witness/boot/exploded/BOOT-INF/classes/messages.properties]"
     },
     {
      "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
@@ -12647,7 +12647,7 @@
     {
      "condition": "org.springframework.boot.webmvc.autoconfigure.error.ErrorMvcAutoConfiguration$ErrorTemplateMissingCondition",
      "match": false,
-     "message": "ErrorTemplate Missing found template from org.springframework.boot.thymeleaf.autoconfigure.ThymeleafTemplateAvailabilityProvider@36a7abe1"
+     "message": "ErrorTemplate Missing found template from org.springframework.boot.thymeleaf.autoconfigure.ThymeleafTemplateAvailabilityProvider@1fd386c3"
     }
    ]
   }
@@ -15689,8 +15689,8 @@
   "Management Server"
  ],
  "properties": {
-  "local.management.port": "65096",
-  "local.server.port": "65096",
+  "local.management.port": "64644",
+  "local.server.port": "64644",
   "logging.level.com.dedicatedcode.reitti": "INFO",
   "logging.level.io.netty.bootstrap.Bootstrap": "ERROR",
   "logging.level.org.quartz.core.ErrorLogger": "FATAL",
@@ -15773,7 +15773,7 @@
   "server.servlet.session.cookie.http-only": "true",
   "server.servlet.session.cookie.same-site": "lax",
   "server.tomcat.max-part-count": "100",
-  "spring.application.pid": "94251",
+  "spring.application.pid": "18046",
   "spring.cache.cache-names": "processed-visits,significant-places,users,magic-links,configurations,transport-mode-configs,avatarThumbnails,avatarData,user-settings,devices,mapStyles,mapStyleJson,statistics-version,statistics-reports,statistics-coverage",
   "spring.cache.redis.key-prefix": "",
   "spring.cache.redis.time-to-live": "1d",
@@ -15781,12 +15781,12 @@
   "spring.data.redis.database": "0",
   "spring.data.redis.host": "127.0.0.1",
   "spring.data.redis.password": "",
-  "spring.data.redis.port": "33387",
+  "spring.data.redis.port": "25479",
   "spring.data.redis.username": "",
   "spring.datasource.hikari.maximum-pool-size": "20",
   "spring.datasource.hikari.minimum-idle": "5",
   "spring.datasource.password": "reitti",
-  "spring.datasource.url": "jdbc:postgresql://127.0.0.1:33386/reittidb",
+  "spring.datasource.url": "jdbc:postgresql://127.0.0.1:25432/reittidb",
   "spring.datasource.username": "reitti",
   "spring.messages.basename": "messages",
   "spring.messages.cache-duration": "3600",
@@ -64811,6 +64811,14 @@
   "byte[]": "java.lang.IllegalArgumentException: Failed to parse type 'byte[]' (remaining: ''): Cannot locate class 'byte[]', problem: byte[]"
  },
  "dump_errors": {},
- "jar_sha256": "a71e185b2522624326dc45b76d4a3ba22e131e2d1ee296c116626575a5748926",
- "config": "default"
+ "jar_sha256": "b8b2bbc8b2b6d504d52636035a5cd7cef99255410216414e6fe85aaba1a24c8f",
+ "config": "default",
+ "args": [
+  "--spring.datasource.url=jdbc:postgresql://127.0.0.1:25432/reittidb",
+  "--spring.datasource.username=reitti",
+  "--spring.datasource.password=reitti",
+  "--spring.data.redis.host=127.0.0.1",
+  "--spring.data.redis.port=25479",
+  "--server.port=0"
+ ]
 }

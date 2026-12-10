@@ -46,22 +46,22 @@ type File struct {
 // Decision answers one question.
 type Decision struct {
 	// ID is the question's id, for example "op:POST /transfers".
-	ID   string `yaml:"id"`
-	Kind string `yaml:"kind"`
+	ID   string `yaml:"id" json:"id"`
+	Kind string `yaml:"kind" json:"kind"`
 	// Fingerprint is the fingerprint of the code the decision
 	// concerns, copied from the question. When the code changes the
 	// fingerprint no longer matches, the decision is void and the
 	// question returns.
-	Fingerprint string `yaml:"fingerprint"`
+	Fingerprint string `yaml:"fingerprint" json:"fingerprint"`
 	// Answer is the decision's content: allowed values for a
 	// constrain, asserted values for an assertion, the shim or patch
 	// for a replacement.
-	Answer map[string]any `yaml:"answer,omitempty"`
-	By     string         `yaml:"by"`
-	Reason string         `yaml:"reason"`
+	Answer map[string]any `yaml:"answer,omitempty" json:"answer,omitempty"`
+	By     string         `yaml:"by" json:"by"`
+	Reason string         `yaml:"reason" json:"reason"`
 	// Evidence is required before a replacement or an assertion is
 	// honoured. It is not part of the build identity (Identity).
-	Evidence *Evidence `yaml:"evidence,omitempty"`
+	Evidence *Evidence `yaml:"evidence,omitempty" json:"evidence,omitempty"`
 }
 
 // Evidence ties a risky decision to an oracle run of this build and to

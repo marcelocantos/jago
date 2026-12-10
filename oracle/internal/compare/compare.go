@@ -644,6 +644,13 @@ func Compare(a *CompareArgs) *model.Report {
 		if d, ok := diffs[cr.Case]; ok && cr.Result != model.ResultError {
 			segs := strings.SplitN(strings.TrimPrefix(d.Path, "/"), "/", 2)
 			d.Index, _ = strconv.Atoi(segs[0])
+			if ref := a.Ref[cr.Case]; ref != nil {
+				var cand []any
+				if c := a.Cand[cr.Case]; c != nil {
+					cand = project.Project(c, a.Options)[d.Channel]
+				}
+				d.Step = stepOfItem(project.Project(ref, a.Options)[d.Channel], cand, d.Index)
+			}
 			d.Path = ""
 			if len(segs) == 2 {
 				d.Path = "/" + segs[1]

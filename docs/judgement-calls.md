@@ -1915,3 +1915,76 @@ pieces this is the one I would send back for review first in a second
 pass); leaving the bypass (rejected).
 
 **Reversal cost.** None.
+
+## J42. The translator is rejected a fourth time; the cycle ends, its defects go back once, and the owner takes the security repair away from the delegate
+
+**Question.** The fourth review of the translator (GPT-6.2 Astra, a
+fresh session, `docs/reviews/translator-review-round4.md`, f2a9b605,
+on the tree frozen at 876731d8) says REJECT. J35 ends the cycle. What
+is done with the findings? And, the same hour, the owner switched the
+orchestrator to Claude Mythos 5.2 and said: "Do the security work
+yourself."
+
+**What the review measured.** Every earlier program set holds, with
+no broken package in the regression pool (it had 41 in round 3). On
+programs the maker had not seen: a broad cohort of 129 gives 108
+matches, 19 named refusals, 1 difference and 1 crash, both disclosed
+limits; a cohort of 48 written after reading the translator's code
+gives 20 matches, 14 refusals, 12 differences and 2 packages that do
+not build; seven Java 25 programs match. Of 151 admitted programs 16
+fail against the JVM (10.6%). The reviewer rejects first on two: class
+initialisation falls on the wrong side of a constructor argument or an
+assigned value, so an application effect can move across a failing
+initialiser; and a `ZoneRules` value seen through `Object` silently
+takes identity equality, so a map lookup returns null where Java
+returns the value, although the refusal table names that override.
+Others: distinct empty arrays and distinct capturing lambdas compare
+identical; an array as a `HashMap` key panics; `new int[0][-2]` does
+not throw; factory clocks and read/write locks report the wrong class
+(one a Go type name); `Objects.equals(x, x)` calls application code;
+identifiers with U+20AC or U+0301 produce Go that does not compile;
+`AtomicLong` fails as a `Number`. Against JDK 25, 725 of 1,300 of the
+maker's historical runs differ, where the maker's report said the two
+JDKs differ only in named kinds. The member-evidence gate accepted a
+duplicate row, an unknown mutation mode and a planted wrong result;
+the reviewer would certify "0 of 2,172 for the whole member contract
+on this gate alone".
+
+**The reviewer's judgement on the method, which I accept.** The four
+rounds used different input distributions and do not show a falling
+defect rate on unseen service code. The broad cohort's rate (2 of 110)
+and the code-directed cohort's (14 of 34) bracket what an adversary
+and an ordinary program find. "A specific conversion needs a recorded
+JVM comparison of its actual operation, including returned data,
+exceptions and external-effect order. Keep operations without that
+evidence on the JVM." That is the design's own rule (the oracle judges
+each converted operation), and it means the translator's quality is
+not what makes a conversion safe: the oracle's replay of that
+operation is. The translator's defect rate decides how often the
+oracle will say no.
+
+**Choice.** The verdict stands; no fifth review. The defects go back
+once to the Opus 5.5 maker with the class behind each (initialisation
+order derived from the JLS for every triggering expression; identity
+for every reference type whose Go representation does not carry it;
+every fallback branch of every dispatcher; no Go type name in
+Java-visible output), to be checked against the reviewer's unmodified
+programs by someone else and reported as "repaired after rejection,
+not re-reviewed".
+
+**The security repair.** I had sent the security bypass (J41) to the
+pack's Opus 5.5 maker. Eleven minutes later the owner told me to do
+that work myself, on Mythos. I cancelled the delegate's run. It left
+uncommitted work in `rt/security`: a design in which a chain whose
+CORS filter depends on Spring's bean creation order is resolved from
+the witness's recorded chains or refused by name, and thirteen
+recorder configurations not yet recorded. I take that over, review
+every line of it, and finish it. This changes who made the repair: the
+orchestrator is now the maker of the security repair and cannot grade
+it. The check stays what J41 says, the reviewer's unmodified
+configuration rerun by someone other than me, and the report will name
+the delegate's eleven minutes and mine separately.
+
+**Reversal cost.** None for the translator. For the security repair,
+the delegate's partial work is kept in the first commit so the two
+hands can be told apart.

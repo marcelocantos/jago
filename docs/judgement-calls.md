@@ -1315,3 +1315,46 @@ configuration, with every difference reported. That is a change of
 the target's meaning, so it is the owner's to make.
 
 **Reversal cost.** None: nothing was changed to fit.
+
+## J33. The census result on the third freeze, and how it was run
+
+**Result (measured, 10 December 2026, `docs/census/report.md`).** All
+13 services outside the held-out split were built by their corpus
+recipes and measured: 3,499 operations, 1,863 of them writes, 3,887
+distinct blockers. No operation closes today. The distribution has no
+dense head (733 of 3,887 blockers cover half of all uses). 366
+blockers are common (used by at least 5 of the 13 services); with all
+366 supported, 1 operation and no write closes. Half of the writes
+close only once about 2,456 blockers are supported. **By the
+criterion fixed before the census (J15) the lane ladder fails as the
+headline strategy.** The second reading (J25, information only): with
+the common blockers supported and counting only each handler's own
+call tree, 229 operations and 119 writes would close, 6.4% of writes,
+which is also under one in ten. The verdict does not depend on how
+cross-cutting code is counted.
+
+**What the run was.** The corpus at its third freeze (dbe202bf); the
+census tool built from the tree at commit ae036377, so with the
+sweep as it stood after its fifteenth review round, multi-module
+applications counted in full (J24) and services and operations
+measured in parallel. Earlier runs (three before the re-freeze, two
+after) are superseded: they undercounted multi-module services,
+missed nacos through a path the tool did not expand, or were starved.
+
+**Two things about the run itself.** The measurement was run as a
+background command of this session, not as a detached cv job, after
+two detached runs each got minutes of CPU in hours on an overloaded
+machine (detached jobs are scheduled at a lower priority); the same
+measurement then took about eight minutes. And jeecg and novel, which
+the third freeze holds out, had been built and measured under earlier
+freezes: their outputs are deleted from the tree, but they remain in
+the repository's history, and the clerk's `corpus/DECISIONS.md` says
+so. No later claim about held-out families should be read as if those
+two were unseen.
+
+**Limits of the measure**, restated: it counts the framework seam and
+open JVM primitives; it assumes the faithful lane can translate every
+application method and JDK call (optimistic: the translator's own
+reviews show it cannot yet); it takes the HTTP method as the sign of
+a write; and the closure counts start-up-time consumers as
+cross-cutting (pessimistic, bounded by the second reading).

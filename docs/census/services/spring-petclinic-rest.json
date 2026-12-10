@@ -5,21 +5,82 @@
  "sites": {
   "jvm_primitives_resolved_statically": 0,
   "jvm_primitives_open": 0,
-  "framework_types_resolved_by_pack": 88,
-  "framework_types_open": 70,
-  "framework_members_resolved_by_pack": 76,
+  "framework_types_resolved_by_pack": 119,
+  "framework_types_open": 41,
+  "framework_members_resolved_by_pack": 166,
   "framework_members_open": 79,
-  "open_sites_after_discharge": 550
+  "open_sites_after_discharge": 559
  },
  "framework_extensions": {
-  "data-repository": [
+  "annotated-callback": [
+   "org/springframework/samples/petclinic/rest/api/OopsApi",
+   "org/springframework/samples/petclinic/rest/api/OwnerV2Api",
+   "org/springframework/samples/petclinic/rest/api/OwnersApi",
+   "org/springframework/samples/petclinic/rest/api/PetV2Api",
+   "org/springframework/samples/petclinic/rest/api/PetsApi",
+   "org/springframework/samples/petclinic/rest/api/PettypesApi",
+   "org/springframework/samples/petclinic/rest/api/SpecialtiesApi",
+   "org/springframework/samples/petclinic/rest/api/UsersApi",
+   "org/springframework/samples/petclinic/rest/api/VetsApi",
+   "org/springframework/samples/petclinic/rest/api/VisitsApi",
+   "org/springframework/samples/petclinic/rest/controller/v1/OwnerRestControllerV1",
+   "org/springframework/samples/petclinic/rest/controller/v1/PetRestControllerV1",
+   "org/springframework/samples/petclinic/rest/controller/v1/PetTypeRestControllerV1",
+   "org/springframework/samples/petclinic/rest/controller/v1/SpecialtyRestControllerV1",
+   "org/springframework/samples/petclinic/rest/controller/v1/UserRestControllerV1",
+   "org/springframework/samples/petclinic/rest/controller/v1/VetRestControllerV1",
+   "org/springframework/samples/petclinic/rest/controller/v1/VisitRestControllerV1",
+   "org/springframework/samples/petclinic/rest/controller/v2/OwnerRestControllerV2",
+   "org/springframework/samples/petclinic/rest/controller/v2/PetRestControllerV2",
+   "org/springframework/samples/petclinic/service/ClinicServiceImpl",
+   "org/springframework/samples/petclinic/service/UserServiceImpl"
+  ],
+  "definition-phase": [
+   "org/springframework/samples/petclinic/PetClinicApplication",
+   "org/springframework/samples/petclinic/config/SwaggerConfig",
+   "org/springframework/samples/petclinic/model/BaseEntity",
+   "org/springframework/samples/petclinic/model/NamedEntity",
+   "org/springframework/samples/petclinic/model/Owner",
+   "org/springframework/samples/petclinic/model/Person",
+   "org/springframework/samples/petclinic/model/Pet",
+   "org/springframework/samples/petclinic/model/PetType",
+   "org/springframework/samples/petclinic/model/Role",
+   "org/springframework/samples/petclinic/model/Specialty",
+   "org/springframework/samples/petclinic/model/User",
+   "org/springframework/samples/petclinic/model/Vet",
+   "org/springframework/samples/petclinic/model/Visit",
+   "org/springframework/samples/petclinic/repository/jdbc/JdbcOwnerRepositoryImpl",
+   "org/springframework/samples/petclinic/repository/jdbc/JdbcPet",
+   "org/springframework/samples/petclinic/repository/jdbc/JdbcPetRepositoryImpl",
+   "org/springframework/samples/petclinic/repository/jdbc/JdbcPetTypeRepositoryImpl",
+   "org/springframework/samples/petclinic/repository/jdbc/JdbcSpecialtyRepositoryImpl",
+   "org/springframework/samples/petclinic/repository/jdbc/JdbcUserRepositoryImpl",
+   "org/springframework/samples/petclinic/repository/jdbc/JdbcVetRepositoryImpl",
+   "org/springframework/samples/petclinic/repository/jdbc/JdbcVisitRepositoryImpl",
+   "org/springframework/samples/petclinic/repository/jpa/JpaOwnerRepositoryImpl",
+   "org/springframework/samples/petclinic/repository/jpa/JpaPetRepositoryImpl",
+   "org/springframework/samples/petclinic/repository/jpa/JpaPetTypeRepositoryImpl",
+   "org/springframework/samples/petclinic/repository/jpa/JpaSpecialtyRepositoryImpl",
+   "org/springframework/samples/petclinic/repository/jpa/JpaUserRepositoryImpl",
+   "org/springframework/samples/petclinic/repository/jpa/JpaVetRepositoryImpl",
+   "org/springframework/samples/petclinic/repository/jpa/JpaVisitRepositoryImpl",
+   "org/springframework/samples/petclinic/repository/springdatajpa/PetRepositoryOverride",
+   "org/springframework/samples/petclinic/repository/springdatajpa/PetTypeRepositoryOverride",
+   "org/springframework/samples/petclinic/repository/springdatajpa/SpecialtyRepositoryOverride",
    "org/springframework/samples/petclinic/repository/springdatajpa/SpringDataOwnerRepository",
    "org/springframework/samples/petclinic/repository/springdatajpa/SpringDataPetRepository",
+   "org/springframework/samples/petclinic/repository/springdatajpa/SpringDataPetRepositoryImpl",
    "org/springframework/samples/petclinic/repository/springdatajpa/SpringDataPetTypeRepository",
+   "org/springframework/samples/petclinic/repository/springdatajpa/SpringDataPetTypeRepositoryImpl",
    "org/springframework/samples/petclinic/repository/springdatajpa/SpringDataSpecialtyRepository",
+   "org/springframework/samples/petclinic/repository/springdatajpa/SpringDataSpecialtyRepositoryImpl",
    "org/springframework/samples/petclinic/repository/springdatajpa/SpringDataUserRepository",
    "org/springframework/samples/petclinic/repository/springdatajpa/SpringDataVetRepository",
-   "org/springframework/samples/petclinic/repository/springdatajpa/SpringDataVisitRepository"
+   "org/springframework/samples/petclinic/repository/springdatajpa/SpringDataVisitRepository",
+   "org/springframework/samples/petclinic/repository/springdatajpa/SpringDataVisitRepositoryImpl",
+   "org/springframework/samples/petclinic/repository/springdatajpa/VisitRepositoryOverride",
+   "org/springframework/samples/petclinic/security/BasicAuthenticationConfig",
+   "org/springframework/samples/petclinic/security/DisableSecurityConfig"
   ],
   "runtime-extension": [
    "org/springframework/samples/petclinic/repository/jdbc/JdbcPetRowMapper",
@@ -28,23 +89,43 @@
    "org/springframework/samples/petclinic/repository/jdbc/JdbcVetRepositoryImpl$2",
    "org/springframework/samples/petclinic/repository/jdbc/JdbcVisitRepositoryImpl$JdbcVisitRowMapperExt",
    "org/springframework/samples/petclinic/repository/jdbc/JdbcVisitRowMapper",
-   "org/springframework/samples/petclinic/rest/validation/PetAgeValidator"
-  ],
-  "unclassified": [
-   "org/springframework/samples/petclinic/PetClinicApplication"
+   "org/springframework/samples/petclinic/rest/advice/ExceptionControllerAdvice",
+   "org/springframework/samples/petclinic/rest/validation/PetAgeValidator",
+   "org/springframework/samples/petclinic/util/CallMonitoringAspect"
   ]
  },
  "framework_extension_types": [
+  "jakarta/persistence/Entity",
+  "jakarta/persistence/MappedSuperclass",
+  "jakarta/transaction/Transactional",
   "jakarta/validation/ConstraintValidator",
+  "org/aspectj/lang/annotation/Aspect",
+  "org/springframework/beans/factory/annotation/Autowired",
+  "org/springframework/boot/autoconfigure/EnableAutoConfiguration",
+  "org/springframework/boot/sql/init/dependency/DependsOnDatabaseInitialization",
   "org/springframework/boot/web/servlet/support/SpringBootServletInitializer",
+  "org/springframework/context/annotation/Bean",
+  "org/springframework/context/annotation/ComponentScan",
+  "org/springframework/context/annotation/Conditional",
+  "org/springframework/context/annotation/Configuration",
+  "org/springframework/context/annotation/Import",
   "org/springframework/data/repository/Repository",
   "org/springframework/jdbc/core/ResultSetExtractor",
-  "org/springframework/jdbc/core/RowMapper"
+  "org/springframework/jdbc/core/RowMapper",
+  "org/springframework/jmx/export/annotation/ManagedAttribute",
+  "org/springframework/jmx/export/annotation/ManagedOperation",
+  "org/springframework/jmx/export/annotation/ManagedResource",
+  "org/springframework/security/access/prepost/PreAuthorize",
+  "org/springframework/transaction/annotation/Transactional",
+  "org/springframework/validation/annotation/Validated",
+  "org/springframework/web/WebApplicationInitializer",
+  "org/springframework/web/bind/annotation/ControllerAdvice",
+  "org/springframework/web/bind/annotation/ExceptionHandler"
  ],
  "decision_points": {
   "free": 1,
   "constrained": 6,
-  "fixed": 40,
+  "fixed": 41,
   "free_keys": [
    "springdoc.enable-extra-schemas"
   ]
@@ -71,6 +152,7 @@
   "spring.h2.console.enabled",
   "spring.http.converters.preferred-json-mapper",
   "spring.jmx.enabled",
+  "spring.jpa.open-in-view",
   "spring.jta.enabled",
   "spring.main.web-application-type",
   "spring.mvc.formcontent.filter.enabled",
@@ -111,7 +193,7 @@
   "org/springframework/boot/actuate/autoconfigure/logging/LoggersEndpointAutoConfiguration$OnEnabledLoggingSystemCondition": 1,
   "org/springframework/boot/actuate/autoconfigure/startup/StartupEndpointAutoConfiguration$ApplicationStartupCondition": 1,
   "org/springframework/boot/actuate/autoconfigure/web/server/OnManagementPortCondition": 9,
-  "org/springframework/boot/autoconfigure/condition/OnBeanCondition": 4,
+  "org/springframework/boot/autoconfigure/condition/OnBeanCondition": 5,
   "org/springframework/boot/autoconfigure/condition/OnExpressionCondition": 4,
   "org/springframework/boot/autoconfigure/condition/OnJndiCondition": 1,
   "org/springframework/boot/autoconfigure/context/MessageSourceAutoConfiguration$ResourceBundleCondition": 1,
@@ -155,7 +237,7 @@
   "org/springframework/security/config/annotation/web/configuration/SpringWebMvcImportSelector": 1,
   "org/springframework/transaction/annotation/TransactionManagementConfigurationSelector": 2
  },
- "bean_candidates": 656,
+ "bean_candidates": 670,
  "application_bean_candidates": 43,
  "operations": [
   {
@@ -166,31 +248,20 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/springframework/beans/factory/annotation/Value",
-    "framework": "spring-framework",
+    "name": "jakarta/servlet/http/HttpServletResponse",
+    "framework": "jakarta-ee",
     "where": {
      "class": "org/springframework/samples/petclinic/rest/controller/v1/RootRestControllerV1",
-     "member": "servletContextPath"
+     "member": "redirectToSwagger(Ljakarta/servlet/http/HttpServletResponse;)V"
     }
    },
-   "blocker_count": 15,
-   "closure_methods": 38,
+   "blocker_count": 1,
+   "closure_methods": 34,
    "blockers": [
-    "framework-type org/springframework/beans/factory/annotation/Value",
-    "framework-type jakarta/servlet/http/HttpServletResponse",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/servlet/http/HttpServletResponse"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/servlet/http/HttpServletResponse"
    ]
   },
   {
@@ -201,47 +272,24 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/transaction/Transactional",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/OwnerMapper"
+     "class": "org/springframework/samples/petclinic/rest/controller/v1/OwnerRestControllerV1",
+     "member": "deleteOwner(Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;"
     }
    },
-   "blocker_count": 32,
-   "closure_methods": 143,
+   "blocker_count": 3,
+   "closure_methods": 139,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
     "framework-type jakarta/transaction/Transactional",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type jakarta/persistence/OneToMany",
-    "framework-type jakarta/persistence/CascadeType",
-    "framework-type jakarta/persistence/FetchType",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type org/springframework/context/annotation/Profile",
-    "framework-type jakarta/persistence/ManyToOne",
-    "framework-type jakarta/persistence/JoinColumn",
     "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type jakarta/persistence/Query",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/Query"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/transaction/Transactional",
+    "framework-type jakarta/persistence/EntityManager",
+    "framework-type jakarta/persistence/Query"
    ]
   },
   {
@@ -252,46 +300,22 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/persistence/EntityManager",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/PetMapper"
+     "class": "org/springframework/samples/petclinic/repository/jpa/JpaPetRepositoryImpl",
+     "member": "em"
     }
    },
-   "blocker_count": 31,
-   "closure_methods": 154,
+   "blocker_count": 2,
+   "closure_methods": 150,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type jakarta/persistence/ManyToOne",
-    "framework-type jakarta/persistence/CascadeType",
-    "framework-type jakarta/persistence/JoinColumn",
-    "framework-type jakarta/persistence/OneToMany",
-    "framework-type jakarta/persistence/FetchType",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type org/springframework/context/annotation/Profile",
     "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type jakarta/persistence/Query",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/Query"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/persistence/EntityManager",
+    "framework-type jakarta/persistence/Query"
    ]
   },
   {
@@ -302,47 +326,24 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/transaction/Transactional",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/PetTypeMapper"
+     "class": "org/springframework/samples/petclinic/rest/controller/v1/PetTypeRestControllerV1",
+     "member": "deletePetType(Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;"
     }
    },
-   "blocker_count": 32,
-   "closure_methods": 114,
+   "blocker_count": 3,
+   "closure_methods": 110,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
     "framework-type jakarta/transaction/Transactional",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type org/springframework/context/annotation/Profile",
-    "framework-type jakarta/persistence/ManyToOne",
-    "framework-type jakarta/persistence/CascadeType",
-    "framework-type jakarta/persistence/JoinColumn",
-    "framework-type jakarta/persistence/OneToMany",
-    "framework-type jakarta/persistence/FetchType",
     "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type jakarta/persistence/Query",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/Query"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/transaction/Transactional",
+    "framework-type jakarta/persistence/EntityManager",
+    "framework-type jakarta/persistence/Query"
    ]
   },
   {
@@ -353,42 +354,24 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/transaction/Transactional",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/SpecialtyMapper"
+     "class": "org/springframework/samples/petclinic/rest/controller/v1/SpecialtyRestControllerV1",
+     "member": "deleteSpecialty(Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;"
     }
    },
-   "blocker_count": 27,
-   "closure_methods": 82,
+   "blocker_count": 3,
+   "closure_methods": 78,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
     "framework-type jakarta/transaction/Transactional",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type org/springframework/context/annotation/Profile",
     "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type jakarta/persistence/Query",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/Query"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/transaction/Transactional",
+    "framework-type jakarta/persistence/EntityManager",
+    "framework-type jakarta/persistence/Query"
    ]
   },
   {
@@ -399,46 +382,24 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/transaction/Transactional",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/VetMapper"
+     "class": "org/springframework/samples/petclinic/rest/controller/v1/VetRestControllerV1",
+     "member": "deleteVet(Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;"
     }
    },
-   "blocker_count": 31,
-   "closure_methods": 101,
+   "blocker_count": 3,
+   "closure_methods": 97,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
     "framework-type jakarta/transaction/Transactional",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type jakarta/persistence/ManyToMany",
-    "framework-type jakarta/persistence/FetchType",
-    "framework-type jakarta/persistence/JoinTable",
-    "framework-type jakarta/persistence/JoinColumn",
-    "framework-type org/springframework/stereotype/Service",
     "framework-type jakarta/xml/bind/annotation/XmlElement",
-    "framework-type org/springframework/context/annotation/Profile",
-    "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/EntityManager"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/transaction/Transactional",
+    "framework-type jakarta/xml/bind/annotation/XmlElement",
+    "framework-type jakarta/persistence/EntityManager"
    ]
   },
   {
@@ -449,46 +410,22 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/transaction/Transactional",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/VisitMapper"
+     "class": "org/springframework/samples/petclinic/rest/controller/v1/VisitRestControllerV1",
+     "member": "deleteVisit(Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;"
     }
    },
-   "blocker_count": 31,
-   "closure_methods": 127,
+   "blocker_count": 2,
+   "closure_methods": 123,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
     "framework-type jakarta/transaction/Transactional",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/ManyToOne",
-    "framework-type jakarta/persistence/CascadeType",
-    "framework-type jakarta/persistence/JoinColumn",
-    "framework-type jakarta/persistence/OneToMany",
-    "framework-type jakarta/persistence/FetchType",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type org/springframework/context/annotation/Profile",
-    "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/EntityManager"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/transaction/Transactional",
+    "framework-type jakarta/persistence/EntityManager"
    ]
   },
   {
@@ -499,48 +436,22 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/persistence/EntityManager",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/OwnerMapper"
+     "class": "org/springframework/samples/petclinic/repository/jpa/JpaOwnerRepositoryImpl",
+     "member": "em"
     }
    },
-   "blocker_count": 33,
-   "closure_methods": 189,
+   "blocker_count": 2,
+   "closure_methods": 185,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type org/springframework/stereotype/Component",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type jakarta/persistence/OneToMany",
-    "framework-type jakarta/persistence/CascadeType",
-    "framework-type jakarta/persistence/FetchType",
-    "framework-type org/springframework/context/annotation/Profile",
     "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type jakarta/persistence/Query",
-    "framework-type jakarta/persistence/ManyToOne",
-    "framework-type jakarta/persistence/JoinColumn",
-    "framework-type org/mapstruct/Mapping",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/Query"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/persistence/EntityManager",
+    "framework-type jakarta/persistence/Query"
    ]
   },
   {
@@ -551,48 +462,22 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/persistence/EntityManager",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/OwnerMapper"
+     "class": "org/springframework/samples/petclinic/repository/jpa/JpaOwnerRepositoryImpl",
+     "member": "em"
     }
    },
-   "blocker_count": 33,
-   "closure_methods": 184,
+   "blocker_count": 2,
+   "closure_methods": 180,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type jakarta/persistence/OneToMany",
-    "framework-type jakarta/persistence/CascadeType",
-    "framework-type jakarta/persistence/FetchType",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type org/springframework/stereotype/Component",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type jakarta/persistence/ManyToOne",
-    "framework-type jakarta/persistence/JoinColumn",
-    "framework-type org/springframework/context/annotation/Profile",
     "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type jakarta/persistence/Query",
-    "framework-type org/mapstruct/Mapping",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/Query"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/persistence/EntityManager",
+    "framework-type jakarta/persistence/Query"
    ]
   },
   {
@@ -603,48 +488,22 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/persistence/EntityManager",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/OwnerMapper"
+     "class": "org/springframework/samples/petclinic/repository/jpa/JpaOwnerRepositoryImpl",
+     "member": "em"
     }
    },
-   "blocker_count": 33,
-   "closure_methods": 166,
+   "blocker_count": 2,
+   "closure_methods": 162,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type jakarta/persistence/OneToMany",
-    "framework-type jakarta/persistence/CascadeType",
-    "framework-type jakarta/persistence/FetchType",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type jakarta/persistence/ManyToOne",
-    "framework-type jakarta/persistence/JoinColumn",
-    "framework-type org/mapstruct/Mapping",
-    "framework-type org/springframework/stereotype/Component",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type org/springframework/context/annotation/Profile",
     "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type jakarta/persistence/Query",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/Query"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/persistence/EntityManager",
+    "framework-type jakarta/persistence/Query"
    ]
   },
   {
@@ -655,48 +514,22 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/persistence/EntityManager",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/PetMapper"
+     "class": "org/springframework/samples/petclinic/repository/jpa/JpaPetRepositoryImpl",
+     "member": "em"
     }
    },
-   "blocker_count": 33,
-   "closure_methods": 153,
+   "blocker_count": 2,
+   "closure_methods": 149,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type org/springframework/stereotype/Component",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type jakarta/persistence/ManyToOne",
-    "framework-type jakarta/persistence/CascadeType",
-    "framework-type jakarta/persistence/JoinColumn",
-    "framework-type jakarta/persistence/OneToMany",
-    "framework-type jakarta/persistence/FetchType",
-    "framework-type org/springframework/context/annotation/Profile",
     "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type jakarta/persistence/Query",
-    "framework-type org/mapstruct/Mapping",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/Query"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/persistence/EntityManager",
+    "framework-type jakarta/persistence/Query"
    ]
   },
   {
@@ -707,48 +540,22 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/persistence/EntityManager",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/PetMapper"
+     "class": "org/springframework/samples/petclinic/repository/jpa/JpaPetRepositoryImpl",
+     "member": "em"
     }
    },
-   "blocker_count": 33,
-   "closure_methods": 169,
+   "blocker_count": 2,
+   "closure_methods": 165,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type jakarta/persistence/ManyToOne",
-    "framework-type jakarta/persistence/CascadeType",
-    "framework-type jakarta/persistence/JoinColumn",
-    "framework-type jakarta/persistence/OneToMany",
-    "framework-type jakarta/persistence/FetchType",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type org/mapstruct/Mapping",
-    "framework-type org/springframework/stereotype/Component",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type org/springframework/context/annotation/Profile",
     "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type jakarta/persistence/Query",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/Query"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/persistence/EntityManager",
+    "framework-type jakarta/persistence/Query"
    ]
   },
   {
@@ -759,42 +566,22 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/persistence/EntityManager",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/PetTypeMapper"
+     "class": "org/springframework/samples/petclinic/repository/jpa/JpaPetTypeRepositoryImpl",
+     "member": "em"
     }
    },
-   "blocker_count": 27,
-   "closure_methods": 79,
+   "blocker_count": 2,
+   "closure_methods": 75,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type org/springframework/stereotype/Component",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type org/springframework/context/annotation/Profile",
     "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type jakarta/persistence/Query",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/Query"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/persistence/EntityManager",
+    "framework-type jakarta/persistence/Query"
    ]
   },
   {
@@ -805,41 +592,20 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/persistence/EntityManager",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/PetTypeMapper"
+     "class": "org/springframework/samples/petclinic/repository/jpa/JpaPetTypeRepositoryImpl",
+     "member": "em"
     }
    },
-   "blocker_count": 26,
-   "closure_methods": 80,
+   "blocker_count": 1,
+   "closure_methods": 76,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type org/springframework/stereotype/Component",
-    "framework-type org/springframework/context/annotation/Profile",
-    "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/EntityManager"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/persistence/EntityManager"
    ]
   },
   {
@@ -850,42 +616,22 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/persistence/EntityManager",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/SpecialtyMapper"
+     "class": "org/springframework/samples/petclinic/repository/jpa/JpaSpecialtyRepositoryImpl",
+     "member": "em"
     }
    },
-   "blocker_count": 27,
-   "closure_methods": 79,
+   "blocker_count": 2,
+   "closure_methods": 75,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type org/springframework/stereotype/Component",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type org/springframework/context/annotation/Profile",
     "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type jakarta/persistence/Query",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/Query"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/persistence/EntityManager",
+    "framework-type jakarta/persistence/Query"
    ]
   },
   {
@@ -896,41 +642,20 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/persistence/EntityManager",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/SpecialtyMapper"
+     "class": "org/springframework/samples/petclinic/repository/jpa/JpaSpecialtyRepositoryImpl",
+     "member": "em"
     }
    },
-   "blocker_count": 26,
-   "closure_methods": 80,
+   "blocker_count": 1,
+   "closure_methods": 76,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type org/springframework/stereotype/Component",
-    "framework-type org/springframework/context/annotation/Profile",
-    "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/EntityManager"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/persistence/EntityManager"
    ]
   },
   {
@@ -941,53 +666,34 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "org/springframework/data/domain/Sort",
+    "framework": "spring-data",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/OwnerMapper"
+     "class": "org/springframework/samples/petclinic/rest/controller/v2/OwnerRestControllerV2",
+     "member": "listOwnersPage(Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;",
+     "line": 38,
+     "pc": 47
     }
    },
-   "blocker_count": 38,
-   "closure_methods": 200,
+   "blocker_count": 7,
+   "closure_methods": 196,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
     "framework-type org/springframework/data/domain/Sort",
     "framework-type org/springframework/data/domain/PageRequest",
     "framework-type org/springframework/data/domain/Pageable",
     "framework-type org/springframework/data/domain/Page",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type org/springframework/context/annotation/Profile",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type jakarta/persistence/OneToMany",
-    "framework-type jakarta/persistence/CascadeType",
-    "framework-type jakarta/persistence/FetchType",
     "framework-type org/springframework/data/domain/PageImpl",
     "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type jakarta/persistence/Query",
-    "framework-type org/springframework/stereotype/Component",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type jakarta/persistence/ManyToOne",
-    "framework-type jakarta/persistence/JoinColumn",
-    "framework-type org/mapstruct/Mapping",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/Query"
+   ],
+   "own_blockers": [
+    "framework-type org/springframework/data/domain/Sort",
+    "framework-type org/springframework/data/domain/PageRequest",
+    "framework-type org/springframework/data/domain/Pageable",
+    "framework-type org/springframework/data/domain/Page",
+    "framework-type org/springframework/data/domain/PageImpl",
+    "framework-type jakarta/persistence/EntityManager",
+    "framework-type jakarta/persistence/Query"
    ]
   },
   {
@@ -998,53 +704,34 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "org/springframework/data/domain/Sort",
+    "framework": "spring-data",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/PetMapper"
+     "class": "org/springframework/samples/petclinic/rest/controller/v2/PetRestControllerV2",
+     "member": "listPetsPage(Ljava/lang/Integer;Ljava/lang/Integer;)Lorg/springframework/http/ResponseEntity;",
+     "line": 37,
+     "pc": 44
     }
    },
-   "blocker_count": 38,
-   "closure_methods": 166,
+   "blocker_count": 7,
+   "closure_methods": 162,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
     "framework-type org/springframework/data/domain/Sort",
     "framework-type org/springframework/data/domain/PageRequest",
     "framework-type org/springframework/data/domain/Pageable",
     "framework-type org/springframework/data/domain/Page",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type org/springframework/context/annotation/Profile",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type jakarta/persistence/OneToMany",
-    "framework-type jakarta/persistence/CascadeType",
-    "framework-type jakarta/persistence/FetchType",
-    "framework-type jakarta/persistence/ManyToOne",
-    "framework-type jakarta/persistence/JoinColumn",
     "framework-type org/springframework/data/domain/PageImpl",
     "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type jakarta/persistence/Query",
-    "framework-type org/springframework/stereotype/Component",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type org/mapstruct/Mapping",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/Query"
+   ],
+   "own_blockers": [
+    "framework-type org/springframework/data/domain/Sort",
+    "framework-type org/springframework/data/domain/PageRequest",
+    "framework-type org/springframework/data/domain/Pageable",
+    "framework-type org/springframework/data/domain/Page",
+    "framework-type org/springframework/data/domain/PageImpl",
+    "framework-type jakarta/persistence/EntityManager",
+    "framework-type jakarta/persistence/Query"
    ]
   },
   {
@@ -1055,47 +742,24 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/persistence/EntityManager",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/VetMapper"
+     "class": "org/springframework/samples/petclinic/repository/jpa/JpaVetRepositoryImpl",
+     "member": "em"
     }
    },
-   "blocker_count": 32,
-   "closure_methods": 108,
+   "blocker_count": 3,
+   "closure_methods": 104,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type org/springframework/stereotype/Component",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type jakarta/persistence/ManyToMany",
-    "framework-type jakarta/persistence/FetchType",
-    "framework-type jakarta/persistence/JoinTable",
-    "framework-type jakarta/persistence/JoinColumn",
-    "framework-type org/springframework/context/annotation/Profile",
     "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
     "framework-type jakarta/persistence/Query",
-    "framework-type jakarta/xml/bind/annotation/XmlElement",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/xml/bind/annotation/XmlElement"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/persistence/EntityManager",
+    "framework-type jakarta/persistence/Query",
+    "framework-type jakarta/xml/bind/annotation/XmlElement"
    ]
   },
   {
@@ -1106,46 +770,22 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/xml/bind/annotation/XmlElement",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/VetMapper"
+     "class": "org/springframework/samples/petclinic/model/Vet",
+     "member": "getSpecialties()Ljava/util/List;"
     }
    },
-   "blocker_count": 31,
-   "closure_methods": 109,
+   "blocker_count": 2,
+   "closure_methods": 105,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type jakarta/persistence/ManyToMany",
-    "framework-type jakarta/persistence/FetchType",
-    "framework-type jakarta/persistence/JoinTable",
-    "framework-type jakarta/persistence/JoinColumn",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type org/springframework/stereotype/Component",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
     "framework-type jakarta/xml/bind/annotation/XmlElement",
-    "framework-type org/springframework/context/annotation/Profile",
-    "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/EntityManager"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/xml/bind/annotation/XmlElement",
+    "framework-type jakarta/persistence/EntityManager"
    ]
   },
   {
@@ -1156,48 +796,22 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/persistence/EntityManager",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/VisitMapper"
+     "class": "org/springframework/samples/petclinic/repository/jpa/JpaVisitRepositoryImpl",
+     "member": "em"
     }
    },
-   "blocker_count": 33,
-   "closure_methods": 125,
+   "blocker_count": 2,
+   "closure_methods": 121,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type org/springframework/stereotype/Component",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/ManyToOne",
-    "framework-type jakarta/persistence/CascadeType",
-    "framework-type jakarta/persistence/JoinColumn",
-    "framework-type jakarta/persistence/OneToMany",
-    "framework-type jakarta/persistence/FetchType",
-    "framework-type org/springframework/context/annotation/Profile",
     "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type jakarta/persistence/Query",
-    "framework-type org/mapstruct/Mapping",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/Query"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/persistence/EntityManager",
+    "framework-type jakarta/persistence/Query"
    ]
   },
   {
@@ -1208,47 +822,20 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/persistence/EntityManager",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/VisitMapper"
+     "class": "org/springframework/samples/petclinic/repository/jpa/JpaVisitRepositoryImpl",
+     "member": "em"
     }
    },
-   "blocker_count": 32,
-   "closure_methods": 126,
+   "blocker_count": 1,
+   "closure_methods": 122,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/ManyToOne",
-    "framework-type jakarta/persistence/CascadeType",
-    "framework-type jakarta/persistence/JoinColumn",
-    "framework-type jakarta/persistence/OneToMany",
-    "framework-type jakarta/persistence/FetchType",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type org/mapstruct/Mapping",
-    "framework-type org/springframework/stereotype/Component",
-    "framework-type org/springframework/context/annotation/Profile",
-    "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/EntityManager"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/persistence/EntityManager"
    ]
   },
   {
@@ -1259,48 +846,20 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/persistence/EntityManager",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/OwnerMapper"
+     "class": "org/springframework/samples/petclinic/repository/jpa/JpaOwnerRepositoryImpl",
+     "member": "em"
     }
    },
-   "blocker_count": 33,
-   "closure_methods": 180,
+   "blocker_count": 1,
+   "closure_methods": 176,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type jakarta/persistence/OneToMany",
-    "framework-type jakarta/persistence/CascadeType",
-    "framework-type jakarta/persistence/FetchType",
-    "framework-type org/mapstruct/Mappings",
-    "framework-type org/mapstruct/Mapping",
-    "framework-type org/springframework/stereotype/Component",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type org/springframework/context/annotation/Profile",
-    "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type jakarta/persistence/ManyToOne",
-    "framework-type jakarta/persistence/JoinColumn",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/EntityManager"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/persistence/EntityManager"
    ]
   },
   {
@@ -1311,49 +870,22 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/persistence/EntityManager",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/OwnerMapper"
+     "class": "org/springframework/samples/petclinic/repository/jpa/JpaPetRepositoryImpl",
+     "member": "em"
     }
    },
-   "blocker_count": 34,
-   "closure_methods": 192,
+   "blocker_count": 2,
+   "closure_methods": 188,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type jakarta/persistence/OneToMany",
-    "framework-type jakarta/persistence/CascadeType",
-    "framework-type jakarta/persistence/FetchType",
-    "framework-type jakarta/persistence/ManyToOne",
-    "framework-type jakarta/persistence/JoinColumn",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type org/mapstruct/Mappings",
-    "framework-type org/mapstruct/Mapping",
-    "framework-type org/springframework/stereotype/Component",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type org/springframework/context/annotation/Profile",
     "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type jakarta/persistence/Query",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/Query"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/persistence/EntityManager",
+    "framework-type jakarta/persistence/Query"
    ]
   },
   {
@@ -1364,48 +896,20 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/persistence/EntityManager",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/OwnerMapper"
+     "class": "org/springframework/samples/petclinic/repository/jpa/JpaVisitRepositoryImpl",
+     "member": "em"
     }
    },
-   "blocker_count": 33,
-   "closure_methods": 126,
+   "blocker_count": 1,
+   "closure_methods": 122,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type jakarta/persistence/ManyToOne",
-    "framework-type jakarta/persistence/CascadeType",
-    "framework-type jakarta/persistence/JoinColumn",
-    "framework-type jakarta/persistence/OneToMany",
-    "framework-type jakarta/persistence/FetchType",
-    "framework-type org/mapstruct/Mappings",
-    "framework-type org/mapstruct/Mapping",
-    "framework-type org/springframework/stereotype/Component",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type org/springframework/context/annotation/Profile",
-    "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/EntityManager"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/persistence/EntityManager"
    ]
   },
   {
@@ -1416,42 +920,20 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/persistence/EntityManager",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/PetTypeMapper"
+     "class": "org/springframework/samples/petclinic/repository/jpa/JpaPetTypeRepositoryImpl",
+     "member": "em"
     }
    },
-   "blocker_count": 27,
-   "closure_methods": 86,
+   "blocker_count": 1,
+   "closure_methods": 82,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type org/mapstruct/Mapping",
-    "framework-type org/springframework/stereotype/Component",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type org/springframework/context/annotation/Profile",
-    "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/EntityManager"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/persistence/EntityManager"
    ]
   },
   {
@@ -1462,41 +944,20 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/persistence/EntityManager",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/SpecialtyMapper"
+     "class": "org/springframework/samples/petclinic/repository/jpa/JpaSpecialtyRepositoryImpl",
+     "member": "em"
     }
    },
-   "blocker_count": 26,
-   "closure_methods": 82,
+   "blocker_count": 1,
+   "closure_methods": 78,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type org/springframework/stereotype/Component",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type org/springframework/context/annotation/Profile",
-    "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/EntityManager"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/persistence/EntityManager"
    ]
   },
   {
@@ -1507,49 +968,20 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/persistence/EntityManager",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/UserMapper"
+     "class": "org/springframework/samples/petclinic/repository/jpa/JpaUserRepositoryImpl",
+     "member": "em"
     }
    },
-   "blocker_count": 34,
-   "closure_methods": 104,
+   "blocker_count": 1,
+   "closure_methods": 100,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/OneToMany",
-    "framework-type jakarta/persistence/CascadeType",
-    "framework-type jakarta/persistence/FetchType",
-    "framework-type org/springframework/stereotype/Component",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/UniqueConstraint",
-    "framework-type jakarta/persistence/ManyToOne",
-    "framework-type jakarta/persistence/JoinColumn",
-    "framework-type org/springframework/context/annotation/Profile",
-    "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type org/mapstruct/Mappings",
-    "framework-type org/mapstruct/Mapping",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/EntityManager"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/persistence/EntityManager"
    ]
   },
   {
@@ -1560,47 +992,24 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/xml/bind/annotation/XmlElement",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/VetMapper"
+     "class": "org/springframework/samples/petclinic/model/Vet",
+     "member": "getSpecialties()Ljava/util/List;"
     }
    },
-   "blocker_count": 32,
-   "closure_methods": 119,
+   "blocker_count": 3,
+   "closure_methods": 115,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type jakarta/persistence/ManyToMany",
-    "framework-type jakarta/persistence/FetchType",
-    "framework-type jakarta/persistence/JoinTable",
-    "framework-type jakarta/persistence/JoinColumn",
-    "framework-type org/springframework/stereotype/Component",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
     "framework-type jakarta/xml/bind/annotation/XmlElement",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type org/springframework/context/annotation/Profile",
     "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type jakarta/persistence/TypedQuery",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/TypedQuery"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/xml/bind/annotation/XmlElement",
+    "framework-type jakarta/persistence/EntityManager",
+    "framework-type jakarta/persistence/TypedQuery"
    ]
   },
   {
@@ -1611,47 +1020,20 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/persistence/EntityManager",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/VisitMapper"
+     "class": "org/springframework/samples/petclinic/repository/jpa/JpaVisitRepositoryImpl",
+     "member": "em"
     }
    },
-   "blocker_count": 32,
-   "closure_methods": 121,
+   "blocker_count": 1,
+   "closure_methods": 117,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/ManyToOne",
-    "framework-type jakarta/persistence/CascadeType",
-    "framework-type jakarta/persistence/JoinColumn",
-    "framework-type jakarta/persistence/OneToMany",
-    "framework-type jakarta/persistence/FetchType",
-    "framework-type org/mapstruct/Mapping",
-    "framework-type org/springframework/stereotype/Component",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type org/springframework/context/annotation/Profile",
-    "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/EntityManager"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/persistence/EntityManager"
    ]
   },
   {
@@ -1662,48 +1044,22 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/persistence/EntityManager",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/OwnerMapper"
+     "class": "org/springframework/samples/petclinic/repository/jpa/JpaOwnerRepositoryImpl",
+     "member": "em"
     }
    },
-   "blocker_count": 33,
-   "closure_methods": 201,
+   "blocker_count": 2,
+   "closure_methods": 197,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type jakarta/persistence/OneToMany",
-    "framework-type jakarta/persistence/CascadeType",
-    "framework-type jakarta/persistence/FetchType",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type org/springframework/stereotype/Component",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type org/springframework/context/annotation/Profile",
     "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type jakarta/persistence/ManyToOne",
-    "framework-type jakarta/persistence/JoinColumn",
-    "framework-type jakarta/persistence/Query",
-    "framework-type org/mapstruct/Mapping",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/Query"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/persistence/EntityManager",
+    "framework-type jakarta/persistence/Query"
    ]
   },
   {
@@ -1714,47 +1070,22 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/persistence/EntityManager",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/OwnerMapper"
+     "class": "org/springframework/samples/petclinic/repository/jpa/JpaPetRepositoryImpl",
+     "member": "em"
     }
    },
-   "blocker_count": 32,
-   "closure_methods": 162,
+   "blocker_count": 2,
+   "closure_methods": 158,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type jakarta/persistence/ManyToOne",
-    "framework-type jakarta/persistence/CascadeType",
-    "framework-type jakarta/persistence/JoinColumn",
-    "framework-type jakarta/persistence/OneToMany",
-    "framework-type jakarta/persistence/FetchType",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type org/springframework/stereotype/Component",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type org/springframework/context/annotation/Profile",
     "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type jakarta/persistence/Query",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/Query"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/persistence/EntityManager",
+    "framework-type jakarta/persistence/Query"
    ]
   },
   {
@@ -1765,48 +1096,22 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/persistence/EntityManager",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/PetMapper"
+     "class": "org/springframework/samples/petclinic/repository/jpa/JpaPetRepositoryImpl",
+     "member": "em"
     }
    },
-   "blocker_count": 33,
-   "closure_methods": 184,
+   "blocker_count": 2,
+   "closure_methods": 180,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type jakarta/persistence/ManyToOne",
-    "framework-type jakarta/persistence/CascadeType",
-    "framework-type jakarta/persistence/JoinColumn",
-    "framework-type jakarta/persistence/OneToMany",
-    "framework-type jakarta/persistence/FetchType",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type org/springframework/stereotype/Component",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type org/mapstruct/Mapping",
-    "framework-type org/springframework/context/annotation/Profile",
     "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type jakarta/persistence/Query",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/Query"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/persistence/EntityManager",
+    "framework-type jakarta/persistence/Query"
    ]
   },
   {
@@ -1817,41 +1122,20 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/persistence/EntityManager",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/PetTypeMapper"
+     "class": "org/springframework/samples/petclinic/repository/jpa/JpaPetTypeRepositoryImpl",
+     "member": "em"
     }
    },
-   "blocker_count": 26,
-   "closure_methods": 85,
+   "blocker_count": 1,
+   "closure_methods": 81,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type org/springframework/stereotype/Component",
-    "framework-type org/springframework/context/annotation/Profile",
-    "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/EntityManager"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/persistence/EntityManager"
    ]
   },
   {
@@ -1862,41 +1146,20 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/persistence/EntityManager",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/SpecialtyMapper"
+     "class": "org/springframework/samples/petclinic/repository/jpa/JpaSpecialtyRepositoryImpl",
+     "member": "em"
     }
    },
-   "blocker_count": 26,
-   "closure_methods": 85,
+   "blocker_count": 1,
+   "closure_methods": 81,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type org/springframework/stereotype/Component",
-    "framework-type org/springframework/context/annotation/Profile",
-    "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/EntityManager"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/persistence/EntityManager"
    ]
   },
   {
@@ -1907,47 +1170,24 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/xml/bind/annotation/XmlElement",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/VetMapper"
+     "class": "org/springframework/samples/petclinic/model/Vet",
+     "member": "getSpecialties()Ljava/util/List;"
     }
    },
-   "blocker_count": 32,
-   "closure_methods": 127,
+   "blocker_count": 3,
+   "closure_methods": 123,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type jakarta/persistence/ManyToMany",
-    "framework-type jakarta/persistence/FetchType",
-    "framework-type jakarta/persistence/JoinTable",
-    "framework-type jakarta/persistence/JoinColumn",
-    "framework-type org/springframework/stereotype/Service",
     "framework-type jakarta/xml/bind/annotation/XmlElement",
-    "framework-type org/springframework/stereotype/Component",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type org/springframework/context/annotation/Profile",
     "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type jakarta/persistence/TypedQuery",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/TypedQuery"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/xml/bind/annotation/XmlElement",
+    "framework-type jakarta/persistence/EntityManager",
+    "framework-type jakarta/persistence/TypedQuery"
    ]
   },
   {
@@ -1958,47 +1198,20 @@
    "closes": false,
    "first_blocker": {
     "kind": "framework-type",
-    "name": "org/mapstruct/Mapper",
-    "framework": "mapstruct",
+    "name": "jakarta/persistence/EntityManager",
+    "framework": "jakarta-ee",
     "where": {
-     "class": "org/springframework/samples/petclinic/mapper/VisitMapper"
+     "class": "org/springframework/samples/petclinic/repository/jpa/JpaVisitRepositoryImpl",
+     "member": "em"
     }
    },
-   "blocker_count": 32,
-   "closure_methods": 138,
+   "blocker_count": 1,
+   "closure_methods": 134,
    "blockers": [
-    "framework-type org/mapstruct/Mapper",
-    "framework-type jakarta/persistence/MappedSuperclass",
-    "framework-type jakarta/persistence/Id",
-    "framework-type jakarta/persistence/GeneratedValue",
-    "framework-type jakarta/persistence/GenerationType",
-    "framework-type jakarta/persistence/Entity",
-    "framework-type jakarta/persistence/Table",
-    "framework-type jakarta/persistence/Column",
-    "framework-type jakarta/persistence/ManyToOne",
-    "framework-type jakarta/persistence/CascadeType",
-    "framework-type jakarta/persistence/JoinColumn",
-    "framework-type jakarta/persistence/OneToMany",
-    "framework-type jakarta/persistence/FetchType",
-    "framework-type org/springframework/stereotype/Service",
-    "framework-type org/mapstruct/Mapping",
-    "framework-type org/springframework/stereotype/Component",
-    "framework-type org/springframework/context/annotation/Profile",
-    "framework-type jakarta/persistence/EntityManager",
-    "framework-type jakarta/persistence/PersistenceContext",
-    "framework-type org/slf4j/Logger",
-    "framework-member org/springframework/dao/DataIntegrityViolationException.getMessage()Ljava/lang/String;",
-    "framework-type org/slf4j/LoggerFactory",
-    "framework-type org/springframework/context/annotation/Configuration",
-    "framework-type org/springframework/boot/autoconfigure/condition/ConditionalOnProperty",
-    "framework-type org/springframework/beans/factory/annotation/Autowired",
-    "framework-type org/springframework/context/annotation/Bean",
-    "framework-type org/springframework/security/config/annotation/web/HttpSecurityBuilder",
-    "framework-type io/swagger/v3/oas/models/OpenAPI",
-    "framework-type io/swagger/v3/oas/models/Components",
-    "framework-type io/swagger/v3/oas/models/info/Info",
-    "framework-type io/swagger/v3/oas/models/info/License",
-    "framework-type io/swagger/v3/oas/models/info/Contact"
+    "framework-type jakarta/persistence/EntityManager"
+   ],
+   "own_blockers": [
+    "framework-type jakarta/persistence/EntityManager"
    ]
   }
  ],
@@ -2063,6 +1276,8 @@
   "org/aspectj/lang/ProceedingJoinPoint",
   "org/aspectj/lang/annotation/Around",
   "org/aspectj/lang/annotation/Aspect",
+  "org/jspecify/annotations/NonNull",
+  "org/jspecify/annotations/Nullable",
   "org/mapstruct/Mapper",
   "org/mapstruct/Mapping",
   "org/mapstruct/Mappings",
@@ -2164,6 +1379,37 @@
  ],
  "seam_members": [
   "com/fasterxml/jackson/annotation/JsonAutoDetect$Visibility.ANYLcom/fasterxml/jackson/annotation/JsonAutoDetect$Visibility;",
+  "com/fasterxml/jackson/annotation/JsonProperty.value()Ljava/lang/String;",
+  "com/fasterxml/jackson/annotation/JsonTypeName.value()Ljava/lang/String;",
+  "io/swagger/v3/oas/annotations/Operation.description()Ljava/lang/String;",
+  "io/swagger/v3/oas/annotations/Operation.operationId()Ljava/lang/String;",
+  "io/swagger/v3/oas/annotations/Operation.responses()[Lio/swagger/v3/oas/annotations/responses/ApiResponse;",
+  "io/swagger/v3/oas/annotations/Operation.summary()Ljava/lang/String;",
+  "io/swagger/v3/oas/annotations/Operation.tags()[Ljava/lang/String;",
+  "io/swagger/v3/oas/annotations/Parameter.description()Ljava/lang/String;",
+  "io/swagger/v3/oas/annotations/Parameter.in()Lio/swagger/v3/oas/annotations/enums/ParameterIn;",
+  "io/swagger/v3/oas/annotations/Parameter.name()Ljava/lang/String;",
+  "io/swagger/v3/oas/annotations/Parameter.required()Z",
+  "io/swagger/v3/oas/annotations/enums/ParameterIn.PATHLio/swagger/v3/oas/annotations/enums/ParameterIn;",
+  "io/swagger/v3/oas/annotations/enums/ParameterIn.QUERYLio/swagger/v3/oas/annotations/enums/ParameterIn;",
+  "io/swagger/v3/oas/annotations/media/ArraySchema.schema()Lio/swagger/v3/oas/annotations/media/Schema;",
+  "io/swagger/v3/oas/annotations/media/Content.array()Lio/swagger/v3/oas/annotations/media/ArraySchema;",
+  "io/swagger/v3/oas/annotations/media/Content.mediaType()Ljava/lang/String;",
+  "io/swagger/v3/oas/annotations/media/Content.schema()Lio/swagger/v3/oas/annotations/media/Schema;",
+  "io/swagger/v3/oas/annotations/media/Schema$AccessMode.READ_ONLYLio/swagger/v3/oas/annotations/media/Schema$AccessMode;",
+  "io/swagger/v3/oas/annotations/media/Schema$RequiredMode.NOT_REQUIREDLio/swagger/v3/oas/annotations/media/Schema$RequiredMode;",
+  "io/swagger/v3/oas/annotations/media/Schema$RequiredMode.REQUIREDLio/swagger/v3/oas/annotations/media/Schema$RequiredMode;",
+  "io/swagger/v3/oas/annotations/media/Schema.accessMode()Lio/swagger/v3/oas/annotations/media/Schema$AccessMode;",
+  "io/swagger/v3/oas/annotations/media/Schema.description()Ljava/lang/String;",
+  "io/swagger/v3/oas/annotations/media/Schema.example()Ljava/lang/String;",
+  "io/swagger/v3/oas/annotations/media/Schema.implementation()Ljava/lang/Class;",
+  "io/swagger/v3/oas/annotations/media/Schema.name()Ljava/lang/String;",
+  "io/swagger/v3/oas/annotations/media/Schema.requiredMode()Lio/swagger/v3/oas/annotations/media/Schema$RequiredMode;",
+  "io/swagger/v3/oas/annotations/responses/ApiResponse.content()[Lio/swagger/v3/oas/annotations/media/Content;",
+  "io/swagger/v3/oas/annotations/responses/ApiResponse.description()Ljava/lang/String;",
+  "io/swagger/v3/oas/annotations/responses/ApiResponse.responseCode()Ljava/lang/String;",
+  "io/swagger/v3/oas/annotations/tags/Tag.description()Ljava/lang/String;",
+  "io/swagger/v3/oas/annotations/tags/Tag.name()Ljava/lang/String;",
   "io/swagger/v3/oas/models/Components.\u003cinit\u003e()V",
   "io/swagger/v3/oas/models/OpenAPI.\u003cinit\u003e()V",
   "io/swagger/v3/oas/models/OpenAPI.components(Lio/swagger/v3/oas/models/Components;)Lio/swagger/v3/oas/models/OpenAPI;",
@@ -2183,6 +1429,9 @@
   "io/swagger/v3/oas/models/info/License.setExtensions(Ljava/util/Map;)V",
   "io/swagger/v3/oas/models/info/License.setName(Ljava/lang/String;)V",
   "io/swagger/v3/oas/models/info/License.setUrl(Ljava/lang/String;)V",
+  "jakarta/persistence/CascadeType.ALLLjakarta/persistence/CascadeType;",
+  "jakarta/persistence/Column.columnDefinition()Ljava/lang/String;",
+  "jakarta/persistence/Column.name()Ljava/lang/String;",
   "jakarta/persistence/EntityManager.contains(Ljava/lang/Object;)Z",
   "jakarta/persistence/EntityManager.createNativeQuery(Ljava/lang/String;)Ljakarta/persistence/Query;",
   "jakarta/persistence/EntityManager.createQuery(Ljava/lang/String;)Ljakarta/persistence/Query;",
@@ -2191,15 +1440,30 @@
   "jakarta/persistence/EntityManager.merge(Ljava/lang/Object;)Ljava/lang/Object;",
   "jakarta/persistence/EntityManager.persist(Ljava/lang/Object;)V",
   "jakarta/persistence/EntityManager.remove(Ljava/lang/Object;)V",
+  "jakarta/persistence/FetchType.EAGERLjakarta/persistence/FetchType;",
+  "jakarta/persistence/GeneratedValue.strategy()Ljakarta/persistence/GenerationType;",
+  "jakarta/persistence/GenerationType.IDENTITYLjakarta/persistence/GenerationType;",
+  "jakarta/persistence/JoinColumn.name()Ljava/lang/String;",
+  "jakarta/persistence/JoinTable.inverseJoinColumns()[Ljakarta/persistence/JoinColumn;",
+  "jakarta/persistence/JoinTable.joinColumns()[Ljakarta/persistence/JoinColumn;",
+  "jakarta/persistence/JoinTable.name()Ljava/lang/String;",
+  "jakarta/persistence/ManyToMany.fetch()Ljakarta/persistence/FetchType;",
+  "jakarta/persistence/ManyToOne.cascade()[Ljakarta/persistence/CascadeType;",
+  "jakarta/persistence/OneToMany.cascade()[Ljakarta/persistence/CascadeType;",
+  "jakarta/persistence/OneToMany.fetch()Ljakarta/persistence/FetchType;",
+  "jakarta/persistence/OneToMany.mappedBy()Ljava/lang/String;",
   "jakarta/persistence/Query.executeUpdate()I",
   "jakarta/persistence/Query.getResultList()Ljava/util/List;",
   "jakarta/persistence/Query.getSingleResult()Ljava/lang/Object;",
   "jakarta/persistence/Query.setFirstResult(I)Ljakarta/persistence/Query;",
   "jakarta/persistence/Query.setMaxResults(I)Ljakarta/persistence/Query;",
   "jakarta/persistence/Query.setParameter(Ljava/lang/String;Ljava/lang/Object;)Ljakarta/persistence/Query;",
+  "jakarta/persistence/Table.name()Ljava/lang/String;",
+  "jakarta/persistence/Table.uniqueConstraints()[Ljakarta/persistence/UniqueConstraint;",
   "jakarta/persistence/TypedQuery.getResultList()Ljava/util/List;",
   "jakarta/persistence/TypedQuery.getSingleResult()Ljava/lang/Object;",
   "jakarta/persistence/TypedQuery.setParameter(Ljava/lang/String;Ljava/lang/Object;)Ljakarta/persistence/TypedQuery;",
+  "jakarta/persistence/UniqueConstraint.columnNames()[Ljava/lang/String;",
   "jakarta/servlet/http/HttpServletRequest.getMethod()Ljava/lang/String;",
   "jakarta/servlet/http/HttpServletRequest.getRequestURI()Ljava/lang/String;",
   "jakarta/servlet/http/HttpServletRequest.getRequestURL()Ljava/lang/StringBuffer;",
@@ -2207,18 +1471,35 @@
   "jakarta/servlet/http/HttpServletResponse.getWriter()Ljava/io/PrintWriter;",
   "jakarta/servlet/http/HttpServletResponse.sendRedirect(Ljava/lang/String;)V",
   "jakarta/servlet/http/HttpServletResponse.setCharacterEncoding(Ljava/lang/String;)V",
+  "jakarta/validation/Constraint.validatedBy()[Ljava/lang/Class;",
   "jakarta/validation/ConstraintValidatorContext$ConstraintViolationBuilder.addConstraintViolation()Ljakarta/validation/ConstraintValidatorContext;",
   "jakarta/validation/ConstraintValidatorContext.buildConstraintViolationWithTemplate(Ljava/lang/String;)Ljakarta/validation/ConstraintValidatorContext$ConstraintViolationBuilder;",
   "jakarta/validation/ConstraintValidatorContext.disableDefaultConstraintViolation()V",
+  "jakarta/validation/constraints/Max.value()J",
+  "jakarta/validation/constraints/Min.value()J",
+  "jakarta/validation/constraints/Pattern.message()Ljava/lang/String;",
+  "jakarta/validation/constraints/Pattern.regexp()Ljava/lang/String;",
+  "jakarta/validation/constraints/Size.max()I",
+  "jakarta/validation/constraints/Size.min()I",
   "org/aspectj/lang/ProceedingJoinPoint.proceed()Ljava/lang/Object;",
   "org/aspectj/lang/ProceedingJoinPoint.toShortString()Ljava/lang/String;",
+  "org/aspectj/lang/annotation/Around.value()Ljava/lang/String;",
+  "org/mapstruct/Mapper.uses()[Ljava/lang/Class;",
+  "org/mapstruct/Mapping.ignore()Z",
+  "org/mapstruct/Mapping.source()Ljava/lang/String;",
+  "org/mapstruct/Mapping.target()Ljava/lang/String;",
+  "org/mapstruct/Mappings.value()[Lorg/mapstruct/Mapping;",
   "org/slf4j/Logger.debug(Ljava/lang/String;Ljava/lang/Throwable;)V",
   "org/slf4j/Logger.debug(Ljava/lang/String;[Ljava/lang/Object;)V",
   "org/slf4j/Logger.error(Ljava/lang/String;[Ljava/lang/Object;)V",
   "org/slf4j/Logger.warn(Ljava/lang/String;[Ljava/lang/Object;)V",
   "org/slf4j/LoggerFactory.getLogger(Ljava/lang/Class;)Lorg/slf4j/Logger;",
+  "org/springframework/beans/factory/annotation/Value.value()Ljava/lang/String;",
   "org/springframework/boot/SpringApplication.run(Ljava/lang/Class;[Ljava/lang/String;)Lorg/springframework/context/ConfigurableApplicationContext;",
+  "org/springframework/boot/autoconfigure/condition/ConditionalOnProperty.havingValue()Ljava/lang/String;",
+  "org/springframework/boot/autoconfigure/condition/ConditionalOnProperty.name()[Ljava/lang/String;",
   "org/springframework/boot/web/servlet/support/SpringBootServletInitializer.\u003cinit\u003e()V",
+  "org/springframework/context/annotation/Profile.value()[Ljava/lang/String;",
   "org/springframework/core/style/ToStringCreator.\u003cinit\u003e(Ljava/lang/Object;)V",
   "org/springframework/core/style/ToStringCreator.append(Ljava/lang/String;Ljava/lang/Object;)Lorg/springframework/core/style/ToStringCreator;",
   "org/springframework/core/style/ToStringCreator.append(Ljava/lang/String;Z)Lorg/springframework/core/style/ToStringCreator;",
@@ -2235,6 +1516,12 @@
   "org/springframework/data/domain/Pageable.getPageSize()I",
   "org/springframework/data/domain/Sort.by([Ljava/lang/String;)Lorg/springframework/data/domain/Sort;",
   "org/springframework/data/jdbc/core/OneToManyResultSetExtractor.\u003cinit\u003e(Lorg/springframework/jdbc/core/RowMapper;Lorg/springframework/jdbc/core/RowMapper;)V",
+  "org/springframework/data/jpa/repository/Query.countQuery()Ljava/lang/String;",
+  "org/springframework/data/jpa/repository/Query.value()Ljava/lang/String;",
+  "org/springframework/data/repository/query/Param.value()Ljava/lang/String;",
+  "org/springframework/format/annotation/DateTimeFormat$ISO.DATELorg/springframework/format/annotation/DateTimeFormat$ISO;",
+  "org/springframework/format/annotation/DateTimeFormat$ISO.DATE_TIMELorg/springframework/format/annotation/DateTimeFormat$ISO;",
+  "org/springframework/format/annotation/DateTimeFormat.iso()Lorg/springframework/format/annotation/DateTimeFormat$ISO;",
   "org/springframework/http/HttpHeaders.\u003cinit\u003e()V",
   "org/springframework/http/HttpHeaders.setLocation(Ljava/net/URI;)V",
   "org/springframework/http/HttpStatus.BAD_REQUESTLorg/springframework/http/HttpStatus;",
@@ -2277,12 +1564,15 @@
   "org/springframework/jdbc/core/simple/SimpleJdbcInsert.executeAndReturnKey(Lorg/springframework/jdbc/core/namedparam/SqlParameterSource;)Ljava/lang/Number;",
   "org/springframework/jdbc/core/simple/SimpleJdbcInsert.usingGeneratedKeyColumns([Ljava/lang/String;)Lorg/springframework/jdbc/core/simple/SimpleJdbcInsert;",
   "org/springframework/jdbc/core/simple/SimpleJdbcInsert.withTableName(Ljava/lang/String;)Lorg/springframework/jdbc/core/simple/SimpleJdbcInsert;",
+  "org/springframework/jmx/export/annotation/ManagedResource.value()Ljava/lang/String;",
   "org/springframework/orm/ObjectRetrievalFailureException.\u003cinit\u003e(Ljava/lang/Class;Ljava/lang/Object;)V",
+  "org/springframework/security/access/prepost/PreAuthorize.value()Ljava/lang/String;",
   "org/springframework/security/config/Customizer.withDefaults()Lorg/springframework/security/config/Customizer;",
   "org/springframework/security/config/annotation/authentication/builders/AuthenticationManagerBuilder.jdbcAuthentication()Lorg/springframework/security/config/annotation/authentication/configurers/provisioning/JdbcUserDetailsManagerConfigurer;",
   "org/springframework/security/config/annotation/authentication/configurers/provisioning/JdbcUserDetailsManagerConfigurer.authoritiesByUsernameQuery(Ljava/lang/String;)Lorg/springframework/security/config/annotation/authentication/configurers/provisioning/JdbcUserDetailsManagerConfigurer;",
   "org/springframework/security/config/annotation/authentication/configurers/provisioning/JdbcUserDetailsManagerConfigurer.dataSource(Ljavax/sql/DataSource;)Lorg/springframework/security/config/annotation/authentication/configurers/provisioning/JdbcUserDetailsManagerConfigurer;",
   "org/springframework/security/config/annotation/authentication/configurers/provisioning/JdbcUserDetailsManagerConfigurer.usersByUsernameQuery(Ljava/lang/String;)Lorg/springframework/security/config/annotation/authentication/configurers/provisioning/JdbcUserDetailsManagerConfigurer;",
+  "org/springframework/security/config/annotation/method/configuration/EnableMethodSecurity.prePostEnabled()Z",
   "org/springframework/security/config/annotation/web/builders/HttpSecurity.authorizeHttpRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;",
   "org/springframework/security/config/annotation/web/builders/HttpSecurity.build()Ljava/lang/Object;",
   "org/springframework/security/config/annotation/web/builders/HttpSecurity.csrf(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;",
@@ -2295,6 +1585,7 @@
   "org/springframework/security/config/annotation/web/configurers/HeadersConfigurer$FrameOptionsConfig.sameOrigin()Lorg/springframework/security/config/annotation/web/configurers/HeadersConfigurer;",
   "org/springframework/security/config/annotation/web/configurers/HeadersConfigurer.frameOptions(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/configurers/HeadersConfigurer;",
   "org/springframework/security/crypto/bcrypt/BCryptPasswordEncoder.\u003cinit\u003e()V",
+  "org/springframework/transaction/annotation/Transactional.readOnly()Z",
   "org/springframework/util/StopWatch.\u003cinit\u003e(Ljava/lang/String;)V",
   "org/springframework/util/StopWatch.getTotalTimeMillis()J",
   "org/springframework/util/StopWatch.start(Ljava/lang/String;)V",
@@ -2306,6 +1597,20 @@
   "org/springframework/validation/FieldError.getObjectName()Ljava/lang/String;",
   "org/springframework/validation/FieldError.getRejectedValue()Ljava/lang/Object;",
   "org/springframework/web/bind/MethodArgumentNotValidException.getBindingResult()Lorg/springframework/validation/BindingResult;",
+  "org/springframework/web/bind/annotation/CrossOrigin.exposedHeaders()[Ljava/lang/String;",
+  "org/springframework/web/bind/annotation/ExceptionHandler.value()[Ljava/lang/Class;",
+  "org/springframework/web/bind/annotation/PathVariable.value()Ljava/lang/String;",
+  "org/springframework/web/bind/annotation/RequestMapping.consumes()[Ljava/lang/String;",
+  "org/springframework/web/bind/annotation/RequestMapping.method()[Lorg/springframework/web/bind/annotation/RequestMethod;",
+  "org/springframework/web/bind/annotation/RequestMapping.produces()[Ljava/lang/String;",
+  "org/springframework/web/bind/annotation/RequestMapping.value()[Ljava/lang/String;",
+  "org/springframework/web/bind/annotation/RequestMethod.DELETELorg/springframework/web/bind/annotation/RequestMethod;",
+  "org/springframework/web/bind/annotation/RequestMethod.GETLorg/springframework/web/bind/annotation/RequestMethod;",
+  "org/springframework/web/bind/annotation/RequestMethod.POSTLorg/springframework/web/bind/annotation/RequestMethod;",
+  "org/springframework/web/bind/annotation/RequestMethod.PUTLorg/springframework/web/bind/annotation/RequestMethod;",
+  "org/springframework/web/bind/annotation/RequestParam.defaultValue()Ljava/lang/String;",
+  "org/springframework/web/bind/annotation/RequestParam.required()Z",
+  "org/springframework/web/bind/annotation/RequestParam.value()Ljava/lang/String;",
   "org/springframework/web/context/request/NativeWebRequest.getHeader(Ljava/lang/String;)Ljava/lang/String;",
   "org/springframework/web/context/request/NativeWebRequest.getNativeResponse(Ljava/lang/Class;)Ljava/lang/Object;",
   "org/springframework/web/servlet/support/ServletUriComponentsBuilder.fromCurrentContextPath()Lorg/springframework/web/servlet/support/ServletUriComponentsBuilder;",
@@ -2337,9 +1642,5 @@
   "org/springframework/samples/petclinic/repository/UserRepository",
   "org/springframework/security/config/annotation/authentication/builders/AuthenticationManagerBuilder",
   "org/springframework/security/config/annotation/web/builders/HttpSecurity"
- ],
- "notes": [
-  "auto-configuration listed but not on the class path: org/springdoc/core/configuration/SpringDocWebServerConfiguration/DeployedWebServerConfiguration",
-  "auto-configuration listed but not on the class path: org/springdoc/core/configuration/SpringDocWebServerConfiguration/EmbeddedWebServerConfiguration"
  ]
 }

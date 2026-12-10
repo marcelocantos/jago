@@ -6,7 +6,7 @@ import sys
 
 review=Path(sys.argv[1]).resolve()
 rows={x["name"]:x for x in json.loads((review/"removed-results.json").read_text())}
-members=dict(line.split("\t") for line in (review/"removed-sample.tsv").read_text().splitlines())
+members=dict(line.split("\t") for line in (review/"removed-descriptors.tsv").read_text().splitlines())
 print("case\tmember\tdirect\tmethod reference\tlambda\tprogram")
 for name,member in members.items():
     row=rows[name]

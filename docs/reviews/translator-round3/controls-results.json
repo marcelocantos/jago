@@ -1,0 +1,84 @@
+[
+  {
+    "name": "alias_05",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "http://u@h/p#f\nhttp://u@h/p#f\nhttp://u@h/p#f\n",
+    "go_stdout": "http://u@h/p#f\nhttp://u@h/p#f\nhttp://u@h/p#f\n",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": null,
+    "determinism": "same"
+  },
+  {
+    "name": "alias_08",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "UTF-8\nUTF-8\nUTF-8\n",
+    "go_stdout": "UTF-8\nUTF-8\nUTF-8\n",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": null,
+    "determinism": "same"
+  },
+  {
+    "name": "alias_18",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "13\n13\n13\n",
+    "go_stdout": "13\n13\n13\n",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": null,
+    "determinism": "same"
+  },
+  {
+    "name": "alias_25",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "[0, 0]\n[0, 0]\n[0, 0]\n",
+    "go_stdout": "[0, 0]\n[0, 0]\n[0, 0]\n",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": null,
+    "determinism": "same"
+  },
+  {
+    "name": "alias_33",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "a\na\na\n",
+    "go_stdout": "a\na\na\n",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": null,
+    "determinism": "same"
+  },
+  {
+    "name": "sam_f",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "7\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/sam_f/Main.java",
+        "line": 12,
+        "kind": "internal",
+        "message": "generated Go does not type-check (cases_sam_f__Main.go:82), and it could not be isolated to a method: \tother declaration of f",
+        "method": "",
+        "text": "cases/sam_f/Main.java:12: internal: generated Go does not type-check (cases_sam_f__Main.go:82), and it could not be isolated to a method: \tother declaration of f"
+      }
+    ],
+    "build_error": "# jagoreview/cases/sam_f/app\ncases/sam_f/app/cases_sam_f__Main.go:88:26: field and method with the same name f\n\tcases/sam_f/app/cases_sam_f__Main.go:79:2: other declaration of f\n",
+    "determinism": "same"
+  }
+]

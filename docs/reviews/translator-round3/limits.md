@@ -27,6 +27,6 @@ The labels below are reviewer judgement. A is a limit conditional on the stated 
 | Primitive stream from a sorted object stream | B. An upstream callback can change state or throw. The change can be observed without relying on thread scheduling. |
 | Casts inside JDK code on polluted collections | B wherever a retained JDK member accepts or returns something the JVM rejects at its internal cast. An unchecked Java call can still have specified runtime behaviour. |
 | toArray(IntFunction) returning a different dynamic array type | B. The generator and resulting component type are observable. Restricted implementation or a source diagnostic is warranted. |
-| Reversed LinkedHashMap insertion via compute, merge, putIfAbsent | A for the measured sequences. auditmaps verified both orders after compute, merge, putIfAbsent, putFirst and putLast. No observable residue was established on these inputs. |
+| Reversed LinkedHashMap insertion via compute, merge, putIfAbsent | A for the measured sequences. auditmaps verified the base map's endpoints and key order after compute, merge, putIfAbsent, putFirst and putLast. No observable residue was established on these inputs. |
 | Scheduled pool exposing a plain pool class | B for a publicly distinguishable class name or type test on a deterministic constructor path. |
 | Merged plain record accessor reads | A only for genuinely plain reads that lack observable effects. An overriding accessor with side effects has a different contract. |

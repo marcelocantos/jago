@@ -1,0 +1,38 @@
+[
+  {
+    "name": "r2_case_special",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "in 39f 3a3 2d 39f 3a3  lo 3bf 3c3 2d 3bf 3c2  up 39f 3a3 2d 39f 3a3 \nin fb01 6c 65  lo fb01 6c 65  up 46 49 4c 45 \nin fb02 61 67  lo fb02 61 67  up 46 4c 41 47 \nin fb00  lo fb00  up 46 46 \nin fb03  lo fb03  up 46 46 49 \nin fb04  lo fb04  up 46 46 4c \nin df  lo df  up 53 53 \nin 3a3  lo 3c3  up 3a3 \nin 3c3  lo 3c3  up 3a3 \nin 3c2  lo 3c2  up 3a3 \nin 41 3a3  lo 61 3c2  up 41 3a3 \nin 3a3 20  lo 3c3 20  up 3a3 20 \nin 61 1f600 62  lo 61 1f600 62  up 41 1f600 42 \neq true false false\ncmp 64155 0\nreg false true\n",
+    "go_stdout": "in 39f 3a3 2d 39f 3a3  lo 3bf 3c3 2d 3bf 3c2  up 39f 3a3 2d 39f 3a3 \nin fb01 6c 65  lo fb01 6c 65  up 46 49 4c 45 \nin fb02 61 67  lo fb02 61 67  up 46 4c 41 47 \nin fb00  lo fb00  up 46 46 \nin fb03  lo fb03  up 46 46 49 \nin fb04  lo fb04  up 46 46 4c \nin df  lo df  up 53 53 \nin 3a3  lo 3c3  up 3a3 \nin 3c3  lo 3c3  up 3a3 \nin 3c2  lo 3c2  up 3a3 \nin 41 3a3  lo 61 3c2  up 41 3a3 \nin 3a3 20  lo 3c3 20  up 3a3 20 \nin 61 1f600 62  lo 61 1f600 62  up 41 1f600 42 \neq true false false\ncmp 64155 0\nreg false true\n",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": null,
+    "determinism": "same"
+  },
+  {
+    "name": "r2_cc_lock",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "awoke 1 held false\n",
+    "go_stdout": "awoke 1 held false\n",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": null,
+    "determinism": "same"
+  },
+  {
+    "name": "r2_erasure_polluted",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "assign java.lang.ClassCastException\nid java.lang.ClassCastException\nobj 123\nok ok\nnum java.lang.ClassCastException\nunbox java.lang.ClassCastException\n",
+    "go_stdout": "assign java.lang.ClassCastException\nid java.lang.ClassCastException\nobj 123\nok ok\nnum java.lang.ClassCastException\nunbox java.lang.ClassCastException\n",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": null,
+    "determinism": "same"
+  }
+]

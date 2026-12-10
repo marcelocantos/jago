@@ -5,7 +5,18 @@ Subject `36ac0e5514c8fe910ed9c55497e7f60688cb114d`. Independent reviewer GPT-6.2
 
 ## Verdict
 
-**REJECT.** The hand-case challenges already establish eight undiagnosed JVM differences. The Go compiler also rejected each of the forty removed-member probe packages because the generated functional-interface adapter has a field and a method both named `f`. This is one translator defect repeated in the forty programs. The sources compile and run on Java. Renaming a generated adapter field, or reporting an accurate source diagnostic, is necessary before this output meets the encoding contract.
+**REJECT.** A translated static field increment drops an application call, a legal lambda interface generates uncompilable Go, and eight of fifteen harder inputs for hand-supported URI and regex members return incorrect results. The official tests passed in both JDK configurations. Fresh seeds and programs establish the failures below.
+
+| Priority | Measured finding | Required for acceptance |
+| --- | --- | --- |
+| 1 | init_static_qualifier loses the effects of q() in q().x++. | Preserve expression evaluation before the static access, including exceptions, or diagnose the expression. |
+| 1 | sam_f and drop_01 through drop_40 emit an adapter field and method named f. The internal diagnostic is located at Main.java line 12 but the package still fails the Go compiler. | Allocate a collision-free name or refuse without emitting invalid Go. |
+| 1 | service_sorted drops three upstream callbacks. service_literal changes a lone high surrogate from 55296 to 65533. | Preserve traversal and UTF-16 units, or diagnose at the layer that can still identify the input. |
+| 2 | regex_find_i, regex_region, regex_result_start, regex_flags and held21/regex_surrogate give wrong positions, replacement text, region results or flags. uri_ascii, uri_compare, uri_equal and uri_hash disagree on normalization, equality, ordering or hashing. | Repair or restrict the exposed operations and verify through callers. |
+| 2 | New list, map and deque seeds disagree on exceptions, contents and diagnostic text. | Reduce the twelve witnesses below. Fix defined cases or explicitly identify the violated Java precondition for each exclusion. |
+| 2 | Five removed overrides still translate in all three call forms. Two SAM descriptors have representation-only credit. | Make pruning and coverage claims match the supported dispatch routes and their JVM evidence. |
+
+The first two mechanisms are visible in the frozen source. The static-field branch in internal/translate/expr.go returns the field before evaluating its qualifier. The application interface emitter in internal/translate/class.go writes a literal field f and then the independently named Java method on the same struct. The isolated Java sources, JVM observations and compiler results establish the product impact. [Static access](translator-round3/held21/init_static_qualifier/Main.java) · [isolated lambda](translator-round3/controls/sam_f/Main.java) · [control results](translator-round3/controls-results.json).
 
 ## Evidence inventory
 
@@ -142,4 +153,29 @@ Both invocations of the maker's exact vet and uncached test commands passed with
 The frozen tree built with `go build ./rt/... ./internal/...`. The web model probes passed for Spring 6.2 and 7.0. The JDBC model probe passed for 733 members of 112 classes on Spring Boot 3.5.16. Security's member probe passed on Boot 3.5.16 and 4.1.2, with its version-specific messages about members absent on individual lines. Security's translation-and-build probe passed for three classes. The initial detached caller run timed out at the ten-minute package deadline under contention. The foreground rerun completed all three packages, including security in 337.702 seconds. [Caller log](translator-round3/evidence/callers-foreground.log).
 
 Separate byte comparisons of every emitted generator module agreed on both translations for the eleven maker families and sixteen independent programs. The generator-only determinism pass skips replay subtests after exporting, translating and building the modules. The semantic comparisons were performed in the full runs above. [Byte comparisons](translator-round3/evidence/generator-determinism.log) · [reproduction commands](translator-round3/commands.md).
+
+
+## Reduced counterexample and totals
+
+The independent reduction of maker maps seed 112 needs only one ordinary String key and one String value. Construct a TreeSet from the entry set of Collections.unmodifiableMap(base) and catch ClassCastException. The JVM names java.util.Collections$UnmodifiableMap$UnmodifiableEntrySet$UnmodifiableEntry. Go names *java.unmodifiableEntry. Both programs exit zero and the translator issues no diagnostic. This result survives removal of collisions, concurrent activity, stale entries and custom equality. [Java](translator-round3/reductions/tree_entry_type/Main.java) · [exact exception text](translator-round3/reductions-results.json).
+
+Three additional original round-two controls matched in the baseline configuration, r2_case_special, r2_cc_lock and r2_erasure_polluted. With the configured Turkish, Azeri and Lithuanian defaults the original r2_case_special also finished on the JVM and threw before its first output in Go. [Baseline controls](translator-round3/prior-controls-results.json) · [three configured locales](translator-round3/locale-original.json).
+
+| JVM program cohort | MATCH | REFUSED | MISMATCH | BUILD FAILURE | CRASH / HANG |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Preregistered held-outs, JDK 21 and 25 | 45 | 1 | 4 | 0 | 0 |
+| Harder hand-credit cases | 7 | 0 | 8 | 0 | 0 |
+| Removed-member programs | 0 | 0 | 0 | 40 | 0 |
+| Round-two originals and variations | 31 | 5 | 9 | 0 | 0 |
+| Alias and isolated lambda controls | 5 | 0 | 0 | 1 | 0 |
+| Dispatch routes | 1 | 5 | 0 | 0 | 0 |
+| Additional polluted inputs and three original controls | 5 | 0 | 0 | 0 | 0 |
+| Reduced TreeSet exception | 0 | 0 | 1 | 0 | 0 |
+| **168 program runs at baseline settings** | **94** | **11** | **22** | **41** | **0** |
+
+Every program in the table produced identical generated bytes on its two translations. The nine alternate-locale comparisons and the generator seed runs are outside these totals. A single adapter defect accounts for all 41 build failures. The sample was deliberately adversarial, so these counts do not estimate failure rates in applications.
+
+## Judgement on the method
+
+Generated differential evidence helped the covered families converge. Nine prior mismatches now match both the original and two new variations, all 88 committed seeds reproduce, and my independent distributions did not uncover another dozen new defect types. They exposed the already named sorted-stream callback loss, dynamic-pattern and sigma refusals, and unstable unresolved-field ordering. The maker's own 440 fresh seeds still found twelve divergent traces, including a TreeSet exception that leaks a Go type even with ordinary String keys. Eight of fifteen harder URI and regex hand cases returned wrong values. Entry into a method containing a JDK call is too weak a reason to admit every use of that member, and five removed overrides remain callable. The method finds and retains real repairs, but the current evidence boundary still admits silent differences. Acceptance requires the repairs or source restrictions in the priority table, operation-level evidence for the retained behaviours, and fresh JVM comparisons that check callback effects, exceptions and views as well as return values.
 

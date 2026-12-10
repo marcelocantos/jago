@@ -17,6 +17,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/marcelocantos/jago/docs/reviews/rt-web/fixture"
@@ -329,8 +330,9 @@ func cmdProxy(argv []string) error {
 	if err != nil {
 		return err
 	}
-	add("converted-stays", "a converted handler is not proxied", len(echo.raw) == 0 && resp.Status == 200 && string(resp.Body) == "go",
-		fmt.Sprintf("status %d body %q upstreamRequests %d", resp.Status, resp.Body, len(echo.raw)), "", "")
+	seen0 := echo.snapshot()
+	add("converted-stays", "a converted handler is not proxied", len(seen0) == 0 && resp.Status == 200 && string(resp.Body) == "go",
+		fmt.Sprintf("status %d body %q upstreamRequests %d", resp.Status, resp.Body, len(seen0)), "", "")
 
 	send := func(name string, raw string) {
 		echo.reset()
@@ -339,15 +341,16 @@ func cmdProxy(argv []string) error {
 			add(name, "raw exchange failed", false, err.Error(), raw, "")
 			return
 		}
-		if len(echo.raw) == 0 {
+		snap := echo.snapshot()
+		if len(snap) == 0 {
 			add(name, "upstream saw nothing", false, "status "+fmt.Sprint(got.status)+" body "+clip(got.body, 200), raw, "")
 			return
 		}
-		seen := echo.raw[0]
+		seen := snap[0]
 		// Compare the request line and the headers the client sent, ignoring
 		// hop-by-hop only in the report text, not in the match.
 		add(name, "upstream request against what the client wrote", requestAgrees(raw, seen),
-			fmt.Sprintf("status %d", got.status), raw, seen)
+			fmt.Sprintf("status %d missing %q", got.status, missingLines(raw, seen)), raw, seen)
 	}
 	send("get-query-repeated", "GET /miss?a=1&b=2&a=3 HTTP/1.1\r\nHost: recorder.test\r\nX-Custom: z\r\nX-Multi: a\r\nX-Multi: b\r\n\r\n")
 	send("encoded-path", "GET /a%2Fb/c?x=%20 HTTP/1.1\r\nHost: recorder.test\r\n\r\n")
@@ -399,8 +402,8 @@ func add100(addr string, echo *echoServer, add func(name, note string, match boo
 	rest := make([]byte, 1024)
 	n2, _ := conn.Read(rest)
 	seen := ""
-	if len(echo.raw) > 0 {
-		seen = echo.raw[0]
+	if snap := echo.snapshot(); len(snap) > 0 {
+		seen = snap[0]
 	}
 	match := strings.Contains(seen, "body") && strings.Contains(strings.ToLower(seen), "expect")
 	add("expect-100-body", "body follows 100-continue; interim="+clip([]byte(interim), 120)+" rest="+clip(rest[:n2], 120),
@@ -474,6 +477,21 @@ func requestAgrees(sent, seen string) bool {
 	return sBody == zBody || strings.HasPrefix(zBody, sBody)
 }
 
+func missingLines(sent, seen string) []string {
+	sent = strings.ReplaceAll(sent, "\r\n", "\n")
+	seen = strings.ReplaceAll(seen, "\r\n", "\n")
+	sHead, _, _ := strings.Cut(sent, "\n\n")
+	zHead, _, _ := strings.Cut(seen, "\n\n")
+	zLines := strings.Split(zHead, "\n")
+	var miss []string
+	for _, line := range strings.Split(sHead, "\n") {
+		if line != "" && !containsLine(zLines, line) {
+			miss = append(miss, line)
+		}
+	}
+	return miss
+}
+
 func containsLine(lines []string, want string) bool {
 	for _, l := range lines {
 		if l == want {
@@ -487,6 +505,7 @@ type echoServer struct {
 	ln    net.Listener
 	addr  string
 	reply string
+	mu    sync.Mutex
 	raw   []string
 }
 
@@ -557,14 +576,15 @@ func (e *echoServer) one(c net.Conn) {
 			buf.Write(chunk)
 		}
 	}
-	e.raw = append(e.raw, buf.String())
 	reply := e.reply
 	if strings.Contains(strings.ToLower(head), "expect: 100-continue") {
 		_, _ = io.WriteString(c, "HTTP/1.1 100 Continue\r\n\r\n")
 		rest, _ := io.ReadAll(br)
 		buf.Write(rest)
-		e.raw[len(e.raw)-1] = buf.String()
 	}
+	e.mu.Lock()
+	e.raw = append(e.raw, buf.String())
+	e.mu.Unlock()
 	_, _ = io.WriteString(c, reply)
 }
 
@@ -579,7 +599,17 @@ func contentLength(head string) int {
 	return 0
 }
 
-func (e *echoServer) reset() { e.raw = nil }
+func (e *echoServer) reset() {
+	e.mu.Lock()
+	e.raw = nil
+	e.mu.Unlock()
+}
+
+func (e *echoServer) snapshot() []string {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	return append([]string(nil), e.raw...)
+}
 
 func (e *echoServer) close() { e.ln.Close() }
 

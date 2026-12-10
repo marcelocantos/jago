@@ -1,0 +1,61 @@
+[
+  {
+    "profile": "boot-3.5/default",
+    "total": 89,
+    "refused": 9,
+    "differ": [
+      {
+        "id": "review.json.txt:16",
+        "type": "review.json.Ordered",
+        "input": "{}",
+        "kind": "write-text",
+        "spring": "{\"zeta\":\"z\",\"alpha\":\"a\",\"renamed\":\"o\"}",
+        "go": "{\"zeta\":null,\"alpha\":null,\"renamed\":null}"
+      },
+      {
+        "id": "review.json.txt:17",
+        "type": "review.json.Ordered",
+        "input": "{\"renamed\":null,\"alpha\":null}",
+        "kind": "write-text",
+        "spring": "{\"zeta\":\"z\",\"alpha\":null,\"renamed\":null}",
+        "go": "{\"zeta\":null,\"alpha\":null,\"renamed\":null}"
+      }
+    ]
+  },
+  {
+    "profile": "boot-3.5/jackson-zone",
+    "total": 0,
+    "refused": 0,
+    "build": "json: not implemented: SerializationFeature.WRITE_DATES_WITH_ZONE_ID"
+  },
+  {
+    "profile": "boot-4.0/default",
+    "total": 89,
+    "refused": 9,
+    "differ": [
+      {
+        "id": "review.json.txt:16",
+        "type": "review.json.Ordered",
+        "input": "{}",
+        "kind": "write-text",
+        "spring": "{\"zeta\":\"z\",\"alpha\":\"a\",\"renamed\":\"o\"}",
+        "go": "{\"zeta\":null,\"alpha\":null,\"renamed\":null}"
+      },
+      {
+        "id": "review.json.txt:17",
+        "type": "review.json.Ordered",
+        "input": "{\"renamed\":null,\"alpha\":null}",
+        "kind": "write-text",
+        "spring": "{\"zeta\":\"z\",\"alpha\":null,\"renamed\":null}",
+        "go": "{\"zeta\":null,\"alpha\":null,\"renamed\":null}"
+      }
+    ],
+    "jackson3Wording": [
+      "review.json.txt:27",
+      "review.json.txt:58",
+      "review.json.txt:106",
+      "review.json.txt:111",
+      "review.json.txt:113"
+    ]
+  }
+]

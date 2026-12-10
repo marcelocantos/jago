@@ -1,0 +1,77 @@
+[
+  {
+    "name": "converted-stays",
+    "note": "a converted handler is not proxied",
+    "match": true,
+    "detail": "status 200 body \"go\" upstreamRequests 0"
+  },
+  {
+    "name": "get-query-repeated",
+    "note": "upstream request against what the client wrote",
+    "match": true,
+    "detail": "status 200 missing []",
+    "request": "GET /miss?a=1\u0026b=2\u0026a=3 HTTP/1.1\r\nHost: recorder.test\r\nX-Custom: z\r\nX-Multi: a\r\nX-Multi: b\r\n\r\n",
+    "upstreamSaw": "GET /miss?a=1\u0026b=2\u0026a=3 HTTP/1.1\r\nHost: recorder.test\r\nX-Custom: z\r\nX-Multi: a\r\nX-Multi: b\r\nAccept-Encoding: gzip\r\n\r\n"
+  },
+  {
+    "name": "encoded-path",
+    "note": "upstream request against what the client wrote",
+    "match": true,
+    "detail": "status 200 missing []",
+    "request": "GET /a%2Fb/c?x=%20 HTTP/1.1\r\nHost: recorder.test\r\n\r\n",
+    "upstreamSaw": "GET /a%2Fb/c?x=%20 HTTP/1.1\r\nHost: recorder.test\r\nAccept-Encoding: gzip\r\n\r\n"
+  },
+  {
+    "name": "post-body",
+    "note": "upstream request against what the client wrote",
+    "match": true,
+    "detail": "status 200 missing []",
+    "request": "POST /miss HTTP/1.1\r\nHost: recorder.test\r\nContent-Type: text/plain\r\nContent-Length: 5\r\n\r\nhello",
+    "upstreamSaw": "POST /miss HTTP/1.1\r\nHost: recorder.test\r\nContent-Length: 5\r\nContent-Type: text/plain\r\nAccept-Encoding: gzip\r\n\r\nhello"
+  },
+  {
+    "name": "hop-by-hop",
+    "note": "upstream request against what the client wrote",
+    "match": false,
+    "detail": "status 200 missing [\"Connection: close\" \"Keep-Alive: timeout=5\" \"TE: trailers\" \"Trailer: X-Trail\" \"Upgrade: websocket\" \"Proxy-Authorization: Basic eHl6\"]",
+    "request": "POST /miss HTTP/1.1\r\nHost: recorder.test\r\nConnection: close\r\nKeep-Alive: timeout=5\r\nTE: trailers\r\nTrailer: X-Trail\r\nUpgrade: websocket\r\nProxy-Authorization: Basic eHl6\r\nX-Custom: keep\r\nContent-Length: 2\r\n\r\nok",
+    "upstreamSaw": "POST /miss HTTP/1.1\r\nHost: recorder.test\r\nContent-Length: 2\r\nTe: trailers\r\nX-Custom: keep\r\nAccept-Encoding: gzip\r\n\r\nok"
+  },
+  {
+    "name": "chunked",
+    "note": "upstream request against what the client wrote",
+    "match": true,
+    "detail": "status 200 missing []",
+    "request": "POST /miss HTTP/1.1\r\nHost: recorder.test\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n0\r\n\r\n",
+    "upstreamSaw": "POST /miss HTTP/1.1\r\nHost: recorder.test\r\nTransfer-Encoding: chunked\r\nAccept-Encoding: gzip\r\n\r\n5\r\nhello\r\n0\r\n\r\n"
+  },
+  {
+    "name": "expect-100",
+    "note": "upstream request against what the client wrote",
+    "match": true,
+    "detail": "status 100 missing []",
+    "request": "POST /miss HTTP/1.1\r\nHost: recorder.test\r\nExpect: 100-continue\r\nContent-Length: 4\r\n\r\n",
+    "upstreamSaw": "POST /miss HTTP/1.1\r\nHost: recorder.test\r\nContent-Length: 4\r\nExpect: 100-continue\r\nAccept-Encoding: gzip\r\n\r\n\u0000\u0000\u0000\u0000"
+  },
+  {
+    "name": "expect-100-body",
+    "note": "body follows 100-continue; interim=HTTP/1.1 100 Continue\r\n\r\n rest=HTTP/1.1 100 Continue\r\n\r\n",
+    "match": false,
+    "detail": "interim \"HTTP/1.1 100 Continue\\r\\n\\r\\n\"",
+    "request": "POST /miss HTTP/1.1\r\nHost: recorder.test\r\nExpect: 100-continue\r\nContent-Length: 4\r\n\r\nbody"
+  },
+  {
+    "name": "upgrade",
+    "note": "upstream request against what the client wrote",
+    "match": false,
+    "detail": "status 200 missing [\"GET /miss HTTP/1.1\" \"Connection: Upgrade\" \"Upgrade: websocket\" \"Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\" \"Sec-WebSocket-Version: 13\"]",
+    "request": "GET /miss HTTP/1.1\r\nHost: recorder.test\r\nConnection: Upgrade\r\nUpgrade: websocket\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n",
+    "upstreamSaw": "POST /miss HTTP/1.1\r\nHost: recorder.test\r\nContent-Length: 4\r\nExpect: 100-continue\r\nAccept-Encoding: gzip\r\n\r\nbody"
+  },
+  {
+    "name": "response-passthrough",
+    "note": "status, repeated Set-Cookie and body",
+    "match": true,
+    "detail": "status 299 head \"HTTP/1.1 299 status code 299\\r\\nContent-Length: 4\\r\\nSet-Cookie: a=1\\r\\nSet-Cookie: b=2\\r\\nX-From: java\\r\\nDate: Thu, 10 Dec 2026 04:36:11 GMT\\r\\nContent-Type: text/plain; charset=utf-8\" body \"java\""
+  }
+]

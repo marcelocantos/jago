@@ -58,7 +58,9 @@ public class RouteController {
     @GetMapping("/files/{*rest}")
     public String rest(@org.springframework.web.bind.annotation.PathVariable String rest) { return "rest:" + rest; }
 
-    @GetMapping("/mid/**/end")
+    // /mid/**/end is illegal for PathPatternParser (Spring refuses it at
+    // startup). /** is the legal form of the same wildcard.
+    @GetMapping("/deep/**")
     public String mid() { return "mid"; }
 
     @GetMapping("/qm/a?c")

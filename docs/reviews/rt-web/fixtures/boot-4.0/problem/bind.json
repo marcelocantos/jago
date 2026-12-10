@@ -1,0 +1,3126 @@
+{
+ "recorded": {
+  "boot": "4.0.2",
+  "jackson": "3.0.4",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "problem",
+  "profiles": "problem",
+  "recorder": "docs/reviews/rt-web review application",
+  "spring": "7.0.3",
+  "timezone": "UTC",
+  "validator": "9.0.1.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "bind.txt:4",
+    "method": "GET",
+    "path": "/rv/bind/path/str/hello"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "hello"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:6",
+    "method": "GET",
+    "path": "/rv/bind/path/str/%20"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": " "
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:8",
+    "method": "GET",
+    "path": "/rv/bind/path/str/caf%C3%A9"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "café"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:10",
+    "method": "GET",
+    "path": "/rv/bind/path/int/7"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "7"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:12",
+    "method": "GET",
+    "path": "/rv/bind/path/int/0"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "0"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:14",
+    "method": "GET",
+    "path": "/rv/bind/path/int/-3"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "-3"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:16",
+    "method": "GET",
+    "path": "/rv/bind/path/int/2147483647"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "2147483647"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:18",
+    "method": "GET",
+    "path": "/rv/bind/path/int/2147483648"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: '2147483648'\",\"instance\":\"/rv/bind/path/int/2147483648\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:20",
+    "method": "GET",
+    "path": "/rv/bind/path/int/abc"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: 'abc'\",\"instance\":\"/rv/bind/path/int/abc\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:22",
+    "method": "GET",
+    "path": "/rv/bind/path/int/1.5"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Disposition": [
+      "inline;filename=f.txt"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: '1.5'\",\"instance\":\"/rv/bind/path/int/1.5\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:24",
+    "method": "GET",
+    "path": "/rv/bind/path/int/"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"No static resource rv/bind/path/int.\",\"instance\":\"/rv/bind/path/int/\",\"status\":404,\"title\":\"Not Found\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:26",
+    "method": "GET",
+    "path": "/rv/bind/path/long/9223372036854775807"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "9223372036854775807"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:28",
+    "method": "GET",
+    "path": "/rv/bind/path/long/9223372036854775808"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: '9223372036854775808'\",\"instance\":\"/rv/bind/path/long/9223372036854775808\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:30",
+    "method": "GET",
+    "path": "/rv/bind/path/short/32767"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "32767"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:32",
+    "method": "GET",
+    "path": "/rv/bind/path/short/32768"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: '32768'\",\"instance\":\"/rv/bind/path/short/32768\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:34",
+    "method": "GET",
+    "path": "/rv/bind/path/byte/127"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "127"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:36",
+    "method": "GET",
+    "path": "/rv/bind/path/byte/128"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: '128'\",\"instance\":\"/rv/bind/path/byte/128\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:38",
+    "method": "GET",
+    "path": "/rv/bind/path/byte/-128"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "-128"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:40",
+    "method": "GET",
+    "path": "/rv/bind/path/float/0.1"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Disposition": [
+      "inline;filename=f.txt"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "0.1"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:42",
+    "method": "GET",
+    "path": "/rv/bind/path/float/1e20"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "1.0E20"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:44",
+    "method": "GET",
+    "path": "/rv/bind/path/float/abc"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: 'abc'\",\"instance\":\"/rv/bind/path/float/abc\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:46",
+    "method": "GET",
+    "path": "/rv/bind/path/double/0.1"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Disposition": [
+      "inline;filename=f.txt"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "0.1"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:48",
+    "method": "GET",
+    "path": "/rv/bind/path/double/-0.0"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Disposition": [
+      "inline;filename=f.txt"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "-0.0"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:50",
+    "method": "GET",
+    "path": "/rv/bind/path/double/1e309"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "\"Infinity\""
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:52",
+    "method": "GET",
+    "path": "/rv/bind/path/bool/true"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "true"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:54",
+    "method": "GET",
+    "path": "/rv/bind/path/bool/false"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "false"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:56",
+    "method": "GET",
+    "path": "/rv/bind/path/bool/TRUE"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "true"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:58",
+    "method": "GET",
+    "path": "/rv/bind/path/bool/on"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "true"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:60",
+    "method": "GET",
+    "path": "/rv/bind/path/bool/yes"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "true"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:62",
+    "method": "GET",
+    "path": "/rv/bind/path/bool/1"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "true"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:64",
+    "method": "GET",
+    "path": "/rv/bind/path/bool/off"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "false"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:66",
+    "method": "GET",
+    "path": "/rv/bind/path/bool/no"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "false"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:68",
+    "method": "GET",
+    "path": "/rv/bind/path/bool/0"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "false"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:70",
+    "method": "GET",
+    "path": "/rv/bind/path/bool/maybe"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: 'maybe'\",\"instance\":\"/rv/bind/path/bool/maybe\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:72",
+    "method": "GET",
+    "path": "/rv/bind/path/integer/4"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "4"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:74",
+    "method": "GET",
+    "path": "/rv/bind/path/char/A"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "A"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:76",
+    "method": "GET",
+    "path": "/rv/bind/path/char/AB"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: 'AB'\",\"instance\":\"/rv/bind/path/char/AB\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:78",
+    "method": "GET",
+    "path": "/rv/bind/path/decimal/10.00"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Disposition": [
+      "inline;filename=f.txt"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "10.00"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:80",
+    "method": "GET",
+    "path": "/rv/bind/path/decimal/1e2"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "1E+2"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:82",
+    "method": "GET",
+    "path": "/rv/bind/path/bigint/9223372036854775808"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "9223372036854775808"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:84",
+    "method": "GET",
+    "path": "/rv/bind/path/uuid/123e4567-e89b-12d3-a456-426614174000"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "\"123e4567-e89b-12d3-a456-426614174000\""
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:86",
+    "method": "GET",
+    "path": "/rv/bind/path/uuid/not-a-uuid"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: 'not-a-uuid'\",\"instance\":\"/rv/bind/path/uuid/not-a-uuid\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:88",
+    "method": "GET",
+    "path": "/rv/bind/path/enum/GREEN"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "GREEN"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:90",
+    "method": "GET",
+    "path": "/rv/bind/path/enum/green"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: 'green'\",\"instance\":\"/rv/bind/path/enum/green\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:92",
+    "method": "GET",
+    "path": "/rv/bind/path/enum/RED"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "RED"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:94",
+    "method": "GET",
+    "path": "/rv/bind/path/enum/NOPE"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: 'NOPE'\",\"instance\":\"/rv/bind/path/enum/NOPE\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:96",
+    "method": "GET",
+    "path": "/rv/bind/path/date/2020-01-02"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "\"2020-01-02\""
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:98",
+    "method": "GET",
+    "path": "/rv/bind/path/date/2020-1-2"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: '2020-1-2'\",\"instance\":\"/rv/bind/path/date/2020-1-2\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:100",
+    "method": "GET",
+    "path": "/rv/bind/path/date/02/01/2020"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"No static resource rv/bind/path/date/02/01/2020.\",\"instance\":\"/rv/bind/path/date/02/01/2020\",\"status\":404,\"title\":\"Not Found\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:102",
+    "method": "GET",
+    "path": "/rv/bind/path/date/not-a-date"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: 'not-a-date'\",\"instance\":\"/rv/bind/path/date/not-a-date\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:104",
+    "method": "GET",
+    "path": "/rv/bind/path/time/03:04:05"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "\"03:04:05\""
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:106",
+    "method": "GET",
+    "path": "/rv/bind/path/time/03:04"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "\"03:04:00\""
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:108",
+    "method": "GET",
+    "path": "/rv/bind/path/dt/2020-01-02T03:04:05"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "\"2020-01-02T03:04:05\""
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:110",
+    "method": "GET",
+    "path": "/rv/bind/path/dt/2020-01-02"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: '2020-01-02'\",\"instance\":\"/rv/bind/path/dt/2020-01-02\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:112",
+    "method": "GET",
+    "path": "/rv/bind/path/inst/2020-01-02T03:04:05Z"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "\"2020-01-02T03:04:05Z\""
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:114",
+    "method": "GET",
+    "path": "/rv/bind/path/inst/2020-01-02T03:04:05.123Z"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Disposition": [
+      "inline;filename=f.txt"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "\"2020-01-02T03:04:05.123Z\""
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:116",
+    "method": "GET",
+    "path": "/rv/bind/path/inst/2020-01-02T03:04:05"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: '2020-01-02T03:04:05'\",\"instance\":\"/rv/bind/path/inst/2020-01-02T03:04:05\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:118",
+    "method": "GET",
+    "path": "/rv/bind/path/pat/02/01/2020"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"No static resource rv/bind/path/pat/02/01/2020.\",\"instance\":\"/rv/bind/path/pat/02/01/2020\",\"status\":404,\"title\":\"Not Found\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:120",
+    "method": "GET",
+    "path": "/rv/bind/path/pat/2020-01-02"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "\"2020-01-02\""
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:122",
+    "method": "GET",
+    "path": "/rv/bind/path/style/2020-01-02"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "10"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "2020-01-02"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:124",
+    "method": "GET",
+    "path": "/rv/bind/path/odt/2020-01-02T03:04:05Z"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "20"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "2020-01-02T03:04:05Z"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:126",
+    "method": "GET",
+    "path": "/rv/bind/path/plain/2020-01-02"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "10"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "2020-01-02"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:128",
+    "method": "GET",
+    "path": "/rv/bind/path/named/abc"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "abc"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:130",
+    "method": "GET",
+    "path": "/rv/bind/path/opt"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "null"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:132",
+    "method": "GET",
+    "path": "/rv/bind/path/opt/zz"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "zz"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:134",
+    "method": "GET",
+    "path": "/rv/bind/param/req?v=hi"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "hi"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:136",
+    "method": "GET",
+    "path": "/rv/bind/param/req"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Required parameter 'v' is not present.\",\"instance\":\"/rv/bind/param/req\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:138",
+    "method": "GET",
+    "path": "/rv/bind/param/req?v="
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:140",
+    "method": "GET",
+    "path": "/rv/bind/param/req?v=a\u0026v=b"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "a,b"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:142",
+    "method": "GET",
+    "path": "/rv/bind/param/opt?v=hi"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "hi"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:144",
+    "method": "GET",
+    "path": "/rv/bind/param/opt"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "null"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:146",
+    "method": "GET",
+    "path": "/rv/bind/param/opt?v="
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:148",
+    "method": "GET",
+    "path": "/rv/bind/param/def"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "7"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:150",
+    "method": "GET",
+    "path": "/rv/bind/param/def?v=3"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "3"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:152",
+    "method": "GET",
+    "path": "/rv/bind/param/def?v="
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "7"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:154",
+    "method": "GET",
+    "path": "/rv/bind/param/def-str"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "zz"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:156",
+    "method": "GET",
+    "path": "/rv/bind/param/def-str?v="
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "zz"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:158",
+    "method": "GET",
+    "path": "/rv/bind/param/def-empty"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "[]"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:160",
+    "method": "GET",
+    "path": "/rv/bind/param/def-empty?v="
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "[]"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:162",
+    "method": "GET",
+    "path": "/rv/bind/param/def-empty?v=q"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "[q]"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:164",
+    "method": "GET",
+    "path": "/rv/bind/param/named?item-id=k"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "k"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:166",
+    "method": "GET",
+    "path": "/rv/bind/param/named?v=k"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Required parameter 'item-id' is not present.\",\"instance\":\"/rv/bind/param/named\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:168",
+    "method": "GET",
+    "path": "/rv/bind/param/int?v=7"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "7"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:170",
+    "method": "GET",
+    "path": "/rv/bind/param/int?v=0"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "0"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:172",
+    "method": "GET",
+    "path": "/rv/bind/param/int?v=-1"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "-1"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:174",
+    "method": "GET",
+    "path": "/rv/bind/param/int?v=abc"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: 'abc'\",\"instance\":\"/rv/bind/param/int\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:176",
+    "method": "GET",
+    "path": "/rv/bind/param/int?v="
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: ''\",\"instance\":\"/rv/bind/param/int\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:178",
+    "method": "GET",
+    "path": "/rv/bind/param/int?v=1.2"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: '1.2'\",\"instance\":\"/rv/bind/param/int\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:180",
+    "method": "GET",
+    "path": "/rv/bind/param/int?v=2147483648"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: '2147483648'\",\"instance\":\"/rv/bind/param/int\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:182",
+    "method": "GET",
+    "path": "/rv/bind/param/int?v=1"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "1"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:184",
+    "method": "GET",
+    "path": "/rv/bind/param/int?v=1\u0026v=2"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "1"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:186",
+    "method": "GET",
+    "path": "/rv/bind/param/int?v=abc\u0026v=4"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: '[Ljava.lang.String;@30df1d84'\",\"instance\":\"/rv/bind/param/int\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:188",
+    "method": "GET",
+    "path": "/rv/bind/param/long?v=9223372036854775807"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "9223372036854775807"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:190",
+    "method": "GET",
+    "path": "/rv/bind/param/long?v=9223372036854775808"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: '9223372036854775808'\",\"instance\":\"/rv/bind/param/long\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:192",
+    "method": "GET",
+    "path": "/rv/bind/param/short?v=32768"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: '32768'\",\"instance\":\"/rv/bind/param/short\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:194",
+    "method": "GET",
+    "path": "/rv/bind/param/byte?v=128"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: '128'\",\"instance\":\"/rv/bind/param/byte\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:196",
+    "method": "GET",
+    "path": "/rv/bind/param/float?v=0.1"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "0.1"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:198",
+    "method": "GET",
+    "path": "/rv/bind/param/float?v=abc"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: 'abc'\",\"instance\":\"/rv/bind/param/float\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:200",
+    "method": "GET",
+    "path": "/rv/bind/param/double?v=-0.0"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "-0.0"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:202",
+    "method": "GET",
+    "path": "/rv/bind/param/double?v=NaN"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "\"NaN\""
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:204",
+    "method": "GET",
+    "path": "/rv/bind/param/bool?v=true"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "true"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:206",
+    "method": "GET",
+    "path": "/rv/bind/param/bool?v=false"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "false"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:208",
+    "method": "GET",
+    "path": "/rv/bind/param/bool?v=TRUE"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "true"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:210",
+    "method": "GET",
+    "path": "/rv/bind/param/bool?v=on"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "true"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:212",
+    "method": "GET",
+    "path": "/rv/bind/param/bool?v=yes"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "true"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:214",
+    "method": "GET",
+    "path": "/rv/bind/param/bool?v=1"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "true"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:216",
+    "method": "GET",
+    "path": "/rv/bind/param/bool?v=off"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "false"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:218",
+    "method": "GET",
+    "path": "/rv/bind/param/bool?v=no"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "false"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:220",
+    "method": "GET",
+    "path": "/rv/bind/param/bool?v=0"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "false"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:222",
+    "method": "GET",
+    "path": "/rv/bind/param/bool?v=maybe"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: 'maybe'\",\"instance\":\"/rv/bind/param/bool\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:224",
+    "method": "GET",
+    "path": "/rv/bind/param/bool?v="
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: ''\",\"instance\":\"/rv/bind/param/bool\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:226",
+    "method": "GET",
+    "path": "/rv/bind/param/boolean?v=true"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "true"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:228",
+    "method": "GET",
+    "path": "/rv/bind/param/boolean"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Required parameter 'v' is not present.\",\"instance\":\"/rv/bind/param/boolean\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:230",
+    "method": "GET",
+    "path": "/rv/bind/param/integer?v=4"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "4"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:232",
+    "method": "GET",
+    "path": "/rv/bind/param/integer"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:234",
+    "method": "GET",
+    "path": "/rv/bind/param/integer?v="
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:236",
+    "method": "GET",
+    "path": "/rv/bind/param/prim-opt?v=3"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "3"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:238",
+    "method": "GET",
+    "path": "/rv/bind/param/prim-opt"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:44:11.794Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/bind/param/prim-opt\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:240",
+    "method": "GET",
+    "path": "/rv/bind/param/decimal?v=10.00"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "10.00"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:242",
+    "method": "GET",
+    "path": "/rv/bind/param/decimal?v=nope"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: 'nope'\",\"instance\":\"/rv/bind/param/decimal\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:244",
+    "method": "GET",
+    "path": "/rv/bind/param/bigint?v=9223372036854775808"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "9223372036854775808"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:246",
+    "method": "GET",
+    "path": "/rv/bind/param/uuid?v=123e4567-e89b-12d3-a456-426614174000"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "\"123e4567-e89b-12d3-a456-426614174000\""
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:248",
+    "method": "GET",
+    "path": "/rv/bind/param/uuid?v=nope"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: 'nope'\",\"instance\":\"/rv/bind/param/uuid\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:250",
+    "method": "GET",
+    "path": "/rv/bind/param/enum?v=GREEN"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "GREEN"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:252",
+    "method": "GET",
+    "path": "/rv/bind/param/enum?v=green"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: 'green'\",\"instance\":\"/rv/bind/param/enum\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:254",
+    "method": "GET",
+    "path": "/rv/bind/param/enum?v=NOPE"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: 'NOPE'\",\"instance\":\"/rv/bind/param/enum\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:256",
+    "method": "GET",
+    "path": "/rv/bind/param/enum"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Required parameter 'v' is not present.\",\"instance\":\"/rv/bind/param/enum\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:258",
+    "method": "GET",
+    "path": "/rv/bind/param/enum-opt?v=BLUE"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "BLUE"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:260",
+    "method": "GET",
+    "path": "/rv/bind/param/enum-opt"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "null"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:262",
+    "method": "GET",
+    "path": "/rv/bind/param/date?v=2020-01-02"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "\"2020-01-02\""
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:264",
+    "method": "GET",
+    "path": "/rv/bind/param/date?v=02/01/2020"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: '02/01/2020'\",\"instance\":\"/rv/bind/param/date\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:266",
+    "method": "GET",
+    "path": "/rv/bind/param/time?v=03:04:05"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "\"03:04:05\""
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:268",
+    "method": "GET",
+    "path": "/rv/bind/param/dt?v=2020-01-02T03:04:05"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "\"2020-01-02T03:04:05\""
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:270",
+    "method": "GET",
+    "path": "/rv/bind/param/pat?v=2020.01.02"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "\"2020-01-02\""
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:272",
+    "method": "GET",
+    "path": "/rv/bind/param/pat?v=2020-01-02"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "\"2020-01-02\""
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:274",
+    "method": "GET",
+    "path": "/rv/bind/param/list?v=a,b,c"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "[\"a\",\"b\",\"c\"]"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:276",
+    "method": "GET",
+    "path": "/rv/bind/param/list?v=a\u0026v=b"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "[\"a\",\"b\"]"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:278",
+    "method": "GET",
+    "path": "/rv/bind/param/list?v="
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "[]"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:280",
+    "method": "GET",
+    "path": "/rv/bind/param/list"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Required parameter 'v' is not present.\",\"instance\":\"/rv/bind/param/list\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:282",
+    "method": "GET",
+    "path": "/rv/bind/param/ints?v=1,2,x"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: '1,2,x'\",\"instance\":\"/rv/bind/param/ints\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:284",
+    "method": "GET",
+    "path": "/rv/bind/param/ints?v=1\u0026v=2"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "[1,2]"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:286",
+    "method": "GET",
+    "path": "/rv/bind/param/optional?v=z"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "\"z\""
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:288",
+    "method": "GET",
+    "path": "/rv/bind/param/optional"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "null"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:290",
+    "method": "GET",
+    "path": "/rv/bind/param/opt-int?v=3"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "3"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:292",
+    "method": "GET",
+    "path": "/rv/bind/param/opt-int"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "null"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:294",
+    "method": "GET",
+    "path": "/rv/bind/param/opt-int?v=x"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'v' with value: 'x'\",\"instance\":\"/rv/bind/param/opt-int\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:296",
+    "method": "GET",
+    "path": "/rv/bind/param/map?a=1\u0026b=2"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"a\":\"1\",\"b\":\"2\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:298",
+    "method": "GET",
+    "path": "/rv/bind/param/map"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:300",
+    "method": "GET",
+    "path": "/rv/bind/param/two?a=hi\u0026b=3"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "hi:3"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:302",
+    "method": "GET",
+    "path": "/rv/bind/param/two?a=hi"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "hi:0"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:304",
+    "method": "GET",
+    "path": "/rv/bind/param/two?b=3"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Required parameter 'a' is not present.\",\"instance\":\"/rv/bind/param/two\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:306",
+    "method": "POST",
+    "path": "/rv/bind/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body": "a=hi\u0026b=3"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "hi:3"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:310",
+    "method": "POST",
+    "path": "/rv/bind/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body": "a=hi"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Required parameter 'b' is not present.\",\"instance\":\"/rv/bind/form\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:314",
+    "method": "POST",
+    "path": "/rv/bind/form",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ]
+    ],
+    "body": "a=hi\u0026b=3"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/x-www-form-urlencoded"
+     ],
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Content-Type 'text/plain' is not supported.\",\"instance\":\"/rv/bind/form\",\"status\":415,\"title\":\"Unsupported Media Type\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:318",
+    "method": "GET",
+    "path": "/rv/bind/hdr",
+    "headers": [
+     [
+      "X-N",
+      "v"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "v"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:321",
+    "method": "GET",
+    "path": "/rv/bind/hdr"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Required header 'X-N' is not present.\",\"instance\":\"/rv/bind/hdr\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:323",
+    "method": "GET",
+    "path": "/rv/bind/hdr",
+    "headers": [
+     [
+      "X-N",
+      ""
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:326",
+    "method": "GET",
+    "path": "/rv/bind/hdr",
+    "headers": [
+     [
+      "X-N",
+      "a"
+     ],
+     [
+      "X-N",
+      "b"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "a,b"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:330",
+    "method": "GET",
+    "path": "/rv/bind/hdr-opt"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "null"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:332",
+    "method": "GET",
+    "path": "/rv/bind/hdr-opt",
+    "headers": [
+     [
+      "X-N",
+      "v"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "v"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:335",
+    "method": "GET",
+    "path": "/rv/bind/hdr-def"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "d"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:337",
+    "method": "GET",
+    "path": "/rv/bind/hdr-def",
+    "headers": [
+     [
+      "X-N",
+      "v"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "v"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:340",
+    "method": "GET",
+    "path": "/rv/bind/hdr-int",
+    "headers": [
+     [
+      "X-N",
+      "4"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "4"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:343",
+    "method": "GET",
+    "path": "/rv/bind/hdr-int",
+    "headers": [
+     [
+      "X-N",
+      "x"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to convert 'X-N' with value: 'x'\",\"instance\":\"/rv/bind/hdr-int\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:346",
+    "method": "GET",
+    "path": "/rv/bind/hdr-int"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Required header 'X-N' is not present.\",\"instance\":\"/rv/bind/hdr-int\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:348",
+    "method": "GET",
+    "path": "/rv/bind/hdr-list",
+    "headers": [
+     [
+      "X-N",
+      "a,b"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "[\"a\",\"b\"]"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:351",
+    "method": "GET",
+    "path": "/rv/bind/hdr-list",
+    "headers": [
+     [
+      "X-N",
+      "a"
+     ],
+     [
+      "X-N",
+      "b"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "[\"a\",\"b\"]"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:355",
+    "method": "GET",
+    "path": "/rv/bind/hdr-name",
+    "headers": [
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "10"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "text/plain"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:358",
+    "method": "GET",
+    "path": "/rv/bind/hdr-name"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Required header 'accept' is not present.\",\"instance\":\"/rv/bind/hdr-name\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:360",
+    "method": "GET",
+    "path": "/rv/bind/ck",
+    "headers": [
+     [
+      "Cookie",
+      "sid=abc"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "abc"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:363",
+    "method": "GET",
+    "path": "/rv/bind/ck"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Required cookie 'sid' is not present.\",\"instance\":\"/rv/bind/ck\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:365",
+    "method": "GET",
+    "path": "/rv/bind/ck",
+    "headers": [
+     [
+      "Cookie",
+      "sid="
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:368",
+    "method": "GET",
+    "path": "/rv/bind/ck",
+    "headers": [
+     [
+      "Cookie",
+      "other=abc"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Required cookie 'sid' is not present.\",\"instance\":\"/rv/bind/ck\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:371",
+    "method": "GET",
+    "path": "/rv/bind/ck-opt"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "null"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:373",
+    "method": "GET",
+    "path": "/rv/bind/ck-opt",
+    "headers": [
+     [
+      "Cookie",
+      "sid=abc"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "abc"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:376",
+    "method": "GET",
+    "path": "/rv/bind/ck-def"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "anon"
+   }
+  },
+  {
+   "request": {
+    "id": "bind.txt:378",
+    "method": "GET",
+    "path": "/rv/bind/ck-def",
+    "headers": [
+     [
+      "Cookie",
+      "sid=abc"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "abc"
+   }
+  }
+ ]
+}

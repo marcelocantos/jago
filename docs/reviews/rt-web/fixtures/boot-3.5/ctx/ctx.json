@@ -1,0 +1,151 @@
+{
+ "recorded": {
+  "boot": "3.5.16",
+  "jackson": "2.21.4",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "ctx",
+  "profiles": "ctx",
+  "recorder": "docs/reviews/rt-web review application",
+  "spring": "6.2.19",
+  "timezone": "UTC",
+  "validator": "8.0.3.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "ctx.txt:4",
+    "method": "GET",
+    "path": "/rvapp/rv/route/lit"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "lit"
+   }
+  },
+  {
+   "request": {
+    "id": "ctx.txt:6",
+    "method": "GET",
+    "path": "/rvapp/rv/route/item/special"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "special"
+   }
+  },
+  {
+   "request": {
+    "id": "ctx.txt:8",
+    "method": "GET",
+    "path": "/rvapp/rv/bind/param/req?v=hi"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "hi"
+   }
+  },
+  {
+   "request": {
+    "id": "ctx.txt:10",
+    "method": "GET",
+    "path": "/rvapp/rv/resp/string"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "hello"
+   }
+  },
+  {
+   "request": {
+    "id": "ctx.txt:12",
+    "method": "GET",
+    "path": "/rvapp/rv/err/runtime"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:39:34.305+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rvapp/rv/err/runtime\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "ctx.txt:14",
+    "method": "GET",
+    "path": "/rvapp/no-such-review"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:39:34.556+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rvapp/no-such-review\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "ctx.txt:16",
+    "method": "GET",
+    "path": "/rv/route/lit"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Language": [
+      "en"
+     ],
+     "Content-Length": [
+      "431"
+     ],
+     "Content-Type": [
+      "text/html;charset=utf-8"
+     ]
+    },
+    "body": "\u003c!doctype html\u003e\u003chtml lang=\"en\"\u003e\u003chead\u003e\u003ctitle\u003eHTTP Status 404 – Not Found\u003c/title\u003e\u003cstyle type=\"text/css\"\u003ebody {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}\u003c/style\u003e\u003c/head\u003e\u003cbody\u003e\u003ch1\u003eHTTP Status 404 – Not Found\u003c/h1\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  }
+ ]
+}

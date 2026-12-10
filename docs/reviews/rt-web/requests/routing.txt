@@ -77,13 +77,13 @@ GET /rv/route/files/a/b
 
 GET /rv/route/files/a/b/c
 
-GET /rv/route/mid/end
+GET /rv/route/deep/end
 
-GET /rv/route/mid/a/end
+GET /rv/route/deep/a/end
 
-GET /rv/route/mid/a/b/end
+GET /rv/route/deep/a/b/end
 
-GET /rv/route/mid/a/b
+GET /rv/route/deep/a/b
 
 GET /rv/route/qm/abc
 

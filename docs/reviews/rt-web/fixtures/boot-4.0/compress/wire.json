@@ -1,0 +1,164 @@
+{
+ "recorded": {
+  "boot": "4.0.2",
+  "jackson": "3.0.4",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "compress",
+  "profiles": "compress",
+  "recorder": "docs/reviews/rt-web review application",
+  "spring": "7.0.3",
+  "timezone": "UTC",
+  "validator": "9.0.1.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "wire.txt:4",
+    "method": "GET",
+    "path": "/rv/resp/string"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "hello"
+   }
+  },
+  {
+   "request": {
+    "id": "wire.txt:6",
+    "method": "GET",
+    "path": "/rv/resp/string-unicode"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "10"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "café 😀"
+   }
+  },
+  {
+   "request": {
+    "id": "wire.txt:8",
+    "method": "GET",
+    "path": "/rv/route/cs"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=ISO-8859-1"
+     ]
+    },
+    "bodyBase64": "Y2Fm6Q=="
+   }
+  },
+  {
+   "request": {
+    "id": "wire.txt:10",
+    "method": "GET",
+    "path": "/no-such-review"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "accept-encoding"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:39:17.242Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/no-such-review\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "wire.txt:12",
+    "method": "GET",
+    "path": "/rv/resp/nums"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "accept-encoding"
+     ]
+    },
+    "body": "{\"big\":9223372036854775808,\"ch\":\"\\u0001\",\"d\":-0.0,\"dec\":10.00,\"f\":0.1,\"raw\":\"AP8g\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "wire.txt:14",
+    "method": "GET",
+    "path": "/rv/resp/string",
+    "headers": [
+     [
+      "Accept-Encoding",
+      "gzip"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "hello"
+   }
+  },
+  {
+   "request": {
+    "id": "wire.txt:17",
+    "method": "GET",
+    "path": "/no-such-review",
+    "headers": [
+     [
+      "Accept-Encoding",
+      "gzip"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Encoding": [
+      "gzip"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "accept-encoding"
+     ]
+    },
+    "bodyBase64": "H4sIAAAAAAAA/wzKOQ6AIBAAwK+YrUEBiQcPsLSysjNKAgVHYNHC+HdpJ/MCWqczHi6CAsHEQLmgnG1Mqn5WfGx7Me1AoBYsGZRkkoBOKaT614DNEoq/aogHmkqdDzSX09Ckb6sf+H4AAAD//wMA1gvPQGIAAAA="
+   }
+  }
+ ]
+}

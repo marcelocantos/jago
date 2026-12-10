@@ -1,0 +1,520 @@
+{
+  "profile": "boot-4.0/problem",
+  "boot": "4.0",
+  "total": 403,
+  "buildNotes": [
+    "web: not implemented: validation groups (jakarta.validation.constraints.NotNull on review.dto.Item)",
+    "web: not implemented: class-level constraints on review.dto.Pair"
+  ],
+  "refused": [
+    {
+      "id": "register:review.web.BindController.pathChar",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: not implemented: conversion of a request value to char",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.BindController.pathOdt",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: not implemented: conversion of a request value to java.time.OffsetDateTime",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.BindController.pathPlain",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: not implemented: a java.time parameter without @DateTimeFormat (Spring then parses in a locale's short style)",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.BindController.pathStyle",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: not implemented: @DateTimeFormat by style",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.GroupController.create",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: no validator for review.dto.Item",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.ModelController.model",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: not implemented: a parameter of type review.dto.Item without a binding annotation",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.ValidController.pair",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: no validator for review.dto.Pair",
+      "body": ""
+    },
+    {
+      "id": "bind.txt:74",
+      "method": "GET",
+      "path": "/rv/bind/path/char/A",
+      "status": 501,
+      "reason": "web: not implemented: conversion of a request value to char",
+      "body": "jago: public java.lang.String review.web.BindController.pathChar(char) is not converted and no upstream is configured"
+    },
+    {
+      "id": "bind.txt:76",
+      "method": "GET",
+      "path": "/rv/bind/path/char/AB",
+      "status": 501,
+      "reason": "web: not implemented: conversion of a request value to char",
+      "body": "jago: public java.lang.String review.web.BindController.pathChar(char) is not converted and no upstream is configured"
+    },
+    {
+      "id": "bind.txt:122",
+      "method": "GET",
+      "path": "/rv/bind/path/style/2020-01-02",
+      "status": 501,
+      "reason": "web: not implemented: @DateTimeFormat by style",
+      "body": "jago: public java.lang.String review.web.BindController.pathStyle(java.time.LocalDate) is not converted and no upstream is configured"
+    },
+    {
+      "id": "bind.txt:124",
+      "method": "GET",
+      "path": "/rv/bind/path/odt/2020-01-02T03:04:05Z",
+      "status": 501,
+      "reason": "web: not implemented: conversion of a request value to java.time.OffsetDateTime",
+      "body": "jago: public java.lang.String review.web.BindController.pathOdt(java.time.OffsetDateTime) is not converted and no upstream is configured"
+    },
+    {
+      "id": "bind.txt:126",
+      "method": "GET",
+      "path": "/rv/bind/path/plain/2020-01-02",
+      "status": 501,
+      "reason": "web: not implemented: a java.time parameter without @DateTimeFormat (Spring then parses in a locale's short style)",
+      "body": "jago: public java.lang.String review.web.BindController.pathPlain(java.time.LocalDate) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:348",
+      "method": "POST",
+      "path": "/rv/val/pair",
+      "status": 501,
+      "reason": "web: no validator for review.dto.Pair",
+      "body": "jago: public review.dto.Pair review.web.ValidController.pair(review.dto.Pair) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:352",
+      "method": "POST",
+      "path": "/rv/val/pair",
+      "status": 501,
+      "reason": "web: no validator for review.dto.Pair",
+      "body": "jago: public review.dto.Pair review.web.ValidController.pair(review.dto.Pair) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:356",
+      "method": "POST",
+      "path": "/rv/group",
+      "status": 501,
+      "reason": "web: no validator for review.dto.Item",
+      "body": "jago: public java.lang.String review.web.GroupController.create(review.dto.Item) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:360",
+      "method": "POST",
+      "path": "/rv/group",
+      "status": 501,
+      "reason": "web: no validator for review.dto.Item",
+      "body": "jago: public java.lang.String review.web.GroupController.create(review.dto.Item) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:364",
+      "method": "POST",
+      "path": "/rv/group",
+      "status": 501,
+      "reason": "web: no validator for review.dto.Item",
+      "body": "jago: public java.lang.String review.web.GroupController.create(review.dto.Item) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:402",
+      "method": "GET",
+      "path": "/rv/model?name=Ada",
+      "status": 501,
+      "reason": "web: not implemented: a parameter of type review.dto.Item without a binding annotation",
+      "body": "jago: public java.lang.String review.web.ModelController.model(review.dto.Item) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:404",
+      "method": "GET",
+      "path": "/rv/model",
+      "status": 501,
+      "reason": "web: not implemented: a parameter of type review.dto.Item without a binding annotation",
+      "body": "jago: public java.lang.String review.web.ModelController.model(review.dto.Item) is not converted and no upstream is configured"
+    }
+  ],
+  "disagree": [
+    {
+      "id": "bind.txt:238",
+      "method": "GET",
+      "path": "/rv/bind/param/prim-opt",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 200,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "206"
+        ],
+        "Content-Type": [
+          "text/plain;charset=UTF-8"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:44:11.794Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/bind/param/prim-opt\"}",
+      "goBody": "high:Optional int parameter 'v' is present but cannot be translated into a null value due to being declared as a primitive type. Consider declaring it as object wrapper for the corresponding primitive type.",
+      "diffs": [
+        "status: want 404, got 200",
+        "header Content-Language: want [\"en-US\"], got []",
+        "header Content-Type: want [\"application/json\"], got [\"text/plain;charset=UTF-8\"]",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:16",
+      "method": "GET",
+      "path": "/rv/err/state",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 200,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/problem+json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "9"
+        ],
+        "Content-Type": [
+          "text/plain;charset=UTF-8"
+        ]
+      },
+      "springBody": "{\"detail\":\"No static resource rv/err/high:boom.\",\"instance\":\"/rv/err/high:boom\",\"status\":404,\"title\":\"Not Found\"}",
+      "goBody": "high:boom",
+      "diffs": [
+        "status: want 404, got 200",
+        "header Content-Language: want [\"en-US\"], got []",
+        "header Content-Type: want [\"application/problem+json\"], got [\"text/plain;charset=UTF-8\"]",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:18",
+      "method": "GET",
+      "path": "/rv/err/state?message",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 200,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/problem+json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "9"
+        ],
+        "Content-Type": [
+          "text/plain;charset=UTF-8"
+        ]
+      },
+      "springBody": "{\"detail\":\"No static resource rv/err/high:boom.\",\"instance\":\"/rv/err/high:boom\",\"status\":404,\"title\":\"Not Found\"}",
+      "goBody": "high:boom",
+      "diffs": [
+        "status: want 404, got 200",
+        "header Content-Language: want [\"en-US\"], got []",
+        "header Content-Type: want [\"application/problem+json\"], got [\"text/plain;charset=UTF-8\"]",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:20",
+      "method": "GET",
+      "path": "/rv/err/state?message=false",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 200,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/problem+json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "9"
+        ],
+        "Content-Type": [
+          "text/plain;charset=UTF-8"
+        ]
+      },
+      "springBody": "{\"detail\":\"No static resource rv/err/high:boom.\",\"instance\":\"/rv/err/high:boom\",\"status\":404,\"title\":\"Not Found\"}",
+      "goBody": "high:boom",
+      "diffs": [
+        "status: want 404, got 200",
+        "header Content-Language: want [\"en-US\"], got []",
+        "header Content-Type: want [\"application/problem+json\"], got [\"text/plain;charset=UTF-8\"]",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:94",
+      "method": "GET",
+      "path": "/rv/err/pkg",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 200,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/problem+json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "7"
+        ],
+        "Content-Type": [
+          "text/plain;charset=UTF-8"
+        ]
+      },
+      "springBody": "{\"detail\":\"No static resource rv/err/pkg:pkg.\",\"instance\":\"/rv/err/pkg:pkg\",\"status\":404,\"title\":\"Not Found\"}",
+      "goBody": "pkg:pkg",
+      "diffs": [
+        "status: want 404, got 200",
+        "header Content-Language: want [\"en-US\"], got []",
+        "header Content-Type: want [\"application/problem+json\"], got [\"text/plain;charset=UTF-8\"]",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:96",
+      "method": "GET",
+      "path": "/rv/err/pkg?message",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 200,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/problem+json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "7"
+        ],
+        "Content-Type": [
+          "text/plain;charset=UTF-8"
+        ]
+      },
+      "springBody": "{\"detail\":\"No static resource rv/err/pkg:pkg.\",\"instance\":\"/rv/err/pkg:pkg\",\"status\":404,\"title\":\"Not Found\"}",
+      "goBody": "pkg:pkg",
+      "diffs": [
+        "status: want 404, got 200",
+        "header Content-Language: want [\"en-US\"], got []",
+        "header Content-Type: want [\"application/problem+json\"], got [\"text/plain;charset=UTF-8\"]",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:98",
+      "method": "GET",
+      "path": "/rv/err/pkg?message=false",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 200,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/problem+json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "7"
+        ],
+        "Content-Type": [
+          "text/plain;charset=UTF-8"
+        ]
+      },
+      "springBody": "{\"detail\":\"No static resource rv/err/pkg:pkg.\",\"instance\":\"/rv/err/pkg:pkg\",\"status\":404,\"title\":\"Not Found\"}",
+      "goBody": "pkg:pkg",
+      "diffs": [
+        "status: want 404, got 200",
+        "header Content-Language: want [\"en-US\"], got []",
+        "header Content-Type: want [\"application/problem+json\"], got [\"text/plain;charset=UTF-8\"]",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:118",
+      "method": "GET",
+      "path": "/rv/marked/ann",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 200,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/problem+json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "10"
+        ],
+        "Content-Type": [
+          "text/plain;charset=UTF-8"
+        ]
+      },
+      "springBody": "{\"detail\":\"No static resource rv/marked/ann:marked.\",\"instance\":\"/rv/marked/ann:marked\",\"status\":404,\"title\":\"Not Found\"}",
+      "goBody": "ann:marked",
+      "diffs": [
+        "status: want 404, got 200",
+        "header Content-Language: want [\"en-US\"], got []",
+        "header Content-Type: want [\"application/problem+json\"], got [\"text/plain;charset=UTF-8\"]",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:120",
+      "method": "GET",
+      "path": "/rv/marked/type",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 200,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/problem+json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "11"
+        ],
+        "Content-Type": [
+          "text/plain;charset=UTF-8"
+        ]
+      },
+      "springBody": "{\"detail\":\"No static resource rv/marked/type:marked.\",\"instance\":\"/rv/marked/type:marked\",\"status\":404,\"title\":\"Not Found\"}",
+      "goBody": "type:marked",
+      "diffs": [
+        "status: want 404, got 200",
+        "header Content-Language: want [\"en-US\"], got []",
+        "header Content-Type: want [\"application/problem+json\"], got [\"text/plain;charset=UTF-8\"]",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:124",
+      "method": "GET",
+      "path": "/rv/broad/state",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 200,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/problem+json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "16"
+        ],
+        "Content-Type": [
+          "text/plain;charset=UTF-8"
+        ]
+      },
+      "springBody": "{\"detail\":\"No static resource rv/broad/high:broad-state.\",\"instance\":\"/rv/broad/high:broad-state\",\"status\":404,\"title\":\"Not Found\"}",
+      "goBody": "high:broad-state",
+      "diffs": [
+        "status: want 404, got 200",
+        "header Content-Language: want [\"en-US\"], got []",
+        "header Content-Type: want [\"application/problem+json\"], got [\"text/plain;charset=UTF-8\"]",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:126",
+      "method": "GET",
+      "path": "/rv/broad/runtime",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 200,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/problem+json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "30"
+        ],
+        "Content-Type": [
+          "text/plain;charset=UTF-8"
+        ]
+      },
+      "springBody": "{\"detail\":\"No static resource rv/broad/broad:IllegalArgumentException.\",\"instance\":\"/rv/broad/broad:IllegalArgumentException\",\"status\":404,\"title\":\"Not Found\"}",
+      "goBody": "broad:IllegalArgumentException",
+      "diffs": [
+        "status: want 404, got 200",
+        "header Content-Language: want [\"en-US\"], got []",
+        "header Content-Type: want [\"application/problem+json\"], got [\"text/plain;charset=UTF-8\"]",
+        "body"
+      ]
+    }
+  ],
+  "sendErrors": [
+    "bind.txt:128 GET /rv/bind/path/named/abc: bind.txt:128: GET /rv/bind/path/named/abc: unexpected EOF"
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "profile": "boot-3.5/compress",
+  "boot": "3.5",
+  "total": 7,
+  "buildNotes": [
+    "web: not implemented: validation groups (jakarta.validation.constraints.NotNull on review.dto.Item)",
+    "web: not implemented: class-level constraints on review.dto.Pair"
+  ],
+  "refused": [
+    {
+      "id": "register:review.web.BindController.pathChar",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: not implemented: conversion of a request value to char",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.BindController.pathOdt",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: not implemented: conversion of a request value to java.time.OffsetDateTime",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.BindController.pathPlain",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: not implemented: a java.time parameter without @DateTimeFormat (Spring then parses in a locale's short style)",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.BindController.pathStyle",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: not implemented: @DateTimeFormat by style",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.GroupController.create",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: no validator for review.dto.Item",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.ModelController.model",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: not implemented: a parameter of type review.dto.Item without a binding annotation",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.ValidController.pair",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: no validator for review.dto.Pair",
+      "body": ""
+    }
+  ],
+  "disagree": [
+    {
+      "id": "wire.txt:17",
+      "method": "GET",
+      "path": "/no-such-review",
+      "requestHeaders": [
+        [
+          "Accept-Encoding",
+          "gzip"
+        ]
+      ],
+      "severity": "body",
+      "springStatus": 404,
+      "goStatus": 404,
+      "springHeaders": {
+        "Content-Encoding": [
+          "gzip"
+        ],
+        "Content-Type": [
+          "application/json"
+        ],
+        "Vary": [
+          "origin,access-control-request-method,access-control-request-headers,accept-encoding"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "103"
+        ],
+        "Content-Type": [
+          "application/json"
+        ],
+        "Vary": [
+          "Origin",
+          "Access-Control-Request-Method",
+          "Access-Control-Request-Headers"
+        ]
+      },
+      "springBody": "\u001f�\b\u0000\u0000\u0000\u0000\u0000\u0000�\f˱\r� \u0010@�U̵�\u001eH$�\u0000�V.`�\u0004\n����qwi���a\u0013��\u0005\u0004\n� �\u0012\u0012\u0017�ԏ$Mk��\u0011\t\u0011\u001a(�s\u0002Ҩ\u001b�1�X�9p5�|�\u0005\\+���3��7'���}��\u0001\u0000\u0000��\u0003\u0000\u0002n��g\u0000\u0000\u0000",
+      "goBody": "{\"timestamp\":\"2026-12-10T04:44:42.654+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/no-such-review\"}",
+      "diffs": [
+        "header Content-Encoding: want [\"gzip\"], got []",
+        "header Vary: want [\"origin,access-control-request-method,access-control-request-headers,accept-encoding\"], got [\"Origin\" \"Access-Control-Request-Method\" \"Access-Control-Request-Headers\"]",
+        "body"
+      ]
+    },
+    {
+      "id": "wire.txt:10",
+      "method": "GET",
+      "path": "/no-such-review",
+      "severity": "header",
+      "springStatus": 404,
+      "goStatus": 404,
+      "springHeaders": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Vary": [
+          "origin,access-control-request-method,access-control-request-headers,accept-encoding"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "103"
+        ],
+        "Content-Type": [
+          "application/json"
+        ],
+        "Vary": [
+          "Origin",
+          "Access-Control-Request-Method",
+          "Access-Control-Request-Headers"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:39:17.468+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/no-such-review\"}",
+      "goBody": "{\"timestamp\":\"2026-12-10T04:44:42.628+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/no-such-review\"}",
+      "diffs": [
+        "header Vary: want [\"origin,access-control-request-method,access-control-request-headers,accept-encoding\"], got [\"Origin\" \"Access-Control-Request-Method\" \"Access-Control-Request-Headers\"]"
+      ]
+    },
+    {
+      "id": "wire.txt:12",
+      "method": "GET",
+      "path": "/rv/resp/nums",
+      "severity": "header",
+      "springStatus": 200,
+      "goStatus": 200,
+      "springHeaders": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Vary": [
+          "accept-encoding"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "83"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "springBody": "{\"f\":0.1,\"d\":-0.0,\"dec\":10.00,\"big\":9223372036854775808,\"ch\":\"\\u0001\",\"raw\":\"AP8g\"}",
+      "goBody": "{\"f\":0.1,\"d\":-0.0,\"dec\":10.00,\"big\":9223372036854775808,\"ch\":\"\\u0001\",\"raw\":\"AP8g\"}",
+      "diffs": [
+        "header Vary: want [\"accept-encoding\"], got []"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2402 @@
+{
+ "recorded": {
+  "boot": "3.5.16",
+  "jackson": "2.21.4",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "errors",
+  "profiles": "errors",
+  "recorder": "docs/reviews/rt-web review application",
+  "spring": "6.2.19",
+  "timezone": "UTC",
+  "validator": "8.0.3.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "validation.txt:4",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"code\":\"AB\",\"qty\":1,\"email\":\"a@b.co\",\"region\":\"US\",\"score\":1,\"extra\":0,\"amount\":1.5,\"token\":\"AB-123\",\"child\":{\"city\":\"X\"}}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"name\":\"Ada\",\"code\":\"AB\",\"qty\":1,\"email\":\"a@b.co\",\"region\":\"US\",\"score\":1,\"extra\":0,\"amount\":1.5,\"token\":\"AB-123\",\"child\":{\"city\":\"X\"}}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:8",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"code\":\"AB\",\"qty\":1,\"email\":\"a@b.co\",\"region\":\"US\",\"score\":1,\"extra\":0,\"amount\":1.5,\"token\":\"AB-123\",\"child\":{\"city\":\"X\"}}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"name\":\"Ada\",\"code\":\"AB\",\"qty\":1,\"email\":\"a@b.co\",\"region\":\"US\",\"score\":1,\"extra\":0,\"amount\":1.5,\"token\":\"AB-123\",\"child\":{\"city\":\"X\"}}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:12",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.093+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 3\",\"errors\":[{\"objectName\":\"form\",\"field\":\"name\",\"rejectedValue\":null,\"codes\":[\"NotNull.form.name\",\"NotNull.name\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"codes\":[\"form.name\",\"name\"],\"arguments\":null,\"defaultMessage\":\"name\",\"code\":\"name\"}],\"defaultMessage\":\"must not be null\",\"bindingFailure\":false,\"code\":\"NotNull\"},{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"},{\"objectName\":\"form\",\"field\":\"name\",\"rejectedValue\":null,\"codes\":[\"NotBlank.form.name\",\"NotBlank.name\",\"NotBlank.java.lang.String\",\"NotBlank\"],\"arguments\":[{\"codes\":[\"form.name\",\"name\"],\"arguments\":null,\"defaultMessage\":\"name\",\"code\":\"name\"}],\"defaultMessage\":\"must not be blank\",\"bindingFailure\":false,\"code\":\"NotBlank\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:16",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.095+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 3\",\"errors\":[{\"objectName\":\"form\",\"field\":\"name\",\"rejectedValue\":null,\"codes\":[\"NotNull.form.name\",\"NotNull.name\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"codes\":[\"form.name\",\"name\"],\"arguments\":null,\"defaultMessage\":\"name\",\"code\":\"name\"}],\"defaultMessage\":\"must not be null\",\"bindingFailure\":false,\"code\":\"NotNull\"},{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"},{\"objectName\":\"form\",\"field\":\"name\",\"rejectedValue\":null,\"codes\":[\"NotBlank.form.name\",\"NotBlank.name\",\"NotBlank.java.lang.String\",\"NotBlank\"],\"arguments\":[{\"codes\":[\"form.name\",\"name\"],\"arguments\":null,\"defaultMessage\":\"name\",\"code\":\"name\"}],\"defaultMessage\":\"must not be blank\",\"bindingFailure\":false,\"code\":\"NotBlank\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:20",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.097+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 3\",\"errors\":[{\"objectName\":\"form\",\"field\":\"name\",\"rejectedValue\":null,\"codes\":[\"NotNull.form.name\",\"NotNull.name\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"codes\":[\"form.name\",\"name\"],\"arguments\":null,\"defaultMessage\":\"name\",\"code\":\"name\"}],\"defaultMessage\":\"must not be null\",\"bindingFailure\":false,\"code\":\"NotNull\"},{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"},{\"objectName\":\"form\",\"field\":\"name\",\"rejectedValue\":null,\"codes\":[\"NotBlank.form.name\",\"NotBlank.name\",\"NotBlank.java.lang.String\",\"NotBlank\"],\"arguments\":[{\"codes\":[\"form.name\",\"name\"],\"arguments\":null,\"defaultMessage\":\"name\",\"code\":\"name\"}],\"defaultMessage\":\"must not be blank\",\"bindingFailure\":false,\"code\":\"NotBlank\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:24",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.099+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 3\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"},{\"objectName\":\"form\",\"field\":\"name\",\"rejectedValue\":null,\"codes\":[\"NotBlank.form.name\",\"NotBlank.name\",\"NotBlank.java.lang.String\",\"NotBlank\"],\"arguments\":[{\"codes\":[\"form.name\",\"name\"],\"arguments\":null,\"defaultMessage\":\"name\",\"code\":\"name\"}],\"defaultMessage\":\"must not be blank\",\"bindingFailure\":false,\"code\":\"NotBlank\"},{\"objectName\":\"form\",\"field\":\"name\",\"rejectedValue\":null,\"codes\":[\"NotNull.form.name\",\"NotNull.name\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"codes\":[\"form.name\",\"name\"],\"arguments\":null,\"defaultMessage\":\"name\",\"code\":\"name\"}],\"defaultMessage\":\"must not be null\",\"bindingFailure\":false,\"code\":\"NotNull\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:28",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.101+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"},{\"objectName\":\"form\",\"field\":\"name\",\"rejectedValue\":\"\",\"codes\":[\"NotBlank.form.name\",\"NotBlank.name\",\"NotBlank.java.lang.String\",\"NotBlank\"],\"arguments\":[{\"codes\":[\"form.name\",\"name\"],\"arguments\":null,\"defaultMessage\":\"name\",\"code\":\"name\"}],\"defaultMessage\":\"must not be blank\",\"bindingFailure\":false,\"code\":\"NotBlank\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:32",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.104+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"name\",\"rejectedValue\":\"\",\"codes\":[\"NotBlank.form.name\",\"NotBlank.name\",\"NotBlank.java.lang.String\",\"NotBlank\"],\"arguments\":[{\"codes\":[\"form.name\",\"name\"],\"arguments\":null,\"defaultMessage\":\"name\",\"code\":\"name\"}],\"defaultMessage\":\"must not be blank\",\"bindingFailure\":false,\"code\":\"NotBlank\"},{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:36",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"  \"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.107+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"},{\"objectName\":\"form\",\"field\":\"name\",\"rejectedValue\":\"  \",\"codes\":[\"NotBlank.form.name\",\"NotBlank.name\",\"NotBlank.java.lang.String\",\"NotBlank\"],\"arguments\":[{\"codes\":[\"form.name\",\"name\"],\"arguments\":null,\"defaultMessage\":\"name\",\"code\":\"name\"}],\"defaultMessage\":\"must not be blank\",\"bindingFailure\":false,\"code\":\"NotBlank\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:40",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"  \"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.109+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"name\",\"rejectedValue\":\"  \",\"codes\":[\"NotBlank.form.name\",\"NotBlank.name\",\"NotBlank.java.lang.String\",\"NotBlank\"],\"arguments\":[{\"codes\":[\"form.name\",\"name\"],\"arguments\":null,\"defaultMessage\":\"name\",\"code\":\"name\"}],\"defaultMessage\":\"must not be blank\",\"bindingFailure\":false,\"code\":\"NotBlank\"},{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:44",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"code\":\"A\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.111+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"},{\"objectName\":\"form\",\"field\":\"code\",\"rejectedValue\":\"A\",\"codes\":[\"Size.form.code\",\"Size.code\",\"Size.java.lang.String\",\"Size\"],\"arguments\":[{\"codes\":[\"form.code\",\"code\"],\"arguments\":null,\"defaultMessage\":\"code\",\"code\":\"code\"},4,2],\"defaultMessage\":\"size must be between 2 and 4\",\"bindingFailure\":false,\"code\":\"Size\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:48",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"code\":\"A\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.112+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"code\",\"rejectedValue\":\"A\",\"codes\":[\"Size.form.code\",\"Size.code\",\"Size.java.lang.String\",\"Size\"],\"arguments\":[{\"codes\":[\"form.code\",\"code\"],\"arguments\":null,\"defaultMessage\":\"code\",\"code\":\"code\"},4,2],\"defaultMessage\":\"size must be between 2 and 4\",\"bindingFailure\":false,\"code\":\"Size\"},{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:52",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"code\":\"ABCD\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.185+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:56",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"code\":\"ABCD\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.267+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:60",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"code\":\"ABCDE\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.385+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"code\",\"rejectedValue\":\"ABCDE\",\"codes\":[\"Size.form.code\",\"Size.code\",\"Size.java.lang.String\",\"Size\"],\"arguments\":[{\"codes\":[\"form.code\",\"code\"],\"arguments\":null,\"defaultMessage\":\"code\",\"code\":\"code\"},4,2],\"defaultMessage\":\"size must be between 2 and 4\",\"bindingFailure\":false,\"code\":\"Size\"},{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:64",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"code\":\"ABCDE\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.457+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"},{\"objectName\":\"form\",\"field\":\"code\",\"rejectedValue\":\"ABCDE\",\"codes\":[\"Size.form.code\",\"Size.code\",\"Size.java.lang.String\",\"Size\"],\"arguments\":[{\"codes\":[\"form.code\",\"code\"],\"arguments\":null,\"defaultMessage\":\"code\",\"code\":\"code\"},4,2],\"defaultMessage\":\"size must be between 2 and 4\",\"bindingFailure\":false,\"code\":\"Size\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:68",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"code\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.463+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:72",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"code\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.468+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:76",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"qty\":0}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.471+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:80",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"qty\":0}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.474+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:84",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"qty\":1}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"name\":\"Ada\",\"code\":null,\"qty\":1,\"email\":null,\"region\":null,\"score\":null,\"extra\":0,\"amount\":null,\"token\":null,\"child\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:88",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"qty\":1}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"name\":\"Ada\",\"code\":null,\"qty\":1,\"email\":null,\"region\":null,\"score\":null,\"extra\":0,\"amount\":null,\"token\":null,\"child\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:92",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"qty\":10}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"name\":\"Ada\",\"code\":null,\"qty\":10,\"email\":null,\"region\":null,\"score\":null,\"extra\":0,\"amount\":null,\"token\":null,\"child\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:96",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"qty\":10}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"name\":\"Ada\",\"code\":null,\"qty\":10,\"email\":null,\"region\":null,\"score\":null,\"extra\":0,\"amount\":null,\"token\":null,\"child\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:100",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"qty\":11}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.484+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":11,\"codes\":[\"Max.form.qty\",\"Max.qty\",\"Max.int\",\"Max\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},10],\"defaultMessage\":\"must be less than or equal to 10\",\"bindingFailure\":false,\"code\":\"Max\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:104",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"qty\":11}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.489+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":11,\"codes\":[\"Max.form.qty\",\"Max.qty\",\"Max.int\",\"Max\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},10],\"defaultMessage\":\"must be less than or equal to 10\",\"bindingFailure\":false,\"code\":\"Max\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:108",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"email\":\"not-an-email\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.492+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"email\",\"rejectedValue\":\"not-an-email\",\"codes\":[\"Email.form.email\",\"Email.email\",\"Email.java.lang.String\",\"Email\"],\"arguments\":[{\"codes\":[\"form.email\",\"email\"],\"arguments\":null,\"defaultMessage\":\"email\",\"code\":\"email\"},[],{\"defaultMessage\":\".*\",\"arguments\":null,\"codes\":[\".*\"]}],\"defaultMessage\":\"must be a well-formed email address\",\"bindingFailure\":false,\"code\":\"Email\"},{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:112",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"email\":\"not-an-email\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.497+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"email\",\"rejectedValue\":\"not-an-email\",\"codes\":[\"Email.form.email\",\"Email.email\",\"Email.java.lang.String\",\"Email\"],\"arguments\":[{\"codes\":[\"form.email\",\"email\"],\"arguments\":null,\"defaultMessage\":\"email\",\"code\":\"email\"},[],{\"defaultMessage\":\".*\",\"arguments\":null,\"codes\":[\".*\"]}],\"defaultMessage\":\"must be a well-formed email address\",\"bindingFailure\":false,\"code\":\"Email\"},{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:116",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"email\":\"\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.531+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:120",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"email\":\"\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.559+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:124",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"email\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.573+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:128",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"email\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.590+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:132",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"email\":\"a@b.co\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.642+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:136",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"email\":\"a@b.co\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.654+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:140",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"region\":\"US\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.665+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:144",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"region\":\"US\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.676+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:148",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"region\":\"us\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.724+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"},{\"objectName\":\"form\",\"field\":\"region\",\"rejectedValue\":\"us\",\"codes\":[\"Pattern.form.region\",\"Pattern.region\",\"Pattern.java.lang.String\",\"Pattern\"],\"arguments\":[{\"codes\":[\"form.region\",\"region\"],\"arguments\":null,\"defaultMessage\":\"region\",\"code\":\"region\"},[],{\"defaultMessage\":\"[A-Z]{2}\",\"arguments\":null,\"codes\":[\"[A-Z]{2}\"]}],\"defaultMessage\":\"must match \\\"[A-Z]{2}\\\"\",\"bindingFailure\":false,\"code\":\"Pattern\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:152",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"region\":\"us\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.735+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"region\",\"rejectedValue\":\"us\",\"codes\":[\"Pattern.form.region\",\"Pattern.region\",\"Pattern.java.lang.String\",\"Pattern\"],\"arguments\":[{\"codes\":[\"form.region\",\"region\"],\"arguments\":null,\"defaultMessage\":\"region\",\"code\":\"region\"},[],{\"defaultMessage\":\"[A-Z]{2}\",\"arguments\":null,\"codes\":[\"[A-Z]{2}\"]}],\"defaultMessage\":\"must match \\\"[A-Z]{2}\\\"\",\"bindingFailure\":false,\"code\":\"Pattern\"},{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:156",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"region\":\"U\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.742+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"region\",\"rejectedValue\":\"U\",\"codes\":[\"Pattern.form.region\",\"Pattern.region\",\"Pattern.java.lang.String\",\"Pattern\"],\"arguments\":[{\"codes\":[\"form.region\",\"region\"],\"arguments\":null,\"defaultMessage\":\"region\",\"code\":\"region\"},[],{\"defaultMessage\":\"[A-Z]{2}\",\"arguments\":null,\"codes\":[\"[A-Z]{2}\"]}],\"defaultMessage\":\"must match \\\"[A-Z]{2}\\\"\",\"bindingFailure\":false,\"code\":\"Pattern\"},{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:160",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"region\":\"U\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.746+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"region\",\"rejectedValue\":\"U\",\"codes\":[\"Pattern.form.region\",\"Pattern.region\",\"Pattern.java.lang.String\",\"Pattern\"],\"arguments\":[{\"codes\":[\"form.region\",\"region\"],\"arguments\":null,\"defaultMessage\":\"region\",\"code\":\"region\"},[],{\"defaultMessage\":\"[A-Z]{2}\",\"arguments\":null,\"codes\":[\"[A-Z]{2}\"]}],\"defaultMessage\":\"must match \\\"[A-Z]{2}\\\"\",\"bindingFailure\":false,\"code\":\"Pattern\"},{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:164",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"region\":\"USA\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.748+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"region\",\"rejectedValue\":\"USA\",\"codes\":[\"Pattern.form.region\",\"Pattern.region\",\"Pattern.java.lang.String\",\"Pattern\"],\"arguments\":[{\"codes\":[\"form.region\",\"region\"],\"arguments\":null,\"defaultMessage\":\"region\",\"code\":\"region\"},[],{\"defaultMessage\":\"[A-Z]{2}\",\"arguments\":null,\"codes\":[\"[A-Z]{2}\"]}],\"defaultMessage\":\"must match \\\"[A-Z]{2}\\\"\",\"bindingFailure\":false,\"code\":\"Pattern\"},{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:168",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"region\":\"USA\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.749+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"region\",\"rejectedValue\":\"USA\",\"codes\":[\"Pattern.form.region\",\"Pattern.region\",\"Pattern.java.lang.String\",\"Pattern\"],\"arguments\":[{\"codes\":[\"form.region\",\"region\"],\"arguments\":null,\"defaultMessage\":\"region\",\"code\":\"region\"},[],{\"defaultMessage\":\"[A-Z]{2}\",\"arguments\":null,\"codes\":[\"[A-Z]{2}\"]}],\"defaultMessage\":\"must match \\\"[A-Z]{2}\\\"\",\"bindingFailure\":false,\"code\":\"Pattern\"},{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:172",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"region\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.750+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:176",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"region\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.752+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:180",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"score\":0}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.754+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"},{\"objectName\":\"form\",\"field\":\"score\",\"rejectedValue\":0,\"codes\":[\"Positive.form.score\",\"Positive.score\",\"Positive.java.lang.Integer\",\"Positive\"],\"arguments\":[{\"codes\":[\"form.score\",\"score\"],\"arguments\":null,\"defaultMessage\":\"score\",\"code\":\"score\"}],\"defaultMessage\":\"must be greater than 0\",\"bindingFailure\":false,\"code\":\"Positive\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:184",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"score\":0}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.756+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"},{\"objectName\":\"form\",\"field\":\"score\",\"rejectedValue\":0,\"codes\":[\"Positive.form.score\",\"Positive.score\",\"Positive.java.lang.Integer\",\"Positive\"],\"arguments\":[{\"codes\":[\"form.score\",\"score\"],\"arguments\":null,\"defaultMessage\":\"score\",\"code\":\"score\"}],\"defaultMessage\":\"must be greater than 0\",\"bindingFailure\":false,\"code\":\"Positive\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:188",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"score\":1}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.758+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:192",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"score\":1}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.764+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:196",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"score\":-1}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.766+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"},{\"objectName\":\"form\",\"field\":\"score\",\"rejectedValue\":-1,\"codes\":[\"Positive.form.score\",\"Positive.score\",\"Positive.java.lang.Integer\",\"Positive\"],\"arguments\":[{\"codes\":[\"form.score\",\"score\"],\"arguments\":null,\"defaultMessage\":\"score\",\"code\":\"score\"}],\"defaultMessage\":\"must be greater than 0\",\"bindingFailure\":false,\"code\":\"Positive\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:200",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"score\":-1}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.768+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"score\",\"rejectedValue\":-1,\"codes\":[\"Positive.form.score\",\"Positive.score\",\"Positive.java.lang.Integer\",\"Positive\"],\"arguments\":[{\"codes\":[\"form.score\",\"score\"],\"arguments\":null,\"defaultMessage\":\"score\",\"code\":\"score\"}],\"defaultMessage\":\"must be greater than 0\",\"bindingFailure\":false,\"code\":\"Positive\"},{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:204",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"score\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.770+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:208",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"score\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.772+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:212",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"extra\":-1}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.775+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"},{\"objectName\":\"form\",\"field\":\"extra\",\"rejectedValue\":-1,\"codes\":[\"PositiveOrZero.form.extra\",\"PositiveOrZero.extra\",\"PositiveOrZero.int\",\"PositiveOrZero\"],\"arguments\":[{\"codes\":[\"form.extra\",\"extra\"],\"arguments\":null,\"defaultMessage\":\"extra\",\"code\":\"extra\"}],\"defaultMessage\":\"must be greater than or equal to 0\",\"bindingFailure\":false,\"code\":\"PositiveOrZero\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:216",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"extra\":-1}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.777+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"extra\",\"rejectedValue\":-1,\"codes\":[\"PositiveOrZero.form.extra\",\"PositiveOrZero.extra\",\"PositiveOrZero.int\",\"PositiveOrZero\"],\"arguments\":[{\"codes\":[\"form.extra\",\"extra\"],\"arguments\":null,\"defaultMessage\":\"extra\",\"code\":\"extra\"}],\"defaultMessage\":\"must be greater than or equal to 0\",\"bindingFailure\":false,\"code\":\"PositiveOrZero\"},{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:220",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"extra\":0}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.779+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:224",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"extra\":0}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.783+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:228",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"amount\":10.0}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.784+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:232",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"amount\":10.0}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.786+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:236",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"amount\":100}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.788+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"amount\",\"rejectedValue\":100,\"codes\":[\"Digits.form.amount\",\"Digits.amount\",\"Digits.java.math.BigDecimal\",\"Digits\"],\"arguments\":[{\"codes\":[\"form.amount\",\"amount\"],\"arguments\":null,\"defaultMessage\":\"amount\",\"code\":\"amount\"},1,2],\"defaultMessage\":\"numeric value out of bounds (\u003c2 digits\u003e.\u003c1 digits\u003e expected)\",\"bindingFailure\":false,\"code\":\"Digits\"},{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:240",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"amount\":100}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.790+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"},{\"objectName\":\"form\",\"field\":\"amount\",\"rejectedValue\":100,\"codes\":[\"Digits.form.amount\",\"Digits.amount\",\"Digits.java.math.BigDecimal\",\"Digits\"],\"arguments\":[{\"codes\":[\"form.amount\",\"amount\"],\"arguments\":null,\"defaultMessage\":\"amount\",\"code\":\"amount\"},1,2],\"defaultMessage\":\"numeric value out of bounds (\u003c2 digits\u003e.\u003c1 digits\u003e expected)\",\"bindingFailure\":false,\"code\":\"Digits\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:244",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"amount\":1.55}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.870+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"amount\",\"rejectedValue\":1.55,\"codes\":[\"Digits.form.amount\",\"Digits.amount\",\"Digits.java.math.BigDecimal\",\"Digits\"],\"arguments\":[{\"codes\":[\"form.amount\",\"amount\"],\"arguments\":null,\"defaultMessage\":\"amount\",\"code\":\"amount\"},1,2],\"defaultMessage\":\"numeric value out of bounds (\u003c2 digits\u003e.\u003c1 digits\u003e expected)\",\"bindingFailure\":false,\"code\":\"Digits\"},{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:248",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"amount\":1.55}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.894+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"amount\",\"rejectedValue\":1.55,\"codes\":[\"Digits.form.amount\",\"Digits.amount\",\"Digits.java.math.BigDecimal\",\"Digits\"],\"arguments\":[{\"codes\":[\"form.amount\",\"amount\"],\"arguments\":null,\"defaultMessage\":\"amount\",\"code\":\"amount\"},1,2],\"defaultMessage\":\"numeric value out of bounds (\u003c2 digits\u003e.\u003c1 digits\u003e expected)\",\"bindingFailure\":false,\"code\":\"Digits\"},{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:252",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"amount\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.907+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:256",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"amount\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.919+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:260",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"token\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.930+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:264",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"token\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.967+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:268",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"token\":\"\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:35.008+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:272",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"token\":\"\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:35.037+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:276",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"token\":\"BAD\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:35.126+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"},{\"objectName\":\"form\",\"field\":\"token\",\"rejectedValue\":\"BAD\",\"codes\":[\"Sku.form.token\",\"Sku.token\",\"Sku.java.lang.String\",\"Sku\"],\"arguments\":[{\"codes\":[\"form.token\",\"token\"],\"arguments\":null,\"defaultMessage\":\"token\",\"code\":\"token\"}],\"defaultMessage\":\"code is bad\",\"bindingFailure\":false,\"code\":\"Sku\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:280",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"token\":\"BAD\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:35.139+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"},{\"objectName\":\"form\",\"field\":\"token\",\"rejectedValue\":\"BAD\",\"codes\":[\"Sku.form.token\",\"Sku.token\",\"Sku.java.lang.String\",\"Sku\"],\"arguments\":[{\"codes\":[\"form.token\",\"token\"],\"arguments\":null,\"defaultMessage\":\"token\",\"code\":\"token\"}],\"defaultMessage\":\"code is bad\",\"bindingFailure\":false,\"code\":\"Sku\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:284",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"token\":\"AB-123\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:35.144+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:288",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"token\":\"AB-123\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:35.148+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:292",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"token\":\"bad\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:35.157+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"},{\"objectName\":\"form\",\"field\":\"token\",\"rejectedValue\":\"bad\",\"codes\":[\"Sku.form.token\",\"Sku.token\",\"Sku.java.lang.String\",\"Sku\"],\"arguments\":[{\"codes\":[\"form.token\",\"token\"],\"arguments\":null,\"defaultMessage\":\"token\",\"code\":\"token\"}],\"defaultMessage\":\"invalid sku\",\"bindingFailure\":false,\"code\":\"Sku\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:296",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"token\":\"bad\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:35.163+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"},{\"objectName\":\"form\",\"field\":\"token\",\"rejectedValue\":\"bad\",\"codes\":[\"Sku.form.token\",\"Sku.token\",\"Sku.java.lang.String\",\"Sku\"],\"arguments\":[{\"codes\":[\"form.token\",\"token\"],\"arguments\":null,\"defaultMessage\":\"token\",\"code\":\"token\"}],\"defaultMessage\":\"invalid sku\",\"bindingFailure\":false,\"code\":\"Sku\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:300",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"child\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:35.166+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:304",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"child\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:35.167+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:308",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"child\":{\"city\":\"\"}}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:35.169+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"child.city\",\"rejectedValue\":\"\",\"codes\":[\"NotBlank.form.child.city\",\"NotBlank.child.city\",\"NotBlank.city\",\"NotBlank.java.lang.String\",\"NotBlank\"],\"arguments\":[{\"codes\":[\"form.child.city\",\"child.city\"],\"arguments\":null,\"defaultMessage\":\"child.city\",\"code\":\"child.city\"}],\"defaultMessage\":\"must not be blank\",\"bindingFailure\":false,\"code\":\"NotBlank\"},{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:312",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"child\":{\"city\":\"\"}}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:35.172+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"child.city\",\"rejectedValue\":\"\",\"codes\":[\"NotBlank.form.child.city\",\"NotBlank.child.city\",\"NotBlank.city\",\"NotBlank.java.lang.String\",\"NotBlank\"],\"arguments\":[{\"codes\":[\"form.child.city\",\"child.city\"],\"arguments\":null,\"defaultMessage\":\"child.city\",\"code\":\"child.city\"}],\"defaultMessage\":\"must not be blank\",\"bindingFailure\":false,\"code\":\"NotBlank\"},{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:316",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"child\":{\"city\":\"  \"}}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:35.176+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"},{\"objectName\":\"form\",\"field\":\"child.city\",\"rejectedValue\":\"  \",\"codes\":[\"NotBlank.form.child.city\",\"NotBlank.child.city\",\"NotBlank.city\",\"NotBlank.java.lang.String\",\"NotBlank\"],\"arguments\":[{\"codes\":[\"form.child.city\",\"child.city\"],\"arguments\":null,\"defaultMessage\":\"child.city\",\"code\":\"child.city\"}],\"defaultMessage\":\"must not be blank\",\"bindingFailure\":false,\"code\":\"NotBlank\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:320",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"child\":{\"city\":\"  \"}}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:35.205+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 2\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"},{\"objectName\":\"form\",\"field\":\"child.city\",\"rejectedValue\":\"  \",\"codes\":[\"NotBlank.form.child.city\",\"NotBlank.child.city\",\"NotBlank.city\",\"NotBlank.java.lang.String\",\"NotBlank\"],\"arguments\":[{\"codes\":[\"form.child.city\",\"child.city\"],\"arguments\":null,\"defaultMessage\":\"child.city\",\"code\":\"child.city\"}],\"defaultMessage\":\"must not be blank\",\"bindingFailure\":false,\"code\":\"NotBlank\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:324",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"child\":{\"city\":\"X\"}}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:35.224+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:328",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"child\":{\"city\":\"X\"}}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:35.293+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 1\",\"errors\":[{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:332",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":null,\"code\":\"A\",\"qty\":0,\"email\":\"nope\",\"region\":\"usa\",\"score\":0,\"extra\":-1,\"amount\":100.55,\"token\":\"BAD\",\"child\":{\"city\":\"\"}}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:35.350+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 11\",\"errors\":[{\"objectName\":\"form\",\"field\":\"amount\",\"rejectedValue\":100.55,\"codes\":[\"Digits.form.amount\",\"Digits.amount\",\"Digits.java.math.BigDecimal\",\"Digits\"],\"arguments\":[{\"codes\":[\"form.amount\",\"amount\"],\"arguments\":null,\"defaultMessage\":\"amount\",\"code\":\"amount\"},1,2],\"defaultMessage\":\"numeric value out of bounds (\u003c2 digits\u003e.\u003c1 digits\u003e expected)\",\"bindingFailure\":false,\"code\":\"Digits\"},{\"objectName\":\"form\",\"field\":\"extra\",\"rejectedValue\":-1,\"codes\":[\"PositiveOrZero.form.extra\",\"PositiveOrZero.extra\",\"PositiveOrZero.int\",\"PositiveOrZero\"],\"arguments\":[{\"codes\":[\"form.extra\",\"extra\"],\"arguments\":null,\"defaultMessage\":\"extra\",\"code\":\"extra\"}],\"defaultMessage\":\"must be greater than or equal to 0\",\"bindingFailure\":false,\"code\":\"PositiveOrZero\"},{\"objectName\":\"form\",\"field\":\"region\",\"rejectedValue\":\"usa\",\"codes\":[\"Pattern.form.region\",\"Pattern.region\",\"Pattern.java.lang.String\",\"Pattern\"],\"arguments\":[{\"codes\":[\"form.region\",\"region\"],\"arguments\":null,\"defaultMessage\":\"region\",\"code\":\"region\"},[],{\"defaultMessage\":\"[A-Z]{2}\",\"arguments\":null,\"codes\":[\"[A-Z]{2}\"]}],\"defaultMessage\":\"must match \\\"[A-Z]{2}\\\"\",\"bindingFailure\":false,\"code\":\"Pattern\"},{\"objectName\":\"form\",\"field\":\"name\",\"rejectedValue\":null,\"codes\":[\"NotNull.form.name\",\"NotNull.name\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"codes\":[\"form.name\",\"name\"],\"arguments\":null,\"defaultMessage\":\"name\",\"code\":\"name\"}],\"defaultMessage\":\"must not be null\",\"bindingFailure\":false,\"code\":\"NotNull\"},{\"objectName\":\"form\",\"field\":\"token\",\"rejectedValue\":\"BAD\",\"codes\":[\"Sku.form.token\",\"Sku.token\",\"Sku.java.lang.String\",\"Sku\"],\"arguments\":[{\"codes\":[\"form.token\",\"token\"],\"arguments\":null,\"defaultMessage\":\"token\",\"code\":\"token\"}],\"defaultMessage\":\"code is bad\",\"bindingFailure\":false,\"code\":\"Sku\"},{\"objectName\":\"form\",\"field\":\"child.city\",\"rejectedValue\":\"\",\"codes\":[\"NotBlank.form.child.city\",\"NotBlank.child.city\",\"NotBlank.city\",\"NotBlank.java.lang.String\",\"NotBlank\"],\"arguments\":[{\"codes\":[\"form.child.city\",\"child.city\"],\"arguments\":null,\"defaultMessage\":\"child.city\",\"code\":\"child.city\"}],\"defaultMessage\":\"must not be blank\",\"bindingFailure\":false,\"code\":\"NotBlank\"},{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"},{\"objectName\":\"form\",\"field\":\"email\",\"rejectedValue\":\"nope\",\"codes\":[\"Email.form.email\",\"Email.email\",\"Email.java.lang.String\",\"Email\"],\"arguments\":[{\"codes\":[\"form.email\",\"email\"],\"arguments\":null,\"defaultMessage\":\"email\",\"code\":\"email\"},[],{\"defaultMessage\":\".*\",\"arguments\":null,\"codes\":[\".*\"]}],\"defaultMessage\":\"must be a well-formed email address\",\"bindingFailure\":false,\"code\":\"Email\"},{\"objectName\":\"form\",\"field\":\"name\",\"rejectedValue\":null,\"codes\":[\"NotBlank.form.name\",\"NotBlank.name\",\"NotBlank.java.lang.String\",\"NotBlank\"],\"arguments\":[{\"codes\":[\"form.name\",\"name\"],\"arguments\":null,\"defaultMessage\":\"name\",\"code\":\"name\"}],\"defaultMessage\":\"must not be blank\",\"bindingFailure\":false,\"code\":\"NotBlank\"},{\"objectName\":\"form\",\"field\":\"code\",\"rejectedValue\":\"A\",\"codes\":[\"Size.form.code\",\"Size.code\",\"Size.java.lang.String\",\"Size\"],\"arguments\":[{\"codes\":[\"form.code\",\"code\"],\"arguments\":null,\"defaultMessage\":\"code\",\"code\":\"code\"},4,2],\"defaultMessage\":\"size must be between 2 and 4\",\"bindingFailure\":false,\"code\":\"Size\"},{\"objectName\":\"form\",\"field\":\"score\",\"rejectedValue\":0,\"codes\":[\"Positive.form.score\",\"Positive.score\",\"Positive.java.lang.Integer\",\"Positive\"],\"arguments\":[{\"codes\":[\"form.score\",\"score\"],\"arguments\":null,\"defaultMessage\":\"score\",\"code\":\"score\"}],\"defaultMessage\":\"must be greater than 0\",\"bindingFailure\":false,\"code\":\"Positive\"}],\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:336",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":null,\"code\":\"A\",\"qty\":0,\"email\":\"nope\",\"region\":\"usa\",\"score\":0,\"extra\":-1,\"amount\":100.55,\"token\":\"BAD\",\"child\":{\"city\":\"\"}}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:35.433+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 11\",\"errors\":[{\"objectName\":\"form\",\"field\":\"email\",\"rejectedValue\":\"nope\",\"codes\":[\"Email.form.email\",\"Email.email\",\"Email.java.lang.String\",\"Email\"],\"arguments\":[{\"codes\":[\"form.email\",\"email\"],\"arguments\":null,\"defaultMessage\":\"email\",\"code\":\"email\"},[],{\"defaultMessage\":\".*\",\"arguments\":null,\"codes\":[\".*\"]}],\"defaultMessage\":\"must be a well-formed email address\",\"bindingFailure\":false,\"code\":\"Email\"},{\"objectName\":\"form\",\"field\":\"code\",\"rejectedValue\":\"A\",\"codes\":[\"Size.form.code\",\"Size.code\",\"Size.java.lang.String\",\"Size\"],\"arguments\":[{\"codes\":[\"form.code\",\"code\"],\"arguments\":null,\"defaultMessage\":\"code\",\"code\":\"code\"},4,2],\"defaultMessage\":\"size must be between 2 and 4\",\"bindingFailure\":false,\"code\":\"Size\"},{\"objectName\":\"form\",\"field\":\"score\",\"rejectedValue\":0,\"codes\":[\"Positive.form.score\",\"Positive.score\",\"Positive.java.lang.Integer\",\"Positive\"],\"arguments\":[{\"codes\":[\"form.score\",\"score\"],\"arguments\":null,\"defaultMessage\":\"score\",\"code\":\"score\"}],\"defaultMessage\":\"must be greater than 0\",\"bindingFailure\":false,\"code\":\"Positive\"},{\"objectName\":\"form\",\"field\":\"amount\",\"rejectedValue\":100.55,\"codes\":[\"Digits.form.amount\",\"Digits.amount\",\"Digits.java.math.BigDecimal\",\"Digits\"],\"arguments\":[{\"codes\":[\"form.amount\",\"amount\"],\"arguments\":null,\"defaultMessage\":\"amount\",\"code\":\"amount\"},1,2],\"defaultMessage\":\"numeric value out of bounds (\u003c2 digits\u003e.\u003c1 digits\u003e expected)\",\"bindingFailure\":false,\"code\":\"Digits\"},{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"codes\":[\"form.qty\",\"qty\"],\"arguments\":null,\"defaultMessage\":\"qty\",\"code\":\"qty\"},1],\"defaultMessage\":\"must be greater than or equal to 1\",\"bindingFailure\":false,\"code\":\"Min\"},{\"objectName\":\"form\",\"field\":\"token\",\"rejectedValue\":\"BAD\",\"codes\":[\"Sku.form.token\",\"Sku.token\",\"Sku.java.lang.String\",\"Sku\"],\"arguments\":[{\"codes\":[\"form.token\",\"token\"],\"arguments\":null,\"defaultMessage\":\"token\",\"code\":\"token\"}],\"defaultMessage\":\"code is bad\",\"bindingFailure\":false,\"code\":\"Sku\"},{\"objectName\":\"form\",\"field\":\"region\",\"rejectedValue\":\"usa\",\"codes\":[\"Pattern.form.region\",\"Pattern.region\",\"Pattern.java.lang.String\",\"Pattern\"],\"arguments\":[{\"codes\":[\"form.region\",\"region\"],\"arguments\":null,\"defaultMessage\":\"region\",\"code\":\"region\"},[],{\"defaultMessage\":\"[A-Z]{2}\",\"arguments\":null,\"codes\":[\"[A-Z]{2}\"]}],\"defaultMessage\":\"must match \\\"[A-Z]{2}\\\"\",\"bindingFailure\":false,\"code\":\"Pattern\"},{\"objectName\":\"form\",\"field\":\"name\",\"rejectedValue\":null,\"codes\":[\"NotBlank.form.name\",\"NotBlank.name\",\"NotBlank.java.lang.String\",\"NotBlank\"],\"arguments\":[{\"codes\":[\"form.name\",\"name\"],\"arguments\":null,\"defaultMessage\":\"name\",\"code\":\"name\"}],\"defaultMessage\":\"must not be blank\",\"bindingFailure\":false,\"code\":\"NotBlank\"},{\"objectName\":\"form\",\"field\":\"extra\",\"rejectedValue\":-1,\"codes\":[\"PositiveOrZero.form.extra\",\"PositiveOrZero.extra\",\"PositiveOrZero.int\",\"PositiveOrZero\"],\"arguments\":[{\"codes\":[\"form.extra\",\"extra\"],\"arguments\":null,\"defaultMessage\":\"extra\",\"code\":\"extra\"}],\"defaultMessage\":\"must be greater than or equal to 0\",\"bindingFailure\":false,\"code\":\"PositiveOrZero\"},{\"objectName\":\"form\",\"field\":\"child.city\",\"rejectedValue\":\"\",\"codes\":[\"NotBlank.form.child.city\",\"NotBlank.child.city\",\"NotBlank.city\",\"NotBlank.java.lang.String\",\"NotBlank\"],\"arguments\":[{\"codes\":[\"form.child.city\",\"child.city\"],\"arguments\":null,\"defaultMessage\":\"child.city\",\"code\":\"child.city\"}],\"defaultMessage\":\"must not be blank\",\"bindingFailure\":false,\"code\":\"NotBlank\"},{\"objectName\":\"form\",\"field\":\"name\",\"rejectedValue\":null,\"codes\":[\"NotNull.form.name\",\"NotNull.name\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"codes\":[\"form.name\",\"name\"],\"arguments\":null,\"defaultMessage\":\"name\",\"code\":\"name\"}],\"defaultMessage\":\"must not be null\",\"bindingFailure\":false,\"code\":\"NotNull\"}],\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:340",
+    "method": "POST",
+    "path": "/rv/val/raw",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"name\":null,\"code\":null,\"qty\":0,\"email\":null,\"region\":null,\"score\":null,\"extra\":0,\"amount\":null,\"token\":null,\"child\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:344",
+    "method": "POST",
+    "path": "/rv/val/raw",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":null,\"qty\":99}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"name\":null,\"code\":null,\"qty\":99,\"email\":null,\"region\":null,\"score\":null,\"extra\":0,\"amount\":null,\"token\":null,\"child\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:348",
+    "method": "POST",
+    "path": "/rv/val/pair",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"a\":1,\"b\":1}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"a\":1,\"b\":1}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:352",
+    "method": "POST",
+    "path": "/rv/val/pair",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"a\":1,\"b\":2}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:35.445+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='pair'. Error count: 1\",\"errors\":[{\"objectName\":\"pair\",\"codes\":[\"EvenSum.pair\",\"EvenSum\"],\"arguments\":[{\"codes\":[\"pair\"],\"arguments\":null,\"defaultMessage\":\"\",\"code\":\"pair\"}],\"defaultMessage\":\"sum must be even\",\"code\":\"EvenSum\"}],\"path\":\"/rv/val/pair\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:356",
+    "method": "POST",
+    "path": "/rv/group",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:35.451+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='item'. Error count: 1\",\"errors\":[{\"objectName\":\"item\",\"field\":\"name\",\"rejectedValue\":null,\"codes\":[\"NotNull.item.name\",\"NotNull.name\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"codes\":[\"item.name\",\"name\"],\"arguments\":null,\"defaultMessage\":\"name\",\"code\":\"name\"}],\"defaultMessage\":\"must not be null\",\"bindingFailure\":false,\"code\":\"NotNull\"}],\"path\":\"/rv/group\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:360",
+    "method": "POST",
+    "path": "/rv/group",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:35.453+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='item'. Error count: 1\",\"errors\":[{\"objectName\":\"item\",\"field\":\"name\",\"rejectedValue\":null,\"codes\":[\"NotNull.item.name\",\"NotNull.name\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"codes\":[\"item.name\",\"name\"],\"arguments\":null,\"defaultMessage\":\"name\",\"code\":\"name\"}],\"defaultMessage\":\"must not be null\",\"bindingFailure\":false,\"code\":\"NotNull\"}],\"path\":\"/rv/group\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:364",
+    "method": "POST",
+    "path": "/rv/group",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"x\"}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "x"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:368",
+    "method": "POST",
+    "path": "/rv/broad/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Type": [
+      "application/json;charset=UTF-8"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:35.458+00:00\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource rv/broad/broad:MethodArgumentNotValidException.\",\"path\":\"/rv/broad/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:372",
+    "method": "POST",
+    "path": "/rv/broad/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"code\":\"AB\",\"qty\":1,\"email\":\"a@b.co\",\"region\":\"US\",\"score\":1,\"extra\":0,\"amount\":1.5,\"token\":\"AB-123\",\"child\":{\"city\":\"X\"}}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"name\":\"Ada\",\"code\":\"AB\",\"qty\":1,\"email\":\"a@b.co\",\"region\":\"US\",\"score\":1,\"extra\":0,\"amount\":1.5,\"token\":\"AB-123\",\"child\":{\"city\":\"X\"}}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:376",
+    "method": "GET",
+    "path": "/rv/mv/1?q=ok",
+    "headers": [
+     [
+      "X-N",
+      "0"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "1:ok:0"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:379",
+    "method": "GET",
+    "path": "/rv/mv/0?q=ok",
+    "headers": [
+     [
+      "X-N",
+      "0"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:35.759+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"jakarta.validation.ConstraintViolationException\",\"message\":\"get.id: must be greater than or equal to 1\",\"path\":\"/rv/mv/0\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:382",
+    "method": "GET",
+    "path": "/rv/mv/10?q=ok",
+    "headers": [
+     [
+      "X-N",
+      "0"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "10:ok:0"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:385",
+    "method": "GET",
+    "path": "/rv/mv/11?q=ok",
+    "headers": [
+     [
+      "X-N",
+      "0"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:35.762+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"jakarta.validation.ConstraintViolationException\",\"message\":\"get.id: must be less than or equal to 10\",\"path\":\"/rv/mv/11\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:388",
+    "method": "GET",
+    "path": "/rv/mv/1?q=",
+    "headers": [
+     [
+      "X-N",
+      "0"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:35.764+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"jakarta.validation.ConstraintViolationException\",\"message\":\"get.q: must not be blank\",\"path\":\"/rv/mv/1\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:391",
+    "method": "GET",
+    "path": "/rv/mv/1",
+    "headers": [
+     [
+      "X-N",
+      "0"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:35.765+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MissingServletRequestParameterException\",\"message\":\"Required parameter 'q' is not present.\",\"path\":\"/rv/mv/1\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:394",
+    "method": "GET",
+    "path": "/rv/mv/1?q=ok",
+    "headers": [
+     [
+      "X-N",
+      "-1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:35.766+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"jakarta.validation.ConstraintViolationException\",\"message\":\"get.n: must be greater than or equal to 0\",\"path\":\"/rv/mv/1\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:397",
+    "method": "GET",
+    "path": "/rv/mv/1?q=ok"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:35.767+00:00\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MissingRequestHeaderException\",\"message\":\"Required header 'X-N' is not present.\",\"path\":\"/rv/mv/1\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:399",
+    "method": "GET",
+    "path": "/rv/mv/1?q=%20",
+    "headers": [
+     [
+      "X-N",
+      "0"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:35.769+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"jakarta.validation.ConstraintViolationException\",\"message\":\"get.q: must not be blank\",\"path\":\"/rv/mv/1\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:402",
+    "method": "GET",
+    "path": "/rv/model?name=Ada"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "Ada"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:404",
+    "method": "GET",
+    "path": "/rv/model"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "null"
+   }
+  }
+ ]
+}

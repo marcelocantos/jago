@@ -1,0 +1,163 @@
+[
+  {
+    "name": "include-message",
+    "boot": "3.5",
+    "keys": "server.error.include-message",
+    "outcome": "honoured",
+    "detail": "includeMessage=always problem=false context=\"\" forward=false"
+  },
+  {
+    "name": "include-stacktrace",
+    "boot": "3.5",
+    "keys": "server.error.include-stacktrace",
+    "outcome": "refused-by-name",
+    "detail": "web: not implemented: server.error.include-stacktrace=always"
+  },
+  {
+    "name": "pathmatch",
+    "boot": "3.5",
+    "keys": "spring.mvc.pathmatch.matching-strategy",
+    "outcome": "refused-by-name",
+    "detail": "web: not implemented: spring.mvc.pathmatch.matching-strategy=ant_path_matcher"
+  },
+  {
+    "name": "servlet-path",
+    "boot": "3.5",
+    "keys": "spring.mvc.servlet.path",
+    "outcome": "refused-by-name",
+    "detail": "web: not implemented: spring.mvc.servlet.path=/api"
+  },
+  {
+    "name": "favor-parameter",
+    "boot": "3.5",
+    "keys": "spring.mvc.contentnegotiation.favor-parameter",
+    "outcome": "refused-by-name",
+    "detail": "web: not implemented: spring.mvc.contentnegotiation.favor-parameter=true"
+  },
+  {
+    "name": "no-handler",
+    "boot": "3.5",
+    "keys": "spring.mvc.throw-exception-if-no-handler-found",
+    "outcome": "refused-by-name",
+    "detail": "web: not implemented: spring.mvc.throw-exception-if-no-handler-found=true"
+  },
+  {
+    "name": "forward",
+    "boot": "3.5",
+    "keys": "server.forward-headers-strategy",
+    "outcome": "refused-by-name",
+    "detail": "web: not implemented: server.forward-headers-strategy=native"
+  },
+  {
+    "name": "compression",
+    "boot": "3.5",
+    "keys": "server.compression.enabled, server.compression.mime-types, server.compression.min-response-size",
+    "outcome": "silent-accept",
+    "detail": "includeMessage=never problem=false context=\"\" forward=false"
+  },
+  {
+    "name": "encoding",
+    "boot": "3.5",
+    "keys": "server.servlet.encoding.charset, server.servlet.encoding.force",
+    "outcome": "silent-accept",
+    "detail": "includeMessage=never problem=false context=\"\" forward=false"
+  },
+  {
+    "name": "tomcat-max",
+    "boot": "3.5",
+    "keys": "server.tomcat.max-http-form-post-size, server.tomcat.max-swallow-size",
+    "outcome": "silent-accept",
+    "detail": "includeMessage=never problem=false context=\"\" forward=false"
+  },
+  {
+    "name": "mvc-format",
+    "boot": "3.5",
+    "keys": "spring.mvc.format.date, spring.mvc.format.date-time",
+    "outcome": "silent-accept",
+    "detail": "includeMessage=never problem=false context=\"\" forward=false"
+  },
+  {
+    "name": "jackson-dates",
+    "boot": "3.5",
+    "keys": "spring.jackson.serialization.write-dates-as-timestamps",
+    "outcome": "silent-accept",
+    "detail": "includeMessage=never problem=false context=\"\" forward=false"
+  },
+  {
+    "name": "jackson-inclusion",
+    "boot": "3.5",
+    "keys": "spring.jackson.default-property-inclusion",
+    "outcome": "silent-accept",
+    "detail": "includeMessage=never problem=false context=\"\" forward=false"
+  },
+  {
+    "name": "jackson-zone",
+    "boot": "3.5",
+    "keys": "spring.jackson.serialization.write-dates-with-zone-id",
+    "outcome": "silent-accept",
+    "detail": "includeMessage=never problem=false context=\"\" forward=false"
+  },
+  {
+    "name": "hidden-method",
+    "boot": "3.5",
+    "keys": "spring.mvc.hiddenmethod.filter.enabled",
+    "outcome": "silent-accept",
+    "detail": "includeMessage=never problem=false context=\"\" forward=false"
+  },
+  {
+    "name": "async-timeout",
+    "boot": "3.5",
+    "keys": "spring.mvc.async.request-timeout",
+    "outcome": "silent-accept",
+    "detail": "includeMessage=never problem=false context=\"\" forward=false"
+  },
+  {
+    "name": "log-resolved",
+    "boot": "3.5",
+    "keys": "spring.mvc.log-resolved-exception",
+    "outcome": "silent-accept",
+    "detail": "includeMessage=never problem=false context=\"\" forward=false"
+  },
+  {
+    "name": "locale",
+    "boot": "3.5",
+    "keys": "spring.web.locale",
+    "outcome": "silent-accept",
+    "detail": "includeMessage=never problem=false context=\"\" forward=false"
+  },
+  {
+    "name": "boot4-ignores-server-error",
+    "boot": "4.0",
+    "keys": "server.error.include-message",
+    "outcome": "ignored-as-documented",
+    "detail": "includeMessage=never problem=false context=\"\" forward=false"
+  },
+  {
+    "name": "boot4-spring-web-error",
+    "boot": "4.0",
+    "keys": "spring.web.error.include-message",
+    "outcome": "honoured",
+    "detail": "includeMessage=always problem=false context=\"\" forward=false"
+  },
+  {
+    "name": "boot3-ignores-spring-web-error",
+    "boot": "3.5",
+    "keys": "spring.web.error.include-message",
+    "outcome": "ignored-as-documented",
+    "detail": "includeMessage=never problem=false context=\"\" forward=false"
+  },
+  {
+    "name": "context-path",
+    "boot": "3.5",
+    "keys": "server.servlet.context-path",
+    "outcome": "honoured",
+    "detail": "includeMessage=never problem=false context=\"/rvapp\" forward=false"
+  },
+  {
+    "name": "problemdetails",
+    "boot": "3.5",
+    "keys": "spring.mvc.problemdetails.enabled",
+    "outcome": "honoured",
+    "detail": "includeMessage=never problem=true context=\"\" forward=false"
+  }
+]

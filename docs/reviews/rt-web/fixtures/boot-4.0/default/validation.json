@@ -1,0 +1,2397 @@
+{
+ "recorded": {
+  "boot": "4.0.2",
+  "jackson": "3.0.4",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "default",
+  "profiles": "",
+  "recorder": "docs/reviews/rt-web review application",
+  "spring": "7.0.3",
+  "timezone": "UTC",
+  "validator": "9.0.1.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "validation.txt:4",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"code\":\"AB\",\"qty\":1,\"email\":\"a@b.co\",\"region\":\"US\",\"score\":1,\"extra\":0,\"amount\":1.5,\"token\":\"AB-123\",\"child\":{\"city\":\"X\"}}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"amount\":1.5,\"child\":{\"city\":\"X\"},\"code\":\"AB\",\"email\":\"a@b.co\",\"extra\":0,\"name\":\"Ada\",\"qty\":1,\"region\":\"US\",\"score\":1,\"token\":\"AB-123\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:8",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"code\":\"AB\",\"qty\":1,\"email\":\"a@b.co\",\"region\":\"US\",\"score\":1,\"extra\":0,\"amount\":1.5,\"token\":\"AB-123\",\"child\":{\"city\":\"X\"}}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"amount\":1.5,\"child\":{\"city\":\"X\"},\"code\":\"AB\",\"email\":\"a@b.co\",\"extra\":0,\"name\":\"Ada\",\"qty\":1,\"region\":\"US\",\"score\":1,\"token\":\"AB-123\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:12",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.308Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:16",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.311Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:20",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.313Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:24",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.316Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:28",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.318Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:32",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.321Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:36",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"  \"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.324Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:40",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"  \"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.328Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:44",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"code\":\"A\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.422Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:48",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"code\":\"A\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.464Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:52",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"code\":\"ABCD\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.513Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:56",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"code\":\"ABCD\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.523Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:60",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"code\":\"ABCDE\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.526Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:64",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"code\":\"ABCDE\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.530Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:68",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"code\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.533Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:72",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"code\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.537Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:76",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"qty\":0}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.540Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:80",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"qty\":0}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.543Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:84",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"qty\":1}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"amount\":null,\"child\":null,\"code\":null,\"email\":null,\"extra\":0,\"name\":\"Ada\",\"qty\":1,\"region\":null,\"score\":null,\"token\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:88",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"qty\":1}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"amount\":null,\"child\":null,\"code\":null,\"email\":null,\"extra\":0,\"name\":\"Ada\",\"qty\":1,\"region\":null,\"score\":null,\"token\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:92",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"qty\":10}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"amount\":null,\"child\":null,\"code\":null,\"email\":null,\"extra\":0,\"name\":\"Ada\",\"qty\":10,\"region\":null,\"score\":null,\"token\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:96",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"qty\":10}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"amount\":null,\"child\":null,\"code\":null,\"email\":null,\"extra\":0,\"name\":\"Ada\",\"qty\":10,\"region\":null,\"score\":null,\"token\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:100",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"qty\":11}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.562Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:104",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"qty\":11}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.564Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:108",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"email\":\"not-an-email\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.567Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:112",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"email\":\"not-an-email\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.569Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:116",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"email\":\"\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.573Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:120",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"email\":\"\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.577Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:124",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"email\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.582Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:128",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"email\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.604Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:132",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"email\":\"a@b.co\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.651Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:136",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"email\":\"a@b.co\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.674Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:140",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"region\":\"US\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.678Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:144",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"region\":\"US\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.683Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:148",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"region\":\"us\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.687Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:152",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"region\":\"us\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.693Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:156",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"region\":\"U\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.696Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:160",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"region\":\"U\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.700Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:164",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"region\":\"USA\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.702Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:168",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"region\":\"USA\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.705Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:172",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"region\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.707Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:176",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"region\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.709Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:180",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"score\":0}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.711Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:184",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"score\":0}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.715Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:188",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"score\":1}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.723Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:192",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"score\":1}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.726Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:196",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"score\":-1}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.729Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:200",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"score\":-1}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.737Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:204",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"score\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.746Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:208",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"score\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.749Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:212",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"extra\":-1}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.760Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:216",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"extra\":-1}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.769Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:220",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"extra\":0}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.781Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:224",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"extra\":0}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.808Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:228",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"amount\":10.0}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.814Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:232",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"amount\":10.0}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.819Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:236",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"amount\":100}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.824Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:240",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"amount\":100}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.828Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:244",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"amount\":1.55}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.831Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:248",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"amount\":1.55}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.834Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:252",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"amount\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.839Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:256",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"amount\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.841Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:260",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"token\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.871Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:264",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"token\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.893Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:268",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"token\":\"\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.898Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:272",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"token\":\"\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.909Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:276",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"token\":\"BAD\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.929Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:280",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"token\":\"BAD\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.934Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:284",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"token\":\"AB-123\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.936Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:288",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"token\":\"AB-123\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.939Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:292",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"token\":\"bad\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.942Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:296",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"token\":\"bad\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.944Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:300",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"child\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.946Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:304",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"child\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.948Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:308",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"child\":{\"city\":\"\"}}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.952Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:312",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"child\":{\"city\":\"\"}}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.955Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:316",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"child\":{\"city\":\"  \"}}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.956Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:320",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"child\":{\"city\":\"  \"}}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.958Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:324",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"child\":{\"city\":\"X\"}}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.959Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:328",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"child\":{\"city\":\"X\"}}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.960Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:332",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":null,\"code\":\"A\",\"qty\":0,\"email\":\"nope\",\"region\":\"usa\",\"score\":0,\"extra\":-1,\"amount\":100.55,\"token\":\"BAD\",\"child\":{\"city\":\"\"}}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.962Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:336",
+    "method": "POST",
+    "path": "/rv/val/checked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":null,\"code\":\"A\",\"qty\":0,\"email\":\"nope\",\"region\":\"usa\",\"score\":0,\"extra\":-1,\"amount\":100.55,\"token\":\"BAD\",\"child\":{\"city\":\"\"}}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.964Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:340",
+    "method": "POST",
+    "path": "/rv/val/raw",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"amount\":null,\"child\":null,\"code\":null,\"email\":null,\"extra\":0,\"name\":null,\"qty\":0,\"region\":null,\"score\":null,\"token\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:344",
+    "method": "POST",
+    "path": "/rv/val/raw",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":null,\"qty\":99}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"amount\":null,\"child\":null,\"code\":null,\"email\":null,\"extra\":0,\"name\":null,\"qty\":99,\"region\":null,\"score\":null,\"token\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:348",
+    "method": "POST",
+    "path": "/rv/val/pair",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"a\":1,\"b\":1}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"a\":1,\"b\":1}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:352",
+    "method": "POST",
+    "path": "/rv/val/pair",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"a\":1,\"b\":2}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.972Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/val/pair\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:356",
+    "method": "POST",
+    "path": "/rv/group",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.977Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/group\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:360",
+    "method": "POST",
+    "path": "/rv/group",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.978Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/group\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:364",
+    "method": "POST",
+    "path": "/rv/group",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"x\"}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "x"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:368",
+    "method": "POST",
+    "path": "/rv/broad/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.981Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/broad/form\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:372",
+    "method": "POST",
+    "path": "/rv/broad/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Ada\",\"code\":\"AB\",\"qty\":1,\"email\":\"a@b.co\",\"region\":\"US\",\"score\":1,\"extra\":0,\"amount\":1.5,\"token\":\"AB-123\",\"child\":{\"city\":\"X\"}}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"amount\":1.5,\"child\":{\"city\":\"X\"},\"code\":\"AB\",\"email\":\"a@b.co\",\"extra\":0,\"name\":\"Ada\",\"qty\":1,\"region\":\"US\",\"score\":1,\"token\":\"AB-123\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:376",
+    "method": "GET",
+    "path": "/rv/mv/1?q=ok",
+    "headers": [
+     [
+      "X-N",
+      "0"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "1:ok:0"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:379",
+    "method": "GET",
+    "path": "/rv/mv/0?q=ok",
+    "headers": [
+     [
+      "X-N",
+      "0"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:01.996Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/mv/0\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:382",
+    "method": "GET",
+    "path": "/rv/mv/10?q=ok",
+    "headers": [
+     [
+      "X-N",
+      "0"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "10:ok:0"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:385",
+    "method": "GET",
+    "path": "/rv/mv/11?q=ok",
+    "headers": [
+     [
+      "X-N",
+      "0"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:02.001Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/mv/11\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:388",
+    "method": "GET",
+    "path": "/rv/mv/1?q=",
+    "headers": [
+     [
+      "X-N",
+      "0"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:02.025Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/mv/1\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:391",
+    "method": "GET",
+    "path": "/rv/mv/1",
+    "headers": [
+     [
+      "X-N",
+      "0"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:02.245Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/mv/1\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:394",
+    "method": "GET",
+    "path": "/rv/mv/1?q=ok",
+    "headers": [
+     [
+      "X-N",
+      "-1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:02.249Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/mv/1\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:397",
+    "method": "GET",
+    "path": "/rv/mv/1?q=ok"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:02.253Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/mv/1\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:399",
+    "method": "GET",
+    "path": "/rv/mv/1?q=%20",
+    "headers": [
+     [
+      "X-N",
+      "0"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:02.257Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/mv/1\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:402",
+    "method": "GET",
+    "path": "/rv/model?name=Ada"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "Ada"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:404",
+    "method": "GET",
+    "path": "/rv/model"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "null"
+   }
+  }
+ ]
+}

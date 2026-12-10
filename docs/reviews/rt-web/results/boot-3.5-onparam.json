@@ -1,0 +1,449 @@
+{
+  "profile": "boot-3.5/onparam",
+  "boot": "3.5",
+  "total": 67,
+  "buildNotes": [
+    "web: not implemented: validation groups (jakarta.validation.constraints.NotNull on review.dto.Item)",
+    "web: not implemented: class-level constraints on review.dto.Pair"
+  ],
+  "refused": [
+    {
+      "id": "register:review.web.BindController.pathChar",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: not implemented: conversion of a request value to char",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.BindController.pathOdt",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: not implemented: conversion of a request value to java.time.OffsetDateTime",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.BindController.pathPlain",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: not implemented: a java.time parameter without @DateTimeFormat (Spring then parses in a locale's short style)",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.BindController.pathStyle",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: not implemented: @DateTimeFormat by style",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.GroupController.create",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: no validator for review.dto.Item",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.ModelController.model",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: not implemented: a parameter of type review.dto.Item without a binding annotation",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.ValidController.pair",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: no validator for review.dto.Pair",
+      "body": ""
+    }
+  ],
+  "disagree": [
+    {
+      "id": "errors.txt:16",
+      "method": "GET",
+      "path": "/rv/err/state",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 200,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json;charset=UTF-8"
+        ],
+        "Vary": [
+          "Origin",
+          "Access-Control-Request-Method",
+          "Access-Control-Request-Headers"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "9"
+        ],
+        "Content-Type": [
+          "text/plain;charset=UTF-8"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:42:54.858+00:00\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\"}",
+      "goBody": "high:boom",
+      "diffs": [
+        "status: want 404, got 200",
+        "header Content-Language: want [\"en-US\"], got []",
+        "header Content-Type: want [\"application/json;charset=UTF-8\"], got [\"text/plain;charset=UTF-8\"]",
+        "header Vary: want [\"Origin\" \"Access-Control-Request-Method\" \"Access-Control-Request-Headers\"], got []",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:18",
+      "method": "GET",
+      "path": "/rv/err/state?message",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 200,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json;charset=UTF-8"
+        ],
+        "Vary": [
+          "Origin",
+          "Access-Control-Request-Method",
+          "Access-Control-Request-Headers"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "9"
+        ],
+        "Content-Type": [
+          "text/plain;charset=UTF-8"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:42:54.964+00:00\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource rv/err/high:boom.\"}",
+      "goBody": "high:boom",
+      "diffs": [
+        "status: want 404, got 200",
+        "header Content-Language: want [\"en-US\"], got []",
+        "header Content-Type: want [\"application/json;charset=UTF-8\"], got [\"text/plain;charset=UTF-8\"]",
+        "header Vary: want [\"Origin\" \"Access-Control-Request-Method\" \"Access-Control-Request-Headers\"], got []",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:20",
+      "method": "GET",
+      "path": "/rv/err/state?message=false",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 200,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json;charset=UTF-8"
+        ],
+        "Vary": [
+          "Origin",
+          "Access-Control-Request-Method",
+          "Access-Control-Request-Headers"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "9"
+        ],
+        "Content-Type": [
+          "text/plain;charset=UTF-8"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:42:54.982+00:00\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\"}",
+      "goBody": "high:boom",
+      "diffs": [
+        "status: want 404, got 200",
+        "header Content-Language: want [\"en-US\"], got []",
+        "header Content-Type: want [\"application/json;charset=UTF-8\"], got [\"text/plain;charset=UTF-8\"]",
+        "header Vary: want [\"Origin\" \"Access-Control-Request-Method\" \"Access-Control-Request-Headers\"], got []",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:94",
+      "method": "GET",
+      "path": "/rv/err/pkg",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 200,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json;charset=UTF-8"
+        ],
+        "Vary": [
+          "Origin",
+          "Access-Control-Request-Method",
+          "Access-Control-Request-Headers"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "7"
+        ],
+        "Content-Type": [
+          "text/plain;charset=UTF-8"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:42:55.596+00:00\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\"}",
+      "goBody": "pkg:pkg",
+      "diffs": [
+        "status: want 404, got 200",
+        "header Content-Language: want [\"en-US\"], got []",
+        "header Content-Type: want [\"application/json;charset=UTF-8\"], got [\"text/plain;charset=UTF-8\"]",
+        "header Vary: want [\"Origin\" \"Access-Control-Request-Method\" \"Access-Control-Request-Headers\"], got []",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:96",
+      "method": "GET",
+      "path": "/rv/err/pkg?message",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 200,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json;charset=UTF-8"
+        ],
+        "Vary": [
+          "Origin",
+          "Access-Control-Request-Method",
+          "Access-Control-Request-Headers"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "7"
+        ],
+        "Content-Type": [
+          "text/plain;charset=UTF-8"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:42:55.598+00:00\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource rv/err/pkg:pkg.\"}",
+      "goBody": "pkg:pkg",
+      "diffs": [
+        "status: want 404, got 200",
+        "header Content-Language: want [\"en-US\"], got []",
+        "header Content-Type: want [\"application/json;charset=UTF-8\"], got [\"text/plain;charset=UTF-8\"]",
+        "header Vary: want [\"Origin\" \"Access-Control-Request-Method\" \"Access-Control-Request-Headers\"], got []",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:98",
+      "method": "GET",
+      "path": "/rv/err/pkg?message=false",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 200,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json;charset=UTF-8"
+        ],
+        "Vary": [
+          "Origin",
+          "Access-Control-Request-Method",
+          "Access-Control-Request-Headers"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "7"
+        ],
+        "Content-Type": [
+          "text/plain;charset=UTF-8"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:42:55.600+00:00\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\"}",
+      "goBody": "pkg:pkg",
+      "diffs": [
+        "status: want 404, got 200",
+        "header Content-Language: want [\"en-US\"], got []",
+        "header Content-Type: want [\"application/json;charset=UTF-8\"], got [\"text/plain;charset=UTF-8\"]",
+        "header Vary: want [\"Origin\" \"Access-Control-Request-Method\" \"Access-Control-Request-Headers\"], got []",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:118",
+      "method": "GET",
+      "path": "/rv/marked/ann",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 200,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json;charset=UTF-8"
+        ],
+        "Vary": [
+          "Origin",
+          "Access-Control-Request-Method",
+          "Access-Control-Request-Headers"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "10"
+        ],
+        "Content-Type": [
+          "text/plain;charset=UTF-8"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:42:55.632+00:00\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\"}",
+      "goBody": "ann:marked",
+      "diffs": [
+        "status: want 404, got 200",
+        "header Content-Language: want [\"en-US\"], got []",
+        "header Content-Type: want [\"application/json;charset=UTF-8\"], got [\"text/plain;charset=UTF-8\"]",
+        "header Vary: want [\"Origin\" \"Access-Control-Request-Method\" \"Access-Control-Request-Headers\"], got []",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:120",
+      "method": "GET",
+      "path": "/rv/marked/type",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 200,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json;charset=UTF-8"
+        ],
+        "Vary": [
+          "Origin",
+          "Access-Control-Request-Method",
+          "Access-Control-Request-Headers"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "11"
+        ],
+        "Content-Type": [
+          "text/plain;charset=UTF-8"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:42:55.637+00:00\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\"}",
+      "goBody": "type:marked",
+      "diffs": [
+        "status: want 404, got 200",
+        "header Content-Language: want [\"en-US\"], got []",
+        "header Content-Type: want [\"application/json;charset=UTF-8\"], got [\"text/plain;charset=UTF-8\"]",
+        "header Vary: want [\"Origin\" \"Access-Control-Request-Method\" \"Access-Control-Request-Headers\"], got []",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:124",
+      "method": "GET",
+      "path": "/rv/broad/state",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 200,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json;charset=UTF-8"
+        ],
+        "Vary": [
+          "Origin",
+          "Access-Control-Request-Method",
+          "Access-Control-Request-Headers"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "16"
+        ],
+        "Content-Type": [
+          "text/plain;charset=UTF-8"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:42:55.641+00:00\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\"}",
+      "goBody": "high:broad-state",
+      "diffs": [
+        "status: want 404, got 200",
+        "header Content-Language: want [\"en-US\"], got []",
+        "header Content-Type: want [\"application/json;charset=UTF-8\"], got [\"text/plain;charset=UTF-8\"]",
+        "header Vary: want [\"Origin\" \"Access-Control-Request-Method\" \"Access-Control-Request-Headers\"], got []",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:126",
+      "method": "GET",
+      "path": "/rv/broad/runtime",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 200,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json;charset=UTF-8"
+        ],
+        "Vary": [
+          "Origin",
+          "Access-Control-Request-Method",
+          "Access-Control-Request-Headers"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "30"
+        ],
+        "Content-Type": [
+          "text/plain;charset=UTF-8"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:42:55.645+00:00\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\"}",
+      "goBody": "broad:IllegalArgumentException",
+      "diffs": [
+        "status: want 404, got 200",
+        "header Content-Language: want [\"en-US\"], got []",
+        "header Content-Type: want [\"application/json;charset=UTF-8\"], got [\"text/plain;charset=UTF-8\"]",
+        "header Vary: want [\"Origin\" \"Access-Control-Request-Method\" \"Access-Control-Request-Headers\"], got []",
+        "body"
+      ]
+    }
+  ]
+}

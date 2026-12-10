@@ -1,0 +1,338 @@
+{
+  "translate": [
+    {
+      "line": "spring-6.2",
+      "diagnostics": [
+        "reviewprobe/Extra.java:20: unmodelled-member: method org.springframework.http.ResponseEntity$BodyBuilder.cacheControl(Lorg/springframework/http/CacheControl;)Lorg/springframework/http/ResponseEntity$HeadersBuilder; has no pack model entry",
+        "reviewprobe/Extra.java:27: unmodelled-type: type org.springframework.http.MediaType has no pack model entry with a Go type",
+        "reviewprobe/Extra.java:29: unmodelled-member: method org.springframework.http.HttpHeaders.setContentType(Lorg/springframework/http/MediaType;)V has no pack model entry",
+        "reviewprobe/Extra.java:30: unmodelled-member: method org.springframework.http.HttpHeaders.setBearerAuth(Ljava/lang/String;)V has no pack model entry",
+        "reviewprobe/Extra.java:31: unmodelled-member: method org.springframework.http.HttpHeaders.setBasicAuth(Ljava/lang/String;Ljava/lang/String;)V has no pack model entry",
+        "reviewprobe/Extra.java:32: unmodelled-member: method org.springframework.http.HttpHeaders.getContentType()Lorg/springframework/http/MediaType; has no pack model entry",
+        "reviewprobe/Extra.java:32: unmodelled-type: type org.springframework.http.MediaType has no pack model entry with a Go type",
+        "reviewprobe/Extra.java:33: unmodelled-member: method org.springframework.http.HttpHeaders.setContentLength(J)V has no pack model entry",
+        "reviewprobe/Extra.java:38: unmodelled-member: method org.springframework.http.MediaType.parseMediaType(Ljava/lang/String;)Lorg/springframework/http/MediaType; has no pack model entry",
+        "reviewprobe/Extra.java:38: unmodelled-type: type org.springframework.http.MediaType has no pack model entry with a Go type",
+        "reviewprobe/Extra.java:39: unmodelled-member: method org.springframework.http.MediaType.includes(Lorg/springframework/http/MediaType;)Z has no pack model entry",
+        "reviewprobe/Extra.java:39: unmodelled-member: method org.springframework.http.MediaType.isCompatibleWith(Lorg/springframework/http/MediaType;)Z has no pack model entry",
+        "reviewprobe/Extra.java:43: unmodelled-member: method org.springframework.web.util.UriComponentsBuilder.build(Z)Lorg/springframework/web/util/UriComponents; has no pack model entry",
+        "reviewprobe/Extra.java:50: unmodelled-member: method jakarta.servlet.http.HttpServletRequest.getCookies()[Ljakarta/servlet/http/Cookie; has no pack model entry",
+        "reviewprobe/Extra.java:50: unmodelled-type: type jakarta.servlet.http.Cookie has no pack model entry with a Go type",
+        "reviewprobe/Extra.java:58: unmodelled-member: method org.springframework.http.ProblemDetail.getProperties()Ljava/util/Map; has no pack model entry",
+        "reviewprobe/Extra.java:63: unmodelled-member: method org.springframework.http.HttpHeaders.getVary()Ljava/util/List; has no pack model entry"
+      ]
+    },
+    {
+      "line": "spring-7.0",
+      "diagnostics": [
+        "reviewprobe/Extra.java:20: unmodelled-member: method org.springframework.http.ResponseEntity$BodyBuilder.cacheControl(Lorg/springframework/http/CacheControl;)Lorg/springframework/http/ResponseEntity$HeadersBuilder; has no pack model entry",
+        "reviewprobe/Extra.java:27: unmodelled-type: type org.springframework.http.MediaType has no pack model entry with a Go type",
+        "reviewprobe/Extra.java:29: unmodelled-member: method org.springframework.http.HttpHeaders.setContentType(Lorg/springframework/http/MediaType;)V has no pack model entry",
+        "reviewprobe/Extra.java:30: unmodelled-member: method org.springframework.http.HttpHeaders.setBearerAuth(Ljava/lang/String;)V has no pack model entry",
+        "reviewprobe/Extra.java:31: unmodelled-member: method org.springframework.http.HttpHeaders.setBasicAuth(Ljava/lang/String;Ljava/lang/String;)V has no pack model entry",
+        "reviewprobe/Extra.java:32: unmodelled-member: method org.springframework.http.HttpHeaders.getContentType()Lorg/springframework/http/MediaType; has no pack model entry",
+        "reviewprobe/Extra.java:32: unmodelled-type: type org.springframework.http.MediaType has no pack model entry with a Go type",
+        "reviewprobe/Extra.java:33: unmodelled-member: method org.springframework.http.HttpHeaders.setContentLength(J)V has no pack model entry",
+        "reviewprobe/Extra.java:38: unmodelled-member: method org.springframework.http.MediaType.parseMediaType(Ljava/lang/String;)Lorg/springframework/http/MediaType; has no pack model entry",
+        "reviewprobe/Extra.java:38: unmodelled-type: type org.springframework.http.MediaType has no pack model entry with a Go type",
+        "reviewprobe/Extra.java:39: unmodelled-member: method org.springframework.http.MediaType.includes(Lorg/springframework/http/MediaType;)Z has no pack model entry",
+        "reviewprobe/Extra.java:39: unmodelled-member: method org.springframework.http.MediaType.isCompatibleWith(Lorg/springframework/http/MediaType;)Z has no pack model entry",
+        "reviewprobe/Extra.java:43: unmodelled-member: method org.springframework.web.util.UriComponentsBuilder.build(Z)Lorg/springframework/web/util/UriComponents; has no pack model entry",
+        "reviewprobe/Extra.java:50: unmodelled-member: method jakarta.servlet.http.HttpServletRequest.getCookies()[Ljakarta/servlet/http/Cookie; has no pack model entry",
+        "reviewprobe/Extra.java:50: unmodelled-type: type jakarta.servlet.http.Cookie has no pack model entry with a Go type",
+        "reviewprobe/Extra.java:58: unmodelled-member: method org.springframework.http.ProblemDetail.getProperties()Ljava/util/Map; has no pack model entry",
+        "reviewprobe/Extra.java:63: unmodelled-member: method org.springframework.http.HttpHeaders.getVary()Ljava/util/List; has no pack model entry"
+      ]
+    }
+  ],
+  "unmentionedMembers": [
+    {
+      "Class": "org/springframework/http/HttpHeaders",
+      "Member": "\u003cinit\u003e()V"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "ACCEPTED"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "ALREADY_REPORTED"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "BAD_GATEWAY"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "BAD_REQUEST"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "BANDWIDTH_LIMIT_EXCEEDED"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "CONFLICT"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "CONTINUE"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "CREATED"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "DESTINATION_LOCKED"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "EARLY_HINTS"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "EXPECTATION_FAILED"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "FAILED_DEPENDENCY"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "FORBIDDEN"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "FOUND"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "GATEWAY_TIMEOUT"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "GONE"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "HTTP_VERSION_NOT_SUPPORTED"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "IM_USED"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "INSUFFICIENT_SPACE_ON_RESOURCE"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "INSUFFICIENT_STORAGE"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "INTERNAL_SERVER_ERROR"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "I_AM_A_TEAPOT"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "LENGTH_REQUIRED"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "LOCKED"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "LOOP_DETECTED"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "METHOD_FAILURE"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "METHOD_NOT_ALLOWED"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "MOVED_PERMANENTLY"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "MULTIPLE_CHOICES"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "MULTI_STATUS"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "NETWORK_AUTHENTICATION_REQUIRED"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "NON_AUTHORITATIVE_INFORMATION"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "NOT_ACCEPTABLE"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "NOT_EXTENDED"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "NOT_FOUND"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "NOT_IMPLEMENTED"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "NOT_MODIFIED"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "NO_CONTENT"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "OK"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "PARTIAL_CONTENT"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "PAYLOAD_TOO_LARGE"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "PAYMENT_REQUIRED"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "PERMANENT_REDIRECT"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "PRECONDITION_FAILED"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "PRECONDITION_REQUIRED"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "PROCESSING"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "PROXY_AUTHENTICATION_REQUIRED"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "REQUESTED_RANGE_NOT_SATISFIABLE"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "REQUEST_HEADER_FIELDS_TOO_LARGE"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "REQUEST_TIMEOUT"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "RESET_CONTENT"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "SEE_OTHER"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "SERVICE_UNAVAILABLE"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "SWITCHING_PROTOCOLS"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "TEMPORARY_REDIRECT"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "TOO_EARLY"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "TOO_MANY_REQUESTS"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "UNAUTHORIZED"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "UNAVAILABLE_FOR_LEGAL_REASONS"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "UNPROCESSABLE_ENTITY"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "UNSUPPORTED_MEDIA_TYPE"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "UPGRADE_REQUIRED"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "URI_TOO_LONG"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "USE_PROXY"
+    },
+    {
+      "Class": "org/springframework/http/HttpStatus",
+      "Member": "VARIANT_ALSO_NEGOTIATES"
+    },
+    {
+      "Class": "org/springframework/http/ResponseEntity",
+      "Member": "\u003cinit\u003e(Ljava/lang/Object;Lorg/springframework/http/HttpHeaders;Lorg/springframework/http/HttpStatusCode;)V"
+    },
+    {
+      "Class": "org/springframework/http/ResponseEntity",
+      "Member": "\u003cinit\u003e(Ljava/lang/Object;Lorg/springframework/http/HttpStatusCode;)V"
+    },
+    {
+      "Class": "org/springframework/http/ResponseEntity",
+      "Member": "\u003cinit\u003e(Ljava/lang/Object;Lorg/springframework/util/MultiValueMap;Lorg/springframework/http/HttpStatusCode;)V"
+    },
+    {
+      "Class": "org/springframework/http/ResponseEntity",
+      "Member": "\u003cinit\u003e(Lorg/springframework/http/HttpHeaders;Lorg/springframework/http/HttpStatusCode;)V"
+    },
+    {
+      "Class": "org/springframework/http/ResponseEntity",
+      "Member": "\u003cinit\u003e(Lorg/springframework/http/HttpStatusCode;)V"
+    },
+    {
+      "Class": "org/springframework/http/ResponseEntity",
+      "Member": "\u003cinit\u003e(Lorg/springframework/util/MultiValueMap;Lorg/springframework/http/HttpStatusCode;)V"
+    }
+  ]
+}

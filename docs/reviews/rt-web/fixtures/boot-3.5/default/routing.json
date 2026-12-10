@@ -1,0 +1,4125 @@
+{
+ "recorded": {
+  "boot": "3.5.16",
+  "jackson": "2.21.4",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "default",
+  "profiles": "",
+  "recorder": "docs/reviews/rt-web review application",
+  "spring": "6.2.19",
+  "timezone": "UTC",
+  "validator": "8.0.3.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "routing.txt:4",
+    "method": "GET",
+    "path": "/rv/route/lit"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "lit"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:6",
+    "method": "GET",
+    "path": "/rv/route/lit/"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "9"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "lit-slash"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:8",
+    "method": "GET",
+    "path": "/rv/route/lit//"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:03.985+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/route/lit//\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:10",
+    "method": "GET",
+    "path": "/rv/route/Case"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "Case"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:12",
+    "method": "GET",
+    "path": "/rv/route/case"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:03.988+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/route/case\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:14",
+    "method": "GET",
+    "path": "/rv/route/CASE"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:03.990+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/route/CASE\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:16",
+    "method": "GET",
+    "path": "/rv/route/item/special"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "special"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:18",
+    "method": "GET",
+    "path": "/rv/route/item/special/"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:03.994+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/route/item/special/\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:20",
+    "method": "GET",
+    "path": "/rv/route/item/other"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "10"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "item:other"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:22",
+    "method": "GET",
+    "path": "/rv/route/item/123"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "8"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "item:123"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:24",
+    "method": "GET",
+    "path": "/rv/route/item/special/parts/x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "9"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "special:x"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:26",
+    "method": "GET",
+    "path": "/rv/route/item/abc/parts/z"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "abc:z"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:28",
+    "method": "GET",
+    "path": "/rv/route/item/a%2Fb"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Language": [
+      "en"
+     ],
+     "Content-Length": [
+      "435"
+     ],
+     "Content-Type": [
+      "text/html;charset=utf-8"
+     ]
+    },
+    "body": "\u003c!doctype html\u003e\u003chtml lang=\"en\"\u003e\u003chead\u003e\u003ctitle\u003eHTTP Status 400 – Bad Request\u003c/title\u003e\u003cstyle type=\"text/css\"\u003ebody {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}\u003c/style\u003e\u003c/head\u003e\u003cbody\u003e\u003ch1\u003eHTTP Status 400 – Bad Request\u003c/h1\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:30",
+    "method": "GET",
+    "path": "/rv/route/item/a%2fb"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Language": [
+      "en"
+     ],
+     "Content-Length": [
+      "435"
+     ],
+     "Content-Type": [
+      "text/html;charset=utf-8"
+     ]
+    },
+    "body": "\u003c!doctype html\u003e\u003chtml lang=\"en\"\u003e\u003chead\u003e\u003ctitle\u003eHTTP Status 400 – Bad Request\u003c/title\u003e\u003cstyle type=\"text/css\"\u003ebody {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}\u003c/style\u003e\u003c/head\u003e\u003cbody\u003e\u003ch1\u003eHTTP Status 400 – Bad Request\u003c/h1\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:32",
+    "method": "GET",
+    "path": "/rv/route/item/."
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "item:."
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:34",
+    "method": "GET",
+    "path": "/rv/route/item/%2e"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "item:."
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:36",
+    "method": "GET",
+    "path": "/rv/route/item/%2E"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "item:."
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:38",
+    "method": "GET",
+    "path": "/rv/route/item/special;a=b"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "special"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:40",
+    "method": "GET",
+    "path": "/rv/route/item/special;a=b;c=d"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "special"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:42",
+    "method": "GET",
+    "path": "/rv/route/re/42"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "num:42"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:44",
+    "method": "GET",
+    "path": "/rv/route/re/ab"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "word:ab"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:46",
+    "method": "GET",
+    "path": "/rv/route/re/12a"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.018+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/route/re/12a\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:48",
+    "method": "GET",
+    "path": "/rv/route/re/A"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.025+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/route/re/A\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:50",
+    "method": "GET",
+    "path": "/rv/route/pair/x-y"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "x-y"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:52",
+    "method": "GET",
+    "path": "/rv/route/pair/x-y-z"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "x-y-z"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:54",
+    "method": "GET",
+    "path": "/rv/route/pair/only"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.032+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/route/pair/only\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:56",
+    "method": "GET",
+    "path": "/rv/route/wild/exact"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "exact"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:58",
+    "method": "GET",
+    "path": "/rv/route/wild/exact/leaf"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "leaf"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:60",
+    "method": "GET",
+    "path": "/rv/route/wild/qq/leaf"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "leaf"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:62",
+    "method": "GET",
+    "path": "/rv/route/wild/qq/twig"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "twig:qq"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:64",
+    "method": "GET",
+    "path": "/rv/route/wild/qq"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "one"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:66",
+    "method": "GET",
+    "path": "/rv/route/wild/a/b"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "many"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:68",
+    "method": "GET",
+    "path": "/rv/route/wild/a/b/c"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "many"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:70",
+    "method": "GET",
+    "path": "/rv/route/wild/"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "one"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:72",
+    "method": "GET",
+    "path": "/rv/route/wild"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "many"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:74",
+    "method": "GET",
+    "path": "/rv/route/files/a"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "rest:/a"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:76",
+    "method": "GET",
+    "path": "/rv/route/files/a/b"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "9"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "rest:/a/b"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:78",
+    "method": "GET",
+    "path": "/rv/route/files/a/b/c"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "11"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "rest:/a/b/c"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:80",
+    "method": "GET",
+    "path": "/rv/route/deep/end"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "mid"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:82",
+    "method": "GET",
+    "path": "/rv/route/deep/a/end"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "mid"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:84",
+    "method": "GET",
+    "path": "/rv/route/deep/a/b/end"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "mid"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:86",
+    "method": "GET",
+    "path": "/rv/route/deep/a/b"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "mid"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:88",
+    "method": "GET",
+    "path": "/rv/route/qm/abc"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "qmark"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:90",
+    "method": "GET",
+    "path": "/rv/route/qm/axc"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "qmark"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:92",
+    "method": "GET",
+    "path": "/rv/route/qm/ac"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.084+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/route/qm/ac\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:94",
+    "method": "GET",
+    "path": "/rv/route/qm/ab"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "glob"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:96",
+    "method": "GET",
+    "path": "/rv/route/qm/abcd"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "glob"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:98",
+    "method": "GET",
+    "path": "/rv/route/qm/abXYZ"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "glob"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:100",
+    "method": "GET",
+    "path": "/rv/route/ext/a.b"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Disposition": [
+      "inline;filename=f.txt"
+     ],
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "a|b"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:102",
+    "method": "GET",
+    "path": "/rv/route/ext/a.b.c"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Disposition": [
+      "inline;filename=f.txt"
+     ],
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "a.b|c"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:104",
+    "method": "GET",
+    "path": "/rv/route/ext/abc"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.093+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/route/ext/abc\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:106",
+    "method": "GET",
+    "path": "/rv/route/file/a.json"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "json:a"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:108",
+    "method": "GET",
+    "path": "/rv/route/file/a.JSON"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "10"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "var:a.JSON"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:110",
+    "method": "GET",
+    "path": "/rv/route/file/a"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "var:a"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:112",
+    "method": "GET",
+    "path": "/rv/route/file/a.json.json"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "11"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "json:a.json"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:114",
+    "method": "GET",
+    "path": "/rv/route/file/a%2Ejson"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "json:a"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:116",
+    "method": "GET",
+    "path": "/rv/route/empty//x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "9"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "empty-lit"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:118",
+    "method": "GET",
+    "path": "/rv/route/seg/a/b"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "a/b"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:120",
+    "method": "GET",
+    "path": "/rv/route/seg//x"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.113+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/route/seg//x\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:122",
+    "method": "GET",
+    "path": "/rv/route/seg/a/"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.115+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/route/seg/a/\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:124",
+    "method": "GET",
+    "path": "/rv/route/n/12"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Type": [
+      "application/json;charset=UTF-8"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.151+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/route/n/12\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:126",
+    "method": "GET",
+    "path": "/rv/route/n/1"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "dot:1"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:128",
+    "method": "GET",
+    "path": "/rv/route/n/123"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "dot:123"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:130",
+    "method": "GET",
+    "path": "/rv/route/n/ab"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "6"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "dot:ab"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:132",
+    "method": "GET",
+    "path": "/rv/route/n/12/extra"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.156+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/route/n/12/extra\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:134",
+    "method": "GET",
+    "path": "/rv/route/a1"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "alias"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:136",
+    "method": "GET",
+    "path": "/rv/route/a2"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "alias"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:138",
+    "method": "GET",
+    "path": "/rv/route/nope"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.160+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/route/nope\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:140",
+    "method": "GET",
+    "path": "/rv/route/m"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "get"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:142",
+    "method": "POST",
+    "path": "/rv/route/m"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "post"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:144",
+    "method": "PUT",
+    "path": "/rv/route/m"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "9"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "put-patch"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:146",
+    "method": "PATCH",
+    "path": "/rv/route/m"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "9"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "put-patch"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:148",
+    "method": "DELETE",
+    "path": "/rv/route/m"
+   },
+   "response": {
+    "status": 405,
+    "headers": {
+     "Allow": [
+      "GET, PUT, PATCH, POST"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.166+00:00\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/rv/route/m\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:150",
+    "method": "HEAD",
+    "path": "/rv/route/m"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:152",
+    "method": "OPTIONS",
+    "path": "/rv/route/m"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Allow": [
+      "GET,HEAD,PUT,PATCH,POST,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:154",
+    "method": "TRACE",
+    "path": "/rv/route/m"
+   },
+   "response": {
+    "status": 405,
+    "headers": {
+     "Allow": [
+      "HEAD, DELETE, POST, GET, OPTIONS, PUT"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:156",
+    "method": "HEAD",
+    "path": "/rv/route/headbody"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "9"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:158",
+    "method": "GET",
+    "path": "/rv/route/head"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "12"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "get-for-head"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:160",
+    "method": "HEAD",
+    "path": "/rv/route/head"
+   },
+   "response": {
+    "status": 200,
+    "headers": {},
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:162",
+    "method": "OPTIONS",
+    "path": "/rv/route/opt"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "opt"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:164",
+    "method": "GET",
+    "path": "/rv/route/opt"
+   },
+   "response": {
+    "status": 405,
+    "headers": {
+     "Allow": [
+      "OPTIONS"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.175+00:00\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/rv/route/opt\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:166",
+    "method": "OPTIONS",
+    "path": "/rv/route/lit"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Allow": [
+      "GET,HEAD,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:168",
+    "method": "OPTIONS",
+    "path": "/rv/no-such"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.180+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/no-such\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:170",
+    "method": "GET",
+    "path": "/rv/route/params"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "none"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:172",
+    "method": "GET",
+    "path": "/rv/route/params?mode=a"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "a"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:174",
+    "method": "GET",
+    "path": "/rv/route/params?mode=b"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "b"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:176",
+    "method": "GET",
+    "path": "/rv/route/params?mode=b\u0026extra=1"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "b-extra"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:178",
+    "method": "GET",
+    "path": "/rv/route/params?mode=b\u0026extra"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "b-extra"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:180",
+    "method": "GET",
+    "path": "/rv/route/params?extra=1"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "none"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:182",
+    "method": "GET",
+    "path": "/rv/route/params?mode=c"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.189+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/route/params\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:184",
+    "method": "GET",
+    "path": "/rv/route/params?mode=A"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.191+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/route/params\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:186",
+    "method": "GET",
+    "path": "/rv/route/params?mode=a\u0026mode=b"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "1"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "a"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:188",
+    "method": "GET",
+    "path": "/rv/route/params?mode="
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.194+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/route/params\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:190",
+    "method": "GET",
+    "path": "/rv/route/p2"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "not-x"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:192",
+    "method": "GET",
+    "path": "/rv/route/p2?kind=y"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "not-x"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:194",
+    "method": "GET",
+    "path": "/rv/route/p2?kind=x"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.198+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/route/p2\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:196",
+    "method": "GET",
+    "path": "/rv/route/p2?kind=x\u0026kind=y"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.201+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/rv/route/p2\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:198",
+    "method": "GET",
+    "path": "/rv/route/hdr",
+    "headers": [
+     [
+      "X-Api",
+      "1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "h1"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:201",
+    "method": "GET",
+    "path": "/rv/route/hdr",
+    "headers": [
+     [
+      "X-Api",
+      "2"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "h2"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:204",
+    "method": "GET",
+    "path": "/rv/route/hdr",
+    "headers": [
+     [
+      "X-Api",
+      "3"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.205+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/route/hdr\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:207",
+    "method": "GET",
+    "path": "/rv/route/hdr"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.207+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/route/hdr\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:209",
+    "method": "GET",
+    "path": "/rv/route/hdr",
+    "headers": [
+     [
+      "X-Api",
+      "1"
+     ],
+     [
+      "X-Api",
+      "2"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "h1"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:213",
+    "method": "GET",
+    "path": "/rv/route/hdr2",
+    "headers": [
+     [
+      "X-Token",
+      "t"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "tok"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:216",
+    "method": "GET",
+    "path": "/rv/route/hdr2",
+    "headers": [
+     [
+      "X-Token",
+      ""
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "tok"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:219",
+    "method": "GET",
+    "path": "/rv/route/hdr2"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.212+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/route/hdr2\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:221",
+    "method": "GET",
+    "path": "/rv/route/hdr3"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "open"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:223",
+    "method": "GET",
+    "path": "/rv/route/hdr3",
+    "headers": [
+     [
+      "X-Block",
+      "1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.215+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/route/hdr3\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:226",
+    "method": "POST",
+    "path": "/rv/route/c",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "json"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:230",
+    "method": "POST",
+    "path": "/rv/route/cstar",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "text/*"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.217+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/cstar\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:234",
+    "method": "POST",
+    "path": "/rv/route/cnot",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "8"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "not-text"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:238",
+    "method": "POST",
+    "path": "/rv/route/c",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "text"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:242",
+    "method": "POST",
+    "path": "/rv/route/cstar",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "9"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "text-star"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:246",
+    "method": "POST",
+    "path": "/rv/route/cnot",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.221+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/cnot\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:250",
+    "method": "POST",
+    "path": "/rv/route/c",
+    "headers": [
+     [
+      "Content-Type",
+      "application/xml"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "xml"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:254",
+    "method": "POST",
+    "path": "/rv/route/cstar",
+    "headers": [
+     [
+      "Content-Type",
+      "application/xml"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "text/*"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.228+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/cstar\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:258",
+    "method": "POST",
+    "path": "/rv/route/cnot",
+    "headers": [
+     [
+      "Content-Type",
+      "application/xml"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "8"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "not-text"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:262",
+    "method": "POST",
+    "path": "/rv/route/c",
+    "headers": [
+     [
+      "Content-Type",
+      "text/csv"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/xml, application/json, text/plain"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.231+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:266",
+    "method": "POST",
+    "path": "/rv/route/cstar",
+    "headers": [
+     [
+      "Content-Type",
+      "text/csv"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "9"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "text-star"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:270",
+    "method": "POST",
+    "path": "/rv/route/cnot",
+    "headers": [
+     [
+      "Content-Type",
+      "text/csv"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "8"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "not-text"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:274",
+    "method": "POST",
+    "path": "/rv/route/c",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json;charset=UTF-8"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "json"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:278",
+    "method": "POST",
+    "path": "/rv/route/cstar",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json;charset=UTF-8"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "text/*"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.238+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/cstar\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:282",
+    "method": "POST",
+    "path": "/rv/route/cnot",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json;charset=UTF-8"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "8"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "not-text"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:286",
+    "method": "POST",
+    "path": "/rv/route/c",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain;charset=UTF-8"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "text"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:290",
+    "method": "POST",
+    "path": "/rv/route/cstar",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain;charset=UTF-8"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "9"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "text-star"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:294",
+    "method": "POST",
+    "path": "/rv/route/cnot",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain;charset=UTF-8"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.242+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/cnot\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:298",
+    "method": "POST",
+    "path": "/rv/route/c",
+    "headers": [
+     [
+      "Content-Type",
+      "TEXT/PLAIN"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "text"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:302",
+    "method": "POST",
+    "path": "/rv/route/cstar",
+    "headers": [
+     [
+      "Content-Type",
+      "TEXT/PLAIN"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "9"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "text-star"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:306",
+    "method": "POST",
+    "path": "/rv/route/cnot",
+    "headers": [
+     [
+      "Content-Type",
+      "TEXT/PLAIN"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.245+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/cnot\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:310",
+    "method": "POST",
+    "path": "/rv/route/c",
+    "body": "x"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/xml, application/json, text/plain"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.249+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:313",
+    "method": "POST",
+    "path": "/rv/route/cstar",
+    "body": "x"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "text/*"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.251+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/cstar\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:316",
+    "method": "POST",
+    "path": "/rv/route/cnot",
+    "body": "x"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "8"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "not-text"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:319",
+    "method": "GET",
+    "path": "/rv/route/c"
+   },
+   "response": {
+    "status": 405,
+    "headers": {
+     "Allow": [
+      "POST"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.254+00:00\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/rv/route/c\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:321",
+    "method": "POST",
+    "path": "/rv/route/c"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/xml, application/json, text/plain"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.255+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:323",
+    "method": "GET",
+    "path": "/rv/route/p"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"k\":1}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:325",
+    "method": "GET",
+    "path": "/rv/route/neg"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "neg"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:327",
+    "method": "GET",
+    "path": "/rv/route/onlyjson"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "11"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"ok\":true}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:329",
+    "method": "GET",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"k\":1}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:332",
+    "method": "GET",
+    "path": "/rv/route/neg",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "neg"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:335",
+    "method": "GET",
+    "path": "/rv/route/onlyjson",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "11"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"ok\":true}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:338",
+    "method": "GET",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "text"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:341",
+    "method": "GET",
+    "path": "/rv/route/neg",
+    "headers": [
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "neg"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:344",
+    "method": "GET",
+    "path": "/rv/route/onlyjson",
+    "headers": [
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:347",
+    "method": "GET",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, text/plain"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:350",
+    "method": "GET",
+    "path": "/rv/route/neg",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, text/plain"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:353",
+    "method": "GET",
+    "path": "/rv/route/onlyjson",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:356",
+    "method": "GET",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"k\":1}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:359",
+    "method": "GET",
+    "path": "/rv/route/neg",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "neg"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:362",
+    "method": "GET",
+    "path": "/rv/route/onlyjson",
+    "headers": [
+     [
+      "Accept",
+      "*/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "11"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"ok\":true}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:365",
+    "method": "GET",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "text/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "text"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:368",
+    "method": "GET",
+    "path": "/rv/route/neg",
+    "headers": [
+     [
+      "Accept",
+      "text/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "neg"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:371",
+    "method": "GET",
+    "path": "/rv/route/onlyjson",
+    "headers": [
+     [
+      "Accept",
+      "text/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "280"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ]
+    },
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 04:40:04 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:374",
+    "method": "GET",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "application/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"k\":1}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:377",
+    "method": "GET",
+    "path": "/rv/route/neg",
+    "headers": [
+     [
+      "Accept",
+      "application/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "neg"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:380",
+    "method": "GET",
+    "path": "/rv/route/onlyjson",
+    "headers": [
+     [
+      "Accept",
+      "application/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "11"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"ok\":true}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:383",
+    "method": "GET",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "text/plain;q=0.9, application/json;q=0.1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "text"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:386",
+    "method": "GET",
+    "path": "/rv/route/neg",
+    "headers": [
+     [
+      "Accept",
+      "text/plain;q=0.9, application/json;q=0.1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "neg"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:389",
+    "method": "GET",
+    "path": "/rv/route/onlyjson",
+    "headers": [
+     [
+      "Accept",
+      "text/plain;q=0.9, application/json;q=0.1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "11"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"ok\":true}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:392",
+    "method": "GET",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.1, text/plain;q=0.9"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "text"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:395",
+    "method": "GET",
+    "path": "/rv/route/neg",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.1, text/plain;q=0.9"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "neg"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:398",
+    "method": "GET",
+    "path": "/rv/route/onlyjson",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0.1, text/plain;q=0.9"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "11"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"ok\":true}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:401",
+    "method": "GET",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "text/html, application/json;q=0.5, text/plain;q=0.8"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "text"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:404",
+    "method": "GET",
+    "path": "/rv/route/neg",
+    "headers": [
+     [
+      "Accept",
+      "text/html, application/json;q=0.5, text/plain;q=0.8"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "neg"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:407",
+    "method": "GET",
+    "path": "/rv/route/onlyjson",
+    "headers": [
+     [
+      "Accept",
+      "text/html, application/json;q=0.5, text/plain;q=0.8"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "11"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"ok\":true}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:410",
+    "method": "GET",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"k\":1}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:413",
+    "method": "GET",
+    "path": "/rv/route/neg",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "neg"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:416",
+    "method": "GET",
+    "path": "/rv/route/onlyjson",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "11"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"ok\":true}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:419",
+    "method": "GET",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "text/plain;q=0, */*;q=0.1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"k\":1}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:422",
+    "method": "GET",
+    "path": "/rv/route/neg",
+    "headers": [
+     [
+      "Accept",
+      "text/plain;q=0, */*;q=0.1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "neg"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:425",
+    "method": "GET",
+    "path": "/rv/route/onlyjson",
+    "headers": [
+     [
+      "Accept",
+      "text/plain;q=0, */*;q=0.1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "11"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"ok\":true}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:428",
+    "method": "GET",
+    "path": "/rv/route/p",
+    "headers": [
+     [
+      "Accept",
+      "application/json;charset=UTF-8"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "7"
+     ],
+     "Content-Type": [
+      "application/json;charset=UTF-8"
+     ]
+    },
+    "body": "{\"k\":1}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:431",
+    "method": "GET",
+    "path": "/rv/route/neg",
+    "headers": [
+     [
+      "Accept",
+      "application/json;charset=UTF-8"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "application/json;charset=UTF-8"
+     ]
+    },
+    "body": "neg"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:434",
+    "method": "GET",
+    "path": "/rv/route/onlyjson",
+    "headers": [
+     [
+      "Accept",
+      "application/json;charset=UTF-8"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "11"
+     ],
+     "Content-Type": [
+      "application/json;charset=UTF-8"
+     ]
+    },
+    "body": "{\"ok\":true}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:437",
+    "method": "GET",
+    "path": "/rv/route/cs"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=ISO-8859-1"
+     ]
+    },
+    "bodyBase64": "Y2Fm6Q=="
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:439",
+    "method": "GET",
+    "path": "/rv/route/cs",
+    "headers": [
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=ISO-8859-1"
+     ]
+    },
+    "bodyBase64": "Y2Fm6Q=="
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:442",
+    "method": "GET",
+    "path": "/rv/route/both"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "both"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:444",
+    "method": "POST",
+    "path": "/rv/route/both"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "both"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:446",
+    "method": "PUT",
+    "path": "/rv/route/both"
+   },
+   "response": {
+    "status": 405,
+    "headers": {
+     "Allow": [
+      "GET, POST"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.289+00:00\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/rv/route/both\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:448",
+    "method": "GET",
+    "path": "/rv/route/ambiguous/x"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Type": [
+      "application/json;charset=UTF-8"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.292+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/route/ambiguous/x\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:450",
+    "method": "GET",
+    "path": "/rv/route/cors"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "cors"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:452",
+    "method": "GET",
+    "path": "/rv/route/cors",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Origin": [
+      "https://app.example"
+     ],
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "cors"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:455",
+    "method": "GET",
+    "path": "/rv/route/cors",
+    "headers": [
+     [
+      "Origin",
+      "https://evil.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:458",
+    "method": "OPTIONS",
+    "path": "/rv/route/cors",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Methods": [
+      "GET"
+     ],
+     "Access-Control-Allow-Origin": [
+      "https://app.example"
+     ],
+     "Access-Control-Max-Age": [
+      "1800"
+     ],
+     "Allow": [
+      "GET, HEAD, POST, PUT, DELETE, OPTIONS, PATCH"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:462",
+    "method": "OPTIONS",
+    "path": "/rv/route/cors",
+    "headers": [
+     [
+      "Origin",
+      "https://evil.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:466",
+    "method": "OPTIONS",
+    "path": "/rv/route/lit",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:470",
+    "method": "POST",
+    "path": "/rv/route/onlyjson",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "{}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "15"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"posted\":true}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:475",
+    "method": "POST",
+    "path": "/rv/route/onlyjson",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "x"
+   },
+   "response": {
+    "status": 415,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:04.333+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/onlyjson\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "routing.txt:480",
+    "method": "POST",
+    "path": "/rv/route/onlyjson",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ],
+    "body": "{}"
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  }
+ ]
+}

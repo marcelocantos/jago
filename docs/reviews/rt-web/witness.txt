@@ -23,7 +23,7 @@ json int
 json boolean
 json double
 json float
-json byte[]
+json [B
 validate review.dto.Form
 validate review.dto.Child
 validate review.dto.Item

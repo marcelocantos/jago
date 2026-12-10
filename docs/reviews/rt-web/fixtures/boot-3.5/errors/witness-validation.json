@@ -1,0 +1,276 @@
+{
+  "format" : 1,
+  "types" : {
+    "review.dto.Form" : {
+      "constrained" : true,
+      "classConstraints" : [ ],
+      "properties" : {
+        "amount" : {
+          "type" : "java.math.BigDecimal",
+          "readable" : true,
+          "cascaded" : false,
+          "constraints" : [ {
+            "annotation" : "jakarta.validation.constraints.Digits",
+            "message" : "{jakarta.validation.constraints.Digits.message}",
+            "attributes" : {
+              "fraction" : 1,
+              "groups" : [ ],
+              "integer" : 2,
+              "message" : "{jakarta.validation.constraints.Digits.message}",
+              "payload" : [ ]
+            },
+            "validatedBy" : [ ],
+            "reportAsSingle" : false,
+            "composing" : [ ]
+          } ],
+          "elements" : [ ]
+        },
+        "child" : {
+          "type" : "review.dto.Child",
+          "readable" : true,
+          "cascaded" : true,
+          "constraints" : [ ],
+          "elements" : [ ]
+        },
+        "code" : {
+          "type" : "java.lang.String",
+          "readable" : true,
+          "cascaded" : false,
+          "constraints" : [ {
+            "annotation" : "jakarta.validation.constraints.Size",
+            "message" : "{jakarta.validation.constraints.Size.message}",
+            "attributes" : {
+              "groups" : [ ],
+              "max" : 4,
+              "message" : "{jakarta.validation.constraints.Size.message}",
+              "min" : 2,
+              "payload" : [ ]
+            },
+            "validatedBy" : [ ],
+            "reportAsSingle" : false,
+            "composing" : [ ]
+          } ],
+          "elements" : [ ]
+        },
+        "email" : {
+          "type" : "java.lang.String",
+          "readable" : true,
+          "cascaded" : false,
+          "constraints" : [ {
+            "annotation" : "jakarta.validation.constraints.Email",
+            "message" : "{jakarta.validation.constraints.Email.message}",
+            "attributes" : {
+              "flags" : [ ],
+              "groups" : [ ],
+              "message" : "{jakarta.validation.constraints.Email.message}",
+              "payload" : [ ],
+              "regexp" : ".*"
+            },
+            "validatedBy" : [ ],
+            "reportAsSingle" : false,
+            "composing" : [ ]
+          } ],
+          "elements" : [ ]
+        },
+        "extra" : {
+          "type" : "int",
+          "readable" : true,
+          "cascaded" : false,
+          "constraints" : [ {
+            "annotation" : "jakarta.validation.constraints.PositiveOrZero",
+            "message" : "{jakarta.validation.constraints.PositiveOrZero.message}",
+            "attributes" : {
+              "groups" : [ ],
+              "message" : "{jakarta.validation.constraints.PositiveOrZero.message}",
+              "payload" : [ ]
+            },
+            "validatedBy" : [ ],
+            "reportAsSingle" : false,
+            "composing" : [ ]
+          } ],
+          "elements" : [ ]
+        },
+        "name" : {
+          "type" : "java.lang.String",
+          "readable" : true,
+          "cascaded" : false,
+          "constraints" : [ {
+            "annotation" : "jakarta.validation.constraints.NotBlank",
+            "message" : "{jakarta.validation.constraints.NotBlank.message}",
+            "attributes" : {
+              "groups" : [ ],
+              "message" : "{jakarta.validation.constraints.NotBlank.message}",
+              "payload" : [ ]
+            },
+            "validatedBy" : [ ],
+            "reportAsSingle" : false,
+            "composing" : [ ]
+          }, {
+            "annotation" : "jakarta.validation.constraints.NotNull",
+            "message" : "{jakarta.validation.constraints.NotNull.message}",
+            "attributes" : {
+              "groups" : [ ],
+              "message" : "{jakarta.validation.constraints.NotNull.message}",
+              "payload" : [ ]
+            },
+            "validatedBy" : [ ],
+            "reportAsSingle" : false,
+            "composing" : [ ]
+          } ],
+          "elements" : [ ]
+        },
+        "qty" : {
+          "type" : "int",
+          "readable" : true,
+          "cascaded" : false,
+          "constraints" : [ {
+            "annotation" : "jakarta.validation.constraints.Max",
+            "message" : "{jakarta.validation.constraints.Max.message}",
+            "attributes" : {
+              "groups" : [ ],
+              "message" : "{jakarta.validation.constraints.Max.message}",
+              "payload" : [ ],
+              "value" : 10
+            },
+            "validatedBy" : [ ],
+            "reportAsSingle" : false,
+            "composing" : [ ]
+          }, {
+            "annotation" : "jakarta.validation.constraints.Min",
+            "message" : "{jakarta.validation.constraints.Min.message}",
+            "attributes" : {
+              "groups" : [ ],
+              "message" : "{jakarta.validation.constraints.Min.message}",
+              "payload" : [ ],
+              "value" : 1
+            },
+            "validatedBy" : [ ],
+            "reportAsSingle" : false,
+            "composing" : [ ]
+          } ],
+          "elements" : [ ]
+        },
+        "region" : {
+          "type" : "java.lang.String",
+          "readable" : true,
+          "cascaded" : false,
+          "constraints" : [ {
+            "annotation" : "jakarta.validation.constraints.Pattern",
+            "message" : "{jakarta.validation.constraints.Pattern.message}",
+            "attributes" : {
+              "flags" : [ ],
+              "groups" : [ ],
+              "message" : "{jakarta.validation.constraints.Pattern.message}",
+              "payload" : [ ],
+              "regexp" : "[A-Z]{2}"
+            },
+            "validatedBy" : [ ],
+            "reportAsSingle" : false,
+            "composing" : [ ]
+          } ],
+          "elements" : [ ]
+        },
+        "score" : {
+          "type" : "java.lang.Integer",
+          "readable" : true,
+          "cascaded" : false,
+          "constraints" : [ {
+            "annotation" : "jakarta.validation.constraints.Positive",
+            "message" : "{jakarta.validation.constraints.Positive.message}",
+            "attributes" : {
+              "groups" : [ ],
+              "message" : "{jakarta.validation.constraints.Positive.message}",
+              "payload" : [ ]
+            },
+            "validatedBy" : [ ],
+            "reportAsSingle" : false,
+            "composing" : [ ]
+          } ],
+          "elements" : [ ]
+        },
+        "token" : {
+          "type" : "java.lang.String",
+          "readable" : true,
+          "cascaded" : false,
+          "constraints" : [ {
+            "annotation" : "review.dto.Sku",
+            "message" : "invalid sku",
+            "attributes" : {
+              "groups" : [ ],
+              "message" : "invalid sku",
+              "payload" : [ ]
+            },
+            "validatedBy" : [ "review.dto.SkuValidator" ],
+            "reportAsSingle" : false,
+            "composing" : [ ]
+          } ],
+          "elements" : [ ]
+        }
+      }
+    },
+    "review.dto.Child" : {
+      "constrained" : true,
+      "classConstraints" : [ ],
+      "properties" : {
+        "city" : {
+          "type" : "java.lang.String",
+          "readable" : true,
+          "cascaded" : false,
+          "constraints" : [ {
+            "annotation" : "jakarta.validation.constraints.NotBlank",
+            "message" : "{jakarta.validation.constraints.NotBlank.message}",
+            "attributes" : {
+              "groups" : [ ],
+              "message" : "{jakarta.validation.constraints.NotBlank.message}",
+              "payload" : [ ]
+            },
+            "validatedBy" : [ ],
+            "reportAsSingle" : false,
+            "composing" : [ ]
+          } ],
+          "elements" : [ ]
+        }
+      }
+    },
+    "review.dto.Item" : {
+      "constrained" : true,
+      "classConstraints" : [ ],
+      "properties" : {
+        "name" : {
+          "type" : "java.lang.String",
+          "readable" : true,
+          "cascaded" : false,
+          "constraints" : [ {
+            "annotation" : "jakarta.validation.constraints.NotNull",
+            "message" : "{jakarta.validation.constraints.NotNull.message}",
+            "attributes" : {
+              "groups" : [ "review.dto.OnCreate" ],
+              "message" : "{jakarta.validation.constraints.NotNull.message}",
+              "payload" : [ ]
+            },
+            "validatedBy" : [ ],
+            "reportAsSingle" : false,
+            "composing" : [ ]
+          } ],
+          "elements" : [ ]
+        }
+      }
+    },
+    "review.dto.Pair" : {
+      "constrained" : true,
+      "classConstraints" : [ {
+        "annotation" : "review.dto.EvenSum",
+        "message" : "sum must be even",
+        "attributes" : {
+          "groups" : [ ],
+          "message" : "sum must be even",
+          "payload" : [ ]
+        },
+        "validatedBy" : [ "review.dto.EvenSumValidator" ],
+        "reportAsSingle" : false,
+        "composing" : [ ]
+      } ],
+      "properties" : { }
+    }
+  }
+}

@@ -1,0 +1,1158 @@
+{
+ "cases": [
+  {
+   "id": "review.json.txt:5",
+   "json": "{\"f\":0.1,\"d\":-0.0,\"dec\":\"10.00\",\"big\":\"9223372036854775808\",\"ch\":\"\\u0001\",\"raw\":\"AP8g\"}",
+   "type": "review.json.Nums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"big\":9223372036854775808,\"ch\":\"\\u0001\",\"d\":-0.0,\"dec\":10.00,\"f\":0.1,\"raw\":\"AP8g\"}"
+   }
+  },
+  {
+   "id": "review.json.txt:6",
+   "json": "{\"f\":0.0,\"d\":0.0,\"dec\":\"0\",\"big\":\"0\",\"ch\":\"A\",\"raw\":\"\"}",
+   "type": "review.json.Nums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"big\":0,\"ch\":\"A\",\"d\":0.0,\"dec\":0,\"f\":0.0,\"raw\":\"\"}"
+   }
+  },
+  {
+   "id": "review.json.txt:7",
+   "json": "{\"f\":1e20,\"d\":1e308,\"dec\":\"1E+2\",\"big\":\"-1\",\"ch\":\"\\uD83D\\uDE00\",\"raw\":null}",
+   "type": "review.json.Nums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `char` from String \"😀\": Expected either Integer value code or 1-character String",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `char` from String \"😀\": Expected either Integer value code or 1-character String\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #49] (through reference chain: review.json.Nums[\"ch\"])",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `char` from String \"😀\": Expected either Integer value code or 1-character String\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #49] (through reference chain: review.json.Nums[\"ch\"])"
+   }
+  },
+  {
+   "id": "review.json.txt:8",
+   "json": "{\"f\":\"0.1\",\"d\":\"1\",\"dec\":10.00,\"big\":1,\"ch\":65,\"raw\":\"AP8g\"}",
+   "type": "review.json.Nums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"big\":1,\"ch\":\"A\",\"d\":1.0,\"dec\":10.00,\"f\":0.1,\"raw\":\"AP8g\"}"
+   }
+  },
+  {
+   "id": "review.json.txt:9",
+   "json": "{\"f\":null,\"d\":null,\"dec\":null,\"big\":null,\"ch\":null,\"raw\":null}",
+   "type": "review.json.Nums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `float` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `float` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #5] (through reference chain: review.json.Nums[\"f\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `float` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #5] (through reference chain: review.json.Nums[\"f\"])"
+   }
+  },
+  {
+   "id": "review.json.txt:10",
+   "json": "{\"f\":NaN,\"d\":Infinity,\"dec\":\"x\",\"big\":\"x\",\"ch\":\"AB\",\"raw\":\"???\"}",
+   "type": "review.json.Nums",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Non-standard token 'NaN': enable `JsonReadFeature.ALLOW_NON_NUMERIC_NUMBERS` to allow",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Non-standard token 'NaN': enable `JsonReadFeature.ALLOW_NON_NUMERIC_NUMBERS` to allow\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Non-standard token 'NaN': enable `JsonReadFeature.ALLOW_NON_NUMERIC_NUMBERS` to allow\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]"
+   }
+  },
+  {
+   "id": "review.json.txt:11",
+   "json": "{\"extra\":1}",
+   "type": "review.json.Nums",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"big\":null,\"ch\":\"\\u0000\",\"d\":0.0,\"dec\":null,\"f\":0.0,\"raw\":null}"
+   }
+  },
+  {
+   "id": "review.json.txt:14",
+   "json": "{\"zeta\":\"z\",\"alpha\":\"a\",\"renamed\":\"o\",\"k\":\"v\"}",
+   "type": "review.json.Ordered",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":\"z\",\"alpha\":\"a\",\"renamed\":\"o\"}"
+   }
+  },
+  {
+   "id": "review.json.txt:15",
+   "json": "{\"alpha\":\"a\",\"zeta\":\"z\",\"renamed\":\"o\",\"secret\":\"no\"}",
+   "type": "review.json.Ordered",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":\"z\",\"alpha\":\"a\",\"renamed\":\"o\"}"
+   }
+  },
+  {
+   "id": "review.json.txt:16",
+   "json": "{}",
+   "type": "review.json.Ordered",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":\"z\",\"alpha\":\"a\",\"renamed\":\"o\"}"
+   }
+  },
+  {
+   "id": "review.json.txt:17",
+   "json": "{\"renamed\":null,\"alpha\":null}",
+   "type": "review.json.Ordered",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":\"z\",\"alpha\":null,\"renamed\":null}"
+   }
+  },
+  {
+   "id": "review.json.txt:20",
+   "json": "{\"name\":\"a\",\"self\":null}",
+   "type": "review.json.Node",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"name\":\"a\",\"self\":null}"
+   }
+  },
+  {
+   "id": "review.json.txt:21",
+   "json": "{\"name\":\"a\",\"self\":{\"name\":\"b\",\"self\":null}}",
+   "type": "review.json.Node",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"name\":\"a\",\"self\":{\"name\":\"b\",\"self\":null}}"
+   }
+  },
+  {
+   "id": "review.json.txt:22",
+   "json": "{\"name\":null}",
+   "type": "review.json.Node",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"name\":null,\"self\":null}"
+   }
+  },
+  {
+   "id": "review.json.txt:25",
+   "json": "{\"day\":\"2020-01-02\",\"moment\":\"2020-01-02T03:04:05\",\"stamped\":\"02/01/2020\",\"legacy\":\"2020-01-02\"}",
+   "type": "review.json.When",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"day\":\"2020-01-02\",\"legacy\":\"2020-01-02\",\"moment\":\"2020-01-02T03:04:05\",\"stamped\":\"02/01/2020\"}"
+   }
+  },
+  {
+   "id": "review.json.txt:26",
+   "json": "{\"day\":[2020,1,2],\"moment\":1577934245.0,\"stamped\":\"2020-01-02\",\"legacy\":1577923200000}",
+   "type": "review.json.When",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Expected array or string",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #27] (through reference chain: review.json.When[\"moment\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #27] (through reference chain: review.json.When[\"moment\"])"
+   }
+  },
+  {
+   "id": "review.json.txt:27",
+   "json": "{\"day\":\"not-a-date\",\"moment\":\"nope\",\"stamped\":\"2020-01-02\",\"legacy\":\"nope\"}",
+   "type": "review.json.When",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.time.LocalDate` from String \"not-a-date\": Failed to deserialize `java.time.LocalDate` (with format 'Value(Year,4,10,EXCEEDS_PAD)'-'Value(MonthOfYear,2)'-'Value(DayOfMonth,2)'): (java.time.format.DateTimeParseException) Text 'not-a-date' could not be parsed at index 0",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.time.LocalDate` from String \"not-a-date\": Failed to deserialize `java.time.LocalDate` (with format 'Value(Year,4,10,EXCEEDS_PAD)'-'Value(MonthOfYear,2)'-'Value(DayOfMonth,2)'): (java.time.format.DateTimeParseException) Text 'not-a-date' could not be parsed at index 0\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #7] (through reference chain: review.json.When[\"day\"])",
+    "root": "java.time.format.DateTimeParseException",
+    "rootMessage": "Text 'not-a-date' could not be parsed at index 0"
+   }
+  },
+  {
+   "id": "review.json.txt:28",
+   "json": "{\"day\":null,\"moment\":null,\"stamped\":null,\"legacy\":null}",
+   "type": "review.json.When",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"day\":null,\"legacy\":null,\"moment\":null,\"stamped\":null}"
+   }
+  },
+  {
+   "id": "review.json.txt:31",
+   "json": "{\"x\":1,\"y\":2,\"label\":\"p\"}",
+   "type": "review.json.PointRec",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"x\":1,\"y\":2,\"label\":\"p\"}"
+   }
+  },
+  {
+   "id": "review.json.txt:32",
+   "json": "{\"x\":1,\"y\":2}",
+   "type": "review.json.PointRec",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"x\":1,\"y\":2,\"label\":null}"
+   }
+  },
+  {
+   "id": "review.json.txt:33",
+   "json": "[1,2,\"p\"]",
+   "type": "review.json.PointRec",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `review.json.PointRec` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `review.json.PointRec` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `review.json.PointRec` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "review.json.txt:34",
+   "json": "{\"x\":\"1\",\"y\":null,\"label\":null}",
+   "type": "review.json.PointRec",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: review.json.PointRec[\"y\"])",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: review.json.PointRec[\"y\"])"
+   }
+  },
+  {
+   "id": "review.json.txt:37",
+   "json": "{\"kind\":\"circle\",\"label\":\"c\",\"radius\":1.5}",
+   "type": "review.json.Poly",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"kind\":\"circle\",\"label\":\"c\",\"radius\":1.5}"
+   }
+  },
+  {
+   "id": "review.json.txt:38",
+   "json": "{\"kind\":\"square\",\"label\":\"s\",\"side\":2}",
+   "type": "review.json.Poly",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"kind\":\"square\",\"label\":\"s\",\"side\":2.0}"
+   }
+  },
+  {
+   "id": "review.json.txt:39",
+   "json": "{\"label\":\"x\"}",
+   "type": "review.json.Poly",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Could not resolve subtype of [simple type, class review.json.Poly]: missing type id property 'kind'",
+    "cause": "tools.jackson.databind.exc.InvalidTypeIdException",
+    "causeMessage": "Could not resolve subtype of [simple type, class review.json.Poly]: missing type id property 'kind'\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12]",
+    "root": "tools.jackson.databind.exc.InvalidTypeIdException",
+    "rootMessage": "Could not resolve subtype of [simple type, class review.json.Poly]: missing type id property 'kind'\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #12]"
+   }
+  },
+  {
+   "id": "review.json.txt:42",
+   "json": "{\"name\":\"n\",\"extra\":1}",
+   "type": "review.json.Bag",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"name\":\"n\",\"rest\":{\"extra\":1}}"
+   }
+  },
+  {
+   "id": "review.json.txt:43",
+   "json": "{\"name\":\"n\"}",
+   "type": "review.json.Bag",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"name\":\"n\",\"rest\":{}}"
+   }
+  },
+  {
+   "id": "review.json.txt:46",
+   "json": "\"GREEN\"",
+   "type": "review.dto.Color",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"GREEN\""
+   }
+  },
+  {
+   "id": "review.json.txt:47",
+   "json": "\"green\"",
+   "type": "review.dto.Color",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `review.dto.Color` from String \"green\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `review.dto.Color` from String \"green\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `review.dto.Color` from String \"green\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "review.json.txt:48",
+   "json": "\"NOPE\"",
+   "type": "review.dto.Color",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `review.dto.Color` from String \"NOPE\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `review.dto.Color` from String \"NOPE\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `review.dto.Color` from String \"NOPE\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "review.json.txt:49",
+   "json": "0",
+   "type": "review.dto.Color",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"RED\""
+   }
+  },
+  {
+   "id": "review.json.txt:50",
+   "json": "null",
+   "type": "review.dto.Color",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": false,
+    "exception": "java.lang.NullPointerException",
+    "message": "Cannot invoke \"Object.getClass()\" because \"object\" is null",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.lang.NullPointerException",
+    "rootMessage": "Cannot invoke \"Object.getClass()\" because \"object\" is null"
+   }
+  },
+  {
+   "id": "review.json.txt:51",
+   "json": "1",
+   "type": "review.dto.Color",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"GREEN\""
+   }
+  },
+  {
+   "id": "review.json.txt:54",
+   "json": "0",
+   "type": "int",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "0"
+   }
+  },
+  {
+   "id": "review.json.txt:55",
+   "json": "1",
+   "type": "int",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "1"
+   }
+  },
+  {
+   "id": "review.json.txt:56",
+   "json": "-1",
+   "type": "int",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "-1"
+   }
+  },
+  {
+   "id": "review.json.txt:57",
+   "json": "2147483647",
+   "type": "int",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "2147483647"
+   }
+  },
+  {
+   "id": "review.json.txt:58",
+   "json": "2147483648",
+   "type": "int",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Numeric value (2147483648) out of range of `int` (-2147483648 - 2147483647)",
+    "cause": "tools.jackson.core.exc.InputCoercionException",
+    "causeMessage": "Numeric value (2147483648) out of range of `int` (-2147483648 - 2147483647)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10]",
+    "root": "tools.jackson.core.exc.InputCoercionException",
+    "rootMessage": "Numeric value (2147483648) out of range of `int` (-2147483648 - 2147483647)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10]"
+   }
+  },
+  {
+   "id": "review.json.txt:59",
+   "json": "\"7\"",
+   "type": "int",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "7"
+   }
+  },
+  {
+   "id": "review.json.txt:60",
+   "json": "1.5",
+   "type": "int",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "1"
+   }
+  },
+  {
+   "id": "review.json.txt:61",
+   "json": "null",
+   "type": "int",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `int` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `int` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `int` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "review.json.txt:62",
+   "json": "true",
+   "type": "int",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `int` from Boolean value (token `JsonToken.VALUE_TRUE`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `int` from Boolean value (token `JsonToken.VALUE_TRUE`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `int` from Boolean value (token `JsonToken.VALUE_TRUE`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "review.json.txt:65",
+   "json": "0.1",
+   "type": "float",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "0.1"
+   }
+  },
+  {
+   "id": "review.json.txt:66",
+   "json": "0.0",
+   "type": "float",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "0.0"
+   }
+  },
+  {
+   "id": "review.json.txt:67",
+   "json": "-0.0",
+   "type": "float",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "-0.0"
+   }
+  },
+  {
+   "id": "review.json.txt:68",
+   "json": "1e20",
+   "type": "float",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "1.0E20"
+   }
+  },
+  {
+   "id": "review.json.txt:69",
+   "json": "1e39",
+   "type": "float",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"Infinity\""
+   }
+  },
+  {
+   "id": "review.json.txt:70",
+   "json": "\"0.5\"",
+   "type": "float",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "0.5"
+   }
+  },
+  {
+   "id": "review.json.txt:71",
+   "json": "null",
+   "type": "float",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `float` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `float` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `float` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "review.json.txt:72",
+   "json": "NaN",
+   "type": "float",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Non-standard token 'NaN': enable `JsonReadFeature.ALLOW_NON_NUMERIC_NUMBERS` to allow",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Non-standard token 'NaN': enable `JsonReadFeature.ALLOW_NON_NUMERIC_NUMBERS` to allow\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #3]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Non-standard token 'NaN': enable `JsonReadFeature.ALLOW_NON_NUMERIC_NUMBERS` to allow\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #3]"
+   }
+  },
+  {
+   "id": "review.json.txt:73",
+   "json": "Infinity",
+   "type": "float",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Non-standard token 'Infinity': enable `JsonReadFeature.ALLOW_NON_NUMERIC_NUMBERS` to allow",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Non-standard token 'Infinity': enable `JsonReadFeature.ALLOW_NON_NUMERIC_NUMBERS` to allow\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Non-standard token 'Infinity': enable `JsonReadFeature.ALLOW_NON_NUMERIC_NUMBERS` to allow\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]"
+   }
+  },
+  {
+   "id": "review.json.txt:76",
+   "json": "0.1",
+   "type": "double",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "0.1"
+   }
+  },
+  {
+   "id": "review.json.txt:77",
+   "json": "-0.0",
+   "type": "double",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "-0.0"
+   }
+  },
+  {
+   "id": "review.json.txt:78",
+   "json": "1e308",
+   "type": "double",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "1.0E308"
+   }
+  },
+  {
+   "id": "review.json.txt:79",
+   "json": "1e309",
+   "type": "double",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"Infinity\""
+   }
+  },
+  {
+   "id": "review.json.txt:80",
+   "json": "\"1\"",
+   "type": "double",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "1.0"
+   }
+  },
+  {
+   "id": "review.json.txt:81",
+   "json": "null",
+   "type": "double",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `double` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `double` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `double` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "review.json.txt:84",
+   "json": "true",
+   "type": "boolean",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "true"
+   }
+  },
+  {
+   "id": "review.json.txt:85",
+   "json": "false",
+   "type": "boolean",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "false"
+   }
+  },
+  {
+   "id": "review.json.txt:86",
+   "json": "\"true\"",
+   "type": "boolean",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "true"
+   }
+  },
+  {
+   "id": "review.json.txt:87",
+   "json": "\"yes\"",
+   "type": "boolean",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `boolean` from String \"yes\": only \"true\"/\"True\"/\"TRUE\" or \"false\"/\"False\"/\"FALSE\" recognized",
+    "cause": "tools.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `boolean` from String \"yes\": only \"true\"/\"True\"/\"TRUE\" or \"false\"/\"False\"/\"FALSE\" recognized\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `boolean` from String \"yes\": only \"true\"/\"True\"/\"TRUE\" or \"false\"/\"False\"/\"FALSE\" recognized\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "review.json.txt:88",
+   "json": "1",
+   "type": "boolean",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "true"
+   }
+  },
+  {
+   "id": "review.json.txt:89",
+   "json": "null",
+   "type": "boolean",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot map `null` into type `boolean` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot map `null` into type `boolean` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot map `null` into type `boolean` (set DeserializationConfig.DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES to 'false' to allow)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "review.json.txt:90",
+   "json": "0",
+   "type": "boolean",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "false"
+   }
+  },
+  {
+   "id": "review.json.txt:93",
+   "json": "\"hi\"",
+   "type": "java.lang.String",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"hi\""
+   }
+  },
+  {
+   "id": "review.json.txt:94",
+   "json": "\"caf\\u00e9\"",
+   "type": "java.lang.String",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"café\""
+   }
+  },
+  {
+   "id": "review.json.txt:95",
+   "json": "\"\\u0001\"",
+   "type": "java.lang.String",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"\\u0001\""
+   }
+  },
+  {
+   "id": "review.json.txt:96",
+   "json": "\"\\uD83D\\uDE00\"",
+   "type": "java.lang.String",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"😀\""
+   }
+  },
+  {
+   "id": "review.json.txt:97",
+   "json": "null",
+   "type": "java.lang.String",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": false,
+    "exception": "java.lang.NullPointerException",
+    "message": "Cannot invoke \"Object.getClass()\" because \"object\" is null",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.lang.NullPointerException",
+    "rootMessage": "Cannot invoke \"Object.getClass()\" because \"object\" is null"
+   }
+  },
+  {
+   "id": "review.json.txt:98",
+   "json": "1",
+   "type": "java.lang.String",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"1\""
+   }
+  },
+  {
+   "id": "review.json.txt:99",
+   "json": "true",
+   "type": "java.lang.String",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "\"true\""
+   }
+  },
+  {
+   "id": "review.json.txt:102",
+   "json": "1",
+   "type": "java.lang.Integer",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "1"
+   }
+  },
+  {
+   "id": "review.json.txt:103",
+   "json": "null",
+   "type": "java.lang.Integer",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": false,
+    "exception": "java.lang.NullPointerException",
+    "message": "Cannot invoke \"Object.getClass()\" because \"object\" is null",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.lang.NullPointerException",
+    "rootMessage": "Cannot invoke \"Object.getClass()\" because \"object\" is null"
+   }
+  },
+  {
+   "id": "review.json.txt:104",
+   "json": "\"2\"",
+   "type": "java.lang.Integer",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "2"
+   }
+  },
+  {
+   "id": "review.json.txt:105",
+   "json": "1.0",
+   "type": "java.lang.Integer",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "1"
+   }
+  },
+  {
+   "id": "review.json.txt:106",
+   "json": "2147483648",
+   "type": "java.lang.Integer",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Numeric value (2147483648) out of range of `int` (-2147483648 - 2147483647)",
+    "cause": "tools.jackson.core.exc.InputCoercionException",
+    "causeMessage": "Numeric value (2147483648) out of range of `int` (-2147483648 - 2147483647)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10]",
+    "root": "tools.jackson.core.exc.InputCoercionException",
+    "rootMessage": "Numeric value (2147483648) out of range of `int` (-2147483648 - 2147483647)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10]"
+   }
+  },
+  {
+   "id": "review.json.txt:109",
+   "json": "{\"name\":\"Ada\",\"code\":\"AB\",\"qty\":1,\"email\":\"a@b.co\",\"region\":\"US\",\"score\":1,\"extra\":0,\"amount\":1.5,\"token\":\"AB-123\",\"child\":{\"city\":\"X\"}}",
+   "type": "review.dto.Form",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"amount\":1.5,\"child\":{\"city\":\"X\"},\"code\":\"AB\",\"email\":\"a@b.co\",\"extra\":0,\"name\":\"Ada\",\"qty\":1,\"region\":\"US\",\"score\":1,\"token\":\"AB-123\"}"
+   }
+  },
+  {
+   "id": "review.json.txt:110",
+   "json": "{}",
+   "type": "review.dto.Form",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"amount\":null,\"child\":null,\"code\":null,\"email\":null,\"extra\":0,\"name\":null,\"qty\":0,\"region\":null,\"score\":null,\"token\":null}"
+   }
+  },
+  {
+   "id": "review.json.txt:111",
+   "json": "{\"name\":\"Ada\",}",
+   "type": "review.dto.Form",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('}' (code 125)): was expecting double-quote to start property name",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('}' (code 125)): was expecting double-quote to start property name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #14]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('}' (code 125)): was expecting double-quote to start property name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #14]"
+   }
+  },
+  {
+   "id": "review.json.txt:112",
+   "json": "{\"name\":\"Ada\"} extra",
+   "type": "review.dto.Form",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unrecognized token 'extra': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unrecognized token 'extra': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #15]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unrecognized token 'extra': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #15]"
+   }
+  },
+  {
+   "id": "review.json.txt:113",
+   "json": "{'name':'Ada'}",
+   "type": "review.dto.Form",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character (''' (code 39)): was expecting double-quote to start property name",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character (''' (code 39)): was expecting double-quote to start property name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character (''' (code 39)): was expecting double-quote to start property name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #1]"
+   }
+  },
+  {
+   "id": "review.json.txt:114",
+   "json": "{\"a\":1, \"a\":2}",
+   "type": "review.dto.Form",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"amount\":null,\"child\":null,\"code\":null,\"email\":null,\"extra\":0,\"name\":null,\"qty\":0,\"region\":null,\"score\":null,\"token\":null}"
+   }
+  },
+  {
+   "id": "review.json.txt:115",
+   "json": "// c",
+   "type": "review.dto.Form",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('/' (code 47)): maybe a (non-standard) comment? (not recognized as one since Feature 'ALLOW_COMMENTS' not enabled for parser)",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('/' (code 47)): maybe a (non-standard) comment? (not recognized as one since Feature 'ALLOW_COMMENTS' not enabled for parser)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('/' (code 47)): maybe a (non-standard) comment? (not recognized as one since Feature 'ALLOW_COMMENTS' not enabled for parser)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "review.json.txt:116",
+   "json": "{}",
+   "type": "review.dto.Form",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"amount\":null,\"child\":null,\"code\":null,\"email\":null,\"extra\":0,\"name\":null,\"qty\":0,\"region\":null,\"score\":null,\"token\":null}"
+   }
+  },
+  {
+   "id": "review.json.txt:117",
+   "json": "/*c*/{}",
+   "type": "review.dto.Form",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected character ('/' (code 47)): maybe a (non-standard) comment? (not recognized as one since Feature 'ALLOW_COMMENTS' not enabled for parser)",
+    "cause": "tools.jackson.core.exc.StreamReadException",
+    "causeMessage": "Unexpected character ('/' (code 47)): maybe a (non-standard) comment? (not recognized as one since Feature 'ALLOW_COMMENTS' not enabled for parser)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.core.exc.StreamReadException",
+    "rootMessage": "Unexpected character ('/' (code 47)): maybe a (non-standard) comment? (not recognized as one since Feature 'ALLOW_COMMENTS' not enabled for parser)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "review.json.txt:119",
+   "json": "null",
+   "type": "review.dto.Form",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": false,
+    "exception": "java.lang.NullPointerException",
+    "message": "Cannot invoke \"Object.getClass()\" because \"object\" is null",
+    "cause": null,
+    "causeMessage": null,
+    "root": "java.lang.NullPointerException",
+    "rootMessage": "Cannot invoke \"Object.getClass()\" because \"object\" is null"
+   }
+  },
+  {
+   "id": "review.json.txt:120",
+   "json": "[",
+   "type": "review.dto.Form",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `review.dto.Form` from Array value (token `JsonToken.START_ARRAY`)",
+    "cause": "tools.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Cannot deserialize value of type `review.dto.Form` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]",
+    "root": "tools.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Cannot deserialize value of type `review.dto.Form` from Array value (token `JsonToken.START_ARRAY`)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]"
+   }
+  },
+  {
+   "id": "review.json.txt:121",
+   "json": "\"unterminated",
+   "type": "review.dto.Form",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Unexpected end-of-input in VALUE_STRING",
+    "cause": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "causeMessage": "Unexpected end-of-input in VALUE_STRING\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13]",
+    "root": "tools.jackson.core.exc.UnexpectedEndOfInputException",
+    "rootMessage": "Unexpected end-of-input in VALUE_STRING\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13]"
+   }
+  },
+  {
+   "id": "review.json.txt:122",
+   "json": "{\"name\":\"Ada\",\"qty\":1}   ",
+   "type": "review.dto.Form",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"amount\":null,\"child\":null,\"code\":null,\"email\":null,\"extra\":0,\"name\":\"Ada\",\"qty\":1,\"region\":null,\"score\":null,\"token\":null}"
+   }
+  }
+ ],
+ "recorded": {
+  "boot": "4.0.2",
+  "jackson": "3.0.4",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "default",
+  "profiles": "",
+  "recorder": "docs/reviews/rt-web review application",
+  "spring": "7.0.3",
+  "timezone": "UTC",
+  "validator": "9.0.1.Final"
+ }
+}

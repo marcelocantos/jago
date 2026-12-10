@@ -1,0 +1,1189 @@
+{
+ "recorded": {
+  "boot": "4.0.2",
+  "jackson": "3.0.4",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "errors",
+  "profiles": "errors",
+  "recorder": "docs/reviews/rt-web review application",
+  "spring": "7.0.3",
+  "timezone": "UTC",
+  "validator": "9.0.1.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "errors.txt:4",
+    "method": "GET",
+    "path": "/rv/err/runtime"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.542Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.ArithmeticException\",\"message\":\"div\",\"path\":\"/rv/err/runtime\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:6",
+    "method": "GET",
+    "path": "/rv/err/runtime?message"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.545Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.ArithmeticException\",\"message\":\"div\",\"path\":\"/rv/err/runtime\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:8",
+    "method": "GET",
+    "path": "/rv/err/runtime?message=false"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.549Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.ArithmeticException\",\"message\":\"div\",\"path\":\"/rv/err/runtime\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:10",
+    "method": "GET",
+    "path": "/rv/err/runtime-empty"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.553Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.ArithmeticException\",\"message\":\"No message available\",\"path\":\"/rv/err/runtime-empty\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:12",
+    "method": "GET",
+    "path": "/rv/err/runtime-empty?message"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.556Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.ArithmeticException\",\"message\":\"No message available\",\"path\":\"/rv/err/runtime-empty\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:14",
+    "method": "GET",
+    "path": "/rv/err/runtime-empty?message=false"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.559Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.ArithmeticException\",\"message\":\"No message available\",\"path\":\"/rv/err/runtime-empty\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:16",
+    "method": "GET",
+    "path": "/rv/err/state"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.653Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource rv/err/high:boom.\",\"path\":\"/rv/err/state\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:18",
+    "method": "GET",
+    "path": "/rv/err/state?message"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.667Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource rv/err/high:boom.\",\"path\":\"/rv/err/state\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:20",
+    "method": "GET",
+    "path": "/rv/err/state?message=false"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.673Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource rv/err/high:boom.\",\"path\":\"/rv/err/state\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:22",
+    "method": "GET",
+    "path": "/rv/err/npe"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.676Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.NullPointerException\",\"message\":\"missing\",\"path\":\"/rv/err/npe\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:24",
+    "method": "GET",
+    "path": "/rv/err/npe?message"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.677Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.NullPointerException\",\"message\":\"missing\",\"path\":\"/rv/err/npe\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:26",
+    "method": "GET",
+    "path": "/rv/err/npe?message=false"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.680Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.NullPointerException\",\"message\":\"missing\",\"path\":\"/rv/err/npe\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:28",
+    "method": "GET",
+    "path": "/rv/err/checked"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.683Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.io.IOException\",\"message\":\"disk\",\"path\":\"/rv/err/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:30",
+    "method": "GET",
+    "path": "/rv/err/checked?message"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.688Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.io.IOException\",\"message\":\"disk\",\"path\":\"/rv/err/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:32",
+    "method": "GET",
+    "path": "/rv/err/checked?message=false"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.691Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.io.IOException\",\"message\":\"disk\",\"path\":\"/rv/err/checked\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:34",
+    "method": "GET",
+    "path": "/rv/err/child"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "9"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "child:kid"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:36",
+    "method": "GET",
+    "path": "/rv/err/child?message"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "9"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "child:kid"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:38",
+    "method": "GET",
+    "path": "/rv/err/child?message=false"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "9"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "child:kid"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:40",
+    "method": "GET",
+    "path": "/rv/err/base"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "11"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "base:parent"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:42",
+    "method": "GET",
+    "path": "/rv/err/base?message"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "11"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "base:parent"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:44",
+    "method": "GET",
+    "path": "/rv/err/base?message=false"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "11"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "base:parent"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:46",
+    "method": "GET",
+    "path": "/rv/err/wrapped"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "11"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "child:inner"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:48",
+    "method": "GET",
+    "path": "/rv/err/wrapped?message"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "11"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "child:inner"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:50",
+    "method": "GET",
+    "path": "/rv/err/wrapped?message=false"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "11"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "child:inner"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:52",
+    "method": "GET",
+    "path": "/rv/err/deep"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "10"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "child:deep"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:54",
+    "method": "GET",
+    "path": "/rv/err/deep?message"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "10"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "child:deep"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:56",
+    "method": "GET",
+    "path": "/rv/err/deep?message=false"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "10"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "child:deep"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:58",
+    "method": "GET",
+    "path": "/rv/err/status"
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.764Z\",\"status\":409,\"error\":\"Conflict\",\"exception\":\"review.ex.StatusException\",\"message\":\"conflicted\",\"path\":\"/rv/err/status\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:60",
+    "method": "GET",
+    "path": "/rv/err/status?message"
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.775Z\",\"status\":409,\"error\":\"Conflict\",\"exception\":\"review.ex.StatusException\",\"message\":\"conflicted\",\"path\":\"/rv/err/status\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:62",
+    "method": "GET",
+    "path": "/rv/err/status?message=false"
+   },
+   "response": {
+    "status": 409,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.786Z\",\"status\":409,\"error\":\"Conflict\",\"exception\":\"review.ex.StatusException\",\"message\":\"conflicted\",\"path\":\"/rv/err/status\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:64",
+    "method": "GET",
+    "path": "/rv/err/gone"
+   },
+   "response": {
+    "status": 410,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.812Z\",\"status\":410,\"error\":\"Gone\",\"exception\":\"review.ex.GoneException\",\"message\":\"gone\",\"path\":\"/rv/err/gone\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:66",
+    "method": "GET",
+    "path": "/rv/err/gone?message"
+   },
+   "response": {
+    "status": 410,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.857Z\",\"status\":410,\"error\":\"Gone\",\"exception\":\"review.ex.GoneException\",\"message\":\"gone\",\"path\":\"/rv/err/gone\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:68",
+    "method": "GET",
+    "path": "/rv/err/gone?message=false"
+   },
+   "response": {
+    "status": 410,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.894Z\",\"status\":410,\"error\":\"Gone\",\"exception\":\"review.ex.GoneException\",\"message\":\"gone\",\"path\":\"/rv/err/gone\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:70",
+    "method": "GET",
+    "path": "/rv/err/rse"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.900Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.server.ResponseStatusException\",\"message\":\"because\",\"path\":\"/rv/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:72",
+    "method": "GET",
+    "path": "/rv/err/rse?message"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.931Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.server.ResponseStatusException\",\"message\":\"because\",\"path\":\"/rv/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:74",
+    "method": "GET",
+    "path": "/rv/err/rse?message=false"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.966Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.server.ResponseStatusException\",\"message\":\"because\",\"path\":\"/rv/err/rse\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:76",
+    "method": "GET",
+    "path": "/rv/err/rse-plain"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.969Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.server.ResponseStatusException\",\"message\":\"400 BAD_REQUEST\",\"path\":\"/rv/err/rse-plain\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:78",
+    "method": "GET",
+    "path": "/rv/err/rse-plain?message"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.972Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.server.ResponseStatusException\",\"message\":\"400 BAD_REQUEST\",\"path\":\"/rv/err/rse-plain\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:80",
+    "method": "GET",
+    "path": "/rv/err/rse-plain?message=false"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.973Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.server.ResponseStatusException\",\"message\":\"400 BAD_REQUEST\",\"path\":\"/rv/err/rse-plain\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:82",
+    "method": "GET",
+    "path": "/rv/err/rse-unauth"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.974Z\",\"status\":401,\"error\":\"Unauthorized\",\"exception\":\"org.springframework.web.server.ResponseStatusException\",\"message\":\"nope\",\"path\":\"/rv/err/rse-unauth\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:84",
+    "method": "GET",
+    "path": "/rv/err/rse-unauth?message"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.975Z\",\"status\":401,\"error\":\"Unauthorized\",\"exception\":\"org.springframework.web.server.ResponseStatusException\",\"message\":\"nope\",\"path\":\"/rv/err/rse-unauth\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:86",
+    "method": "GET",
+    "path": "/rv/err/rse-unauth?message=false"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.976Z\",\"status\":401,\"error\":\"Unauthorized\",\"exception\":\"org.springframework.web.server.ResponseStatusException\",\"message\":\"nope\",\"path\":\"/rv/err/rse-unauth\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:88",
+    "method": "GET",
+    "path": "/rv/err/problem-throw"
+   },
+   "response": {
+    "status": 422,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.980Z\",\"status\":422,\"error\":\"Unprocessable Content\",\"exception\":\"org.springframework.web.ErrorResponseException\",\"message\":\"nope\",\"path\":\"/rv/err/problem-throw\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:90",
+    "method": "GET",
+    "path": "/rv/err/problem-throw?message"
+   },
+   "response": {
+    "status": 422,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.983Z\",\"status\":422,\"error\":\"Unprocessable Content\",\"exception\":\"org.springframework.web.ErrorResponseException\",\"message\":\"nope\",\"path\":\"/rv/err/problem-throw\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:92",
+    "method": "GET",
+    "path": "/rv/err/problem-throw?message=false"
+   },
+   "response": {
+    "status": 422,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.985Z\",\"status\":422,\"error\":\"Unprocessable Content\",\"exception\":\"org.springframework.web.ErrorResponseException\",\"message\":\"nope\",\"path\":\"/rv/err/problem-throw\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:94",
+    "method": "GET",
+    "path": "/rv/err/pkg"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.988Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource rv/err/pkg:pkg.\",\"path\":\"/rv/err/pkg\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:96",
+    "method": "GET",
+    "path": "/rv/err/pkg?message"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.989Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource rv/err/pkg:pkg.\",\"path\":\"/rv/err/pkg\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:98",
+    "method": "GET",
+    "path": "/rv/err/pkg?message=false"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.991Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource rv/err/pkg:pkg.\",\"path\":\"/rv/err/pkg\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:100",
+    "method": "GET",
+    "path": "/rv/err/boom"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.992Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"review.ex.BoomException\",\"message\":\"blast\",\"path\":\"/rv/err/boom\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:102",
+    "method": "GET",
+    "path": "/rv/err/boom?message"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.996Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"review.ex.BoomException\",\"message\":\"blast\",\"path\":\"/rv/err/boom\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:104",
+    "method": "GET",
+    "path": "/rv/err/boom?message=false"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:32.997Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"review.ex.BoomException\",\"message\":\"blast\",\"path\":\"/rv/err/boom\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:106",
+    "method": "GET",
+    "path": "/rv/err/type"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:33.000Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"review.ex.TypeException\",\"message\":\"not-marked\",\"path\":\"/rv/err/type\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:108",
+    "method": "GET",
+    "path": "/rv/err/type?message"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:33.002Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"review.ex.TypeException\",\"message\":\"not-marked\",\"path\":\"/rv/err/type\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:110",
+    "method": "GET",
+    "path": "/rv/err/type?message=false"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:33.004Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"review.ex.TypeException\",\"message\":\"not-marked\",\"path\":\"/rv/err/type\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:112",
+    "method": "GET",
+    "path": "/rv/err/void-accepted"
+   },
+   "response": {
+    "status": 202,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:114",
+    "method": "GET",
+    "path": "/rv/err/void-accepted?message"
+   },
+   "response": {
+    "status": 202,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:116",
+    "method": "GET",
+    "path": "/rv/err/void-accepted?message=false"
+   },
+   "response": {
+    "status": 202,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:118",
+    "method": "GET",
+    "path": "/rv/marked/ann"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:33.253Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource rv/marked/ann:marked.\",\"path\":\"/rv/marked/ann\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:120",
+    "method": "GET",
+    "path": "/rv/marked/type"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:33.256Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource rv/marked/type:marked.\",\"path\":\"/rv/marked/type\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:122",
+    "method": "GET",
+    "path": "/rv/other/pkg"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:33.259Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"review.ex.PkgException\",\"message\":\"other\",\"path\":\"/rv/other/pkg\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:124",
+    "method": "GET",
+    "path": "/rv/broad/state"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:33.262Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource rv/broad/high:broad-state.\",\"path\":\"/rv/broad/state\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:126",
+    "method": "GET",
+    "path": "/rv/broad/runtime"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:33.264Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource rv/broad/broad:IllegalArgumentException.\",\"path\":\"/rv/broad/runtime\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:128",
+    "method": "GET",
+    "path": "/no-such-review"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:33.266Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource no-such-review.\",\"path\":\"/no-such-review\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:130",
+    "method": "GET",
+    "path": "/rv/err/runtime",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:33.269Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.ArithmeticException\",\"message\":\"div\",\"path\":\"/rv/err/runtime\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:133",
+    "method": "GET",
+    "path": "/rv/err/runtime",
+    "headers": [
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "301"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ]
+    },
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 04:40:33 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Internal Server Error, status=500).\u003c/div\u003e\u003cdiv\u003ediv\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:136",
+    "method": "GET",
+    "path": "/rv/err/runtime",
+    "headers": [
+     [
+      "Accept",
+      "application/problem+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:33.281Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.ArithmeticException\",\"message\":\"div\",\"path\":\"/rv/err/runtime\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "errors.txt:139",
+    "method": "POST",
+    "path": "/rv/val/form",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "{}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T04:40:34.079Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='form'. Error count: 3\",\"errors\":[{\"objectName\":\"form\",\"field\":\"name\",\"rejectedValue\":null,\"codes\":[\"NotBlank.form.name\",\"NotBlank.name\",\"NotBlank.java.lang.String\",\"NotBlank\"],\"arguments\":[{\"arguments\":null,\"code\":\"name\",\"codes\":[\"form.name\",\"name\"],\"defaultMessage\":\"name\"}],\"bindingFailure\":false,\"code\":\"NotBlank\",\"defaultMessage\":\"must not be blank\"},{\"objectName\":\"form\",\"field\":\"qty\",\"rejectedValue\":0,\"codes\":[\"Min.form.qty\",\"Min.qty\",\"Min.int\",\"Min\"],\"arguments\":[{\"arguments\":null,\"code\":\"qty\",\"codes\":[\"form.qty\",\"qty\"],\"defaultMessage\":\"qty\"},1],\"bindingFailure\":false,\"code\":\"Min\",\"defaultMessage\":\"must be greater than or equal to 1\"},{\"objectName\":\"form\",\"field\":\"name\",\"rejectedValue\":null,\"codes\":[\"NotNull.form.name\",\"NotNull.name\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"name\",\"codes\":[\"form.name\",\"name\"],\"defaultMessage\":\"name\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"}],\"path\":\"/rv/val/form\"}"
+   }
+  }
+ ]
+}

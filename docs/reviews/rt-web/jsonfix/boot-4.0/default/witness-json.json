@@ -1,0 +1,2664 @@
+{
+  "format" : 1,
+  "jackson" : "3.0.4",
+  "mapper" : {
+    "serialization" : {
+      "CLOSE_CLOSEABLE" : false,
+      "EAGER_SERIALIZER_FETCH" : true,
+      "FAIL_ON_EMPTY_BEANS" : false,
+      "FAIL_ON_ORDER_MAP_BY_INCOMPARABLE_KEY" : false,
+      "FAIL_ON_SELF_REFERENCES" : true,
+      "FAIL_ON_UNWRAPPED_TYPE_IDENTIFIERS" : true,
+      "FLUSH_AFTER_WRITE_VALUE" : true,
+      "INDENT_OUTPUT" : false,
+      "ORDER_MAP_ENTRIES_BY_KEYS" : false,
+      "USE_EQUALITY_FOR_OBJECT_ID" : false,
+      "WRAP_EXCEPTIONS" : true,
+      "WRAP_ROOT_VALUE" : false,
+      "WRITE_CHAR_ARRAYS_AS_JSON_ARRAYS" : false,
+      "WRITE_EMPTY_JSON_ARRAYS" : true,
+      "WRITE_SELF_REFERENCES_AS_NULL" : false,
+      "WRITE_SINGLE_ELEM_ARRAYS_UNWRAPPED" : false
+    },
+    "deserialization" : {
+      "ACCEPT_EMPTY_ARRAY_AS_NULL_OBJECT" : false,
+      "ACCEPT_EMPTY_STRING_AS_NULL_OBJECT" : false,
+      "ACCEPT_FLOAT_AS_INT" : true,
+      "ACCEPT_SINGLE_VALUE_AS_ARRAY" : false,
+      "EAGER_DESERIALIZER_FETCH" : true,
+      "FAIL_ON_IGNORED_PROPERTIES" : false,
+      "FAIL_ON_INVALID_SUBTYPE" : true,
+      "FAIL_ON_MISSING_CREATOR_PROPERTIES" : false,
+      "FAIL_ON_MISSING_EXTERNAL_TYPE_ID_PROPERTY" : true,
+      "FAIL_ON_NULL_CREATOR_PROPERTIES" : false,
+      "FAIL_ON_NULL_FOR_PRIMITIVES" : true,
+      "FAIL_ON_READING_DUP_TREE_KEY" : false,
+      "FAIL_ON_SUBTYPE_CLASS_NOT_REGISTERED" : false,
+      "FAIL_ON_TRAILING_TOKENS" : true,
+      "FAIL_ON_UNEXPECTED_VIEW_PROPERTIES" : false,
+      "FAIL_ON_UNKNOWN_INJECT_VALUE" : true,
+      "FAIL_ON_UNKNOWN_PROPERTIES" : false,
+      "FAIL_ON_UNRESOLVED_OBJECT_IDS" : true,
+      "UNWRAP_ROOT_VALUE" : false,
+      "UNWRAP_SINGLE_VALUE_ARRAYS" : false,
+      "USE_BIG_DECIMAL_FOR_FLOATS" : false,
+      "USE_BIG_INTEGER_FOR_INTS" : false,
+      "USE_JAVA_ARRAY_FOR_JSON_ARRAY" : false,
+      "USE_LONG_FOR_INTS" : false,
+      "WRAP_EXCEPTIONS" : true
+    },
+    "mapperFeatures" : {
+      "ACCEPT_CASE_INSENSITIVE_ENUMS" : false,
+      "ACCEPT_CASE_INSENSITIVE_PROPERTIES" : false,
+      "ACCEPT_CASE_INSENSITIVE_VALUES" : false,
+      "ALLOW_COERCION_OF_SCALARS" : true,
+      "ALLOW_EXPLICIT_PROPERTY_RENAMING" : false,
+      "ALLOW_FINAL_FIELDS_AS_MUTATORS" : false,
+      "ALLOW_IS_GETTERS_FOR_NON_BOOLEAN" : false,
+      "ALLOW_VOID_VALUED_PROPERTIES" : true,
+      "APPLY_DEFAULT_VALUES" : true,
+      "CAN_OVERRIDE_ACCESS_MODIFIERS" : true,
+      "DEFAULT_VIEW_INCLUSION" : false,
+      "DETECT_PARAMETER_NAMES" : true,
+      "FIX_FIELD_NAME_UPPER_CASE_PREFIX" : true,
+      "IGNORE_MERGE_FOR_UNMERGEABLE" : true,
+      "INFER_BUILDER_TYPE_BINDINGS" : true,
+      "INFER_CREATOR_FROM_CONSTRUCTOR_PROPERTIES" : true,
+      "INFER_PROPERTY_MUTATORS" : true,
+      "INVERSE_READ_WRITE_ACCESS" : false,
+      "OVERRIDE_PUBLIC_ACCESS_MODIFIERS" : true,
+      "PROPAGATE_TRANSIENT_MARKER" : false,
+      "REQUIRE_SETTERS_FOR_GETTERS" : false,
+      "REQUIRE_TYPE_ID_FOR_SUBTYPES" : true,
+      "SORT_CREATOR_PROPERTIES_FIRST" : true,
+      "SORT_PROPERTIES_ALPHABETICALLY" : true,
+      "USE_ANNOTATIONS" : true,
+      "USE_BASE_TYPE_AS_DEFAULT_IMPL" : false,
+      "USE_GETTERS_AS_SETTERS" : false,
+      "USE_STATIC_TYPING" : false,
+      "USE_WRAPPER_NAME_AS_PROPERTY_NAME" : false
+    },
+    "dateTime" : {
+      "ADJUST_DATES_TO_CONTEXT_TIME_ZONE" : true,
+      "ALWAYS_ALLOW_STRINGIFIED_DATE_TIMESTAMPS" : false,
+      "NORMALIZE_DESERIALIZED_ZONE_ID" : true,
+      "ONE_BASED_MONTHS" : true,
+      "READ_DATE_TIMESTAMPS_AS_NANOSECONDS" : true,
+      "USE_TIME_ZONE_FOR_LENIENT_DATE_PARSING" : false,
+      "WRITE_DATES_AS_TIMESTAMPS" : false,
+      "WRITE_DATES_WITH_CONTEXT_TIME_ZONE" : true,
+      "WRITE_DATES_WITH_ZONE_ID" : false,
+      "WRITE_DATE_KEYS_AS_TIMESTAMPS" : false,
+      "WRITE_DATE_TIMESTAMPS_AS_NANOSECONDS" : true,
+      "WRITE_DURATIONS_AS_TIMESTAMPS" : false
+    },
+    "enumFeatures" : {
+      "FAIL_ON_NUMBERS_FOR_ENUMS" : false,
+      "READ_ENUMS_USING_TO_STRING" : true,
+      "READ_ENUM_KEYS_USING_INDEX" : false,
+      "READ_UNKNOWN_ENUM_VALUES_AS_NULL" : false,
+      "READ_UNKNOWN_ENUM_VALUES_USING_DEFAULT_VALUE" : false,
+      "WRITE_ENUMS_TO_LOWERCASE" : false,
+      "WRITE_ENUMS_USING_INDEX" : false,
+      "WRITE_ENUMS_USING_TO_STRING" : true,
+      "WRITE_ENUM_KEYS_USING_INDEX" : false
+    },
+    "generator" : {
+      "AUTO_CLOSE_CONTENT" : true,
+      "AUTO_CLOSE_TARGET" : true,
+      "COMBINE_UNICODE_SURROGATES_IN_UTF8" : true,
+      "ESCAPE_FORWARD_SLASHES" : false,
+      "ESCAPE_NON_ASCII" : false,
+      "FLUSH_PASSED_TO_STREAM" : true,
+      "IGNORE_UNKNOWN" : false,
+      "QUOTE_PROPERTY_NAMES" : true,
+      "STRICT_DUPLICATE_DETECTION" : false,
+      "USE_FAST_DOUBLE_WRITER" : false,
+      "WRITE_BIGDECIMAL_AS_PLAIN" : false,
+      "WRITE_HEX_UPPER_CASE" : true,
+      "WRITE_NAN_AS_STRINGS" : true,
+      "WRITE_NUMBERS_AS_STRINGS" : false
+    },
+    "parser" : {
+      "ALLOW_BACKSLASH_ESCAPING_ANY_CHARACTER" : false,
+      "ALLOW_JAVA_COMMENTS" : false,
+      "ALLOW_LEADING_DECIMAL_POINT_FOR_NUMBERS" : false,
+      "ALLOW_LEADING_PLUS_SIGN_FOR_NUMBERS" : false,
+      "ALLOW_LEADING_ZEROS_FOR_NUMBERS" : false,
+      "ALLOW_MISSING_VALUES" : false,
+      "ALLOW_NON_NUMERIC_NUMBERS" : false,
+      "ALLOW_RS_CONTROL_CHAR" : false,
+      "ALLOW_SINGLE_QUOTES" : false,
+      "ALLOW_TRAILING_COMMA" : false,
+      "ALLOW_TRAILING_DECIMAL_POINT_FOR_NUMBERS" : false,
+      "ALLOW_UNESCAPED_CONTROL_CHARS" : false,
+      "ALLOW_UNQUOTED_PROPERTY_NAMES" : false,
+      "ALLOW_YAML_COMMENTS" : false,
+      "AUTO_CLOSE_SOURCE" : true,
+      "CLEAR_CURRENT_TOKEN_ON_CLOSE" : true,
+      "IGNORE_UNDEFINED" : false,
+      "INCLUDE_SOURCE_IN_LOCATION" : false,
+      "STRICT_DUPLICATE_DETECTION" : false,
+      "USE_FAST_BIG_NUMBER_PARSER" : true,
+      "USE_FAST_DOUBLE_PARSER" : true
+    },
+    "timeZone" : "UTC",
+    "explicitTimeZone" : false,
+    "locale" : "en_US",
+    "dateFormat" : {
+      "class" : "tools.jackson.databind.util.StdDateFormat",
+      "pattern" : null
+    },
+    "defaultInclusion" : "USE_DEFAULTS",
+    "defaultContentInclusion" : "USE_DEFAULTS",
+    "namingStrategy" : null,
+    "modules" : [ "org.springframework.boot.jackson.JacksonMixinModule", "org.springframework.boot.jackson.JacksonComponentModule" ],
+    "readConstraints" : {
+      "maxNestingDepth" : 500,
+      "maxNumberLength" : 1000,
+      "maxStringLength" : 20000000,
+      "maxNameLength" : 50000,
+      "maxDocumentLength" : -1
+    }
+  },
+  "roots" : [ "boolean", "double", "float", "int", "java.lang.Integer", "java.lang.String", "review.dto.Color", "review.dto.Form", "review.json.Bag", "review.json.Node", "review.json.Nums", "review.json.Ordered", "review.json.PointRec", "review.json.Poly", "review.json.When" ],
+  "types" : {
+    "boolean" : {
+      "java" : "`boolean`",
+      "raw" : "boolean",
+      "serializer" : "tools.jackson.databind.ser.jdk.BooleanSerializer",
+      "deserializer" : "tools.jackson.databind.deser.jdk.NumberDeserializers$BooleanDeserializer",
+      "typeInfo" : false,
+      "kind" : "scalar"
+    },
+    "double" : {
+      "java" : "`double`",
+      "raw" : "double",
+      "serializer" : "tools.jackson.databind.ser.jdk.NumberSerializers$DoubleSerializer",
+      "deserializer" : "tools.jackson.databind.deser.jdk.NumberDeserializers$DoubleDeserializer",
+      "typeInfo" : false,
+      "kind" : "scalar"
+    },
+    "float" : {
+      "java" : "`float`",
+      "raw" : "float",
+      "serializer" : "tools.jackson.databind.ser.jdk.NumberSerializers$FloatSerializer",
+      "deserializer" : "tools.jackson.databind.deser.jdk.NumberDeserializers$FloatDeserializer",
+      "typeInfo" : false,
+      "kind" : "scalar"
+    },
+    "int" : {
+      "java" : "`int`",
+      "raw" : "int",
+      "serializer" : "tools.jackson.databind.ser.jdk.NumberSerializers$IntegerSerializer",
+      "deserializer" : "tools.jackson.databind.deser.jdk.NumberDeserializers$IntegerDeserializer",
+      "typeInfo" : false,
+      "kind" : "scalar"
+    },
+    "java.lang.Integer" : {
+      "java" : "`java.lang.Integer`",
+      "raw" : "java.lang.Integer",
+      "serializer" : "tools.jackson.databind.ser.jdk.NumberSerializers$IntegerSerializer",
+      "deserializer" : "tools.jackson.databind.deser.jdk.NumberDeserializers$IntegerDeserializer",
+      "typeInfo" : false,
+      "kind" : "scalar"
+    },
+    "java.lang.String" : {
+      "java" : "`java.lang.String`",
+      "raw" : "java.lang.String",
+      "serializer" : "tools.jackson.databind.ser.jdk.StringSerializer",
+      "deserializer" : "tools.jackson.databind.deser.jdk.StringDeserializer",
+      "typeInfo" : false,
+      "kind" : "scalar"
+    },
+    "review.dto.Color" : {
+      "java" : "`review.dto.Color`",
+      "raw" : "review.dto.Color",
+      "serializer" : "tools.jackson.databind.ser.jdk.EnumSerializer",
+      "deserializer" : "tools.jackson.databind.deser.jdk.EnumDeserializer",
+      "typeInfo" : false,
+      "kind" : "enum",
+      "constants" : [ {
+        "name" : "RED",
+        "ordinal" : 0,
+        "toString" : "RED",
+        "json" : "\"RED\"",
+        "key" : "RED"
+      }, {
+        "name" : "GREEN",
+        "ordinal" : 1,
+        "toString" : "GREEN",
+        "json" : "\"GREEN\"",
+        "key" : "GREEN"
+      }, {
+        "name" : "BLUE",
+        "ordinal" : 2,
+        "toString" : "BLUE",
+        "json" : "\"BLUE\"",
+        "key" : "BLUE"
+      } ],
+      "lookupByName" : [ [ "RED", "RED" ], [ "BLUE", "BLUE" ], [ "GREEN", "GREEN" ] ],
+      "lookupByToString" : [ [ "RED", "RED" ], [ "BLUE", "BLUE" ], [ "GREEN", "GREEN" ] ],
+      "defaultValue" : null,
+      "caseInsensitive" : false,
+      "fromIntValue" : false,
+      "accept" : [ [ "RED", "RED" ], [ "BLUE", "BLUE" ], [ "GREEN", "GREEN" ] ],
+      "keyAccept" : [ [ "RED", "RED" ], [ "BLUE", "BLUE" ], [ "GREEN", "GREEN" ] ],
+      "keyDeserializer" : "tools.jackson.databind.deser.jdk.JDKKeyDeserializer$EnumKD",
+      "keyLookupByName" : [ [ "RED", "RED" ], [ "BLUE", "BLUE" ], [ "GREEN", "GREEN" ] ],
+      "keyLookupByToString" : [ [ "RED", "RED" ], [ "BLUE", "BLUE" ], [ "GREEN", "GREEN" ] ],
+      "keyFactory" : false,
+      "keyDefaultValue" : null
+    },
+    "review.dto.Form" : {
+      "java" : "`review.dto.Form`",
+      "raw" : "review.dto.Form",
+      "serializer" : "tools.jackson.databind.ser.BeanSerializer",
+      "deserializer" : "tools.jackson.databind.deser.bean.BeanDeserializer",
+      "typeInfo" : false,
+      "kind" : "bean",
+      "ser" : {
+        "properties" : [ {
+          "name" : "amount",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.math.BigDecimal",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "review.dto.Form",
+            "name" : "getAmount",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : null,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "child",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "review.dto.Child",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "review.dto.Form",
+            "name" : "getChild",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : null,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "code",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "review.dto.Form",
+            "name" : "getCode",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "email",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "review.dto.Form",
+            "name" : "getEmail",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "extra",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "int",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "review.dto.Form",
+            "name" : "getExtra",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.NumberSerializers$IntegerSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "name",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "review.dto.Form",
+            "name" : "getName",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "qty",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "int",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "review.dto.Form",
+            "name" : "getQty",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.NumberSerializers$IntegerSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "region",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "review.dto.Form",
+            "name" : "getRegion",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "score",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.Integer",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "review.dto.Form",
+            "name" : "getScore",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.NumberSerializers$IntegerSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "token",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "review.dto.Form",
+            "name" : "getToken",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        } ],
+        "anyGetter" : false,
+        "filter" : false,
+        "objectId" : false,
+        "shape" : "ANY"
+      },
+      "deser" : {
+        "creator" : {
+          "kind" : "default",
+          "member" : {
+            "kind" : "constructor",
+            "params" : [ ],
+            "class" : "review.dto.Form",
+            "name" : "review.dto.Form",
+            "static" : false
+          },
+          "fromString" : false,
+          "fromInt" : false,
+          "fromLong" : false,
+          "fromDouble" : false,
+          "fromBoolean" : false
+        },
+        "properties" : [ {
+          "name" : "amount",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.math.BigDecimal",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.math.BigDecimal" ],
+            "class" : "review.dto.Form",
+            "name" : "setAmount",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.NumberDeserializers$BigDecimalDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "child",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "review.dto.Child",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "review.dto.Child" ],
+            "class" : "review.dto.Form",
+            "name" : "setChild",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.bean.BeanDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "code",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "review.dto.Form",
+            "name" : "setCode",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "email",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "review.dto.Form",
+            "name" : "setEmail",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "extra",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "int",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "int" ],
+            "class" : "review.dto.Form",
+            "name" : "setExtra",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.NumberDeserializers$IntegerDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "name",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "review.dto.Form",
+            "name" : "setName",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "qty",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "int",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "int" ],
+            "class" : "review.dto.Form",
+            "name" : "setQty",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.NumberDeserializers$IntegerDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "region",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "review.dto.Form",
+            "name" : "setRegion",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "score",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.Integer",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.Integer" ],
+            "class" : "review.dto.Form",
+            "name" : "setScore",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.NumberDeserializers$IntegerDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "token",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "review.dto.Form",
+            "name" : "setToken",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        } ],
+        "ignoreAllUnknown" : false,
+        "ignored" : [ ],
+        "included" : [ ],
+        "anySetter" : false,
+        "unwrapped" : false,
+        "externalTypeId" : false,
+        "objectId" : false,
+        "injectables" : false,
+        "views" : true,
+        "caseInsensitive" : false
+      }
+    },
+    "java.math.BigDecimal" : {
+      "java" : "`java.math.BigDecimal`",
+      "raw" : "java.math.BigDecimal",
+      "serializer" : "tools.jackson.databind.ser.jdk.NumberSerializer",
+      "deserializer" : "tools.jackson.databind.deser.jdk.NumberDeserializers$BigDecimalDeserializer",
+      "typeInfo" : false,
+      "kind" : "scalar"
+    },
+    "review.dto.Child" : {
+      "java" : "`review.dto.Child`",
+      "raw" : "review.dto.Child",
+      "serializer" : "tools.jackson.databind.ser.UnrolledBeanSerializer",
+      "deserializer" : "tools.jackson.databind.deser.bean.BeanDeserializer",
+      "typeInfo" : false,
+      "kind" : "bean",
+      "ser" : {
+        "properties" : [ {
+          "name" : "city",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "review.dto.Child",
+            "name" : "getCity",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        } ],
+        "anyGetter" : false,
+        "filter" : false,
+        "objectId" : false,
+        "shape" : "ANY"
+      },
+      "deser" : {
+        "creator" : {
+          "kind" : "default",
+          "member" : {
+            "kind" : "constructor",
+            "params" : [ ],
+            "class" : "review.dto.Child",
+            "name" : "review.dto.Child",
+            "static" : false
+          },
+          "fromString" : false,
+          "fromInt" : false,
+          "fromLong" : false,
+          "fromDouble" : false,
+          "fromBoolean" : false
+        },
+        "properties" : [ {
+          "name" : "city",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "review.dto.Child",
+            "name" : "setCity",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        } ],
+        "ignoreAllUnknown" : false,
+        "ignored" : [ ],
+        "included" : [ ],
+        "anySetter" : false,
+        "unwrapped" : false,
+        "externalTypeId" : false,
+        "objectId" : false,
+        "injectables" : false,
+        "views" : true,
+        "caseInsensitive" : false
+      }
+    },
+    "review.json.Bag" : {
+      "java" : "`review.json.Bag`",
+      "raw" : "review.json.Bag",
+      "serializer" : "tools.jackson.databind.ser.UnrolledBeanSerializer",
+      "deserializer" : "tools.jackson.databind.deser.bean.BeanDeserializer",
+      "typeInfo" : false,
+      "kind" : "bean",
+      "ser" : {
+        "properties" : [ {
+          "name" : "name",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "review.json.Bag",
+            "name" : "getName",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "rest",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.util.Map<java.lang.String,java.lang.Object>",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "review.json.Bag",
+            "name" : "getRest",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : null,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        } ],
+        "anyGetter" : false,
+        "filter" : false,
+        "objectId" : false,
+        "shape" : "ANY"
+      },
+      "deser" : {
+        "creator" : {
+          "kind" : "default",
+          "member" : {
+            "kind" : "constructor",
+            "params" : [ ],
+            "class" : "review.json.Bag",
+            "name" : "review.json.Bag",
+            "static" : false
+          },
+          "fromString" : false,
+          "fromInt" : false,
+          "fromLong" : false,
+          "fromDouble" : false,
+          "fromBoolean" : false
+        },
+        "properties" : [ {
+          "name" : "name",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "review.json.Bag",
+            "name" : "setName",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "rest",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.util.Map<java.lang.String,java.lang.Object>",
+          "member" : {
+            "kind" : "field",
+            "class" : "review.json.Bag",
+            "name" : "rest",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.MapDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        } ],
+        "ignoreAllUnknown" : false,
+        "ignored" : [ ],
+        "included" : [ ],
+        "anySetter" : true,
+        "unwrapped" : false,
+        "externalTypeId" : false,
+        "objectId" : false,
+        "injectables" : false,
+        "views" : true,
+        "caseInsensitive" : false
+      }
+    },
+    "java.util.Map<java.lang.String,java.lang.Object>" : {
+      "java" : "`java.util.Map<java.lang.String,java.lang.Object>`",
+      "raw" : "java.util.Map",
+      "serializer" : "tools.jackson.databind.ser.jdk.MapSerializer",
+      "deserializer" : "tools.jackson.databind.deser.jdk.MapDeserializer",
+      "typeInfo" : false,
+      "contentSuppressNulls" : false,
+      "contentSuppress" : "none",
+      "kind" : "map",
+      "key" : "java.lang.String",
+      "value" : "java.lang.Object",
+      "impl" : "java.util.LinkedHashMap",
+      "keySerializer" : "tools.jackson.databind.ser.jdk.JDKKeySerializers$StringKeySerializer",
+      "keyDeserializer" : "tools.jackson.databind.deser.jdk.JDKKeyDeserializer$StringKD",
+      "sortKeys" : false
+    },
+    "java.lang.Object" : {
+      "java" : "`java.lang.Object`",
+      "raw" : "java.lang.Object",
+      "serializer" : "tools.jackson.databind.ser.impl.UnknownSerializer",
+      "deserializer" : "tools.jackson.databind.deser.jdk.UntypedObjectDeserializerNR",
+      "typeInfo" : false,
+      "kind" : "scalar"
+    },
+    "review.json.Node" : {
+      "java" : "`review.json.Node`",
+      "raw" : "review.json.Node",
+      "serializer" : "tools.jackson.databind.ser.UnrolledBeanSerializer",
+      "deserializer" : "tools.jackson.databind.deser.bean.BeanDeserializer",
+      "typeInfo" : false,
+      "kind" : "bean",
+      "ser" : {
+        "properties" : [ {
+          "name" : "name",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "review.json.Node",
+            "name" : "getName",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "self",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "review.json.Node",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "review.json.Node",
+            "name" : "getSelf",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : null,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        } ],
+        "anyGetter" : false,
+        "filter" : false,
+        "objectId" : false,
+        "shape" : "ANY"
+      },
+      "deser" : {
+        "creator" : {
+          "kind" : "default",
+          "member" : {
+            "kind" : "constructor",
+            "params" : [ ],
+            "class" : "review.json.Node",
+            "name" : "review.json.Node",
+            "static" : false
+          },
+          "fromString" : false,
+          "fromInt" : false,
+          "fromLong" : false,
+          "fromDouble" : false,
+          "fromBoolean" : false
+        },
+        "properties" : [ {
+          "name" : "name",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "review.json.Node",
+            "name" : "setName",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "self",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "review.json.Node",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "review.json.Node" ],
+            "class" : "review.json.Node",
+            "name" : "setSelf",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.bean.BeanDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        } ],
+        "ignoreAllUnknown" : false,
+        "ignored" : [ ],
+        "included" : [ ],
+        "anySetter" : false,
+        "unwrapped" : false,
+        "externalTypeId" : false,
+        "objectId" : false,
+        "injectables" : false,
+        "views" : true,
+        "caseInsensitive" : false
+      }
+    },
+    "review.json.Nums" : {
+      "java" : "`review.json.Nums`",
+      "raw" : "review.json.Nums",
+      "serializer" : "tools.jackson.databind.ser.UnrolledBeanSerializer",
+      "deserializer" : "tools.jackson.databind.deser.bean.BeanDeserializer",
+      "typeInfo" : false,
+      "kind" : "bean",
+      "ser" : {
+        "properties" : [ {
+          "name" : "big",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.math.BigInteger",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "review.json.Nums",
+            "name" : "getBig",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : null,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "ch",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "char",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "review.json.Nums",
+            "name" : "getCh",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.std.ToStringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "d",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "double",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "review.json.Nums",
+            "name" : "getD",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.NumberSerializers$DoubleSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "dec",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.math.BigDecimal",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "review.json.Nums",
+            "name" : "getDec",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : null,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "f",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "float",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "review.json.Nums",
+            "name" : "getF",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.NumberSerializers$FloatSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "raw",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "[B",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "review.json.Nums",
+            "name" : "getRaw",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.ByteArraySerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        } ],
+        "anyGetter" : false,
+        "filter" : false,
+        "objectId" : false,
+        "shape" : "ANY"
+      },
+      "deser" : {
+        "creator" : {
+          "kind" : "default",
+          "member" : {
+            "kind" : "constructor",
+            "params" : [ ],
+            "class" : "review.json.Nums",
+            "name" : "review.json.Nums",
+            "static" : false
+          },
+          "fromString" : false,
+          "fromInt" : false,
+          "fromLong" : false,
+          "fromDouble" : false,
+          "fromBoolean" : false
+        },
+        "properties" : [ {
+          "name" : "big",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.math.BigInteger",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.math.BigInteger" ],
+            "class" : "review.json.Nums",
+            "name" : "setBig",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.NumberDeserializers$BigIntegerDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "ch",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "char",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "char" ],
+            "class" : "review.json.Nums",
+            "name" : "setCh",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.NumberDeserializers$CharacterDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "d",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "double",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "double" ],
+            "class" : "review.json.Nums",
+            "name" : "setD",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.NumberDeserializers$DoubleDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "dec",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.math.BigDecimal",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.math.BigDecimal" ],
+            "class" : "review.json.Nums",
+            "name" : "setDec",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.NumberDeserializers$BigDecimalDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "f",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "float",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "float" ],
+            "class" : "review.json.Nums",
+            "name" : "setF",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.NumberDeserializers$FloatDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "raw",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "[B",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "[B" ],
+            "class" : "review.json.Nums",
+            "name" : "setRaw",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.PrimitiveArrayDeserializers$ByteDeser",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        } ],
+        "ignoreAllUnknown" : false,
+        "ignored" : [ ],
+        "included" : [ ],
+        "anySetter" : false,
+        "unwrapped" : false,
+        "externalTypeId" : false,
+        "objectId" : false,
+        "injectables" : false,
+        "views" : true,
+        "caseInsensitive" : false
+      }
+    },
+    "java.math.BigInteger" : {
+      "java" : "`java.math.BigInteger`",
+      "raw" : "java.math.BigInteger",
+      "serializer" : "tools.jackson.databind.ser.jdk.NumberSerializer",
+      "deserializer" : "tools.jackson.databind.deser.jdk.NumberDeserializers$BigIntegerDeserializer",
+      "typeInfo" : false,
+      "kind" : "scalar"
+    },
+    "char" : {
+      "java" : "`char`",
+      "raw" : "char",
+      "serializer" : "tools.jackson.databind.ser.std.ToStringSerializer",
+      "deserializer" : "tools.jackson.databind.deser.jdk.NumberDeserializers$CharacterDeserializer",
+      "typeInfo" : false,
+      "kind" : "scalar"
+    },
+    "[B" : {
+      "java" : "`byte[]`",
+      "raw" : "[B",
+      "serializer" : "tools.jackson.databind.ser.jdk.ByteArraySerializer",
+      "deserializer" : "tools.jackson.databind.deser.jdk.PrimitiveArrayDeserializers$ByteDeser",
+      "typeInfo" : false,
+      "kind" : "array",
+      "elem" : "byte"
+    },
+    "byte" : {
+      "java" : "`byte`",
+      "raw" : "byte",
+      "serializer" : "tools.jackson.databind.ser.jdk.NumberSerializers$IntLikeSerializer",
+      "deserializer" : "tools.jackson.databind.deser.jdk.NumberDeserializers$ByteDeserializer",
+      "typeInfo" : false,
+      "kind" : "scalar"
+    },
+    "review.json.Ordered" : {
+      "java" : "`review.json.Ordered`",
+      "raw" : "review.json.Ordered",
+      "serializer" : "tools.jackson.databind.ser.UnrolledBeanSerializer",
+      "deserializer" : "tools.jackson.databind.deser.bean.BeanDeserializer",
+      "typeInfo" : false,
+      "kind" : "bean",
+      "ser" : {
+        "properties" : [ {
+          "name" : "zeta",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "review.json.Ordered",
+            "name" : "getZeta",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "alpha",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "review.json.Ordered",
+            "name" : "getAlpha",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "renamed",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "review.json.Ordered",
+            "name" : "getOriginal",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "extra",
+          "writer" : "tools.jackson.databind.ser.AnyGetterWriter",
+          "type" : "java.util.Map<java.lang.String,java.lang.String>",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "review.json.Ordered",
+            "name" : "getExtra",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : null,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        } ],
+        "anyGetter" : false,
+        "filter" : false,
+        "objectId" : false,
+        "shape" : "ANY"
+      },
+      "deser" : {
+        "creator" : {
+          "kind" : "default",
+          "member" : {
+            "kind" : "constructor",
+            "params" : [ ],
+            "class" : "review.json.Ordered",
+            "name" : "review.json.Ordered",
+            "static" : false
+          },
+          "fromString" : false,
+          "fromInt" : false,
+          "fromLong" : false,
+          "fromDouble" : false,
+          "fromBoolean" : false
+        },
+        "properties" : [ {
+          "name" : "zeta",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "review.json.Ordered",
+            "name" : "setZeta",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "alpha",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "review.json.Ordered",
+            "name" : "setAlpha",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "renamed",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "review.json.Ordered",
+            "name" : "setOriginal",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "extra",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.util.Map<java.lang.String,java.lang.String>",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.util.Map" ],
+            "class" : "review.json.Ordered",
+            "name" : "setExtra",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.MapDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        } ],
+        "ignoreAllUnknown" : false,
+        "ignored" : [ "secret" ],
+        "included" : [ ],
+        "anySetter" : false,
+        "unwrapped" : false,
+        "externalTypeId" : false,
+        "objectId" : false,
+        "injectables" : false,
+        "views" : true,
+        "caseInsensitive" : false
+      }
+    },
+    "java.util.Map<java.lang.String,java.lang.String>" : {
+      "java" : "`java.util.Map<java.lang.String,java.lang.String>`",
+      "raw" : "java.util.Map",
+      "serializer" : "tools.jackson.databind.ser.jdk.MapSerializer",
+      "deserializer" : "tools.jackson.databind.deser.jdk.MapDeserializer",
+      "typeInfo" : false,
+      "contentSuppressNulls" : false,
+      "contentSuppress" : "none",
+      "kind" : "map",
+      "key" : "java.lang.String",
+      "value" : "java.lang.String",
+      "impl" : "java.util.LinkedHashMap",
+      "keySerializer" : "tools.jackson.databind.ser.jdk.JDKKeySerializers$StringKeySerializer",
+      "keyDeserializer" : "tools.jackson.databind.deser.jdk.JDKKeyDeserializer$StringKD",
+      "sortKeys" : false
+    },
+    "review.json.PointRec" : {
+      "java" : "`review.json.PointRec`",
+      "raw" : "review.json.PointRec",
+      "serializer" : "tools.jackson.databind.ser.UnrolledBeanSerializer",
+      "deserializer" : "tools.jackson.databind.deser.bean.BeanDeserializer",
+      "typeInfo" : false,
+      "kind" : "bean",
+      "ser" : {
+        "properties" : [ {
+          "name" : "x",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "int",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "review.json.PointRec",
+            "name" : "x",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.NumberSerializers$IntegerSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "y",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "int",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "review.json.PointRec",
+            "name" : "y",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.NumberSerializers$IntegerSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "label",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "review.json.PointRec",
+            "name" : "label",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ser.jdk.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        } ],
+        "anyGetter" : false,
+        "filter" : false,
+        "objectId" : false,
+        "shape" : "ANY"
+      },
+      "deser" : {
+        "creator" : {
+          "kind" : "properties",
+          "member" : {
+            "kind" : "constructor",
+            "params" : [ "int", "int", "java.lang.String" ],
+            "class" : "review.json.PointRec",
+            "name" : "review.json.PointRec",
+            "static" : false
+          },
+          "params" : [ {
+            "name" : "x",
+            "property" : "tools.jackson.databind.deser.CreatorProperty",
+            "type" : "int",
+            "member" : {
+              "kind" : "parameter",
+              "index" : 0,
+              "owner" : {
+                "kind" : "constructor",
+                "params" : [ "int", "int", "java.lang.String" ],
+                "class" : "review.json.PointRec",
+                "name" : "review.json.PointRec",
+                "static" : false
+              },
+              "class" : "review.json.PointRec",
+              "name" : "",
+              "static" : false
+            },
+            "creatorIndex" : 0,
+            "required" : false,
+            "aliases" : [ ],
+            "deserializer" : "tools.jackson.databind.deser.jdk.NumberDeserializers$IntegerDeserializer",
+            "typeInfo" : false,
+            "format" : {
+              "shape" : "ANY",
+              "pattern" : null,
+              "timezone" : null,
+              "locale" : null,
+              "lenient" : null,
+              "features" : { }
+            },
+            "nulls" : null,
+            "contentNulls" : null,
+            "views" : true,
+            "managedReference" : null,
+            "injectable" : false
+          }, {
+            "name" : "y",
+            "property" : "tools.jackson.databind.deser.CreatorProperty",
+            "type" : "int",
+            "member" : {
+              "kind" : "parameter",
+              "index" : 1,
+              "owner" : {
+                "kind" : "constructor",
+                "params" : [ "int", "int", "java.lang.String" ],
+                "class" : "review.json.PointRec",
+                "name" : "review.json.PointRec",
+                "static" : false
+              },
+              "class" : "review.json.PointRec",
+              "name" : "",
+              "static" : false
+            },
+            "creatorIndex" : 1,
+            "required" : false,
+            "aliases" : [ ],
+            "deserializer" : "tools.jackson.databind.deser.jdk.NumberDeserializers$IntegerDeserializer",
+            "typeInfo" : false,
+            "format" : {
+              "shape" : "ANY",
+              "pattern" : null,
+              "timezone" : null,
+              "locale" : null,
+              "lenient" : null,
+              "features" : { }
+            },
+            "nulls" : null,
+            "contentNulls" : null,
+            "views" : true,
+            "managedReference" : null,
+            "injectable" : false
+          }, {
+            "name" : "label",
+            "property" : "tools.jackson.databind.deser.CreatorProperty",
+            "type" : "java.lang.String",
+            "member" : {
+              "kind" : "parameter",
+              "index" : 2,
+              "owner" : {
+                "kind" : "constructor",
+                "params" : [ "int", "int", "java.lang.String" ],
+                "class" : "review.json.PointRec",
+                "name" : "review.json.PointRec",
+                "static" : false
+              },
+              "class" : "review.json.PointRec",
+              "name" : "",
+              "static" : false
+            },
+            "creatorIndex" : 2,
+            "required" : false,
+            "aliases" : [ ],
+            "deserializer" : "tools.jackson.databind.deser.jdk.StringDeserializer",
+            "typeInfo" : false,
+            "format" : {
+              "shape" : "ANY",
+              "pattern" : null,
+              "timezone" : null,
+              "locale" : null,
+              "lenient" : null,
+              "features" : { }
+            },
+            "nulls" : null,
+            "contentNulls" : null,
+            "views" : true,
+            "managedReference" : null,
+            "injectable" : false
+          } ],
+          "fromString" : false,
+          "fromInt" : false,
+          "fromLong" : false,
+          "fromDouble" : false,
+          "fromBoolean" : false
+        },
+        "properties" : [ {
+          "name" : "x",
+          "property" : "tools.jackson.databind.deser.CreatorProperty",
+          "type" : "int",
+          "member" : {
+            "kind" : "parameter",
+            "index" : 0,
+            "owner" : {
+              "kind" : "constructor",
+              "params" : [ "int", "int", "java.lang.String" ],
+              "class" : "review.json.PointRec",
+              "name" : "review.json.PointRec",
+              "static" : false
+            },
+            "class" : "review.json.PointRec",
+            "name" : "",
+            "static" : false
+          },
+          "creatorIndex" : 0,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.NumberDeserializers$IntegerDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "y",
+          "property" : "tools.jackson.databind.deser.CreatorProperty",
+          "type" : "int",
+          "member" : {
+            "kind" : "parameter",
+            "index" : 1,
+            "owner" : {
+              "kind" : "constructor",
+              "params" : [ "int", "int", "java.lang.String" ],
+              "class" : "review.json.PointRec",
+              "name" : "review.json.PointRec",
+              "static" : false
+            },
+            "class" : "review.json.PointRec",
+            "name" : "",
+            "static" : false
+          },
+          "creatorIndex" : 1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.NumberDeserializers$IntegerDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "label",
+          "property" : "tools.jackson.databind.deser.CreatorProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "parameter",
+            "index" : 2,
+            "owner" : {
+              "kind" : "constructor",
+              "params" : [ "int", "int", "java.lang.String" ],
+              "class" : "review.json.PointRec",
+              "name" : "review.json.PointRec",
+              "static" : false
+            },
+            "class" : "review.json.PointRec",
+            "name" : "",
+            "static" : false
+          },
+          "creatorIndex" : 2,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        } ],
+        "ignoreAllUnknown" : false,
+        "ignored" : [ ],
+        "included" : [ ],
+        "anySetter" : false,
+        "unwrapped" : false,
+        "externalTypeId" : false,
+        "objectId" : false,
+        "injectables" : false,
+        "views" : true,
+        "caseInsensitive" : false
+      }
+    },
+    "review.json.Poly" : {
+      "java" : "`review.json.Poly`",
+      "raw" : "review.json.Poly",
+      "serializer" : "tools.jackson.databind.ser.impl.TypeWrappedSerializer",
+      "deserializer" : "tools.jackson.databind.deser.impl.TypeWrappedDeserializer",
+      "typeInfo" : true,
+      "kind" : "scalar"
+    },
+    "review.json.When" : {
+      "java" : "`review.json.When`",
+      "raw" : "review.json.When",
+      "serializer" : "tools.jackson.databind.ser.UnrolledBeanSerializer",
+      "deserializer" : "tools.jackson.databind.deser.bean.BeanDeserializer",
+      "typeInfo" : false,
+      "kind" : "bean",
+      "ser" : {
+        "properties" : [ {
+          "name" : "day",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.time.LocalDate",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "review.json.When",
+            "name" : "getDay",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ext.javatime.ser.LocalDateSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "legacy",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.util.Date",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "review.json.When",
+            "name" : "getLegacy",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : null,
+          "format" : {
+            "shape" : "STRING",
+            "pattern" : "yyyy-MM-dd",
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "moment",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.time.LocalDateTime",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "review.json.When",
+            "name" : "getMoment",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ext.javatime.ser.LocalDateTimeSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        }, {
+          "name" : "stamped",
+          "writer" : "tools.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.time.LocalDate",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "review.json.When",
+            "name" : "getStamped",
+            "static" : false
+          },
+          "suppressNulls" : false,
+          "suppress" : "none",
+          "serializer" : "tools.jackson.databind.ext.javatime.ser.LocalDateSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : "dd/MM/yyyy",
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "USE_DEFAULTS",
+          "contentInclusion" : "USE_DEFAULTS",
+          "typeInfo" : false,
+          "nullSerializer" : true
+        } ],
+        "anyGetter" : false,
+        "filter" : false,
+        "objectId" : false,
+        "shape" : "ANY"
+      },
+      "deser" : {
+        "creator" : {
+          "kind" : "default",
+          "member" : {
+            "kind" : "constructor",
+            "params" : [ ],
+            "class" : "review.json.When",
+            "name" : "review.json.When",
+            "static" : false
+          },
+          "fromString" : false,
+          "fromInt" : false,
+          "fromLong" : false,
+          "fromDouble" : false,
+          "fromBoolean" : false
+        },
+        "properties" : [ {
+          "name" : "day",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.time.LocalDate",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.time.LocalDate" ],
+            "class" : "review.json.When",
+            "name" : "setDay",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.ext.javatime.deser.LocalDateDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "legacy",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.util.Date",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.util.Date" ],
+            "class" : "review.json.When",
+            "name" : "setLegacy",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.deser.jdk.JavaUtilDateDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "STRING",
+            "pattern" : "yyyy-MM-dd",
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "moment",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.time.LocalDateTime",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.time.LocalDateTime" ],
+            "class" : "review.json.When",
+            "name" : "setMoment",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.ext.javatime.deser.LocalDateTimeDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "stamped",
+          "property" : "tools.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.time.LocalDate",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.time.LocalDate" ],
+            "class" : "review.json.When",
+            "name" : "setStamped",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "tools.jackson.databind.ext.javatime.deser.LocalDateDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : "dd/MM/yyyy",
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        } ],
+        "ignoreAllUnknown" : false,
+        "ignored" : [ ],
+        "included" : [ ],
+        "anySetter" : false,
+        "unwrapped" : false,
+        "externalTypeId" : false,
+        "objectId" : false,
+        "injectables" : false,
+        "views" : true,
+        "caseInsensitive" : false
+      }
+    },
+    "java.time.LocalDate" : {
+      "java" : "`java.time.LocalDate`",
+      "raw" : "java.time.LocalDate",
+      "serializer" : "tools.jackson.databind.ext.javatime.ser.LocalDateSerializer",
+      "deserializer" : "tools.jackson.databind.ext.javatime.deser.LocalDateDeserializer",
+      "typeInfo" : false,
+      "kind" : "scalar"
+    },
+    "java.util.Date" : {
+      "java" : "`java.util.Date`",
+      "raw" : "java.util.Date",
+      "serializer" : "tools.jackson.databind.ser.jdk.JavaUtilDateSerializer",
+      "deserializer" : "tools.jackson.databind.deser.jdk.JavaUtilDateDeserializer",
+      "typeInfo" : false,
+      "kind" : "scalar"
+    },
+    "java.time.LocalDateTime" : {
+      "java" : "`java.time.LocalDateTime`",
+      "raw" : "java.time.LocalDateTime",
+      "serializer" : "tools.jackson.databind.ext.javatime.ser.LocalDateTimeSerializer",
+      "deserializer" : "tools.jackson.databind.ext.javatime.deser.LocalDateTimeDeserializer",
+      "typeInfo" : false,
+      "kind" : "scalar"
+    }
+  }
+}

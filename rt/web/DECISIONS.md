@@ -1,0 +1,205 @@
+# rt/web and rt/json: judgement calls
+
+Each entry: the question, the choice, the alternatives, why, and what
+reversing it costs. Evidence is marked measured (run here against the
+fixtures), sourced (read in the library or its metadata) or judgement.
+
+## W1. The recorder uses the Boot BOM, not the Boot Gradle plugin
+
+**Question.** How does one recorder build serve several Boot lines?
+**Choice.** Plain `java` and `application` plugins with
+`spring-boot-dependencies:<bootVersion>` as a platform; the version is
+a Gradle property. **Alternatives.** The Boot plugin (its version must
+match Boot's, so one build file per line). **Why.** One build file;
+only the BOM changes. **Reversal.** Cheap: a build file.
+
+## W2. The driver is Go and shares its sender with the tests
+
+**Choice.** `internal/record` sends each request over a raw TCP
+connection with `fixture.Send`; the tests replay with the same function.
+**Alternatives.** curl, or a Java client. **Why.** The request target
+must reach the server byte for byte (encoded slashes, bad escapes), and
+recording and replay must put the same bytes on the wire.
+**Reversal.** Cheap.
+
+## W3. The JVM is pinned to UTC and en-US while recording
+
+**Why.** Message language and `Date.toString()` take the JVM's
+defaults; a recording must not depend on the machine. The whitelabel
+page's `Content-Language` is therefore `en-US`. **Consequence.**
+`Config.Locale` exists for an application whose JVM default differs
+(the security recordings were made under en-AU; the seam test sets it).
+**Reversal.** Re-record.
+
+## W4. rt/web and rt/json do not import rt/java
+
+**Question.** Whose types are the JDK values and the throwables?
+**Choice.** Both packs reach the Java runtime through binding structs
+(`json.JDK`, `web.Java`); `rt/web/webjava` binds them to rt/java and to
+rt/security's servlet interfaces. **Alternatives.** Import rt/java
+directly. **Why.** rt/java was being written while these packs were;
+the fixtures could be replayed against stand-ins from the first day,
+and the JSON pack's 7,204 cases do not depend on another agent's work
+compiling. **Cost.** Spring MVC's own exceptions are Go types of this
+package, wrapped as Java throwables at the boundary
+(`webjava.Throwable`); `ErrorResponseException.getMessage()` called
+directly by translated code words the type as Spring 6 does (W14).
+**Reversal.** Moderate: move the exception types onto rt/java's
+`Throwable` and drop the wrappers; the fixtures stay valid.
+
+## W5. Every mapping is registered, converted or not
+
+**Why.** Which mapping Spring selects depends on all of them (best
+match, ambiguity, 405 and 415 answers). A mapping left on Java has a
+nil handler and its requests are proxied. **Alternative.** Register
+only converted mappings and proxy on no match: a more specific
+unconverted mapping would then lose to a converted one. **Reversal.**
+None wanted.
+
+## W6. With an upstream, what the Go side does not answer is proxied unfiltered
+
+**Choice.** A request is proxied when the chosen mapping is not
+converted or nothing matches; the filter hook runs only for requests
+the Go side answers. **Why.** The Java service runs its own filters;
+running them twice would authenticate twice and create two sessions.
+**Risk (judgement).** Session state is then split between the two
+processes for a session-based application: a login handled by Java is
+not known here. The security pack's stateless configurations are
+unaffected. **Reversal.** A design question for the cut-over, not a
+code change.
+
+## W7. Tomcat's own refusals are reproduced; Go's are residue
+
+**Choice.** What Tomcat refuses before Spring (TRACE, encoded slash,
+backslash, NUL, fragment, non-UTF-8 escape, a path outside the context)
+is answered with Tomcat's error page. What Go's HTTP server refuses
+before any handler (a malformed escape in the request line, `CONNECT`
+with a path) cannot be: declared residue. **Evidence.** Measured: the
+web fixtures and three exchanges of the security seam. **Reversal.**
+Needs another HTTP server in front.
+
+## W8. Unstable parts of a response are compared without their order
+
+**Choice.** `Allow`, `Accept`, the representations of a 406, unmet
+`params` conditions, binding errors, constraint violations and (Jackson
+2) the members of a binding error are compared as sets; a `String[]`'s
+identity hash is masked. **Why.** Measured: two recordings of the same
+application differed in each (Spring builds them from hash sets and
+maps whose order depends on identity hash codes; Jackson 2 orders bean
+properties by reflection order). **Alternative.** Fix an order in Go
+and call the first recording right: it would fail on the next
+recording. **Reversal.** None wanted.
+
+## W9. `java.time` parameters without `@DateTimeFormat` are refused
+
+**Why.** Spring then parses with the locale's short style
+(`FormatStyle.SHORT`), which needs the JDK's locale data. **Evidence.**
+Measured: recorded, and the two exchanges are counted as left on Java.
+**Reversal.** Port the short-style patterns for the locales wanted.
+
+## W10. Jackson views are ignored unless a handler selects one
+
+**Why.** `DEFAULT_VIEW_INCLUSION` only matters under an active view;
+`@JsonView` on a handler method is not implemented and the generator
+must not convert such a handler. **Reversal.** Implement views.
+
+## W11. Non-UTF-8 JSON input is refused
+
+**Why.** Jackson detects UTF-16 and UTF-32 from the first bytes; one
+recorded case per profile. Refusing by name (`json.ErrEncoding`) was
+judged better than a second decoder nobody sends input to.
+**Reversal.** Cheap: transcode before parsing.
+
+## W12. Validation messages are Hibernate Validator's English ones
+
+**Why.** The recordings run under en-US; other bundles are data nobody
+recorded. `spring.messages.basename` and message interpolation from the
+application's bundles are not implemented (judgement: the pilot sets a
+basename but its constraints use the default keys and literals).
+**Reversal.** Load the bundles; record them.
+
+## W13. Jackson 3's wording is a ratchet, not a port
+
+**Question.** Boot 4 uses Jackson 3, which reworded many messages.
+**Choice.** rt/json words failures as Jackson 2 does on both lines. On
+the Jackson 3 line the test compares acceptance, written text and
+Spring's exception for every case, and keeps the 668 cases whose
+wording differs in a committed list that must match exactly.
+**Alternatives.** Port every message (several hundred sites); or skip
+the comparison. **Why.** The pilot's responses never carry Jackson's
+text (its advice answers a fixed detail), behaviour is fully compared,
+and the list makes the gap visible and unable to grow silently.
+**Reversal.** Port messages; the list shrinks case by case.
+
+## W14. Spring-line differences hang off `Config.Boot`
+
+**Choice.** One package serves Boot 3 and Boot 4; the differences
+(`README.md`, "Boot 4.0 against Boot 3.5") are branches on the line,
+each recorded. **Alternative.** Two packages. **Why.** Eleven
+differences out of the whole of Spring MVC. **Cost.** A value built
+without an application in hand cannot know the line:
+`ProblemDetail`'s default type is resolved when it is written, and
+`ErrorResponseException.GetMessage()` is line-aware only through
+`App.MessageOf`. **Reversal.** Moderate.
+
+## W15. The servlet types stay rt/security's interfaces
+
+**Question.** rt/security asks that the web pack's request, response
+and session be its interfaces. **Choice.** rt/web's concrete types
+carry the same method names; `webjava` wraps the two methods Go's type
+system keeps apart; the model maps `HttpServletRequest` to
+`security.HttpServletRequest`. rt/security is unchanged.
+**Alternatives.** Alias rt/security's `HttpSession` and `PrintWriter`
+to rt/web's types (a change in rt/security), or move the interfaces to
+rt/web (rt/web then imports rt/java). **Why.** No edit to another
+agent's pack, and the seam is exercised end to end by 241 of its own
+recorded exchanges. **Cost.** A generated service that uses
+`HttpServletRequest` imports rt/security for the type even without
+Spring Security. **Reversal.** Cheap either way.
+
+## W16. An unresolved exception leaves the servlet
+
+**Choice.** When no resolver handles an exception, it propagates out
+through the filters; the container then answers 500 through the error
+dispatch. **Why.** Measured: Spring Security's
+`ExceptionTranslationFilter` turns an `AccessDeniedException` thrown by
+a handler into 401 or 403 (security recordings, `/public/throw/*`). An
+earlier version answered 500 inside the dispatcher. **Reversal.** None
+wanted.
+
+## W17. Method validation: only the `@Validated` (AOP) form
+
+**Why.** The pilot's controllers implement an interface under
+`@Validated`, so the method-validation proxy applies and a violated
+parameter constraint is a `ConstraintViolationException` (recorded).
+Spring MVC's built-in form (6.1 and later, without `@Validated`)
+raises `HandlerMethodValidationException` with another response; it is
+refused by name. **Reversal.** Record and implement it.
+
+## W18. CORS comes resolved from the witness
+
+**Choice.** The witness records the `CorsConfiguration` Spring
+registered per handler method; the pack processes requests against it.
+`@CrossOrigin` is not interpreted in Go. Global CORS configuration
+(`addCorsMappings`, a `CorsConfigurationSource` bean for MVC) is not
+recorded and not implemented. **Reversal.** Record the global
+configuration too.
+
+## W19. The context root redirect and outside-context answers are the container's
+
+Measured under the `pilot` profile: the bare context path redirects to
+its directory form with an absolute `Location`; a path outside the
+context gets Tomcat's 404 page; with an upstream those requests are
+proxied like any other the Go side does not answer.
+
+## W20. A model entry for an annotation never weakens behaviour
+
+**Choice.** `jackson.yaml` and `validation.yaml` list annotations with
+`all_members: true` even where rt/json or rt/web does not implement
+their effect. **Why.** The effect is observed by the witness, not read
+from the annotation: an unimplemented one shows up as a class or a
+constraint the Go side refuses by name, and the operation stays on
+Java. Not listing the annotation would refuse the class at translation
+for no gain. The OpenAPI annotations are listed as documentation-only
+(sourced: nothing in spring-web or spring-webmvc refers to them).
+**Reversal.** Remove entries.

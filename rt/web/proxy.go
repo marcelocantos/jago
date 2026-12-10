@@ -30,6 +30,9 @@ func newProxy(upstream string) (http.Handler, error) {
 			r.Out.URL.Scheme = target.Scheme
 			r.Out.URL.Host = target.Host
 			r.Out.Host = r.In.Host
+			// ReverseProxy drops query parameters it cannot parse; the
+			// Java service must see the query as the client sent it.
+			r.Out.URL.RawQuery = r.In.URL.RawQuery
 			// Rewrite strips the forwarding headers of the inbound
 			// request; keep the ones the client sent.
 			for _, h := range []string{"Forwarded", "X-Forwarded-For", "X-Forwarded-Host", "X-Forwarded-Proto"} {

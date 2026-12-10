@@ -1,0 +1,242 @@
+# rt/json: Jackson as Spring's JSON converter uses it
+
+`rt/json` writes and reads JSON the way the application's own Jackson
+`ObjectMapper` does behind Spring's HTTP message converter: the same
+output text, the same input coercions, and the failures Spring turns
+into `HttpMessageNotReadableException` with Jackson's message. It does
+not interpret Jackson's annotations. The **witness** asks the
+application's mapper, in a real JVM, for the serializer and
+deserializer it built for each type and records their properties; this
+package executes those descriptors.
+
+## Evidence
+
+**Measured.** The oracle is real Jackson behind Spring's converter: the
+recorder ([rt/web/testdata/recorder](../web/testdata/recorder)) reads
+each input as a type through the application's converter and, when that
+succeeds, writes the value back. [testdata/fixtures](testdata/fixtures)
+holds the outcome; no fixture is written or edited by hand.
+`TestFixtures` builds the descriptors from the witness dump recorded
+alongside and replays every case.
+
+| Line | Mapper | Profiles | Cases | Types refused by name | Compared |
+|---|---|---|---|---|---|
+| `boot-3.5` | Jackson 2.21.4 | default, jackson-a, jackson-b, jackson-c | 4,704 | 8 cases | everything |
+| `boot-4.0` | Jackson 3.0.4 | default, jackson-a | 2,500 | 453 cases | everything except the wording of 668 failures (below) |
+
+Per case the test compares: whether Jackson reads the input; when it
+does, the text written back, byte for byte; when it does not, which
+Spring exception that is, Jackson's exception class, Spring's message
+(`JSON parse error: …`) and Jackson's own message with its location and
+reference chain.
+
+By case list (Boot 3.5, all four profiles together): scalars 896,
+numbers 696, temporals 1,228, containers 768, beans 412, enums 344,
+formats 64, malformed 288, unsupported 8. The profiles vary the mapper:
+`jackson-a` (non-null inclusion, snake case, fail on unknown
+properties, indentation), `jackson-b` (dates and durations as
+timestamps, plain `BigDecimal`, `BigDecimal` for floats, fail on null
+for primitives, a time zone), `jackson-c` (a date format, another
+zone, non-empty inclusion, enums by `toString`, single values as
+arrays, case-insensitive properties, sorted map entries).
+
+`TestBootDefaults` holds the default-feature tables to the recordings.
+The tests use stand-in JDK value types ([jsontest](jsontest/jdk.go));
+the binding to rt/java's types is
+[rt/web/webjava](../web/webjava/jdk.go), checked by `TestJDKBinding`
+for carrying each kind of value, not held to the fixtures.
+
+```bash
+GOWORK=off go vet ./rt/json/... && GOWORK=off go test ./rt/json/...
+```
+
+Re-recording is rt/web's `web-record` job
+([rt/web/README.md](../web/README.md), "Re-recording"): the cases are
+[testdata/cases](testdata/cases) (`= <type>`, then one input per line;
+`>> "…"` for a Go-quoted input, sent as bytes so that invalid UTF-8
+survives).
+
+### Jackson 3
+
+Boot 4 uses Jackson 3. What differs in behaviour is implemented and
+compared: the properties of a bean ordered by name and creator
+properties first (through the witness), a constructor's parameter names
+found without annotations, `FAIL_ON_TRAILING_TOKENS` and
+`FAIL_ON_NULL_FOR_PRIMITIVES` on by default, empty beans written as
+`{}`, a nesting limit of 500, supplementary characters written as
+UTF-8 rather than escaped, `java.util.Date` with `Z` for a zero offset,
+`"+INF"` refused, a negative fractional timestamp read Jackson 3's way,
+error locations as byte offsets.
+
+Declared gaps on Jackson 3, both kept honest by the test:
+
+- **Wording.** Jackson 3 reworded many failure messages (token names in
+  backticks, formats spelled out, different exception classes for
+  wrapped parser errors). This package words a failure as Jackson 2
+  does. That the input is rejected, and Spring's exception, agree; the
+  text does not for 668 recorded cases, listed in
+  [testdata/jackson3-wording.txt](testdata/jackson3-wording.txt). The
+  list is a ratchet: a case that starts to differ, or stops differing,
+  fails the test until the list is regenerated on purpose
+  (`JAGO_UPDATE_WORDING=1 go test ./rt/json/ -run TestFixtures`).
+- **Enum-keyed maps.** Jackson 3 reads `Map<SomeEnum, V>` as an
+  `EnumMap`; such types are refused (453 cases are of types that
+  contain one).
+
+## What is implemented
+
+Strings (Jackson's escaping), booleans, every primitive and box with
+Jackson's coercions from strings, numbers and floats; `BigDecimal`,
+`BigInteger`; `java.time` (`LocalDate`, `LocalTime`, `LocalDateTime`,
+`Instant`, `OffsetDateTime`, `ZonedDateTime`, `Duration`) as text and
+as timestamps, `java.util.Date` with `StdDateFormat` or a
+`SimpleDateFormat` pattern, `UUID`, `byte[]` as base64, `char[]`;
+enums by name, `toString`, `@JsonValue`, a `String` factory, as map
+keys; arrays, collections, maps, `Optional`, `Object` (untyped);
+beans: fields, getters and setters, creators with properties, generic
+beans, inheritance, `@JsonProperty`, aliases, ignored and read-only
+properties, inclusion rules, `@JsonFormat` on dates and numbers,
+`@JsonAnyGetter` (writing), naming strategies and ordering (all through
+the witness); indentation; the reader's limits. The parser is a port of
+Jackson's UTF-8 parser: the same tokens, the same errors at the same
+positions.
+
+## What fails loudly
+
+A mapper setting this package does not implement is an error from
+`witness.Build` or `json.NewMapper`, naming it: the application cannot
+be served by this pack as configured. A type it does not implement is
+built with `Unreadable` or `Unwritable` set, naming the reason, and only
+the operations that read or write it are affected (they stay on Java).
+
+Refused types and members: polymorphic type information
+(`@JsonTypeInfo`), `@JsonUnwrapped`, `@JsonAnySetter`, `@JsonFilter`,
+`@JsonIdentityInfo`, managed references, injection, views when one is
+selected, custom serializer and deserializer classes, a class-level
+`@JsonFormat` shape, delegating and scalar creators, external type ids,
+`@JsonSetter(nulls)`, a `@JsonFormat` with a locale, features or
+leniency, collection and map classes the JDK binding does not build,
+map keys other than strings, numbers, enums and the `java.time` types
+recorded, a type Jackson itself builds no serializer or deserializer
+for, a JDK value type the runtime binding lacks (`ZonedDateTime` with
+rt/java).
+
+Refused settings: anything in the feature tables that is not at the
+recorded default and not implemented, for example
+`WRITE_DATES_WITH_ZONE_ID`, `FAIL_ON_IGNORED_PROPERTIES`,
+`USE_BIG_INTEGER_FOR_INTS`, `READ_UNKNOWN_ENUM_VALUES_AS_NULL`,
+non-default stream read constraints, a date format class other than
+`StdDateFormat` and `SimpleDateFormat`. On Jackson 2,
+`FAIL_ON_TRAILING_TOKENS` and a disabled `FAIL_ON_EMPTY_BEANS` are
+refused too: they are recorded for Jackson 3 only.
+
+Input in UTF-16 or UTF-32 is refused (`json.ErrEncoding`): Jackson
+detects them; this package reads UTF-8.
+
+Not modelled: the innermost cause of a failure beyond the two forms the
+web fixtures exercise (`Error.MostSpecific`: the `java.time` exception
+behind a failed date, and the parser's exception behind a wrapped
+mapping exception).
+
+## For the generator
+
+```go
+dump, err := witness.Load("witness-json.json")             // or the dump embedded in the build
+built, err := witness.Build(dump, webjava.JDK(), accessors) // descriptors and the mapper configuration
+mapper, err := json.NewMapper(built.Config)
+t := built.Type("java.util.List<com.acme.OwnerDto>")        // by canonical type name
+out, err := mapper.Write(t, value)
+v, err := mapper.Read(t, body)                              // *json.Error carries Jackson's class, message, location and path
+```
+
+`accessors` is the Go side of the application's classes: one closure
+per member the dump names.
+
+```go
+&witness.Accessors{
+    Beans: map[string]*witness.BeanAccessors{
+        "com.acme.OwnerDto": {
+            GoType: reflect.TypeOf((*OwnerDto)(nil)),
+            New:    func() any { return newOwnerDto() },        // the default constructor
+            Getters: map[string]func(any) any{
+                "method:getFirstName": func(o any) any { return o.(*OwnerDto).getFirstName() },
+                "field:id":            func(o any) any { return o.(*OwnerDto).id },
+            },
+            Setters: map[string]func(any, any){
+                "method:setFirstName": func(o, v any) { o.(*OwnerDto).setFirstName(str(v)) }, // str: nil to java.NullString
+            },
+            Creators: map[string]func([]any) any{                // a creator with properties
+                "constructor:(java.lang.String,int)": func(a []any) any { return newPoint(…) },
+            },
+        },
+    },
+    Enums:  map[string]*witness.EnumAccessors{"com.acme.Color": {GoType: …, Constants: map[string]any{"RED": ColorRED}}},
+    Arrays: map[string]*json.ArrayOps{"[Lcom.acme.Address;": json.SliceOps[*Address]()},
+}
+```
+
+A member's key is `Member.Key()` of the dump's member: `method:<name>`,
+`field:<name>`, `constructor:(<raw parameter types>)`,
+`static:<name>(<types>)`. `Build` reports a member it needs and does
+not find (`no accessor …`), so the generator emits exactly the closures
+the dump refers to.
+
+Values cross in the encoding's form
+([docs/design/encoding.md](../../docs/design/encoding.md)): a `String`
+is a Go string (null is `java.NullString`), a box is a pointer, an
+`Object` is an `any` in which null is nil. JDK value types, collections
+and maps are made and read through the `json.JDK` binding;
+`webjava.JDK()` is the one for rt/java.
+
+## For the witness
+
+One dump (format 1) for the canonical type names the application's
+converted operations read and write as bodies; the recorder's
+`Describe.java` is the reference implementation, in two forms
+([jackson2](../web/testdata/recorder/src/jackson2/java/recorder/rec/Describe.java),
+[jackson3](../web/testdata/recorder/src/jackson3/java/recorder/rec/Describe.java)).
+It must use the application's own mapper (the one Spring's JSON
+converter holds), after startup.
+
+- `jackson`: the version. `mapper`: every feature of
+  `SerializationFeature`, `DeserializationFeature`, `MapperFeature`
+  and the stream features (on Jackson 3 also `DateTimeFeature` under
+  `dateTime` and `EnumFeature` under `enumFeatures`), the time zone and
+  whether it was set, the locale, the date format's class and pattern,
+  the default inclusion, the naming strategy's class, the registered
+  modules, the stream read constraints.
+- `types`, by canonical name, transitively over every type reached:
+  `java`, `raw`, `kind` (scalar, enum, array, collection, map,
+  reference, bean), the serializer's and deserializer's class names
+  (through `findTypedValueSerializer` and `findRootValueDeserializer`,
+  so that module type modifiers apply), whether type information is
+  attached, element and key types, the implementation class of a
+  collection or map, key serializer and deserializer, content
+  inclusion.
+- Enums: the constants with what each is written as (as a value and as
+  a key), the texts the deserializer accepts and which constant each
+  means (found by asking the mapper), the factory if any.
+- Beans, writing: the property writers in order, each with its name,
+  type, member, suppression (nulls, a value, empty), serializer class,
+  format, inclusion, and what would make it unsupported (unwrapping,
+  views, type information); any-getter, filter, object id.
+- Beans, reading: the creator (default, properties with their
+  parameters, delegating, none) and its member, the settable properties
+  with member, aliases, format, null handling, the ignored and included
+  names, any-setter, unwrapping, external type ids, case
+  insensitivity.
+
+Class names in the dump are Jackson's own; a Jackson 3 dump is mapped
+to Jackson 2's names when loaded, and a class without a counterpart
+makes its type refused.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `*.go` | the pack: parser, reader, writer, values, `java.time` formats |
+| `witness/` | the dump format, `Build`, the default-feature tables |
+| `jsontest/` | stand-in JDK value types for the tests; `jsontest/recorder` is the recorder's data classes in Go |
+| `testdata/cases/` | the committed inputs |
+| `testdata/fixtures/boot-<line>/<profile>/` | what real Jackson did, and the dump |
+| `testdata/jackson3-wording.txt` | the Jackson 3 wording ratchet |

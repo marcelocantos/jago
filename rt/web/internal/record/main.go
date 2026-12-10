@@ -140,11 +140,18 @@ func run(a *args) error {
 		order = strings.Split(a.profiles, ",")
 	}
 
-	// A profile that fails (its properties may not exist on this Boot
-	// line) does not stop the others; the run fails at the end.
+	// A profile that fails does not stop the others; the run fails at
+	// the end. A profile marked "# only-boot=<major>" in its properties
+	// file configures something only that Boot major has, and is not
+	// recorded on another.
+	major := bootMajor(a.lib)
 	total := 0
 	var failed []string
 	for _, profile := range order {
+		if only := onlyBoot(a, profile); only != "" && major != "" && only != major {
+			fmt.Printf("%s: not recorded on Boot %s (its properties are Boot %s's)\n", profile, major, only)
+			continue
+		}
 		n, err := recordProfile(a, profile, lists, cases, witness)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "record: profile %s: %v\n", profile, err)
@@ -377,6 +384,33 @@ type app struct {
 	// recording endpoints are.
 	base string
 	log  *os.File
+}
+
+// bootMajor reads the Spring Boot major version off the recorder's
+// spring-boot jar.
+func bootMajor(lib string) string {
+	jars, _ := filepath.Glob(filepath.Join(lib, "spring-boot-[0-9]*.jar"))
+	if len(jars) == 0 {
+		return ""
+	}
+	version := strings.TrimPrefix(filepath.Base(jars[0]), "spring-boot-")
+	major, _, _ := strings.Cut(version, ".")
+	return major
+}
+
+// onlyBoot is the "# only-boot=<major>" marker of a profile's
+// properties file, "" when it has none.
+func onlyBoot(a *args, profile string) string {
+	data, err := os.ReadFile(filepath.Join(a.webDir, "recorder/src/main/resources/application-"+profile+".properties"))
+	if err != nil {
+		return ""
+	}
+	for _, line := range strings.Split(string(data), "\n") {
+		if v, ok := strings.CutPrefix(strings.TrimSpace(line), "# only-boot="); ok {
+			return strings.TrimSpace(v)
+		}
+	}
+	return ""
 }
 
 // contextPath reads server.servlet.context-path from a profile's

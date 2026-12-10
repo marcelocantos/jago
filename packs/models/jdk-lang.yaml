@@ -108,6 +108,10 @@ types:
     go: string
     supers: [java/lang/CharSequence, java/lang/Comparable]
     members:
+      "getBytes(Ljava/nio/charset/Charset;)[B": {go: "java.StringGetBytes($recv, $0)"}
+      "getBytes()[B": {go: "java.StringGetBytes($recv, java.CharsetUTF8)"}
+      "<init>([BLjava/nio/charset/Charset;)V": {go: "java.StringFromBytes($0, $1)"}
+      "<init>([B)V": {go: "java.StringFromBytes($0, java.CharsetUTF8)"}
       "subSequence(II)Ljava/lang/CharSequence;": {go: "java.SAny(java.StringSubstring($recv, $0, $1))"}
       "contentEquals(Ljava/lang/CharSequence;)Z": {go: "java.StringContentEquals($recv, $0)"}
       "regionMatches(ILjava/lang/String;II)Z": {go: "java.StringRegionMatches($recv, false, $0, $1, $2, $3)"}
@@ -859,3 +863,20 @@ types:
       "ceil(D)D": {go: "math.Ceil($0)"}
       "max(II)I": {go: "max($0, $1)"}
       "min(II)I": {go: "min($0, $1)"}
+
+  java/nio/charset/Charset:
+    go: "*java.Charset"
+    members:
+      "name()Ljava/lang/String;": {go: Name}
+      "displayName()Ljava/lang/String;": {go: DisplayName}
+      "toString()Ljava/lang/String;": {go: ToString}
+      "defaultCharset()Ljava/nio/charset/Charset;": {go: "java.CharsetDefault()"}
+
+  java/nio/charset/StandardCharsets:
+    members:
+      UTF_8: {go: "java.CharsetUTF8"}
+      ISO_8859_1: {go: "java.CharsetLatin1"}
+      US_ASCII: {go: "java.CharsetASCII"}
+      UTF_16: {go: "java.CharsetUTF16"}
+      UTF_16BE: {go: "java.CharsetUTF16BE"}
+      UTF_16LE: {go: "java.CharsetUTF16LE"}

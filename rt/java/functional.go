@@ -254,3 +254,51 @@ func BinaryOperatorMaxBy(c Comparator) BinaryOperator {
 var StringCaseInsensitiveOrder Comparator = func(a, b any) int32 {
 	return StringCompareToIgnoreCase(AStr(nonNullArg(a)), AStr(nonNullArg(b)))
 }
+
+// The default methods of the two-argument and primitive functional
+// interfaces.
+
+func BiConsumerAndThen(c, after BiConsumer) BiConsumer {
+	needFn(after == nil)
+	return func(a, b any) { c(a, b); after(a, b) }
+}
+
+func BiPredicateAnd(p, other BiPredicate) BiPredicate {
+	needFn(other == nil)
+	return func(a, b any) bool { return p(a, b) && other(a, b) }
+}
+
+func BiPredicateOr(p, other BiPredicate) BiPredicate {
+	needFn(other == nil)
+	return func(a, b any) bool { return p(a, b) || other(a, b) }
+}
+
+func BiPredicateNegate(p BiPredicate) BiPredicate {
+	return func(a, b any) bool { return !p(a, b) }
+}
+
+func IntPredicateAnd(p, other IntPredicate) IntPredicate {
+	needFn(other == nil)
+	return func(x int32) bool { return p(x) && other(x) }
+}
+
+func IntPredicateOr(p, other IntPredicate) IntPredicate {
+	needFn(other == nil)
+	return func(x int32) bool { return p(x) || other(x) }
+}
+
+func IntPredicateNegate(p IntPredicate) IntPredicate {
+	return func(x int32) bool { return !p(x) }
+}
+
+func IntUnaryOperatorAndThen(f, after IntUnaryOperator) IntUnaryOperator {
+	needFn(after == nil)
+	return func(x int32) int32 { return after(f(x)) }
+}
+
+func IntUnaryOperatorCompose(f, before IntUnaryOperator) IntUnaryOperator {
+	needFn(before == nil)
+	return func(x int32) int32 { return f(before(x)) }
+}
+
+func IntUnaryOperatorIdentity() IntUnaryOperator { return func(x int32) int32 { return x } }

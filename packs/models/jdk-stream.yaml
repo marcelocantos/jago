@@ -46,6 +46,7 @@ types:
   java/util/function/BiConsumer:
     go: java.BiConsumer
     members:
+      "andThen(Ljava/util/function/BiConsumer;)Ljava/util/function/BiConsumer;": {go: "java.BiConsumerAndThen($recv, $0)"}
       "accept(Ljava/lang/Object;Ljava/lang/Object;)V": {go: "$recv($0, $1)"}
   java/util/function/Predicate:
     go: java.Predicate
@@ -59,6 +60,9 @@ types:
   java/util/function/BiPredicate:
     go: java.BiPredicate
     members:
+      "and(Ljava/util/function/BiPredicate;)Ljava/util/function/BiPredicate;": {go: "java.BiPredicateAnd($recv, $0)"}
+      "or(Ljava/util/function/BiPredicate;)Ljava/util/function/BiPredicate;": {go: "java.BiPredicateOr($recv, $0)"}
+      "negate()Ljava/util/function/BiPredicate;": {go: "java.BiPredicateNegate($recv)"}
       "test(Ljava/lang/Object;Ljava/lang/Object;)Z": {go: "$recv($0, $1)"}
   java/util/function/ToIntFunction:
     go: java.ToIntFunction
@@ -83,10 +87,16 @@ types:
   java/util/function/IntPredicate:
     go: java.IntPredicate
     members:
+      "and(Ljava/util/function/IntPredicate;)Ljava/util/function/IntPredicate;": {go: "java.IntPredicateAnd($recv, $0)"}
+      "or(Ljava/util/function/IntPredicate;)Ljava/util/function/IntPredicate;": {go: "java.IntPredicateOr($recv, $0)"}
+      "negate()Ljava/util/function/IntPredicate;": {go: "java.IntPredicateNegate($recv)"}
       "test(I)Z": {go: "$recv($0)"}
   java/util/function/IntUnaryOperator:
     go: java.IntUnaryOperator
     members:
+      "andThen(Ljava/util/function/IntUnaryOperator;)Ljava/util/function/IntUnaryOperator;": {go: "java.IntUnaryOperatorAndThen($recv, $0)"}
+      "compose(Ljava/util/function/IntUnaryOperator;)Ljava/util/function/IntUnaryOperator;": {go: "java.IntUnaryOperatorCompose($recv, $0)"}
+      "identity()Ljava/util/function/IntUnaryOperator;": {go: "java.IntUnaryOperatorIdentity()"}
       "applyAsInt(I)I": {go: "$recv($0)"}
   java/util/function/IntBinaryOperator:
     go: java.IntBinaryOperator

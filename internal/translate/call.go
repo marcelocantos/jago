@@ -464,7 +464,13 @@ func (f *fn) appCall(c *call, owner *classInfo) (string, *jtype) {
 			f.unsupported(c.n, "call", "an interface super call to a method that is not a default")
 			return "nil", m.result
 		}
+		// In an interface's own default method `this` already has the
+		// interface's Go type, which embeds the super-interface's; a
+		// class's `this` is a struct pointer and goes up by the object.
 		recv := "java.UpTo[" + owner.goName + "](this)"
+		if f.cls.isInterface {
+			recv = owner.goName + "(this)"
+		}
 		return owner.goName + "_" + m.goName + "__default(" + list(append([]string{recv}, args...)) + ")", m.result
 	case recvThis:
 		path, k := f.thisFor(owner.name, c.n)

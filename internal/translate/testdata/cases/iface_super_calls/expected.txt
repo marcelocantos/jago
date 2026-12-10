@@ -1,0 +1,7 @@
+plain: hello ann / 1
+both: [dear ann; hello ann|HELLO ANN!] / 111
+very: most dear ann; hello ann / 22
+deferred: dear ann; hello ann / 11
+dear bob; hello bob?
+dear cy; hello cy...
+[dear x; hello x|HELLO X!] [dear y; hello y|HELLO Y!]

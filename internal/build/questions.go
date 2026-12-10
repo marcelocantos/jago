@@ -455,12 +455,25 @@ type activeParticipant struct {
 // to the wiring as presence-only candidates so that guards over beans
 // see them as Spring did. With no operation converted nothing is
 // asked: the binary only proxies.
-func (st *State) participantQuestions(a *convertArgs, opNames []string) ([]*wiring.Candidate, bool) {
+func (st *State) participantQuestions(a *convertArgs, ops map[string]*opWork, opNames []string) ([]*wiring.Candidate, bool) {
 	if len(opNames) == 0 {
 		return nil, false
 	}
+	// The first advised method of a converted operation's wiring: a
+	// processor modelled only without one is asked about with it.
+	advised := ""
+	for _, name := range opNames {
+		if w := ops[name]; w != nil && len(w.advised) > 0 {
+			advised = name + " goes through the proxy of " + strings.ReplaceAll(w.advised[0].Key, "/", ".")
+			break
+		}
+	}
 	sendBack, asserted := false, false
-	for _, ap := range a.participants {
+	for _, shared := range a.participants {
+		ap := *shared // a later round may have no advised method
+		if ap.Modelled && ap.unlessAdvised && advised != "" {
+			ap.Modelled, ap.Why = false, "modelled, but "+advised+"; "+ap.Why
+		}
 		if ap.Modelled {
 			continue
 		}

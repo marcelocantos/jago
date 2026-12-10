@@ -316,7 +316,7 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 	// not model, condition classes with no implementation that guard
 	// the wiring, then the constrain decisions, which are tied to the
 	// code that reads their keys.
-	presence, sendBack := st.participantQuestions(a, opNames)
+	presence, sendBack := st.participantQuestions(a, ops, opNames)
 	if sendBack {
 		return nil, errReplan
 	}

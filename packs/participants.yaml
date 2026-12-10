@@ -230,7 +230,7 @@ processors:
     covered: "rt/web: recorded with this filter active (the container profile's form bodies)"
   org.springframework.boot.webmvc.autoconfigure.WebMvcAutoConfiguration$WebMvcAutoConfigurationAdapter#requestContextFilter:
     effect: exposes the request and its locale to RequestContextHolder and LocaleContextHolder for the request's thread
-    covered: "only code that reads RequestContextHolder or LocaleContextHolder observes it; no pack models either, so such code does not convert (judgement on the models, checked by the closure's blockers)"
+    covered: "sourced from spring-webmvc 7.1.0's bytecode: FrameworkServlet.processRequest sets both holders (initContextHolders: LocaleContextHolder.setLocaleContext, RequestContextHolder.setRequestAttributes) for every handler it dispatches to, so the filter changes only what filters between it and the dispatcher see. The filters in front of a converted operation are rt/security's chain, whose fixtures were recorded from Spring Boot applications with this filter active (rt/security/README.md), and any application filter, which is a participant question of its own. Code that reads either holder is not modelled by any pack, so it does not convert (the closure's blockers)"
   org.springframework.boot.webmvc.autoconfigure.DispatcherServletAutoConfiguration$DispatcherServletRegistrationConfiguration#dispatcherServletRegistration:
     effect: registers the DispatcherServlet with the servlet container
     covered: "rt/web is the dispatcher of converted operations; every other request is proxied to the Java service's own"
@@ -242,7 +242,8 @@ processors:
     covered: "rt/web implements Boot's error controller and error response itself; no converted bean is the error controller"
   org.springframework.boot.autoconfigure.task.TaskExecutorConfigurations$BootstrapExecutorConfiguration#bootstrapExecutorAliasPostProcessor:
     effect: aliases applicationTaskExecutor as bootstrapExecutor, for background initialisation of beans
-    covered: "the Go binary initialises beans on one thread in registration order; no candidate is named bootstrapExecutor, so an injection by that name is refused by the generator (judgement)"
+    covered: "the alias serves beans initialised in the background (@Bean(bootstrap = BACKGROUND)), which Spring initialises on bootstrapExecutor; an application method declaring one makes this a question. The Go binary initialises beans on one thread in registration order; no candidate is named bootstrapExecutor, so an injection by that name finds no bean and the binary refuses at startup. Residue: background beans declared by framework configuration are not looked for (judgement: none is known in Boot 4.0)"
+    unless_app_method_annotated: {org.springframework.context.annotation.Bean.bootstrap: BACKGROUND}
   org.springframework.boot.sql.init.dependency.DatabaseInitializationDependencyConfigurer:
     effect: makes beans that use a database depend on the database initialisers (schema scripts, Flyway, Liquibase)
     covered: "the Go binary initialises no database: the initialisers run in the Java service behind it, which jago hybrid starts and waits for before the binary listens (G14)"
@@ -257,13 +258,14 @@ processors:
     covered: "rt/security's FilterChainProxy in rt/web's filter hook (the generated jagoSecurityProxy)"
   org.springframework.security.config.annotation.web.configuration.WebSecurityConfiguration#conversionServicePostProcessor:
     effect: adds converters from resources to RSA keys to the bean factory's conversion service
-    covered: "only an injection of an RSA key type observes it, and the generator has no injection of one: it is refused when the wiring is planned (judgement on inject.go)"
+    covered: "only a conversion to an RSA key type through the bean factory's conversion service observes it, and the generated wiring converts @Value only to String, int, long and boolean: jagoValue (internal/gen/emit.go) refuses any other type at startup, naming the placeholder (sourced from the generator's code). MVC binding uses its own conversion service, not this one"
   org.springframework.boot.webmvc.autoconfigure.actuate.web.WebMvcEndpointManagementContextConfiguration#servletEndpointRegistrar:
     effect: registers actuator endpoints implemented as servlets
     covered: "actuator endpoints are not operations the generator converts; their requests are proxied to the Java service"
   org.springframework.boot.autoconfigure.aop.AopAutoConfiguration$ClassProxyingConfiguration#forceAutoProxyCreatorToUseClassProxying:
     effect: makes the auto-proxy creator proxy classes (CGLIB subclasses), not interfaces
-    covered: "the generated proxy of an advised method is an m__proxy method on the bean's own Go type (internal/gen, G6), which is the behaviour of class proxying, not of an interface proxy; code that reads a proxied bean's class name would see the CGLIB subclass's name under Spring, a difference this shares with every class proxy (judgement)"
+    covered: "with no advised method in a converted operation's wiring no bean is proxied and this changes nothing; with one, it is a question (unless_advised), since how a class proxy differs from the generated m__proxy method on the bean's own Go type (internal/gen, G6) is not recorded: the proxy's concrete class, self-invocation, and what code reading the bean's class sees"
+    unless_advised: true
   org.springframework.boot.context.properties.ConfigurationPropertiesBindingPostProcessor:
     effect: binds every @ConfigurationProperties bean to the environment before it is used
     covered: "the generator builds no @ConfigurationProperties bean of the application's (internal/gen/DECISIONS.md G3: the annotation is unmodelled, so a closure that uses such a bean is blocked), and a pack's framework bean reads the environment through rt/config itself"

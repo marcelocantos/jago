@@ -106,6 +106,15 @@ type Processor struct {
 	// unmodelled (a question).
 	UnlessAppAnnotated  []string `yaml:"unless_app_annotated"`
 	UnlessAppImplements []string `yaml:"unless_app_implements"`
+	// UnlessAppMethodAnnotated names annotation attribute values on an
+	// application method ("org.springframework.context.annotation.Bean.bootstrap":
+	// "BACKGROUND", an enum constant's name or a constant's text) that
+	// make the processor act where the covering statement does not reach.
+	UnlessAppMethodAnnotated map[string]string `yaml:"unless_app_method_annotated"`
+	// UnlessAdvised makes it a question when a converted operation's
+	// wiring proxies a method (an advised method, internal/gen G6): the
+	// processor then changes the proxies those operations go through.
+	UnlessAdvised bool `yaml:"unless_advised"`
 }
 
 // LoadParticipants returns the embedded participants file, with class
@@ -161,6 +170,15 @@ func LoadParticipants() (*Participants, error) {
 		}
 		v.UnlessAppAnnotated = ins(v.UnlessAppAnnotated)
 		v.UnlessAppImplements = ins(v.UnlessAppImplements)
+		methodAnn := map[string]string{}
+		for k, val := range v.UnlessAppMethodAnnotated {
+			i := strings.LastIndexByte(k, '.')
+			if i < 0 {
+				return nil, fmt.Errorf("packs/participants.yaml: processor %s: unless_app_method_annotated key %q is not annotation.attribute", k, k)
+			}
+			methodAnn[in(k[:i])+"."+k[i+1:]] = val
+		}
+		v.UnlessAppMethodAnnotated = methodAnn
 		procs[in(k)] = v
 	}
 	p.Processors = procs

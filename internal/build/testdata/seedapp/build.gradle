@@ -68,6 +68,12 @@ if (project.findProperty('variant') == 'independent') {
     sourceSets.main.java.srcDirs = ['src/main/java', 'src/independent/java']
 }
 
+if (project.findProperty('variant') == 'background') {
+    // The background variant: a configuration class of its own declares
+    // a bean Spring initialises in the background.
+    sourceSets.main.java.srcDirs = ['src/main/java', 'src/background/java']
+}
+
 tasks.withType(AbstractArchiveTask).configureEach {
     preserveFileTimestamps = false
     reproducibleFileOrder = true

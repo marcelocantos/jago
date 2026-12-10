@@ -584,6 +584,25 @@ registrar variant (`TestT9UnmodelledParticipantIsAQuestion`) asks
 (no pack records what they do to a request), and every application
 filter or registrar.
 
+**The second review's judgement list** (entries that reason about
+request context, the task-executor alias, RSA conversion and class
+proxies; "a JVM recorder could observe ... I found no independent basis
+here to grade those effects harmless"). Each is now one of: sourced,
+decided by the generator's code, or a question where it could act.
+
+| Entry | Now | Kind of evidence |
+|---|---|---|
+| `requestContextFilter` | Kept. `FrameworkServlet.processRequest` sets both holders for every handler (spring-webmvc 7.1.0 bytecode), so the filter changes only what filters before the dispatcher see: rt/security's chain (recorded with it active) and application filters (questions of their own). | sourced; recorded by rt/security's fixtures |
+| `bootstrapExecutorAliasPostProcessor` | A question when an application method declares `@Bean(bootstrap = BACKGROUND)` (`unless_app_method_annotated`); otherwise kept: an injection by that name finds no Go bean and the binary refuses. Residue: background beans of framework configuration are not looked for. | code; judgement for the framework residue. `TestT9BackgroundBeanMakesTheExecutorAliasAQuestion` |
+| `conversionServicePostProcessor` (RSA) | Kept: the emitted `jagoValue` converts `@Value` only to String, int, long and boolean and refuses any other type at startup. | code |
+| `forceAutoProxyCreatorToUseClassProxying` | A question whenever a converted operation's wiring has an advised method (`unless_advised`): how a class proxy differs from the generated `m__proxy` method (concrete class, self-invocation, what code reading the class sees) is not recorded. With no advised method nothing is proxied. | `TestT9AdvisedWiringMakesClassProxyingAQuestion` |
+| G4, the JPA provider | A question: the `entityManagerFactory` factory bean is a processor-type participant (FactoryBean), asked about wherever it is registered; petclinic answers it with a provisional assertion. | question |
+
+No new JVM recording was made: each entry a recording could decide is a
+question where it can act. A recorder at a consumer (alias resolution,
+initialisation order, the proxy's concrete class, the holders inside a
+filter) is what would turn those questions back into model entries.
+
 **Reversal cost.** Low: data.
 
 ## G24. The project's own modules, from the manifest

@@ -80,6 +80,9 @@ type Participant struct {
 	Why      string `json:"why,omitempty"`
 	// Can says what a participant of its kind can do.
 	Can string `json:"can"`
+	// unlessAdvised: modelled only while no converted operation's
+	// wiring proxies a method (packs.Processor.UnlessAdvised).
+	unlessAdvised bool
 }
 
 // CandidateReport compares the statically read bean candidates with
@@ -158,6 +161,7 @@ func Probe(ix *spring.Index, u *spring.Universe, env wiring.Env, f *witness.Fact
 						p.Why = "modelled, but " + why
 					} else {
 						p.Modelled, p.Why = true, proc.Effect+"; "+proc.Covered
+						p.unlessAdvised = proc.UnlessAdvised
 					}
 				}
 			}
@@ -309,6 +313,21 @@ func processorReach(ix *spring.Index, proc *packs.Processor) string {
 		for _, t := range proc.UnlessAppImplements {
 			if n != t && ix.IsA(n, t) {
 				return strings.ReplaceAll(n, "/", ".") + " is a " + strings.ReplaceAll(t, "/", ".")
+			}
+		}
+		for _, m := range e.Class.Methods {
+			for key, want := range proc.UnlessAppMethodAnnotated {
+				i := strings.LastIndexByte(key, '.')
+				ann, attr := key[:i], key[i+1:]
+				for _, got := range ix.FindAll(m.Annotations, ann) {
+					v := got.Attrs[attr]
+					if ev, ok := v.(spring.EnumValue); ok {
+						v = ev.Name
+					}
+					if fmt.Sprint(v) == want {
+						return fmt.Sprintf("%s.%s has @%s(%s = %s)", strings.ReplaceAll(n, "/", "."), m.Name, ann[strings.LastIndexByte(ann, '/')+1:], attr, want)
+					}
+				}
 			}
 		}
 	}

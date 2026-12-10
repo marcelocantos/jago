@@ -22,6 +22,8 @@ import (
 	"time"
 
 	"github.com/marcelocantos/jago/internal/decisions"
+	"github.com/marcelocantos/jago/internal/gen"
+	"github.com/marcelocantos/jago/internal/spring"
 	"github.com/marcelocantos/jago/internal/witness"
 	"github.com/marcelocantos/jago/rt/config"
 )
@@ -835,7 +837,7 @@ type seedVariant struct {
 	jar, facts string
 }
 
-var bootstrapSeed, independentSeed seedVariant
+var bootstrapSeed, independentSeed, backgroundSeed seedVariant
 
 // build builds the variant's jar and records its witness facts under
 // the seeded application's directory.
@@ -1018,5 +1020,70 @@ func TestT9ReplacementQuestionCarriesTheWitness(t *testing.T) {
 				t.Errorf("%s: the observation lacks %s: %s", id, w, obs)
 			}
 		}
+	}
+}
+
+// TestT9BackgroundBeanMakesTheExecutorAliasAQuestion: Boot's
+// bootstrapExecutor alias is modelled only while no application method
+// declares a bean initialised in the background (G25's judgement list,
+// second review). The background variant declares one, and the alias
+// post-processor becomes a question naming it.
+func TestT9BackgroundBeanMakesTheExecutorAliasAQuestion(t *testing.T) {
+	seedApp(t)
+	fingerprints(t)
+	backgroundSeed.build(t, "background")
+	m, _ := manifest(t, backgroundSeed.jar, decisionsFile(""))
+	m.Facts = backgroundSeed.facts
+	_, err := Build(m, &Options{Version: "test", WiringOnly: true, Provisional: true})
+	var qe *QuestionsError
+	if !errors.As(err, &qe) {
+		t.Fatalf("the background variant asked nothing: %v", err)
+	}
+	const id = "participant:org.springframework.boot.autoconfigure.task.TaskExecutorConfigurations$BootstrapExecutorConfiguration#bootstrapExecutorAliasPostProcessor"
+	q := questionByID(qe.Questions, id)
+	if q == nil {
+		var ids []string
+		for _, q := range qe.Questions {
+			ids = append(ids, q.ID)
+		}
+		t.Fatalf("no question %s among %v", id, ids)
+	}
+	obs, _ := json.Marshal(q.Observed)
+	if !strings.Contains(string(obs), "seed.background.BackgroundConfig.warmCache has @Bean(bootstrap = BACKGROUND)") {
+		t.Errorf("the question does not name the background bean: %s", obs)
+	}
+}
+
+// TestT9AdvisedWiringMakesClassProxyingAQuestion: a processor modelled
+// unless_advised is asked about once a converted operation goes through
+// an advised method's proxy, and only in that round (G25's judgement
+// list: Boot's forceAutoProxyCreatorToUseClassProxying).
+func TestT9AdvisedWiringMakesClassProxyingAQuestion(t *testing.T) {
+	seedApp(t)
+	m, _ := manifest(t, seed.jar, "")
+	st, err := MakePlan(m, "test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	const source = "org/springframework/boot/autoconfigure/aop/AopAutoConfiguration$ClassProxyingConfiguration#forceAutoProxyCreatorToUseClassProxying"
+	shared := &activeParticipant{Participant: Participant{Class: "org/springframework/beans/factory/config/BeanFactoryPostProcessor", Kind: "processor", Bean: "forceAutoProxyCreatorToUseClassProxying", Source: source, Modelled: true, Why: "covered", unlessAdvised: true}, activeIn: []string{"default"}}
+	args := func() *convertArgs {
+		return &convertArgs{universe: &spring.Universe{}, refs: []*referenceEnv{{facts: &witness.Facts{Beans: map[string]witness.Bean{}}}}, later: map[string]*LaterBlocker{}, participants: []*activeParticipant{shared}}
+	}
+	id := "participant:" + strings.ReplaceAll(source, "/", ".")
+	plain := map[string]*opWork{"GET /greeting": {}}
+	st.Resolver = decisions.NewResolver(&decisions.File{}, "")
+	st.participantQuestions(args(), plain, []string{"GET /greeting"})
+	if len(st.Resolver.Open) != 0 {
+		t.Fatalf("asked with no advised method: %+v", st.Resolver.Open)
+	}
+	advised := map[string]*opWork{"GET /greeting": {advised: []gen.AdvisedMethod{{Key: "seed/service/GreetingService.greet(Ljava/lang/String;)Ljava/lang/String;"}}}}
+	st.Resolver = decisions.NewResolver(&decisions.File{}, "")
+	st.participantQuestions(args(), advised, []string{"GET /greeting"})
+	if len(st.Resolver.Open) != 1 || st.Resolver.Open[0].ID != id || !strings.Contains(fmt.Sprint(st.Resolver.Open[0].Observed), "goes through the proxy of seed.service.GreetingService.greet") {
+		t.Fatalf("not asked with an advised method: %+v", st.Resolver.Open)
+	}
+	if !shared.Modelled {
+		t.Error("the round with an advised method changed the shared participant")
 	}
 }

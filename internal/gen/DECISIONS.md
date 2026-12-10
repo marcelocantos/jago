@@ -613,8 +613,25 @@ success (F-wiringcheck-intersection, F-security-off-not-refused).
   declared type and listed in the report as such
   (`compared_by_declared_type`). Another factory (CGLIB suffixes
   stripped) is a difference.
+- **The binary is started exactly as the witness started Spring**
+  (second review, finding 3): in its configuration's working directory
+  (the reference configuration's `dir`; a facts file of another
+  configuration names the reference configuration it was booted in with
+  `-base`), with that configuration's environment and nothing of the
+  caller's but `PATH`, `HOME` and `TMPDIR`, and with the arguments the
+  facts recorded. Facts without recorded arguments are refused.
 - **A configuration outside the region is refused**, reported as
-  refused with the binary's message, and not compared.
+  refused with the binary's message, and not compared. A refusal of a
+  reference configuration, or of a configuration the build's own region
+  check accepts, fails the check with a non-zero exit
+  (`TestT8WiringCheckStartsTheBinaryAsTheWitness`).
+- **The in-process form** answers a condition a pack implements in Go
+  from the facts being checked (it cannot run the Go), and each case says
+  so; the binary is the form that counts.
+- **The pilot's committed report is a test output**
+  (`TestPetclinicWiringReportIsCurrent`, second review finding 8): it
+  fails when `pilots/petclinic-rest/reports/t8-wiring.json` is not what
+  the tree produces.
 - **The report lists every difference by bean and configuration**,
   saying for a Spring-only bean whether the Go wiring has no candidate
   for it (no converted operation needs it), has one its guards did not

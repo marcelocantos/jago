@@ -818,11 +818,11 @@ func TestT9UnhonouredAssertionAnswersNothing(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, refused := InProcessBeans(res, env); refused != "" {
+	if _, refused := InProcessBeans(res, env, nil); refused != "" {
 		t.Fatalf("with the assertion honoured: %s", refused)
 	}
 	res.Asserted = map[string]bool{}
-	if _, refused := InProcessBeans(res, env); !strings.Contains(refused, "ExclaimCondition") {
+	if _, refused := InProcessBeans(res, env, nil); !strings.Contains(refused, "ExclaimCondition") {
 		t.Errorf("without the honoured assertion the condition was answered: %q", refused)
 	}
 }
@@ -891,5 +891,44 @@ func TestT9BootstrapChangesAreQuestions(t *testing.T) {
 			}
 			t.Errorf("no question %s among %v", id, ids)
 		}
+	}
+}
+
+// The wiring check starts the binary as the witness started Spring:
+// the configuration's own environment, not the caller's (second review,
+// finding 3). With SEED_QUIET=true in the caller's environment, the
+// reference configuration is still compared, not refused; a variant
+// booted with --seed.quiet=true is refused by both the binary and the
+// build's region (no failure); a reference configuration the binary
+// refused would fail the check.
+func TestT8WiringCheckStartsTheBinaryAsTheWitness(t *testing.T) {
+	seedApp(t)
+	fingerprints(t)
+	m, dir := manifest(t, seed.jar, decisionsFile(""))
+	res, err := Build(m, &Options{Version: "test", Provisional: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ref := filepath.Join(seed.facts, "default.json")
+	data, _ := os.ReadFile(ref)
+	f := &witness.Facts{}
+	json.Unmarshal(data, f)
+	f.Config, f.Args = "quiet", []string{"--seed.quiet=true", "--server.port=0"}
+	quiet, _ := json.Marshal(f)
+	quietPath := filepath.Join(dir, "quiet.json")
+	os.WriteFile(quietPath, quiet, 0o644)
+	t.Setenv("SEED_QUIET", "true")
+	cases, failed, err := CheckWiring(&CheckWiringArgs{Result: res, Manifest: m, Facts: []string{ref, quietPath}, Bin: res.Binary})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cases[0].Verdict == "refused-reference" || cases[0].Refused != "" {
+		t.Errorf("the caller's SEED_QUIET reached the binary: %+v", cases[0])
+	}
+	if cases[1].Verdict != "refused" {
+		t.Errorf("--seed.quiet=true: %+v", cases[1])
+	}
+	if strings.Contains(failed, "quiet.json") {
+		t.Errorf("a refusal the region expects failed the check: %s", failed)
 	}
 }

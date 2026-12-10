@@ -4,11 +4,16 @@
 package build
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
+	"os"
+	"os/exec"
 	"regexp"
 	"sort"
 	"strings"
+	"testing/fstest"
 
 	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/gen"
@@ -57,14 +62,14 @@ type WiringCase struct {
 	// Spring is the number of beans Spring registered that are in
 	// scope (application beans and framework beans a pack models); Go
 	// the number the Go wiring registered.
-	Spring      int        `json:"spring_in_scope"`
+	Spring int `json:"spring_in_scope"`
 	// DeclaredOnly are beans compared by declared type, Go reporting
 	// no concrete class for them (a pack's bean).
-	DeclaredOnly []string `json:"compared_by_declared_type,omitempty"`
-	Go          int        `json:"go_registered"`
-	Equal       int        `json:"equal"`
-	Differences []BeanDiff `json:"differences"`
-	Verdict     string     `json:"verdict"` // equal, differs, refused
+	DeclaredOnly []string   `json:"compared_by_declared_type,omitempty"`
+	Go           int        `json:"go_registered"`
+	Equal        int        `json:"equal"`
+	Differences  []BeanDiff `json:"differences"`
+	Verdict      string     `json:"verdict"` // equal, differs, refused
 }
 
 var cglibSuffix = regexp.MustCompile(`\$\$SpringCGLIB\$\$\d+$|\$\$EnhancerBySpringCGLIB\$\$[0-9a-f]+$`)
@@ -74,9 +79,18 @@ var cglibSuffix = regexp.MustCompile(`\$\$SpringCGLIB\$\$\d+$|\$\$EnhancerBySpri
 // implementations, honoured assertions, nothing else), then the region
 // checks (constrained keys, inactive beans, the beans the converted
 // operations need). It returns the registered beans, or the refusal.
-func InProcessBeans(res *Result, env *config.Environment) ([]BeanRow, string) {
+func InProcessBeans(res *Result, env *config.Environment, f *witness.Facts) ([]BeanRow, string) {
 	plan := res.Wiring
 	conds := wiring.Builtin()
+	// A condition a pack implements in Go cannot run here: the facts
+	// being checked (Spring's own outcome) answer it, which the report
+	// says (the binary runs the Go implementation).
+	if f != nil {
+		answer := witnessAnswer(f, nil)
+		for class := range res.State.Model.Conditions {
+			conds[class] = answer
+		}
+	}
 	for class, v := range res.Asserted {
 		v := v
 		conds[class] = func(*wiring.Context, *wiring.Guard) (bool, error) { return v, nil }
@@ -266,4 +280,171 @@ func typeMatches(ix *spring.Index, springType, goType string) bool {
 // class's '$' and '.' spellings are the same class.
 func javaBinaryName(n string) string {
 	return strings.ReplaceAll(strings.ReplaceAll(n, "/", "."), "$", ".")
+}
+
+// CheckWiringArgs are the inputs of CheckWiring.
+type CheckWiringArgs struct {
+	Result   *Result
+	Manifest *Manifest
+	// Facts are witness boots: of a reference configuration (by its
+	// name), or of another configuration booted in Base's directory and
+	// environment with its own arguments.
+	Facts []string
+	// Bin is the built binary; empty evaluates in this process.
+	Bin  string
+	Base string
+}
+
+// CheckWiring runs the wiring check for each facts file, starting the
+// Go side exactly as the witness started Spring: the configuration's
+// working directory, its environment and nothing else of the caller's
+// but PATH, HOME and TMPDIR, and the recorded arguments (second review,
+// finding 3). It returns why the check failed, or "": a difference; a
+// reference configuration refused; or a configuration refused although
+// the build's own region check accepts it.
+func CheckWiring(a *CheckWiringArgs) ([]WiringCase, string, error) {
+	res, m := a.Result, a.Manifest
+	st := res.State
+	ix := st.Analysis.Ix
+	if a.Bin != "" {
+		out, err := exec.Command(a.Bin, "--jago.identity").Output()
+		if err != nil {
+			return nil, "", fmt.Errorf("%s --jago.identity: %w", a.Bin, err)
+		}
+		if got := strings.TrimSpace(string(out)); got != res.Identity {
+			return nil, "", fmt.Errorf("%s is build %s, not the build of this manifest (%s)", a.Bin, got, res.Identity)
+		}
+	}
+	resources := fstest.MapFS{}
+	for p, data := range st.App.Resources {
+		if !strings.HasPrefix(p, "BOOT-INF/") && p != "META-INF/MANIFEST.MF" {
+			resources[p] = &fstest.MapFile{Data: data}
+		}
+	}
+	byName := map[string]ReferenceConfig{}
+	for _, rc := range m.ReferenceConfigs {
+		byName[rc.Name] = rc
+	}
+	var base *ReferenceConfig
+	switch {
+	case a.Base != "":
+		rc, ok := byName[a.Base]
+		if !ok {
+			return nil, "", fmt.Errorf("-base %s is not a reference configuration", a.Base)
+		}
+		base = &rc
+	case len(m.ReferenceConfigs) == 1:
+		base = &m.ReferenceConfigs[0]
+	}
+	empty, err := os.MkdirTemp("", "jago-wiringcheck-")
+	if err != nil {
+		return nil, "", err
+	}
+	defer os.RemoveAll(empty)
+	var cases []WiringCase
+	var failures []string
+	for _, path := range a.Facts {
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return nil, "", err
+		}
+		f := &witness.Facts{}
+		if err := json.Unmarshal(data, f); err != nil {
+			return nil, "", fmt.Errorf("%s: %w", path, err)
+		}
+		rc, reference := byName[f.Config]
+		if !reference {
+			if base == nil {
+				return nil, "", fmt.Errorf("%s records configuration %q, which is not a reference configuration; name the one it was booted in with -base", path, f.Config)
+			}
+			rc = *base
+		}
+		if f.Args == nil {
+			return nil, "", fmt.Errorf("%s records no arguments: record it again with jago witness", path)
+		}
+		dir := empty
+		if rc.Dir != "" {
+			dir = m.Path(rc.Dir)
+		}
+		environ := []string{}
+		for _, k := range []string{"PATH", "HOME", "TMPDIR"} {
+			if v, ok := os.LookupEnv(k); ok {
+				environ = append(environ, k+"="+v)
+			}
+		}
+		var cfgEnv []string
+		for _, k := range sortedKeys(rc.Env) {
+			cfgEnv = append(cfgEnv, k+"="+os.ExpandEnv(rc.Env[k]))
+		}
+		environ = append(environ, cfgEnv...)
+		c := WiringCase{Facts: path, Args: f.Args}
+		// What the build's own region check says of this configuration.
+		expected := ""
+		if env, err := config.Load(&config.Args{Dir: dir, Classpath: fs.FS(resources), Environ: cfgEnv, Args: f.Args}); err != nil {
+			expected = err.Error()
+		} else {
+			var rows []BeanRow
+			rows, expected = InProcessBeans(res, env, f)
+			if a.Bin == "" {
+				c.Source = "in-process evaluation (a convenience; the binary's --jago.beans is the form that counts; conditions a pack implements in Go answered by these facts)"
+				c.Refused = expected
+				c.Go = len(rows)
+				if expected == "" {
+					CompareBeans(&c, ix, st.Model, res.Wiring, f, rows)
+				}
+			}
+		}
+		if a.Bin != "" {
+			c.Source = "binary --jago.beans"
+			cmd := exec.Command(a.Bin, append(append([]string{}, f.Args...), "--jago.beans")...)
+			cmd.Env = environ
+			cmd.Dir = dir
+			var stderr strings.Builder
+			cmd.Stderr = &stderr
+			outp, err := cmd.Output()
+			if err != nil {
+				c.Refused = strings.TrimSpace(stderr.String())
+				for _, line := range strings.Split(c.Refused, "\n") {
+					if strings.Contains(line, "refusing to start") {
+						c.Refused = strings.TrimSpace(line)
+					}
+				}
+				if c.Refused == "" {
+					c.Refused = err.Error()
+				}
+			}
+			var rows []BeanRow
+			for _, line := range strings.Split(strings.TrimRight(string(outp), "\n"), "\n") {
+				parts := strings.Split(line, "\t")
+				if len(parts) < 2 {
+					continue
+				}
+				r := BeanRow{Name: parts[0], Type: parts[1]}
+				if len(parts) > 2 {
+					r.Factory = parts[2]
+				}
+				if len(parts) > 3 {
+					r.Concrete = parts[3]
+				}
+				rows = append(rows, r)
+			}
+			if c.Refused == "" {
+				CompareBeans(&c, ix, st.Model, res.Wiring, f, rows)
+			}
+		}
+		switch {
+		case c.Refused != "" && reference:
+			c.Verdict = "refused-reference"
+			failures = append(failures, fmt.Sprintf("%s: the reference configuration %q was refused: %s", path, rc.Name, c.Refused))
+		case c.Refused != "" && expected == "":
+			c.Verdict = "refused-inside-region"
+			failures = append(failures, fmt.Sprintf("%s: refused, although the build's region accepts the configuration: %s", path, c.Refused))
+		case c.Refused != "":
+			c.Verdict = "refused"
+		case c.Verdict == "differs":
+			failures = append(failures, fmt.Sprintf("%s: %d differences", path, len(c.Differences)))
+		}
+		cases = append(cases, c)
+	}
+	return cases, strings.Join(failures, "; "), nil
 }

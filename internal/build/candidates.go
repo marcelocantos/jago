@@ -161,7 +161,7 @@ func Probe(ix *spring.Index, u *spring.Universe, env wiring.Env, f *witness.Fact
 					}
 				}
 			}
-			if !p.Modelled {
+			if !p.Modelled && p.Why == "" {
 				p.Why = "not modelled in packs/participants.yaml"
 			}
 			parts = append(parts, p)

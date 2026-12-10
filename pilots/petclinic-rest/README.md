@@ -52,37 +52,27 @@ compiled; its binary built its wiring at startup (29 beans) and stopped
 only at rt/json's mapper. So the mapper is the one stop between these
 operations and an oracle verdict. Its wiring against Spring's (`jago
 wiringcheck -bin`): reference, virtual threads and management port
-differ only by the 21 application beans of operations left on Java and
-by `springSecurityFilterChain`'s factory (Spring 7.2 registers it with
-no factory method; the static universe reads
-`WebSecurityConfiguration#springSecurityFilterChain`);
-`spring.jpa.open-in-view=true` and `petclinic.security.enable=false`
-are refused at startup, naming the key.
+differ as the section below says; `spring.jpa.open-in-view=true` and
+`petclinic.security.enable=false` are refused at startup, naming the
+key.
 
 ## The wiring check (T8)
 
-Run again after the first review's repair (internal/gen/DECISIONS.md
-G26) by [wiringcheck.sh](wiringcheck.sh) on 11 December 2026: the built
-binary's `--jago.beans` (after its startup region check), every
-application bean and every pack-modelled framework bean Spring
-registered against every bean Go registered, by name, type and factory,
-over the five witness boots of [witness-variants.sh](witness-variants.sh)
-([facts/variants](facts/variants)). Report:
-[reports/t8-wiring.json](reports/t8-wiring.json).
+[reports/t8-wiring.json](reports/t8-wiring.json) is the output of
+`TestPetclinicWiringReportIsCurrent` (internal/build): the provisional
+build of [jago.yaml](jago.yaml) checked over the five witness boots of
+[witness-variants.sh](witness-variants.sh) ([facts/variants](facts/variants)).
+While rt/json refuses the application's `ObjectMapper` no binary exists,
+so the report is the in-process form, with conditions a pack implements
+in Go answered by the facts being checked; it says so in every case.
 
 | Configuration | Verdict |
 |---|---|
-| reference | differs: Spring 42 beans in scope, Go 0. Nothing converts, so the Go wiring is empty and every application bean is a difference ("not in the Go wiring") |
-| `spring.jpa.open-in-view=true` | refused at startup: `spring.jpa.open-in-view` is `true`, allowed `false` (G4) |
-| `spring.threads.virtual.enabled=true` | differs: the same 42 |
-| `management.server.port=9090` | differs: the same 42 |
-| `petclinic.security.enable=false` | refused at startup: `petclinic.security.enable` is `false`, allowed `true` |
-
-The first check's "equal" on all of these was the artefact of comparing
-names in the intersection with the wiring's candidates (finding
-F-wiringcheck-intersection). T8 cannot be met here until operations
-convert; the Result section above says what the converting build's
-wiring compares as.
+| reference | differs: Spring 43 beans in scope, Go 29, 28 equal. The 21 application beans of operations left on Java are not in the Go wiring; `springSecurityFilterChain` has no factory method in Spring 7.2's registry, while the static universe reads `WebSecurityConfiguration#springSecurityFilterChain` |
+| `spring.threads.virtual.enabled=true` | differs: the same 22 |
+| `management.server.port=9090` | differs: the same 22 |
+| `spring.jpa.open-in-view=true` | refused: `spring.jpa.open-in-view` is `true`, allowed `false` (G4) |
+| `petclinic.security.enable=false` | refused: `petclinic.security.enable` is `false`, allowed `true` |
 
 ## Commands
 

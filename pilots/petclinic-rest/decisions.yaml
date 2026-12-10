@@ -227,3 +227,101 @@ decisions:
         holds: true
       by: generator maker (Claude Opus 5.5)
       reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers every converted operation and another reviewer accepts it. Claim: the FilterRegistrationBean of ServerHttpObservationFilter records an observation (metrics, traces) of each exchange and changes neither the request nor the response a client or the database sees, so the converted operations behave the same without it. No pack records this filter; the oracle''s replay of the suite is the check.'
+    - id: participant:org.springdoc.webmvc.core.configuration.SpringDocWebMvcConfiguration#springDocApiVersionCustomizer
+      kind: assertion
+      fingerprint: b95f88380cc59a79b088524bf029c95aa50304e1b4c9f5e58d92909ced7a6ddb
+      answer:
+        holds: true
+      by: generator maker (Claude Opus 5.5)
+      reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers every converted operation and another reviewer accepts it. Claim (judgement, not recorded): springdoc''s API-version customiser runs once every singleton exists and configures springdoc''s own OpenAPI endpoints (a self-contained family, G2); it changes nothing the three converted operations do.'
+    - id: participant:org.springframework.boot.actuate.autoconfigure.web.server.ManagementContextAutoConfiguration$SameManagementContextConfiguration#org.springframework.boot.actuate.autoconfigure.web.server.ManagementContextAutoConfiguration$SameManagementContextConfiguration
+      kind: assertion
+      fingerprint: 9a0294c49767ac3ee96a88c6775cabe6768078cf4e81674fe907f5d5dac85df1
+      answer:
+        holds: true
+      by: generator maker (Claude Opus 5.5)
+      reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers every converted operation and another reviewer accepts it. Claim (judgement, not recorded): the actuator''s same-port management context check, run once every singleton exists; it validates the management configuration and registers no request handling for the converted operations.'
+    - id: participant:org.springframework.boot.data.autoconfigure.metrics.DataRepositoryMetricsAutoConfiguration#metricsRepositoryMethodInvocationListenerBeanPostProcessor
+      kind: assertion
+      fingerprint: d46ab5084b05439e566965cdba78a401daa5e1c9fbca88e69a298d53c563b635
+      answer:
+        holds: true
+      by: generator maker (Claude Opus 5.5)
+      reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers every converted operation and another reviewer accepts it. Claim (judgement, not recorded): adds a metrics listener to Spring Data repositories; under the jdbc profile there is no Spring Data repository (the JDBC repositories are plain @Repository classes), so it wraps nothing the converted operations call.'
+    - id: participant:org.springframework.boot.health.autoconfigure.actuate.endpoint.HealthEndpointConfiguration#healthEndpointGroupMembershipValidator
+      kind: assertion
+      fingerprint: e4dde89aabab91633795ecfbdaeb2a336a3e6bf0f262bee3d9416f9eaacaac11
+      answer:
+        holds: true
+      by: generator maker (Claude Opus 5.5)
+      reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers every converted operation and another reviewer accepts it. Claim (judgement, not recorded): validates the health endpoint''s group membership once every singleton exists; it acts only on the actuator''s health endpoint, which is not converted.'
+    - id: participant:org.springframework.boot.health.autoconfigure.actuate.endpoint.HealthEndpointConfiguration#healthEndpointGroupsBeanPostProcessor
+      kind: assertion
+      fingerprint: 27ce66fa4bb27ade4fb20ad7a335a6248ee61b7ee788144c933b27e3b3d5f114
+      answer:
+        holds: true
+      by: generator maker (Claude Opus 5.5)
+      reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers every converted operation and another reviewer accepts it. Claim (judgement, not recorded): post-processes the actuator''s health endpoint groups bean; it acts on no bean the converted operations use.'
+    - id: participant:org.springframework.boot.hibernate.autoconfigure.HibernateJpaConfiguration#entityManagerFactory
+      kind: assertion
+      fingerprint: 735137f975b9d13acfc6692d893a4f0b687c89992c67a0f481067e26a7a81ef6
+      answer:
+        holds: true
+      by: generator maker (Claude Opus 5.5)
+      reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers every converted operation and another reviewer accepts it. Claim (judgement, not recorded): the JPA EntityManagerFactory''s factory bean; the converted operations touch JDBC alone (the JPA transaction manager is rt/jdbc''s NewJpaTransactionManager, G4), and its product is not reached from their closures.'
+    - id: participant:org.springframework.boot.jdbc.autoconfigure.DataSourceConfiguration$Hikari#jdbcConnectionDetailsHikariBeanPostProcessor
+      kind: assertion
+      fingerprint: 164b2064eead2ce17bfcabfd692878356cde9697e37d9a22c4a1092d124961f7
+      answer:
+        holds: true
+      by: generator maker (Claude Opus 5.5)
+      reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers every converted operation and another reviewer accepts it. Claim (judgement, not recorded): applies JDBC connection details to the Hikari pool; the connection settings come from the same spring.datasource properties rt/jdbc''s data source reads, with no connection-details bean of the application''s.'
+    - id: participant:org.springframework.boot.micrometer.metrics.autoconfigure.MetricsAutoConfiguration#meterRegistryPostProcessor
+      kind: assertion
+      fingerprint: 168e56d2b17140724555e5c2ea3b921821475f91fe9b35b492a80d2f32262694
+      answer:
+        holds: true
+      by: generator maker (Claude Opus 5.5)
+      reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers every converted operation and another reviewer accepts it. Claim (judgement, not recorded): configures meter registries; metrics are not part of a response or of the database state the oracle compares.'
+    - id: participant:org.springframework.boot.micrometer.observation.autoconfigure.ObservationAutoConfiguration#observationRegistryPostProcessor
+      kind: assertion
+      fingerprint: 86c9d87016574e2b9caf9722da7466a4860516b7d180f039c2afb2614872e5fd
+      answer:
+        holds: true
+      by: generator maker (Claude Opus 5.5)
+      reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers every converted operation and another reviewer accepts it. Claim (judgement, not recorded): configures the observation registry; observations are not part of a response or of the database state the oracle compares.'
+    - id: participant:org.springframework.boot.persistence.autoconfigure.PersistenceExceptionTranslationAutoConfiguration#persistenceExceptionTranslationPostProcessor
+      kind: assertion
+      fingerprint: 590ed9da016984962af84ab207e108e5a5561911ca543e6fd630e8fc36fd8e35
+      answer:
+        holds: true
+      by: generator maker (Claude Opus 5.5)
+      reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers every converted operation and another reviewer accepts it. Claim (judgement, not recorded): proxies @Repository beans to translate native persistence exceptions; the JDBC repositories throw Spring''s DataAccessException already (JdbcTemplate and SimpleJdbcInsert translate), which the translation passes through unchanged.'
+    - id: participant:org.springframework.boot.validation.autoconfigure.ValidationAutoConfiguration#methodValidationPostProcessor
+      kind: assertion
+      fingerprint: 4d5384d10203bd985a9b2f93d34f913dec81eb521ad6ea6afac001db991cfdae
+      answer:
+        holds: true
+      by: generator maker (Claude Opus 5.5)
+      reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers every converted operation and another reviewer accepts it. Claim (judgement, not recorded): proxies beans whose class or interfaces are @Validated; the generated OpenAPI interfaces the controllers implement (OwnersApi, VisitsApi and others) are @Validated, so Spring validates the handlers'' parameters as method calls, and Go does not. The claim is that for the requests the suite makes this validation agrees with rt/web''s binding and body validation; it may well be false for an invalid parameter, and the oracle''s cases decide it.'
+    - id: participant:org.springframework.context.annotation.AspectJAutoProxyRegistrar#org.springframework.aop.config.internalAutoProxyCreator
+      kind: assertion
+      fingerprint: fa14e66f53c36c42291b90170ebd68d9b67cd2ae11f30b42dea6bbf2987d0fb0
+      answer:
+        holds: true
+      by: generator maker (Claude Opus 5.5)
+      reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers every converted operation and another reviewer accepts it. Claim (judgement, not recorded): the AspectJ-aware auto-proxy creator applies every advisor bean; the converted operations'' advised methods are @Transactional and method-security ones, which the generated proxies implement (G6), and petclinic has no @Aspect class of its own; the method-validation advisor is the separate assertion above.'
+    - id: participant:org.springframework.data.web.config.ProjectingArgumentResolverRegistrar#projectingArgumentResolverBeanPostProcessor
+      kind: assertion
+      fingerprint: aad8f2863264b104effa6763e894e651e94b7871640a82e94b52a61fb79f7080
+      answer:
+        holds: true
+      by: generator maker (Claude Opus 5.5)
+      reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers every converted operation and another reviewer accepts it. Claim (judgement, not recorded): adds Spring Data''s projecting argument resolver to MVC''s handler adapter; no converted handler takes a projection interface parameter.'
+    - id: participant:org.springframework.security.config.annotation.method.configuration.AuthorizationProxyConfiguration#authorizationProxyFactory
+      kind: assertion
+      fingerprint: 233aa9e262ab3a892976d32403ed2f1f158c8a3e4adcc9e127e7ea3c40f6fb23
+      answer:
+        holds: true
+      by: generator maker (Claude Opus 5.5)
+      reason: 'RISKY, honoured only by -provisional until an oracle report of this build covers every converted operation and another reviewer accepts it. Claim (judgement, not recorded): method security''s authorization proxy factory, initialised once every singleton exists; it serves @AuthorizeReturnObject, which petclinic does not use.'

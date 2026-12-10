@@ -3,115 +3,391 @@
 pilot: reitti
 pinned: c34a69913b2e7567ae0e74980b986c40a59503a1
 walk: >
-  git log from the pin, first parent, skipping merges. A commit is kept
-  when it changes at least one Java file under src/main/java and the diff
-  is a feature or a bug fix. Subjects that say bugfix are bug-fix even
-  when an earlier word-boundary match missed them. One subject says
-  chore and is kept as feature because the diff removes an API.
-  Skipped on the walk from the pin until twenty were kept: 67 merges,
-  3 tests-only, 3 build or config (including the Boot parent bump
-  below), 20 with no main Java (mostly translations), 0 formatting.
+  git log --first-parent --date=short
+  --format='%H%x1f%P%x1f%ad%x1f%s' c34a69913b2e7567ae0e74980b986c40a59503a1.
+  That is the default branch walked backwards from the pin,
+  following only the first parent. A commit is kept when it is
+  not a merge, the diff changes at least one Java file under
+  src/main/java, and the diff is a feature or a bug fix.
+  A subject that says bugfix, hotfix, or fix is bug-fix.
+  Anything else that changes main Java is feature.
+  The walk stops when twenty commits are kept. The pin itself
+  is a merge, so it is the first skip and not one of the twenty.
+  An earlier list ordered commits from merged pull-request
+  branches by timestamp. Those commits are not on this line.
+  Five consecutive pairs in that list were not ancestor and
+  descendant. This list is the first-parent line, so each kept
+  commit is an ancestor of the next.
+linearity: >
+  git merge-base --is-ancestor OLDER NEWER for each of the 19
+  consecutive pairs, oldest first. All 19 exited 0.
 oldest_recipe: same
 recipe_changes:
-  - sha: 99a836c78f
+  - sha: 9220143e960693033455ef688ece0d62e7562a29
     date: 2026-11-15
-    subject: "chore: Bump Spring Boot to 4.1.2"
+    subject: "Merge pull request #1397 from dedicatedcode/1391-feature-request-user-sharing-of-live-location"
     note: >
-      Skipped. It changes no main Java. The parent goes from 4.1.1 to
-      4.1.2. java.version stays 25, finalName stays reitti-app, and the
-      datasource and Redis property names stay the same. The build
-      command and the boot command do not change. The oldest of the
-      twenty is still on 4.1.1. The next kept commit after this bump
-      is 0491bf32.
+      Skipped, because it is a merge. git log -S on pom.xml
+      along --first-parent shows this merge is where the
+      Boot parent becomes 4.1.2. java.version stays 25 and
+      finalName stays reitti-app. The build command and the
+      boot command do not change. The oldest kept commit is
+      still on Boot 4.1.1.
 oldest_boot: >
-  passed. The oldest commit was built with the downloaded Temurin 25
-  JDK and Maven 3.9.11 on the host, because a Docker build of a git
-  worktree fails the git-commit-id plugin (the worktree .git is a file).
-  That is a checkout detail. The pin itself builds in
-  eclipse-temurin:25-jdk. The oldest jar is still target/reitti-app.jar.
-  It booted with the same arguments against a new PostGIS database
-  (imresamu/postgis:17-3.5-alpine, postgis and btree_gist created) and
-  the same Redis. GET /actuator/health returned 200 with status UP.
-  The log said Started ReittiApplication. Boot parent on this commit
-  is 4.1.1.
+  Built and booted with the pinned recipe, unchanged. The build
+  ran in maven:3.9.11-eclipse-temurin-25. The boot ran in
+  eclipse-temurin:25-jdk, after that command created the postgis
+  and btree_gist extensions. PostGIS was on port 25432 and Redis
+  on port 25479. GET /actuator/health returned 200. The jar was
+  target/reitti-app.jar. Nothing else was installed. The Boot
+  parent on this commit is 4.1.1.
 commits:
-  - sha: bf099665231abd1806100309ef46cf501b476fb0
-    date: 2026-11-14
-    subject: "Follow Immich search pagination when loading photos for a date range"
+  - sha: 9339a14048cecf116d2ce90116140c1f14debcbf
+    date: 2026-09-26
+    subject: "1268 feature request handle sparse data better (#1272)"
     kind: feature
-  - sha: e0486e9a007e27a4d898f0cb408bc45fd0811657
-    date: 2026-11-14
-    subject: "feature(#1391) Add latest-location-only sharing option"
-    kind: feature
-  - sha: 7a3a5849e92cbd1e83d515de8a9f5ef9aace6b6f
-    date: 2026-11-15
-    subject: "feature(#1391) Drop pg_trgm dependency and clean up coverage region search"
-    kind: feature
-  - sha: 0491bf32bc55319a1c576183e0c8de7202f4b4d0
-    date: 2026-11-16
-    subject: "feature(#1401) Drop synthetic point storage from raw_location_points"
-    kind: feature
-  - sha: 9b36c80b8c2bc229944b187ebacde76512e21a70
-    date: 2026-11-16
-    subject: "feature(#1401) Drop synthetic point storage from raw_location_points"
-    kind: feature
-  - sha: 80e5b4e8574fde0519494c24b52fdba247870659
-    date: 2026-11-17
-    subject: "bugfix(#1405) Enforce device-token-user auth on GeoJSON export endpoints"
+  - sha: a0f71fd1fb03e32d10599d434400d5e3432a9544
+    date: 2026-09-27
+    subject: "bugfix(#1273) Preserve manually overridden transport modes after trip… (#1274)"
     kind: bug-fix
-  - sha: 2961db12f177754691bc2de5c42bfdcf0dcc3a81
-    date: 2026-11-17
-    subject: "feature(#1407) Add timestampMs to latest location endpoint"
+  - sha: 250df9cd9aebfad609af20880854fad0e30bf476
+    date: 2026-09-28
+    subject: "feature(#1254) Improve H3 cell update efficiency and batch handling (#1275)"
     kind: feature
-  - sha: 53d88b11fcf7746b4b64a171d88d1e19acff8859
-    date: 2026-11-17
-    subject: "chore(#1409) Drop old segmented API responses and related code"
+  - sha: 0b9ac8d314dcbb9ba0c1b68a27daf92d5ba9fbe6
+    date: 2026-10-03
+    subject: "security: per-install remember-me key, SameSite cookies, API tokens limited to /api, no OIDC re-linking (#1284)"
     kind: feature
-  - sha: 10bd1005c75ad59629a41075897b2614232e9d01
-    date: 2026-11-20
-    subject: "feature(#1420) Rewrite anomaly and density processing to stream points in batches"
+  - sha: 15ba631e49789232909618cc3929c9cbfc11294b
+    date: 2026-10-03
+    subject: "Improve latest pr (#1303)"
     kind: feature
-  - sha: c3bb32de743efc09ef7fefa0ce56865d0415bf38
-    date: 2026-11-21
-    subject: "bugfix(#1419) Hide finished child jobs from the parent"
+  - sha: 6363e6380f232fb21aa4cc0a3e505a78bcd507c2
+    date: 2026-10-03
+    subject: "Improve latest pr (#1304)"
+    kind: feature
+  - sha: 3aa3012ed09677c0ae4b75afa84b5efd8ec41e3d
+    date: 2026-10-03
+    subject: "security: setup flow only for local admins without a password (#1286)"
+    kind: feature
+  - sha: eafbdaa7c3f18c1730145d77ac37fa3fe29f6115
+    date: 2026-10-03
+    subject: "Improve latest pr (#1305)"
+    kind: feature
+  - sha: f5eac4bf68978d294bd3df7667e55535a7d80933
+    date: 2026-10-03
+    subject: "Improve latest pr (#1307)"
+    kind: feature
+  - sha: 7c2332b3dbd02565a3e3885c670fc0b1fe32ef74
+    date: 2026-10-08
+    subject: "**security: Incorporate security related PRs ** (#1310)"
+    kind: feature
+  - sha: 6b71643df2e6f6f0cea7ca06e7875bb68a05c0af
+    date: 2026-10-08
+    subject: "feature(#1309) Add Intervals.icu integration tests (#1312)"
+    kind: feature
+  - sha: ca8e2bb7775fb5617a292990416574750b47d0a8
+    date: 2026-10-09
+    subject: "1314 feature request add speed based sparse data detection (#1317)"
+    kind: feature
+  - sha: a65299fe11a8c3d3373bd04fa32a9dc2d3efa17f
+    date: 2026-10-09
+    subject: "feature(#1316) Enhance job metadata filtering and visibility logic (#1318)"
+    kind: feature
+  - sha: c95e837145efba66234283ce412a69f42cde168d
+    date: 2026-10-10
+    subject: "feature(#1315) Improve transportation mode detection (#1319)"
+    kind: feature
+  - sha: 3fcd4db2871954db1e4ca7cf2e2a702fb4510dae
+    date: 2026-10-10
+    subject: "feature(#1320) Add preview failure detection and notification (#1321)"
+    kind: feature
+  - sha: d78b77742bf26b6676996f292da8e725cbe1dd68
+    date: 2026-10-12
+    subject: "hotfix: Allow URL token authentication for API and exempt it from CSRF"
     kind: bug-fix
-  - sha: 08c2a4cb6333475b501b102dac238b2775718450
-    date: 2026-11-23
-    subject: "feature(#1422) Add map extensions framework"
+  - sha: 7183db57e98fe72e9dbd1d7a40675a258ec74d30
+    date: 2026-10-13
+    subject: "cleanup: Exclude synthetic location points in raw location query (#1323)"
     kind: feature
-  - sha: 266a786dd0b238d47efda8f761db59b7bff4a1f7
-    date: 2026-11-24
-    subject: "bugfix(#1427) Fix unable to delete GPS point in edit mode"
-    kind: bug-fix
-  - sha: 7a859ff1836ff983ff87fc0fefb8fb0cb07a7d57
-    date: 2026-11-24
-    subject: "bugfix(#1425) Improve mobile timeline and settings UI"
-    kind: bug-fix
-  - sha: 84da8702b1f08479bd39196f6e403b089d8d52dc
-    date: 2026-11-25
-    subject: "feature(#1422) Accept extension base URLs and per-feature styles"
+  - sha: cd1bd6e3dd66679a6958a2a8a14636f40e05a834
+    date: 2026-10-15
+    subject: "feature(#1282) Upgrade statistics section with enhanced services (#1330)"
     kind: feature
-  - sha: 74029847e05f01fb3d2b4bea06f87fb4be6c61eb
+  - sha: e461102018209a9ae1461597788e6d334395032b
+    date: 2026-10-16
+    subject: "feature(#1331) Use new statistics elements on timeline for >2 weeks o… (#1332)"
+    kind: feature
+  - sha: 9f59851470079152ffc4651fec3f9cca9cad8427
+    date: 2026-10-18
+    subject: "1333 feature request smaller UI changes (#1334)"
+    kind: feature
+skips:
+  - sha: c34a69913b2e7567ae0e74980b986c40a59503a1
+    date: 2026-12-08
+    subject: "Merge pull request #1462 from dedicatedcode/ui-cleanup"
+    reason: "merge"
+  - sha: 4e7be1493ac4de2ddaaf74988909621b64a4d31f
+    date: 2026-12-08
+    subject: "Merge pull request #1398 from dedicatedcode/i18n"
+    reason: "merge"
+  - sha: de22a73f6dd7516cd81d78c6d9cbfdf464631be9
+    date: 2026-12-08
+    subject: "Merge pull request #1460 from dedicatedcode/1457-feature-request-nominatim-geocoder-unnamed-features-still-get-the-full-label-as-place-name-follow-up-to-1452"
+    reason: "merge"
+  - sha: 3f5416a0790c863683c7d022ebcdb3bc56e39392
+    date: 2026-12-08
+    subject: "Merge pull request #1459 from dedicatedcode/1458-bug-historical-visits-and-trips-disappear-for-one-user-while-raw-gps-history-remains-v5131"
+    reason: "merge"
+  - sha: 8163ba197c0fffdc02d1754e0097ae8eb7f7a5ba
+    date: 2026-12-02
+    subject: "Merge pull request #1454 from dedicatedcode/1451-bug-timeline-glow-active-when-hidden"
+    reason: "merge"
+  - sha: 53d8c1920cbd39222692d6cfe269f4fb5d46c2a5
+    date: 2026-12-02
+    subject: "Merge pull request #1453 from dedicatedcode/1452-bug-nominatim-geocoder-place-name-is-the-full-label-whole-address-and-the-language-setting-is-ignored"
+    reason: "merge"
+  - sha: 472193ead114ccba61b2c57ca26c3da4a5aef892
+    date: 2026-12-01
+    subject: "Merge pull request #1449 from dedicatedcode/1445-bug-configure-colota-opens-colota-with-invalid-configuration-no-configuration-data-in-url"
+    reason: "merge"
+  - sha: 1caf8fd3414f950a36a4729fcb6411b0ce70d7e1
+    date: 2026-12-01
+    subject: "Merge pull request #1448 from dedicatedcode/1445-bug-configure-colota-opens-colota-with-invalid-configuration-no-configuration-data-in-url"
+    reason: "merge"
+  - sha: 87d5295841c9b55950d57efb349a680529946a2a
+    date: 2026-12-01
+    subject: "Merge pull request #1447 from dedicatedcode/1444-live-view-mode-overlapping-issue"
+    reason: "merge"
+  - sha: baccf819a1d5e411023998167305dc5a9d310fc1
     date: 2026-11-29
-    subject: "bugfix(#1440) Enforce magic-link access limits"
-    kind: bug-fix
-  - sha: 2794b5bb6c0ba417ac8d09f134ab9ce80ec27ecd
-    date: 2026-12-02
-    subject: "bugfix(#1452) Fix Nominatim place labels and language"
-    kind: bug-fix
-  - sha: 7d614d17cd6866823aa6eb37df3b396e2de17162
-    date: 2026-12-02
-    subject: "bugfix(#1452) Fix Nominatim place labels and language"
-    kind: bug-fix
-  - sha: 998028bf6e7656b8cf9720b967c9d40fdce06b7b
-    date: 2026-12-08
-    subject: "bugfix(#1458) Reprocess historical visits and trips in chunks"
-    kind: bug-fix
-  - sha: e5b01b6f0bc3b72010a2204b74e7b9e665326e95
-    date: 2026-12-08
-    subject: "feature(#1457) Use locality names for unnamed geocoding results"
-    kind: feature
-  - sha: 3754083e6ce2b576a5244be747fa10e99a490ca2
-    date: 2026-12-08
-    subject: "removed the recalc for user method"
-    kind: feature
+    subject: "Merge pull request #1441 from dedicatedcode/1440-magic-links-with-restricted-access-levels-fail-to-display-location-data-http-403-in-v5130"
+    reason: "merge"
+  - sha: 72ad934ad9713d1919128c35722f0b8d97874b36
+    date: 2026-11-27
+    subject: "Merge pull request #1437 from dedicatedcode/fix-idle-recovery-on-extensions"
+    reason: "merge"
+  - sha: f97e5dcd76609b1084f3315ca562173a465d4884
+    date: 2026-11-27
+    subject: "Merge pull request #1436 from dedicatedcode/1435-bug-timeline-ui-is-broken-on-mobile-when-displaying-weeks"
+    reason: "merge"
+  - sha: 09f4788d91ac834ee00515e7b6e0f9a5d8970ec7
+    date: 2026-11-26
+    subject: "Merge pull request #1434 from dedicatedcode/improve-extensions"
+    reason: "merge"
+  - sha: 275ad3dd83e4f61d25107b8a871622634b576d73
+    date: 2026-11-26
+    subject: "Merge pull request #1433 from dedicatedcode/1432-bug-reitti-tile-cache-throws-404"
+    reason: "merge"
+  - sha: 5afdec226ab76050fd30921c342d83df40112260
+    date: 2026-11-26
+    subject: "Merge pull request #1431 from dedicatedcode/extensions"
+    reason: "merge"
+  - sha: 838554ae35c0f22acdfdb2aa4fb030ab362e851f
+    date: 2026-11-24
+    subject: "Merge pull request #1429 from dedicatedcode/1425-bug-on-location-timeline-doesnt-properly-work-on-mobile"
+    reason: "merge"
+  - sha: 71ff83dd22d611b9a6522e0bda3cf71bab8c277e
+    date: 2026-11-24
+    subject: "Merge pull request #1428 from dedicatedcode/1427-bug-unable-to-delete-gps-point-in-edit-mode"
+    reason: "merge"
+  - sha: b07af2ecad41dd86b47497a3fe02b32c2ba0c363
+    date: 2026-11-21
+    subject: "Merge pull request #1422 from dedicatedcode/1420-feature-request-project-j5"
+    reason: "merge"
+  - sha: a1c154e5d7ac632e6dc8461d3aadf4d265f23ff1
+    date: 2026-11-20
+    subject: "Merge pull request #1421 from dedicatedcode/1420-feature-request-project-j5"
+    reason: "merge"
+  - sha: 403360ecff9a515706f09e5f0102c846356189b8
+    date: 2026-11-19
+    subject: "Merge pull request #1417 from dedicatedcode/1416-upgrade-nginx-for-tiles-cache"
+    reason: "merge"
+  - sha: 495049b388cc2090bbe92028f31ccfd4e730be0c
+    date: 2026-11-18
+    subject: "Merge pull request #1414 from dedicatedcode/1413-bug-notification-dialog-is-broken-on-mobile"
+    reason: "merge"
+  - sha: f520b0b087911a120ee69aaa370d0b9100b7e1f2
+    date: 2026-11-17
+    subject: "Merge pull request #1411 from dedicatedcode/1402-feature-request-when-selecting-a-trip-hide-all-other-transportation-mode-pills"
+    reason: "merge"
+  - sha: aecce412358631f1fe378c2ad0d7a28ffaa915ba
+    date: 2026-11-17
+    subject: "Merge pull request #1410 from dedicatedcode/1409-chore-drop-old-segmented-api-responses-and-the-code"
+    reason: "merge"
+  - sha: f653d20e3572f538da690021fb318461a6fd5c8d
+    date: 2026-11-17
+    subject: "Merge pull request #1408 from dedicatedcode/1407-feature-request-add-timestampms-to-latest-location-endpoint"
+    reason: "merge"
+  - sha: a2deb9e3d11d246de215ba5030f0263cb793145a
+    date: 2026-11-17
+    subject: "Merge pull request #1406 from dedicatedcode/1405-bug-geojson-api-endpoint-does-not-enforce-devicetokenuser"
+    reason: "merge"
+  - sha: 9b22109066ac7f782c318e58f37a6e0de0585799
+    date: 2026-11-16
+    subject: "Merge pull request #1403 from dedicatedcode/1401-feature-request-drop-synthetic-point-storage"
+    reason: "merge"
+  - sha: df53003e2292e03774971da528f4fa73d7723a77
+    date: 2026-11-15
+    subject: "Merge pull request #1396 from dedicatedcode/i18n"
+    reason: "merge"
+  - sha: 9220143e960693033455ef688ece0d62e7562a29
+    date: 2026-11-15
+    subject: "Merge pull request #1397 from dedicatedcode/1391-feature-request-user-sharing-of-live-location"
+    reason: "merge"
+  - sha: 26a3b52a8764f26a0ef241b25f23e91b5617c9a9
+    date: 2026-11-14
+    subject: "Merge pull request #1389 from dedicatedcode/i18n"
+    reason: "merge"
+  - sha: 7413ae2c4a3d73d03a70cb62c048a12f854b7dcb
+    date: 2026-11-14
+    subject: "Merge pull request #1395 from dedicatedcode/1391-feature-request-user-sharing-of-live-location"
+    reason: "merge"
+  - sha: 726dc59de4f134d3430a0b33325729718fe6b220
+    date: 2026-11-14
+    subject: "Merge pull request #1394 from dedicatedcode/cleanup"
+    reason: "merge"
+  - sha: 58a7cb1cce0462871ef9d01143223f5045bb1ca1
+    date: 2026-11-14
+    subject: "Merge pull request #1393 from dedicatedcode/1381-feature-request-additional-statistics-views-for-coverage-data-passport-view"
+    reason: "merge"
+  - sha: c7a00e16c524d7f79ca903a6858b273218ddbcdb
+    date: 2026-11-12
+    subject: "Merge pull request #1392 from svenimvan/immich-search-pagination"
+    reason: "merge"
+  - sha: 52cec03abbc4f8aed044d623e1d8e3a1964e3538
+    date: 2026-11-11
+    subject: "Merge pull request #1361 from dedicatedcode/i18n"
+    reason: "merge"
+  - sha: 36d32743b4ab8f605799b4ed53967726cb651422
+    date: 2026-11-10
+    subject: "Merge pull request #1388 from sergeich/bugfix/shared-user-overview-range"
+    reason: "merge"
+  - sha: 59fbfa039a7e619252a28239683bd180ae6ba45b
+    date: 2026-11-06
+    subject: "Merge pull request #1385 from dedicatedcode/720-feature-request-tracking-stopped-notifications"
+    reason: "merge"
+  - sha: 686146c963be063f802fd4ddd8a55a6d9a4fba30
+    date: 2026-11-06
+    subject: "Merge pull request #1384 from sergeich/bugfix/place-type-on-create"
+    reason: "merge"
+  - sha: f3ddac595365526871b6104558c0d49d1ad332a6
+    date: 2026-11-06
+    subject: "Merge pull request #1383 from dedicatedcode/fix-memory-access-for-shared-tokens"
+    reason: "merge"
+  - sha: 5b94ceb3733e10e02f9f36b8f2e9998e99a72102
+    date: 2026-11-06
+    subject: "Merge pull request #1380 from dedicatedcode/1343-feature-request-center-the-user-when-in-live-mode"
+    reason: "merge"
+  - sha: 8158e681247d88adb9657013249737b7b197d981
+    date: 2026-11-05
+    subject: "Merge pull request #1379 from sergeich/bugfix/edit-user-last-admin-check"
+    reason: "merge"
+  - sha: 56441b474868d44cffbfce536fa9a003092e54fd
+    date: 2026-11-05
+    subject: "Merge pull request #1377 from sergeich/bugfix/delete-user-device-references"
+    reason: "merge"
+  - sha: b9099546559439f80021cfbfa3c61e0a89b6a9e4
+    date: 2026-11-05
+    subject: "Merge pull request #1374 from dedicatedcode/1370-geojson-api-import-answers-pointsscheduled-null-on-success-pointsimported-vs-pointsreceived"
+    reason: "merge"
+  - sha: 35ab8f80bff73a82f6d2bb4c1dcaf492530988e0
+    date: 2026-11-05
+    subject: "Merge pull request #1373 from dedicatedcode/1370-geojson-api-import-answers-pointsscheduled-null-on-success-pointsimported-vs-pointsreceived"
+    reason: "merge"
+  - sha: fc5b25853d13ff795a547ad7c071f48d2977df93
+    date: 2026-11-05
+    subject: "Merge pull request #1372 from sergeich/bugfix/nominatim-geocodejson"
+    reason: "merge"
+  - sha: ba0cbd0261899669dc633fd5edef78588c126020
+    date: 2026-11-05
+    subject: "Merge pull request #1369 from dedicatedcode/update-trip-classification"
+    reason: "merge"
+  - sha: bb2386ebdc91f6979bc1fbdd9948aa02ead65566
+    date: 2026-11-04
+    subject: "Merge pull request #1368 from dedicatedcode/1364-bug-tracks-and-points-drift-while-panning-when-terrain-is-enabled-2d-and-3d-regression-of-1171"
+    reason: "merge"
+  - sha: 0f4d9cacea7ac0fe55f123e6a21e6f212689e33d
+    date: 2026-11-04
+    subject: "Merge pull request #1363 from sergeich/perf/point-stream-row-value-keyset"
+    reason: "merge"
+  - sha: 23e864a6150d39b2de2c252990f3a833a123d99e
+    date: 2026-11-04
+    subject: "Merge pull request #1366 from dedicatedcode/1365-bug-geocoding-service-language-field-is-not-saved-and-lang-parameter-is-not-added-to-request-url-geoapify"
+    reason: "merge"
+  - sha: b231ae5ad63b72cf7728f9db8ac98637a7b77797
+    date: 2026-11-03
+    subject: "Merge pull request #1355 from dedicatedcode/i18n"
+    reason: "merge"
+  - sha: 69e396300623aeecb8258683218139881c3cbcb5
+    date: 2026-11-02
+    subject: "Merge pull request #1360 from dedicatedcode/1359-bug-magic-link-access-gives-403"
+    reason: "merge"
+  - sha: 98634609527b41692a74d1a0b4dfafded4d4943f
+    date: 2026-11-01
+    subject: "Merge pull request #1357 from dedicatedcode/1356-bug-map-styles-break-the-map-invalid-raster-style-input-type"
+    reason: "merge"
+  - sha: 6df66841857cd178121a86b821882e4be7a6393a
+    date: 2026-10-30
+    subject: "Merge pull request #1349 from dedicatedcode/i18n"
+    reason: "merge"
+  - sha: 7b7e8c165409689715a9e0ab19f3c0ec2388e240
+    date: 2026-10-30
+    subject: "Merge pull request #1354 from dedicatedcode/1353-feature-request-add-notifications"
+    reason: "merge"
+  - sha: 29fe653967cbdb7220e3f1656232aba633304ad9
+    date: 2026-10-24
+    subject: "Merge pull request #1350 from dedicatedcode/1348-bug-workbench-patching-a-device-onto-the-timeline-uses-an-empty-1970-time-range-patchdto-accessors-not-bound-by-jackson-3"
+    reason: "merge"
+  - sha: 35eda58fa8c775619cc0254d31fbd0f61fc27386
+    date: 2026-10-24
+    subject: "Merge pull request #1335 from dedicatedcode/i18n"
+    reason: "merge"
+  - sha: e26596d31aad845b3f6e8e32a8189fe3c4f68b47
+    date: 2026-10-22
+    subject: "Merge pull request #1347 from dedicatedcode/update-docs"
+    reason: "merge"
+  - sha: 9f279445b7bafb5c74f929e0330ab35a599c30d3
+    date: 2026-10-21
+    subject: "Merge pull request #1344 from dedicatedcode/1336-feature-request-fine-tune-statistics"
+    reason: "merge"
+  - sha: 02fd74ea6c61e282edf6d73f35e042b6abeb2ca2
+    date: 2026-10-21
+    subject: "Merge pull request #1342 from dedicatedcode/1340-security-memory-image-upload-retains-html-extension-and-echoes-it-inline-as-texthtml-leading-to-same-origin-stored-xss"
+    reason: "merge"
+  - sha: ed899d2b781748c866a9c2fb293c1eac4ccf4607
+    date: 2026-10-21
+    subject: "Merge pull request #1341 from dedicatedcode/1337-duplicate-base_path-issue"
+    reason: "merge"
+  - sha: 5c18cf525652af4956a39d55a0103c4893a0bc3b
+    date: 2026-10-20
+    subject: "Merge pull request #1339 from dedicatedcode/1338-security-reitti-memory-resource-object-level-authorization-missing-bola-magic-link-scope-bypass-and-cross-user-photo-read"
+    reason: "merge"
+  - sha: 74188fd108f328de279ce1af0959a38ac16a81ec
+    date: 2026-10-19
+    subject: "Merge pull request #1324 from dedicatedcode/i18n"
+    reason: "merge"
+  - sha: 6c8630c5bdfc8964e99b8eb7c2b2a87a227a351a
+    date: 2026-10-14
+    subject: "bugfix(#1325) Ensure box-select only targets points within the select… (#1326)"
+    reason: "no main Java"
+  - sha: 25e5f2a24d3980ab539ba3d54cbdc65f1abc96f0
+    date: 2026-10-14
+    subject: "Translations update from Hosted Weblate (#1322)"
+    reason: "no main Java (translation)"
+  - sha: 01ed52c7e3db1e996615fada447aec87f550ee19
+    date: 2026-10-12
+    subject: "Translations update from Hosted Weblate (#1302)"
+    reason: "no main Java (translation)"
+  - sha: 9cb448e51e43ae2577fcbbe084bc8cac3d1d50dd
+    date: 2026-10-08
+    subject: "feature(#1306) Remove animation from avatar bubble on the map (#1313)"
+    reason: "no main Java"
+  - sha: a4d4e63d8d359f44933e4b0ece495c044469e7c1
+    date: 2026-10-03
+    subject: "Translations update from Hosted Weblate (#1266)"
+    reason: "no main Java (translation)"
+  - sha: 56061ab1ec1c9f55ff1794cbe5770e33a0fba24d
+    date: 2026-09-29
+    subject: "Add Patreon funding model to FUNDING.yml (#1278)"
+    reason: "documentation"

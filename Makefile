@@ -125,16 +125,17 @@ census:
 	go build -o bin/jago ./cmd/jago
 	bin/jago census -corpus corpus/corpus.yaml -work $(CENSUS_WORK) -o docs/census
 
-# --- pilot reference (target T10; see corpus/pilot/README.md) ----------
+# --- spring-petclinic-rest reference (see corpus/suites/spring-petclinic-rest/README.md)
 # Rebuilds spring-petclinic-rest at the frozen revision under scratch,
 # with a private Maven cache, then re-records the JVM reference:
 # record, noise from two control runs, and three fresh-JVM replays.
-# Long: cv -d -pool default -label pilot-reference pilot-reference.
+# This service is not the pilot. The pilot is reitti.
+# Long: cv -d -pool default -label petclinic-rest-reference petclinic-rest-reference.
 PILOT_REV := 476026ae8bc519b197bc70d55f936b3c6449972d
 PILOT_REPO := https://github.com/spring-petclinic/spring-petclinic-rest
 PILOT_JAR_NAME := spring-petclinic-rest-4.0.2.jar
 
-.PHONY: pilot-jar pilot-reference
+.PHONY: pilot-jar petclinic-rest-reference
 
 pilot-jar:
 	root="$$(scratch-root)/jago-clerk-pilot"; \
@@ -149,18 +150,18 @@ pilot-jar:
 	cd "$$root" && chmod +x mvnw && ./mvnw -B -DskipTests package -Dmaven.repo.local="$$JAGO_CACHE/m2" && \
 	test -f "$$root/target/$(PILOT_JAR_NAME)"
 
-pilot-reference: pilot-jar oracle-bin
+petclinic-rest-reference: pilot-jar oracle-bin
 	root="$$(scratch-root)/jago-clerk-pilot"; \
 	export JAVA_HOME="$$(/usr/libexec/java_home -v 21)"; \
 	export PILOT_JAR="$$root/target/$(PILOT_JAR_NAME)"; \
 	test -f "$$PILOT_JAR"; \
-	$(ORACLE_BIN) record --suite corpus/pilot/suite.yaml --stand corpus/pilot/stand-jvm.yaml --out corpus/pilot/reference; \
-	$(ORACLE_BIN) noise --suite corpus/pilot/suite.yaml --stand corpus/pilot/stand-jvm.yaml --ref corpus/pilot/reference --out corpus/pilot/reference/noise.json --controls 2; \
-	rm -rf corpus/pilot/reference/noise.json.controls; \
-	mkdir -p corpus/pilot/reports; \
-	$(ORACLE_BIN) replay --suite corpus/pilot/suite.yaml --stand corpus/pilot/stand-jvm.yaml --ref corpus/pilot/reference --noise corpus/pilot/reference/noise.json --report corpus/pilot/reports/replay-1.json; \
-	rm -rf corpus/pilot/reports/replay-1.json.recording; \
-	$(ORACLE_BIN) replay --suite corpus/pilot/suite.yaml --stand corpus/pilot/stand-jvm.yaml --ref corpus/pilot/reference --noise corpus/pilot/reference/noise.json --report corpus/pilot/reports/replay-2.json; \
-	rm -rf corpus/pilot/reports/replay-2.json.recording; \
-	$(ORACLE_BIN) replay --suite corpus/pilot/suite.yaml --stand corpus/pilot/stand-jvm.yaml --ref corpus/pilot/reference --noise corpus/pilot/reference/noise.json --report corpus/pilot/reports/replay-3.json; \
-	rm -rf corpus/pilot/reports/replay-3.json.recording
+	$(ORACLE_BIN) record --suite corpus/suites/spring-petclinic-rest/suite.yaml --stand corpus/suites/spring-petclinic-rest/stand-jvm.yaml --out corpus/suites/spring-petclinic-rest/reference; \
+	$(ORACLE_BIN) noise --suite corpus/suites/spring-petclinic-rest/suite.yaml --stand corpus/suites/spring-petclinic-rest/stand-jvm.yaml --ref corpus/suites/spring-petclinic-rest/reference --out corpus/suites/spring-petclinic-rest/reference/noise.json --controls 2; \
+	rm -rf corpus/suites/spring-petclinic-rest/reference/noise.json.controls; \
+	mkdir -p corpus/suites/spring-petclinic-rest/reports; \
+	$(ORACLE_BIN) replay --suite corpus/suites/spring-petclinic-rest/suite.yaml --stand corpus/suites/spring-petclinic-rest/stand-jvm.yaml --ref corpus/suites/spring-petclinic-rest/reference --noise corpus/suites/spring-petclinic-rest/reference/noise.json --report corpus/suites/spring-petclinic-rest/reports/replay-1.json; \
+	rm -rf corpus/suites/spring-petclinic-rest/reports/replay-1.json.recording; \
+	$(ORACLE_BIN) replay --suite corpus/suites/spring-petclinic-rest/suite.yaml --stand corpus/suites/spring-petclinic-rest/stand-jvm.yaml --ref corpus/suites/spring-petclinic-rest/reference --noise corpus/suites/spring-petclinic-rest/reference/noise.json --report corpus/suites/spring-petclinic-rest/reports/replay-2.json; \
+	rm -rf corpus/suites/spring-petclinic-rest/reports/replay-2.json.recording; \
+	$(ORACLE_BIN) replay --suite corpus/suites/spring-petclinic-rest/suite.yaml --stand corpus/suites/spring-petclinic-rest/stand-jvm.yaml --ref corpus/suites/spring-petclinic-rest/reference --noise corpus/suites/spring-petclinic-rest/reference/noise.json --report corpus/suites/spring-petclinic-rest/reports/replay-3.json; \
+	rm -rf corpus/suites/spring-petclinic-rest/reports/replay-3.json.recording

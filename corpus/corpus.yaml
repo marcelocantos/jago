@@ -21,6 +21,8 @@ services:
       build_image: ""
       build: |
         test -n "$JAGO_CACHE"
+        JAVA_HOME="$(/usr/libexec/java_home -v 21)"
+        export JAVA_HOME
         chmod +x mvnw
         ./mvnw -B -DskipTests package -Dmaven.repo.local="$JAGO_CACHE/m2"
       jar: target/spring-petclinic-rest-4.0.2.jar
@@ -36,10 +38,13 @@ services:
             POSTGRES_DB: petclinic
       boot:
         command: |
+          # The host java on PATH is not Temurin 21. POSTGRES_* are the
+          # environment of the java process, not shell variables.
+          JAVA_HOME="$(/usr/libexec/java_home -v 21)"
           POSTGRES_URL=jdbc:postgresql://127.0.0.1:15433/petclinic \
           POSTGRES_USER=petclinic \
           POSTGRES_PASS=petclinic \
-          java -jar target/spring-petclinic-rest-4.0.2.jar \
+          "$JAVA_HOME/bin/java" -jar target/spring-petclinic-rest-4.0.2.jar \
             --spring.profiles.active=postgres,jdbc \
             --petclinic.security.enable=true \
             --spring.docker.compose.enabled=false \
@@ -113,7 +118,8 @@ services:
           port: "16379:6379"
       boot:
         command: |
-          java -jar mall-admin/target/mall-admin-1.0-SNAPSHOT.jar --server.port=18082 \
+          JAVA_HOME="$(/usr/libexec/java_home -v 21)"
+          "$JAVA_HOME/bin/java" -jar mall-admin/target/mall-admin-1.0-SNAPSHOT.jar --server.port=18082 \
             --spring.datasource.url="jdbc:mysql://127.0.0.1:13306/mall?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true" \
             --spring.datasource.username=root \
             --spring.datasource.password=clerk \
@@ -178,7 +184,8 @@ services:
           port: "5673:5672"
       boot:
         command: |
-          java -jar mall-portal/target/mall-portal-1.0-SNAPSHOT.jar --server.port=18088 --spring.profiles.active=dev \
+          JAVA_HOME="$(/usr/libexec/java_home -v 21)"
+          "$JAVA_HOME/bin/java" -jar mall-portal/target/mall-portal-1.0-SNAPSHOT.jar --server.port=18088 --spring.profiles.active=dev \
             --spring.datasource.url="jdbc:mysql://127.0.0.1:13306/mall?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true" \
             --spring.datasource.username=root \
             --spring.datasource.password=clerk \
@@ -236,6 +243,8 @@ services:
       build_image: ""
       build: |
         test -n "$JAGO_CACHE"
+        JAVA_HOME="$(/usr/libexec/java_home -v 21)"
+        export JAVA_HOME
         chmod +x mvnw
         ./mvnw -B -DskipTests package -Dmaven.repo.local="$JAGO_CACHE/m2"
       jar: target/spring-petclinic-4.0.0-SNAPSHOT.jar
@@ -243,7 +252,9 @@ services:
         - src/main/java
       dependencies: []
       boot:
-        command: java -jar target/spring-petclinic-4.0.0-SNAPSHOT.jar --server.port=18081
+        command: |
+          JAVA_HOME="$(/usr/libexec/java_home -v 21)"
+          "$JAVA_HOME/bin/java" -jar target/spring-petclinic-4.0.0-SNAPSHOT.jar --server.port=18081
       ready:
         url: http://127.0.0.1:18081/actuator/health
         status: 200
@@ -352,12 +363,15 @@ services:
       build_image: ""
       build: |
         test -n "$JAGO_CACHE"
+        JAVA_HOME="$(/usr/libexec/java_home -v 21)"
+        export JAVA_HOME
         chmod +x mvnw
         ./mvnw -B -Prelease-nacos -Dmaven.test.skip=true -DskipTests install -Dmaven.repo.local="$JAGO_CACHE/m2"
         rm -rf "$JAGO_CACHE/nacos-dist"
         mkdir -p "$JAGO_CACHE/nacos-dist"
         tar -C "$JAGO_CACHE/nacos-dist" -xzf distribution/target/nacos-server-3.3.1.tar.gz
-      jar: distribution/target/nacos-server-3.3.1.tar.gz
+        test -f "$JAGO_CACHE/nacos-dist/nacos/target/nacos-server.jar"
+      jar: $JAGO_CACHE/nacos-dist/nacos/target/nacos-server.jar
       source_roots:
         - console/src/main/java
         - config/src/main/java
@@ -368,30 +382,49 @@ services:
           port: "13306:3306"
           env:
             MYSQL_ROOT_PASSWORD: clerk
-          init: conf/mysql-schema.sql
+          init: $JAGO_CACHE/nacos-dist/nacos/conf/mysql-schema.sql
           database: nacos
-          note: The schema file is inside the unpacked distribution, at conf/mysql-schema.sql. Create the database before importing.
+          note: The schema file is inside the unpacked distribution, beside the jar's directory. Create the database before importing. The distribution loads plugins from plugins/ beside target/.
       boot:
         command: |
-          # $DIST is the unpacked nacos/ directory from the tarball above.
-          # On JDK 21, move the Derby engine jars out of plugins/ or the
-          # process dies with a sealed-package error. Leave
-          # nacos-datasource-plugin-derby-3.3.1.jar in plugins/.
+          # The runnable jar is $DIST/target/nacos-server.jar. The
+          # distribution loads plugins from $DIST/plugins, the directory
+          # beside target/. startup.sh passes that directory as
+          # -Dloader.path. On JDK 21, move the Derby engine jars out of
+          # plugins/ or the process dies with a sealed-package error.
+          # Leave nacos-datasource-plugin-derby-3.3.1.jar in plugins/.
+          DIST="$JAGO_CACHE/nacos-dist/nacos"
+          JAVA_HOME="$(/usr/libexec/java_home -v 21)"
+          export JAVA_HOME
+          export PATH="$JAVA_HOME/bin:$PATH"
+          test -f "$DIST/target/nacos-server.jar"
           mkdir -p "$DIST/plugins-disabled"
           find "$DIST/plugins" -maxdepth 1 -type f \( -name 'derby-*.jar' -o -name 'derbyshared-*.jar' -o -name 'derbytools-*.jar' \) -exec mv {} "$DIST/plugins-disabled/" \;
-          # Fill the empty startup properties. The token value below is the
+          # Fill the empty startup properties. The token value is the
           # example already present in the project's application.properties.
-          # Then start in standalone mode on the host JDK 21. The JDBC URL
-          # uses 127.0.0.1 because the process is on the host.
-          #   nacos.plugin.auth.nacos.token.secret.key=VGhpc0lzTXlDdXN0b21TZWNyZXRLZXkwMTIzNDU2Nzg=
-          #   nacos.core.auth.server.identity.key=serverIdentity
-          #   nacos.core.auth.server.identity.value=security
-          #   nacos.server.main.port=18848
-          #   spring.sql.init.platform=mysql
-          #   nacos.plugin.datasource.db.num=1
-          #   nacos.plugin.datasource.db.url.0=jdbc:mysql://127.0.0.1:13306/nacos?characterEncoding=utf8&connectTimeout=1000&socketTimeout=3000&autoReconnect=true&useUnicode=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
-          #   nacos.plugin.datasource.db.user=root
-          #   nacos.plugin.datasource.db.password=clerk
+          # Then start in standalone mode on Temurin 21. The JDBC URL uses
+          # 127.0.0.1 because the process is on the host.
+          conf="$DIST/conf/application.properties"
+          python3 - "$conf" << 'PY'
+          import sys
+          path = sys.argv[1]
+          text = open(path).read().splitlines()
+          repl = {
+              "nacos.core.auth.server.identity.key=": "nacos.core.auth.server.identity.key=serverIdentity",
+              "nacos.core.auth.server.identity.value=": "nacos.core.auth.server.identity.value=security",
+              "nacos.plugin.auth.nacos.token.secret.key=": "nacos.plugin.auth.nacos.token.secret.key=VGhpc0lzTXlDdXN0b21TZWNyZXRLZXkwMTIzNDU2Nzg=",
+              "nacos.server.main.port=8848": "nacos.server.main.port=18848",
+          }
+          out = [repl.get(line, line) for line in text]
+          out += [
+              "spring.sql.init.platform=mysql",
+              "nacos.plugin.datasource.db.num=1",
+              "nacos.plugin.datasource.db.url.0=jdbc:mysql://127.0.0.1:13306/nacos?characterEncoding=utf8&connectTimeout=1000&socketTimeout=3000&autoReconnect=true&useUnicode=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true",
+              "nacos.plugin.datasource.db.user=root",
+              "nacos.plugin.datasource.db.password=clerk",
+          ]
+          open(path, "w").write("\n".join(out) + "\n")
+          PY
           ( cd "$DIST" && bash bin/startup.sh -m standalone )
       ready:
         url: http://127.0.0.1:18848/nacos/
@@ -416,59 +449,9 @@ services:
       messaging: false
     build_tool: maven
     jdk: 17
-    held_out: false
-    recipe:
-      subdir: jeecg-boot
-      build_image: maven:3.9.9-eclipse-temurin-17
-      build: |
-        test -n "$JAGO_CACHE"
-        docker run --rm --label jago-clerk=1 \
-          -v "$PWD":/src -v "$JAGO_CACHE/m2":/root/.m2 -w /src \
-          maven:3.9.9-eclipse-temurin-17 \
-          mvn -B -DskipTests -pl jeecg-module-system/jeecg-system-start -am package -Dmaven.repo.local=/root/.m2
-      jar: jeecg-module-system/jeecg-system-start/target/jeecg-system-start-3.9.6.jar
-      source_roots:
-        - jeecg-module-system/jeecg-system-start/src/main/java
-        - jeecg-module-system/jeecg-system-biz/src/main/java
-        - jeecg-boot-base-core/src/main/java
-      dependencies:
-        - name: mysql
-          image: mysql:8.4
-          port: "13306:3306"
-          env:
-            MYSQL_ROOT_PASSWORD: clerk
-          init: db/jeecgboot-mysql-5.7.sql
-          database: jeecg-boot
-        - name: redis
-          image: redis:7-alpine
-          port: "16379:6379"
-      boot:
-        command: |
-          docker run --rm --label jago-clerk=1 -p 18086:8080 \
-            -v "$PWD/jeecg-module-system/jeecg-system-start/target/jeecg-system-start-3.9.6.jar":/app/app.jar \
-            eclipse-temurin:17-jre \
-            java -jar /app/app.jar --spring.profiles.active=dev \
-            --spring.quartz.auto-startup=false \
-            --spring.datasource.dynamic.datasource.master.url="jdbc:mysql://host.docker.internal:13306/jeecg-boot?characterEncoding=UTF-8&useUnicode=true&useSSL=false&tinyInt1isBit=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai" \
-            --spring.datasource.dynamic.datasource.master.username=root \
-            --spring.datasource.dynamic.datasource.master.password=clerk \
-            --spring.data.redis.host=host.docker.internal \
-            --spring.data.redis.port=16379 \
-            --spring.data.redis.password=
-      ready:
-        url: http://127.0.0.1:18086/jeecg-boot/doc.html
-        status: 200
-      reference_configs:
-        - name: dev
-          files:
-            - jeecg-module-system/jeecg-system-start/src/main/resources/application-dev.yml
-          note: The profile this boot used. Quartz auto-startup was turned off because the imported SQL has no QRTZ_LOCKS table. The context path is /jeecg-boot.
-        - name: postgresql
-          files:
-            - jeecg-module-system/jeecg-system-start/src/main/resources/application-postgresql.yml
-        - name: prod
-          files:
-            - jeecg-module-system/jeecg-system-start/src/main/resources/application-prod.yml
+    held_out: true
+
+
   - name: litemall
     family: litemall
     repo: https://github.com/linlinjava/litemall
@@ -543,7 +526,39 @@ services:
       messaging: false
     build_tool: maven
     jdk: 21
-    held_out: true
+    held_out: false
+    recipe:
+      subdir: .
+      build_image: maven:3.9.9-eclipse-temurin-21
+      build: |
+        test -n "$JAGO_CACHE"
+        docker run --rm --label jago-clerk=1 \
+          -v "$PWD":/src -v "$JAGO_CACHE/m2":/root/.m2 -w /src \
+          maven:3.9.9-eclipse-temurin-21 \
+          mvn -B -DskipTests -pl server -am package -Dmaven.repo.local=/root/.m2
+      jar: server/target/kkFileView-5.0.3.jar
+      source_roots:
+        - server/src/main/java
+      dependencies: []
+      boot:
+        command: |
+          # The host java on PATH is not Temurin 21.
+          JAVA_HOME="$(/usr/libexec/java_home -v 21)"
+          # LibreOffice must already be installed at
+          # /Applications/LibreOffice.app. A Linux JRE container did not
+          # stay up. After the ready check, stop the headless soffice
+          # processes this boot starts.
+          "$JAVA_HOME/bin/java" -jar server/target/kkFileView-5.0.3.jar --server.port=18089
+      ready:
+        url: http://127.0.0.1:18089/
+        status: 200
+      reference_configs:
+        - name: server
+          files:
+            - server/src/main/config/application.properties
+          note: The shipped server configuration. This boot overrode the port.
+        - name: host-jdk
+          note: The verified boot used the host Temurin 21 JDK, selected with /usr/libexec/java_home -v 21, not a container JRE.
   - name: novel
     family: novel
     repo: https://github.com/201206030/novel
@@ -557,56 +572,9 @@ services:
       messaging: true
     build_tool: maven
     jdk: 21
-    held_out: false
-    recipe:
-      subdir: .
-      build_image: ""
-      build: |
-        test -n "$JAGO_CACHE"
-        chmod +x mvnw
-        ./mvnw -B -DskipTests package -Dmaven.repo.local="$JAGO_CACHE/m2"
-      jar: target/novel-3.5.1-SNAPSHOT.jar
-      source_roots:
-        - src/main/java
-      dependencies:
-        - name: mysql
-          image: mysql:8.4
-          port: "13306:3306"
-          env:
-            MYSQL_ROOT_PASSWORD: clerk
-          database: novel
-        - name: redis
-          image: redis:7-alpine
-          port: "16380:6379"
-          env:
-            REDIS_PASSWORD: test123456
-          note: Start Redis with requirepass test123456. An empty password does not override the shipped value.
-      boot:
-        command: |
-          AI_API_KEY=dummy-clerk-not-a-real-key \
-          java -jar target/novel-3.5.1-SNAPSHOT.jar --server.port=18087 \
-            --spring.datasource.url="jdbc:mysql://127.0.0.1:13306/novel?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true" \
-            --spring.datasource.username=root \
-            --spring.datasource.password=clerk \
-            --spring.data.redis.host=127.0.0.1 \
-            --spring.data.redis.port=16380 \
-            --spring.data.redis.password=test123456 \
-            --spring.elasticsearch.enabled=false \
-            --spring.shardingsphere.enabled=false \
-            --spring.amqp.enabled=false \
-            --spring.ai.openai.api-key=dummy-clerk-not-a-real-key
-      ready:
-        url: http://127.0.0.1:18087/actuator/health
-        status: 401
-      reference_configs:
-        - name: shipped
-          files:
-            - src/main/resources/application.yml
-          note: An empty AI_API_KEY fails bean creation. The verified boot set a non-empty dummy and left AMQP, Elasticsearch, and ShardingSphere off. Messaging is true because the application has a Rabbit listener and a producer. This refreeze did not boot it again with a broker. Security is true because the application configures a SecurityFilterChain.
-        - name: amqp-on
-          files:
-            - src/main/resources/application.yml
-          note: Two earlier boots with AMQP enabled reached HTTP 401 and did not open a broker connection. The messaging boolean follows the application code, not that boot.
+    held_out: true
+
+
   - name: eladmin
     family: eladmin
     repo: https://github.com/elunez/eladmin
@@ -687,14 +655,14 @@ services:
     pilot: true
     recipe:
       subdir: .
-      build_image: eclipse-temurin:25-jdk
+      build_image: maven:3.9.11-eclipse-temurin-25
       build: |
         test -n "$JAGO_CACHE"
-        # The image has a JDK and no Maven. Unpack Maven 3.9.11 at $JAGO_CACHE/maven.
+        # The image supplies Maven and JDK 25. Nothing is unpacked beforehand.
         docker run --rm --label jago-clerk=1 \
-          -v "$PWD":/src -v "$JAGO_CACHE/m2":/root/.m2 -v "$JAGO_CACHE/maven":/opt/maven -w /src \
-          eclipse-temurin:25-jdk \
-          /opt/maven/bin/mvn -B -DskipTests package -Dmaven.repo.local=/root/.m2
+          -v "$PWD":/src -v "$JAGO_CACHE/m2":/root/.m2 -w /src \
+          maven:3.9.11-eclipse-temurin-25 \
+          mvn -B -DskipTests package -Dmaven.repo.local=/root/.m2
       jar: target/reitti-app.jar
       source_roots:
         - src/main/java
@@ -716,14 +684,23 @@ services:
           port: "25479:6379"
       boot:
         command: |
-          # Host java is Temurin 21. This tree's class version needs 25.
-          # $JAVA25 is a Temurin 25 JDK (the verified boot used 25.0.5.1).
-          "$JAVA25" -jar target/reitti-app.jar \
+          # JDK 25 comes from eclipse-temurin:25-jdk. The process runs in
+          # that container, so Postgres and Redis are host.docker.internal.
+          docker run --rm --label jago-clerk=1 \
+            imresamu/postgis:17-3.5-alpine \
+            psql "postgresql://reitti:reitti@host.docker.internal:25432/reittidb" \
+            -v ON_ERROR_STOP=1 \
+            -c "CREATE EXTENSION IF NOT EXISTS postgis" \
+            -c "CREATE EXTENSION IF NOT EXISTS btree_gist"
+          docker run --rm --label jago-clerk=1 --name jago-clerk-reitti-app -p 18091:18091 \
+            -v "$PWD":/src -w /src \
+            eclipse-temurin:25-jdk \
+            java -jar target/reitti-app.jar \
             --server.port=18091 \
-            --spring.datasource.url=jdbc:postgresql://127.0.0.1:25432/reittidb \
+            --spring.datasource.url=jdbc:postgresql://host.docker.internal:25432/reittidb \
             --spring.datasource.username=reitti \
             --spring.datasource.password=reitti \
-            --spring.data.redis.host=127.0.0.1 \
+            --spring.data.redis.host=host.docker.internal \
             --spring.data.redis.port=25479
       ready:
         url: http://127.0.0.1:18091/actuator/health
@@ -757,7 +734,7 @@ services:
     held_out: false
     recipe:
       subdir: .
-      build_image: ""
+      build_image: maven:3.9.9-eclipse-temurin-21
       build: |
         test -n "$JAGO_CACHE"
         # An antrun step requires frontend/dist to exist. The verified
@@ -765,12 +742,44 @@ services:
         # is the API without the UI assets.
         mkdir -p frontend/dist
         test -f frontend/dist/README-clerk.txt || echo placeholder > frontend/dist/README-clerk.txt
-        mvn -B -DskipTests -pl backend/app -am package -Dmaven.repo.local="$JAGO_CACHE/m2"
+        mkdir -p "$JAGO_CACHE/jmeter-home/bin"
+        printf '%s\n' '# created by this recipe so jmeter.home resolves' > "$JAGO_CACHE/jmeter-home/bin/jmeter.properties"
+        cat > "$JAGO_CACHE/metersphere-logback.xml" << 'EOF'
+        <configuration>
+          <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+            <encoder>
+              <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger - %msg%n</pattern>
+            </encoder>
+          </appender>
+          <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+          </root>
+        </configuration>
+        EOF
+        cat > "$JAGO_CACHE/metersphere-redisson.yml" << 'EOF'
+        singleServerConfig:
+          address: "redis://127.0.0.1:25437"
+          connectionMinimumIdleSize: 1
+          connectionPoolSize: 4
+        EOF
+        docker run --rm --label jago-clerk=1 \
+          -v "$PWD":/src -v "$JAGO_CACHE/m2":/root/.m2 -w /src \
+          maven:3.9.9-eclipse-temurin-21 \
+          mvn -B -DskipTests -pl backend/app -am package -Dmaven.repo.local=/root/.m2
       jar: backend/app/target/app-3.x.jar
       source_roots:
         - backend/app/src/main/java
-        - backend/services/system-setting/src/main/java
+        - backend/framework/ai-engine/src/main/java
+        - backend/framework/domain/src/main/java
+        - backend/framework/provider/src/main/java
+        - backend/framework/sdk/src/main/java
         - backend/services/api-test/src/main/java
+        - backend/services/bug-management/src/main/java
+        - backend/services/case-management/src/main/java
+        - backend/services/dashboard/src/main/java
+        - backend/services/project-management/src/main/java
+        - backend/services/system-setting/src/main/java
+        - backend/services/test-plan/src/main/java
       dependencies:
         - name: mysql
           image: mysql:8.4
@@ -778,8 +787,9 @@ services:
           env:
             MYSQL_ROOT_PASSWORD: clerk
             MYSQL_DATABASE: metersphere
+          command: --character-set-server=utf8mb4 --collation-server=utf8mb4_general_ci
           note: >
-            Start the server with --character-set-server=utf8mb4
+            The server is started with --character-set-server=utf8mb4
             --collation-server=utf8mb4_general_ci. Without that, Flyway
             V3.1.0_2_1__data.sql fails on a mix of utf8mb4_general_ci and
             utf8mb4_0900_ai_ci.
@@ -804,7 +814,8 @@ services:
           # Shipped logback writes /opt/metersphere/logs. Point logging.config
           # at a console-only file. jmeter.home must contain bin/jmeter.properties.
           # Hikari runs SET NAMES so Flyway literals match the column collation.
-          java -jar backend/app/target/app-3.x.jar \
+          JAVA_HOME="$(/usr/libexec/java_home -v 21)"
+          "$JAVA_HOME/bin/java" -jar backend/app/target/app-3.x.jar \
             --logging.config="$JAGO_CACHE/metersphere-logback.xml" \
             --server.port=18094 \
             --management.server.port=18095 \
@@ -851,23 +862,24 @@ services:
     held_out: false
     recipe:
       subdir: .
-      build_image: ""
+      build_image: maven:3.9.9-eclipse-temurin-21
       build: |
         test -n "$JAGO_CACHE"
         # javadoc fails on a bad @param. The plugin declares no repackage
         # execution, and package does not install reactor SNAPSHOTs, so a
         # later -rf or a lone spring-boot:repackage cannot see them.
-        mvn -B -DskipTests -Dmaven.javadoc.skip=true -Dcheckstyle.skip=true -Dspotless.check.skip=true \
-          -pl shenyu-admin -am install -Dmaven.repo.local="$JAGO_CACHE/m2"
-        mvn -B -DskipTests -Dmaven.javadoc.skip=true -Dcheckstyle.skip=true -Dspotless.check.skip=true \
-          -pl shenyu-admin package spring-boot:repackage -Dmaven.repo.local="$JAGO_CACHE/m2"
+        docker run --rm --label jago-clerk=1 \
+          -v "$PWD":/src -v "$JAGO_CACHE/m2":/root/.m2 -w /src \
+          maven:3.9.9-eclipse-temurin-21 \
+          bash -lc 'mvn -B -DskipTests -Dmaven.javadoc.skip=true -Dcheckstyle.skip=true -Dspotless.check.skip=true -pl shenyu-admin -am install -Dmaven.repo.local=/root/.m2 && mvn -B -DskipTests -Dmaven.javadoc.skip=true -Dcheckstyle.skip=true -Dspotless.check.skip=true -pl shenyu-admin package spring-boot:repackage -Dmaven.repo.local=/root/.m2'
       jar: shenyu-admin/target/shenyu-admin.jar
       source_roots:
         - shenyu-admin/src/main/java
       dependencies: []
       boot:
         command: |
-          java -jar shenyu-admin/target/shenyu-admin.jar \
+          JAVA_HOME="$(/usr/libexec/java_home -v 21)"
+          "$JAVA_HOME/bin/java" -jar shenyu-admin/target/shenyu-admin.jar \
             --server.port=18097 \
             --shenyu.jwt.secretKey=clerk-refreeze-key-0123456789abcdef
       ready:
@@ -902,11 +914,14 @@ services:
     held_out: false
     recipe:
       subdir: .
-      build_image: ""
+      build_image: maven:3.9.9-eclipse-temurin-21
       build: |
         test -n "$JAGO_CACHE"
-        mvn -B -DskipTests package -Dmaven.repo.local="$JAGO_CACHE/m2"
-      jar: target/wvp-pro-3.0.0-TIMESTAMP.jar
+        docker run --rm --label jago-clerk=1 \
+          -v "$PWD":/src -v "$JAGO_CACHE/m2":/root/.m2 -w /src \
+          maven:3.9.9-eclipse-temurin-21 \
+          mvn -B -DskipTests package -Dmaven.repo.local=/root/.m2
+      jar: target/wvp-pro-3.0.0-*.jar
       source_roots:
         - src/main/java
       dependencies:
@@ -921,9 +936,15 @@ services:
           # so application-standalone.yml is not inside the jar. Point Spring
           # at the checkout. DataSourceDefaults then uses the embedded H2
           # file when spring.datasource.url is unset.
-          java -jar target/wvp-pro-3.0.0-*.jar \
+          # SipLayer exits when every listening point fails. The standalone
+          # profile binds sip.port 50060 on every IPv4 address except
+          # 127.0.0.1. Pin one address and a port the recipe owns.
+          JAVA_HOME="$(/usr/libexec/java_home -v 21)"
+          "$JAVA_HOME/bin/java" -jar target/wvp-pro-3.0.0-*.jar \
             --spring.config.additional-location=file:src/main/resources/ \
             --server.port=18096 \
+            --sip.ip=127.0.0.1 \
+            --sip.port=25060 \
             --ftp.enable=false \
             --jt1078.enable=false \
             --spring.data.redis.host=127.0.0.1 \
@@ -931,6 +952,8 @@ services:
             --spring.data.redis.database=2
       ready:
         url: http://127.0.0.1:18096/api/user/login
+        method: POST
+        body: "{}"
         status: 400
         note: POST with an empty JSON body. The body is the application's own error JSON. GET / is 404 from that same handler when the UI assets are not in the jar.
       reference_configs:

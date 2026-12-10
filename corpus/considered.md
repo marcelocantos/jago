@@ -9,23 +9,23 @@ The rule is selection-rule.md. Star counts are from `gh api repos/<name>` on 202
 | reitti | reitti | 2740 | 4 | JDBC-write candidate. Pilot. Hash `58389cffccfc6506`. See DECISIONS.md. |
 | spring-petclinic-rest | petclinic | 647 | 4 | JDBC-write candidate. The first freeze's pilot. Not the pilot now. |
 | spring-petclinic | petclinic | 9708 | 4 | The rule requires spring-projects/spring-petclinic at current main. Not the JDBC-write service. |
-| jeecg | jeecg | 48765 | 4 | Highest-star Boot 4 service that built and booted. |
+| jeecg | jeecg | 48765 | 4 | Highest-star Boot 4 service that built and booted. Held out. |
 | nacos | nacos | 33567 | 4 | Boot 4. Built and booted. Not held out. Not a JDBC-write candidate. |
 | xxl-job | xxl-job | 30710 | 4 | Boot 4. Built and booted. Held out. MyBatis, so `jdbc` is false. |
 | alf.io | alf.io | 1635 | 4 | JDBC-write candidate. Held out. The T1 service. Hash `f28ddc6cf3a34175`. |
 | mall-admin | mall | 85105 | 3 | macrozheng/mall. One of two services from that repository. |
 | mall-portal | mall | 85105 | 3 | Second service from the same repository. Application RabbitMQ code. |
 | metersphere | metersphere | 13682 | 3 | Next Boot 3 repository by stars after kkFileView. Built and booted. Application Kafka. |
-| kkfileview | kkfileview | 14898 | 3 | Boot 3. Built and booted. Held out. |
+| kkfileview | kkfileview | 14898 | 3 | Boot 3. Built and booted. Not held out. |
 | shenyu | shenyu | 8963 | 3 | Next Boot 3 repository by stars after metersphere. Built and booted. shenyu-admin. |
 | wvp-gb28181-pro | wvp-gb28181-pro | 7472 | 3 | Next Boot 3 repository by stars after shenyu. Built and booted. |
-| novel | novel | 5881 | 3 | Below wvp-gb28181-pro. Kept because it is the third messaging service. See DECISIONS.md. |
+| novel | novel | 5881 | 3 | Below wvp-gb28181-pro. Kept because it is the third messaging service. Held out. See DECISIONS.md. |
 | ruoyi | ruoyi | 40891 | 2 | YunaiV/ruoyi-vue-pro. Built and booted. Not held out. |
 | eladmin | eladmin | 21881 | 2 | Boot 2. JPA writes and Spring Security. Built and booted. |
 | litemall | litemall | 20422 | 2 | Boot 2. Built and booted. |
 | piggymetrics | piggymetrics | 13958 | 2 | Boot 2. Built and booted. Held out. `messaging` is false. |
 
-`piggymetrics`, `xxl-job`, `kkfileview`, and `alf.io` are the held-out families. Their recipes are under sealed/. This file does not describe their code.
+`piggymetrics`, `xxl-job`, `jeecg`, `novel`, and `alf.io` are the held-out families. Their recipes are under sealed/. This file does not describe their code.
 
 ## Removed from the first freeze
 

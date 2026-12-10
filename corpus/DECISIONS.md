@@ -21,7 +21,7 @@ This refreeze:
 - Adds `reitti`, `metersphere`, `shenyu`, `wvp-gb28181-pro`, and `alf.io`.
 - Removes `newbee-mall`.
 - Changes the pilot from `spring-petclinic-rest` to `reitti`. The makers had already been shown `spring-petclinic-rest`. That does not keep it as the pilot. The rule picks the pilot, and the rule now picks `reitti`.
-- Holds out `piggymetrics`, `xxl-job`, `kkfileview`, and `alf.io`. `ruoyi` and `nacos` are no longer held out. `kkfileview` stays held out.
+- Holds out `piggymetrics`, `xxl-job`, `jeecg`, `novel`, and `alf.io`. `ruoyi`, `nacos`, `kkfileview`, and `eladmin` are not held out.
 - Sets `piggymetrics` `messaging` to false. The earlier boot did connect to RabbitMQ. `notification-service` has no application producer or consumer.
 - Sets `novel` `security` to true and `messaging` to true. The application configures a `SecurityFilterChain` and has a Rabbit listener and a producer. The verified boot left AMQP off. This refreeze did not boot it again with a broker.
 - Leaves `ruoyi` `messaging` false. Listeners exist in framework starters. The booted server does not include those modules.
@@ -93,39 +93,62 @@ The searches that produced this pool are listed in `considered.md`.
 
 Question: the pin is a merge. The history crosses a Boot parent bump from 4.1.1 to 4.1.2.
 
-Choice: walk first-parent from the pin, skip merges, and keep a commit when the diff changes Java under `src/main/java` and is a feature or a bug fix. Subjects that say bugfix are bug-fix. One subject says chore and is kept as feature because the diff removes an API. Twenty commits. The list is `pilot-replay.yaml`.
+Choice: walk the default branch backwards from the pin, first parent only:
 
-The oldest is `bf099665231abd1806100309ef46cf501b476fb0` (2026-11-14). It built with the downloaded Temurin 25 JDK and Maven 3.9.11 on the host, and it booted against a new PostGIS database. `GET /actuator/health` returned 200 with status UP. The jar path is still `target/reitti-app.jar`. `java.version` is still 25. The parent on that commit is 4.1.1. The bump to 4.1.2 is `99a836c78f` (2026-11-15), which changes no main Java and is recorded as a recipe note, not as a recipe change. A Docker build of a git worktree failed the git-commit-id plugin because a worktree's `.git` is a file. That is a checkout detail. The host build is the one that counts.
+```
+git log --first-parent --date=short --format='%H%x1f%P%x1f%ad%x1f%s' c34a69913b2e7567ae0e74980b986c40a59503a1
+```
+
+A commit is kept when it is not a merge, the diff changes at least one Java file under `src/main/java`, and the diff is a feature or a bug fix. A subject that says bugfix, hotfix, or fix is a bug fix. Any other kept commit is a feature. The walk stops at twenty. The pin is a merge, so it is skipped and is not one of the twenty.
+
+The twenty commits are in `pilot-replay.yaml`, oldest first. Each is an ancestor of the next: `git merge-base --is-ancestor` on the nineteen consecutive pairs exited 0. The oldest is `9339a14048cecf116d2ce90116140c1f14debcbf` (2026-09-26). The newest is `9f59851470079152ffc4651fec3f9cca9cad8427` (2026-10-18). Sixty-seven commits on that stretch are skipped, and each is in that file with its SHA and the reason: 61 merges, 3 translation commits, 2 commits with no main Java, and 1 documentation commit.
+
+An earlier list of this section walked merged pull-request branches by date and called that a first-parent walk. None of those twenty commits is this sequence. The oldest named there was `bf099665231abd1806100309ef46cf501b476fb0`, and the Boot bump named there was `99a836c78f`. Five consecutive pairs in that list were not ancestor and descendant.
+
+On this first-parent line the Boot parent becomes 4.1.2 in merge `9220143e960693033455ef688ece0d62e7562a29` (2026-11-15, pull request 1397). That commit is a merge, so it is skipped. `java.version` stays 25 and `finalName` stays `reitti-app`, so the recipe commands do not change. The oldest kept commit is still on Boot 4.1.1. It built and booted with the pinned recipe and no command change. `GET /actuator/health` returned 200. The detail is under `oldest_boot` in `pilot-replay.yaml`.
 
 The first freeze's replay of `spring-petclinic-rest` is withdrawn. It kept a non-behavioural commit and called a Boot 3.5 to 4.0 crossing the same recipe.
 
 ## Held-out families
 
-Question: which families are held out, once the pilot is `reitti` and `newbee-mall` is gone?
+Question: which families are held out, once the pilot is `reitti` and the T1 family is `alf.io`?
 
-Choice: skip `petclinic` when counting. Order the other families by the same hash. Hold out every third: the 3rd, the 6th, and the 12th. The 9th is `reitti`. It is the pilot, so it occupies that slot and is not held out, and the next family is not promoted into it. Separately, hold out `alf.io` because it is the second JDBC-write family. That hold is not an every-third slot.
+Choice: the JDBC-write paragraph assigns those two roles before the general rule. The first counted JDBC-write family is the pilot (`reitti`) and is not held out. PetClinic is skipped when it would be second, so the second counted JDBC-write family is `alf.io`, and that family is held out for 🎯T1. "The rest follow the general rule" and "Every other family" mean the families that do not already have one of those two assignments. PetClinic is skipped in that count as well. What remains is ordered by the same SHA-256, and the 3rd, 6th, 9th, and 12th are held out.
 
-| # | Family | SHA-256 prefix | Held out |
-| --- | --- | --- | --- |
-| 1 | shenyu | `026c87e02f918672` | no |
-| 2 | mall | `029d33cff2131472` | no |
-| 3 | piggymetrics | `2a9d88b72c293dbe` | yes |
-| 4 | metersphere | `2c8cb50df2dfc312` | no |
-| 5 | ruoyi | `30d4d3592e4d0130` | no |
-| 6 | xxl-job | `31fed86e18bc021e` | yes |
-| 7 | wvp-gb28181-pro | `498babf676bdf686` | no |
-| 8 | nacos | `569bf0af7a7562f3` | no |
-| 9 | reitti | `58389cffccfc6506` | no, the pilot |
-| 10 | jeecg | `bf129c093fe7db24` | no |
-| 11 | litemall | `d4779aa845c09e59` | no |
-| 12 | kkfileview | `df4354a11ce5587b` | yes |
-| 13 | novel | `f2110e6cf92b93ae` | no |
-| 14 | alf.io | `f28ddc6cf3a34175` | yes, the T1 service |
-| 15 | eladmin | `f35bc3d31374d991` | no |
+The previous table put the pilot and the T1 family back into the every-third numbering, and then did not hold out position 15. The rule does not say to put them back. This freeze uses the literal reading. Thirteen families are in the every-third count.
 
-`petclinic` (`c256e6792411d5e8`) is not in that count. `mall` contributes two services. `petclinic` contributes two. Every other family contributes one. That is 18 services.
+The prefix is the first 16 hex digits of the SHA-256 of the lower-case UTF-8 family name. Hash order of all sixteen families:
 
-The first freeze held out `ruoyi` (then 3rd) and `nacos` (then 6th). Both are published now. Their recipes moved out of `sealed/`. `piggymetrics` and `xxl-job` moved in. `kkfileview` stayed.
+| Hash order | Family | SHA-256 prefix | Every-third position | Held out |
+| --- | --- | --- | --- | --- |
+| 1 | shenyu | `026c87e02f918672` | 1 | no |
+| 2 | mall | `029d33cff2131472` | 2 | no |
+| 3 | piggymetrics | `2a9d88b72c293dbe` | 3 | yes |
+| 4 | metersphere | `2c8cb50df2dfc312` | 4 | no |
+| 5 | ruoyi | `30d4d3592e4d0130` | 5 | no |
+| 6 | xxl-job | `31fed86e18bc021e` | 6 | yes |
+| 7 | wvp-gb28181-pro | `498babf676bdf686` | 7 | no |
+| 8 | nacos | `569bf0af7a7562f3` | 8 | no |
+| 9 | reitti | `58389cffccfc6506` | pilot, not in this count | no |
+| 10 | jeecg | `bf129c093fe7db24` | 9 | yes |
+| 11 | petclinic | `c256e6792411d5e8` | skipped, not in this count | no |
+| 12 | litemall | `d4779aa845c09e59` | 10 | no |
+| 13 | kkfileview | `df4354a11ce5587b` | 11 | no |
+| 14 | novel | `f2110e6cf92b93ae` | 12 | yes |
+| 15 | alf.io | `f28ddc6cf3a34175` | T1 family, not in this count | yes |
+| 16 | eladmin | `f35bc3d31374d991` | 13 | no |
+
+The held-out set is `piggymetrics`, `xxl-job`, `jeecg`, `novel`, and `alf.io`. `kkfileview` is position 11 and is not held out. `eladmin` is position 13 and is not held out.
+
+`jeecg` and `novel` were published and are held out now. Their recipes moved into `sealed/`. `kkfileview` was held out and is published now. Its recipe moved out of `sealed/`. `piggymetrics`, `xxl-job`, and `alf.io` stay held out.
+
+The converter's census had already built and measured `jeecg` and `novel` before this family became held out. `docs/census/services/jeecg.json` and `docs/census/services/novel.json` were in the tree at `1592750` and are still there. That is a fact about the corpus's history. Later claims have to be read against it. It is not a reason to choose a different split.
+
+`eladmin` was measured too. `docs/census/services/eladmin.json` was not in the tree at `1592750`. `9be36a7` added it. The family stays published because its position is 13. The measurement is not a reason to hold it out. `piggymetrics` and `xxl-job` stay held out. Their census JSON was added in `885adf5`, before `1592750`, was still in that tree, and was deleted in `f6dd3de`. The earlier measurement is not a reason to publish them.
+
+`mall` contributes two services. `petclinic` contributes two. Every other family contributes one. That is 18 services. Held-out services stay in the corpus, and the floors below count them.
+
+The first freeze held out `ruoyi` and `nacos`. Both are published. Their recipes are not in `sealed/`.
 
 ## Boot 3 star order
 
@@ -175,7 +198,7 @@ Two facts a reader should not have to infer:
 - The private Maven or Gradle cache is outside the git tree.
 - Docker Desktop on this Mac does not implement `--network host`. Containers reach the host as `host.docker.internal`.
 - A candidate that fought for more than about 30 minutes of failing builds was not kept. A long compile that was still making progress was allowed to finish. The `alf.io` Gradle build took about 22 minutes and then booted. The `shenyu-admin` build failed twice (javadoc, then a resume that could not see reactor snapshots) and the third invocation booted.
-- `kkFileView`'s recipe stays sealed. Headless LibreOffice processes started by the first-freeze boot were stopped afterwards.
+- `kkFileView`'s recipe is published. It builds in `maven:3.9.9-eclipse-temurin-21` and boots with the host Temurin 21 JDK from `/usr/libexec/java_home -v 21`. LibreOffice must already be at `/Applications/LibreOffice.app`. Headless soffice processes that boot starts are stopped afterwards.
 - `qiurunze123/miaosha` was not cloned. The README is a notes index.
 - Zipkin, dataease, thingsboard, fineract, and gravitee-api-management stay excluded. The reasons are in `corpus.yaml`.
 - This file does not mark target T3 achieved.

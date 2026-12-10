@@ -1,0 +1,56 @@
+# Recipe for the held-out service jeecg. Not a T1 write.
+# The census tool had already built and measured this service before
+# this family was held out. See DECISIONS.md.
+name: jeecg
+recipe:
+  subdir: jeecg-boot
+  build_image: maven:3.9.9-eclipse-temurin-17
+  build: |
+    test -n "$JAGO_CACHE"
+    docker run --rm --label jago-clerk=1 \
+      -v "$PWD":/src -v "$JAGO_CACHE/m2":/root/.m2 -w /src \
+      maven:3.9.9-eclipse-temurin-17 \
+      mvn -B -DskipTests -pl jeecg-module-system/jeecg-system-start -am package -Dmaven.repo.local=/root/.m2
+  jar: jeecg-module-system/jeecg-system-start/target/jeecg-system-start-3.9.6.jar
+  source_roots:
+    - jeecg-module-system/jeecg-system-start/src/main/java
+    - jeecg-module-system/jeecg-system-biz/src/main/java
+    - jeecg-boot-base-core/src/main/java
+  dependencies:
+    - name: mysql
+      image: mysql:8.4
+      port: "13306:3306"
+      env:
+        MYSQL_ROOT_PASSWORD: clerk
+      init: db/jeecgboot-mysql-5.7.sql
+      database: jeecg-boot
+    - name: redis
+      image: redis:7-alpine
+      port: "16379:6379"
+  boot:
+    command: |
+      docker run --rm --label jago-clerk=1 -p 18086:8080 \
+        -v "$PWD/jeecg-module-system/jeecg-system-start/target/jeecg-system-start-3.9.6.jar":/app/app.jar \
+        eclipse-temurin:17-jre \
+        java -jar /app/app.jar --spring.profiles.active=dev \
+        --spring.quartz.auto-startup=false \
+        --spring.datasource.dynamic.datasource.master.url="jdbc:mysql://host.docker.internal:13306/jeecg-boot?characterEncoding=UTF-8&useUnicode=true&useSSL=false&tinyInt1isBit=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai" \
+        --spring.datasource.dynamic.datasource.master.username=root \
+        --spring.datasource.dynamic.datasource.master.password=clerk \
+        --spring.data.redis.host=host.docker.internal \
+        --spring.data.redis.port=16379 \
+        --spring.data.redis.password=
+  ready:
+    url: http://127.0.0.1:18086/jeecg-boot/doc.html
+    status: 200
+  reference_configs:
+    - name: dev
+      files:
+        - jeecg-module-system/jeecg-system-start/src/main/resources/application-dev.yml
+      note: The profile this boot used. Quartz auto-startup was turned off because the imported SQL has no QRTZ_LOCKS table. The context path is /jeecg-boot.
+    - name: postgresql
+      files:
+        - jeecg-module-system/jeecg-system-start/src/main/resources/application-postgresql.yml
+    - name: prod
+      files:
+        - jeecg-module-system/jeecg-system-start/src/main/resources/application-prod.yml

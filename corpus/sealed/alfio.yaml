@@ -3,14 +3,15 @@
 name: alf.io
 recipe:
   subdir: .
-  build_image: ""
+  build_image: eclipse-temurin:25-jdk
   build: |
     test -n "$JAGO_CACHE"
-    test -n "$JAVA25_HOME"
-    # Host java is Temurin 21. $JAVA25_HOME is a Temurin 25 JDK (verified 25.0.5.1).
-    # The Gradle cache is $JAGO_CACHE/gradle. bootJar builds the frontend.
-    JAVA_HOME="$JAVA25_HOME" ./gradlew --no-daemon bootJar \
-      -Dorg.gradle.java.home="$JAVA25_HOME" -g "$JAGO_CACHE/gradle"
+    # The image supplies JDK 25. The Gradle cache is $JAGO_CACHE/gradle.
+    # Nothing is installed on the host beforehand. bootJar builds the frontend.
+    docker run --rm --label jago-clerk=1 \
+      -v "$PWD":/src -v "$JAGO_CACHE/gradle":/gradle -w /src \
+      eclipse-temurin:25-jdk \
+      bash -lc 'chmod +x gradlew && ./gradlew --no-daemon bootJar -g /gradle'
   jar: build/libs/alfio-2.0-M6-SNAPSHOT-boot.jar
   source_roots:
     - src/main/java
@@ -24,9 +25,13 @@ recipe:
         POSTGRES_DB: alfio
   boot:
     command: |
-      "$JAVA25_HOME/bin/java" -jar build/libs/alfio-2.0-M6-SNAPSHOT-boot.jar \
+      # JDK 25 comes from eclipse-temurin:25-jdk. Postgres is host.docker.internal.
+      docker run --rm --label jago-clerk=1 --name jago-clerk-alfio-app -p 18093:18093 \
+        -v "$PWD":/src -w /src \
+        eclipse-temurin:25-jdk \
+        java -jar build/libs/alfio-2.0-M6-SNAPSHOT-boot.jar \
         --server.port=18093 \
-        --datasource.url=jdbc:postgresql://127.0.0.1:25434/alfio \
+        --datasource.url=jdbc:postgresql://host.docker.internal:25434/alfio \
         --datasource.username=alfio \
         --datasource.password=alfio
   ready:
@@ -37,10 +42,10 @@ recipe:
       note: >
         The datasource properties are datasource.url, datasource.username,
         and datasource.password. They are not spring.datasource.*. Flyway
-        runs on startup. The verified process logged Started
-        SpringBootLauncher. GET /healthz returned 200 and the text
-        Up and running. Built with the downloaded Temurin 25 JDK and the
-        repo's Gradle wrapper. The verified Gradle run took about 22 minutes.
+        runs on startup. An earlier boot logged Started SpringBootLauncher.
+        GET /healthz returned 200 and the text Up and running. This recipe
+        builds and boots in eclipse-temurin:25-jdk, using the repo's Gradle
+        wrapper. The earlier Gradle run took about 22 minutes.
 t1:
   method: POST
   path: /api/v1/admin/subscription/create

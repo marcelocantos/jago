@@ -1,6 +1,6 @@
 # Pilot operations
 
-`dedicatedcode/reitti`, pinned at `c34a69913b2e7567ae0e74980b986c40a59503a1`. The clerk chose the three operations below and ran them against that process. The boot used the host Temurin 25 JDK, PostGIS on port 25432, and Redis on port 25479. `GET /actuator/health` returned 200 with status UP.
+`dedicatedcode/reitti`, pinned at `c34a69913b2e7567ae0e74980b986c40a59503a1`. The clerk chose the three operations below and ran them against that process. The recipe boots in `eclipse-temurin:25-jdk`, with PostGIS on port 25432 and Redis on port 25479. `GET /actuator/health` returned 200 with status UP.
 
 The service is form-login with CSRF. `SecurityConfig` permits `/setup/**` and `/actuator/health`, and requires `hasAnyRole(ADMIN, USER)` on `/settings/**` and on any request that no earlier matcher takes. Unauthenticated `/api/*` returns 401 after setup. Before setup, `SetupFilter` redirects those requests to `/setup`.
 

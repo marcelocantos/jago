@@ -1,0 +1,29 @@
+classes review2/Ext review2/Ext$Api review2/Ext$AssignAdvice review2/Ext$BodyAdvice review2/Ext$Gate review2/Ext$High review2/Ext$HighAdvice review2/Ext$Low review2/Ext$LowAdvice review2/Ext$Mark review2/Ext$Setup
+diagnostic review2/Ext.java:35: unmodelled-type: type jakarta.servlet.http.HttpServletResponse has no pack model entry with a Go type
+diagnostic review2/Ext.java:36: unmodelled-member: method jakarta.servlet.http.HttpServletResponse.setHeader(Ljava/lang/String;Ljava/lang/String;)V has no pack model entry
+diagnostic review2/Ext.java:44: unmodelled-type: type org.springframework.web.servlet.config.annotation.InterceptorRegistry has no pack model entry with a Go type
+diagnostic review2/Ext.java:45: unmodelled-member: method org.springframework.web.servlet.config.annotation.InterceptorRegistry.addInterceptor(Lorg/springframework/web/servlet/HandlerInterceptor;)Lorg/springframework/web/servlet/config/annotation/InterceptorRegistration; has no pack model entry
+diagnostic review2/Ext.java:49: unmodelled-type: type org.springframework.web.servlet.config.annotation.CorsRegistry has no pack model entry with a Go type
+diagnostic review2/Ext.java:50: unmodelled-member: method org.springframework.web.servlet.config.annotation.CorsRegistration.allowedOrigins([Ljava/lang/String;)Lorg/springframework/web/servlet/config/annotation/CorsRegistration; has no pack model entry
+diagnostic review2/Ext.java:57: unmodelled-type: type jakarta.servlet.FilterChain has no pack model entry with a Go type
+diagnostic review2/Ext.java:57: unmodelled-type: type jakarta.servlet.http.HttpServletResponse has no pack model entry with a Go type
+diagnostic review2/Ext.java:59: unmodelled-member: method jakarta.servlet.http.HttpServletResponse.setHeader(Ljava/lang/String;Ljava/lang/String;)V has no pack model entry
+diagnostic review2/Ext.java:60: unmodelled-member: method jakarta.servlet.FilterChain.doFilter(Ljakarta/servlet/ServletRequest;Ljakarta/servlet/ServletResponse;)V has no pack model entry
+diagnostic review2/Ext.java:67: unmodelled-type: type org.springframework.core.MethodParameter has no pack model entry with a Go type
+diagnostic review2/Ext.java:73: unmodelled-type: type org.springframework.core.MethodParameter has no pack model entry with a Go type
+diagnostic review2/Ext.java:74: unmodelled-type: type org.springframework.http.MediaType has no pack model entry with a Go type
+diagnostic review2/Ext.java:76: unmodelled-type: type org.springframework.http.server.ServerHttpRequest has no pack model entry with a Go type
+diagnostic review2/Ext.java:77: unmodelled-type: type org.springframework.http.server.ServerHttpResponse has no pack model entry with a Go type
+diagnostic review2/Ext.java:78: unmodelled-member: method org.springframework.http.server.ServerHttpResponse.getHeaders()Lorg/springframework/http/HttpHeaders; has no pack model entry
+members 10
+  jakarta/servlet/FilterChain.doFilter
+  jakarta/servlet/http/HttpServletResponse.setHeader
+  org/springframework/http/HttpHeaders.add
+  org/springframework/http/ResponseEntity$BodyBuilder.body
+  org/springframework/http/ResponseEntity.status
+  org/springframework/http/server/ServerHttpResponse.getHeaders
+  org/springframework/web/filter/OncePerRequestFilter.<init>
+  org/springframework/web/servlet/config/annotation/CorsRegistration.allowedOrigins
+  org/springframework/web/servlet/config/annotation/CorsRegistry.addMapping
+  org/springframework/web/servlet/config/annotation/InterceptorRegistry.addInterceptor
+exit status 1

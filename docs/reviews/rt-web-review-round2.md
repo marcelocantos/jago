@@ -4,7 +4,16 @@ Reviewer: Grok 4.7, independent of the authors (Claude Fable 5.2 and, for the re
 
 Piece: commit `eb6bce8d` (`rt/web: README and DECISIONS for the repairs`), frozen worktree `jago-review-web-r2g`. The main checkout was left for other agents except `docs/reviews/`. JDK 21 is Temurin at `/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home`. Gradle is 9.9.3. Every Go command uses `GOWORK=off`.
 
-Verdict: **in progress**. Sections below are filled as each step is measured.
+Verdict: **REJECT**.
+
+The rework does refuse, by name, the view-name returns and the async return types round 1 caught, and a fresh recording of the rework's own fixtures matches Spring on both Boot lines. Four things still behave differently from Spring, or break the default-deny rule, without a named refusal:
+
+1. The proxy drops a declared `Trailer` on a request that has `Content-Length`, and rewrites `Content-Length: 0004` to `Content-Length: 4`. The README says both are forwarded as the client sent them. Measured as P01 and P01b in `results/proxy.json`.
+2. Refusing the XML converter removes `application/xml` from the `Accept` of a sibling mapping that still answers. Measured on the stripped round-1 recount: `POST /rv/route/c` is Spring 200 body `xml` against Go 415, and three further rows keep status 415 while Go's `Accept` drops `application/xml`.
+3. A direct self-reference fails the write, so the stack no longer overflows, but the error text is `[simple type, class review2.JsonBeans$Node]`. Jackson 2 and Jackson 3 both say `Direct self-reference leading to cycle`. Measured on `GET /r2/wide/cycle` (HTTP 500, both lines) and on `Mapper.Write` of a self-pointer (`results/drive-3.5.json`, `results/drive-4.0.json`, server logs).
+4. `classify` returns honoured before the deprecation-error override, so `spring.jackson.joda-date-time-format` (both lines) and Boot 4's `spring.jackson.generator`, `parser`, `read` and `write` are classed honoured while their metadata says deprecation error. `rt/web/properties.go`.
+
+What must change is those four. P18 (a pipelined second request never reached the upstream) and P09 (a stalled upstream produced no error in 3 seconds, while `server.tomcat.connection-timeout` is classed harmless) are named below and are not accepted residue. The Go HTTP replay of the review application's accepted routes was not run; that gap is not one of the four reasons.
 
 ## What was run
 
@@ -27,11 +36,11 @@ GOWORK=off go vet ./rt/web/... ./rt/json/... && GOWORK=off go test -count=1 ./rt
 
 This is the maker's suite, not this review's oracle.
 
-The Boot 3.5.16 recorder `installDist` finished inside cv job 1282 (`review-web-r2-gradle`): 41 jars under `/Volumes/Storage/worktrees/jago-review-web-r2g-build/recorder-3.5.16/install/recorder/lib`. The same job is still building Boot 4.0.2 (`recorder-4.0.2` has `classes`, `generated` and `tmp`; the install lib is not there yet). No second Gradle was started on `rt/web/testdata/recorder`.
+The recorder `installDist` for both lines is on disk: 41 jars for Boot 3.5.16 and 47 jars for Boot 4.0.2, under `/Volumes/Storage/worktrees/jago-review-web-r2g-build/`. cv job 1282 produced them. The review application was not built with Gradle. cv job 1376 sat at configuration and was cancelled; `javac -parameters` against each install lib compiled `review2` (51 classes each). Boot 3.5 listened on 127.0.0.1:18741 and Boot 4.0 on 127.0.0.1:18745.
 
 The first re-record, cv job 1375, missed the driver's five-minute start on `views` and `viewadvice` while `vm.loadavg` was above 800, and was cancelled. cvd then stopped accepting `cv -d` (the client deadline fired before a job id came back). The same recorder command was run directly, still `GOWORK=off go run ./rt/web/internal/record` against the 3.5.16 lib, profiles `views,viewadvice,bodyadvice,async,rvbind,rvjson,container,headerlimit,errcfg,reasons,removed,compress,latin,whitelabel,jackson-zone`, writing to `/Volumes/Storage/worktrees/jago-review-web-r2g-record35`. It exited 0: `recorded 212 exchanges and cases over 15 profiles`. The HTTP fixture files hold 211 exchanges. Detail is in [docs/reviews/rt-web-round2/results/rerecord-3.5.txt](docs/reviews/rt-web-round2/results/rerecord-3.5.txt).
 
-Measured against the committed fixtures, both lines, after ISO-8601 timestamps, the whitelabel page's `created` date, and gzip bodies are normalised: every exchange matches. `compress` on Boot 3.5 exchange 6 is gzip of the same 404 JSON apart from the timestamp. `witness-validation.json` does not match on either line: `PartDto.notes.cascaded` and `ThingDto.parts.cascaded` flip between recordings. The recorder writes Hibernate Validator's `isCascaded()` (`Witness.java`). Those flips do not change the HTTP exchanges in this sample. Boot 4 skipped `jackson-zone` (the profile is marked Boot 3). Detail: [rerecord-3.5.txt](docs/reviews/rt-web-round2/results/rerecord-3.5.txt), [rerecord-4.0.txt](docs/reviews/rt-web-round2/results/rerecord-4.0.txt). The review application build, cv job 1376, has not produced a jar.
+Measured against the committed fixtures, both lines, after ISO-8601 timestamps, the whitelabel page's `created` date, and gzip bodies are normalised: every exchange matches. `compress` on Boot 3.5 exchange 6 is gzip of the same 404 JSON apart from the timestamp. `witness-validation.json` does not match on either line: `PartDto.notes.cascaded` and `ThingDto.parts.cascaded` flip between recordings. The recorder writes Hibernate Validator's `isCascaded()` (`Witness.java`). Those flips do not change the HTTP exchanges in this sample. Boot 4 skipped `jackson-zone` (the profile is marked Boot 3). Detail: [rerecord-3.5.txt](docs/reviews/rt-web-round2/results/rerecord-3.5.txt), [rerecord-4.0.txt](docs/reviews/rt-web-round2/results/rerecord-4.0.txt). The `headerlimit` profile is in that set and includes a 9000-byte header (`${repeat:a:9000}`).
 
 ### 2. Round 1 harness, recounted
 
@@ -74,17 +83,17 @@ Boot 4 latin ran all 7 exchanges with 0 disagreements after the advice was dropp
 
 ## Round 1 items
 
-Verdicts that already have a measurement are marked. Two fresh variations, required for a FIXED claim, are still open where the cell says so. The case list for those variations is in `PRE_RUN.md`.
+A FIXED cell has the round-1 request and at least two further requests, all compared with Spring. The case list was written in `PRE_RUN.md` before the runs.
 
-| Item | Verdict so far | Evidence |
+| Item | Verdict | Evidence |
 |---|---|---|
-| 1. `String` advice or handler without `@ResponseBody` | REFUSED BY NAME. Fair under the architect's ruling. | Unstripped `AdviceChecked` names `HighAdvice.onState` on every profile that gets past configuration. Stripped notes name six advice methods: `HighAdvice.onState`, `AnnAdvice.onAnn`, `TypeAdvice.onType`, `PkgAdvice.onPkg`, `LowAdvice.onState`, `BroadAdvice.onAny`. A handler `String` return and a `@ResponseBody` `String` that still writes the body are not yet re-requested. |
-| 2. Bean field initialisers read from `{}` | Not yet run against Spring. | Registration of `BodyController.cycle` and the `Form` bodies is refused `no accessor for the default constructor`. That is the constructor-function rule, not a measurement that a constructor keeps `alpha=a`. |
-| 3. Self-reference overflows the stack | Not yet run. | No `TestCycle` in `rt/json`. The cycle route is refused at read for lack of a constructor, which does not exercise the write. |
-| 4. Boot 4 reason phrase for 422 | FIXED. | Fresh `reasons` on both lines matches the committed fixture. Boot 3.5 JSON `error` is `Unprocessable Entity`. Boot 4 is `Unprocessable Content`, including `?reason=nope`. Two further Boot 4 requests, not in the fixture: `?reason=custom-phrase` still JSON `Unprocessable Content`, and `Accept: text/html` whitelabel `type=Unprocessable Content`. Tomcat's status line is `HTTP/1.1 422 ` with no phrase. The maker suite, which compares Go to these fixtures, passed. `tomcatErrorPage` still titles a container error with `net/http.StatusText` (`Unprocessable Entity`); that page is not what Boot's 422 body uses. |
-| 5. Compression and charset accepted and ignored | REFUSED BY NAME where the name is still bound. | compress, both lines: `server.compression.enabled=true` refused, with the sentence about gzip and `Vary`. Boot 3.5 latin: `server.servlet.encoding.charset=ISO-8859-1` refused. Boot 4 latin: the old name is not refused (deprecation error). The live Boot 4 name `spring.servlet.encoding.enabled` is in the refused sample. The 15 refused names were also refused through rt/config CLI, environment variable and YAML (below). |
-| 6. 9000-byte header | Not yet re-measured. | `server.max-http-request-header-size` is classed honoured with evidence `headerlimit`. The fixture and a live Tomcat comparison are not yet re-run. |
-| 7. Proxy rewrites the exchange | Round 1's four byte bugs look fixed. Four new defects, below. | `docs/reviews/rt-web-round2/results/proxy.json`, raw echo upstream. |
+| 1. `String` advice or handler without `@ResponseBody` | REFUSED BY NAME. Fair. | Unstripped `AdviceChecked` names `HighAdvice.onState`. On the review application, both lines, `ReturnRefusal` names `LowAdvice.onLow` (advice `String`), and `Views.name`, `Views.redirect` (`String`), `Views.mav` (`ModelAndView`), `Views.view` (`View`) and `Views.bare` (`void`). `Views.landed` is `@ResponseBody` and is accepted. Spring's own answers for the refused methods are 404 for `string`, `void` and `mav`. The review's HTTP client follows redirects, so `view-redirect` was recorded as the final 200 `landed`, not the 302. |
+| 2. Bean field initialisers read from `{}` | FIXED. | `InitBean` read of `{}`, `{"alpha":"x"}` and `{"count":9}` writes `alpha`/`zeta`/`count` with the constructor values on both lines, and Go's write matches Spring's, including Boot 4's different property order. `CtorBean` `{}` writes `name=ctor`, `n=2` (the constructor body, not the field initialisers) on both lines. |
+| 3. Self-reference overflows the stack | NOT FIXED. The write fails, and the text is not Jackson's. | `GET /r2/wide/cycle` is HTTP 500 on both lines. The Boot 3.5 log says `InvalidDefinitionException: Direct self-reference leading to cycle (through reference chain: review2.JsonBeans$Node["self"])`. The Boot 4.0 log says `tools.jackson.databind.exc.InvalidDefinitionException: Direct self-reference leading to cycle`. `Mapper.Write` of a `nodeBean` whose `Self` points at itself returns `[simple type, class review2.JsonBeans$Node]` (`write.go` around the `selfReference` check). The process did not die. A tree of depth 40 (`deep`) matches on both lines. |
+| 4. Boot 4 reason phrase for 422 | FIXED. | Fresh `reasons` matches the committed fixture. Boot 3.5 JSON `error` is `Unprocessable Entity`. Boot 4 is `Unprocessable Content`, including `?reason=nope` and `?reason=custom-phrase`, and the whitelabel says `type=Unprocessable Content`. Tomcat's status line is `HTTP/1.1 422 ` with no phrase. The review app's `GET /r2/err/rse` repeats it: Entity on 3.5, Content on 4.0. `tomcatErrorPage` still titles a container error with `net/http.StatusText`. |
+| 5. Compression and charset accepted and ignored | REFUSED BY NAME where the name is still bound. | `server.compression.enabled=true` refused on both lines. Boot 3.5 `server.servlet.encoding.charset=ISO-8859-1` refused. Boot 4's old charset name is a deprecation error and was not refused; the live name `spring.servlet.encoding.enabled` is in the refused sample. Fifteen refused names, three binding forms, 90 rows, all refused (`results/bind.json`). |
+| 6. 9000-byte header | The recorded request matches. Two further sizes of my own were not sent, so this is not closed as FIXED. | `headerlimit` (8 exchanges, including `${repeat:a:9000}`) was re-recorded on both lines and matches the committed fixtures. The maker suite compared Go with those fixtures and passed. |
+| 7. Proxy rewrites the exchange | Round 1's four byte bugs match these captures. NOT FIXED for `Trailer` and a padded `Content-Length`. | `results/proxy.json`. See the proxy section. |
 
 Round 1's silent-acceptance list, from the property rules and the sample, not yet from a live request that tries to change the answer:
 
@@ -143,7 +152,61 @@ Declared residue, confirmed on these captures and not counted as new defects: re
 
 ## New material
 
-The case list was written to [docs/reviews/rt-web-round2/PRE_RUN.md](docs/reviews/rt-web-round2/PRE_RUN.md) before any adversarial recording. The Spring runs of R01–R54, N01–N30, C01–C15 and J01–J45 have not started. The review application is at `docs/reviews/rt-web-round2/app` and has not been compiled.
+The case list was written to [docs/reviews/rt-web-round2/PRE_RUN.md](docs/reviews/rt-web-round2/PRE_RUN.md) before these runs. The review application is `review2` (`App`, `Surface`, `Ext`, `JsonBeans`, `Wide`), compiled with `javac -parameters` against each recorder lib and started with `review2.App`. The driver is `docs/reviews/rt-web-round2/drive` (`//go:build jagoreview`), built in the frozen worktree. It loads `/__rec/mvc/describe` and `/__rec/json/describe` from that process and compares `rt/json` reads and writes with `/__rec/json/roundtrip`. HTTP rows are Spring's answers. They were not replayed through a Go server: `webtest.World` needs a Go body for every accepted method, and this review did not write those bodies. Registration rows are the pack's `ReturnRefusal` on the live dump.
+
+Counts, both lines the same unless a cell says otherwise. Artefacts: `results/drive-3.5.json`, `results/drive-4.0.json`.
+
+Registration: 98 rows, 85 accepted, 13 refused. The refused set is identical on both lines.
+
+| Name | Outcome | Spring, both lines unless noted |
+|---|---|---|
+| `LowAdvice.onLow` | REFUSED BY NAME, view resolution. Fair. | `GET /r2/ext/boom` is 404. The handler throws `Low`; the advice returns `String` without `@ResponseBody`. |
+| `Views.name`, `Views.redirect` | REFUSED BY NAME, view resolution. Fair. | `string` is 404. `redirect` was followed by the client (see item 1). |
+| `Views.mav`, `Views.view`, `Views.bare` | REFUSED BY NAME, view resolution. Fair. | `mav` and `void` are 404. `view` is 200 body `view-wrote`. |
+| `Returns.callable`, `deferred`, `future`, `emitter`, `sse`, `stream` | REFUSED BY NAME, asynchronous handling. Fair. | Spring answers 200: `later`, `later`, `later`, `ab`, `data:tick`, `stream`. |
+| `Returns.entity` (`HttpEntity`) | accepted | 200 body `entity`, `text/plain`. Go HTTP not replayed. |
+| `Returns.reVoid`, `reStr`, `bytes`, `resource`, `present`, `empty`, `map` | accepted | 204; 201 `created`; 200 octet-stream; 200 `file` as `application/json`; 200 `"yes"`; 200 `null`; 200 `{"b":"2","a":"1"}`. |
+| `Args` principal, locale, zone, stream, reader, matrix, cookie, session, request attribute, uri, method, web request, servlet | accepted | `none`, `en-US`, `UTC`, `abc`, `xyz`, `v:1`, `anon` / cookie `abc`, `null`, `null`, the request URL, `GET`, `z`, `127.0.0.1\|http`. |
+| `Neg` produces/consumes, q-values, HEAD, OPTIONS, trailing slash, dot, regex, encoded slash, scalars, lists, dates, enum, `@Valid` | accepted | `both` is JSON at q=0.9 over text at q=0.5. `eat-text` with `Content-Type: application/json` is 415 and `Accept: text/plain`. OPTIONS `Allow: GET,HEAD,PUT,OPTIONS`. HEAD 200, empty body. Trailing slash 404. `a.b` matches. Regex `ab` is 404, `12` is 200. `%2F` is Tomcat 400 HTML. `int=no` is 400. `long` `9007199254740993` is echoed. Repeated and comma lists both answer `a,b`. `@DateTimeFormat` and the raw date both answer `2020-01-02`. Enum `Red` is 200, `red` is 400, `blue` is 200 body `blue`. `@Valid` is 400. `Accept: application/xml` on `/r2/neg/str` is 200 body `plain` with `Content-Type: application/xml;charset=UTF-8`. |
+| `Errs.statusEx`, `statusMethod`, `rse`, `mismatch` | accepted | 409; 201 `made`; 422 Entity on 3.5 and Content on 4.0; 400 body `mismatch:n`. |
+| `Ext` ping, patterns, high, cors | accepted (the controller). The interceptor, the filter and `WebMvcConfigurer` are not a registration refusal. | `X-Gate: yes` and `X-Mark: yes` on these responses, both lines, so the interceptor and the `OncePerRequestFilter` ran. `X-Body-Advice` is absent, so `ResponseBodyAdvice` did not add its header. CORS: `ping` allows `https://one.example`, `patterns` allows `https://two.example`, and `GET /r2/cors/x` is 404 with `Access-Control-Allow-Origin: https://app.example`. Boot 3.5 sends `Vary: Origin`; Boot 4.0 does not. |
+| `Wide` census through note, and `cycle` | accepted, including `cycle` | `census` is `59:570`. `reason` of 404 is `Not Found`. `name` is `I_AM_A_TEAPOT`. `valueOf` is `418 I_AM_A_TEAPOT`. Status helpers: 200 `ok`, 201 `c` with `Location: https://example.test/a`, 204, 400 `bad`, 404 empty, 202 `a`, 422 `u`, 201 `z` with `X-Wide` not in the captured header set. Problem detail is 400 `application/problem+json`; Boot 4 orders the keys `detail, instance, status, title` and Boot 3.5 orders `type, title, status, detail, instance`. `note` is `{"code":"7","nm":"n"}`. `cycle` is the item 3 mismatch. `req` echoes method, URI, query, header, parameter, scheme, host, port, remote address. |
+
+JSON, 45 rows. Boot 3.5: 34 match, 4 match-fail, 6 refused, 1 measured mismatch. Boot 4.0: 31 match, 7 match-fail, 6 refused, 1 measured mismatch. Property order differs between the lines (Jackson 3); Go follows the line it was configured from. That is a match, not a mismatch.
+
+| Case | 3.5 | 4.0 |
+|---|---|---|
+| `init-empty`, `init-alpha`, `init-count`, `init-unknown` | MATCH. `{}` keeps `a`/`z`/`7`. | MATCH, order `alpha, count, zeta`. |
+| `ctor-empty`, `ctor-name` | MATCH. Constructor values, then the setters. | MATCH, order `n, name`. |
+| `ctor-boom` | match-fail. Both reject. Go: `name boom (through reference chain: review2.JsonBeans$CtorBean["name"])`. | match-fail. Spring's wrapper mentions `Problem deserializing property 'name'`. Go keeps the Jackson-layer `name boom` text. |
+| `rec`, `rec-missing` | MATCH. Missing record components write `{"id":null,"n":0}`. | `rec` MATCH. `rec-missing` match-fail: both refuse null into `int` (`FAIL_ON_NULL_FOR_PRIMITIVES`). |
+| `props-b-null`, `props-both` | MATCH. Absent `b` becomes `default-b`. | MATCH. |
+| `delegating`, `value` | REFUSED BY NAME: a creator that takes a scalar. Fair. Spring writes `{"raw":"hello"}` and `"ab"`. | same |
+| `access-read`, `access-write` | MATCH. Read-only `hidden` stays `h`; write-only is omitted. | MATCH, key order swapped. |
+| `nonnull-omit`, `nonempty-omit`, `nonempty-keep`, `include-absent` | MATCH. | MATCH. |
+| `format-day` | MATCH. Date pattern and `code` as a string, enum `Yes`. | MATCH, key order differs. |
+| `format-kind-case` | match-fail. Both: `yes` is not one of `[no, Yes]`. | same |
+| `unwrapped` | REFUSED BY NAME: `@JsonUnwrapped`. Fair. | same. Spring's key order differs. |
+| `alias-nm`, `alias-title`, `ignore-secret` | MATCH. | MATCH. |
+| `poly-circle` | REFUSED BY NAME: `@JsonTypeInfo`. Fair. Spring writes the typed object. | same |
+| `opt-present`, `opt-null` | REFUSED BY NAME: `java.util.OptionalInt`. Fair. `Optional<String>` is not the named part. | same |
+| `num-plain` | match-fail. Both reject the empty base64 `raw`. | same |
+| `num-sci`, `long-neg`, `float-int`, `char-empty` | MATCH, including `1E+2` and the char. | `num-sci`, `long-neg`, `float-int` MATCH. `char-empty` match-fail: both refuse null into `char`. |
+| `time-all` | MATCH. | MATCH, `instant` before `offset`. |
+| `map-order`, `map-int-key` | MATCH. String keys keep `b` then `a`. Integer key `"1"` is accepted. | MATCH, field order differs. |
+| `null-prim`, `null-list`, `empty-list-field` | MATCH. Null primitive becomes 0/false; null list element stays null. | `null-list` and `empty-list-field` MATCH. `null-prim` match-fail: both refuse null into `int`. |
+| `dup-key` | MATCH. Later `alpha` wins (`b`). | MATCH. |
+| `malformed` | match-fail. Both: unexpected end of input. | same. Go's location says `byte offset` on Boot 4 and `line`/`column` on Boot 3.5, which follows the witness. |
+| `deep` (40), `cycle-self` (a tree, not a cycle), `node-next` | MATCH. | MATCH. Boot 4 omits null `self` in a different position; Go matches. |
+| `cycle-graph` | MISMATCH. See item 3. | MISMATCH. Same Go text. |
+
+## Model files
+
+Measured. `docs/reviews/rt-web-round2/modelprobe` (`//go:build jagoreview`) ran in the frozen worktree against the Boot 3.5.16 lib. Sources were `review2/Wide.java` and `review2/JsonBeans.java` only. `frontend.Export` reported no unresolved expressions. `translate.Translate` reported no diagnostics. `translate.CheckBuild` reported no build diagnostics and exited 0. The class files reference 103 members of Spring, Jackson and the servlet API (`results/modelprobe.txt`). That is the "emitted Go builds" check.
+
+The 17 `Wide` endpoints in the HTTP table are the behaviour comparison with Spring, recorded on both lines. The generated handlers were not executed, so this is Spring's answer for those members, not a Go-versus-Spring diff of the translated methods.
+
+`Ext.java` was translated the same way (`results/modelprobe-ext.txt`). `translate.Translate` exited with named diagnostics, and the probe exited 1. The names include `HttpServletResponse.setHeader`, `InterceptorRegistry.addInterceptor`, `CorsRegistry` / `CorsRegistration.allowedOrigins`, `FilterChain.doFilter`, `MethodParameter`, `ServerHttpRequest` and `ServerHttpResponse.getHeaders`, each as `unmodelled-type` or `unmodelled-member`. `OncePerRequestFilter.<init>` is modelled (`packs/models/spring-security.yaml`) and appears in the reference list, and the filter still does not build into a working `X-Mark` filter because `setHeader` and `doFilter` are refused by name. That is a fair refusal: Spring does run `Gate`, `Mark` and the CORS mapping (the HTTP table), and the translator declines those members out loud instead of emitting a controller that silently skips them. `TestUnimplementedFeaturesHaveARefuser` in the maker suite, which passed inside cv job 1267, is the same absence check for `HandlerInterceptor`, `WebMvcConfigurer`, `ResponseBodyAdvice` and `ModelAndView`.
 
 ## Security seam
 
@@ -155,6 +218,8 @@ The frozen tree also has full fixture sets for Boot 4.0 and Boot 4.2 (`basic`, `
 
 ## Measured and judgement
 
-Measured: the maker suite; both harness recounts; the property classification and the 90 binding rows; the 25 proxy captures; `classify` returning honoured before the deprecation override (source, and the sample rows that show dep=error and class=honoured).
+Measured: the maker suite; both re-records (211 HTTP exchanges each line); both harness recounts; the property classification and the 90 binding rows; the 25 proxy captures; `classify` returning honoured for deprecation-error Jackson names (the table and `properties.go`); the review application on both Boot lines (93 HTTP answers, 45 JSON cases, 98 registration rows); the `Wide`/`JsonBeans` translation (`MODELPROBE_OK`, 103 members, CheckBuild clean); the `Ext` translation (named `unmodelled-type` / `unmodelled-member` diagnostics, exit 1).
 
-Judgement, labelled as such above: Boot 4 latin matching means both sides agree with the fixture, not that a new charset recording was made; P18 may be `net/http` rather than `proxy.go`; P13c is the status-body rule rather than a rewrite bug; the connection-timeout harmless reason is a defect if Tomcat's answer changes, which is not yet shown.
+Not measured, and not used as a reject reason: a Go `http.Server` replay of the accepted review routes; execution of the generated `Wide` handlers; two extra header sizes beyond the `headerlimit` fixture; the 15 honoured-property effect recordings and the 15 harmless falsification attempts; remote address, scheme and a Java-built redirect through the proxy; whether setting `spring.jackson.generator` on Boot 4 fails startup. The `Ext` translation was measured (named diagnostics, probe exit 1).
+
+Judgement, labelled as such: refusing view names and async types is a fair substitute for implementing them, because the refusal names the method and Spring's behaviour is the thing the pack declines. Refusing a scalar `@JsonCreator`, `@JsonUnwrapped`, `@JsonTypeInfo` and `OptionalInt` is the same kind of answer. P18 may be `net/http.Server` rather than `proxy.go`. P13c (dropping a body on 204) matches the status rule. The `connection-timeout` harmless reason describes an observable change; P09 did not prove the change, and it did not prove the opposite. Boot 4's old charset name being a deprecation error rather than a refusal is the metadata's classification, and the live name is refused.

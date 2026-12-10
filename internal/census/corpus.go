@@ -4,6 +4,7 @@
 package census
 
 import (
+	"archive/zip"
 	"fmt"
 	"os"
 	"os/exec"
@@ -132,6 +133,17 @@ func Fetch(s *CorpusService, work string, log *os.File) (string, error) {
 		return "", err
 	}
 	env := []string{"JAGO_CACHE=" + cache}
+	// Some recipes assume a Maven on the PATH, or one unpacked at
+	// $JAGO_CACHE/maven. The runner supplies it from <work>/tools/maven
+	// when that exists.
+	if maven := filepath.Join(work, "tools", "maven"); dirExists(maven) {
+		env = append(env, "PATH="+filepath.Join(maven, "bin")+string(os.PathListSeparator)+os.Getenv("PATH"))
+		if link := filepath.Join(cache, "maven"); !dirExists(link) {
+			if err := copyTree(maven, link); err != nil {
+				return "", err
+			}
+		}
+	}
 	if os.Getenv("JAVA_HOME") == "" {
 		if out, err := exec.Command("/usr/libexec/java_home", "-v", "21").Output(); err == nil {
 			env = append(env, "JAVA_HOME="+strings.TrimSpace(string(out)))
@@ -144,5 +156,49 @@ func Fetch(s *CorpusService, work string, log *os.File) (string, error) {
 	if len(matches) == 0 {
 		return "", fmt.Errorf("%s: the build produced no jar matching %s", s.Name, s.Recipe.Jar)
 	}
-	return matches[0], nil
+	return bootJar(matches[0])
+}
+
+// bootJar returns the Spring Boot executable jar a recipe's artefact
+// stands for. A recipe may name a distribution archive; the jar is
+// then the largest executable jar in the directory the build unpacked
+// beside it.
+func bootJar(path string) (string, error) {
+	if strings.HasSuffix(path, ".jar") || strings.HasSuffix(path, ".war") {
+		return path, nil
+	}
+	dir := strings.TrimSuffix(strings.TrimSuffix(path, ".tar.gz"), ".zip")
+	best, size := "", int64(0)
+	filepath.WalkDir(dir, func(p string, d os.DirEntry, err error) error {
+		if err != nil || d.IsDir() || !strings.HasSuffix(p, ".jar") {
+			return nil
+		}
+		zr, err := zip.OpenReader(p)
+		if err != nil {
+			return nil
+		}
+		defer zr.Close()
+		for _, f := range zr.File {
+			if strings.HasPrefix(f.Name, "BOOT-INF/") {
+				if info, err := d.Info(); err == nil && info.Size() > size {
+					best, size = p, info.Size()
+				}
+				break
+			}
+		}
+		return nil
+	})
+	if best == "" {
+		return "", fmt.Errorf("%s is not a jar and no Spring Boot executable jar was found under %s", path, dir)
+	}
+	return best, nil
+}
+
+func dirExists(p string) bool {
+	info, err := os.Stat(p)
+	return err == nil && info.IsDir()
+}
+
+func copyTree(src, dst string) error {
+	return exec.Command("cp", "-R", src, dst).Run()
 }

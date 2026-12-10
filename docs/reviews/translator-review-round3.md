@@ -3,6 +3,10 @@
 Subject `36ac0e5514c8fe910ed9c55497e7f60688cb114d`. Independent reviewer GPT-6.2 Astra. The held-out plan was fixed before running the product. The original JVM is the reference for all value comparisons.
 
 
+## Verdict
+
+**REJECT.** The hand-case challenges already establish eight undiagnosed JVM differences. The Go compiler also rejected each of the forty removed-member probe packages because the generated functional-interface adapter has a field and a method both named `f`. This is one translator defect repeated in the forty programs. The sources compile and run on Java. Renaming a generated adapter field, or reporting an accurate source diagnostic, is necessary before this output meets the encoding contract.
+
 ## Evidence inventory
 
 Measured by an independent YAML parse, the six model files expose 2,125 distinct descriptors and the coverage table contains exactly those 2,125. Of these, 1,722 have generator credit, 401 have hand-case credit (192 case, 192 case-noargs, 17 case25) and two have neither. The latter are BooleanSupplier.getAsBoolean and ToIntBiFunction.applyAsInt. Their recorded justification is their functional-interface representation. This is an exception to the stated two-way evidence rule.

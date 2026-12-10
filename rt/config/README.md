@@ -315,6 +315,14 @@ declarations of each.
   machine's); the absolute ones recorded do not exist. Imports from a JVM system
   property cannot be declared (no JVM). Kinds from a library are refused, not
   reproduced; Boot 4.0 and patch lines other than 4.1.3 and 4.2.0 were not recorded.
+- **Failure text of two import failures** (the import review's `r2-08`, `r2-09`,
+  `r2-34`; both sides fail, the message differs). An import that exists and cannot
+  be read: Boot says `IO error on loading imports from [<declared location>]` with
+  a `FileNotFoundException (Permission denied)`; this package says `IO error on
+  loading file [<name>]` with an absolute path. A circular placeholder in an import
+  location: Boot's message carries the chain (`Circular placeholder reference 'imp'
+  in value "${imp}" <-- "optional:${imp}"`); this package names only the
+  placeholder. A startup failure's text reaches a log, not a response.
 - `HashMap` tree bins (eight colliding keys in one bucket) are not modelled; nor
   is the JDK's `Collator`, which no recorded input needed.
 - A placeholder nested more than 1,000 deep, a resolution chain more than 10,000

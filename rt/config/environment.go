@@ -10,7 +10,7 @@
 //
 // It is a port of the parts of Spring Boot 4.2 (and SnakeYAML 2.7) that
 // build the Environment. What Boot supports and this package does not
-// (spring.config.import, ${random.*}, config trees, XML properties, ...)
+// (${random.*}, config trees, XML properties, import kinds from a library, ...)
 // is an error that names the feature. See README.md.
 package config
 

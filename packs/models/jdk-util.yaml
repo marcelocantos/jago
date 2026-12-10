@@ -732,6 +732,17 @@ types:
       "length()I": {go: Length}
       "toString()Ljava/lang/String;": {go: ToString}
 
+  java/util/Formatter:
+    go: "*java.Formatter"
+    members:
+      "<init>()V": {go: "java.NewFormatter()"}
+      "format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/util/Formatter;": {go: Format}
+      "toString()Ljava/lang/String;": {go: ToString}
+  java/util/Formattable:
+    go: java.Formattable
+    members:
+      "formatTo(Ljava/util/Formatter;III)V": {go: FormatTo}
+
   java/util/regex/Pattern:
     go: "*java.Pattern"
     members:

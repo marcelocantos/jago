@@ -17,11 +17,11 @@ java/io/PrintStream.print(F)V	REMOVE
 java/io/PrintStream.print(I)V	case	basics_classes,go_names,iterable_impl,+1
 java/io/PrintStream.print(J)V	REMOVE	
 java/io/PrintStream.print(Ljava/lang/Object;)V	case	string_api
-java/io/PrintStream.print(Ljava/lang/String;)V	gen	concurrent,lists,maps,queues
+java/io/PrintStream.print(Ljava/lang/String;)V	gen	concurrent,format,lists,maps,queues
 java/io/PrintStream.print(Z)V	REMOVE	
 java/io/PrintStream.print([C)V	REMOVE	
-java/io/PrintStream.printf(Ljava/lang/String;[Ljava/lang/Object;)Ljava/io/PrintStream;	case	enums,string_format
-java/io/PrintStream.println()V	case-noargs	basics_classes,conversions,enums,+13
+java/io/PrintStream.printf(Ljava/lang/String;[Ljava/lang/Object;)Ljava/io/PrintStream;	gen	format
+java/io/PrintStream.println()V	gen	format
 java/io/PrintStream.println(C)V	case	basics_classes,int_overflow,strings_utf16
 java/io/PrintStream.println(D)V	case	basics_classes,boxing,generics,+4
 java/io/PrintStream.println(F)V	case	basics_classes,int_overflow
@@ -86,7 +86,7 @@ java/lang/Boolean.parseBoolean(Ljava/lang/String;)Z	case	boxing,integer_api
 java/lang/Boolean.toString()Ljava/lang/String;	REMOVE	
 java/lang/Boolean.toString(Z)Ljava/lang/String;	case	integer_api
 java/lang/Boolean.valueOf(Ljava/lang/String;)Ljava/lang/Boolean;	case	integer_api
-java/lang/Boolean.valueOf(Z)Ljava/lang/Boolean;	case	equality,ternary_boxing
+java/lang/Boolean.valueOf(Z)Ljava/lang/Boolean;	gen	format
 java/lang/Byte.byteValue()B	REMOVE	
 java/lang/Byte.compare(BB)I	case	wrappers_compare
 java/lang/Byte.doubleValue()D	case-noargs	conversions
@@ -100,7 +100,7 @@ java/lang/Byte.toString()Ljava/lang/String;	REMOVE
 java/lang/Byte.toString(B)Ljava/lang/String;	REMOVE	
 java/lang/Byte.toUnsignedInt(B)I	case	integer_api
 java/lang/Byte.toUnsignedLong(B)J	REMOVE	
-java/lang/Byte.valueOf(B)Ljava/lang/Byte;	case	conversions,integer_api
+java/lang/Byte.valueOf(B)Ljava/lang/Byte;	gen	format
 java/lang/CharSequence.charAt(I)C	case	stringbuilder
 java/lang/CharSequence.isEmpty()Z	REMOVE	
 java/lang/CharSequence.length()I	case-noargs	erasure_casts,patterns,polymorphism,+1
@@ -143,20 +143,20 @@ java/lang/Character.isWhitespace(C)Z	case	char_arith,char_counting,integer_api,+
 java/lang/Character.isWhitespace(I)Z	REMOVE	
 java/lang/Character.reverseBytes(C)C	case	integer_api
 java/lang/Character.toChars(I)[C	case	integer_api,string_case_mapping
-java/lang/Character.toLowerCase(C)C	case	char_arith,char_counting,integer_api,+2
+java/lang/Character.toLowerCase(C)C	gen	format
 java/lang/Character.toLowerCase(I)I	case	string_case_mapping
 java/lang/Character.toString()Ljava/lang/String;	REMOVE	
 java/lang/Character.toString(C)Ljava/lang/String;	case	integer_api
 java/lang/Character.toString(I)Ljava/lang/String;	case	char_arith
 java/lang/Character.toUpperCase(C)C	case	boxing,char_arith,integer_api,+3
 java/lang/Character.toUpperCase(I)I	case	string_case_mapping
-java/lang/Character.valueOf(C)Ljava/lang/Character;	case	char_arith,equality,object_methods,+2
+java/lang/Character.valueOf(C)Ljava/lang/Character;	gen	format
 java/lang/Class.cast(Ljava/lang/Object;)Ljava/lang/Object;	case	class_literals,uri_objects
 java/lang/Class.getCanonicalName()Ljava/lang/String;	case-noargs	class_literals
 java/lang/Class.getClassLoader()Ljava/lang/ClassLoader;	case-noargs	jdk_additions
 java/lang/Class.getEnumConstants()[Ljava/lang/Object;	case-noargs	class_literals
-java/lang/Class.getName()Ljava/lang/String;	gen	concurrent,lists,maps,queues
-java/lang/Class.getSimpleName()Ljava/lang/String;	case-noargs	arrays_basic,aslist_writethrough_reviewer,behind_refusals_reviewer,+46
+java/lang/Class.getName()Ljava/lang/String;	gen	concurrent,format,lists,maps,queues
+java/lang/Class.getSimpleName()Ljava/lang/String;	gen	format
 java/lang/Class.getSuperclass()Ljava/lang/Class;	case-noargs	class_literals,gof_patterns,inner_classes_more,+2
 java/lang/Class.getTypeName()Ljava/lang/String;	case-noargs	class_literals
 java/lang/Class.isArray()Z	case-noargs	class_literals,r2_model_lang
@@ -197,7 +197,7 @@ java/lang/Double.sum(DD)D	case	integer_api
 java/lang/Double.toHexString(D)Ljava/lang/String;	case	integer_api
 java/lang/Double.toString()Ljava/lang/String;	REMOVE	
 java/lang/Double.toString(D)Ljava/lang/String;	case	float_double,integer_api
-java/lang/Double.valueOf(D)Ljava/lang/Double;	case	behind_refusals_reviewer,conversions,format_hex_float,+3
+java/lang/Double.valueOf(D)Ljava/lang/Double;	gen	format
 java/lang/Double.valueOf(Ljava/lang/String;)Ljava/lang/Double;	case	float_double,integer_api
 java/lang/Enum.compareTo(Ljava/lang/Enum;)I	case	enum_advanced,enums,state_machine,+1
 java/lang/Enum.equals(Ljava/lang/Object;)Z	case	enum_advanced,enums,equality
@@ -227,7 +227,7 @@ java/lang/Float.isNaN(F)Z	case	integer_api
 java/lang/Float.parseFloat(Ljava/lang/String;)F	case	float_double,integer_api
 java/lang/Float.toString()Ljava/lang/String;	REMOVE	
 java/lang/Float.toString(F)Ljava/lang/String;	case	integer_api
-java/lang/Float.valueOf(F)Ljava/lang/Float;	case	conversions,ternary_boxing,wrappers_compare
+java/lang/Float.valueOf(F)Ljava/lang/Float;	gen	format
 java/lang/Float.valueOf(Ljava/lang/String;)Ljava/lang/Float;	case	integer_api
 java/lang/IllegalArgumentException.<init>()V	REMOVE	
 java/lang/IllegalArgumentException.<init>(Ljava/lang/String;)V	case	completable_future,ctor_chains,exceptions_basic,+8
@@ -265,7 +265,7 @@ java/lang/Integer.max(II)I	case	boxing,integer_api,wrappers_compare
 java/lang/Integer.min(II)I	case	integer_api
 java/lang/Integer.numberOfLeadingZeros(I)I	case	integer_api,r2_model_lang
 java/lang/Integer.numberOfTrailingZeros(I)I	case	integer_api
-java/lang/Integer.parseInt(Ljava/lang/String;)I	gen	concurrent,lists,maps,queues
+java/lang/Integer.parseInt(Ljava/lang/String;)I	gen	concurrent,format,lists,maps,queues
 java/lang/Integer.parseInt(Ljava/lang/String;I)I	REMOVE	
 java/lang/Integer.parseUnsignedInt(Ljava/lang/String;)I	case	integer_api
 java/lang/Integer.remainderUnsigned(II)I	case	int_division,integer_api
@@ -284,7 +284,7 @@ java/lang/Integer.toString(I)Ljava/lang/String;	case	streams_more
 java/lang/Integer.toString(II)Ljava/lang/String;	case	boxing,integer_api
 java/lang/Integer.toUnsignedLong(I)J	case	integer_api
 java/lang/Integer.toUnsignedString(I)Ljava/lang/String;	case	integer_api
-java/lang/Integer.valueOf(I)Ljava/lang/Integer;	gen	concurrent,lists,maps
+java/lang/Integer.valueOf(I)Ljava/lang/Integer;	gen	concurrent,format,lists,maps
 java/lang/Integer.valueOf(Ljava/lang/String;)Ljava/lang/Integer;	case	boxing,integer_api
 java/lang/InterruptedException.<init>()V	REMOVE	
 java/lang/InterruptedException.<init>(Ljava/lang/String;)V	REMOVE	
@@ -314,7 +314,7 @@ java/lang/Long.max(JJ)J	REMOVE
 java/lang/Long.min(JJ)J	REMOVE	
 java/lang/Long.numberOfLeadingZeros(J)I	case	integer_api
 java/lang/Long.numberOfTrailingZeros(J)I	case	integer_api,shifts_bits
-java/lang/Long.parseLong(Ljava/lang/String;)J	gen	concurrent,lists,maps,queues
+java/lang/Long.parseLong(Ljava/lang/String;)J	gen	concurrent,format,lists,maps,queues
 java/lang/Long.parseLong(Ljava/lang/String;I)J	case	integer_api,long_math
 java/lang/Long.parseUnsignedLong(Ljava/lang/String;)J	case	integer_api
 java/lang/Long.remainderUnsigned(JJ)J	case	integer_api
@@ -328,10 +328,10 @@ java/lang/Long.toBinaryString(J)Ljava/lang/String;	case	algorithms,integer_api,l
 java/lang/Long.toHexString(J)Ljava/lang/String;	case	algorithms,integer_api,long_math,+1
 java/lang/Long.toOctalString(J)Ljava/lang/String;	case	integer_api
 java/lang/Long.toString()Ljava/lang/String;	REMOVE	
-java/lang/Long.toString(J)Ljava/lang/String;	REMOVE	
+java/lang/Long.toString(J)Ljava/lang/String;	gen	format
 java/lang/Long.toString(JI)Ljava/lang/String;	case	integer_api,long_math
 java/lang/Long.toUnsignedString(J)Ljava/lang/String;	case	integer_api
-java/lang/Long.valueOf(J)Ljava/lang/Long;	case	conversions,integer_api,long_math,+4
+java/lang/Long.valueOf(J)Ljava/lang/Long;	gen	format
 java/lang/Long.valueOf(Ljava/lang/String;)Ljava/lang/Long;	REMOVE	
 java/lang/Math.IEEEremainder(DD)D	case	math_api,model_probe_reviewer
 java/lang/Math.abs(D)D	case	float_double,math_api,math_fdlibm,+3
@@ -393,7 +393,7 @@ java/lang/Math.nextDown(D)D	case	model_probe2_reviewer,model_probe_reviewer
 java/lang/Math.nextDown(F)F	case	math_api,model_probe2_reviewer
 java/lang/Math.nextUp(D)D	case	math_api,model_probe2_reviewer,model_probe_reviewer
 java/lang/Math.nextUp(F)F	case	model_probe2_reviewer
-java/lang/Math.pow(DD)D	case	float_double,math_api,math_fdlibm,+2
+java/lang/Math.pow(DD)D	gen	format
 java/lang/Math.rint(D)D	case	float_double,math_api,parser
 java/lang/Math.round(D)J	case	float_double,math_api,records_more
 java/lang/Math.round(F)I	case	float_double,math_api
@@ -428,7 +428,7 @@ java/lang/NumberFormatException.<init>(Ljava/lang/String;)V	REMOVE
 java/lang/Object.<init>()V	case-noargs	captures,equality,finally_flow,+4
 java/lang/Object.clone()Ljava/lang/Object;	case-noargs	object_methods
 java/lang/Object.equals(Ljava/lang/Object;)Z	case	arrays_basic,boxing,captures,+7
-java/lang/Object.getClass()Ljava/lang/Class;	gen	concurrent,lists,maps,queues
+java/lang/Object.getClass()Ljava/lang/Class;	gen	concurrent,format,lists,maps,queues
 java/lang/Object.hashCode()I	case-noargs	boxing,conversions,exceptions_more,+5
 java/lang/Object.notify()V	case-noargs	synchronized_blocks
 java/lang/Object.notifyAll()V	case-noargs	concurrency_pipeline,synchronized_blocks
@@ -465,7 +465,7 @@ java/lang/Short.toString()Ljava/lang/String;	REMOVE
 java/lang/Short.toString(S)Ljava/lang/String;	REMOVE	
 java/lang/Short.toUnsignedInt(S)I	case	integer_api
 java/lang/Short.toUnsignedLong(S)J	REMOVE	
-java/lang/Short.valueOf(S)Ljava/lang/Short;	case	conversions,integer_api
+java/lang/Short.valueOf(S)Ljava/lang/Short;	gen	format
 java/lang/StackOverflowError.<init>()V	REMOVE	
 java/lang/StackOverflowError.<init>(Ljava/lang/String;)V	REMOVE	
 java/lang/StrictMath.abs(D)D	REMOVE	
@@ -500,7 +500,7 @@ java/lang/String.<init>([BLjava/nio/charset/Charset;)V	case	jdk_additions
 java/lang/String.<init>([C)V	case	arrays_sorting,char_arith,char_counting,+4
 java/lang/String.<init>([CII)V	REMOVE	
 java/lang/String.CASE_INSENSITIVE_ORDER	gen	maps
-java/lang/String.charAt(I)C	case	algorithms,char_counting,comparable_sort,+8
+java/lang/String.charAt(I)C	gen	format
 java/lang/String.chars()Ljava/util/stream/IntStream;	case-noargs	char_counting,streams_more,string_api,+2
 java/lang/String.codePointAt(I)I	case	behind_refusals_reviewer,string_api,strings_utf16
 java/lang/String.codePointCount(II)I	case	string_api,string_case_mapping
@@ -508,20 +508,20 @@ java/lang/String.codePoints()Ljava/util/stream/IntStream;	case-noargs	string_api
 java/lang/String.compareTo(Ljava/lang/String;)I	gen	lists,maps
 java/lang/String.compareToIgnoreCase(Ljava/lang/String;)I	gen	lists
 java/lang/String.concat(Ljava/lang/String;)Ljava/lang/String;	case	atomics_locks,concurrent_hashmap,npe_messages,+3
-java/lang/String.contains(Ljava/lang/CharSequence;)Z	case	npe_messages,string_api,strings_utf16
+java/lang/String.contains(Ljava/lang/CharSequence;)Z	gen	format
 java/lang/String.contentEquals(Ljava/lang/CharSequence;)Z	case	equality,string_api
 java/lang/String.copyValueOf([C)Ljava/lang/String;	REMOVE	
 java/lang/String.copyValueOf([CII)Ljava/lang/String;	case	string_api
-java/lang/String.endsWith(Ljava/lang/String;)Z	case	arrays_basic,deques,pack_callbacks,+5
-java/lang/String.equals(Ljava/lang/Object;)Z	gen	lists,queues
+java/lang/String.endsWith(Ljava/lang/String;)Z	gen	format
+java/lang/String.equals(Ljava/lang/Object;)Z	gen	format,lists,queues
 java/lang/String.equalsIgnoreCase(Ljava/lang/String;)Z	case	case_locale_reviewer,equality,string_api,+1
-java/lang/String.format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;	case	array_identity,bigdecimal,enum_advanced,+15
-java/lang/String.formatted([Ljava/lang/Object;)Ljava/lang/String;	case	format_flags,string_api,string_format,+1
+java/lang/String.format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;	gen	format
+java/lang/String.formatted([Ljava/lang/Object;)Ljava/lang/String;	gen	format
 java/lang/String.getBytes()[B	REMOVE	
 java/lang/String.getBytes(Ljava/nio/charset/Charset;)[B	case	char_counting,jdk_additions
 java/lang/String.hashCode()I	case-noargs	erasure_casts,lambdas,optional_api,+4
 java/lang/String.indent(I)Ljava/lang/String;	case	string_api
-java/lang/String.indexOf(I)I	case	algorithms,behind_refusals_reviewer,object_methods,+5
+java/lang/String.indexOf(I)I	gen	format
 java/lang/String.indexOf(II)I	case	r2_model_lang,string_api
 java/lang/String.indexOf(Ljava/lang/String;)I	case	erasure_casts,string_api,strings_utf16
 java/lang/String.indexOf(Ljava/lang/String;I)I	REMOVE	
@@ -534,7 +534,7 @@ java/lang/String.lastIndexOf(I)I	case	string_api,strings_utf16
 java/lang/String.lastIndexOf(II)I	REMOVE	
 java/lang/String.lastIndexOf(Ljava/lang/String;)I	case	string_api
 java/lang/String.lastIndexOf(Ljava/lang/String;I)I	case	string_api
-java/lang/String.length()I	gen	concurrent,maps
+java/lang/String.length()I	gen	concurrent,format,maps
 java/lang/String.lines()Ljava/util/stream/Stream;	case-noargs	string_api,text_blocks
 java/lang/String.matches(Ljava/lang/String;)Z	case	regex_basic,string_api,text_processing
 java/lang/String.offsetByCodePoints(II)I	case	string_api
@@ -542,7 +542,7 @@ java/lang/String.regionMatches(ILjava/lang/String;II)Z	case	string_api
 java/lang/String.regionMatches(ZILjava/lang/String;II)Z	case	string_api
 java/lang/String.repeat(I)Ljava/lang/String;	case	char_counting,functional_compose,lambdas,+5
 java/lang/String.replace(CC)Ljava/lang/String;	case	r2_model_lang,string_api,strings_utf16,+2
-java/lang/String.replace(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;	case	format_flags,pilot_shapes,regex_basic,+5
+java/lang/String.replace(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;	gen	format
 java/lang/String.replaceAll(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;	case	char_counting,records_more,regex_basic,+2
 java/lang/String.replaceFirst(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;	case	regex_basic,string_api
 java/lang/String.split(Ljava/lang/String;)[Ljava/lang/String;	case	algorithms,concurrency_pipeline,concurrent_hashmap,+9
@@ -565,7 +565,7 @@ java/lang/String.toUpperCase(Ljava/util/Locale;)Ljava/lang/String;	case	jdk_addi
 java/lang/String.transform(Ljava/util/function/Function;)Ljava/lang/Object;	case	model_probe_reviewer,string_api
 java/lang/String.translateEscapes()Ljava/lang/String;	case-noargs	text_blocks
 java/lang/String.trim()Ljava/lang/String;	case-noargs	algorithms,basics_classes,ctor_chains,+9
-java/lang/String.valueOf(C)Ljava/lang/String;	case	char_counting,parser,string_api,+1
+java/lang/String.valueOf(C)Ljava/lang/String;	gen	format
 java/lang/String.valueOf(D)Ljava/lang/String;	case	parser,string_api,strings_utf16
 java/lang/String.valueOf(F)Ljava/lang/String;	REMOVE	
 java/lang/String.valueOf(I)Ljava/lang/String;	gen	maps
@@ -614,19 +614,19 @@ java/lang/StringBuffer.setLength(I)V	REMOVE
 java/lang/StringBuffer.substring(I)Ljava/lang/String;	REMOVE	
 java/lang/StringBuffer.substring(II)Ljava/lang/String;	REMOVE	
 java/lang/StringBuffer.toString()Ljava/lang/String;	case-noargs	model_probe_reviewer
-java/lang/StringBuilder.<init>()V	gen	concurrent,lists,maps,queues
+java/lang/StringBuilder.<init>()V	gen	concurrent,format,lists,maps,queues
 java/lang/StringBuilder.<init>(I)V	case	stringbuilder
 java/lang/StringBuilder.<init>(Ljava/lang/CharSequence;)V	case	stringbuilder
-java/lang/StringBuilder.<init>(Ljava/lang/String;)V	gen	maps,queues
-java/lang/StringBuilder.append(C)Ljava/lang/StringBuilder;	gen	concurrent,lists,maps,queues
+java/lang/StringBuilder.<init>(Ljava/lang/String;)V	gen	format,maps,queues
+java/lang/StringBuilder.append(C)Ljava/lang/StringBuilder;	gen	concurrent,format,lists,maps,queues
 java/lang/StringBuilder.append(D)Ljava/lang/StringBuilder;	case	math_fdlibm,polymorphism,string_api,+2
 java/lang/StringBuilder.append(F)Ljava/lang/StringBuilder;	case	string_api,string_concat,stringbuilder
-java/lang/StringBuilder.append(I)Ljava/lang/StringBuilder;	gen	concurrent
+java/lang/StringBuilder.append(I)Ljava/lang/StringBuilder;	gen	concurrent,format
 java/lang/StringBuilder.append(J)Ljava/lang/StringBuilder;	case	algorithms,string_api,string_concat,+1
-java/lang/StringBuilder.append(Ljava/lang/CharSequence;)Ljava/lang/StringBuilder;	case	string_concat,stringbuilder
+java/lang/StringBuilder.append(Ljava/lang/CharSequence;)Ljava/lang/StringBuilder;	gen	format
 java/lang/StringBuilder.append(Ljava/lang/CharSequence;II)Ljava/lang/StringBuilder;	case	stringbuilder
 java/lang/StringBuilder.append(Ljava/lang/Object;)Ljava/lang/StringBuilder;	gen	concurrent,lists,maps,queues
-java/lang/StringBuilder.append(Ljava/lang/String;)Ljava/lang/StringBuilder;	gen	concurrent,lists,maps,queues
+java/lang/StringBuilder.append(Ljava/lang/String;)Ljava/lang/StringBuilder;	gen	concurrent,format,lists,maps,queues
 java/lang/StringBuilder.append(Z)Ljava/lang/StringBuilder;	case	deques,polymorphism,string_api,+2
 java/lang/StringBuilder.append([C)Ljava/lang/StringBuilder;	case	string_api,string_concat,stringbuilder
 java/lang/StringBuilder.appendCodePoint(I)Ljava/lang/StringBuilder;	REMOVE	
@@ -635,7 +635,7 @@ java/lang/StringBuilder.chars()Ljava/util/stream/IntStream;	REMOVE
 java/lang/StringBuilder.compareTo(Ljava/lang/StringBuilder;)I	case	equality,string_api,stringbuilder
 java/lang/StringBuilder.delete(II)Ljava/lang/StringBuilder;	case	r2_model_lang,string_api,stringbuilder
 java/lang/StringBuilder.deleteCharAt(I)Ljava/lang/StringBuilder;	case	string_api,stringbuilder
-java/lang/StringBuilder.indexOf(Ljava/lang/String;)I	case	string_api,stringbuilder
+java/lang/StringBuilder.indexOf(Ljava/lang/String;)I	gen	format
 java/lang/StringBuilder.indexOf(Ljava/lang/String;I)I	REMOVE	
 java/lang/StringBuilder.insert(IC)Ljava/lang/StringBuilder;	case	stringbuilder
 java/lang/StringBuilder.insert(ID)Ljava/lang/StringBuilder;	REMOVE	
@@ -646,14 +646,14 @@ java/lang/StringBuilder.insert(ILjava/lang/String;)Ljava/lang/StringBuilder;	cas
 java/lang/StringBuilder.insert(IZ)Ljava/lang/StringBuilder;	REMOVE	
 java/lang/StringBuilder.isEmpty()Z	case-noargs	string_api,stringbuilder
 java/lang/StringBuilder.lastIndexOf(Ljava/lang/String;)I	case	string_api,stringbuilder
-java/lang/StringBuilder.length()I	gen	concurrent,lists,maps,queues
+java/lang/StringBuilder.length()I	gen	concurrent,format,lists,maps,queues
 java/lang/StringBuilder.replace(IILjava/lang/String;)Ljava/lang/StringBuilder;	case	string_api,stringbuilder
 java/lang/StringBuilder.reverse()Ljava/lang/StringBuilder;	case-noargs	behind_refusals_reviewer,string_api,stringbuilder,+2
 java/lang/StringBuilder.setCharAt(IC)V	case	string_api,stringbuilder
-java/lang/StringBuilder.setLength(I)V	gen	concurrent,lists,maps,queues
+java/lang/StringBuilder.setLength(I)V	gen	concurrent,format,lists,maps,queues
 java/lang/StringBuilder.substring(I)Ljava/lang/String;	case	string_api,stringbuilder
 java/lang/StringBuilder.substring(II)Ljava/lang/String;	case	string_api,stringbuilder
-java/lang/StringBuilder.toString()Ljava/lang/String;	gen	concurrent,lists,maps,queues
+java/lang/StringBuilder.toString()Ljava/lang/String;	gen	concurrent,format,lists,maps,queues
 java/lang/StringIndexOutOfBoundsException.<init>()V	REMOVE	
 java/lang/StringIndexOutOfBoundsException.<init>(I)V	REMOVE	
 java/lang/StringIndexOutOfBoundsException.<init>(Ljava/lang/String;)V	REMOVE	
@@ -667,7 +667,7 @@ java/lang/System.getenv(Ljava/lang/String;)Ljava/lang/String;	REMOVE
 java/lang/System.identityHashCode(Ljava/lang/Object;)I	case	object_methods
 java/lang/System.lineSeparator()Ljava/lang/String;	REMOVE	
 java/lang/System.nanoTime()J	REMOVE	
-java/lang/System.out	gen	concurrent,lists,maps,queues
+java/lang/System.out	gen	concurrent,format,lists,maps,queues
 java/lang/Thread.<init>()V	REMOVE	
 java/lang/Thread.<init>(Ljava/lang/Runnable;)V	case	atomics_locks,concurrency_pipeline,concurrent_hashmap,+3
 java/lang/Thread.<init>(Ljava/lang/Runnable;Ljava/lang/String;)V	case	class_init_failure,jdk_additions,threads_basic
@@ -704,7 +704,7 @@ java/lang/Throwable.addSuppressed(Ljava/lang/Throwable;)V	case	exceptions_finall
 java/lang/Throwable.fillInStackTrace()Ljava/lang/Throwable;	REMOVE	
 java/lang/Throwable.getCause()Ljava/lang/Throwable;	case-noargs	class_init_failure,class_init_reviewer,completable_future,+8
 java/lang/Throwable.getLocalizedMessage()Ljava/lang/String;	case-noargs	exceptions_more
-java/lang/Throwable.getMessage()Ljava/lang/String;	gen	concurrent,lists,maps,queues
+java/lang/Throwable.getMessage()Ljava/lang/String;	gen	concurrent,format,lists,maps,queues
 java/lang/Throwable.getStackTrace()[Ljava/lang/StackTraceElement;	REMOVE	
 java/lang/Throwable.getSuppressed()[Ljava/lang/Throwable;	case-noargs	exceptions_finally,exceptions_more,finally_flow
 java/lang/Throwable.initCause(Ljava/lang/Throwable;)Ljava/lang/Throwable;	case	exceptions_more
@@ -718,9 +718,9 @@ java/lang/UnsupportedOperationException.<init>(Ljava/lang/Throwable;)V	REMOVE
 java/math/BigDecimal.<init>(D)V	case	behind_refusals_reviewer,bigdecimal,bigdecimal_more
 java/math/BigDecimal.<init>(I)V	case	bigdecimal,bigdecimal_more
 java/math/BigDecimal.<init>(J)V	case	bigdecimal,bigdecimal_more
-java/math/BigDecimal.<init>(Ljava/lang/String;)V	case	behind_refusals_reviewer,bigdecimal,bigdecimal_more,+3
+java/math/BigDecimal.<init>(Ljava/lang/String;)V	gen	format
 java/math/BigDecimal.<init>(Ljava/math/BigInteger;)V	case	bigdecimal
-java/math/BigDecimal.<init>(Ljava/math/BigInteger;I)V	case	bigdecimal,bigdecimal_more
+java/math/BigDecimal.<init>(Ljava/math/BigInteger;I)V	gen	format
 java/math/BigDecimal.ONE	case-noargs	bigdecimal,bigdecimal_more,equality
 java/math/BigDecimal.TEN	case-noargs	bigdecimal,bigdecimal_more
 java/math/BigDecimal.TWO	REMOVE	
@@ -775,7 +775,7 @@ java/math/BigDecimal.unscaledValue()Ljava/math/BigInteger;	case-noargs	bigdecima
 java/math/BigDecimal.valueOf(D)Ljava/math/BigDecimal;	case	behind_refusals_reviewer,bigdecimal,bigdecimal_more
 java/math/BigDecimal.valueOf(J)Ljava/math/BigDecimal;	case	bigdecimal,bigdecimal_more
 java/math/BigDecimal.valueOf(JI)Ljava/math/BigDecimal;	case	bigdecimal,bigdecimal_more
-java/math/BigInteger.<init>(Ljava/lang/String;)V	case	bigdecimal,bigdecimal_more,format_flags,+2
+java/math/BigInteger.<init>(Ljava/lang/String;)V	gen	format
 java/math/BigInteger.<init>(Ljava/lang/String;I)V	case	bigdecimal_more
 java/math/BigInteger.ONE	case-noargs	bigdecimal_more
 java/math/BigInteger.TEN	case-noargs	bigdecimal
@@ -810,7 +810,7 @@ java/math/BigInteger.sqrt()Ljava/math/BigInteger;	case-noargs	bigdecimal_more
 java/math/BigInteger.subtract(Ljava/math/BigInteger;)Ljava/math/BigInteger;	case	bigdecimal_more
 java/math/BigInteger.toString()Ljava/lang/String;	REMOVE	
 java/math/BigInteger.toString(I)Ljava/lang/String;	case	bigdecimal_more
-java/math/BigInteger.valueOf(J)Ljava/math/BigInteger;	case	bigdecimal,bigdecimal_more,model_probe_reviewer
+java/math/BigInteger.valueOf(J)Ljava/math/BigInteger;	gen	format
 java/math/MathContext.<init>(I)V	case	bigdecimal,bigdecimal_more
 java/math/MathContext.<init>(ILjava/math/RoundingMode;)V	case	bigdecimal,bigdecimal_more,model_probe_reviewer
 java/math/MathContext.DECIMAL128	case-noargs	model_probe_reviewer
@@ -968,7 +968,7 @@ java/time/Instant.now()Ljava/time/Instant;	case-noargs	jdk_additions
 java/time/Instant.now(Ljava/time/Clock;)Ljava/time/Instant;	case	zoned_datetime
 java/time/Instant.ofEpochMilli(J)Ljava/time/Instant;	case	time_basic,time_more
 java/time/Instant.ofEpochSecond(J)Ljava/time/Instant;	case	time_basic,time_more
-java/time/Instant.ofEpochSecond(JJ)Ljava/time/Instant;	case	time_basic,time_more,time_offset_uuid,+1
+java/time/Instant.ofEpochSecond(JJ)Ljava/time/Instant;	gen	format
 java/time/Instant.parse(Ljava/lang/CharSequence;)Ljava/time/Instant;	case	jdk_additions,time_basic,time_more,+1
 java/time/Instant.plus(JLjava/time/temporal/TemporalUnit;)Ljava/time/Instant;	case	time_basic,time_more
 java/time/Instant.plus(Ljava/time/temporal/TemporalAmount;)Ljava/time/Instant;	case	jdk_additions
@@ -1014,7 +1014,7 @@ java/time/LocalDate.minusYears(J)Ljava/time/LocalDate;	case	time_more
 java/time/LocalDate.now()Ljava/time/LocalDate;	REMOVE	
 java/time/LocalDate.now(Ljava/time/Clock;)Ljava/time/LocalDate;	case	zoned_datetime
 java/time/LocalDate.now(Ljava/time/ZoneId;)Ljava/time/LocalDate;	case	zoned_datetime
-java/time/LocalDate.of(III)Ljava/time/LocalDate;	case	date_business,equality,format_flags,+6
+java/time/LocalDate.of(III)Ljava/time/LocalDate;	gen	format
 java/time/LocalDate.of(ILjava/time/Month;I)Ljava/time/LocalDate;	case	time_basic
 java/time/LocalDate.ofEpochDay(J)Ljava/time/LocalDate;	case	time_basic,time_more
 java/time/LocalDate.ofYearDay(II)Ljava/time/LocalDate;	case	time_more
@@ -1067,7 +1067,7 @@ java/time/LocalDateTime.now()Ljava/time/LocalDateTime;	REMOVE
 java/time/LocalDateTime.now(Ljava/time/Clock;)Ljava/time/LocalDateTime;	case	zoned_datetime
 java/time/LocalDateTime.of(IIIII)Ljava/time/LocalDateTime;	case	date_business,model_probe_reviewer,time_basic,+1
 java/time/LocalDateTime.of(IIIIII)Ljava/time/LocalDateTime;	case	jdk_additions,time_basic
-java/time/LocalDateTime.of(IIIIIII)Ljava/time/LocalDateTime;	case	time_basic,time_formatter_smart,time_more
+java/time/LocalDateTime.of(IIIIIII)Ljava/time/LocalDateTime;	gen	format
 java/time/LocalDateTime.of(Ljava/time/LocalDate;Ljava/time/LocalTime;)Ljava/time/LocalDateTime;	case	date_business
 java/time/LocalDateTime.ofEpochSecond(JILjava/time/ZoneOffset;)Ljava/time/LocalDateTime;	case	time_more
 java/time/LocalDateTime.ofInstant(Ljava/time/Instant;Ljava/time/ZoneId;)Ljava/time/LocalDateTime;	case	time_offset_uuid,time_zone_ids,zoned_datetime
@@ -1117,7 +1117,7 @@ java/time/LocalTime.minusMinutes(J)Ljava/time/LocalTime;	REMOVE
 java/time/LocalTime.minusSeconds(J)Ljava/time/LocalTime;	REMOVE	
 java/time/LocalTime.of(II)Ljava/time/LocalTime;	case	date_business,jdk_additions,model_probe_reviewer,+3
 java/time/LocalTime.of(III)Ljava/time/LocalTime;	case	time_basic,time_more
-java/time/LocalTime.of(IIII)Ljava/time/LocalTime;	case	jdk_additions,time_basic,time_more
+java/time/LocalTime.of(IIII)Ljava/time/LocalTime;	gen	format
 java/time/LocalTime.ofSecondOfDay(J)Ljava/time/LocalTime;	case	time_more
 java/time/LocalTime.parse(Ljava/lang/CharSequence;)Ljava/time/LocalTime;	case	time_basic,time_more,zoned_datetime
 java/time/LocalTime.parse(Ljava/lang/CharSequence;Ljava/time/format/DateTimeFormatter;)Ljava/time/LocalTime;	case	time_basic,time_formatter_smart,time_more
@@ -1177,7 +1177,7 @@ java/time/OffsetDateTime.minusHours(J)Ljava/time/OffsetDateTime;	REMOVE
 java/time/OffsetDateTime.minusMinutes(J)Ljava/time/OffsetDateTime;	REMOVE	
 java/time/OffsetDateTime.minusSeconds(J)Ljava/time/OffsetDateTime;	REMOVE	
 java/time/OffsetDateTime.now()Ljava/time/OffsetDateTime;	REMOVE	
-java/time/OffsetDateTime.of(IIIIIIILjava/time/ZoneOffset;)Ljava/time/OffsetDateTime;	case	model_probe_reviewer,time_formatter_smart
+java/time/OffsetDateTime.of(IIIIIIILjava/time/ZoneOffset;)Ljava/time/OffsetDateTime;	gen	format
 java/time/OffsetDateTime.of(Ljava/time/LocalDateTime;Ljava/time/ZoneOffset;)Ljava/time/OffsetDateTime;	case	time_offset_uuid
 java/time/OffsetDateTime.ofInstant(Ljava/time/Instant;Ljava/time/ZoneId;)Ljava/time/OffsetDateTime;	case	time_offset_uuid,time_zone_ids,zoned_datetime
 java/time/OffsetDateTime.parse(Ljava/lang/CharSequence;)Ljava/time/OffsetDateTime;	case	time_offset_uuid
@@ -1239,8 +1239,8 @@ java/time/ZoneOffset.getId()Ljava/lang/String;	REMOVE
 java/time/ZoneOffset.getTotalSeconds()I	case-noargs	time_offset_uuid,time_zone_ids
 java/time/ZoneOffset.hashCode()I	REMOVE	
 java/time/ZoneOffset.of(Ljava/lang/String;)Ljava/time/ZoneOffset;	case	time_offset_uuid,time_zone_ids
-java/time/ZoneOffset.ofHours(I)Ljava/time/ZoneOffset;	case	model_probe_reviewer,time_formatter_smart,time_more,+3
-java/time/ZoneOffset.ofHoursMinutes(II)Ljava/time/ZoneOffset;	case	time_offset_uuid,time_zone_ids
+java/time/ZoneOffset.ofHours(I)Ljava/time/ZoneOffset;	gen	format
+java/time/ZoneOffset.ofHoursMinutes(II)Ljava/time/ZoneOffset;	gen	format
 java/time/ZoneOffset.ofTotalSeconds(I)Ljava/time/ZoneOffset;	case	time_zone_ids
 java/time/ZoneOffset.toString()Ljava/lang/String;	REMOVE	
 java/time/ZonedDateTime.compareTo(Ljava/time/chrono/ChronoZonedDateTime;)I	case	zoned_datetime
@@ -1275,7 +1275,7 @@ java/time/ZonedDateTime.minusYears(J)Ljava/time/ZonedDateTime;	REMOVE
 java/time/ZonedDateTime.now()Ljava/time/ZonedDateTime;	REMOVE	
 java/time/ZonedDateTime.now(Ljava/time/Clock;)Ljava/time/ZonedDateTime;	case	zoned_datetime
 java/time/ZonedDateTime.now(Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;	case	zoned_datetime
-java/time/ZonedDateTime.of(IIIIIIILjava/time/ZoneId;)Ljava/time/ZonedDateTime;	case	zoned_datetime
+java/time/ZonedDateTime.of(IIIIIIILjava/time/ZoneId;)Ljava/time/ZonedDateTime;	gen	format
 java/time/ZonedDateTime.of(Ljava/time/LocalDate;Ljava/time/LocalTime;Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;	case	zoned_datetime
 java/time/ZonedDateTime.of(Ljava/time/LocalDateTime;Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;	case	zoned_datetime
 java/time/ZonedDateTime.ofInstant(Ljava/time/Instant;Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;	case	zoned_datetime
@@ -1373,7 +1373,7 @@ java/util/AbstractMap$SimpleEntry.<init>(Ljava/lang/Object;Ljava/lang/Object;)V	
 java/util/ArrayDeque.<init>()V	gen	queues
 java/util/ArrayDeque.<init>(I)V	gen	queues
 java/util/ArrayDeque.<init>(Ljava/util/Collection;)V	gen	queues
-java/util/ArrayList.<init>()V	gen	concurrent,lists,maps,queues
+java/util/ArrayList.<init>()V	gen	concurrent,format,lists,maps,queues
 java/util/ArrayList.<init>(I)V	gen	lists
 java/util/ArrayList.<init>(Ljava/util/Collection;)V	gen	concurrent,lists,maps
 java/util/Arrays.asList([Ljava/lang/Object;)Ljava/util/List;	gen	concurrent,lists,queues
@@ -1436,7 +1436,7 @@ java/util/Base64.getDecoder()Ljava/util/Base64$Decoder;	case-noargs	jdk_addition
 java/util/Base64.getEncoder()Ljava/util/Base64$Encoder;	case-noargs	jdk_additions
 java/util/Base64.getUrlDecoder()Ljava/util/Base64$Decoder;	case-noargs	jdk_additions
 java/util/Base64.getUrlEncoder()Ljava/util/Base64$Encoder;	case-noargs	jdk_additions
-java/util/Collection.add(Ljava/lang/Object;)Z	gen	concurrent,lists,maps,queues
+java/util/Collection.add(Ljava/lang/Object;)Z	gen	concurrent,format,lists,maps,queues
 java/util/Collection.addAll(Ljava/util/Collection;)Z	gen	concurrent,lists,maps,queues
 java/util/Collection.clear()V	gen	concurrent,lists,maps,queues
 java/util/Collection.contains(Ljava/lang/Object;)Z	gen	concurrent,lists,maps,queues
@@ -1452,7 +1452,7 @@ java/util/Collection.removeIf(Ljava/util/function/Predicate;)Z	gen	concurrent,li
 java/util/Collection.retainAll(Ljava/util/Collection;)Z	gen	concurrent,lists,maps,queues
 java/util/Collection.size()I	gen	concurrent,lists,maps,queues
 java/util/Collection.stream()Ljava/util/stream/Stream;	gen	lists,maps,queues
-java/util/Collection.toArray()[Ljava/lang/Object;	gen	concurrent,lists,maps,queues
+java/util/Collection.toArray()[Ljava/lang/Object;	gen	concurrent,format,lists,maps,queues
 java/util/Collection.toArray(Ljava/util/function/IntFunction;)[Ljava/lang/Object;	gen	lists
 java/util/Collection.toArray([Ljava/lang/Object;)[Ljava/lang/Object;	gen	lists,maps
 java/util/Collection.toString()Ljava/lang/String;	gen	lists,maps,queues
@@ -1546,6 +1546,10 @@ java/util/EnumSet.of(Ljava/lang/Enum;)Ljava/util/EnumSet;	gen	maps
 java/util/EnumSet.of(Ljava/lang/Enum;Ljava/lang/Enum;)Ljava/util/EnumSet;	gen	maps
 java/util/EnumSet.of(Ljava/lang/Enum;Ljava/lang/Enum;Ljava/lang/Enum;)Ljava/util/EnumSet;	gen	maps
 java/util/EnumSet.range(Ljava/lang/Enum;Ljava/lang/Enum;)Ljava/util/EnumSet;	gen	maps
+java/util/Formattable.formatTo(Ljava/util/Formatter;III)V	gen	format
+java/util/Formatter.<init>()V	gen	format
+java/util/Formatter.format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/util/Formatter;	gen	format
+java/util/Formatter.toString()Ljava/lang/String;	gen	format
 java/util/HashMap.<init>()V	gen	concurrent,maps
 java/util/HashMap.<init>(I)V	gen	maps
 java/util/HashMap.<init>(IF)V	gen	maps

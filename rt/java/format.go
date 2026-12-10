@@ -9,6 +9,15 @@ import (
 	"strings"
 )
 
+// java.util.Formatter, ported from the JDK 21 source: the parser
+// (Formatter.parse and its FORMAT_SPECIFIER expression), the checks
+// FormatSpecifier makes as it is built, and the print methods for each
+// argument type, with FormattedFPDecimal for the floating-point
+// conversions and BigDecimalLayout for BigDecimal. The format locale is
+// the default locale, which jago models only for English
+// (needEnglishDefault), where the zero digit is '0', the separators are
+// '.' and ',' and groups have three digits.
+
 // The java.util.Formatter exceptions.
 
 type IllegalFormatException struct{ IllegalArgumentException }
@@ -35,6 +44,9 @@ var (
 	illegalFormatWidthClass       = jdkClass("java.util.IllegalFormatWidthException", KindClass)
 	missingFormatWidthClass       = jdkClass("java.util.MissingFormatWidthException", KindClass)
 	illegalFormatArgumentIdxClass = jdkClass("java.util.IllegalFormatArgumentIndexException", KindClass)
+	duplicateFormatFlagsClass     = jdkClass("java.util.DuplicateFormatFlagsException", KindClass)
+	illegalFormatCodePointClass   = jdkClass("java.util.IllegalFormatCodePointException", KindClass)
+	formatterClass                = jdkClass("java.util.Formatter", KindClass)
 )
 
 func newFormatError(class *Class, msg string) Throwable {
@@ -44,816 +56,1707 @@ func newFormatError(class *Class, msg string) Throwable {
 	return e
 }
 
-// StringFormat is String.format(format, args...) and
-// String.formatted. It supports the conversions d x X o f e E g s S c
-// b B h n and %, argument indexes (n$ and <), the flags - # + space 0
-// , ( , width and precision, in the root locale.
-//
-// Floating-point conversions follow Java, not C: the value's shortest
-// decimal digits (the ones Double.toString prints) are rounded
-// half-up to the precision.
+func unknownConversion(s string) Throwable {
+	return newFormatError(unknownFormatConversionClass, "Conversion = '"+s+"'")
+}
+
+// Formattable is java.util.Formattable: %s and %S hand the formatter,
+// the flags (Formatter's own bits, which FormattableFlags names), the
+// width and the precision to formatTo.
+type Formattable interface {
+	FormatTo(f *Formatter, flags, width, precision int32)
+}
+
+// Formatter is java.util.Formatter writing to a StringBuilder (new
+// Formatter()), or to the PrintStream or PrintWriter whose printf made
+// it. Its locale is the default locale.
+type Formatter struct {
+	Object
+	sb  *strings.Builder
+	out func(string)
+}
+
+func (f *Formatter) Class_() *Class { return formatterClass }
+
+// NewFormatter is new Formatter().
+func NewFormatter() *Formatter {
+	needEnglishDefault("new Formatter()")
+	sb := &strings.Builder{}
+	return &Formatter{sb: sb, out: func(s string) { sb.WriteString(s) }}
+}
+
+// Format is Formatter.format(String, Object...).
+func (f *Formatter) Format(format string, args []any) *Formatter {
+	f.format(format, args)
+	return f
+}
+
+// ToString is Formatter.toString: the destination's text.
+func (f *Formatter) ToString() string {
+	if f.sb == nil {
+		return GetClass(f).GetName() + "@" + IntToHexString(identityHash(f))
+	}
+	return canonical(f.sb.String())
+}
+
+// StringFormat is String.format(format, args...) and String.formatted
+// in the English default locale.
 func StringFormat(format string, args []any) string {
-	if format == NullString {
-		panic(NewNullPointerException("Cannot invoke \"String.length()\" because \"s\" is null"))
-	}
+	sb := &strings.Builder{}
+	f := &Formatter{sb: sb, out: func(s string) { sb.WriteString(s) }}
+	f.format(format, args)
+	return canonical(sb.String())
+}
+
+// Flags (java.util.Formatter.Flags).
+const (
+	fmtLeft     = 1 << 0 // '-'
+	fmtUpper    = 1 << 1 // '^'
+	fmtAlt      = 1 << 2 // '#'
+	fmtPlus     = 1 << 3 // '+'
+	fmtSpace    = 1 << 4 // ' '
+	fmtZero     = 1 << 5 // '0'
+	fmtGroup    = 1 << 6 // ','
+	fmtParen    = 1 << 7 // '('
+	fmtPrevious = 1 << 8 // '<'
+)
+
+const fmtFlagChars = "-^#+ 0,(<"
+
+func fmtFlagsString(f int) string {
 	var b strings.Builder
-	next := 0
-	last := -1
-	for i := 0; i < len(format); {
-		c := format[i]
-		if c != '%' {
-			b.WriteByte(c)
-			i++
-			continue
+	for i := 0; i < len(fmtFlagChars); i++ {
+		if f&(1<<i) != 0 {
+			b.WriteByte(fmtFlagChars[i])
 		}
-		start := i
-		var sp spec
-		j := i + 1
-		k := j
-		for k < len(format) && format[k] >= '0' && format[k] <= '9' {
-			k++
-		}
-		if k > j && k < len(format) && format[k] == '$' {
-			n, err := strconv.ParseInt(format[j:k], 10, 32)
-			if err != nil || n == 0 {
-				panic(newFormatError(illegalFormatArgumentIdxClass, "Illegal format argument index = "+format[j:k]))
-			}
-			sp.argIndex = int(n)
-			j = k + 1
-		} else if j < len(format) && format[j] == '<' {
-			sp.relative = true
-			j++
-		}
-		for j < len(format) && strings.IndexByte("-#+ 0,(", format[j]) >= 0 {
-			sp.flags += string(format[j])
-			j++
-		}
-		k = j
-		for j < len(format) && format[j] >= '0' && format[j] <= '9' {
-			j++
-		}
-		sp.width = -1
-		if j > k {
-			sp.width, _ = strconv.Atoi(format[k:j])
-		}
-		sp.prec = -1
-		if j < len(format) && format[j] == '.' {
-			j++
-			k = j
-			for j < len(format) && format[j] >= '0' && format[j] <= '9' {
-				j++
-			}
-			if j == k {
-				panic(newFormatError(unknownFormatConversionClass, "Conversion = '.'"))
-			}
-			sp.prec, _ = strconv.Atoi(format[k:j])
-		}
-		if j >= len(format) {
-			panic(newFormatError(unknownFormatConversionClass, "Conversion = '%'"))
-		}
-		sp.conv = format[j]
-		i = j + 1
-		if sp.conv == 't' || sp.conv == 'T' {
-			if i >= len(format) {
-				panic(newFormatError(unknownFormatConversionClass, "Conversion = '"+string(sp.conv)+"'"))
-			}
-			sp.dt = format[i]
-			i++
-		}
-		sp.text = format[start:i]
-		if strings.IndexByte("dxXofeEgGaAsScCbBhHtT%n", sp.conv) < 0 {
-			panic(newFormatError(unknownFormatConversionClass, "Conversion = '"+string(sp.conv)+"'"))
-		}
-		sp.check()
-		switch sp.conv {
-		case '%':
-			b.WriteString(sp.justify("%"))
-			continue
-		case 'n':
-			b.WriteString("\n")
-			continue
-		}
-		var arg any
-		switch {
-		case sp.relative:
-			if last < 0 || last >= len(args) {
-				panic(newFormatError(missingFormatArgumentClass, "Format specifier '"+sp.text+"'"))
-			}
-			arg = args[last]
-		case sp.argIndex > 0:
-			if sp.argIndex > len(args) {
-				panic(newFormatError(missingFormatArgumentClass, "Format specifier '"+sp.text+"'"))
-			}
-			last = sp.argIndex - 1
-			arg = args[last]
-		default:
-			if next >= len(args) {
-				panic(newFormatError(missingFormatArgumentClass, "Format specifier '"+sp.text+"'"))
-			}
-			last = next
-			arg = args[next]
-			next++
-		}
-		if sp.conv == 't' || sp.conv == 'T' {
-			if arg == nil {
-				b.WriteString(sp.caseOf(sp.justify("null")))
-			} else {
-				b.WriteString(sp.temporal(arg))
-			}
-			continue
-		}
-		b.WriteString(sp.format(arg))
-	}
-	return canonical(b.String())
-}
-
-type spec struct {
-	argIndex int
-	relative bool
-	flags    string
-	width    int
-	prec     int
-	conv     byte
-	dt       byte // the date/time conversion after t or T
-	text     string
-}
-
-// check refuses the combinations of flags, width and precision that
-// java.util.Formatter refuses for the conversion, with its
-// exceptions.
-func (sp *spec) check() {
-	bad := func(flags string) {
-		for i := 0; i < len(flags); i++ {
-			if sp.has(flags[i]) {
-				panic(newFormatError(formatFlagsMismatchClass, "Conversion = "+string(sp.conv)+", Flags = "+string(flags[i])))
-			}
-		}
-	}
-	needWidth := func(flags string) {
-		if sp.width < 0 {
-			for i := 0; i < len(flags); i++ {
-				if sp.has(flags[i]) {
-					panic(newFormatError(missingFormatWidthClass, sp.text))
-				}
-			}
-		}
-	}
-	noPrecision := func() {
-		if sp.prec >= 0 {
-			panic(newFormatError(illegalFormatPrecisionClass, strconv.Itoa(sp.prec)))
-		}
-	}
-	numeric := func() {
-		needWidth("-0")
-		if sp.has('+') && sp.has(' ') || sp.has('-') && sp.has('0') {
-			panic(newFormatError(illegalFormatFlagsClass, "Flags = '"+sp.flags+"'"))
-		}
-	}
-	switch sp.conv {
-	case 's', 'S', 'b', 'B', 'h', 'H':
-		if sp.conv != 's' && sp.conv != 'S' {
-			bad("#")
-		}
-		needWidth("-")
-		bad("+ 0,(")
-	case 'c', 'C':
-		noPrecision()
-		bad("#+ 0,(")
-		needWidth("-")
-	case 'd':
-		noPrecision()
-		bad("#")
-		numeric()
-	case 'o', 'x', 'X':
-		noPrecision()
-		bad(",")
-		numeric()
-	case 'e', 'E':
-		bad(",")
-		numeric()
-	case 'g', 'G':
-		bad("#")
-		numeric()
-	case 'f':
-		numeric()
-	case 'a', 'A':
-		bad("(,")
-		numeric()
-	case 't', 'T':
-		noPrecision()
-		bad("#+ 0,(")
-		needWidth("-")
-	case '%':
-		noPrecision()
-		needWidth("-")
-		bad("#+ 0,(")
-	case 'n':
-		noPrecision()
-		if sp.width >= 0 {
-			panic(newFormatError(illegalFormatWidthClass, strconv.Itoa(sp.width)))
-		}
-		if sp.flags != "" {
-			panic(newFormatError(illegalFormatFlagsClass, "Flags = '"+sp.flags+"'"))
-		}
-	}
-}
-
-// temporal is the date and time conversions (%tY, %tH, %tF and the
-// rest) for java.time values.
-func (sp *spec) temporal(arg any) string {
-	var date *LocalDate
-	var tm *LocalTime
-	switch v := arg.(type) {
-	case *LocalDate:
-		date = v
-	case *LocalTime:
-		tm = v
-	case *LocalDateTime:
-		date, tm = v.date, v.time
-	case *OffsetDateTime:
-		date, tm = v.ldt.date, v.ldt.time
-	default:
-		panic(newFormatError(illegalFormatConversionClass, string(sp.dt)+" != "+GetClass(arg).GetName()))
-	}
-	d := func(field string) *LocalDate {
-		if date == nil {
-			panic(New1((*UnsupportedTemporalTypeException).InitM, "Unsupported field: "+field))
-		}
-		return date
-	}
-	t := func(field string) *LocalTime {
-		if tm == nil {
-			panic(New1((*UnsupportedTemporalTypeException).InitM, "Unsupported field: "+field))
-		}
-		return tm
-	}
-	two := func(n int32) string { return pad(int64(n), 2) }
-	hour12 := func() int32 {
-		h := t("ClockHourOfAmPm").hour % 12
-		if h == 0 {
-			h = 12
-		}
-		return h
-	}
-	ampm := func() string {
-		if t("AmPmOfDay").hour < 12 {
-			return "am"
-		}
-		return "pm"
-	}
-	var out string
-	switch sp.dt {
-	case 'Y':
-		out = pad(int64(d("YearOfEra").year), 4)
-	case 'y':
-		out = two(floorMod32(d("YearOfEra").year, 100))
-	case 'C':
-		out = two(d("YearOfEra").year / 100)
-	case 'm':
-		out = two(d("MonthOfYear").month)
-	case 'd':
-		out = two(d("DayOfMonth").day)
-	case 'e':
-		out = IntToString(d("DayOfMonth").day)
-	case 'B':
-		out = monthNames[d("MonthOfYear").month-1]
-	case 'b', 'h':
-		out = monthNames[d("MonthOfYear").month-1][:3]
-	case 'A':
-		out = dayNames[d("DayOfWeek").GetDayOfWeek().ordinal]
-	case 'a':
-		out = dayNames[d("DayOfWeek").GetDayOfWeek().ordinal][:3]
-	case 'j':
-		out = pad(int64(d("DayOfYear").GetDayOfYear()), 3)
-	case 'H':
-		out = two(t("HourOfDay").hour)
-	case 'k':
-		out = IntToString(t("HourOfDay").hour)
-	case 'I':
-		out = two(hour12())
-	case 'l':
-		out = IntToString(hour12())
-	case 'M':
-		out = two(t("MinuteOfHour").minute)
-	case 'S':
-		out = two(t("SecondOfMinute").second)
-	case 'L':
-		out = pad(int64(t("MilliOfSecond").nano/1e6), 3)
-	case 'N':
-		out = pad(int64(t("NanoOfSecond").nano), 9)
-	case 'p':
-		out = ampm()
-	case 'F':
-		out = pad(int64(d("YearOfEra").year), 4) + "-" + two(date.month) + "-" + two(date.day)
-	case 'D':
-		out = two(d("MonthOfYear").month) + "/" + two(date.day) + "/" + two(floorMod32(date.year, 100))
-	case 'T':
-		out = two(t("HourOfDay").hour) + ":" + two(tm.minute) + ":" + two(tm.second)
-	case 'R':
-		out = two(t("HourOfDay").hour) + ":" + two(tm.minute)
-	case 'r':
-		out = two(hour12()) + ":" + two(tm.minute) + ":" + two(tm.second) + " " + strings.ToUpper(ampm())
-	default:
-		panic(newFormatError(unknownFormatConversionClass, "Conversion = 't'"))
-	}
-	if sp.conv == 'T' {
-		out = strings.ToUpper(out)
-	}
-	return sp.justify(out)
-}
-
-func floorMod32(a, b int32) int32 {
-	m := a % b
-	if m < 0 {
-		m += b
-	}
-	return m
-}
-
-func (sp *spec) has(f byte) bool { return strings.IndexByte(sp.flags, f) >= 0 }
-
-func (sp *spec) justify(s string) string {
-	n := int(StringLength(s))
-	if n >= sp.width {
-		return s
-	}
-	pad := strings.Repeat(" ", sp.width-n)
-	if sp.has('-') {
-		return s + pad
-	}
-	return pad + s
-}
-
-// hexFloat is %a and %A: Formatter's HEXADECIMAL_FLOAT. The significand
-// is rounded half-even to the precision (a precision of 0 is 1, and
-// none or 13 or more is Double.toHexString's digits, padded with zeros
-// to the precision); a subnormal is normalised first, as the JDK does.
-func (sp *spec) hexFloat(d float64) string {
-	upper := sp.conv == 'A'
-	nan, inf := "NaN", "Infinity"
-	if upper {
-		nan, inf = "NAN", "INFINITY"
-	}
-	if d != d {
-		return sp.justify(nan)
-	}
-	neg := math.Signbit(d)
-	abs := math.Abs(d)
-	lead := ""
-	switch {
-	case neg && sp.has('('):
-		lead = "("
-	case neg:
-		lead = "-"
-	case sp.has('+'):
-		lead = "+"
-	case sp.has(' '):
-		lead = " "
-	}
-	trail := ""
-	if neg && sp.has('(') {
-		trail = ")"
-	}
-	if math.IsInf(abs, 0) {
-		return sp.justify(lead + inf + trail)
-	}
-	prec := sp.prec
-	switch {
-	case prec == -1:
-		prec = 0
-	case prec == 0:
-		prec = 1
-	}
-	s := hexDouble(abs, prec)
-	var b strings.Builder
-	b.WriteString(lead)
-	if upper {
-		b.WriteString("0X")
-	} else {
-		b.WriteString("0x")
-	}
-	if sp.has('0') {
-		leading := 2
-		if sp.has(' ') || sp.has('+') || neg {
-			leading = 3
-		}
-		b.WriteString(strings.Repeat("0", max(0, sp.width-len(s)-leading)))
-	}
-	i := strings.IndexByte(s, 'p')
-	mant, exp := s[:i], s[i+1:]
-	if prec != 0 {
-		if dot := strings.IndexByte(mant, '.'); dot >= 0 {
-			if n := prec - (len(mant) - dot - 1); n > 0 {
-				mant += strings.Repeat("0", n)
-			}
-		}
-	}
-	if upper {
-		mant = strings.ToUpper(mant)
-		b.WriteString(mant + "P" + exp)
-	} else {
-		b.WriteString(mant + "p" + exp)
-	}
-	b.WriteString(trail)
-	return sp.justify(b.String())
-}
-
-// hexDouble is Formatter.hexDouble: the text of a non-negative finite
-// double after "0x", rounded to prec hexadecimal digits when prec is
-// from 1 to 12.
-func hexDouble(d float64, prec int) string {
-	if d == 0 || prec == 0 || prec >= 13 {
-		return DoubleToHexString(d)[2:]
-	}
-	bits := math.Float64bits(d)
-	scaled := 0
-	if bits>>52 == 0 {
-		// Subnormal: normalise (by 2^54, as the JDK does).
-		bits = math.Float64bits(d * (1 << 54))
-		scaled = 54
-	}
-	shift := uint(52 - 4*prec)
-	keep := (bits & 0x7fffffffffffffff) >> shift
-	rounding := bits & (1<<shift - 1)
-	leastZero := keep&1 == 0
-	round := rounding&(1<<(shift-1)) != 0
-	sticky := shift > 1 && rounding&^(1<<(shift-1)) != 0
-	if (leastZero && round && sticky) || (!leastZero && round) {
-		keep++
-	}
-	exp := int(keep>>(4*uint(prec))) - 1023 - scaled
-	frac := keep & (1<<(4*uint(prec)) - 1)
-	h := strconv.FormatUint(frac, 16)
-	digits := strings.TrimRight(strings.Repeat("0", prec-len(h))+h, "0")
-	if digits == "" {
-		digits = "0"
-	}
-	return "1." + digits + "p" + strconv.Itoa(exp)
-}
-
-// number lays out a magnitude with its sign, grouping and zero
-// padding.
-func (sp *spec) number(neg bool, mag string, group bool) string {
-	if group && sp.has(',') {
-		intPart, frac, hasFrac := strings.Cut(mag, ".")
-		mag = groupThousands(intPart)
-		if hasFrac {
-			mag += "." + frac
-		}
-	}
-	prefix, suffix := "", ""
-	switch {
-	case neg && sp.has('('):
-		prefix, suffix = "(", ")"
-	case neg:
-		prefix = "-"
-	case sp.has('+'):
-		prefix = "+"
-	case sp.has(' '):
-		prefix = " "
-	}
-	if sp.has('0') && !sp.has('-') {
-		if n := sp.width - len(prefix) - len(mag) - len(suffix); n > 0 {
-			mag = strings.Repeat("0", n) + mag
-		}
-	}
-	return sp.justify(prefix + mag + suffix)
-}
-
-func groupThousands(digits string) string {
-	if len(digits) <= 3 {
-		return digits
-	}
-	var b strings.Builder
-	first := len(digits) % 3
-	if first > 0 {
-		b.WriteString(digits[:first])
-	}
-	for i := first; i < len(digits); i += 3 {
-		if b.Len() > 0 {
-			b.WriteByte(',')
-		}
-		b.WriteString(digits[i : i+3])
 	}
 	return b.String()
 }
 
-func (sp *spec) mismatch(arg any) Throwable {
-	return newFormatError(illegalFormatConversionClass, string(sp.conv)+" != "+GetClass(arg).GetName())
+func fmtFlag(c uint16) int {
+	switch c {
+	case '-':
+		return fmtLeft
+	case '#':
+		return fmtAlt
+	case '+':
+		return fmtPlus
+	case ' ':
+		return fmtSpace
+	case '0':
+		return fmtZero
+	case ',':
+		return fmtGroup
+	case '(':
+		return fmtParen
+	case '<':
+		return fmtPrevious
+	}
+	return 0
 }
 
-func (sp *spec) format(arg any) string {
-	if arg == nil {
-		switch sp.conv {
-		case 'b', 'B':
-			return sp.caseOf(sp.justify(sp.truncate("false")))
+// fmtConversionValid is Conversion.isValid.
+func fmtConversionValid(c uint16) bool {
+	return c < 0x80 && strings.IndexByte("bBsShHcCdoxXeEgGfaAn%", byte(c)) >= 0
+}
+
+// fmtDateTimeValid is DateTime.isValid.
+func fmtDateTimeValid(c uint16) bool {
+	return c < 0x80 && strings.IndexByte("HIklMNLQpsSTzZaAbBCdehjmyYrRcDF", byte(c)) >= 0
+}
+
+func isDigitUnit(c uint16) bool { return c >= '0' && c <= '9' }
+
+func isLetterOrPercent(c uint16) bool {
+	return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c == '%'
+}
+
+// fmtSpec is a FormatSpecifier, or a FixedString when fixed is set.
+type fmtSpec struct {
+	fixed     string
+	isFixed   bool
+	index     int // -2 fixed or text, -1 relative, 0 ordinary, n explicit
+	flags     int
+	width     int
+	precision int
+	dt        bool
+	c         uint16
+}
+
+// parseInt is Integer.parseInt over decimal digits: false when the
+// value does not fit an int.
+func parseIntUnits(u []uint16) (int, bool) {
+	v := int64(0)
+	for _, c := range u {
+		v = v*10 + int64(c-'0')
+		if v > math.MaxInt32 {
+			return 0, false
 		}
-		return sp.caseOf(sp.justify(sp.truncate("null")))
 	}
-	switch sp.conv {
+	return int(v), true
+}
+
+// fmtParse is Formatter.parse.
+func fmtParse(s string) []*fmtSpec {
+	u := units(s)
+	var al []*fmtSpec
+	fixed := func(from, to int) {
+		al = append(al, &fmtSpec{isFixed: true, index: -2, fixed: fromUnits(u[from:to])})
+	}
+	i, max := 0, len(u)
+	for i < max {
+		n := -1
+		for k := i; k < max; k++ {
+			if u[k] == '%' {
+				n = k
+				break
+			}
+		}
+		if n < 0 {
+			fixed(i, max)
+			break
+		}
+		if i != n {
+			fixed(i, n)
+		}
+		i = n + 1
+		if i >= max {
+			panic(unknownConversion("%"))
+		}
+		c := u[i]
+		if fmtConversionValid(c) {
+			al = append(al, newFmtSpecChar(c))
+			i++
+			continue
+		}
+		sp, end := matchFmtSpec(u, n)
+		if sp == nil {
+			panic(unknownConversion(fromUnits(u[i : i+1])))
+		}
+		al = append(al, sp)
+		i = end
+	}
+	return al
+}
+
+func newFmtSpecChar(c uint16) *fmtSpec {
+	sp := &fmtSpec{width: -1, precision: -1, c: c}
+	if c >= 'A' && c <= 'Z' {
+		sp.flags = fmtUpper
+		sp.c = c + 'a' - 'A'
+	}
+	if c == 'n' || c == '%' {
+		sp.index = -2
+	}
+	return sp
+}
+
+// matchFmtSpec matches FORMAT_SPECIFIER,
+// %(\d+\$)?([-#+ 0,(\<]*)?(\d+)?(\.\d+)?([tT])?([a-zA-Z%]), at n, and
+// builds the specifier as FormatSpecifier(String, Matcher) does. The
+// expression matches at most one way, so it is matched greedily
+// without backtracking. A nil result is no match.
+func matchFmtSpec(u []uint16, n int) (*fmtSpec, int) {
+	max := len(u)
+	p := n + 1
+	idxFrom, idxTo := -1, -1
+	q := p
+	for q < max && isDigitUnit(u[q]) {
+		q++
+	}
+	if q > p && q < max && u[q] == '$' {
+		idxFrom, idxTo = p, q
+		p = q + 1
+	}
+	flagsFrom := p
+	for p < max && fmtFlag(u[p]) != 0 {
+		p++
+	}
+	flagsTo := p
+	widthFrom := p
+	for p < max && isDigitUnit(u[p]) {
+		p++
+	}
+	widthTo := p
+	precFrom, precTo := -1, -1
+	if p+1 < max && u[p] == '.' && isDigitUnit(u[p+1]) {
+		precFrom = p + 1
+		p++
+		for p < max && isDigitUnit(u[p]) {
+			p++
+		}
+		precTo = p
+	}
+	tT := uint16(0)
+	if p+1 < max && (u[p] == 't' || u[p] == 'T') && isLetterOrPercent(u[p+1]) {
+		tT = u[p]
+		p++
+	}
+	if p >= max || !isLetterOrPercent(u[p]) {
+		return nil, 0
+	}
+	conv := u[p]
+	p++
+
+	sp := &fmtSpec{width: -1, precision: -1}
+	if idxFrom >= 0 {
+		v, ok := parseIntUnits(u[idxFrom:idxTo])
+		if !ok {
+			panic(newFormatError(illegalFormatArgumentIdxClass, "Format argument index: (not representable as int)"))
+		}
+		if v <= 0 {
+			panic(newFormatError(illegalFormatArgumentIdxClass, "Illegal format argument index = "+strconv.Itoa(v)))
+		}
+		sp.index = v
+	}
+	for k := flagsFrom; k < flagsTo; k++ {
+		v := fmtFlag(u[k])
+		if sp.flags&v != 0 {
+			panic(newFormatError(duplicateFormatFlagsClass, "Flags = '"+fmtFlagsString(v)+"'"))
+		}
+		sp.flags |= v
+	}
+	if sp.flags&fmtPrevious != 0 {
+		sp.index = -1
+	}
+	if widthTo > widthFrom {
+		v, ok := parseIntUnits(u[widthFrom:widthTo])
+		if !ok {
+			panic(newFormatError(illegalFormatWidthClass, strconv.Itoa(math.MinInt32)))
+		}
+		sp.width = v
+	}
+	if precFrom >= 0 {
+		v, ok := parseIntUnits(u[precFrom:precTo])
+		if !ok {
+			panic(newFormatError(illegalFormatPrecisionClass, strconv.Itoa(math.MinInt32)))
+		}
+		sp.precision = v
+	}
+	if tT != 0 {
+		sp.dt = true
+		if tT == 'T' {
+			sp.flags |= fmtUpper
+		}
+	}
+	sp.c = conv
+	if !sp.dt {
+		if !fmtConversionValid(conv) {
+			panic(unknownConversion(fromUnits([]uint16{conv})))
+		}
+		if conv >= 'A' && conv <= 'Z' {
+			sp.flags |= fmtUpper
+			sp.c = conv + 'a' - 'A'
+		}
+		if sp.c == 'n' || sp.c == '%' {
+			sp.index = -2
+		}
+	}
+	switch {
+	case sp.dt:
+		sp.checkDateTime()
+	case strings.IndexByte("bsh", byte(sp.c)) >= 0:
+		sp.checkGeneral()
+	case sp.c == 'c':
+		sp.checkCharacter()
+	case strings.IndexByte("dox", byte(sp.c)) >= 0:
+		sp.checkInteger()
+	case strings.IndexByte("egfa", byte(sp.c)) >= 0:
+		sp.checkFloat()
+	default:
+		sp.checkText()
+	}
+	return sp, p
+}
+
+// String is FormatSpecifier.toString, which the exceptions quote.
+func (sp *fmtSpec) String() string {
+	if sp.isFixed {
+		return sp.fixed
+	}
+	var b strings.Builder
+	b.WriteByte('%')
+	b.WriteString(fmtFlagsString(sp.flags &^ fmtUpper))
+	if sp.index > 0 {
+		b.WriteString(strconv.Itoa(sp.index))
+		b.WriteByte('$')
+	}
+	if sp.width != -1 {
+		b.WriteString(strconv.Itoa(sp.width))
+	}
+	if sp.precision != -1 {
+		b.WriteByte('.')
+		b.WriteString(strconv.Itoa(sp.precision))
+	}
+	upper := sp.flags&fmtUpper != 0
+	if sp.dt {
+		if upper {
+			b.WriteByte('T')
+		} else {
+			b.WriteByte('t')
+		}
+	}
+	c := sp.c
+	if upper && c >= 'a' && c <= 'z' {
+		c -= 'a' - 'A'
+	}
+	b.WriteString(fromUnits([]uint16{c}))
+	return b.String()
+}
+
+func (sp *fmtSpec) conv() string { return fromUnits([]uint16{sp.c}) }
+
+func (sp *fmtSpec) failMismatch(f int) {
+	panic(newFormatError(formatFlagsMismatchClass, "Conversion = "+sp.conv()+", Flags = "+fmtFlagsString(f)))
+}
+
+func (sp *fmtSpec) failConversion(arg any) {
+	panic(newFormatError(illegalFormatConversionClass, sp.conv()+" != "+GetClass(arg).GetName()))
+}
+
+func (sp *fmtSpec) checkBadFlags(bad int) {
+	if sp.flags&bad != 0 {
+		sp.failMismatch(sp.flags & bad)
+	}
+}
+
+func (sp *fmtSpec) missingWidthIfLeft() {
+	if sp.width == -1 && sp.flags&fmtLeft != 0 {
+		panic(newFormatError(missingFormatWidthClass, sp.String()))
+	}
+}
+
+func (sp *fmtSpec) noPrecision() {
+	if sp.precision != -1 {
+		panic(newFormatError(illegalFormatPrecisionClass, strconv.Itoa(sp.precision)))
+	}
+}
+
+func (sp *fmtSpec) checkGeneral() {
+	if (sp.c == 'b' || sp.c == 'h') && sp.flags&fmtAlt != 0 {
+		sp.failMismatch(fmtAlt)
+	}
+	sp.missingWidthIfLeft()
+	sp.checkBadFlags(fmtPlus | fmtSpace | fmtZero | fmtGroup | fmtParen)
+}
+
+func (sp *fmtSpec) checkDateTime() {
+	sp.noPrecision()
+	if !fmtDateTimeValid(sp.c) {
+		panic(unknownConversion("t" + sp.conv()))
+	}
+	sp.checkBadFlags(fmtAlt | fmtPlus | fmtSpace | fmtZero | fmtGroup | fmtParen)
+	sp.missingWidthIfLeft()
+}
+
+func (sp *fmtSpec) checkCharacter() {
+	sp.noPrecision()
+	sp.checkBadFlags(fmtAlt | fmtPlus | fmtSpace | fmtZero | fmtGroup | fmtParen)
+	sp.missingWidthIfLeft()
+}
+
+func (sp *fmtSpec) checkInteger() {
+	sp.checkNumeric()
+	sp.noPrecision()
+	if sp.c == 'd' {
+		sp.checkBadFlags(fmtAlt)
+	} else {
+		sp.checkBadFlags(fmtGroup)
+	}
+}
+
+func (sp *fmtSpec) checkFloat() {
+	sp.checkNumeric()
+	switch sp.c {
+	case 'a':
+		sp.checkBadFlags(fmtParen | fmtGroup)
+	case 'e':
+		sp.checkBadFlags(fmtGroup)
+	case 'g':
+		sp.checkBadFlags(fmtAlt)
+	}
+}
+
+func (sp *fmtSpec) checkNumeric() {
+	if sp.width == -1 && sp.flags&(fmtLeft|fmtZero) != 0 {
+		panic(newFormatError(missingFormatWidthClass, sp.String()))
+	}
+	if sp.flags&(fmtPlus|fmtSpace) == fmtPlus|fmtSpace || sp.flags&(fmtLeft|fmtZero) == fmtLeft|fmtZero {
+		panic(newFormatError(illegalFormatFlagsClass, "Flags = '"+fmtFlagsString(sp.flags)+"'"))
+	}
+}
+
+func (sp *fmtSpec) checkText() {
+	sp.noPrecision()
+	switch sp.c {
+	case '%':
+		if sp.flags != fmtLeft && sp.flags != 0 {
+			panic(newFormatError(illegalFormatFlagsClass, "Flags = '"+fmtFlagsString(sp.flags)+"'"))
+		}
+		sp.missingWidthIfLeft()
+	case 'n':
+		if sp.width != -1 {
+			panic(newFormatError(illegalFormatWidthClass, strconv.Itoa(sp.width)))
+		}
+		if sp.flags != 0 {
+			panic(newFormatError(illegalFormatFlagsClass, "Flags = '"+fmtFlagsString(sp.flags)+"'"))
+		}
+	}
+}
+
+// format is Formatter.format(Locale, String, Object...): the whole
+// format is parsed first, then each part is written to the
+// destination in turn, so a printf that fails part-way has written the
+// parts before the failure.
+func (f *Formatter) format(format string, args []any) {
+	if format == NullString {
+		panic(NewNullPointerException("Cannot invoke \"String.length()\" because \"s\" is null"))
+	}
+	last, lasto := -1, -1
+	for _, fs := range fmtParse(format) {
+		switch index := fs.index; index {
+		case -2:
+			f.print(fs, nil)
+		case -1:
+			if last < 0 || last > len(args)-1 {
+				panic(newFormatError(missingFormatArgumentClass, "Format specifier '"+fs.String()+"'"))
+			}
+			f.print(fs, args[last])
+		case 0:
+			lasto++
+			last = lasto
+			if lasto > len(args)-1 {
+				panic(newFormatError(missingFormatArgumentClass, "Format specifier '"+fs.String()+"'"))
+			}
+			f.print(fs, args[lasto])
+		default:
+			last = index - 1
+			if last > len(args)-1 {
+				panic(newFormatError(missingFormatArgumentClass, "Format specifier '"+fs.String()+"'"))
+			}
+			f.print(fs, args[last])
+		}
+	}
+}
+
+func (f *Formatter) print(sp *fmtSpec, arg any) {
+	if sp.isFixed {
+		f.out(sp.fixed)
+		return
+	}
+	if sp.dt {
+		f.printDateTime(sp, arg)
+		return
+	}
+	switch sp.c {
+	case 'd', 'o', 'x':
+		f.printInteger(sp, arg)
+	case 'e', 'g', 'f', 'a':
+		f.printFloat(sp, arg)
+	case 'c':
+		f.printCharacter(sp, arg)
+	case 'b':
+		s := "false"
+		if arg != nil {
+			s = "true"
+			if v, ok := arg.(*bool); ok {
+				s = BooleanToString(*v)
+			}
+		}
+		f.printString(sp, s)
+	case 's':
+		if fa, ok := arg.(Formattable); ok {
+			fa.FormatTo(f, int32(sp.flags), int32(sp.width), int32(sp.precision))
+			return
+		}
+		if sp.flags&fmtAlt != 0 {
+			sp.failMismatch(fmtAlt)
+		}
+		if arg == nil {
+			f.printString(sp, "null")
+		} else {
+			f.printString(sp, ToString(arg))
+		}
+	case 'h':
+		if arg == nil {
+			f.printString(sp, "null")
+		} else {
+			f.printString(sp, IntToHexString(HashCode(arg)))
+		}
+	case 'n':
+		f.out("\n")
+	case '%':
+		f.printString(sp, "%")
+	}
+}
+
+// printString is print(Formatter, String, Locale): the precision cuts,
+// %S upper-cases, the width pads.
+func (f *Formatter) printString(sp *fmtSpec, s string) {
+	if sp.precision != -1 && int32(sp.precision) < StringLength(s) {
+		s = StringSubstring(s, 0, int32(sp.precision))
+	}
+	if sp.flags&fmtUpper != 0 {
+		s = StringToUpperCase(s)
+	}
+	f.appendJustified(sp, s)
+}
+
+func (f *Formatter) appendJustified(sp *fmtSpec, s string) {
+	if sp.width == -1 {
+		f.out(s)
+		return
+	}
+	n := sp.width - int(StringLength(s))
+	if n <= 0 {
+		f.out(s)
+		return
+	}
+	pad := strings.Repeat(" ", n)
+	if sp.flags&fmtLeft != 0 {
+		f.out(s + pad)
+	} else {
+		f.out(pad + s)
+	}
+}
+
+func (f *Formatter) printCharacter(sp *fmtSpec, arg any) {
+	if arg == nil {
+		f.printString(sp, "null")
+		return
+	}
+	var cp int32
+	switch v := arg.(type) {
+	case *uint16:
+		f.printString(sp, CharToString(*v))
+		return
+	case *int8:
+		cp = int32(*v)
+	case *int16:
+		cp = int32(*v)
+	case *int32:
+		cp = *v
+	default:
+		sp.failConversion(arg)
+	}
+	if cp < 0 || cp > 0x10FFFF {
+		panic(newFormatError(illegalFormatCodePointClass, "Code point = 0x"+IntToHexString(cp)))
+	}
+	f.printString(sp, fromCodePoint(cp))
+}
+
+func (f *Formatter) printInteger(sp *fmtSpec, arg any) {
+	var v int64
+	var bits uint
+	switch x := arg.(type) {
+	case nil:
+		f.printString(sp, "null")
+		return
+	case *int8:
+		v, bits = int64(*x), 8
+	case *int16:
+		v, bits = int64(*x), 16
+	case *int32:
+		v, bits = int64(*x), 32
+	case *int64:
+		v, bits = *x, 64
+	case *BigInteger:
+		f.printBigInteger(sp, x)
+		return
+	default:
+		sp.failConversion(arg)
+	}
+	if v < 0 && bits < 64 && (sp.c == 'o' || sp.c == 'x') {
+		v += 1 << bits
+	}
+	f.printLong(sp, v)
+}
+
+func (sp *fmtSpec) leadingSign(sb []byte, neg bool) []byte {
+	switch {
+	case !neg && sp.flags&fmtPlus != 0:
+		return append(sb, '+')
+	case !neg && sp.flags&fmtSpace != 0:
+		return append(sb, ' ')
+	case neg && sp.flags&fmtParen != 0:
+		return append(sb, '(')
+	case neg:
+		return append(sb, '-')
+	}
+	return sb
+}
+
+func (sp *fmtSpec) trailingSign(sb []byte, neg bool) []byte {
+	if neg && sp.flags&fmtParen != 0 {
+		return append(sb, ')')
+	}
+	return sb
+}
+
+func trailingZeros(sb []byte, n int) []byte {
+	for ; n > 0; n-- {
+		sb = append(sb, '0')
+	}
+	return sb
+}
+
+func adjustWidth(width, flags int, neg bool) int {
+	if width != -1 && neg && flags&fmtParen != 0 {
+		return width - 1
+	}
+	return width
+}
+
+func (f *Formatter) printLong(sp *fmtSpec, value int64) {
+	var sb []byte
+	switch sp.c {
 	case 'd':
-		if bi, ok := arg.(*BigInteger); ok {
-			return sp.number(bi.Signum() < 0, bi.Abs().ToString(), true)
+		neg := value < 0
+		s := strconv.FormatInt(value, 10)
+		sb = sp.leadingSign(sb, neg)
+		offset := 0
+		if neg {
+			offset = 1
 		}
-		v, ok := formatInt(arg)
-		if !ok {
-			panic(sp.mismatch(arg))
+		sb = localizedMagnitude(sb, s, offset, sp.flags, adjustWidth(sp.width, sp.flags, neg))
+		sb = sp.trailingSign(sb, neg)
+	case 'o', 'x':
+		sp.checkBadFlags(fmtParen | fmtSpace | fmtPlus)
+		s := strconv.FormatUint(uint64(value), 8)
+		prefix := "0"
+		if sp.c == 'x' {
+			s = strconv.FormatUint(uint64(value), 16)
+			prefix = "0x"
+			if sp.flags&fmtUpper != 0 {
+				prefix = "0X"
+			}
 		}
-		u := uint64(v)
-		if v < 0 {
-			u = uint64(-(v + 1)) + 1
+		n := len(s)
+		if sp.flags&fmtAlt != 0 {
+			n += len(prefix)
+			sb = append(sb, prefix...)
 		}
-		return sp.number(v < 0, strconv.FormatUint(u, 10), true)
-	case 'x', 'X', 'o':
-		u, ok := formatUint(arg)
-		if !ok {
-			panic(sp.mismatch(arg))
+		if sp.flags&fmtZero != 0 {
+			sb = trailingZeros(sb, sp.width-n)
 		}
-		base := 16
-		if sp.conv == 'o' {
-			base = 8
+		if sp.flags&fmtUpper != 0 {
+			s = strings.ToUpper(s)
 		}
-		s := strconv.FormatUint(u, base)
-		if sp.has('#') {
-			if base == 16 {
-				s = "0x" + s
+		sb = append(sb, s...)
+	}
+	f.appendJustified(sp, string(sb))
+}
+
+func (f *Formatter) printBigInteger(sp *fmtSpec, value *BigInteger) {
+	var sb []byte
+	neg := value.Signum() == -1
+	v := value.Abs()
+	sb = sp.leadingSign(sb, neg)
+	switch sp.c {
+	case 'd':
+		sb = localizedMagnitude(sb, v.ToString(), 0, sp.flags, adjustWidth(sp.width, sp.flags, neg))
+	case 'o', 'x':
+		s := v.ToStringRadix(8)
+		prefix := "0"
+		if sp.c == 'x' {
+			s = v.ToStringRadix(16)
+			prefix = "0x"
+			if sp.flags&fmtUpper != 0 {
+				prefix = "0X"
+			}
+		}
+		n := len(s) + len(sb)
+		if neg && sp.flags&fmtParen != 0 {
+			n++
+		}
+		if sp.flags&fmtAlt != 0 {
+			n += len(prefix)
+			sb = append(sb, prefix...)
+		}
+		if sp.flags&fmtZero != 0 {
+			sb = trailingZeros(sb, sp.width-n)
+		}
+		if sp.flags&fmtUpper != 0 {
+			s = strings.ToUpper(s)
+		}
+		sb = append(sb, s...)
+	}
+	sb = sp.trailingSign(sb, neg)
+	f.appendJustified(sp, string(sb))
+}
+
+// localizedMagnitude appends the digits of value from offset, grouped
+// when the flags ask, and inserts zeros after the text sb held on entry
+// until sb is width long when they ask for zero padding.
+func localizedMagnitude(sb []byte, value string, offset, flags, width int) []byte {
+	begin := len(sb)
+	dot := len(value)
+	for j := offset; j < len(value); j++ {
+		if value[j] == '.' {
+			dot = j
+			break
+		}
+	}
+	group := flags&fmtGroup != 0
+	for j := offset; j < len(value); j++ {
+		if j == dot {
+			sb = append(sb, '.')
+			group = false
+			continue
+		}
+		sb = append(sb, value[j])
+		if group && j != dot-1 && (dot-j)%3 == 1 {
+			sb = append(sb, ',')
+		}
+	}
+	if width > len(sb) && flags&fmtZero != 0 {
+		zeros := strings.Repeat("0", width-len(sb))
+		sb = append(sb[:begin], append([]byte(zeros), sb[begin:]...)...)
+	}
+	return sb
+}
+
+func (f *Formatter) printFloat(sp *fmtSpec, arg any) {
+	switch x := arg.(type) {
+	case nil:
+		f.printString(sp, "null")
+	case *float32:
+		f.printDouble(sp, float64(*x))
+	case *float64:
+		f.printDouble(sp, *x)
+	case *BigDecimal:
+		f.printBigDecimal(sp, x)
+	default:
+		sp.failConversion(arg)
+	}
+}
+
+func (f *Formatter) printDouble(sp *fmtSpec, value float64) {
+	var sb []byte
+	upper := sp.flags&fmtUpper != 0
+	if value != value {
+		if upper {
+			sb = append(sb, "NAN"...)
+		} else {
+			sb = append(sb, "NaN"...)
+		}
+	} else {
+		neg := value < 0 || value == 0 && math.Signbit(value)
+		v := math.Abs(value)
+		sb = sp.leadingSign(sb, neg)
+		if math.IsInf(v, 0) {
+			if upper {
+				sb = append(sb, "INFINITY"...)
 			} else {
-				s = "0" + s
+				sb = append(sb, "Infinity"...)
 			}
+		} else {
+			sb = sp.printFinite(sb, v, neg)
 		}
-		if sp.has('0') && !sp.has('-') && len(s) < sp.width {
-			if strings.HasPrefix(s, "0x") {
-				s = "0x" + strings.Repeat("0", sp.width-len(s)) + s[2:]
-			} else {
-				s = strings.Repeat("0", sp.width-len(s)) + s
-			}
-		}
-		return sp.caseOf(sp.justify(s))
-	case 'a', 'A':
-		d, ok := formatFloat(arg)
-		if !ok {
-			panic(sp.mismatch(arg))
-		}
-		return sp.hexFloat(d)
-	case 'f', 'e', 'E', 'g', 'G':
-		if bd, ok := arg.(*BigDecimal); ok && sp.conv == 'f' {
-			prec := sp.prec
-			if prec < 0 {
-				prec = 6
-			}
-			r := bd.SetScaleMode(int32(prec), RoundingModeHalfUp)
-			return sp.number(r.Signum() < 0, r.Abs().ToPlainString(), true)
-		}
-		d, ok := formatFloat(arg)
-		if !ok {
-			panic(sp.mismatch(arg))
-		}
-		// The upper-case conversions (%E, %G, %A) print the words in
-		// upper case too.
-		nan, inf := "NaN", "Infinity"
-		if sp.conv == 'E' || sp.conv == 'G' || sp.conv == 'A' {
-			nan, inf = "NAN", "INFINITY"
-		}
-		switch {
-		case d != d:
-			return sp.justify(nan)
-		case math.IsInf(d, 0):
-			s := inf
-			switch {
-			case d < 0 && sp.has('('):
-				s = "(" + inf + ")"
-			case d < 0:
-				s = "-" + inf
-			case sp.has('+'):
-				s = "+" + inf
-			case sp.has(' '):
-				s = " " + inf
-			}
-			return sp.justify(s)
-		}
-		prec := sp.prec
-		if prec < 0 {
+		sb = sp.trailingSign(sb, neg)
+	}
+	f.appendJustified(sp, string(sb))
+}
+
+func (sp *fmtSpec) expChar() byte {
+	if sp.flags&fmtUpper != 0 {
+		return 'E'
+	}
+	return 'e'
+}
+
+func (sp *fmtSpec) printFinite(sb []byte, value float64, neg bool) []byte {
+	switch sp.c {
+	case 'e':
+		prec := sp.precision
+		if prec == -1 {
 			prec = 6
 		}
-		neg := math.Signbit(d)
-		abs := math.Abs(d)
-		switch sp.conv {
-		case 'f':
-			return sp.number(neg, javaFixed(abs, prec, sp.has('#')), true)
-		case 'g', 'G':
-			if prec == 0 {
-				prec = 1
-			}
-			// %g: fixed for 10^-4 <= x < 10^precision (after
-			// rounding), scientific otherwise.
-			if abs == 0 || (roundedAtLeast(abs, prec, 1e-4) && !roundedAtLeast(abs, prec, math.Pow(10, float64(prec)))) {
-				digits, exp := shortestDigits(abs)
-				if abs == 0 {
-					digits, exp = "0", 0
-				}
-				_ = digits
-				fprec := prec - (exp + 1)
-				if r, carry := roundHalfUp(digits, prec); carry && r != "" {
-					fprec--
-				}
-				if fprec < 0 {
-					fprec = 0
-				}
-				return sp.caseOf(sp.number(neg, javaFixed(abs, fprec, false), true))
-			}
-			return sp.caseOf(sp.number(neg, javaScientific(abs, prec-1, false), false))
+		fd := fpDecimalOf(value, prec, 'e')
+		mant := addZeros(fd.digits, prec)
+		if sp.flags&fmtAlt != 0 && prec == 0 {
+			mant = append(mant, '.')
 		}
-		return sp.caseOf(sp.number(neg, javaScientific(abs, prec, sp.has('#')), false))
-	case 's', 'S':
-		return sp.caseOf(sp.justify(sp.truncate(Str(arg))))
-	case 'c', 'C':
-		var cp int32
-		switch v := arg.(type) {
-		case *uint16:
-			cp = int32(*v)
-		case *int32:
-			cp = *v
-		case *int8:
-			cp = int32(*v)
-		case *int16:
-			cp = int32(*v)
+		exp := fd.exp
+		if value == 0 {
+			exp = []byte("+00")
+		}
+		newW := sp.width
+		if sp.width != -1 {
+			newW = adjustWidth(sp.width-len(exp)-1, sp.flags, neg)
+		}
+		sb = localizedMagnitude(sb, string(mant), 0, sp.flags, newW)
+		sb = append(sb, sp.expChar())
+		return append(sb, exp...)
+	case 'f':
+		prec := sp.precision
+		if prec == -1 {
+			prec = 6
+		}
+		fd := fpDecimalOf(value, prec, 'f')
+		mant := addZeros(fd.digits, prec)
+		if sp.flags&fmtAlt != 0 && prec == 0 {
+			mant = append(mant, '.')
+		}
+		newW := sp.width
+		if sp.width != -1 {
+			newW = adjustWidth(sp.width, sp.flags, neg)
+		}
+		return localizedMagnitude(sb, string(mant), 0, sp.flags, newW)
+	case 'g':
+		prec := sp.precision
+		switch prec {
+		case -1:
+			prec = 6
+		case 0:
+			prec = 1
+		}
+		var exp, mant []byte
+		expRounded := 0
+		if value == 0 {
+			mant = []byte("0")
+		} else {
+			fd := fpDecimalOf(value, prec, 'g')
+			exp = fd.exp
+			mant = append(mant, fd.digits...)
+			expRounded = fd.n + fd.e - 1
+		}
+		if exp != nil {
+			prec--
+		} else {
+			prec -= expRounded + 1
+		}
+		mant = addZeros(mant, prec)
+		if sp.flags&fmtAlt != 0 && prec == 0 {
+			mant = append(mant, '.')
+		}
+		newW := sp.width
+		if sp.width != -1 {
+			if exp != nil {
+				newW = adjustWidth(sp.width-len(exp)-1, sp.flags, neg)
+			} else {
+				newW = adjustWidth(sp.width, sp.flags, neg)
+			}
+		}
+		sb = localizedMagnitude(sb, string(mant), 0, sp.flags, newW)
+		if exp != nil {
+			sb = append(sb, sp.expChar())
+			sb = append(sb, exp...)
+		}
+		return sb
+	}
+	// 'a'
+	prec := sp.precision
+	switch prec {
+	case -1:
+		prec = 0
+	case 0:
+		prec = 1
+	}
+	s := fmtHexDouble(value, prec)
+	upper := sp.flags&fmtUpper != 0
+	if upper {
+		sb = append(sb, "0X"...)
+	} else {
+		sb = append(sb, "0x"...)
+	}
+	if sp.flags&fmtZero != 0 {
+		leading := 2
+		if sp.flags&(fmtSpace|fmtPlus) != 0 || neg {
+			leading = 3
+		}
+		sb = trailingZeros(sb, sp.width-len(s)-leading)
+	}
+	idx := strings.IndexByte(s, 'p')
+	va := []byte(s[:idx])
+	if upper {
+		va = []byte(strings.ToUpper(s[:idx]))
+	}
+	if prec != 0 {
+		va = addZeros(va, prec)
+	}
+	sb = append(sb, va...)
+	if upper {
+		sb = append(sb, 'P')
+	} else {
+		sb = append(sb, 'p')
+	}
+	return append(sb, s[idx+1:]...)
+}
+
+// addZeros pads the fraction of a mantissa with zeros to prec digits,
+// adding the point when there is none.
+func addZeros(sb []byte, prec int) []byte {
+	i := 0
+	for i < len(sb) && sb[i] != '.' {
+		i++
+	}
+	needDot := i == len(sb)
+	outPrec := len(sb) - i
+	if !needDot {
+		outPrec--
+	}
+	if outPrec == prec {
+		return sb
+	}
+	if needDot {
+		sb = append(sb, '.')
+	}
+	return trailingZeros(sb, prec-outPrec)
+}
+
+// fmtHexDouble is FormatSpecifier.hexDouble: the text after "0x" of a
+// non-negative double, its significand rounded half-even to prec
+// hexadecimal digits when prec is from 1 to 12.
+func fmtHexDouble(d float64, prec int) string {
+	if math.IsInf(d, 0) || d != d || d == 0 || prec == 0 || prec >= 13 {
+		return DoubleToHexString(d)[2:]
+	}
+	subnormal := math.Float64bits(d)>>52&0x7ff == 0
+	if subnormal {
+		d *= 1 << 54
+	}
+	shift := uint(53 - (1 + prec*4))
+	doppel := math.Float64bits(d)
+	newSignif := (doppel & 0x7fffffffffffffff) >> shift
+	roundingBits := doppel & ^(^uint64(0) << shift)
+	leastZero := newSignif&1 == 0
+	round := (uint64(1)<<(shift-1))&roundingBits != 0
+	sticky := shift > 1 && ^(uint64(1)<<(shift-1))&roundingBits != 0
+	if (leastZero && round && sticky) || (!leastZero && round) {
+		newSignif++
+	}
+	result := math.Float64frombits(doppel&(1<<63) | newSignif<<shift)
+	if math.IsInf(result, 0) {
+		return "1.0p1024"
+	}
+	res := DoubleToHexString(result)[2:]
+	if !subnormal {
+		return res
+	}
+	idx := strings.IndexByte(res, 'p')
+	exp, _ := strconv.Atoi(res[idx+1:])
+	return res[:idx] + "p" + strconv.Itoa(exp-54)
+}
+
+// fpDecimal is jdk.internal.math.FormattedFPDecimal: the shortest
+// decimal f×10^e (n digits) of a double, as Double.toString chooses
+// it, rounded half-up for %e, %f and %g.
+type fpDecimal struct {
+	f      int64
+	e, n   int
+	digits []byte
+	exp    []byte
+}
+
+var pow10s = func() [19]int64 {
+	var p [19]int64
+	p[0] = 1
+	for i := 1; i < len(p); i++ {
+		p[i] = p[i-1] * 10
+	}
+	return p
+}()
+
+func fpDecimalOf(v float64, prec int, form byte) *fpDecimal {
+	fd := &fpDecimal{}
+	if v != 0 {
+		s := shortest(v, 64)
+		mant, ex, _ := strings.Cut(s, "e")
+		digits := strings.Replace(mant, ".", "", 1)
+		exp, _ := strconv.Atoi(ex)
+		fd.f, _ = strconv.ParseInt(digits, 10, 64)
+		fd.n = len(digits)
+		fd.e = exp - (fd.n - 1)
+	}
+	switch form {
+	case 'e':
+		fd.round(int64(prec) + 1)
+		fd.scientificChars(prec)
+	case 'f':
+		fd.round(int64(fd.n+fd.e) + int64(prec))
+		fd.plainChars()
+	default:
+		fd.round(int64(prec))
+		if er := fd.n + fd.e - 1; -4 <= er && er < prec {
+			fd.plainChars()
+		} else {
+			fd.scientificChars(prec - 1)
+		}
+	}
+	return fd
+}
+
+func (fd *fpDecimal) round(pp int64) {
+	if fd.n == 0 || pp < 0 {
+		fd.f, fd.e, fd.n = 0, 0, 1
+		return
+	}
+	if pp >= int64(fd.n) {
+		return
+	}
+	p := int(pp)
+	fd.e += fd.n - p
+	pow10 := pow10s[fd.n-p]
+	fd.f = (fd.f + pow10>>1) / pow10
+	if p == 0 {
+		fd.n = 1
+		if fd.f == 0 {
+			fd.e = 0
+		}
+		return
+	}
+	fd.n = p
+	if fd.f == pow10s[p] {
+		fd.f /= 10
+		fd.e++
+	}
+}
+
+func (fd *fpDecimal) fill(x int64, from, to int) int64 {
+	for to > from {
+		q := x / 10
+		to--
+		fd.digits[to] = byte('0' + x - q*10)
+		x = q
+	}
+	return x
+}
+
+func (fd *fpDecimal) plainChars() {
+	n, e := fd.n, fd.e
+	switch {
+	case e >= 0:
+		fd.digits = make([]byte, n+e)
+		for i := n; i < n+e; i++ {
+			fd.digits[i] = '0'
+		}
+		fd.fill(fd.f, 0, n)
+	case n+e > 0:
+		fd.digits = make([]byte, n+1)
+		x := fd.fill(fd.f, n+1+e, n+1)
+		fd.digits[n+e] = '.'
+		fd.fill(x, 0, n+e)
+	default:
+		fd.digits = make([]byte, 2-e)
+		fd.fill(fd.f, 2-e-n, 2-e)
+		for i := 0; i < 2-e-n; i++ {
+			fd.digits[i] = '0'
+		}
+		fd.digits[1] = '.'
+	}
+}
+
+func (fd *fpDecimal) scientificChars(prec int) {
+	if prec != 0 {
+		fd.digits = make([]byte, 1+fd.n)
+		x := fd.fill(fd.f, 2, 1+fd.n)
+		fd.digits[1] = '.'
+		fd.digits[0] = byte('0' + x)
+	} else {
+		fd.digits = []byte{byte('0' + fd.f)}
+	}
+	er := fd.n + fd.e - 1
+	aer := er
+	if aer < 0 {
+		aer = -aer
+	}
+	sign := byte('+')
+	if er < 0 {
+		sign = '-'
+	}
+	s := strconv.Itoa(aer)
+	if len(s) < 2 {
+		s = "0" + s
+	}
+	fd.exp = append([]byte{sign}, s...)
+}
+
+func (f *Formatter) printBigDecimal(sp *fmtSpec, value *BigDecimal) {
+	if sp.c == 'a' {
+		sp.failConversion(value)
+	}
+	var sb []byte
+	neg := value.Signum() == -1
+	sb = sp.leadingSign(sb, neg)
+	sb = sp.printBD(sb, value.Abs(), sp.c, sp.precision, neg)
+	sb = sp.trailingSign(sb, neg)
+	f.appendJustified(sp, string(sb))
+}
+
+func (sp *fmtSpec) printBD(sb []byte, value *BigDecimal, c uint16, precision int, neg bool) []byte {
+	switch c {
+	case 'e':
+		prec := precision
+		if prec == -1 {
+			prec = 6
+		}
+		scale := value.Scale()
+		origPrec := int(value.Precision())
+		nzeros := 0
+		var compPrec int
+		if prec > origPrec-1 {
+			compPrec = origPrec
+			nzeros = prec - (origPrec - 1)
+		} else {
+			compPrec = prec + 1
+		}
+		v := NewBigDecimalBigIntegerScale(value.UnscaledValue(), scale).Round(NewMathContext(int32(compPrec)))
+		mant, exp, dot, _ := bigDecimalLayout(v.UnscaledValue(), v.Scale(), 'e')
+		if (origPrec == 1 || !dot) && (nzeros > 0 || sp.flags&fmtAlt != 0) {
+			mant = append(mant, '.')
+		}
+		mant = trailingZeros(mant, nzeros)
+		newW := sp.width
+		if sp.width != -1 {
+			newW = adjustWidth(sp.width-len(exp)-1, sp.flags, neg)
+		}
+		sb = localizedMagnitude(sb, string(mant), 0, sp.flags, newW)
+		sb = append(sb, sp.expChar())
+		sb = append(sb, exp[0])
+		return localizedMagnitude(sb, string(exp), 1, sp.flags&^fmtGroup, -1)
+	case 'f':
+		prec := precision
+		if prec == -1 {
+			prec = 6
+		}
+		scale := int(value.Scale())
+		if scale > prec {
+			compPrec := int(value.Precision())
+			if compPrec <= scale {
+				value = value.SetScaleMode(int32(prec), RoundingModeHalfUp)
+			} else {
+				compPrec -= scale - prec
+				value = NewBigDecimalBigIntegerScale(value.UnscaledValue(), int32(scale)).Round(NewMathContext(int32(compPrec)))
+			}
+		}
+		mant, _, _, bscale := bigDecimalLayout(value.UnscaledValue(), value.Scale(), 'f')
+		nzeros := 0
+		if bscale < prec {
+			nzeros = prec - bscale
+		}
+		if bscale == 0 && (sp.flags&fmtAlt != 0 || nzeros > 0) {
+			mant = append(mant, '.')
+		}
+		mant = trailingZeros(mant, nzeros)
+		return localizedMagnitude(sb, string(mant), 0, sp.flags, adjustWidth(sp.width, sp.flags, neg))
+	}
+	// 'g'
+	prec := precision
+	switch prec {
+	case -1:
+		prec = 6
+	case 0:
+		prec = 1
+	}
+	value = value.Round(NewMathContext(int32(prec)))
+	isZero := value.Signum() == 0 && value.Scale() == 0
+	if isZero || (value.CompareTo(BigDecimalValueOfScale(1, 4)) != -1 && value.CompareTo(BigDecimalValueOfScale(1, int32(-prec))) == -1) {
+		e := -int(value.Scale()) + (len(value.UnscaledValue().ToString()) - 1)
+		return sp.printBD(sb, value, 'f', prec-e-1, neg)
+	}
+	return sp.printBD(sb, value, 'e', prec-1, neg)
+}
+
+// bigDecimalLayout is Formatter's BigDecimalLayout: the mantissa and,
+// for 'e', the exponent of a non-negative unscaled value and scale, and
+// the scale the mantissa ends up with.
+func bigDecimalLayout(intVal *BigInteger, scale int32, form byte) (mant, exp []byte, dot bool, outScale int) {
+	coeff := intVal.ToString()
+	outScale = int(scale)
+	n := len(coeff)
+	switch {
+	case scale == 0:
+		if n > 1 {
+			mant = append(mant, coeff[0])
+			if form == 'e' {
+				mant = append(mant, '.')
+				dot = true
+				mant = append(mant, coeff[1:]...)
+				exp = []byte("+")
+				if n < 10 {
+					exp = append(exp, '0')
+				}
+				exp = append(exp, strconv.Itoa(n-1)...)
+			} else {
+				mant = append(mant, coeff[1:]...)
+			}
+		} else {
+			mant = append(mant, coeff...)
+			if form == 'e' {
+				exp = []byte("+00")
+			}
+		}
+	case form == 'f':
+		switch {
+		case int(scale) >= n:
+			mant = append(mant, "0."...)
+			dot = true
+			mant = trailingZeros(mant, int(scale)-n)
+			mant = append(mant, coeff...)
+		case scale > 0:
+			pad := n - int(scale)
+			mant = append(mant, coeff[:pad]...)
+			mant = append(mant, '.')
+			dot = true
+			mant = append(mant, coeff[pad:]...)
 		default:
-			panic(sp.mismatch(arg))
+			mant = append(mant, coeff...)
+			if intVal.Signum() != 0 {
+				mant = trailingZeros(mant, -int(scale))
+			}
+			outScale = 0
 		}
-		return sp.justify(sp.caseOf(fromCodePoint(cp)))
-	case 'b', 'B':
-		v, ok := arg.(*bool)
-		return sp.caseOf(sp.justify(sp.truncate(BooleanToString(!ok || *v))))
-	case 'h', 'H':
-		return sp.caseOf(sp.justify(sp.truncate(IntToHexString(HashCode(arg)))))
-	}
-	panic(newFormatError(unknownFormatConversionClass, "Conversion = '"+string(sp.conv)+"'"))
-}
-
-// roundedAtLeast reports whether d, rounded half-up to prec
-// significant digits, is >= bound.
-func roundedAtLeast(d float64, prec int, bound float64) bool {
-	digits, exp := shortestDigits(d)
-	r, carry := roundHalfUp(digits, prec)
-	if carry {
-		exp++
-		r = r[:len(r)-1]
-	}
-	if r == "" {
-		return d >= bound
-	}
-	v, err := strconv.ParseFloat(r[:1]+"."+r[1:]+"e"+strconv.Itoa(exp), 64)
-	if err != nil {
-		return d >= bound
-	}
-	return v >= bound
-}
-
-func (sp *spec) caseOf(s string) string {
-	switch sp.conv {
-	case 'S', 'C', 'X', 'E', 'G', 'B', 'H':
-		return StringToUpperCase(s)
-	}
-	return s
-}
-
-func (sp *spec) truncate(s string) string {
-	if sp.prec >= 0 && int(StringLength(s)) > sp.prec {
-		return StringSubstring(s, 0, int32(sp.prec))
-	}
-	return s
-}
-
-func shortestDigits(d float64) (string, int) {
-	e := shortest(d, 64)
-	mant, expS, _ := strings.Cut(e, "e")
-	exp, _ := strconv.Atoi(expS)
-	return strings.Replace(mant, ".", "", 1), exp
-}
-
-// roundHalfUp rounds a digit string to keep digits and reports a
-// carry into a new leading digit.
-func roundHalfUp(digits string, keep int) (string, bool) {
-	if keep >= len(digits) {
-		return digits + strings.Repeat("0", keep-len(digits)), false
-	}
-	if keep < 0 {
-		return "", false
-	}
-	up := digits[keep] >= '5'
-	out := []byte(digits[:keep])
-	if !up {
-		return string(out), false
-	}
-	for i := len(out) - 1; i >= 0; i-- {
-		if out[i] < '9' {
-			out[i]++
-			return string(out), false
+	default:
+		mant = append(mant, coeff[0])
+		if n > 1 {
+			mant = append(mant, '.')
+			dot = true
+			mant = append(mant, coeff[1:]...)
 		}
-		out[i] = '0'
-	}
-	return "1" + string(out), true
-}
-
-// javaFixed is the %f layout of a non-negative value.
-func javaFixed(d float64, prec int, alt bool) string {
-	digits, exp := shortestDigits(d)
-	if d == 0 {
-		digits, exp = "0", 0
-	}
-	point := exp + 1
-	if point < 0 {
-		digits = strings.Repeat("0", -point) + digits
-		point = 0
-	}
-	r, carry := roundHalfUp(digits, point+prec)
-	if carry {
-		point++
-	}
-	if len(r) < point {
-		r += strings.Repeat("0", point-len(r))
-	}
-	intPart, frac := r[:point], r[point:]
-	intPart = strings.TrimLeft(intPart, "0")
-	if intPart == "" {
-		intPart = "0"
-	}
-	if prec == 0 {
-		if alt {
-			return intPart + "."
+		adjusted := -int64(scale) + int64(n-1)
+		if adjusted != 0 {
+			abs := adjusted
+			if abs < 0 {
+				abs = -abs
+				exp = append(exp, '-')
+			} else {
+				exp = append(exp, '+')
+			}
+			if abs < 10 {
+				exp = append(exp, '0')
+			}
+			exp = append(exp, strconv.FormatInt(abs, 10)...)
+		} else {
+			exp = []byte("+00")
 		}
-		return intPart
 	}
-	return intPart + "." + frac
+	return mant, exp, dot, outScale
 }
 
-// javaScientific is the %e layout of a non-negative value.
-func javaScientific(d float64, prec int, alt bool) string {
-	digits, exp := shortestDigits(d)
-	if d == 0 {
-		digits, exp = "0", 0
+// printDateTime is %t and %T: a TemporalAccessor through its fields, a
+// Long or a Date through a GregorianCalendar in the default zone.
+func (f *Formatter) printDateTime(sp *fmtSpec, arg any) {
+	if arg == nil {
+		f.printString(sp, "null")
+		return
 	}
-	r, carry := roundHalfUp(digits, prec+1)
-	if carry {
-		r = r[:prec+1]
-		exp++
-	}
-	mant := r[:1]
-	if prec > 0 {
-		mant += "." + r[1:]
-	} else if alt {
-		mant += "."
-	}
-	sign := "+"
-	if exp < 0 {
-		sign = "-"
-		exp = -exp
-	}
-	e := strconv.Itoa(exp)
-	if len(e) < 2 {
-		e = "0" + e
-	}
-	return mant + "e" + sign + e
-}
-
-func formatInt(v any) (int64, bool) {
-	switch x := v.(type) {
-	case *int32:
-		return int64(*x), true
+	var t fmtTime
+	switch v := arg.(type) {
 	case *int64:
-		return *x, true
-	case *int16:
-		return int64(*x), true
-	case *int8:
-		return int64(*x), true
+		t = calendarOf(*v)
+	case *Date:
+		t = calendarOf(v.ms)
+	default:
+		ta, ok := temporalOf(arg)
+		if !ok {
+			sp.failConversion(arg)
+		}
+		t = ta
 	}
-	return 0, false
+	s := string(sp.printTime(nil, t, sp.c))
+	if sp.flags&fmtUpper != 0 {
+		s = StringToUpperCase(s)
+	}
+	f.appendJustified(sp, s)
 }
 
-// formatUint is the two's-complement magnitude %x and %o print, at
-// the argument's own width.
-func formatUint(v any) (uint64, bool) {
-	switch x := v.(type) {
-	case *int32:
-		return uint64(uint32(*x)), true
-	case *int64:
-		return uint64(*x), true
-	case *int16:
-		return uint64(uint16(*x)), true
-	case *int8:
-		return uint64(uint8(*x)), true
-	}
-	return 0, false
+// The temporal fields Formatter reads.
+const (
+	tfHourOfDay = iota
+	tfClockHourOfAmPm
+	tfMinuteOfHour
+	tfSecondOfMinute
+	tfNanoOfSecond
+	tfMilliOfSecond
+	tfAmPmOfDay
+	tfOffsetSeconds
+	tfInstantSeconds
+	tfDayOfWeek // 1 (Monday) to 7
+	tfMonthOfYear
+	tfYearOfEra
+	tfDayOfMonth
+	tfDayOfYear
+)
+
+// fmtTime is what the date and time conversions read: a
+// TemporalAccessor, whose unsupported fields are an
+// IllegalFormatConversionException, or a GregorianCalendar.
+type fmtTime interface {
+	field(sp *fmtSpec, c uint16, f int) int64
+	class() *Class
 }
 
-func formatFloat(v any) (float64, bool) {
-	switch x := v.(type) {
-	case *float64:
-		return *x, true
-	case *float32:
-		// Formatter widens a Float to double: %.10f of 0.1f is
-		// 0.1000000015, not 0.1000000000.
-		return float64(*x), true
+// temporalAccessor is a java.time value's fields.
+type temporalAccessor struct {
+	arg   any
+	date  *LocalDate
+	time  *LocalTime
+	off   *ZoneOffset // the offset, when the value has one
+	zone  *ZoneOffset // the zone query's answer
+	inst  *Instant
+	dow   int32 // a DayOfWeek's value
+	month int32 // a Month's value
+}
+
+func (t *temporalAccessor) class() *Class { return GetClass(t.arg) }
+
+func temporalOf(arg any) (*temporalAccessor, bool) {
+	t := &temporalAccessor{arg: arg}
+	switch v := arg.(type) {
+	case *LocalDate:
+		t.date = v
+	case *LocalTime:
+		t.time = v
+	case *LocalDateTime:
+		t.date, t.time = v.date, v.time
+	case *OffsetDateTime:
+		t.date, t.time, t.off, t.zone = v.ldt.date, v.ldt.time, v.off, v.off
+	case *ZonedDateTime:
+		t.date, t.time, t.off, t.zone = v.ldt.date, v.ldt.time, v.off, v.zone
+	case *Instant:
+		t.inst = v
+	case *ZoneOffset:
+		if v.region != "" || v.loc != nil {
+			return nil, false // a ZoneRegion is no TemporalAccessor
+		}
+		t.off, t.zone = v, v
+	case *DayOfWeek:
+		t.dow = v.ordinal + 1
+	case *Month:
+		t.month = v.ordinal + 1
+	default:
+		return nil, false
 	}
-	return 0, false
+	return t, true
+}
+
+func (t *temporalAccessor) field(sp *fmtSpec, c uint16, f int) int64 {
+	bad := func() int64 {
+		panic(newFormatError(illegalFormatConversionClass, fromUnits([]uint16{c})+" != "+t.class().GetName()))
+	}
+	switch f {
+	case tfHourOfDay, tfClockHourOfAmPm, tfMinuteOfHour, tfSecondOfMinute, tfAmPmOfDay:
+		if t.time == nil {
+			return bad()
+		}
+		h := int64(t.time.hour)
+		switch f {
+		case tfHourOfDay:
+			return h
+		case tfClockHourOfAmPm:
+			if h%12 == 0 {
+				return 12
+			}
+			return h % 12
+		case tfMinuteOfHour:
+			return int64(t.time.minute)
+		case tfSecondOfMinute:
+			return int64(t.time.second)
+		}
+		return h / 12
+	case tfNanoOfSecond, tfMilliOfSecond:
+		var nano int64
+		switch {
+		case t.time != nil:
+			nano = int64(t.time.nano)
+		case t.inst != nil:
+			nano = int64(t.inst.nanos)
+		default:
+			return bad()
+		}
+		if f == tfMilliOfSecond {
+			return nano / 1_000_000
+		}
+		return nano
+	case tfOffsetSeconds:
+		if t.off == nil {
+			return bad()
+		}
+		return int64(t.off.seconds)
+	case tfInstantSeconds:
+		switch {
+		case t.inst != nil:
+			return t.inst.seconds
+		case t.date != nil && t.time != nil && t.off != nil:
+			return t.date.ToEpochDay()*86400 + int64(t.time.ToSecondOfDay()) - int64(t.off.seconds)
+		}
+		return bad()
+	case tfDayOfWeek:
+		switch {
+		case t.date != nil:
+			return int64(t.date.GetDayOfWeek().ordinal + 1)
+		case t.dow != 0:
+			return int64(t.dow)
+		}
+		return bad()
+	case tfMonthOfYear:
+		switch {
+		case t.date != nil:
+			return int64(t.date.month)
+		case t.month != 0:
+			return int64(t.month)
+		}
+		return bad()
+	}
+	if t.date == nil {
+		return bad()
+	}
+	switch f {
+	case tfYearOfEra:
+		if t.date.year >= 1 {
+			return int64(t.date.year)
+		}
+		return 1 - int64(t.date.year)
+	case tfDayOfMonth:
+		return int64(t.date.day)
+	}
+	return int64(t.date.GetDayOfYear())
+}
+
+// gregorianCalendar is the fields of a GregorianCalendar in the
+// default zone, a fixed offset: Julian before 15 October 1582.
+type gregorianCalendar struct {
+	millis                      int64
+	year, month, day, dayOfYear int64 // year of era
+	dow                         int64 // 1 (Monday) to 7
+	hour, minute, second, milli int64
+	offsetSeconds               int64
+}
+
+func (g *gregorianCalendar) class() *Class { return longClass }
+
+// The epoch day of the Gregorian cutover, 1582-10-15, and of the
+// Julian 1 January 1582.
+const (
+	gregorianCutoverDay = -141427
+	julianJan1582       = -141704
+)
+
+func calendarOf(millis int64) *gregorianCalendar {
+	g := &gregorianCalendar{millis: millis, offsetSeconds: int64(DefaultZone.seconds)}
+	local := millis + g.offsetSeconds*1000
+	epochDay := floorDiv(local, 86_400_000)
+	ms := floorMod(local, 86_400_000)
+	g.hour, g.minute, g.second, g.milli = ms/3_600_000, ms/60_000%60, ms/1000%60, ms%1000
+	g.dow = floorMod(epochDay+3, 7) + 1
+	var y int64
+	if epochDay >= gregorianCutoverDay {
+		d := LocalDateOfEpochDay(epochDay)
+		y, g.month, g.day = int64(d.year), int64(d.month), int64(d.day)
+		g.dayOfYear = int64(d.GetDayOfYear())
+		if y == 1582 {
+			g.dayOfYear = epochDay - julianJan1582 + 1
+		}
+	} else {
+		// The Julian calendar, counted from 1 March of year 0
+		// (epoch day -719470) in four-year cycles.
+		z := epochDay + 719470
+		era := floorDiv(z, 1461)
+		doe := z - era*1461
+		yoe := min(doe/365, 3)
+		doy := doe - 365*yoe
+		mp := (5*doy + 2) / 153
+		g.day = doy - (153*mp+2)/5 + 1
+		if mp < 10 {
+			g.month = mp + 3
+		} else {
+			g.month = mp - 9
+		}
+		y = yoe + era*4
+		if g.month <= 2 {
+			y++
+		}
+		jan1 := 365*(y-1) + floorDiv(y-1, 4) + 306 - 719470
+		g.dayOfYear = epochDay - jan1 + 1
+	}
+	g.year = y
+	if y < 1 {
+		g.year = 1 - y
+	}
+	return g
+}
+
+func (g *gregorianCalendar) field(sp *fmtSpec, c uint16, f int) int64 {
+	switch f {
+	case tfHourOfDay:
+		return g.hour
+	case tfClockHourOfAmPm:
+		if g.hour%12 == 0 {
+			return 12
+		}
+		return g.hour % 12
+	case tfMinuteOfHour:
+		return g.minute
+	case tfSecondOfMinute:
+		return g.second
+	case tfNanoOfSecond:
+		return g.milli * 1_000_000
+	case tfMilliOfSecond:
+		return g.milli
+	case tfAmPmOfDay:
+		return g.hour / 12
+	case tfOffsetSeconds:
+		return g.offsetSeconds
+	case tfDayOfWeek:
+		return g.dow
+	case tfMonthOfYear:
+		return g.month
+	case tfYearOfEra:
+		return g.year
+	case tfDayOfMonth:
+		return g.day
+	case tfDayOfYear:
+		return g.dayOfYear
+	}
+	panic("unreachable")
+}
+
+func zeroPadded(sb []byte, v int64, width int) []byte {
+	return append(sb, localizedMagnitude(nil, strconv.FormatInt(v, 10), 0, fmtZero, width)...)
+}
+
+func (sp *fmtSpec) printTime(sb []byte, t fmtTime, c uint16) []byte {
+	cal, isCal := t.(*gregorianCalendar)
+	get := func(f int) int64 { return t.field(sp, c, f) }
+	switch c {
+	case 'H':
+		return zeroPadded(sb, get(tfHourOfDay), 2)
+	case 'k':
+		return append(sb, strconv.FormatInt(get(tfHourOfDay), 10)...)
+	case 'I':
+		return zeroPadded(sb, get(tfClockHourOfAmPm), 2)
+	case 'l':
+		return append(sb, strconv.FormatInt(get(tfClockHourOfAmPm), 10)...)
+	case 'M':
+		return zeroPadded(sb, get(tfMinuteOfHour), 2)
+	case 'N':
+		if ta, ok := t.(*temporalAccessor); ok && ta.time == nil && ta.inst == nil {
+			// NANO_OF_SECOND, then MILLI_OF_SECOND: both unsupported.
+			return zeroPadded(sb, get(tfMilliOfSecond)*1_000_000, 9)
+		}
+		return zeroPadded(sb, get(tfNanoOfSecond), 9)
+	case 'L':
+		return zeroPadded(sb, get(tfMilliOfSecond), 3)
+	case 'Q':
+		if isCal {
+			return append(sb, strconv.FormatInt(cal.millis, 10)...)
+		}
+		return append(sb, strconv.FormatInt(get(tfInstantSeconds)*1000+get(tfMilliOfSecond), 10)...)
+	case 'p':
+		if get(tfAmPmOfDay) == 0 {
+			return append(sb, "am"...)
+		}
+		return append(sb, "pm"...)
+	case 's':
+		if isCal {
+			return append(sb, strconv.FormatInt(cal.millis/1000, 10)...)
+		}
+		return append(sb, strconv.FormatInt(get(tfInstantSeconds), 10)...)
+	case 'S':
+		return zeroPadded(sb, get(tfSecondOfMinute), 2)
+	case 'z':
+		i := get(tfOffsetSeconds)
+		if i < 0 {
+			sb = append(sb, '-')
+			i = -i
+		} else {
+			sb = append(sb, '+')
+		}
+		mins := i / 60
+		return zeroPadded(sb, (mins/60)*100+mins%60, 4)
+	case 'Z':
+		return append(sb, sp.zoneName(t, c)...)
+	case 'a', 'A':
+		i := get(tfDayOfWeek) // Monday is 1
+		name := dayNames[i-1]
+		if c == 'a' {
+			name = name[:3]
+		}
+		return append(sb, name...)
+	case 'b', 'h', 'B':
+		name := monthNames[get(tfMonthOfYear)-1]
+		if c != 'B' {
+			name = name[:3]
+		}
+		return append(sb, name...)
+	case 'C', 'y', 'Y':
+		i := get(tfYearOfEra)
+		size := 2
+		switch c {
+		case 'C':
+			i /= 100
+		case 'y':
+			i %= 100
+		default:
+			size = 4
+		}
+		return zeroPadded(sb, i, size)
+	case 'd':
+		return zeroPadded(sb, get(tfDayOfMonth), 2)
+	case 'e':
+		return append(sb, strconv.FormatInt(get(tfDayOfMonth), 10)...)
+	case 'j':
+		return zeroPadded(sb, get(tfDayOfYear), 3)
+	case 'm':
+		return zeroPadded(sb, get(tfMonthOfYear), 2)
+	case 'T', 'R':
+		sb = append(sp.printTime(sb, t, 'H'), ':')
+		sb = sp.printTime(sb, t, 'M')
+		if c == 'T' {
+			sb = append(sb, ':')
+			sb = sp.printTime(sb, t, 'S')
+		}
+		return sb
+	case 'r':
+		sb = append(sp.printTime(sb, t, 'I'), ':')
+		sb = append(sp.printTime(sb, t, 'M'), ':')
+		sb = append(sp.printTime(sb, t, 'S'), ' ')
+		return append(sb, strings.ToUpper(string(sp.printTime(nil, t, 'p')))...)
+	case 'c':
+		sb = append(sp.printTime(sb, t, 'a'), ' ')
+		sb = append(sp.printTime(sb, t, 'b'), ' ')
+		sb = append(sp.printTime(sb, t, 'd'), ' ')
+		sb = append(sp.printTime(sb, t, 'T'), ' ')
+		sb = append(sp.printTime(sb, t, 'Z'), ' ')
+		return sp.printTime(sb, t, 'Y')
+	case 'D':
+		sb = append(sp.printTime(sb, t, 'm'), '/')
+		sb = append(sp.printTime(sb, t, 'd'), '/')
+		return sp.printTime(sb, t, 'y')
+	case 'F':
+		sb = append(sp.printTime(sb, t, 'Y'), '-')
+		sb = append(sp.printTime(sb, t, 'm'), '-')
+		return sp.printTime(sb, t, 'd')
+	}
+	panic("unreachable")
+}
+
+// zoneName is %tZ: a zone offset's id, or the short display name of a
+// region zone or of the calendar's zone. jago names only UTC and GMT.
+func (sp *fmtSpec) zoneName(t fmtTime, c uint16) string {
+	var zone *ZoneOffset
+	switch v := t.(type) {
+	case *gregorianCalendar:
+		zone = DefaultZone
+		if zone.region == "" && zone.loc == nil && zone.seconds == 0 {
+			return "UTC"
+		}
+	case *temporalAccessor:
+		zone = v.zone
+		if zone == nil {
+			panic(newFormatError(illegalFormatConversionClass, fromUnits([]uint16{c})+" != "+t.class().GetName()))
+		}
+		if zone.region == "" && zone.loc == nil {
+			return zone.ToString()
+		}
+		if v.date == nil || v.time == nil || v.off == nil {
+			return zone.ToString()
+		}
+	}
+	switch zone.region {
+	case "UTC", "GMT":
+		return zone.region
+	}
+	panic(NewUnsupportedOperationException("jago: Formatter %tZ of the zone " + zone.ToString() + " (a TimeZone display name) is not modelled"))
 }

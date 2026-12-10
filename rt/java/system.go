@@ -142,7 +142,9 @@ func (p *PrintStream) PrintChars(v []uint16) { p.write(StringValueOfChars(v), fa
 
 // Printf is printf(String, Object...) and format(String, Object...).
 func (p *PrintStream) Printf(format string, args []any) *PrintStream {
-	p.write(StringFormatDefault(format, args), false)
+	needEnglishDefault("PrintStream.printf")
+	f := &Formatter{out: func(s string) { p.write(s, false) }}
+	f.format(format, args)
 	return p
 }
 

@@ -122,6 +122,8 @@ java.util.AbstractMap$2
 java.util.AbstractMap$SimpleEntry
 java.util.AbstractMap$SimpleImmutableEntry
 java.util.ArrayDeque
+java.util.ArrayDeque$DeqIterator
+java.util.ArrayDeque$DescendingIterator
 java.util.ArrayList
 java.util.ArrayList$Itr
 java.util.ArrayList$SubList
@@ -160,7 +162,10 @@ java.util.concurrent.CompletableFuture
 java.util.concurrent.CompletionException
 java.util.concurrent.CompletionStage
 java.util.concurrent.ConcurrentHashMap
+java.util.concurrent.ConcurrentHashMap$EntrySetView
 java.util.concurrent.ConcurrentHashMap$KeySetView
+java.util.concurrent.ConcurrentHashMap$MapEntry
+java.util.concurrent.ConcurrentHashMap$ValuesView
 java.util.concurrent.ConcurrentMap
 java.util.concurrent.CopyOnWriteArraySet
 java.util.concurrent.CountDownLatch
@@ -192,6 +197,7 @@ java.util.concurrent.TimeUnit
 java.util.ConcurrentModificationException
 java.util.Date
 java.util.Deque
+java.util.DuplicateFormatFlagsException
 java.util.EmptyStackException
 java.util.EnumMap
 java.util.EnumMap$EntryIterator$Entry
@@ -200,6 +206,8 @@ java.util.EnumMap$KeySet
 java.util.EnumMap$Values
 java.util.EnumSet
 java.util.FormatFlagsConversionMismatchException
+java.util.Formattable
+java.util.Formatter
 java.util.function.BiConsumer
 java.util.function.BiFunction
 java.util.function.BinaryOperator
@@ -240,6 +248,7 @@ java.util.HashMap$TreeNode
 java.util.HashMap$Values
 java.util.HashSet
 java.util.IllegalFormatArgumentIndexException
+java.util.IllegalFormatCodePointException
 java.util.IllegalFormatConversionException
 java.util.IllegalFormatException
 java.util.IllegalFormatFlagsException

@@ -138,7 +138,9 @@ func (p *PrintWriter) Close()                  { p.out.Close() }
 
 // Printf is printf(String, Object...) and format(String, Object...).
 func (p *PrintWriter) Printf(format string, args []any) *PrintWriter {
-	p.text(StringFormatDefault(format, args))
+	needEnglishDefault("PrintWriter.printf")
+	f := &Formatter{out: p.text}
+	f.format(format, args)
 	return p
 }
 

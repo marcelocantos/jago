@@ -1648,3 +1648,56 @@ classes on JDK 25.0.5.1: **129 print what JDK 21 printed; two differ.**
   `ArrayDeque`, `LinkedList` as a deque and a queue, reversed views, every
   `Queue` and `Deque` method, live ascending and descending iterators)
   agrees with JDK 21.
+
+## D67. Formatter (family 5): the JDK's parser, checks and printers; Formattable; `%t` of a long
+
+- **Question.** `String.format` ran on a hand-written approximation: its
+  own scanner, a check table, Go's float formatting rounded half-up. The
+  reviewers found `%x`/`%o` of a `BigInteger`, `%c` of an invalid code
+  point, `%s` of a `Formattable` and the flag messages wrong
+  (`r2_fmt_flags`, `r2_fmt_index_bad`, `r2_fmt_formattable`); the
+  generator found every seed wrong within its first operations.
+- **Choice.** `rt/java/format.go` follows JDK 21's `java.util.Formatter`
+  (read in `lib/src.zip`, as D66): `parse` with the `FORMAT_SPECIFIER`
+  expression (it can match only one way, so it is matched greedily) and
+  the fast path for a one-letter conversion; the whole format is parsed
+  before anything prints, with `FormatSpecifier`'s order of checks
+  (index, duplicate flags, width, precision, conversion, then the
+  conversion's checks); the messages quote `FormatSpecifier.toString`
+  (flags in canonical order, then the index); integers through
+  `localizedMagnitude` (zero padding counts the sign), `%o`/`%x` of a
+  negative `BigInteger` signed, of a narrower box widened unsigned;
+  `%c` of a `Byte`, `Short` or `Integer` checked with
+  `IllegalFormatCodePointException`; `%e %f %g` through
+  `FormattedFPDecimal` (the shortest decimal, as `Double.toString`,
+  rounded half-up) and `%a` through `hexDouble`; `BigDecimal` through
+  `BigDecimalLayout`; `%t` of a `TemporalAccessor` through its fields
+  (an unsupported field is `IllegalFormatConversionException` naming the
+  innermost conversion), of a `Long` or `Date` through a
+  `GregorianCalendar` in the default zone (Julian before 15 October
+  1582). `printf` writes each part as it is formatted, so a failure
+  leaves the parts before it printed, as `PrintStream` does.
+- **`Formattable` and `Formatter`.** `%s` and `%S` of a `Formattable`
+  call its `formatTo` with the formatter, Formatter's own flag bits
+  (including `^` and `<`), width and precision. `java.util.Formatter` is
+  modelled for `new Formatter()`, `format` and `toString`.
+- **Refused at run time.** `%tZ` of a region zone other than UTC and GMT,
+  and of a `Long` or `Date` when the default zone is not UTC: the
+  display name comes from the JDK's time-zone names, which jago does not
+  carry (`UnsupportedOperationException`, named).
+- **JDK 25.** The traces differ from JDK 21 in two places (measured, seeds
+  1 to 8): `%tF` reads `YEAR` (not `YEAR_OF_ERA`) for ISO dates and its
+  failure names `F`, not `Y`; and the new hand-written parser reports a
+  different conversion for a `t` or `T` that no conversion follows. The
+  runtime follows JDK 21; the JDK 25 traces are committed beside the
+  JDK 21 ones.
+- **Evidence.** The generator `format` (8 seeds × 4,000 operations, 18,500
+  results and 13,400 exceptions: legal specifiers matched to their
+  argument types, random specifiers over every conversion, flag, width,
+  precision, index and date suffix, `Formattable`, `Formatter`) agrees
+  with JDK 21, and so do 40 exploratory seeds (101 to 140). Before the
+  fix (tree at ed23e96a, a variant without `Formatter`), all 20 seeds
+  tried diverged: specifier text and flag order in messages, upper-case
+  conversions in messages, the first bad flag instead of all, check
+  order, `BigDecimal` `%e`/`%g`, `BigInteger` `%o`/`%x`, `%c` code
+  points, `%t` of a long, partial `printf` output.

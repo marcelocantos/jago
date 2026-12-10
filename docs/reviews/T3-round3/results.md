@@ -14,4 +14,4 @@
 | ruoyi | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |
 | shenyu | PASS | PASS | PASS | none | PASS | PASS 200 | — |
 | spring-petclinic-rest | PASS | PASS | PASS | PASS | PASS | PASS 200/401 | — |
-| wvp-gb28181-pro | PASS | PASS | PASS | PASS | started | FAIL | ready check timed out (last HTTP 000) |
+| wvp-gb28181-pro | PASS | PASS | PASS | PASS | PASS | PASS 400 | — |

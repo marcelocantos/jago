@@ -5,8 +5,8 @@
   "build": "PASS",
   "jar": "PASS",
   "dependencies": "PASS",
-  "boot": "started",
-  "ready": "FAIL",
-  "error": "ready check timed out (last HTTP 000)",
+  "boot": "PASS",
+  "ready": "PASS 400",
+  "error": "",
   "remapped": {}
 }

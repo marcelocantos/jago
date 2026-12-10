@@ -336,6 +336,80 @@ func signature(descriptor string) (params []string, result string) {
 	return params, result
 }
 
+// modelBean is an entry of a model file's beans: the Go that builds a
+// framework bean in place of Spring's.
+type modelBean struct {
+	Type     string `yaml:"type"`
+	GoType   string `yaml:"go_type"`
+	Go       string `yaml:"go"`
+	Fallible bool   `yaml:"fallible"`
+	Close    string `yaml:"close"`
+}
+
+var (
+	beanRef = regexp.MustCompile(`\$(dep|opt)\(([^)]+)\)|\$env`)
+	qualRef = regexp.MustCompile(`\b([a-z][a-z0-9]*)\.[A-Z]`)
+)
+
+// beansProbe is Go that builds every bean of the model files the way
+// generated code does (internal/gen, packFactory): $env is the
+// configuration, $dep(T) a bean of T's Go type. It is compiled with the
+// translated probe, so a bean whose expression does not build against
+// the packs, or whose result is not its declared Go type, fails.
+func beansProbe(t *testing.T, beans []modelBean, goTypes map[string]string, imports map[string]string) []byte {
+	t.Helper()
+	var body strings.Builder
+	used := map[string]bool{"config": true}
+	for i, b := range beans {
+		expr := beanRef.ReplaceAllStringFunc(b.Go, func(s string) string {
+			if s == "$env" {
+				return "env"
+			}
+			m := beanRef.FindStringSubmatch(s)
+			typ := strings.ReplaceAll(m[2], ".", "/")
+			goType, ok := goTypes[typ]
+			if !ok {
+				t.Errorf("bean %s: $%s(%s) names a type with no Go type in the model files", b.Type, m[1], typ)
+				goType = "any"
+			}
+			return "*new(" + goType + ")"
+		})
+		for _, q := range qualRef.FindAllStringSubmatch(expr+" "+b.GoType, -1) {
+			used[q[1]] = true
+		}
+		if b.Fallible {
+			fmt.Fprintf(&body, "\t{\n\t\tv%d, err := %s\n\t\tvar _ %s = v%d\n\t\t_ = err\n", i, expr, b.GoType, i)
+		} else {
+			fmt.Fprintf(&body, "\t{\n\t\tv%d := %s\n\t\tvar _ %s = v%d\n", i, expr, b.GoType, i)
+		}
+		if b.Close != "" {
+			fmt.Fprintf(&body, "\t\tv%d.%s()\n", i, b.Close)
+		}
+		body.WriteString("\t}\n")
+	}
+	var src strings.Builder
+	src.WriteString("package probe\n\nimport (\n\t\"github.com/marcelocantos/jago/rt/config\"\n")
+	aliases := make([]string, 0, len(used))
+	for alias := range used {
+		aliases = append(aliases, alias)
+	}
+	sort.Strings(aliases)
+	for _, alias := range aliases {
+		if alias == "config" {
+			continue
+		}
+		path, ok := imports[alias]
+		if !ok {
+			continue
+		}
+		fmt.Fprintf(&src, "\t%s \"github.com/marcelocantos/jago/%s\"\n", alias, path)
+	}
+	src.WriteString(")\n\n// ProbeBeans builds every modelled framework bean.\nfunc ProbeBeans(env *config.Environment) {\n")
+	src.WriteString(body.String())
+	src.WriteString("}\n")
+	return []byte(src.String())
+}
+
 type modelType struct {
 	Go         string                    `yaml:"go"`
 	Embed      string                    `yaml:"embed"`
@@ -363,16 +437,52 @@ func TestModelProbe(t *testing.T) {
 	}
 	var classes []string
 	members := 0
+	var beans []modelBean
+	absent := 0
+	goTypes := map[string]string{}
+	imports := map[string]string{}
 	for _, file := range modelFiles {
 		data, err := os.ReadFile(filepath.Join(root, "packs", "models", file))
 		if err != nil {
 			t.Fatal(err)
 		}
 		var doc struct {
-			Types map[string]modelType `yaml:"types"`
+			Imports map[string]string    `yaml:"imports"`
+			Types   map[string]modelType `yaml:"types"`
+			Beans   []modelBean          `yaml:"beans"`
 		}
 		if err := yaml.Unmarshal(data, &doc); err != nil {
 			t.Fatalf("%s: %v", file, err)
+		}
+		for alias, path := range doc.Imports {
+			imports[alias] = path
+		}
+		for name, typ := range doc.Types {
+			if typ.Go != "" {
+				goTypes[name] = typ.Go
+			}
+		}
+		// Every bean names a class of the libraries.
+		var beanTypes []string
+		for _, b := range doc.Beans {
+			beanTypes = append(beanTypes, b.Type)
+		}
+		for name, info := range javap(t, cp, beanTypes) {
+			lib.known[name] = info
+		}
+		for _, b := range doc.Beans {
+			if lib.class(b.Type) == nil {
+				// The models list both generations' classes where Boot
+				// 4 moved one (SqlDataSourceScriptDatabaseInitializer,
+				// ApplicationDataSourceScriptDatabaseInitializer): the
+				// other line's run checks this one.
+				t.Logf("%s: bean type %s is not a class of Spring Boot %s's libraries (the other generation's)", file, b.Type, boot)
+				absent++
+			}
+			beans = append(beans, b)
+			if _, ok := goTypes[b.Type]; !ok {
+				goTypes[b.Type] = b.GoType
+			}
 		}
 		names := make([]string, 0, len(doc.Types))
 		for name := range doc.Types {
@@ -575,6 +685,10 @@ func TestModelProbe(t *testing.T) {
 			}
 		}
 	}
+	if absent > 2 {
+		t.Errorf("%d bean types are absent from Spring Boot %s's libraries; only the two initialiser generations are expected", absent, boot)
+	}
+	res.Files["zz_beans_probe.go"] = beansProbe(t, beans, goTypes, imports)
 	buildDiags, err := translate.CheckBuild(&translate.Args{
 		Module: "github.com/marcelocantos/jago", Package: "probe",
 	}, res, root, work)
@@ -584,5 +698,5 @@ func TestModelProbe(t *testing.T) {
 	for _, d := range buildDiags {
 		t.Errorf("go build %s:%d: %s (%s %s)", d.File, d.Line, d.Message, d.Class, d.Method)
 	}
-	t.Logf("probed %d modelled members of %d classes on Spring Boot %s", members, len(classes), boot)
+	t.Logf("probed %d modelled members of %d classes and %d beans on Spring Boot %s", members, len(classes), len(beans), boot)
 }

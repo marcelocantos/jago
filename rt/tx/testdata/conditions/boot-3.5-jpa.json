@@ -1,0 +1,400 @@
+{
+  "beans": {
+    "dataSource": {
+      "definition_class": "",
+      "factory_bean": "org.springframework.boot.autoconfigure.jdbc.DataSourceConfiguration$Hikari",
+      "factory_method": "dataSource",
+      "lazy": false,
+      "primary": false,
+      "resource": "class path resource [org/springframework/boot/autoconfigure/jdbc/DataSourceConfiguration$Hikari.class]",
+      "role": 0,
+      "scope": "singleton",
+      "type": "com.zaxxer.hikari.HikariDataSource"
+    },
+    "entityManagerFactory": {
+      "definition_class": "",
+      "factory_bean": "org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaConfiguration",
+      "factory_method": "entityManagerFactory",
+      "lazy": false,
+      "primary": true,
+      "resource": "class path resource [org/springframework/boot/autoconfigure/orm/jpa/HibernateJpaConfiguration.class]",
+      "role": 0,
+      "scope": "singleton",
+      "type": "jdk.proxy2.$Proxy87"
+    },
+    "jdbcClient": {
+      "definition_class": "",
+      "factory_bean": "org.springframework.boot.autoconfigure.jdbc.JdbcClientAutoConfiguration",
+      "factory_method": "jdbcClient",
+      "lazy": false,
+      "primary": false,
+      "resource": "class path resource [org/springframework/boot/autoconfigure/jdbc/JdbcClientAutoConfiguration.class]",
+      "role": 0,
+      "scope": "singleton",
+      "type": "org.springframework.jdbc.core.simple.DefaultJdbcClient"
+    },
+    "jdbcTemplate": {
+      "definition_class": "",
+      "factory_bean": "org.springframework.boot.autoconfigure.jdbc.JdbcTemplateConfiguration",
+      "factory_method": "jdbcTemplate",
+      "lazy": false,
+      "primary": true,
+      "resource": "class path resource [org/springframework/boot/autoconfigure/jdbc/JdbcTemplateConfiguration.class]",
+      "role": 0,
+      "scope": "singleton",
+      "type": "org.springframework.jdbc.core.JdbcTemplate"
+    },
+    "jpaSharedEM_AWC_entityManagerFactory": {
+      "definition_class": "org.springframework.orm.jpa.SharedEntityManagerCreator",
+      "factory_bean": "",
+      "factory_method": "createSharedEntityManager",
+      "lazy": true,
+      "primary": true,
+      "resource": "",
+      "role": 0,
+      "scope": "singleton",
+      "type": "jakarta.persistence.EntityManager"
+    },
+    "jpaSharedEM_entityManagerFactory": {
+      "definition_class": "org.springframework.orm.jpa.SharedEntityManagerCreator",
+      "factory_bean": "",
+      "factory_method": "createSharedEntityManager",
+      "lazy": false,
+      "primary": false,
+      "resource": "",
+      "role": 1,
+      "scope": "singleton",
+      "type": "jdk.proxy2.$Proxy91"
+    },
+    "jpaVendorAdapter": {
+      "definition_class": "",
+      "factory_bean": "org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaConfiguration",
+      "factory_method": "jpaVendorAdapter",
+      "lazy": false,
+      "primary": false,
+      "resource": "class path resource [org/springframework/boot/autoconfigure/orm/jpa/HibernateJpaConfiguration.class]",
+      "role": 0,
+      "scope": "singleton",
+      "type": "org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter"
+    },
+    "namedParameterJdbcTemplate": {
+      "definition_class": "",
+      "factory_bean": "org.springframework.boot.autoconfigure.jdbc.NamedParameterJdbcTemplateConfiguration",
+      "factory_method": "namedParameterJdbcTemplate",
+      "lazy": false,
+      "primary": true,
+      "resource": "class path resource [org/springframework/boot/autoconfigure/jdbc/NamedParameterJdbcTemplateConfiguration.class]",
+      "role": 0,
+      "scope": "singleton",
+      "type": "org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate"
+    },
+    "transactionManager": {
+      "definition_class": "",
+      "factory_bean": "org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaConfiguration",
+      "factory_method": "transactionManager",
+      "lazy": false,
+      "primary": false,
+      "resource": "class path resource [org/springframework/boot/autoconfigure/orm/jpa/HibernateJpaConfiguration.class]",
+      "role": 0,
+      "scope": "singleton",
+      "type": "org.springframework.orm.jpa.JpaTransactionManager"
+    },
+    "transactionTemplate": {
+      "definition_class": "",
+      "factory_bean": "org.springframework.boot.autoconfigure.transaction.TransactionAutoConfiguration$TransactionTemplateConfiguration",
+      "factory_method": "transactionTemplate",
+      "lazy": false,
+      "primary": false,
+      "resource": "class path resource [org/springframework/boot/autoconfigure/transaction/TransactionAutoConfiguration$TransactionTemplateConfiguration.class]",
+      "role": 0,
+      "scope": "singleton",
+      "type": "org.springframework.transaction.support.TransactionTemplate"
+    }
+  },
+  "conditions": {
+    "org.springframework.boot.autoconfigure.dao.PersistenceExceptionTranslationAutoConfiguration": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnClassCondition",
+          "match": true,
+          "message": "@ConditionalOnClass found required class 'org.springframework.dao.annotation.PersistenceExceptionTranslationPostProcessor'"
+        }
+      ]
+    },
+    "org.springframework.boot.autoconfigure.dao.PersistenceExceptionTranslationAutoConfiguration#persistenceExceptionTranslationPostProcessor": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnPropertyCondition",
+          "match": true,
+          "message": "@ConditionalOnBooleanProperty (spring.dao.exceptiontranslation.enabled=true) matched"
+        },
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": true,
+          "message": "@ConditionalOnMissingBean (types: org.springframework.dao.annotation.PersistenceExceptionTranslationPostProcessor; SearchStrategy: all) did not find any beans"
+        }
+      ]
+    },
+    "org.springframework.boot.autoconfigure.data.jpa.JpaRepositoriesAutoConfiguration": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnClassCondition",
+          "match": true,
+          "message": "@ConditionalOnClass found required class 'org.springframework.data.jpa.repository.JpaRepository'"
+        },
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnPropertyCondition",
+          "match": true,
+          "message": "@ConditionalOnBooleanProperty (spring.data.jpa.repositories.enabled=true) matched"
+        },
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": true,
+          "message": "@ConditionalOnBean (types: javax.sql.DataSource; SearchStrategy: all) found bean 'dataSource'; @ConditionalOnMissingBean (types: org.springframework.data.jpa.repository.support.JpaRepositoryFactoryBean,org.springframework.data.jpa.repository.config.JpaRepositoryConfigExtension; SearchStrategy: all) did not find any beans"
+        }
+      ]
+    },
+    "org.springframework.boot.autoconfigure.data.jpa.JpaRepositoriesAutoConfiguration#entityManagerFactoryBootstrapExecutorCustomizer": {
+      "match": false,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.data.jpa.JpaRepositoriesAutoConfiguration$BootstrapExecutorCondition",
+          "match": false,
+          "message": "AnyNestedCondition 0 matched 2 did not; NestedCondition on JpaRepositoriesAutoConfiguration.BootstrapExecutorCondition.LazyBootstrapMode @ConditionalOnProperty (spring.data.jpa.repositories.bootstrap-mode=lazy) did not find property 'spring.data.jpa.repositories.bootstrap-mode'; NestedCondition on JpaRepositoriesAutoConfiguration.BootstrapExecutorCondition.DeferredBootstrapMode @ConditionalOnProperty (spring.data.jpa.repositories.bootstrap-mode=deferred) did not find property 'spring.data.jpa.repositories.bootstrap-mode'"
+        }
+      ]
+    },
+    "org.springframework.boot.autoconfigure.jdbc.DataSourceTransactionManagerAutoConfiguration": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnClassCondition",
+          "match": true,
+          "message": "@ConditionalOnClass found required classes 'javax.sql.DataSource', 'org.springframework.jdbc.core.JdbcTemplate', 'org.springframework.transaction.TransactionManager'"
+        }
+      ]
+    },
+    "org.springframework.boot.autoconfigure.jdbc.DataSourceTransactionManagerAutoConfiguration$JdbcTransactionManagerConfiguration": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": true,
+          "message": "@ConditionalOnSingleCandidate (types: javax.sql.DataSource; SearchStrategy: all) found a single bean 'dataSource'"
+        }
+      ]
+    },
+    "org.springframework.boot.autoconfigure.jdbc.DataSourceTransactionManagerAutoConfiguration$JdbcTransactionManagerConfiguration#transactionManager": {
+      "match": false,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": false,
+          "message": "@ConditionalOnMissingBean (types: org.springframework.transaction.TransactionManager; SearchStrategy: all) found beans of type 'org.springframework.transaction.TransactionManager' transactionManager"
+        }
+      ]
+    },
+    "org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnClassCondition",
+          "match": true,
+          "message": "@ConditionalOnClass found required classes 'org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean', 'jakarta.persistence.EntityManager', 'org.hibernate.engine.spi.SessionImplementor'"
+        }
+      ]
+    },
+    "org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaConfiguration": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": true,
+          "message": "@ConditionalOnSingleCandidate (types: javax.sql.DataSource; SearchStrategy: all) found a single bean 'dataSource'"
+        }
+      ]
+    },
+    "org.springframework.boot.autoconfigure.orm.jpa.JpaBaseConfiguration#entityManagerFactory": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": true,
+          "message": "@ConditionalOnMissingBean (types: org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean,jakarta.persistence.EntityManagerFactory; SearchStrategy: all) did not find any beans"
+        }
+      ]
+    },
+    "org.springframework.boot.autoconfigure.orm.jpa.JpaBaseConfiguration#entityManagerFactoryBuilder": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": true,
+          "message": "@ConditionalOnMissingBean (types: org.springframework.boot.orm.jpa.EntityManagerFactoryBuilder; SearchStrategy: all) did not find any beans"
+        }
+      ]
+    },
+    "org.springframework.boot.autoconfigure.orm.jpa.JpaBaseConfiguration#jpaVendorAdapter": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": true,
+          "message": "@ConditionalOnMissingBean (types: org.springframework.orm.jpa.JpaVendorAdapter; SearchStrategy: all) did not find any beans"
+        }
+      ]
+    },
+    "org.springframework.boot.autoconfigure.orm.jpa.JpaBaseConfiguration#transactionManager": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": true,
+          "message": "@ConditionalOnMissingBean (types: org.springframework.transaction.TransactionManager; SearchStrategy: all) did not find any beans"
+        }
+      ]
+    },
+    "org.springframework.boot.autoconfigure.orm.jpa.JpaBaseConfiguration$JpaWebConfiguration": {
+      "match": false,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnClassCondition",
+          "match": false,
+          "message": "@ConditionalOnClass did not find required class 'org.springframework.web.servlet.config.annotation.WebMvcConfigurer'"
+        }
+      ]
+    },
+    "org.springframework.boot.autoconfigure.orm.jpa.JpaBaseConfiguration$PersistenceManagedTypesConfiguration": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": true,
+          "message": "@ConditionalOnMissingBean (types: org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean,jakarta.persistence.EntityManagerFactory; SearchStrategy: all) did not find any beans"
+        }
+      ]
+    },
+    "org.springframework.boot.autoconfigure.orm.jpa.JpaBaseConfiguration$PersistenceManagedTypesConfiguration#persistenceManagedTypes": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": true,
+          "message": "@ConditionalOnMissingBean (types: org.springframework.orm.jpa.persistenceunit.PersistenceManagedTypes; SearchStrategy: all) did not find any beans"
+        }
+      ]
+    },
+    "org.springframework.boot.autoconfigure.transaction.TransactionAutoConfiguration": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnClassCondition",
+          "match": true,
+          "message": "@ConditionalOnClass found required class 'org.springframework.transaction.PlatformTransactionManager'"
+        }
+      ]
+    },
+    "org.springframework.boot.autoconfigure.transaction.TransactionAutoConfiguration#transactionalOperator": {
+      "match": false,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": false,
+          "message": "@ConditionalOnSingleCandidate (types: org.springframework.transaction.ReactiveTransactionManager; SearchStrategy: all) did not find any beans"
+        }
+      ]
+    },
+    "org.springframework.boot.autoconfigure.transaction.TransactionAutoConfiguration$AspectJTransactionManagementConfiguration": {
+      "match": false,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": false,
+          "message": "@ConditionalOnBean (types: org.springframework.transaction.aspectj.AbstractTransactionAspect; SearchStrategy: all) did not find any beans of type org.springframework.transaction.aspectj.AbstractTransactionAspect"
+        }
+      ]
+    },
+    "org.springframework.boot.autoconfigure.transaction.TransactionAutoConfiguration$EnableTransactionManagementConfiguration": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": true,
+          "message": "@ConditionalOnBean (types: org.springframework.transaction.TransactionManager; SearchStrategy: all) found bean 'transactionManager'; @ConditionalOnMissingBean (types: org.springframework.transaction.annotation.AbstractTransactionManagementConfiguration; SearchStrategy: all) did not find any beans"
+        }
+      ]
+    },
+    "org.springframework.boot.autoconfigure.transaction.TransactionAutoConfiguration$EnableTransactionManagementConfiguration$CglibAutoProxyConfiguration": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnPropertyCondition",
+          "match": true,
+          "message": "@ConditionalOnBooleanProperty (spring.aop.proxy-target-class=true) matched"
+        }
+      ]
+    },
+    "org.springframework.boot.autoconfigure.transaction.TransactionAutoConfiguration$EnableTransactionManagementConfiguration$JdkDynamicAutoProxyConfiguration": {
+      "match": false,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnPropertyCondition",
+          "match": false,
+          "message": "@ConditionalOnBooleanProperty (spring.aop.proxy-target-class=false) did not find property 'spring.aop.proxy-target-class'"
+        }
+      ]
+    },
+    "org.springframework.boot.autoconfigure.transaction.TransactionAutoConfiguration$TransactionTemplateConfiguration": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": true,
+          "message": "@ConditionalOnSingleCandidate (types: org.springframework.transaction.PlatformTransactionManager; SearchStrategy: all) found a single bean 'transactionManager'"
+        }
+      ]
+    },
+    "org.springframework.boot.autoconfigure.transaction.TransactionAutoConfiguration$TransactionTemplateConfiguration#transactionTemplate": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": true,
+          "message": "@ConditionalOnMissingBean (types: org.springframework.transaction.support.TransactionOperations; SearchStrategy: all) did not find any beans"
+        }
+      ]
+    },
+    "org.springframework.boot.autoconfigure.transaction.TransactionManagerCustomizationAutoConfiguration": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnClassCondition",
+          "match": true,
+          "message": "@ConditionalOnClass found required class 'org.springframework.transaction.PlatformTransactionManager'"
+        }
+      ]
+    },
+    "org.springframework.boot.autoconfigure.transaction.TransactionManagerCustomizationAutoConfiguration#platformTransactionManagerCustomizers": {
+      "match": true,
+      "outcomes": [
+        {
+          "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
+          "match": true,
+          "message": "@ConditionalOnMissingBean (types: org.springframework.boot.autoconfigure.transaction.TransactionManagerCustomizers; SearchStrategy: all) did not find any beans"
+        }
+      ]
+    }
+  },
+  "properties": {
+    "spring.datasource.hikari.maximum-pool-size": "4",
+    "spring.datasource.password": "jago-secret",
+    "spring.datasource.url": "jdbc:postgresql://127.0.0.1:PORT/jago",
+    "spring.datasource.username": "jago",
+    "spring.jpa.hibernate.ddl-auto": "none",
+    "spring.jpa.open-in-view": "false"
+  },
+  "recorded_by": "bin/jago witness on rt/tx/testdata/jpa-recorder (Spring Boot 3.5.16), see rt/tx/README.md"
+}

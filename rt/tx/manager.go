@@ -65,6 +65,13 @@ type ManagerArgs struct {
 	// RollbackOnCommitFailure rolls back when the commit call fails
 	// (spring.transaction.rollback-on-commit-failure).
 	RollbackOnCommitFailure bool
+	// CommitOnGlobalRollbackOnly is shouldCommitOnGlobalRollbackOnly:
+	// a transaction a participant marked rollback-only still goes
+	// through the commit path (synchronisations' beforeCommit
+	// included), and the resource manager's commit rolls it back.
+	// JpaTransactionManager sets it; DataSourceTransactionManager does
+	// not.
+	CommitOnGlobalRollbackOnly bool
 }
 
 // Manager is a PlatformTransactionManager: Spring's
@@ -78,6 +85,7 @@ type Manager struct {
 	nestedAllowed           bool
 	defaultTimeout          int32
 	rollbackOnCommitFailure bool
+	commitOnGlobalRollback  bool
 }
 
 var managerClass = class("org.springframework.transaction.support.AbstractPlatformTransactionManager")
@@ -87,7 +95,8 @@ func (m *Manager) Class_() *java.Class { return managerClass }
 // NewManager builds a transaction manager over a resource manager.
 func NewManager(args *ManagerArgs) *Manager {
 	m := &Manager{rm: args.Resources, nestedAllowed: args.NestedTransactionAllowed,
-		defaultTimeout: TimeoutDefault, rollbackOnCommitFailure: args.RollbackOnCommitFailure}
+		defaultTimeout: TimeoutDefault, rollbackOnCommitFailure: args.RollbackOnCommitFailure,
+		commitOnGlobalRollback: args.CommitOnGlobalRollbackOnly}
 	m.SetSelf(m)
 	if args.DefaultTimeout != nil {
 		m.SetDefaultTimeout(*args.DefaultTimeout)
@@ -115,6 +124,9 @@ func (m *Manager) SetRollbackOnCommitFailure(on bool) { m.rollbackOnCommitFailur
 
 // IsRollbackOnCommitFailure is isRollbackOnCommitFailure.
 func (m *Manager) IsRollbackOnCommitFailure() bool { return m.rollbackOnCommitFailure }
+
+// IsNestedTransactionAllowed is isNestedTransactionAllowed.
+func (m *Manager) IsNestedTransactionAllowed() bool { return m.nestedAllowed }
 
 // Resources returns the resource manager.
 func (m *Manager) Resources() ResourceManager { return m.rm }
@@ -306,7 +318,7 @@ func (m *Manager) Commit(th *java.Thread, status *Status) {
 		m.processRollback(th, status, false)
 		return
 	}
-	if status.isGlobalRollbackOnly() {
+	if !m.commitOnGlobalRollback && status.isGlobalRollbackOnly() {
 		m.processRollback(th, status, true)
 		return
 	}

@@ -1,0 +1,344 @@
+{
+  "scenario": "txjpa/r2-propagation-matrix-edges",
+  "steps": [
+    {
+      "name": "rn-inside-rollback-only",
+      "value": {
+        "type": "java.lang.String",
+        "value": "outer-done"
+      }
+    },
+    {
+      "name": "peer-after-rn-ro",
+      "peer": [
+        "rn-inside-ro-commits"
+      ]
+    },
+    {
+      "name": "nested-inside-rollback-only",
+      "exception": {
+        "class": "org.springframework.transaction.NestedTransactionNotSupportedException",
+        "message": "JpaDialect does not support savepoints - check your JPA provider's capabilities"
+      }
+    },
+    {
+      "name": "nested-in-nested",
+      "exception": {
+        "class": "org.springframework.transaction.NestedTransactionNotSupportedException",
+        "message": "JpaDialect does not support savepoints - check your JPA provider's capabilities"
+      }
+    },
+    {
+      "name": "peer-after-nested-in-nested",
+      "peer": [
+        "rn-inside-ro-commits"
+      ]
+    },
+    {
+      "name": "nested-release-after-db-abort",
+      "exception": {
+        "class": "org.springframework.transaction.NestedTransactionNotSupportedException",
+        "message": "JpaDialect does not support savepoints - check your JPA provider's capabilities"
+      }
+    },
+    {
+      "name": "peer-during-ns",
+      "peer": [
+        "ns-inner-autocommit"
+      ]
+    },
+    {
+      "name": "not-supported-with-sync",
+      "exception": {
+        "class": "jago.recorder.TxService$AppRuntimeProblem",
+        "message": "outer-rolls-back-after-ns"
+      }
+    },
+    {
+      "name": "ns-sync-log",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "suspend"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "in-ns:actual=false,sync=true"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "resume"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "afterCompletion:1"
+          }
+        ]
+      }
+    },
+    {
+      "name": "peer-after-ns",
+      "peer": [
+        "ns-inner-autocommit"
+      ]
+    },
+    {
+      "name": "supports-no-outer",
+      "value": {
+        "type": "java.lang.String",
+        "value": "actual=false,sync=true"
+      }
+    },
+    {
+      "name": "supports-in-required-fails",
+      "exception": {
+        "class": "org.springframework.transaction.UnexpectedRollbackException",
+        "message": "Transaction silently rolled back because it has been marked as rollback-only"
+      }
+    },
+    {
+      "name": "mandatory-no-outer",
+      "exception": {
+        "class": "org.springframework.transaction.IllegalTransactionStateException",
+        "message": "No existing transaction found for transaction marked with propagation 'mandatory'"
+      }
+    },
+    {
+      "name": "mandatory-inside-not-supported",
+      "exception": {
+        "class": "org.springframework.transaction.IllegalTransactionStateException",
+        "message": "No existing transaction found for transaction marked with propagation 'mandatory'"
+      }
+    },
+    {
+      "name": "never-inside-required",
+      "exception": {
+        "class": "org.springframework.transaction.IllegalTransactionStateException",
+        "message": "Existing transaction found for transaction marked with propagation 'never'"
+      }
+    },
+    {
+      "name": "never-inside-not-supported",
+      "value": {
+        "type": "java.lang.String",
+        "value": "ok-in-ns"
+      }
+    },
+    {
+      "name": "never-inside-supports-no-outer",
+      "value": {
+        "type": "java.lang.String",
+        "value": "ok-in-sup"
+      }
+    }
+  ],
+  "tables": {
+    "account": [
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":100.00,\"active\":true,\"note\":null}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"second\"}",
+      "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"closed\"}"
+    ],
+    "audit": [
+      "{\"id\":2,\"what\":\"rn-inside-ro-commits\"}",
+      "{\"id\":7,\"what\":\"ns-inner-autocommit\"}",
+      "{\"id\":9,\"what\":\"sup-no-outer\"}"
+    ],
+    "deferred_ref": [],
+    "entry": [
+      "{\"id\":1,\"account_id\":1,\"amount\":10.00,\"memo\":\"open\",\"created_at\":\"2024-03-01T09:30:00\"}",
+      "{\"id\":2,\"account_id\":1,\"amount\":-2.50,\"memo\":null,\"created_at\":\"2024-03-02T10:00:00\"}",
+      "{\"id\":3,\"account_id\":2,\"amount\":50.50,\"memo\":\"open\",\"created_at\":\"2024-03-03T11:15:30.123456\"}"
+    ],
+    "gadget": [],
+    "owners": [
+      "{\"id\":1,\"first_name\":\"George\",\"last_name\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}",
+      "{\"id\":2,\"first_name\":\"Betty\",\"last_name\":\"Davis\",\"address\":\"638 Cardinal Ave.\",\"city\":\"Sun Prairie\",\"telephone\":\"6085551749\"}",
+      "{\"id\":3,\"first_name\":\"Eduardo\",\"last_name\":\"Rodriquez\",\"address\":\"2693 Commerce St.\",\"city\":\"McFarland\",\"telephone\":\"6085558763\"}"
+    ],
+    "person": [
+      "{\"id\":1,\"name\":\"ann\",\"mood\":\"happy\",\"tags\":[\"a\",\"b\"]}",
+      "{\"id\":2,\"name\":\"ben\",\"mood\":null,\"tags\":null}"
+    ],
+    "pets": [
+      "{\"id\":1,\"name\":\"Leo\",\"birth_date\":\"2010-09-07\",\"type_id\":1,\"owner_id\":1}",
+      "{\"id\":2,\"name\":\"Basil\",\"birth_date\":\"2012-08-06\",\"type_id\":3,\"owner_id\":2}",
+      "{\"id\":3,\"name\":\"Rosy\",\"birth_date\":\"2011-04-17\",\"type_id\":2,\"owner_id\":3}",
+      "{\"id\":4,\"name\":\"Jewel\",\"birth_date\":\"2010-03-07\",\"type_id\":2,\"owner_id\":3}"
+    ],
+    "side.gadget": [],
+    "side.only_here": [],
+    "typed": [
+      "{\"id\":1,\"c_bool\":true,\"c_int2\":7,\"c_int4\":42,\"c_int8\":9000000000,\"c_float4\":1.5,\"c_float8\":2.25,\"c_numeric\":1234.560000,\"c_text\":\"text value\",\"c_varchar\":\"varchar value\",\"c_char\":\"ab   \",\"c_date\":\"2024-02-29\",\"c_time\":\"13:45:10\",\"c_ts\":\"2024-02-29T13:45:10.5\",\"c_tstz\":\"2024-02-29T13:45:10.5+00:00\",\"c_uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"c_bytea\":\"\\\\x00017f80ff\",\"c_jsonb\":{\"k\": [1, 2]},\"c_ints\":[1,2,3]}",
+      "{\"id\":2,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}"
+    ],
+    "types": [
+      "{\"id\":1,\"name\":\"cat\"}",
+      "{\"id\":2,\"name\":\"dog\"}",
+      "{\"id\":3,\"name\":\"lizard\"}"
+    ],
+    "visits": [
+      "{\"id\":1,\"pet_id\":3,\"visit_date\":\"2013-01-01\",\"description\":\"rabies shot\"}",
+      "{\"id\":2,\"pet_id\":4,\"visit_date\":\"2013-01-02\",\"description\":\"rabies shot\"}",
+      "{\"id\":3,\"pet_id\":4,\"visit_date\":\"2013-01-03\",\"description\":\"neutered\"}",
+      "{\"id\":4,\"pet_id\":3,\"visit_date\":\"2013-01-04\",\"description\":\"spayed\"}"
+    ]
+  },
+  "transcript": {
+    "entries": [
+      {
+        "conn": 1,
+        "sql": "BEGIN",
+        "simple": true,
+        "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (what) VALUES ($1)",
+        "parameters": "$1 = 'outer-ro-1'",
+        "raw": "execute S_3: INSERT INTO audit (what) VALUES ($1)"
+      },
+      {
+        "conn": 2,
+        "sql": "BEGIN",
+        "simple": true,
+        "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 2,
+        "sql": "INSERT INTO audit (what) VALUES ($1)",
+        "parameters": "$1 = 'rn-inside-ro-commits'",
+        "raw": "execute S_3: INSERT INTO audit (what) VALUES ($1)"
+      },
+      {
+        "conn": 2,
+        "sql": "COMMIT",
+        "raw": "execute S_1: COMMIT"
+      },
+      {
+        "conn": 1,
+        "sql": "ROLLBACK",
+        "raw": "execute S_2: ROLLBACK"
+      },
+      {
+        "conn": 1,
+        "sql": "BEGIN",
+        "simple": true,
+        "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (what) VALUES ($1)",
+        "parameters": "$1 = 'outer-ro-2'",
+        "raw": "execute S_3: INSERT INTO audit (what) VALUES ($1)"
+      },
+      {
+        "conn": 1,
+        "sql": "ROLLBACK",
+        "raw": "execute S_2: ROLLBACK"
+      },
+      {
+        "conn": 1,
+        "sql": "BEGIN",
+        "simple": true,
+        "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (what) VALUES ($1)",
+        "parameters": "$1 = 'n-outer'",
+        "raw": "execute S_3: INSERT INTO audit (what) VALUES ($1)"
+      },
+      {
+        "conn": 1,
+        "sql": "ROLLBACK",
+        "raw": "execute S_2: ROLLBACK"
+      },
+      {
+        "conn": 1,
+        "sql": "BEGIN",
+        "simple": true,
+        "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (what) VALUES ($1)",
+        "parameters": "$1 = 'na-outer'",
+        "raw": "execute S_3: INSERT INTO audit (what) VALUES ($1)"
+      },
+      {
+        "conn": 1,
+        "sql": "ROLLBACK",
+        "raw": "execute S_2: ROLLBACK"
+      },
+      {
+        "conn": 1,
+        "sql": "BEGIN",
+        "simple": true,
+        "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (what) VALUES ($1)",
+        "parameters": "$1 = 'ns-outer-1'",
+        "raw": "execute S_3: INSERT INTO audit (what) VALUES ($1)"
+      },
+      {
+        "conn": 2,
+        "sql": "INSERT INTO audit (what) VALUES ($1)",
+        "parameters": "$1 = 'ns-inner-autocommit'",
+        "raw": "execute S_3: INSERT INTO audit (what) VALUES ($1)"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (what) VALUES ($1)",
+        "parameters": "$1 = 'ns-outer-2'",
+        "raw": "execute S_3: INSERT INTO audit (what) VALUES ($1)"
+      },
+      {
+        "conn": 1,
+        "sql": "ROLLBACK",
+        "raw": "execute S_2: ROLLBACK"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (what) VALUES ($1)",
+        "parameters": "$1 = 'sup-no-outer'",
+        "raw": "execute S_3: INSERT INTO audit (what) VALUES ($1)"
+      },
+      {
+        "conn": 1,
+        "sql": "BEGIN",
+        "simple": true,
+        "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (what) VALUES ($1)",
+        "parameters": "$1 = 'sup-in-req-1'",
+        "raw": "execute S_3: INSERT INTO audit (what) VALUES ($1)"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (what) VALUES ($1)",
+        "parameters": "$1 = 'sup-in-req-2'",
+        "raw": "execute S_3: INSERT INTO audit (what) VALUES ($1)"
+      },
+      {
+        "conn": 1,
+        "sql": "ROLLBACK",
+        "raw": "execute S_2: ROLLBACK"
+      }
+    ],
+    "housekeeping": [
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'jago-peer'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'jago-peer'"
+      }
+    ]
+  }
+}

@@ -1,0 +1,86 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+//
+// The rt/tx recorder for JpaTransactionManager: the rt/jdbc recorder's
+// scenarios (its sources are compiled in) in an application that has
+// spring-boot-starter-data-jpa and one entity on its class path, so that
+// Spring Boot registers HibernateJpaConfiguration's JpaTransactionManager
+// as the transaction manager. Driven by ../../../jdbc/testdata/recorder/driver
+// with -variant jpa.
+
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version "${springBootVersion}"
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'jago.jparecorder'
+
+if (project.hasProperty('recorderBuildDir')) {
+    layout.buildDirectory = file(recorderBuildDir)
+}
+version = '0.1.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+repositories {
+    mavenCentral()
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs += ['../../../jdbc/testdata/recorder/src/main/java']
+        }
+        resources {
+            srcDirs += ['../../../jdbc/testdata/recorder/src/main/resources']
+        }
+    }
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
+    implementation 'org.postgresql:postgresql'
+    implementation 'org.springframework:spring-orm'
+    implementation('org.springframework.data:spring-data-jdbc-core:1.2.1.RELEASE') {
+        transitive = false
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.compilerArgs << '-parameters'
+}
+
+springBoot {
+    mainClass = 'jago.jparecorder.JpaRecorderApplication'
+}
+
+bootJar {
+    archiveFileName = 'recorder.jar'
+}
+
+tasks.register('recordedVersions') {
+    def rc = configurations.runtimeClasspath
+    doLast {
+        rc.resolvedConfiguration.resolvedArtifacts
+            .collect { it.moduleVersion.id }
+            .findAll { it.name in ['spring-boot', 'spring-jdbc', 'spring-tx', 'spring-orm', 'spring-data-jpa', 'hibernate-core', 'HikariCP', 'postgresql'] }
+            .sort { it.name }
+            .each { println "@@version ${it.name} ${it.version}" }
+    }
+}
+
+// Prints the compile class path, for the configuration audit's
+// extraction (rt/jdbc/testdata/config/extract).
+tasks.register('probeClasspath') {
+    def cc = configurations.compileClasspath
+    doLast {
+        cc.files.each { println "@@classpath ${it.absolutePath}" }
+    }
+}

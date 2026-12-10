@@ -11,6 +11,7 @@ pack: spring-tx
 imports:
   java: rt/java
   tx: rt/tx
+  jdbc: rt/jdbc
 
 x-manager: &manager
   "getTransaction(Lorg/springframework/transaction/TransactionDefinition;)Lorg/springframework/transaction/TransactionStatus;": {go: GetTransaction, thread: true}
@@ -78,6 +79,16 @@ types:
     go: "*tx.Manager"
     supers: [org/springframework/jdbc/datasource/DataSourceTransactionManager]
     members: *managerSettings
+  # The transaction manager of a service with spring-boot-starter-data-jpa
+  # (rt/jdbc/jpa.go), for operations that use only JDBC; fixtures
+  # rt/tx/testdata/fixtures-jpa/. Its EntityManagerFactory and
+  # JpaDialect accessors are not modelled: the EntityManager is not.
+  org/springframework/orm/jpa/JpaTransactionManager:
+    go: "*tx.Manager"
+    supers: [org/springframework/transaction/PlatformTransactionManager]
+    members:
+      <<: *managerSettings
+      "isNestedTransactionAllowed()Z": {go: IsNestedTransactionAllowed}
 
   org/springframework/transaction/TransactionDefinition:
     go: "*tx.Definition"
@@ -260,6 +271,16 @@ types:
       "getOriginalException()Ljava/lang/Throwable;": {go: GetOriginalException}
 
 beans:
+  # HibernateJpaConfiguration#transactionManager (Boot 3.5) and its Boot
+  # 4 counterpart declare PlatformTransactionManager and return a
+  # JpaTransactionManager; DataSourceTransactionManagerAutoConfiguration
+  # then backs off (@ConditionalOnMissingBean(TransactionManager)).
+  # NewJpaTransactionManager refuses spring.jpa.open-in-view other than
+  # false and the spring.jpa keys it does not implement.
+  - type: org/springframework/transaction/PlatformTransactionManager
+    go_type: "*tx.Manager"
+    go: "jdbc.NewJpaTransactionManager($dep(javax/sql/DataSource), $env)"
+    fallible: true
   - type: org/springframework/transaction/support/TransactionTemplate
     go_type: "*tx.Template"
     go: "tx.NewTemplate($dep(org/springframework/transaction/PlatformTransactionManager))"

@@ -1,0 +1,38 @@
+# Copyright 2026 Marcelo Cantos
+# SPDX-License-Identifier: Apache-2.0
+#
+# Candidate stand for spring-petclinic-rest: the original jar on an
+# internal port and the binary jago build generated in front of it
+# (jago hybrid), under the reference configuration of
+# corpus/suites/spring-petclinic-rest/stand-jvm.yaml, unchanged.
+# PILOT_JAR is that jar, JAVA_HOME a JDK 21, PETCLINIC_GO the generated
+# binary (<output>/bin/petclinic); README.md has the commands.
+name: petclinic-hybrid
+command:
+  - ${STAND_DIR}/../../bin/jago
+  - hybrid
+  - -go
+  - ${env:PETCLINIC_GO}
+  - -jar
+  - ${env:PILOT_JAR}
+  - -java
+  - ${env:JAVA_HOME}/bin/java
+  - -jvm-arg=-XX:TieredStopAtLevel=1
+  - -jvm-arg=-Xshare:auto
+  - -ready
+  - /petclinic/actuator/health
+  - --
+  - --server.port=${HTTP_PORT}
+  - --spring.profiles.active=postgres,jdbc
+  - --petclinic.security.enable=true
+  - --spring.docker.compose.enabled=false
+  - --spring.sql.init.mode=never
+env:
+  POSTGRES_URL: ${JDBC_URL}
+  POSTGRES_USER: ${DB_USER}
+  POSTGRES_PASS: ${DB_PASSWORD}
+ready:
+  http: /petclinic/actuator/health
+  timeout: 180s
+stop:
+  timeout: 30s

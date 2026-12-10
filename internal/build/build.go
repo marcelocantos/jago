@@ -28,6 +28,7 @@ import (
 	"github.com/marcelocantos/jago/internal/spring"
 	"github.com/marcelocantos/jago/internal/translate"
 	"github.com/marcelocantos/jago/internal/witness"
+	"github.com/marcelocantos/jago/packs"
 	"github.com/marcelocantos/jago/rt/config"
 	jsonwitness "github.com/marcelocantos/jago/rt/json/witness"
 	"github.com/marcelocantos/jago/rt/security"
@@ -187,6 +188,7 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 		roots   *closure.Result
 		advised []gen.AdvisedMethod
 	}
+	replacements := st.beanReplacements(a.universe, a.opt.Provisional)
 	ops := map[string]*opWork{}
 	opNames := []string{}
 	for _, res := range converted {
@@ -218,7 +220,7 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 		if hasSecurity && res.Operation.Kind == "http" {
 			needTypes = append(needTypes, gen.TypeSecurityFilterChain)
 		}
-		w.wiring = gen.PlanWiring(&gen.PlanArgs{Ix: ix, Universe: a.universe, Model: st.Model, Classes: classes, Methods: methods, NeedTypes: needTypes, NeedNames: needNames, Inactive: a.inactive})
+		w.wiring = gen.PlanWiring(&gen.PlanArgs{Ix: ix, Universe: a.universe, Model: st.Model, Classes: classes, Methods: methods, NeedTypes: needTypes, NeedNames: needNames, Inactive: a.inactive, Replacements: replacements})
 		if len(w.wiring.Unsupported) > 0 {
 			a.later[name] = &LaterBlocker{Stage: "wiring", What: w.wiring.Unsupported[0].Error(), Count: len(w.wiring.Unsupported)}
 			return nil, errReplan
@@ -276,7 +278,7 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 			needTypes = append(needTypes, gen.TypeSecurityFilterChain)
 		}
 	}
-	wplan := gen.PlanWiring(&gen.PlanArgs{Ix: ix, Universe: a.universe, Model: st.Model, Classes: allClasses, Methods: allMethods, NeedTypes: needTypes, NeedNames: needNames, Inactive: a.inactive})
+	wplan := gen.PlanWiring(&gen.PlanArgs{Ix: ix, Universe: a.universe, Model: st.Model, Classes: allClasses, Methods: allMethods, NeedTypes: needTypes, NeedNames: needNames, Inactive: a.inactive, Replacements: replacements})
 
 	// Stage 2's questions: condition classes with no implementation
 	// that guard the wiring. Each is an assertion, pre-filled with what
@@ -471,6 +473,11 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 		var replanErr *opReplan
 		if errors.As(err, &replanErr) {
 			a.later[replanErr.op] = replanErr.blocker
+			if replanErr.all {
+				for _, op := range opNames {
+					a.later[op] = replanErr.blocker
+				}
+			}
 			return nil, errReplan
 		}
 		return nil, err
@@ -504,9 +511,57 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 type opReplan struct {
 	op      string
 	blocker *LaterBlocker
+	// all sends every converted operation back, not only op.
+	all bool
 }
 
 func (e *opReplan) Error() string { return e.op + ": " + e.blocker.What }
+
+// beanReplacements asks a question for every replacement decision about
+// a framework bean (id bean:<candidate source>, answer go, go_type and
+// fallible: the Go that builds it instead of a pack) and returns those
+// honoured: with accepted evidence, or with -provisional.
+func (st *State) beanReplacements(u *spring.Universe, provisional bool) map[string]*packs.ModelBean {
+	out := map[string]*packs.ModelBean{}
+	for _, d := range st.decisionsFile.Decisions {
+		src, ok := strings.CutPrefix(d.ID, "bean:")
+		if !ok {
+			continue
+		}
+		var cand *wiring.Candidate
+		for _, c := range u.Candidates {
+			if c.Source == src {
+				cand = c
+			}
+		}
+		fp := "absent"
+		if cand != nil {
+			h := sha256.New()
+			fmt.Fprintf(h, "%s %s %v %+v\n", cand.Source, cand.Type, cand.Types, cand.Guards)
+			fp = hex.EncodeToString(h.Sum(nil))
+		}
+		q := decisions.Question{ID: d.ID, Site: "framework bean " + strings.ReplaceAll(src, "/", "."), Observed: "a replacement decision supplies its Go implementation", Permitted: []string{decisions.KindReplacement}, Fingerprint: fp}
+		got := st.Resolver.Ask(q)
+		if got == nil && provisional && d.Kind == decisions.KindReplacement && d.Fingerprint == fp {
+			st.Resolver.Open = st.Resolver.Open[:len(st.Resolver.Open)-1]
+			dd := d
+			st.Resolver.Honoured = append(st.Resolver.Honoured, &dd)
+			got = &dd
+		}
+		if got == nil {
+			continue
+		}
+		goExpr, _ := got.Answer["go"].(string)
+		goType, _ := got.Answer["go_type"].(string)
+		fallible, _ := got.Answer["fallible"].(bool)
+		if goExpr == "" || goType == "" {
+			st.Resolver.Refuse(d.ID, "a bean replacement must answer go and go_type")
+			continue
+		}
+		out[src] = &packs.ModelBean{Type: cand.Type, GoType: goType, Go: goExpr, Fallible: fallible}
+	}
+	return out
+}
 
 // assertedFrom reads the condition assertions in the decisions file
 // whose fingerprint still matches, honoured or not: the per-operation

@@ -73,6 +73,11 @@ decisions:
   fingerprint: a8c1d4667608c69abdb123c3d665179002f49c36e95cd5a4ebfb5edf2de71719
   by: generator maker (Claude Opus 5.5)
   reason: 'does not close: framework-type jakarta/transaction/Transactional'
+- id: op:GET /api/owners
+  kind: keep-on-java
+  fingerprint: 47daea0aca7a8496a1cf27ffcd868b30c7f01ed345870153d68ec73e8c3673ac
+  by: generator maker (Claude Opus 5.5)
+  reason: 'blocked at stage 3: under the reference configuration Spring registers org.springframework.orm.jpa.JpaTransactionManager (HibernateJpaConfiguration#transactionManager, declared type PlatformTransactionManager) because spring-boot-starter-data-jpa is on the class path, and no pack implements that bean; the operation''s @Transactional service methods need it'
 - id: op:GET /api/owners/{ownerId}
   kind: keep-on-java
   fingerprint: 72efdad2227b279e7d892486f1903ae5235e903782aa65cfcb52a91991c911bb
@@ -143,11 +148,21 @@ decisions:
   fingerprint: a6beb34fcfe45fdc425310ca0ce0a579c617a98681b29a5900e4ca9fd244d3a9
   by: generator maker (Claude Opus 5.5)
   reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
+- id: op:POST /api/owners
+  kind: keep-on-java
+  fingerprint: d55921a0b11b2c3bd5c3b5dfbe12b633f8c7effc6d859fd057a02a8ba6378a95
+  by: generator maker (Claude Opus 5.5)
+  reason: 'blocked at stage 3: under the reference configuration Spring registers org.springframework.orm.jpa.JpaTransactionManager (HibernateJpaConfiguration#transactionManager, declared type PlatformTransactionManager) because spring-boot-starter-data-jpa is on the class path, and no pack implements that bean; the operation''s @Transactional service methods need it'
 - id: op:POST /api/owners/{ownerId}/pets
   kind: keep-on-java
   fingerprint: 4f31aa615446e000e05357e24816ba6a681cccb3d854d7720b68e0cd37ddaa9e
   by: generator maker (Claude Opus 5.5)
   reason: closes, but this demonstration carries only the three operations of the first freeze (corpus/suites/spring-petclinic-rest/README.md); kept on Java so the rest of the suite runs on the JVM behind the binary
+- id: op:POST /api/owners/{ownerId}/pets/{petId}/visits
+  kind: keep-on-java
+  fingerprint: 17dcca76c129d7bac1b9945964719d9e95caae06156593a9f400c51288f145e9
+  by: generator maker (Claude Opus 5.5)
+  reason: 'blocked at stage 3: under the reference configuration Spring registers org.springframework.orm.jpa.JpaTransactionManager (HibernateJpaConfiguration#transactionManager, declared type PlatformTransactionManager) because spring-boot-starter-data-jpa is on the class path, and no pack implements that bean; the operation''s @Transactional service methods need it'
 - id: op:POST /api/pettypes
   kind: keep-on-java
   fingerprint: 956469651bf194d68a0250a5b4a64160999624c4d1ee2f5ae1effeb20353f724

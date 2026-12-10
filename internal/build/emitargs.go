@@ -22,9 +22,11 @@ import (
 	"github.com/marcelocantos/jago/internal/gen"
 	"github.com/marcelocantos/jago/internal/spring"
 	"github.com/marcelocantos/jago/internal/translate"
+	rtjson "github.com/marcelocantos/jago/rt/json"
 	jsonwitness "github.com/marcelocantos/jago/rt/json/witness"
 	"github.com/marcelocantos/jago/rt/security"
 	"github.com/marcelocantos/jago/rt/web"
+	"github.com/marcelocantos/jago/rt/web/webjava"
 )
 
 type emitInputs struct {
@@ -342,6 +344,11 @@ func (st *State) emitArgs(in *emitInputs) (*gen.EmitArgs, error) {
 	if err != nil {
 		return nil, fmt.Errorf("stage 5: the JSON dump: %w", err)
 	}
+	if dump != nil && len(in.ops) == 0 {
+		// Nothing converts: every request is proxied, and the binary
+		// needs no mapper of the application's.
+		dump = nil
+	}
 	if dump != nil {
 		keep := pruneDump(dump, bodyTypes)
 		pruned := &jsonwitness.Dump{Format: dump.Format, Jackson: dump.Jackson, Mapper: dump.Mapper, Types: map[string]*jsonwitness.TypeInfo{}}
@@ -396,11 +403,27 @@ func (st *State) emitArgs(in *emitInputs) (*gen.EmitArgs, error) {
 			return nil, err
 		}
 		a.JSON = append(raw, '\n')
+		// The mapper's configuration is global: one setting the JSON
+		// pack refuses keeps every converted HTTP operation on Java.
+		cfgOnly := &jsonwitness.Dump{Format: dump.Format, Jackson: dump.Jackson, Mapper: dump.Mapper, Types: map[string]*jsonwitness.TypeInfo{}}
+		if built, err := jsonwitness.Build(cfgOnly, webjava.JDK(), &jsonwitness.Accessors{}); err != nil {
+			return nil, &opReplan{op: in.ops[0], all: true, blocker: &LaterBlocker{Stage: "json", What: "the application's ObjectMapper: " + err.Error(), Count: 1}}
+		} else if _, err := rtjson.NewMapper(built.Config); err != nil {
+			return nil, &opReplan{op: in.ops[0], all: true, blocker: &LaterBlocker{Stage: "json", What: "the application's ObjectMapper: " + err.Error(), Count: 1}}
+		}
 	}
 	if v := first.facts.Validation; len(v) > 0 && string(v) != "null" {
 		vd := &web.ValidationDump{}
 		if err := json.Unmarshal(v, vd); err != nil {
 			return nil, fmt.Errorf("stage 5: the validation dump: %w", err)
+		}
+		// Only the classes the converted operations validate: their
+		// translation is what the validators read.
+		for class := range vd.Types {
+			cs, ok := in.tres.Symbols.Classes[strings.ReplaceAll(class, ".", "/")]
+			if !ok || cs.Shell {
+				delete(vd.Types, class)
+			}
 		}
 		for class, t := range vd.Types {
 			for prop := range t.Properties {
@@ -445,6 +468,7 @@ func (st *State) emitArgs(in *emitInputs) (*gen.EmitArgs, error) {
 			a.ResponseStatus[strings.ReplaceAll(n, "/", ".")] = [2]string{code, rs.Attrs.String("reason")}
 		}
 	}
+	_, a.JPA = st.App.Classes["org/hibernate/SessionFactory"]
 	a.Region = st.regionDoc(in, a)
 	return a, nil
 }
@@ -591,7 +615,9 @@ func (st *State) regionDoc(in *emitInputs, a *gen.EmitArgs) *gen.RegionDoc {
 		"a guard on a condition class with no Go implementation and no assertion;",
 		"what each linked pack refuses by name at startup (below);",
 		"a Spring Security line other than the recorded ones (rt/security);",
-		"`spring.jpa.hibernate.ddl-auto` set to change the schema (internal/gen/DECISIONS.md G4).",
+	}
+	if a.JPA {
+		d.Refusals = append(d.Refusals, "`spring.jpa.hibernate.ddl-auto` set to anything but `none` or `validate`, or `spring.jpa.generate-ddl=true`: the JPA provider on the class path must not manage the schema (internal/gen/DECISIONS.md G4).")
 	}
 	if in.single != nil {
 		d.Refusals = append(d.Refusals, "any consulted key whose value differs from the single reference configuration's.")

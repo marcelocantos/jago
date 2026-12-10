@@ -91,3 +91,25 @@ jdbcBoot ?= 3.5.16
 !gen-test [pool: default]:
     go vet ./internal/build/... ./internal/gen/... ./internal/witness/... ./internal/closure/... ./cmd/jago/... ./rt/log/...
     go test -count=1 -timeout 30m ./internal/build/... ./internal/gen/... ./internal/closure/... ./rt/log/...
+
+# spring-petclinic-rest through jago build and the oracle (pilots/
+# petclinic-rest/README.md). petclinic-replay replays the clerk's suite
+# against the hybrid stand into a fresh directory under the scratch
+# root; PILOT_JAR, JAVA_HOME and PETCLINIC_GO must be set (the stand
+# reads them).
+!petclinic-replay [pool: default]:
+    make oracle-bin
+    go build -o bin/jago ./cmd/jago
+    out="$$(scratch-root)/jago-gen-petclinic/replay-$$(date +%Y%m%d%H%M%S)" && mkdir -p "$$out" && \
+    bin/jago-oracle replay --suite corpus/suites/spring-petclinic-rest/suite.yaml --stand pilots/petclinic-rest/stand-go.yaml \
+        --ref corpus/suites/spring-petclinic-rest/reference --noise corpus/suites/spring-petclinic-rest/reference/noise.json \
+        --report "$$out/report.json"
+
+# reitti (the pilot) built by its recipe for the readiness run
+# (pilots/reitti/READINESS.md): JDK 25 and Maven from the census tools,
+# a private Maven cache, the checkout at its pin under the scratch root
+# (cloned beforehand into $(scratch-root)/jago-gen-reitti/src).
+!reitti-build [pool: default]:
+    r="$$(scratch-root)/jago-gen-reitti" && cd "$$r/src" && \
+    JAVA_HOME=/Volumes/Storage/worktrees/jago-jdk25/jdk/Contents/Home /Volumes/Storage/worktrees/jago-census/tools/maven/bin/mvn -B -q -DskipTests package -Dmaven.repo.local="$$r/m2" && \
+    JAVA_HOME=/Volumes/Storage/worktrees/jago-jdk25/jdk/Contents/Home /Volumes/Storage/worktrees/jago-census/tools/maven/bin/mvn -B -q dependency:build-classpath -Dmdep.outputFile="$$r/cp.txt" -Dmaven.repo.local="$$r/m2"

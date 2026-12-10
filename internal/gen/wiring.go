@@ -133,6 +133,9 @@ type PlanArgs struct {
 	// registers: kept as candidates so that the binary sees and refuses
 	// one that would register, never implemented.
 	Inactive map[string]bool
+	// Replacements are honoured replacement decisions for framework
+	// beans: the candidate's source to the Go that builds it.
+	Replacements map[string]*packs.ModelBean
 }
 
 var depRef = regexp.MustCompile(`\$(dep|opt)\(([^)]+)\)`)
@@ -352,6 +355,17 @@ func PlanWiring(args *PlanArgs) *WiringPlan {
 						include(cfg)
 					}
 				}
+			}
+			p.Impl[c] = impl
+		case args.Replacements[c.Source] != nil:
+			bean := args.Replacements[c.Source]
+			impl := &BeanImpl{Kind: ImplPack, Candidate: c, Pack: bean}
+			for _, m := range depRef.FindAllStringSubmatch(bean.Go, -1) {
+				kind := InjectBean
+				if m[1] == "opt" {
+					kind = InjectOptional
+				}
+				impl.Injections = append(impl.Injections, Injection{Kind: kind, Type: strings.ReplaceAll(m[2], ".", "/")})
 			}
 			p.Impl[c] = impl
 		default:

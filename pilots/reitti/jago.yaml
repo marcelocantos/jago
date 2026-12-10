@@ -1,0 +1,30 @@
+# Copyright 2026 Marcelo Cantos
+# SPDX-License-Identifier: Apache-2.0
+#
+# reitti, the pilot (J20), at c34a69913b2e7567ae0e74980b986c40a59503a1,
+# for the readiness run only (READINESS.md): jago build stops at its
+# questions and no conversion is attempted. The checkout, its jar and
+# its Maven cache are under the scratch root (cvfile target
+# reitti-build); the facts were recorded against PostGIS and Redis in
+# containers labelled jago-gen.
+name: reitti
+jar: /Volumes/Storage/worktrees/jago-gen-reitti/src/target/reitti-app.jar
+source_roots: [/Volumes/Storage/worktrees/jago-gen-reitti/src/src/main/java]
+classpath_file: /Volumes/Storage/worktrees/jago-gen-reitti/cp.txt
+release: "25"
+external_code: [none]
+# The clerk's reference configuration "default" (corpus/corpus.yaml):
+# application.properties, with the datasource and Redis moved onto the
+# containers.
+reference_configs:
+  - name: default
+    args:
+      - --spring.datasource.url=jdbc:postgresql://127.0.0.1:25432/reittidb
+      - --spring.datasource.username=reitti
+      - --spring.datasource.password=reitti
+      - --spring.data.redis.host=127.0.0.1
+      - --spring.data.redis.port=25479
+decisions: decisions.yaml
+output: /Volumes/Storage/worktrees/jago-gen-reitti/out
+go_module: example.com/reitti
+facts: facts

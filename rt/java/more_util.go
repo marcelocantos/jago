@@ -281,8 +281,8 @@ func CharacterIsUpperCaseCP(cp int32) bool {
 func CharacterIsLowerCaseCP(cp int32) bool {
 	return unicode.IsLower(rune(cp)) || unicode.Is(unicode.Other_Lowercase, rune(cp))
 }
-func CharacterToUpperCaseCP(cp int32) int32 { return int32(unicode.ToUpper(rune(cp))) }
-func CharacterToLowerCaseCP(cp int32) int32 { return int32(unicode.ToLower(rune(cp))) }
+func CharacterToUpperCaseCP(cp int32) int32 { return int32(toUpperRune(rune(cp))) }
+func CharacterToLowerCaseCP(cp int32) int32 { return int32(toLowerRune(rune(cp))) }
 
 // ArraysBinarySearch is Arrays.binarySearch on a primitive or
 // reference array in natural order.

@@ -995,7 +995,7 @@ func CharacterIsSpaceChar(c uint16) bool {
 
 // CharacterToUpperCase is Character.toUpperCase(char).
 func CharacterToUpperCase(c uint16) uint16 {
-	r := unicode.ToUpper(rune(c))
+	r := toUpperRune(rune(c))
 	if r > 0xFFFF {
 		return c
 	}
@@ -1004,7 +1004,7 @@ func CharacterToUpperCase(c uint16) uint16 {
 
 // CharacterToLowerCase is Character.toLowerCase(char).
 func CharacterToLowerCase(c uint16) uint16 {
-	r := unicode.ToLower(rune(c))
+	r := toLowerRune(rune(c))
 	if r > 0xFFFF {
 		return c
 	}

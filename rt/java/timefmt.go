@@ -922,7 +922,9 @@ func (f *DateTimeFormatter) resolveText(text string, p *parseFields, strict bool
 	defer func() {
 		if x := recover(); x != nil {
 			if th := Caught(x); th != nil {
-				if _, isParse := th.Self().(interface{ As_DateTimeParseException() *DateTimeParseException }); !isParse {
+				if _, isParse := th.Self().(interface {
+					As_DateTimeParseException() *DateTimeParseException
+				}); !isParse {
 					panic(New2((*DateTimeParseException).InitMC, "Text '"+text+"' could not be parsed: "+th.GetMessage(), th).Self())
 				}
 			}

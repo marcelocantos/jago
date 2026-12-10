@@ -1,0 +1,19 @@
+straße | up=STRASSE (len=7) | lo=straße (len=6)
+STRASSE | up=STRASSE (len=7) | lo=strasse (len=7)
+İ | up=İ (len=1) | lo=i̇ (len=2)
+i | up=I (len=1) | lo=i (len=1)
+I | up=I (len=1) | lo=i (len=1)
+ı | up=I (len=1) | lo=ı (len=1)
+ΟΔΥΣΣΕΥΣ | up=ΟΔΥΣΣΕΥΣ (len=8) | lo=οδυσσευς (len=8)
+Σ | up=Σ (len=1) | lo=σ (len=1)
+ΑΣ | up=ΑΣ (len=2) | lo=ας (len=2)
+ΣΑ | up=ΣΑ (len=2) | lo=σα (len=2)
+ΟΣΟΣ | up=ΟΣΟΣ (len=4) | lo=οσος (len=4)
+ΟΣ-ΟΣ | up=ΟΣ-ΟΣ (len=5) | lo=οσ-ος (len=5)
+ﬁle | up=FILE (len=4) | lo=ﬁle (len=3)
+ǅ | up=Ǆ (len=1) | lo=ǆ (len=1)
+hello World 123 | up=HELLO WORLD 123 (len=15) | lo=hello world 123 (len=15)
+eqIC ß/SS: false
+eqIC Σ/ς: true
+eqIC İ/i: true
+eqIC ı/I: true

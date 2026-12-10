@@ -310,3 +310,157 @@ func TestNativeMethodsAndManifestEntryPointsAreReported(t *testing.T) {
 		t.Errorf("the agent's own call is not reported")
 	}
 }
+
+// The cases of the round 10 review: the loader chose one body per
+// class and the JVM loaded another.
+
+// bootJarLibs writes a Spring Boot layout with several dependency
+// jars, in the order given.
+func bootJarLibs(t *testing.T, appClasses map[string][]byte, libs []zipEntry) string {
+	t.Helper()
+	entries := []zipEntry{{"META-INF/MANIFEST.MF", []byte("Manifest-Version: 1.0\r\nMain-Class: org.springframework.boot.loader.launch.JarLauncher\r\n\r\n")}}
+	for name, data := range appClasses {
+		entries = append(entries, zipEntry{"BOOT-INF/classes/" + name, data})
+	}
+	for _, lib := range libs {
+		entries = append(entries, zipEntry{"BOOT-INF/lib/" + lib.name, lib.data})
+	}
+	path := filepath.Join(t.TempDir(), "app.jar")
+	if err := os.WriteFile(path, zipOf(t, entries), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+// classDir writes class files under a directory, for use as a compile
+// class path.
+func classDir(t *testing.T, classes map[string][]byte) string {
+	t.Helper()
+	dir := t.TempDir()
+	for name, data := range classes {
+		p := filepath.Join(dir, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return dir
+}
+
+// body compiles one class whose static method hit loads the class
+// named by a system property, so that each body's call is its own
+// open site; with call empty the method has no call.
+func body(t *testing.T, class, call string) []byte {
+	t.Helper()
+	pkg, name, _ := strings.Cut(class, "/")
+	stmt := ""
+	if call != "" {
+		stmt = `Class.forName(System.getProperty("` + call + `"));`
+	}
+	src := `package ` + pkg + `; public class ` + name + ` { public static void hit() throws Exception { ` + stmt + ` } }`
+	return compiled(t, map[string]string{class + ".java": src}, "")[class+".class"]
+}
+
+// One class in two jars: the earlier jar has it only under
+// versions/25, the later has an unversioned body and two versions. A
+// JDK 21 loads versions/21 from the later jar; a JDK 25 loads the
+// earlier jar's. Every body is swept.
+func TestVersionedClassInALaterJarIsSwept(t *testing.T) {
+	early := zipOf(t, []zipEntry{
+		{"META-INF/MANIFEST.MF", []byte(multiReleaseManifest)},
+		{"META-INF/versions/25/sp/Split.class", body(t, "sp/Split", "v25")},
+	})
+	late := zipOf(t, []zipEntry{
+		{"META-INF/MANIFEST.MF", []byte(multiReleaseManifest)},
+		{"sp/Split.class", body(t, "sp/Split", "")},
+		{"META-INF/versions/17/sp/Split.class", body(t, "sp/Split", "v17")},
+		{"META-INF/versions/21/sp/Split.class", body(t, "sp/Split", "v21")},
+	})
+	app := compiled(t, map[string]string{
+		"app/Main.java": `package app; public class Main { public static void main(String[] a) throws Exception { sp.Split.hit(); } }`,
+	}, classDir(t, map[string][]byte{"sp/Split.class": body(t, "sp/Split", "")}))
+	sites := forNameSites(sweepJar(t, bootJarLibs(t, app, []zipEntry{{"early.jar", early}, {"late.jar", late}})))
+	t.Logf("Class.forName at %q", sites)
+	for _, want := range []string{
+		"sp/Split",
+		"sp/Split META-INF/versions/21 in late.jar",
+		"sp/Split META-INF/versions/17 in late.jar",
+	} {
+		if !contains(sites, want) {
+			t.Errorf("not swept: %s", want)
+		}
+	}
+}
+
+// The JDK was measured loading a class from META-INF/versions/8,
+// which its specification excludes. Every version directory is read.
+func TestEveryVersionDirectoryIsRead(t *testing.T) {
+	lib := zipOf(t, []zipEntry{
+		{"META-INF/MANIFEST.MF", []byte(multiReleaseManifest)},
+		{"META-INF/versions/8/od/TooOld.class", body(t, "od/TooOld", "a")},
+	})
+	app := compiled(t, map[string]string{
+		"app/Main.java": `package app; public class Main { public static void main(String[] a) throws Exception { od.TooOld.hit(); } }`,
+	}, classDir(t, map[string][]byte{"od/TooOld.class": body(t, "od/TooOld", "")}))
+	rep := sweepJar(t, bootJarLibs(t, app, []zipEntry{{"odd.jar", lib}}))
+	if sites := forNameSites(rep); !contains(sites, "od/TooOld") {
+		t.Errorf("od/TooOld under versions/8 was not swept: %q; missing %v", sites, rep.Missing)
+	}
+}
+
+// One class in two jars, neither versioned. Which the launcher loads
+// depends on an order the sweep was measured getting wrong (Boot's
+// class path index does not decide it). Both bodies are swept.
+func TestTheSameClassInTwoJarsIsSweptInBoth(t *testing.T) {
+	danger := zipOf(t, []zipEntry{{"ix/IdxBody.class", body(t, "ix/IdxBody", "a")}})
+	benign := zipOf(t, []zipEntry{{"ix/IdxBody.class", body(t, "ix/IdxBody", "")}})
+	app := compiled(t, map[string]string{
+		"app/Main.java": `package app; public class Main { public static void main(String[] a) throws Exception { ix.IdxBody.hit(); } }`,
+	}, classDir(t, map[string][]byte{"ix/IdxBody.class": body(t, "ix/IdxBody", "")}))
+	for _, order := range [][]zipEntry{
+		{{"a-danger.jar", danger}, {"b-benign.jar", benign}},
+		{{"a-benign.jar", benign}, {"b-danger.jar", danger}},
+	} {
+		sites := forNameSites(sweepJar(t, bootJarLibs(t, app, order)))
+		t.Logf("%s then %s: %q", order[0].name, order[1].name, sites)
+		if len(sites) != 1 {
+			t.Errorf("%s then %s: want the one call reported once, got %q", order[0].name, order[1].name, sites)
+		}
+	}
+}
+
+// A versioned body may implement an extension interface the
+// unversioned one does not. It is the body a newer JVM loads, so the
+// class is a participant.
+func TestVersionedBodyMakesTheClassAParticipant(t *testing.T) {
+	stub := compiled(t, map[string]string{
+		"org/springframework/context/ApplicationContextInitializer.java": `package org.springframework.context; public interface ApplicationContextInitializer<C> { void initialize(C context); }`,
+	}, "")
+	versioned := compiled(t, map[string]string{
+		"pk/Kind.java": `package pk; public class Kind implements org.springframework.context.ApplicationContextInitializer<Object> { public void initialize(Object c) {} public static void hit() {} }`,
+	}, classDir(t, stub))
+	lib := zipOf(t, []zipEntry{
+		{"META-INF/MANIFEST.MF", []byte(multiReleaseManifest)},
+		{"pk/Kind.class", body(t, "pk/Kind", "")},
+		{"META-INF/versions/21/pk/Kind.class", versioned["pk/Kind.class"]},
+	})
+	app := compiled(t, map[string]string{
+		"app/Main.java": `package app; public class Main { public static void main(String[] a) throws Exception { pk.Kind.hit(); } }`,
+	}, classDir(t, map[string][]byte{"pk/Kind.class": body(t, "pk/Kind", "")}))
+	rep := sweepJar(t, bootJarLibs(t, app, []zipEntry{{"kind.jar", lib}}))
+	found := false
+	for _, p := range rep.Participants {
+		t.Logf("participant %s %s via %v", p.Class, p.Kind, p.Via)
+		if p.Class == "pk/Kind" {
+			found = true
+			if !contains(p.Via, "org/springframework/context/ApplicationContextInitializer") {
+				t.Errorf("pk/Kind is a participant, but not through ApplicationContextInitializer: %v", p.Via)
+			}
+		}
+	}
+	if !found {
+		t.Error("pk/Kind, whose versioned body implements ApplicationContextInitializer, is not a participant")
+	}
+}

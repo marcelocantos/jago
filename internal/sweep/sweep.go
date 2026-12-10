@@ -714,10 +714,11 @@ func (s *sweeper) participant(name string, extKind map[string]string) *Participa
 	if kind == "" {
 		kind = "unclassified"
 		// Name the nearest framework supertypes.
-		c := s.app.Classes[name].Class
-		for _, d := range append([]string{c.Super}, c.Interfaces...) {
-			if d != "" && s.frameworkOf(d) != "" {
-				via[d] = true
+		for _, c := range s.bodies(name) {
+			for _, d := range append([]string{c.Super}, c.Interfaces...) {
+				if d != "" && s.frameworkOf(d) != "" {
+					via[d] = true
+				}
 			}
 		}
 		if len(via) == 0 {
@@ -729,15 +730,10 @@ func (s *sweeper) participant(name string, extKind map[string]string) *Participa
 		}
 	}
 	names := map[string]bool{}
-	for _, m := range s.app.Classes[name].Class.Methods {
-		if m.Code == nil {
-			continue
-		}
-		for i := range m.Code.Refs {
-			if str, ok := m.Code.Refs[i].Const.(string); ok && str != "" {
-				if _, found := s.app.Classes[strings.ReplaceAll(str, ".", "/")]; found && strings.Contains(str, ".") {
-					names[str] = true
-				}
+	for _, c := range s.bodies(name) {
+		for _, str := range c.ConstantStrings() {
+			if _, found := s.app.Classes[strings.ReplaceAll(str, ".", "/")]; found && strings.Contains(str, ".") {
+				names[str] = true
 			}
 		}
 	}
@@ -1032,22 +1028,37 @@ func jdkPackage(name string) bool {
 
 // supers returns every supertype of a class, transitively, in a
 // deterministic order. Types not on the class path end the walk.
+// bodies returns every body the archive holds for a class: the one in
+// app.Classes and its variants.
+func (s *sweeper) bodies(name string) []*classfile.Class {
+	e, ok := s.app.Classes[name]
+	if !ok {
+		return nil
+	}
+	out := []*classfile.Class{e.Class}
+	for _, v := range s.app.Variants[name] {
+		out = append(out, v.Class)
+	}
+	return out
+}
+
+// supers returns every supertype any body of the class, or of a
+// supertype, declares: a versioned body may extend or implement what
+// the unversioned one does not.
 func (s *sweeper) supers(name string) []string {
 	seen := map[string]bool{}
 	var out []string
 	var visit func(n string)
 	visit = func(n string) {
-		e, ok := s.app.Classes[n]
-		if !ok {
-			return
-		}
-		for _, d := range append([]string{e.Class.Super}, e.Class.Interfaces...) {
-			if d == "" || seen[d] {
-				continue
+		for _, c := range s.bodies(n) {
+			for _, d := range append([]string{c.Super}, c.Interfaces...) {
+				if d == "" || seen[d] {
+					continue
+				}
+				seen[d] = true
+				out = append(out, d)
+				visit(d)
 			}
-			seen[d] = true
-			out = append(out, d)
-			visit(d)
 		}
 	}
 	visit(name)
@@ -1055,12 +1066,10 @@ func (s *sweeper) supers(name string) []string {
 }
 
 func (s *sweeper) hasSuper(name, super string) bool {
-	e, ok := s.app.Classes[name]
-	for ok {
-		if e.Class.Super == super {
+	for _, sup := range s.supers(name) {
+		if sup == super {
 			return true
 		}
-		e, ok = s.app.Classes[e.Class.Super]
 	}
 	return false
 }

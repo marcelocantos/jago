@@ -31,17 +31,20 @@ type Entry struct {
 	// modules came from (see AdoptModules); empty otherwise.
 	Module string
 	Raw    []byte // the class file as packaged
-	// Version is the multi-release version directory the class came
-	// from when its jar has no unversioned copy; 0 otherwise.
-	Version int
+	// VersionDir is the directory under META-INF/versions the class
+	// came from when its jar has no unversioned copy; empty otherwise.
+	VersionDir string
 }
 
-// Variant is another body of a class that a JVM may load in place of
-// the one in App.Classes: a copy under META-INF/versions of a
-// multi-release jar (which one loads depends on the runtime's
-// version), an earlier entry of the same name in the same jar (which
-// one loads depends on the loader), or the copy a later jar holds of
-// a class that an earlier jar has only in versioned form.
+// Variant is another body of a class besides the one in App.Classes.
+// Every other body the archive holds under the same name is one: a
+// copy under META-INF/versions of a multi-release jar, another entry
+// of the same name in the same jar, and the copy in any other jar.
+// Which body a JVM loads depends on the runtime's version, on the
+// loader and on the order it gives the class path; four rounds of
+// review each found a case where choosing one was wrong, so nothing
+// is chosen: App.Classes holds the first body met and Variants every
+// other.
 type Variant struct {
 	Class *classfile.Class
 	// Label says what the variant is, for a report.
@@ -169,7 +172,8 @@ func (app *App) loadJar(data []byte, origin string) error {
 		}
 	}
 	type versioned struct {
-		version int
+		version int // the directory name as a number, -1 when it is not one
+		dir     string
 		data    []byte
 		path    string
 	}
@@ -180,14 +184,20 @@ func (app *App) loadJar(data []byte, origin string) error {
 		}
 		name := f.Name
 		if rest, ok := strings.CutPrefix(name, versionsPrefix); ok && multiRelease && !boot {
+			// Every directory is read, whatever its name: the JDK was
+			// measured loading versions/8, which its specification
+			// excludes, so the name is not trusted to say what loads.
 			dir, file, found := strings.Cut(rest, "/")
-			n, err := strconv.Atoi(dir)
-			if found && err == nil && n >= firstVersionedRelease && strings.HasSuffix(file, ".class") && !strings.HasSuffix(file, "module-info.class") {
+			if found && strings.HasSuffix(file, ".class") && !strings.HasSuffix(file, "module-info.class") {
 				b, err := readZip(f)
 				if err != nil {
 					return err
 				}
-				versions = append(versions, versioned{n, b, name})
+				n, err := strconv.Atoi(dir)
+				if err != nil {
+					n = -1
+				}
+				versions = append(versions, versioned{n, dir, b, name})
 			}
 			continue
 		}
@@ -216,10 +226,8 @@ func (app *App) loadJar(data []byte, origin string) error {
 		}
 		app.add(name, b, origin)
 	}
-	// Versioned classes, highest version first: beside an unversioned
-	// copy from this jar they are variants; with none, the highest
-	// stands for the class and the rest are variants. A class an
-	// earlier jar already supplies is never loaded from this one.
+	// Versioned classes, highest version first. With no body of the
+	// class yet, the first stands for it; every other is a variant.
 	sort.SliceStable(versions, func(i, j int) bool { return versions[i].version > versions[j].version })
 	for _, v := range versions {
 		c, err := classfile.Parse(v.data)
@@ -227,14 +235,11 @@ func (app *App) loadJar(data []byte, origin string) error {
 			app.Skipped = append(app.Skipped, origin+": "+v.path+": "+err.Error())
 			continue
 		}
-		label := fmt.Sprintf("%s%d in %s", versionsPrefix, v.version, origin)
-		prev, ok := app.Classes[c.Name]
-		switch {
-		case !ok:
-			app.Classes[c.Name] = &Entry{Class: c, Origin: origin, Raw: v.data, Version: v.version}
-		case prev.Origin == origin:
-			app.Variants[c.Name] = append(app.Variants[c.Name], &Variant{Class: c, Label: label, Raw: v.data})
+		if _, ok := app.Classes[c.Name]; !ok {
+			app.Classes[c.Name] = &Entry{Class: c, Origin: origin, Raw: v.data, VersionDir: v.dir}
+			continue
 		}
+		app.Variants[c.Name] = append(app.Variants[c.Name], &Variant{Class: c, Label: versionsPrefix + v.dir + " in " + origin, Raw: v.data})
 	}
 	if idx, ok := app.Resources["BOOT-INF/classpath.idx"]; ok && origin == OriginApp {
 		order := map[string]int{}
@@ -270,10 +275,6 @@ func (app *App) loadJar(data []byte, origin string) error {
 // versionsPrefix is where a multi-release jar keeps the copies of
 // its classes for newer runtimes, in directories named by release.
 const versionsPrefix = "META-INF/versions/"
-
-// firstVersionedRelease is the lowest release a multi-release jar may
-// version (JEP 238).
-const firstVersionedRelease = 9
 
 // MainAttributes parses the main section of a jar manifest into its
 // attributes, joining continuation lines. Names keep the manifest's
@@ -346,22 +347,18 @@ func (app *App) add(name string, data []byte, origin string) {
 		return
 	}
 	if prev, dup := app.Classes[c.Name]; dup {
-		switch {
-		case prev.Origin == origin:
+		if prev.Origin == origin && prev.VersionDir == "" {
 			// Two entries of one name in one archive. The JDK's zip
-			// reader answers a lookup with the last; other loaders
-			// may not. The last stands for the class and the earlier
-			// one is kept as a variant.
+			// reader answers a lookup with the last, so the last
+			// stands for the class and the earlier one is a variant.
 			if origin == OriginApp {
 				app.Duplicates = append(app.Duplicates, name)
 			}
 			app.Variants[c.Name] = append(app.Variants[c.Name], &Variant{Class: prev.Class, Label: "an earlier entry of the same name in " + origin, Raw: prev.Raw})
 			prev.Class, prev.Raw = c, data
-		case prev.Version > 0:
-			// The earlier jar has this class only for newer runtimes;
-			// an older one loads this copy.
-			app.Variants[c.Name] = append(app.Variants[c.Name], &Variant{Class: c, Label: fmt.Sprintf("the copy in %s, loaded by a runtime older than %d", origin, prev.Version), Raw: data})
+			return
 		}
+		app.Variants[c.Name] = append(app.Variants[c.Name], &Variant{Class: c, Label: "the copy in " + origin, Raw: data})
 		return
 	}
 	app.Classes[c.Name] = &Entry{Class: c, Origin: origin, Raw: data}

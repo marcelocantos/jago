@@ -323,6 +323,23 @@ read: many carry a `Class-Path` naming files that do not exist beside
 a nested jar, and whether Boot's loader honours one there is not
 measured. That is a named limit.
 
+**After round 10 (`docs/reviews/T4-review-round10.md`):** the round 9
+fixes held, and the reviewer found four more cases, all of one kind:
+the loader chose one body for a class and a JVM loaded another (a
+versioned copy in a later jar when the earlier jar has the class only
+for a newer runtime; a class under `META-INF/versions/8`, which the
+JDK loads although its specification excludes it; a copy in a nested
+jar that Boot's class path index does not list but its launcher loads
+first; a versioned body that implements an extension interface the
+unversioned one does not). After four rounds of choosing wrongly I
+stopped choosing. **Every body the archive holds under a class name
+is read**: every version directory whatever its name, every duplicate
+entry, every copy in every jar. One stands for the class in the
+model; all are swept, and supertypes and participants are taken from
+all of them. This over-reports wherever a JVM would load only one
+(duplicate classes across jars are common in real services), and that
+is the price of not having to predict the loader.
+
 **Entry points the primitives list does not classify, by name**
 (round 3 and round 4 judged these disclosed limits; each now appears
 in `jdk_members` as open unless a model entry covers it): other `java.lang.Class` methods

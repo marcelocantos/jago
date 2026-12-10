@@ -1,0 +1,1546 @@
+{
+  "noiseError": "",
+  "noiseExit": 0,
+  "runs": [
+    {
+      "diffs": [
+        {
+          "case": "list-accounts",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "GET /accounts",
+          "result": "pass"
+        },
+        {
+          "case": "get-account",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "GET /accounts/{id}",
+          "result": "pass"
+        },
+        {
+          "case": "missing-tenant",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": null,
+          "operation": "GET /accounts",
+          "result": "pass"
+        },
+        {
+          "case": "unauthenticated",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "2 varying positions compared by plausibility, not value (2 time)"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "admin-forbidden",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "1 varying positions compared by plausibility, not value (1 time)"
+          ],
+          "operation": "GET /admin/accounts",
+          "result": "pass"
+        },
+        {
+          "case": "admin-list",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "GET /admin/accounts",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-ok",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "31 varying positions compared by plausibility, not value (16 time, 15 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-decimal",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "22 varying positions compared by plausibility, not value (13 time, 9 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-insufficient-funds",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "8 varying positions compared by plausibility, not value (5 time, 3 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-exact-balance",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "22 varying positions compared by plausibility, not value (13 time, 9 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-cross-tenant",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "22 varying positions compared by plausibility, not value (13 time, 9 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-unknown-account",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-invalid",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-risk-rejected",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-risk-error",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-risk-unreachable",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "22 varying positions compared by plausibility, not value (13 time, 9 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-not-found",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "GET /transfers/{id}",
+          "result": "pass"
+        },
+        {
+          "case": "stale-read",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "24 varying positions compared by plausibility, not value (15 time, 9 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "GET /accounts/{id}",
+          "result": "pass"
+        },
+        {
+          "case": "cache-tenant-isolation",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "GET /accounts/{id}",
+          "result": "pass"
+        },
+        {
+          "case": "commit-dropped",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "8 varying positions compared by plausibility, not value (5 time, 3 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "commit-ack-lost",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "17 varying positions compared by plausibility, not value (11 time, 6 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "broker-down",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "39 varying positions compared by plausibility, not value (22 time, 17 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "concurrent-parallel",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "23 varying positions compared by plausibility, not value (14 time, 9 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "concurrent-held",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "30 varying positions compared by plausibility, not value (18 time, 12 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        }
+      ],
+      "errors": 0,
+      "exit": 0,
+      "failed": 0,
+      "n": 1,
+      "passed": 24,
+      "result": "pass"
+    },
+    {
+      "diffs": [
+        {
+          "case": "list-accounts",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "GET /accounts",
+          "result": "pass"
+        },
+        {
+          "case": "get-account",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "GET /accounts/{id}",
+          "result": "pass"
+        },
+        {
+          "case": "missing-tenant",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": null,
+          "operation": "GET /accounts",
+          "result": "pass"
+        },
+        {
+          "case": "unauthenticated",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "2 varying positions compared by plausibility, not value (2 time)"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "admin-forbidden",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "1 varying positions compared by plausibility, not value (1 time)"
+          ],
+          "operation": "GET /admin/accounts",
+          "result": "pass"
+        },
+        {
+          "case": "admin-list",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "GET /admin/accounts",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-ok",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "31 varying positions compared by plausibility, not value (16 time, 15 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-decimal",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "22 varying positions compared by plausibility, not value (13 time, 9 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-insufficient-funds",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "8 varying positions compared by plausibility, not value (5 time, 3 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-exact-balance",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "22 varying positions compared by plausibility, not value (13 time, 9 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-cross-tenant",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "22 varying positions compared by plausibility, not value (13 time, 9 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-unknown-account",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-invalid",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-risk-rejected",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-risk-error",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-risk-unreachable",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "22 varying positions compared by plausibility, not value (13 time, 9 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-not-found",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "GET /transfers/{id}",
+          "result": "pass"
+        },
+        {
+          "case": "stale-read",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "24 varying positions compared by plausibility, not value (15 time, 9 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "GET /accounts/{id}",
+          "result": "pass"
+        },
+        {
+          "case": "cache-tenant-isolation",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "GET /accounts/{id}",
+          "result": "pass"
+        },
+        {
+          "case": "commit-dropped",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "8 varying positions compared by plausibility, not value (5 time, 3 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "commit-ack-lost",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "17 varying positions compared by plausibility, not value (11 time, 6 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "broker-down",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "39 varying positions compared by plausibility, not value (22 time, 17 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "concurrent-parallel",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "23 varying positions compared by plausibility, not value (14 time, 9 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "concurrent-held",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "30 varying positions compared by plausibility, not value (18 time, 12 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        }
+      ],
+      "errors": 0,
+      "exit": 0,
+      "failed": 0,
+      "n": 2,
+      "passed": 24,
+      "result": "pass"
+    },
+    {
+      "diffs": [
+        {
+          "case": "list-accounts",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "GET /accounts",
+          "result": "pass"
+        },
+        {
+          "case": "get-account",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "GET /accounts/{id}",
+          "result": "pass"
+        },
+        {
+          "case": "missing-tenant",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": null,
+          "operation": "GET /accounts",
+          "result": "pass"
+        },
+        {
+          "case": "unauthenticated",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "2 varying positions compared by plausibility, not value (2 time)"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "admin-forbidden",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "1 varying positions compared by plausibility, not value (1 time)"
+          ],
+          "operation": "GET /admin/accounts",
+          "result": "pass"
+        },
+        {
+          "case": "admin-list",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "GET /admin/accounts",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-ok",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "31 varying positions compared by plausibility, not value (16 time, 15 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-decimal",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "22 varying positions compared by plausibility, not value (13 time, 9 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-insufficient-funds",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "8 varying positions compared by plausibility, not value (5 time, 3 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-exact-balance",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "22 varying positions compared by plausibility, not value (13 time, 9 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-cross-tenant",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "22 varying positions compared by plausibility, not value (13 time, 9 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-unknown-account",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-invalid",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-risk-rejected",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-risk-error",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-risk-unreachable",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "22 varying positions compared by plausibility, not value (13 time, 9 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-not-found",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "GET /transfers/{id}",
+          "result": "pass"
+        },
+        {
+          "case": "stale-read",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "24 varying positions compared by plausibility, not value (15 time, 9 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "GET /accounts/{id}",
+          "result": "pass"
+        },
+        {
+          "case": "cache-tenant-isolation",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "GET /accounts/{id}",
+          "result": "pass"
+        },
+        {
+          "case": "commit-dropped",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "8 varying positions compared by plausibility, not value (5 time, 3 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "commit-ack-lost",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "17 varying positions compared by plausibility, not value (11 time, 6 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "broker-down",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "39 varying positions compared by plausibility, not value (22 time, 17 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "concurrent-parallel",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "23 varying positions compared by plausibility, not value (14 time, 9 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "concurrent-held",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "30 varying positions compared by plausibility, not value (18 time, 12 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        }
+      ],
+      "errors": 0,
+      "exit": 0,
+      "failed": 0,
+      "n": 3,
+      "passed": 24,
+      "result": "pass"
+    },
+    {
+      "diffs": [
+        {
+          "case": "list-accounts",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "GET /accounts",
+          "result": "pass"
+        },
+        {
+          "case": "get-account",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "GET /accounts/{id}",
+          "result": "pass"
+        },
+        {
+          "case": "missing-tenant",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": null,
+          "operation": "GET /accounts",
+          "result": "pass"
+        },
+        {
+          "case": "unauthenticated",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "2 varying positions compared by plausibility, not value (2 time)"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "admin-forbidden",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "1 varying positions compared by plausibility, not value (1 time)"
+          ],
+          "operation": "GET /admin/accounts",
+          "result": "pass"
+        },
+        {
+          "case": "admin-list",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "GET /admin/accounts",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-ok",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "31 varying positions compared by plausibility, not value (16 time, 15 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-decimal",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "22 varying positions compared by plausibility, not value (13 time, 9 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-insufficient-funds",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "8 varying positions compared by plausibility, not value (5 time, 3 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-exact-balance",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "22 varying positions compared by plausibility, not value (13 time, 9 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-cross-tenant",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "22 varying positions compared by plausibility, not value (13 time, 9 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-unknown-account",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-invalid",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-risk-rejected",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-risk-error",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-risk-unreachable",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "22 varying positions compared by plausibility, not value (13 time, 9 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-not-found",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "GET /transfers/{id}",
+          "result": "pass"
+        },
+        {
+          "case": "stale-read",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "24 varying positions compared by plausibility, not value (15 time, 9 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "GET /accounts/{id}",
+          "result": "pass"
+        },
+        {
+          "case": "cache-tenant-isolation",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "GET /accounts/{id}",
+          "result": "pass"
+        },
+        {
+          "case": "commit-dropped",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "8 varying positions compared by plausibility, not value (5 time, 3 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "commit-ack-lost",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "17 varying positions compared by plausibility, not value (11 time, 6 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "broker-down",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "39 varying positions compared by plausibility, not value (22 time, 17 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "concurrent-parallel",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "23 varying positions compared by plausibility, not value (14 time, 9 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "concurrent-held",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "30 varying positions compared by plausibility, not value (18 time, 12 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        }
+      ],
+      "errors": 0,
+      "exit": 0,
+      "failed": 0,
+      "n": 4,
+      "passed": 24,
+      "result": "pass"
+    },
+    {
+      "diffs": [
+        {
+          "case": "list-accounts",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "GET /accounts",
+          "result": "pass"
+        },
+        {
+          "case": "get-account",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "GET /accounts/{id}",
+          "result": "pass"
+        },
+        {
+          "case": "missing-tenant",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": null,
+          "operation": "GET /accounts",
+          "result": "pass"
+        },
+        {
+          "case": "unauthenticated",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "2 varying positions compared by plausibility, not value (2 time)"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "admin-forbidden",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "1 varying positions compared by plausibility, not value (1 time)"
+          ],
+          "operation": "GET /admin/accounts",
+          "result": "pass"
+        },
+        {
+          "case": "admin-list",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "GET /admin/accounts",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-ok",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "31 varying positions compared by plausibility, not value (16 time, 15 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-decimal",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "22 varying positions compared by plausibility, not value (13 time, 9 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-insufficient-funds",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "8 varying positions compared by plausibility, not value (5 time, 3 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-exact-balance",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "22 varying positions compared by plausibility, not value (13 time, 9 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-cross-tenant",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "22 varying positions compared by plausibility, not value (13 time, 9 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-unknown-account",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-invalid",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-risk-rejected",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-risk-error",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-risk-unreachable",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "22 varying positions compared by plausibility, not value (13 time, 9 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "transfer-not-found",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "GET /transfers/{id}",
+          "result": "pass"
+        },
+        {
+          "case": "stale-read",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "24 varying positions compared by plausibility, not value (15 time, 9 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "GET /accounts/{id}",
+          "result": "pass"
+        },
+        {
+          "case": "cache-tenant-isolation",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "GET /accounts/{id}",
+          "result": "pass"
+        },
+        {
+          "case": "commit-dropped",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "8 varying positions compared by plausibility, not value (5 time, 3 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "commit-ack-lost",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "17 varying positions compared by plausibility, not value (11 time, 6 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "broker-down",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "39 varying positions compared by plausibility, not value (22 time, 17 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "concurrent-parallel",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "23 varying positions compared by plausibility, not value (14 time, 9 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        },
+        {
+          "case": "concurrent-held",
+          "differences": null,
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "30 varying positions compared by plausibility, not value (18 time, 12 uuid)",
+            "4 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "pass"
+        }
+      ],
+      "errors": 0,
+      "exit": 0,
+      "failed": 0,
+      "n": 5,
+      "passed": 24,
+      "result": "pass"
+    }
+  ]
+}

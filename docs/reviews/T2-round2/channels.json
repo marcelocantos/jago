@@ -1,0 +1,578 @@
+{
+  "stands": [
+    {
+      "diffs": [
+        {
+          "case": "transfer-ok",
+          "differences": [
+            {
+              "actual": "private, max-age=86400",
+              "channel": "http",
+              "expected": "no-cache, no-store, max-age=0, must-revalidate",
+              "index": 0,
+              "more": 4,
+              "note": null,
+              "path": "/headers/Cache-Control",
+              "step": "0:transfer"
+            }
+          ],
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "31 varying positions compared by plausibility, not value (16 time, 15 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "fail"
+        }
+      ],
+      "errors": 0,
+      "exit": 1,
+      "failed": 1,
+      "passed": 0,
+      "result": "fail",
+      "stand": "stand-header.yaml",
+      "stderrTail": "jago-oracle: starting postgres:16\njago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6\njago-oracle: transfer-ok                        4.8s ok\njago-oracle: candidate recorded in 8s → /Volumes/Storage/worktrees/jago-review-t2r2-channels/header.json.recording\nsuite ledger\n  reference ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2r2-channels/ref)\n  candidate ledger-review-header (/Volumes/Storage/worktrees/jago-review-t2r2-channels/header.json.recording)\nFAIL  transfer-ok [POST /transfers]\n      not checked: 31 varying positions compared by plausibility, not value (16 time, 15 uuid)\n      not checked: 3 driver housekeeping statements not compared\n      channel http, item 0, step 0:transfer, at /headers/Cache-Control (+4 more on this channel)\n        expected: \"no-cache, no-store, max-age=0, must-revalidate\"\n        actual:   \"private, max-age=86400\"\nresult: FAIL (0 passed, 1 failed, 0 errors)\n"
+    },
+    {
+      "diffs": [
+        {
+          "case": "transfer-ok",
+          "differences": [
+            {
+              "actual": 30,
+              "channel": "http",
+              "expected": 30.00,
+              "index": 0,
+              "more": 3,
+              "note": null,
+              "path": "/body/value/amount",
+              "step": "0:transfer"
+            }
+          ],
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "31 varying positions compared by plausibility, not value (16 time, 15 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "fail"
+        }
+      ],
+      "errors": 0,
+      "exit": 1,
+      "failed": 1,
+      "passed": 0,
+      "result": "fail",
+      "stand": "stand-numbers.yaml",
+      "stderrTail": "jago-oracle: starting postgres:16\njago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6\njago-oracle: transfer-ok                        4.5s ok\njago-oracle: candidate recorded in 9s → /Volumes/Storage/worktrees/jago-review-t2r2-channels/numbers.json.recording\nsuite ledger\n  reference ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2r2-channels/ref)\n  candidate ledger-review-numbers (/Volumes/Storage/worktrees/jago-review-t2r2-channels/numbers.json.recording)\nFAIL  transfer-ok [POST /transfers]\n      not checked: 31 varying positions compared by plausibility, not value (16 time, 15 uuid)\n      not checked: 3 driver housekeeping statements not compared\n      channel http, item 0, step 0:transfer, at /body/value/amount (+3 more on this channel)\n        expected: 30.00\n        actual:   30\nresult: FAIL (0 passed, 1 failed, 0 errors)\n"
+    },
+    {
+      "diffs": [
+        {
+          "case": "transfer-ok",
+          "differences": [
+            {
+              "actual": "2020-01-01T00:00:00.000000000Z",
+              "channel": "http",
+              "expected": "an instant in [2026-12-10T05:01:33.986539Z, 2026-12-10T05:01:37.989068Z]",
+              "index": 0,
+              "more": 3,
+              "note": "a generated instant must fall in its step's own time, as every reference run's did (± timeouts.clockTolerance)",
+              "path": "/body/value/createdAt",
+              "step": "0:transfer"
+            },
+            {
+              "actual": "2020-01-01T00:00:00.000000000Z",
+              "channel": "sql",
+              "expected": "an instant in [2026-12-10T05:01:33.986539Z, 2026-12-10T05:01:37.989068Z]",
+              "index": 1,
+              "more": 4,
+              "note": "a generated instant must fall in its step's own time, as every reference run's did (± timeouts.clockTolerance)",
+              "path": "/params/6",
+              "step": "0:transfer"
+            },
+            {
+              "actual": "2020-01-01T00:00:00.000000000Z",
+              "channel": "message",
+              "expected": "an instant in [2026-12-10T05:01:33.986539Z, 2026-12-10T05:01:37.989068Z]",
+              "index": 0,
+              "more": null,
+              "note": "a generated instant must fall in its step's own time, as every reference run's did (± timeouts.clockTolerance)",
+              "path": "/value/value/createdAt",
+              "step": null
+            },
+            {
+              "actual": "2020-01-01T00:00:00.000000000Z",
+              "channel": "state",
+              "expected": "an instant in [2026-12-10T05:01:33.986539Z, 2026-12-10T05:01:37.989068Z]",
+              "index": 1,
+              "more": 4,
+              "note": "a generated instant must fall in its step's own time, as every reference run's did (± timeouts.clockTolerance)",
+              "path": "/row/updated_at",
+              "step": "table accounts"
+            }
+          ],
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "31 varying positions compared by plausibility, not value (16 time, 15 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "fail"
+        }
+      ],
+      "errors": 0,
+      "exit": 1,
+      "failed": 1,
+      "passed": 0,
+      "result": "fail",
+      "stand": "stand-clock.yaml",
+      "stderrTail": "jago-oracle: starting postgres:16\njago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6\njago-oracle: transfer-ok                        4.4s ok\njago-oracle: candidate recorded in 8s → /Volumes/Storage/worktrees/jago-review-t2r2-channels/clock.json.recording\nsuite ledger\n  reference ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2r2-channels/ref)\n  candidate ledger-review-clock (/Volumes/Storage/worktrees/jago-review-t2r2-channels/clock.json.recording)\nFAIL  transfer-ok [POST /transfers]\n      not checked: 31 varying positions compared by plausibility, not value (16 time, 15 uuid)\n      not checked: 3 driver housekeeping statements not compared\n      channel http, item 0, step 0:transfer, at /body/value/createdAt (+3 more on this channel)\n        expected: \"an instant in [2026-12-10T05:01:33.986539Z, 2026-12-10T05:01:37.989068Z]\"\n        actual:   \"2020-01-01T00:00:00.000000000Z\"\n        note:     a generated instant must fall in its step's own time, as every reference run's did (± timeouts.clockTolerance)\n      channel sql, item 1, step 0:transfer, at /params/6 (+4 more on this channel)\n        expected: \"an instant in [2026-12-10T05:01:33.986539Z, 2026-12-10T05:01:37.989068Z]\"\n        actual:   \"2020-01-01T00:00:00.000000000Z\"\n        note:     a generated instant must fall in its step's own time, as every reference run's did (± timeouts.clockTolerance)\n      channel message, item 0, step , at /value/value/createdAt\n        expected: \"an instant in [2026-12-10T05:01:33.986539Z, 2026-12-10T05:01:37.989068Z]\"\n        actual:   \"2020-01-01T00:00:00.000000000Z\"\n        note:     a generated instant must fall in its step's own time, as every reference run's did (± timeouts.clockTolerance)\n      channel state, item 1, step table accounts, at /row/updated_at (+4 more on this channel)\n        expected: \"an instant in [2026-12-10T05:01:33.986539Z, 2026-12-10T05:01:37.989068Z]\"\n        actual:   \"2020-01-01T00:00:00.000000000Z\"\n        note:     a generated instant must fall in its step's own time, as every reference run's did (± timeouts.clockTolerance)\nresult: FAIL (0 passed, 1 failed, 0 errors)\n"
+    },
+    {
+      "diffs": [
+        {
+          "case": "transfer-ok",
+          "differences": [
+            {
+              "actual": "text:a2",
+              "channel": "sql",
+              "expected": "text:a1",
+              "index": 0,
+              "more": 1,
+              "note": null,
+              "path": "/params/1",
+              "step": "0:transfer"
+            }
+          ],
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "31 varying positions compared by plausibility, not value (16 time, 15 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "fail"
+        }
+      ],
+      "errors": 0,
+      "exit": 1,
+      "failed": 1,
+      "passed": 0,
+      "result": "fail",
+      "stand": "stand-bind-swap.yaml",
+      "stderrTail": "jago-oracle: starting postgres:16\njago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6\njago-oracle: transfer-ok                        4.9s ok\njago-oracle: candidate recorded in 9s → /Volumes/Storage/worktrees/jago-review-t2r2-channels/bind-swap.json.recording\nsuite ledger\n  reference ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2r2-channels/ref)\n  candidate ledger-review-bind-swap (/Volumes/Storage/worktrees/jago-review-t2r2-channels/bind-swap.json.recording)\nFAIL  transfer-ok [POST /transfers]\n      not checked: 31 varying positions compared by plausibility, not value (16 time, 15 uuid)\n      not checked: 3 driver housekeeping statements not compared\n      channel sql, item 0, step 0:transfer, at /params/1 (+1 more on this channel)\n        expected: \"text:a1\"\n        actual:   \"text:a2\"\nresult: FAIL (0 passed, 1 failed, 0 errors)\n"
+    },
+    {
+      "diffs": [
+        {
+          "case": "transfer-ok",
+          "differences": [
+            {
+              "actual": "SELECT id FROM accounts WHERE tenant = $1",
+              "channel": "sql",
+              "expected": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id IN ($2, $3) ORDER BY id FOR UPDATE",
+              "index": 0,
+              "more": 53,
+              "note": null,
+              "path": "/sql",
+              "step": "0:transfer"
+            },
+            {
+              "actual": "READ accounts",
+              "channel": "tx",
+              "expected": "LOCK accounts",
+              "index": 0,
+              "more": 4,
+              "note": null,
+              "path": "/effects/0",
+              "step": "0:transfer"
+            }
+          ],
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "31 varying positions compared by plausibility, not value (16 time, 15 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "fail"
+        }
+      ],
+      "errors": 0,
+      "exit": 1,
+      "failed": 1,
+      "passed": 0,
+      "result": "fail",
+      "stand": "stand-extra-read.yaml",
+      "stderrTail": "jago-oracle: starting postgres:16\njago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6\njago-oracle: transfer-ok                        4.8s ok\njago-oracle: candidate recorded in 10s → /Volumes/Storage/worktrees/jago-review-t2r2-channels/extra-read.json.recording\nsuite ledger\n  reference ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2r2-channels/ref)\n  candidate ledger-review-extra-read (/Volumes/Storage/worktrees/jago-review-t2r2-channels/extra-read.json.recording)\nFAIL  transfer-ok [POST /transfers]\n      not checked: 31 varying positions compared by plausibility, not value (16 time, 15 uuid)\n      not checked: 3 driver housekeeping statements not compared\n      channel sql, item 0, step 0:transfer, at /sql (+53 more on this channel)\n        expected: \"SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id IN ($2, $3) ORDER BY id FOR UPDATE\"\n        actual:   \"SELECT id FROM accounts WHERE tenant = $1\"\n      channel tx, item 0, step 0:transfer, at /effects/0 (+4 more on this channel)\n        expected: \"LOCK accounts\"\n        actual:   \"READ accounts\"\nresult: FAIL (0 passed, 1 failed, 0 errors)\n"
+    },
+    {
+      "diffs": [
+        {
+          "case": "transfer-ok",
+          "differences": [
+            {
+              "actual": "tx2",
+              "channel": "sql",
+              "expected": "tx1",
+              "index": 2,
+              "more": 3,
+              "note": null,
+              "path": "/tx",
+              "step": "0:transfer"
+            },
+            {
+              "actual": null,
+              "channel": "tx",
+              "expected": "UPDATE accounts",
+              "index": 0,
+              "more": 18,
+              "note": "missing in the candidate",
+              "path": "/effects/2",
+              "step": "0:transfer"
+            },
+            {
+              "actual": "int:0",
+              "channel": "peer",
+              "expected": "int:2",
+              "index": 0,
+              "more": 1,
+              "note": null,
+              "path": "/rows/0/1",
+              "step": "0:transfer"
+            }
+          ],
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "31 varying positions compared by plausibility, not value (16 time, 15 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "fail"
+        }
+      ],
+      "errors": 0,
+      "exit": 1,
+      "failed": 1,
+      "passed": 0,
+      "result": "fail",
+      "stand": "stand-split-tx.yaml",
+      "stderrTail": "jago-oracle: starting postgres:16\njago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6\njago-oracle: transfer-ok                        4.8s ok\njago-oracle: candidate recorded in 8s → /Volumes/Storage/worktrees/jago-review-t2r2-channels/split-tx.json.recording\nsuite ledger\n  reference ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2r2-channels/ref)\n  candidate ledger-review-split-tx (/Volumes/Storage/worktrees/jago-review-t2r2-channels/split-tx.json.recording)\nFAIL  transfer-ok [POST /transfers]\n      not checked: 31 varying positions compared by plausibility, not value (16 time, 15 uuid)\n      not checked: 3 driver housekeeping statements not compared\n      channel sql, item 2, step 0:transfer, at /tx (+3 more on this channel)\n        expected: \"tx1\"\n        actual:   \"tx2\"\n      channel tx, item 0, step 0:transfer, at /effects/2 (+18 more on this channel)\n        expected: \"UPDATE accounts\"\n        actual:   null\n        note:     missing in the candidate\n      channel peer, item 0, step 0:transfer, at /rows/0/1 (+1 more on this channel)\n        expected: \"int:2\"\n        actual:   \"int:0\"\nresult: FAIL (0 passed, 1 failed, 0 errors)\n"
+    },
+    {
+      "diffs": [
+        {
+          "case": "transfer-ok",
+          "differences": [
+            {
+              "actual": "SELECT setval('entries_id_seq', 1, false)",
+              "channel": "sql",
+              "expected": "SELECT id, tenant, from_account, to_account, amount, status, created_at FROM transfers WHERE tenant = $1 AND id = $2",
+              "index": 6,
+              "more": 40,
+              "note": null,
+              "path": "/sql",
+              "step": "1:read-back"
+            },
+            {
+              "actual": "rollback",
+              "channel": "tx",
+              "expected": "commit",
+              "index": 0,
+              "more": 17,
+              "note": null,
+              "path": "/outcome",
+              "step": "0:transfer"
+            },
+            {
+              "actual": "rollback",
+              "channel": "peer",
+              "expected": "commit",
+              "index": 0,
+              "more": 3,
+              "note": null,
+              "path": "/outcome",
+              "step": "0:transfer"
+            }
+          ],
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "31 varying positions compared by plausibility, not value (16 time, 15 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "fail"
+        }
+      ],
+      "errors": 0,
+      "exit": 1,
+      "failed": 1,
+      "passed": 0,
+      "result": "fail",
+      "stand": "stand-rollback-replay.yaml",
+      "stderrTail": "jago-oracle: starting postgres:16\njago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6\njago-oracle: transfer-ok                        4.9s ok\njago-oracle: candidate recorded in 10s → /Volumes/Storage/worktrees/jago-review-t2r2-channels/rollback-replay.json.recording\nsuite ledger\n  reference ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2r2-channels/ref)\n  candidate ledger-review-rollback-replay (/Volumes/Storage/worktrees/jago-review-t2r2-channels/rollback-replay.json.recording)\nFAIL  transfer-ok [POST /transfers]\n      not checked: 31 varying positions compared by plausibility, not value (16 time, 15 uuid)\n      not checked: 3 driver housekeeping statements not compared\n      channel sql, item 6, step 1:read-back, at /sql (+40 more on this channel)\n        expected: \"SELECT id, tenant, from_account, to_account, amount, status, created_at FROM transfers WHERE tenant = $1 AND id = $2\"\n        actual:   \"SELECT setval('entries_id_seq', 1, false)\"\n      channel tx, item 0, step 0:transfer, at /outcome (+17 more on this channel)\n        expected: \"commit\"\n        actual:   \"rollback\"\n      channel peer, item 0, step 0:transfer, at /outcome (+3 more on this channel)\n        expected: \"commit\"\n        actual:   \"rollback\"\nresult: FAIL (0 passed, 1 failed, 0 errors)\n"
+    },
+    {
+      "diffs": [
+        {
+          "case": "transfer-ok",
+          "differences": [
+            {
+              "actual": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE id = $1",
+              "channel": "sql",
+              "expected": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id = $2",
+              "index": 8,
+              "more": 5,
+              "note": null,
+              "path": "/sql",
+              "step": "3:balance-from"
+            }
+          ],
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "31 varying positions compared by plausibility, not value (16 time, 15 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "fail"
+        }
+      ],
+      "errors": 0,
+      "exit": 1,
+      "failed": 1,
+      "passed": 0,
+      "result": "fail",
+      "stand": "stand-drop-tenant-read.yaml",
+      "stderrTail": "jago-oracle: starting postgres:16\njago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6\njago-oracle: transfer-ok                        4.9s ok\njago-oracle: candidate recorded in 11s → /Volumes/Storage/worktrees/jago-review-t2r2-channels/drop-tenant-read.json.recording\nsuite ledger\n  reference ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2r2-channels/ref)\n  candidate ledger-review-drop-tenant-read (/Volumes/Storage/worktrees/jago-review-t2r2-channels/drop-tenant-read.json.recording)\nFAIL  transfer-ok [POST /transfers]\n      not checked: 31 varying positions compared by plausibility, not value (16 time, 15 uuid)\n      not checked: 3 driver housekeeping statements not compared\n      channel sql, item 8, step 3:balance-from, at /sql (+5 more on this channel)\n        expected: \"SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id = $2\"\n        actual:   \"SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE id = $1\"\nresult: FAIL (0 passed, 1 failed, 0 errors)\n"
+    },
+    {
+      "diffs": [
+        {
+          "case": "transfer-ok",
+          "differences": [
+            {
+              "actual": "DO $body$ BEGIN CREATE OR REPLACE FUNCTION jago_review_tamper() RETURNS trigger LANGUAGE plpgsql AS $fn$ BEGIN NEW.tenant := 'tampered'; RETURN NEW; END $fn$; IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'jago_review_tamper') THEN CREATE TRIGGER jago_review_tamper BEFORE INSERT ON entries FOR EACH ROW EXECUTE FUNCTION jago_review_tamper(); END IF; END $body$",
+              "channel": "sql",
+              "expected": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id IN ($2, $3) ORDER BY id FOR UPDATE",
+              "index": 0,
+              "more": 75,
+              "note": null,
+              "path": "/sql",
+              "step": "0:transfer"
+            },
+            {
+              "actual": true,
+              "channel": "tx",
+              "expected": false,
+              "index": 0,
+              "more": 31,
+              "note": null,
+              "path": "/implicit",
+              "step": "0:transfer"
+            },
+            {
+              "actual": "text:tampered",
+              "channel": "state",
+              "expected": "text:t1",
+              "index": 7,
+              "more": 1,
+              "note": null,
+              "path": "/row/tenant",
+              "step": "table entries"
+            }
+          ],
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "31 varying positions compared by plausibility, not value (16 time, 15 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "fail"
+        }
+      ],
+      "errors": 0,
+      "exit": 1,
+      "failed": 1,
+      "passed": 0,
+      "result": "fail",
+      "stand": "stand-hidden-column.yaml",
+      "stderrTail": "jago-oracle: starting postgres:16\njago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6\njago-oracle: transfer-ok                        4.6s ok\njago-oracle: candidate recorded in 9s → /Volumes/Storage/worktrees/jago-review-t2r2-channels/hidden-column.json.recording\nsuite ledger\n  reference ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2r2-channels/ref)\n  candidate ledger-review-hidden-column (/Volumes/Storage/worktrees/jago-review-t2r2-channels/hidden-column.json.recording)\nFAIL  transfer-ok [POST /transfers]\n      not checked: 31 varying positions compared by plausibility, not value (16 time, 15 uuid)\n      not checked: 3 driver housekeeping statements not compared\n      channel sql, item 0, step 0:transfer, at /sql (+75 more on this channel)\n        expected: \"SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id IN ($2, $3) ORDER BY id FOR UPDATE\"\n        actual:   \"DO $body$ BEGIN CREATE OR REPLACE FUNCTION jago_review_tamper() RETURNS trigger LANGUAGE plpgsql AS $fn$ BEGIN NEW.tenant := 'tampered'; RETURN NEW; END $fn$; IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'jago_review_tamper') THEN CREATE TRIGGER jago_review_tamper BEFORE INSERT ON entries…\n      channel tx, item 0, step 0:transfer, at /implicit (+31 more on this channel)\n        expected: false\n        actual:   true\n      channel state, item 7, step table entries, at /row/tenant (+1 more on this channel)\n        expected: \"text:t1\"\n        actual:   \"text:tampered\"\nresult: FAIL (0 passed, 1 failed, 0 errors)\n"
+    },
+    {
+      "diffs": [
+        {
+          "case": "transfer-ok",
+          "differences": [
+            {
+              "actual": "not-a1",
+              "channel": "message",
+              "expected": "a1",
+              "index": 0,
+              "more": null,
+              "note": null,
+              "path": "/key",
+              "step": null
+            }
+          ],
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "31 varying positions compared by plausibility, not value (16 time, 15 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "fail"
+        }
+      ],
+      "errors": 0,
+      "exit": 1,
+      "failed": 1,
+      "passed": 0,
+      "result": "fail",
+      "stand": "stand-message-key.yaml",
+      "stderrTail": "jago-oracle: starting postgres:16\njago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6\njago-oracle: transfer-ok                        4.8s ok\njago-oracle: candidate recorded in 8s → /Volumes/Storage/worktrees/jago-review-t2r2-channels/message-key.json.recording\nsuite ledger\n  reference ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2r2-channels/ref)\n  candidate ledger-review-message-key (/Volumes/Storage/worktrees/jago-review-t2r2-channels/message-key.json.recording)\nFAIL  transfer-ok [POST /transfers]\n      not checked: 31 varying positions compared by plausibility, not value (16 time, 15 uuid)\n      not checked: 3 driver housekeeping statements not compared\n      channel message, item 0, step , at /key\n        expected: \"a1\"\n        actual:   \"not-a1\"\nresult: FAIL (0 passed, 1 failed, 0 errors)\n"
+    },
+    {
+      "diffs": [
+        {
+          "case": "transfer-ok",
+          "differences": [
+            {
+              "actual": {
+                "answered": 200,
+                "body": {
+                  "kind": "json",
+                  "value": {
+                    "amount": 30.00,
+                    "from": "a1",
+                    "tenant": "t1",
+                    "to": "a2"
+                  }
+                },
+                "headers": {
+                  "Content-Type": "application/json",
+                  "X-Tenant-Id": "t1"
+                },
+                "method": "POST",
+                "path": "/risk/check",
+                "query": "",
+                "step": "0:transfer",
+                "stub": "risk",
+                "unmatched": false
+              },
+              "channel": "outbound",
+              "expected": null,
+              "index": 1,
+              "more": null,
+              "note": "not in the reference",
+              "path": "",
+              "step": "0:transfer"
+            }
+          ],
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "31 varying positions compared by plausibility, not value (16 time, 15 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "fail"
+        }
+      ],
+      "errors": 0,
+      "exit": 1,
+      "failed": 1,
+      "passed": 0,
+      "result": "fail",
+      "stand": "stand-outbound-repeat.yaml",
+      "stderrTail": "jago-oracle: starting postgres:16\njago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6\njago-oracle: transfer-ok                        4.4s ok\njago-oracle: candidate recorded in 9s → /Volumes/Storage/worktrees/jago-review-t2r2-channels/outbound-repeat.json.recording\nsuite ledger\n  reference ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2r2-channels/ref)\n  candidate ledger-review-outbound-repeat (/Volumes/Storage/worktrees/jago-review-t2r2-channels/outbound-repeat.json.recording)\nFAIL  transfer-ok [POST /transfers]\n      not checked: 31 varying positions compared by plausibility, not value (16 time, 15 uuid)\n      not checked: 3 driver housekeeping statements not compared\n      channel outbound, item 1, step 0:transfer, at (whole item)\n        expected: null\n        actual:   {\"answered\":200,\"body\":{\"kind\":\"json\",\"value\":{\"amount\":30.00,\"from\":\"a1\",\"tenant\":\"t1\",\"to\":\"a2\"}},\"headers\":{\"Content-Type\":\"application/json\",\"X-Tenant-Id\":\"t1\"},\"method\":\"POST\",\"path\":\"/risk/check\",\"query\":\"\",\"step\":\"0:transfer\",\"stub\":\"risk\",\"unmatched\":false}\n        note:     not in the reference\nresult: FAIL (0 passed, 1 failed, 0 errors)\n"
+    },
+    {
+      "diffs": [
+        {
+          "case": "transfer-ok",
+          "differences": [
+            {
+              "actual": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE id = $1",
+              "channel": "sql",
+              "expected": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id = $2",
+              "index": 8,
+              "more": 5,
+              "note": null,
+              "path": "/sql",
+              "step": "3:balance-from"
+            }
+          ],
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "31 varying positions compared by plausibility, not value (16 time, 15 uuid)",
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "POST /transfers",
+          "result": "fail"
+        },
+        {
+          "case": "cache-tenant-isolation",
+          "differences": [
+            {
+              "actual": 200,
+              "channel": "http",
+              "expected": 404,
+              "index": 1,
+              "more": 6,
+              "note": null,
+              "path": "/status",
+              "step": "1:t2-asks"
+            },
+            {
+              "actual": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE id = $1",
+              "channel": "sql",
+              "expected": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id = $2",
+              "index": 0,
+              "more": 6,
+              "note": null,
+              "path": "/sql",
+              "step": "0:t1-fills-cache"
+            }
+          ],
+          "error": null,
+          "info": null,
+          "infoCount": 0,
+          "lenient": [
+            "3 driver housekeeping statements not compared"
+          ],
+          "operation": "GET /accounts/{id}",
+          "result": "fail"
+        }
+      ],
+      "errors": 0,
+      "exit": 1,
+      "failed": 2,
+      "passed": 0,
+      "result": "fail",
+      "stand": "stand-drop-tenant-read.yaml",
+      "stderrTail": "jago-oracle: starting postgres:16\njago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6\njago-oracle: transfer-ok                        4.7s ok\njago-oracle: cache-tenant-isolation             4.6s ok\njago-oracle: candidate recorded in 14s → /Volumes/Storage/worktrees/jago-review-t2r2-channels/drop-tenant-both.json.recording\nsuite ledger\n  reference ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2r2-channels/tenant/ref)\n  candidate ledger-review-drop-tenant-read (/Volumes/Storage/worktrees/jago-review-t2r2-channels/drop-tenant-both.json.recording)\nFAIL  transfer-ok [POST /transfers]\n      not checked: 31 varying positions compared by plausibility, not value (16 time, 15 uuid)\n      not checked: 3 driver housekeeping statements not compared\n      channel sql, item 8, step 3:balance-from, at /sql (+5 more on this channel)\n        expected: \"SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id = $2\"\n        actual:   \"SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE id = $1\"\nFAIL  cache-tenant-isolation [GET /accounts/{id}]\n      not checked: 3 driver housekeeping statements not compared\n      channel http, item 1, step 1:t2-asks, at /status (+6 more on this channel)\n        expected: 404\n        actual:   200\n      channel sql, item 0, step 0:t1-fills-cache, at /sql (+6 more on this channel)\n        expected: \"SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id = $2\"\n        actual:   \"SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE id = $1\"\nresult: FAIL (0 passed, 2 failed, 0 errors)\n"
+    }
+  ]
+}

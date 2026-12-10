@@ -1,0 +1,25 @@
+# Review stand. The transfer event is published to a topic the suite
+# does not read, so the watched topic has no message.
+name: ledger-review-drop-message
+command:
+  - ${env:JAVA_HOME}/bin/java
+  - -XX:TieredStopAtLevel=1
+  - -Xshare:auto
+  - -Djago.review2.defect=drop-message
+  - -Dloader.path=${env:JAGO_REVIEW_LIB}/review2.jar
+  - -Dloader.main=jago.fixture.ledger.LedgerApplication
+  - -cp
+  - ${env:JAGO_REVIEW_JAR}
+  - org.springframework.boot.loader.launch.PropertiesLauncher
+  - --server.port=${HTTP_PORT}
+  - --spring.datasource.url=${JDBC_URL}
+  - --spring.datasource.username=${DB_USER}
+  - --spring.datasource.password=${DB_PASSWORD}
+  - --spring.kafka.bootstrap-servers=${KAFKA_BOOTSTRAP}
+  - --spring.kafka.producer.properties.interceptor.classes=jago.review2.ValueRewrite
+  - --ledger.risk-url=${STUB_RISK_URL}
+ready:
+  http: /
+  timeout: 180s
+stop:
+  timeout: 20s

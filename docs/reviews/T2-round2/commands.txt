@@ -1,0 +1,21 @@
+# T2 round 2. JDK for the attack programs: /usr/libexec/java_home -v 21
+# (Temurin 21.0.13.1). The make gates inherited JAVA_HOME, which was
+# jenv OpenJDK 21.0.13.1. GOWORK=off. Scratch under `scratch-root`,
+# directories jago-review-t2r2-*, removed after this review.
+
+# Gates (cv jobs 1044, 1045, 1046). 1045 and 1046 ran at the same time,
+# and other jago-oracle containers were already up.
+make oracle-vet
+cv -d -label jago-t2r2-test oracle-test
+cv -d -label jago-t2r2-selftest-full oracle-selftest-full
+cv -d -label jago-t2r2-concurrent oracle-selftest-concurrent
+
+# Round-1 stands, plausibility attacks, the pgx candidate, five quiet
+# replays of the whole suite, and two recordings at once.
+# From docs/reviews/T2-round2, GOWORK=off:
+go run ./cmd/attack -mode channels
+go run ./cmd/attack -mode plaus
+go run ./cmd/attack -mode candidate
+go run ./cmd/attack -mode flaky
+go run ./cmd/attack -mode tworuns
+go run ./cmd/attack -mode pgequiv

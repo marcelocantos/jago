@@ -1,0 +1,14 @@
+# Review stand. GET /accounts/{id} reimplemented in Go with pgx.
+# No driver housekeeping is copied from pgjdbc.
+name: ledger-review-pgx-account
+command:
+  - ${env:JAGO_REVIEW_BIN}/candidate
+  - -listen
+  - ${HTTP_ADDR}
+  - -db
+  - ${DB_URL}
+ready:
+  http: /
+  timeout: 30s
+stop:
+  timeout: 10s

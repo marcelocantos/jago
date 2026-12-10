@@ -1,0 +1,14 @@
+{
+  "runs": [
+    {
+      "exit": 0,
+      "n": 0,
+      "stderrTail": "jago-oracle: starting postgres:16\njago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6\njago-oracle: get-account                        4.6s ok\njago-oracle: transfer-ok                        4.9s ok\njago-oracle: recorded 2 cases to /Volumes/Storage/worktrees/jago-review-t2r2-tworuns-0/ref\n"
+    },
+    {
+      "exit": 0,
+      "n": 1,
+      "stderrTail": "jago-oracle: starting postgres:16\njago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6\njago-oracle: get-account                        4.7s ok\njago-oracle: transfer-ok                        4.9s ok\njago-oracle: recorded 2 cases to /Volumes/Storage/worktrees/jago-review-t2r2-tworuns-1/ref\n"
+    }
+  ]
+}

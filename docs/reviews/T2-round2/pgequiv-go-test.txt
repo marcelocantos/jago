@@ -1,0 +1,5 @@
+=== RUN   TestReviewEquivalenceGaps
+    proxy_test.go:411: wrote /Users/marcelo/work/github.com/marcelocantos/jago/docs/reviews/T2-round2/pgequiv-diff.txt
+--- PASS: TestReviewEquivalenceGaps (2.40s)
+PASS
+ok  	github.com/marcelocantos/jago/oracle/internal/pgwire	2.712s

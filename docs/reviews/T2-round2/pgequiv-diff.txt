@@ -1,0 +1,253 @@
+pgjdbc transactions 27, pgx transactions 27, equal true
+
+[
+  {
+    "Implicit": true,
+    "Outcome": "commit",
+    "Isolation": "read committed",
+    "ReadOnly": false,
+    "Statements": [
+      "write | INSERT INTO extra (id, big, txt, vc, num, flag, ts, lts, d, u, b, f, ai, at, iv, j) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16) | [\"int:1\",\"null\",\"null\",\"null\",\"null\",\"null\",\"null\",\"null\",\"null\",\"null\",\"null\",\"null\",\"null\",\"null\",\"null\",\"null\"] | INSERT 0 1"
+    ]
+  },
+  {
+    "Implicit": true,
+    "Outcome": "commit",
+    "Isolation": "read committed",
+    "ReadOnly": false,
+    "Statements": [
+      "write | INSERT INTO extra (id, txt) VALUES ($1, $2) | [\"int:2\",\"text:héllo 😀 café — 中文 \\\\ ' \\n\"] | INSERT 0 1"
+    ]
+  },
+  {
+    "Implicit": true,
+    "Outcome": "commit",
+    "Isolation": "read committed",
+    "ReadOnly": false,
+    "Statements": [
+      "write | INSERT INTO extra (id, num) VALUES ($1, $2) | [\"int:3\",\"num:100.00\"] | INSERT 0 1"
+    ]
+  },
+  {
+    "Implicit": true,
+    "Outcome": "commit",
+    "Isolation": "read committed",
+    "ReadOnly": false,
+    "Statements": [
+      "write | INSERT INTO extra (id, num) VALUES ($1, $2) | [\"int:4\",\"num:100\"] | INSERT 0 1"
+    ]
+  },
+  {
+    "Implicit": true,
+    "Outcome": "commit",
+    "Isolation": "read committed",
+    "ReadOnly": false,
+    "Statements": [
+      "write | INSERT INTO extra (id, num) VALUES ($1, $2) | [\"int:5\",\"num:NaN\"] | INSERT 0 1"
+    ]
+  },
+  {
+    "Implicit": true,
+    "Outcome": "commit",
+    "Isolation": "read committed",
+    "ReadOnly": false,
+    "Statements": [
+      "write | INSERT INTO extra (id, ts) VALUES ($1, $2) | [\"int:6\",\"tstz:2026-12-09T11:00:00Z\"] | INSERT 0 1"
+    ]
+  },
+  {
+    "Implicit": true,
+    "Outcome": "commit",
+    "Isolation": "read committed",
+    "ReadOnly": false,
+    "Statements": [
+      "write | INSERT INTO extra (id, ts) VALUES ($1, $2) | [\"int:7\",\"tstz:infinity\"] | INSERT 0 1"
+    ]
+  },
+  {
+    "Implicit": true,
+    "Outcome": "commit",
+    "Isolation": "read committed",
+    "ReadOnly": false,
+    "Statements": [
+      "write | INSERT INTO extra (id, lts) VALUES ($1, $2) | [\"int:8\",\"ts:2026-06-15T23:30:00.25\"] | INSERT 0 1"
+    ]
+  },
+  {
+    "Implicit": true,
+    "Outcome": "commit",
+    "Isolation": "read committed",
+    "ReadOnly": false,
+    "Statements": [
+      "write | INSERT INTO extra (id, lts) VALUES ($1, $2) | [\"int:9\",\"ts:infinity\"] | INSERT 0 1"
+    ]
+  },
+  {
+    "Implicit": true,
+    "Outcome": "commit",
+    "Isolation": "read committed",
+    "ReadOnly": false,
+    "Statements": [
+      "write | INSERT INTO extra (id, d) VALUES ($1, $2) | [\"int:10\",\"date:2026-12-10\"] | INSERT 0 1"
+    ]
+  },
+  {
+    "Implicit": true,
+    "Outcome": "commit",
+    "Isolation": "read committed",
+    "ReadOnly": false,
+    "Statements": [
+      "write | INSERT INTO extra (id, d) VALUES ($1, $2) | [\"int:11\",\"date:infinity\"] | INSERT 0 1"
+    ]
+  },
+  {
+    "Implicit": true,
+    "Outcome": "commit",
+    "Isolation": "read committed",
+    "ReadOnly": false,
+    "Statements": [
+      "write | INSERT INTO extra (id, u) VALUES ($1, $2) | [\"int:40\",\"uuid:6ba7b810-9dad-11d1-80b4-00c04fd430c8\"] | INSERT 0 1"
+    ]
+  },
+  {
+    "Implicit": true,
+    "Outcome": "commit",
+    "Isolation": "read committed",
+    "ReadOnly": false,
+    "Statements": [
+      "write | INSERT INTO extra (id, b, flag) VALUES ($1, $2, $3) | [\"int:12\",\"bytes:\",\"bool:false\"] | INSERT 0 1"
+    ]
+  },
+  {
+    "Implicit": true,
+    "Outcome": "commit",
+    "Isolation": "read committed",
+    "ReadOnly": false,
+    "Statements": [
+      "write | INSERT INTO extra (id, b, flag) VALUES ($1, $2, $3) | [\"int:13\",\"bytes:00ff00\",\"bool:true\"] | INSERT 0 1"
+    ]
+  },
+  {
+    "Implicit": true,
+    "Outcome": "commit",
+    "Isolation": "read committed",
+    "ReadOnly": false,
+    "Statements": [
+      "write | INSERT INTO extra (id, ai) VALUES ($1, $2) | [\"int:15\",\"array:[\\\"int:1\\\",\\\"null\\\",\\\"int:3\\\"]\"] | INSERT 0 1"
+    ]
+  },
+  {
+    "Implicit": true,
+    "Outcome": "commit",
+    "Isolation": "read committed",
+    "ReadOnly": false,
+    "Statements": [
+      "write | INSERT INTO extra (id, at) VALUES ($1, $2) | [\"int:16\",\"array:[\\\"text:héllo\\\",\\\"null\\\",\\\"text:😀\\\"]\"] | INSERT 0 1"
+    ]
+  },
+  {
+    "Implicit": true,
+    "Outcome": "commit",
+    "Isolation": "read committed",
+    "ReadOnly": false,
+    "Statements": [
+      "write | INSERT INTO extra (id, iv) VALUES ($1, $2) | [\"int:17\",\"interval:14mon3d14400000000us\"] | INSERT 0 1"
+    ]
+  },
+  {
+    "Implicit": true,
+    "Outcome": "commit",
+    "Isolation": "read committed",
+    "ReadOnly": false,
+    "Statements": [
+      "write | INSERT INTO extra (id, j) VALUES ($1, $2) | [\"int:18\",\"json:{\\\"a\\\":1,\\\"b\\\":null}\"] | INSERT 0 1"
+    ]
+  },
+  {
+    "Implicit": true,
+    "Outcome": "commit",
+    "Isolation": "read committed",
+    "ReadOnly": false,
+    "Statements": [
+      "write | INSERT INTO extra (id, f) VALUES ($1, $2) | [\"int:22\",\"float:NaN\"] | INSERT 0 1"
+    ]
+  },
+  {
+    "Implicit": true,
+    "Outcome": "commit",
+    "Isolation": "read committed",
+    "ReadOnly": false,
+    "Statements": [
+      "write | INSERT INTO extra (id, f) VALUES ($1, $2) | [\"int:23\",\"float:Infinity\"] | INSERT 0 1"
+    ]
+  },
+  {
+    "Implicit": true,
+    "Outcome": "commit",
+    "Isolation": "read committed",
+    "ReadOnly": false,
+    "Statements": [
+      "write | INSERT INTO extra (id, f) VALUES ($1, $2) | [\"int:24\",\"float:-Infinity\"] | INSERT 0 1"
+    ]
+  },
+  {
+    "Implicit": true,
+    "Outcome": "commit",
+    "Isolation": "read committed",
+    "ReadOnly": false,
+    "Statements": [
+      "write | INSERT INTO extra (id, txt) VALUES ($1, $2) | [\"int:20\",\"text:first\"] | INSERT 0 1"
+    ]
+  },
+  {
+    "Implicit": true,
+    "Outcome": "commit",
+    "Isolation": "read committed",
+    "ReadOnly": false,
+    "Statements": [
+      "write | INSERT INTO extra (id, txt) VALUES ($1, $2) | [\"int:21\",\"null\"] | INSERT 0 1"
+    ]
+  },
+  {
+    "Implicit": false,
+    "Outcome": "commit",
+    "Isolation": "read committed",
+    "ReadOnly": false,
+    "Statements": [
+      "write | INSERT INTO extra (id, txt) VALUES ($1, $2) | [\"int:30\",\"text:batch 30\"] | INSERT 0 1",
+      "write | INSERT INTO extra (id, txt) VALUES ($1, $2) | [\"int:31\",\"text:batch 31\"] | INSERT 0 1",
+      "write | INSERT INTO extra (id, txt) VALUES ($1, $2) | [\"int:32\",\"text:batch 32\"] | INSERT 0 1"
+    ]
+  },
+  {
+    "Implicit": false,
+    "Outcome": "commit",
+    "Isolation": "read committed",
+    "ReadOnly": false,
+    "Statements": [
+      "read | DECLARE review_c CURSOR FOR SELECT id FROM extra ORDER BY id | null | DECLARE CURSOR",
+      "read | FETCH 2 FROM review_c | null | FETCH 2",
+      "read | FETCH 2 FROM review_c | null | FETCH 2",
+      "read | CLOSE review_c | null | CLOSE CURSOR"
+    ]
+  },
+  {
+    "Implicit": false,
+    "Outcome": "commit",
+    "Isolation": "read committed",
+    "ReadOnly": false,
+    "Statements": [
+      "read | SELECT id FROM extra ORDER BY id | null | SELECT 26"
+    ]
+  },
+  {
+    "Implicit": true,
+    "Outcome": "commit",
+    "Isolation": "read committed",
+    "ReadOnly": false,
+    "Statements": [
+      "write | INSERT INTO extra (id, txt) VALUES (50, 'multi-a') | null | INSERT 0 1",
+      "write | INSERT INTO extra (id, txt) VALUES (51, 'multi-b') | null | INSERT 0 1"
+    ]
+  }
+]

@@ -1,0 +1,334 @@
+{
+  "candidateSQL": {
+    "housekeeping": [
+      {
+        "kind": "housekeeping",
+        "params": null,
+        "sql": "-- ping",
+        "tags": [
+          ""
+        ]
+      }
+    ],
+    "http": [
+      {
+        "body": {
+          "kind": "json",
+          "value": {
+            "balance": 100.00,
+            "id": "a1",
+            "owner": "alice",
+            "updatedAt": "2026-01-01T00:00:00Z"
+          }
+        },
+        "headers": {
+          "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
+          "Content-Length": "79",
+          "Content-Type": "application/json",
+          "Date": "Thu, 10 Dec 2026 05:07:44 GMT",
+          "Expires": "0",
+          "Pragma": "no-cache",
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "DENY",
+          "X-Xss-Protection": "0"
+        },
+        "status": 200
+      },
+      {
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "account_not_found",
+            "message": "account b1 not found"
+          }
+        },
+        "headers": {
+          "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
+          "Content-Length": "62",
+          "Content-Type": "application/json",
+          "Date": "Thu, 10 Dec 2026 05:07:44 GMT",
+          "Expires": "0",
+          "Pragma": "no-cache",
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "DENY",
+          "X-Xss-Protection": "0"
+        },
+        "status": 404
+      },
+      {
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "account_not_found",
+            "message": "account zz not found"
+          }
+        },
+        "headers": {
+          "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
+          "Content-Length": "62",
+          "Content-Type": "application/json",
+          "Date": "Thu, 10 Dec 2026 05:07:44 GMT",
+          "Expires": "0",
+          "Pragma": "no-cache",
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "DENY",
+          "X-Xss-Protection": "0"
+        },
+        "status": 404
+      }
+    ],
+    "sql": [
+      {
+        "kind": "read",
+        "params": [
+          "text:t1",
+          "text:a1"
+        ],
+        "sql": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id = $2",
+        "tags": [
+          "SELECT 1"
+        ]
+      },
+      {
+        "kind": "read",
+        "params": [
+          "text:t1",
+          "text:b1"
+        ],
+        "sql": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id = $2",
+        "tags": [
+          "SELECT 0"
+        ]
+      },
+      {
+        "kind": "read",
+        "params": [
+          "text:t1",
+          "text:zz"
+        ],
+        "sql": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id = $2",
+        "tags": [
+          "SELECT 0"
+        ]
+      }
+    ],
+    "tx": [
+      {
+        "implicit": true,
+        "isolation": "read committed",
+        "outcome": "commit",
+        "readOnly": null,
+        "statements": 1
+      },
+      {
+        "implicit": true,
+        "isolation": "read committed",
+        "outcome": "commit",
+        "readOnly": null,
+        "statements": 1
+      },
+      {
+        "implicit": true,
+        "isolation": "read committed",
+        "outcome": "commit",
+        "readOnly": null,
+        "statements": 1
+      }
+    ]
+  },
+  "referenceSQL": {
+    "housekeeping": [
+      {
+        "kind": "housekeeping",
+        "params": null,
+        "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+        "tags": [
+          "SET"
+        ]
+      },
+      {
+        "kind": "housekeeping",
+        "params": null,
+        "sql": "",
+        "tags": [
+          ""
+        ]
+      },
+      {
+        "kind": "housekeeping",
+        "params": null,
+        "sql": "SHOW TRANSACTION ISOLATION LEVEL",
+        "tags": [
+          "SHOW"
+        ]
+      }
+    ],
+    "http": [
+      {
+        "body": {
+          "kind": "json",
+          "value": {
+            "balance": 100.00,
+            "id": "a1",
+            "owner": "alice",
+            "updatedAt": "2026-01-01T00:00:00Z"
+          }
+        },
+        "headers": {
+          "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
+          "Content-Type": "application/json",
+          "Date": "Thu, 10 Dec 2026 05:07:07 GMT",
+          "Expires": "0",
+          "Pragma": "no-cache",
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "DENY",
+          "X-Xss-Protection": "0"
+        },
+        "status": 200
+      },
+      {
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "account_not_found",
+            "message": "account b1 not found"
+          }
+        },
+        "headers": {
+          "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
+          "Content-Type": "application/json",
+          "Date": "Thu, 10 Dec 2026 05:07:07 GMT",
+          "Expires": "0",
+          "Pragma": "no-cache",
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "DENY",
+          "X-Xss-Protection": "0"
+        },
+        "status": 404
+      },
+      {
+        "body": {
+          "kind": "json",
+          "value": {
+            "error": "account_not_found",
+            "message": "account zz not found"
+          }
+        },
+        "headers": {
+          "Cache-Control": "no-cache, no-store, max-age=0, must-revalidate",
+          "Content-Type": "application/json",
+          "Date": "Thu, 10 Dec 2026 05:07:07 GMT",
+          "Expires": "0",
+          "Pragma": "no-cache",
+          "X-Content-Type-Options": "nosniff",
+          "X-Frame-Options": "DENY",
+          "X-Xss-Protection": "0"
+        },
+        "status": 404
+      }
+    ],
+    "sql": [
+      {
+        "kind": "read",
+        "params": [
+          "text:t1",
+          "text:a1"
+        ],
+        "sql": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id = $2",
+        "tags": [
+          "SELECT 1"
+        ]
+      },
+      {
+        "kind": "read",
+        "params": [
+          "text:t1",
+          "text:b1"
+        ],
+        "sql": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id = $2",
+        "tags": [
+          "SELECT 0"
+        ]
+      },
+      {
+        "kind": "read",
+        "params": [
+          "text:t1",
+          "text:zz"
+        ],
+        "sql": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id = $2",
+        "tags": [
+          "SELECT 0"
+        ]
+      }
+    ],
+    "tx": [
+      {
+        "implicit": true,
+        "isolation": "read committed",
+        "outcome": "commit",
+        "readOnly": null,
+        "statements": 1
+      },
+      {
+        "implicit": true,
+        "isolation": "read committed",
+        "outcome": "commit",
+        "readOnly": null,
+        "statements": 1
+      },
+      {
+        "implicit": true,
+        "isolation": "read committed",
+        "outcome": "commit",
+        "readOnly": null,
+        "statements": 1
+      }
+    ]
+  },
+  "replay": {
+    "diffs": [
+      {
+        "case": "get-account",
+        "differences": null,
+        "error": null,
+        "info": [
+          {
+            "actual": "",
+            "channel": "sql",
+            "expected": "Australia/Melbourne",
+            "note": "connection start-up setting (information only; the SQL a setting changes is compared)",
+            "path": "/session/TimeZone"
+          },
+          {
+            "actual": "",
+            "channel": "sql",
+            "expected": "ISO",
+            "note": "connection start-up setting (information only; the SQL a setting changes is compared)",
+            "path": "/session/DateStyle"
+          },
+          {
+            "actual": "",
+            "channel": "sql",
+            "expected": "UTF8",
+            "note": "connection start-up setting (information only; the SQL a setting changes is compared)",
+            "path": "/session/client_encoding"
+          }
+        ],
+        "infoCount": 3,
+        "lenient": [
+          "3 driver housekeeping statements not compared"
+        ],
+        "operation": "GET /accounts/{id}",
+        "result": "pass"
+      }
+    ],
+    "errors": 0,
+    "exit": 0,
+    "failed": 0,
+    "passed": 1,
+    "result": "pass",
+    "stand": "stand-pgx-account.yaml",
+    "stderrTail": "jago-oracle: starting postgres:16\njago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6\njago-oracle: get-account                        2.6s ok\njago-oracle: candidate recorded in 9s → /Volumes/Storage/worktrees/jago-review-t2r2-candidate/pgx.json.recording\nsuite ledger\n  reference ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2r2-candidate/ref)\n  candidate ledger-review-pgx-account (/Volumes/Storage/worktrees/jago-review-t2r2-candidate/pgx.json.recording)\nPASS  get-account [GET /accounts/{id}]\n      not checked: 3 driver housekeeping statements not compared\nresult: PASS (1 passed, 0 failed, 0 errors)\n"
+  }
+}

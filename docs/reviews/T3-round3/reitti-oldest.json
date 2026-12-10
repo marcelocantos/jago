@@ -1,0 +1,12 @@
+{
+  "service": "reitti-oldest",
+  "pin": "9339a14048cecf116d2ce90116140c1f14debcbf",
+  "clone": "PASS",
+  "build": "PASS",
+  "jar": "PASS",
+  "dependencies": "PASS",
+  "boot": "PASS",
+  "ready": "PASS 200",
+  "error": "",
+  "remapped": {}
+}

@@ -1,0 +1,654 @@
+[
+  {
+    "name": "arr_aslist_writethrough",
+    "outcome": "MISMATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "detail": "line 1:\n  jvm: \"after list.set: arr=[a, B, c] list=[a, B, c]\"\n  go:  \"after list.set: arr=[a, b, c] list=[a, B, c]\"\nline 2:\n  jvm: \"after arr[2]=: arr=[a, B, C] list=[a, B, C]\"\n  go:  \"after arr[2]=: arr=[a, b, C] list=[a, B, c]\"\n",
+    "jvm_duration": "62ms",
+    "go_duration": "287ms"
+  },
+  {
+    "name": "arr_covariance_leak",
+    "outcome": "MISMATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "detail": "line 1:\n  jvm: \"after varargs mutate: s1[0]=changed\"\n  go:  \"after varargs mutate: s1[0]=orig\"\nline 3:\n  jvm: \"write-through via Object[]: s2[0]=mutated\"\n  go:  \"write-through via Object[]: s2[0]=hello\"\nline 4:\n  jvm: \"ArrayStoreException: ArrayStoreException\"\n  go:  \"NO ArrayStoreException! oa[1]=99 s2[1]=world\"\n",
+    "jvm_duration": "35ms",
+    "go_duration": "282ms"
+  },
+  {
+    "name": "arr_multidim_clone",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "47ms",
+    "go_duration": "333ms"
+  },
+  {
+    "name": "arr_sort_stability",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "35ms",
+    "go_duration": "309ms"
+  },
+  {
+    "name": "bd_divide_scale_strings",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "61ms",
+    "go_duration": "256ms"
+  },
+  {
+    "name": "bd_eq_cmp_ctor",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/bd_eq_cmp_ctor/Main.java:34: unmodelled-member: constructor java.math.BigDecimal(Ljava/lang/String;Ljava/math/MathContext;)V has no pack model entry (method=cases/bd_eq_cmp_ctor/Main.main([Ljava/lang/String;)V)",
+      "cases/bd_eq_cmp_ctor/Main.java:35: unmodelled-member: constructor java.math.BigDecimal(Ljava/lang/String;Ljava/math/MathContext;)V has no pack model entry (method=cases/bd_eq_cmp_ctor/Main.main([Ljava/lang/String;)V)"
+    ],
+    "not_emitted": [
+      "cases/bd_eq_cmp_ctor/Main.main([Ljava/lang/String;)V"
+    ],
+    "jvm_duration": "57ms"
+  },
+  {
+    "name": "bd_rounding_modes",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "37ms",
+    "go_duration": "272ms"
+  },
+  {
+    "name": "bi_arithmetic_edge",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/bi_arithmetic_edge/Main.java:14: unmodelled-member: method java.math.BigInteger.divideAndRemainder(Ljava/math/BigInteger;)[Ljava/math/BigInteger; has no pack model entry (method=cases/bi_arithmetic_edge/Main.main([Ljava/lang/String;)V)",
+      "cases/bi_arithmetic_edge/Main.java:31: unmodelled-member: method java.math.BigInteger.modInverse(Ljava/math/BigInteger;)Ljava/math/BigInteger; has no pack model entry (method=cases/bi_arithmetic_edge/Main.main([Ljava/lang/String;)V)",
+      "cases/bi_arithmetic_edge/Main.java:43: unmodelled-member: method java.math.BigInteger.bitCount()I has no pack model entry (method=cases/bi_arithmetic_edge/Main.main([Ljava/lang/String;)V)",
+      "cases/bi_arithmetic_edge/Main.java:44: unmodelled-member: method java.math.BigInteger.not()Ljava/math/BigInteger; has no pack model entry (method=cases/bi_arithmetic_edge/Main.main([Ljava/lang/String;)V)",
+      "cases/bi_arithmetic_edge/Main.java:45: unmodelled-member: method java.math.BigInteger.toByteArray()[B has no pack model entry (method=cases/bi_arithmetic_edge/Main.main([Ljava/lang/String;)V)",
+      "cases/bi_arithmetic_edge/Main.java:51: unmodelled-member: method java.math.BigInteger.and(Ljava/math/BigInteger;)Ljava/math/BigInteger; has no pack model entry (method=cases/bi_arithmetic_edge/Main.main([Ljava/lang/String;)V)",
+      "cases/bi_arithmetic_edge/Main.java:51: unmodelled-member: method java.math.BigInteger.or(Ljava/math/BigInteger;)Ljava/math/BigInteger; has no pack model entry (method=cases/bi_arithmetic_edge/Main.main([Ljava/lang/String;)V)",
+      "cases/bi_arithmetic_edge/Main.java:51: unmodelled-member: method java.math.BigInteger.xor(Ljava/math/BigInteger;)Ljava/math/BigInteger; has no pack model entry (method=cases/bi_arithmetic_edge/Main.main([Ljava/lang/String;)V)",
+      "cases/bi_arithmetic_edge/Main.java:52: unmodelled-member: method java.math.BigInteger.testBit(I)Z has no pack model entry (method=cases/bi_arithmetic_edge/Main.main([Ljava/lang/String;)V)",
+      "cases/bi_arithmetic_edge/Main.java:53: unmodelled-member: method java.math.BigInteger.setBit(I)Ljava/math/BigInteger; has no pack model entry (method=cases/bi_arithmetic_edge/Main.main([Ljava/lang/String;)V)",
+      "cases/bi_arithmetic_edge/Main.java:57: unmodelled-member: constructor java.math.BigInteger(I[B)V has no pack model entry (method=cases/bi_arithmetic_edge/Main.main([Ljava/lang/String;)V)"
+    ],
+    "not_emitted": [
+      "cases/bi_arithmetic_edge/Main.main([Ljava/lang/String;)V"
+    ],
+    "jvm_duration": "50ms"
+  },
+  {
+    "name": "char_supplementary",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/char_supplementary/Main.java:22: unmodelled-member: method java.lang.Character.isSpaceChar(I)Z has no pack model entry (method=cases/char_supplementary/Main.main([Ljava/lang/String;)V)",
+      "cases/char_supplementary/Main.java:28: unmodelled-member: method java.lang.Character.digit(II)I has no pack model entry (method=cases/char_supplementary/Main.main([Ljava/lang/String;)V)",
+      "cases/char_supplementary/Main.java:38: unmodelled-member: method java.lang.Character.isSurrogatePair(CC)Z has no pack model entry (method=cases/char_supplementary/Main.main([Ljava/lang/String;)V)",
+      "cases/char_supplementary/Main.java:39: unmodelled-member: method java.lang.Character.toCodePoint(CC)I has no pack model entry (method=cases/char_supplementary/Main.main([Ljava/lang/String;)V)"
+    ],
+    "not_emitted": [
+      "cases/char_supplementary/Main.main([Ljava/lang/String;)V"
+    ],
+    "jvm_duration": "44ms"
+  },
+  {
+    "name": "col_array_deque",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "48ms",
+    "go_duration": "278ms"
+  },
+  {
+    "name": "col_collectors",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "62ms",
+    "go_duration": "261ms"
+  },
+  {
+    "name": "col_hashmap_order",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "51ms",
+    "go_duration": "265ms"
+  },
+  {
+    "name": "col_immutable_of",
+    "outcome": "MATCH",
+    "jvm_exit": 1,
+    "go_exit": 1,
+    "jvm_duration": "42ms",
+    "go_duration": "259ms"
+  },
+  {
+    "name": "col_iterators_views",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "41ms",
+    "go_duration": "264ms"
+  },
+  {
+    "name": "col_linked_hashmap",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/col_linked_hashmap/Main.java:19: unmodelled-member: constructor java.util.LinkedHashMap(IFZ)V has no pack model entry (method=cases/col_linked_hashmap/Main.main([Ljava/lang/String;)V)"
+    ],
+    "not_emitted": [
+      "cases/col_linked_hashmap/Main.main([Ljava/lang/String;)V"
+    ],
+    "jvm_duration": "53ms"
+  },
+  {
+    "name": "col_map_compute_merge",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "52ms",
+    "go_duration": "254ms"
+  },
+  {
+    "name": "col_priority_queue",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/col_priority_queue/Main.java:7: unmodelled-member: constructor java.util.PriorityQueue()V has no pack model entry (method=cases/col_priority_queue/Main.main([Ljava/lang/String;)V)",
+      "cases/col_priority_queue/Main.java:7: unmodelled-type: type java.util.PriorityQueue has no pack model entry with a Go type (method=cases/col_priority_queue/Main.main([Ljava/lang/String;)V)",
+      "cases/col_priority_queue/Main.java:8: unmodelled-member: method java.util.PriorityQueue.add(Ljava/lang/Object;)Z has no pack model entry (method=cases/col_priority_queue/Main.main([Ljava/lang/String;)V)",
+      "cases/col_priority_queue/Main.java:9: unmodelled-member: method java.util.PriorityQueue.add(Ljava/lang/Object;)Z has no pack model entry (method=cases/col_priority_queue/Main.main([Ljava/lang/String;)V)",
+      "cases/col_priority_queue/Main.java:10: unmodelled-member: method java.util.PriorityQueue.add(Ljava/lang/Object;)Z has no pack model entry (method=cases/col_priority_queue/Main.main([Ljava/lang/String;)V)",
+      "cases/col_priority_queue/Main.java:11: unmodelled-member: method java.util.PriorityQueue.add(Ljava/lang/Object;)Z has no pack model entry (method=cases/col_priority_queue/Main.main([Ljava/lang/String;)V)",
+      "cases/col_priority_queue/Main.java:13: unmodelled-member: method java.util.PriorityQueue.poll()Ljava/lang/Object; has no pack model entry (method=cases/col_priority_queue/Main.main([Ljava/lang/String;)V)",
+      "cases/col_priority_queue/Main.java:13: unmodelled-type: type java.util.PriorityQueue has no pack model entry with a Go type (method=cases/col_priority_queue/Main.main([Ljava/lang/String;)V)",
+      "cases/col_priority_queue/Main.java:16: unmodelled-member: constructor java.util.PriorityQueue(Ljava/util/Comparator;)V has no pack model entry (method=cases/col_priority_queue/Main.main([Ljava/lang/String;)V)",
+      "cases/col_priority_queue/Main.java:16: unmodelled-type: type java.util.PriorityQueue has no pack model entry with a Go type (method=cases/col_priority_queue/Main.main([Ljava/lang/String;)V)",
+      "cases/col_priority_queue/Main.java:17: unmodelled-member: method java.util.PriorityQueue.add(Ljava/lang/Object;)Z has no pack model entry (method=cases/col_priority_queue/Main.main([Ljava/lang/String;)V)",
+      "cases/col_priority_queue/Main.java:18: unmodelled-member: method java.util.PriorityQueue.peek()Ljava/lang/Object; has no pack model entry (method=cases/col_priority_queue/Main.main([Ljava/lang/String;)V)",
+      "cases/col_priority_queue/Main.java:18: unmodelled-member: method java.util.PriorityQueue.poll()Ljava/lang/Object; has no pack model entry (method=cases/col_priority_queue/Main.main([Ljava/lang/String;)V)",
+      "cases/col_priority_queue/Main.java:21: unmodelled-member: method java.util.PriorityQueue.add(Ljava/lang/Object;)Z has no pack model entry (method=cases/col_priority_queue/Main.main([Ljava/lang/String;)V)"
+    ],
+    "not_emitted": [
+      "cases/col_priority_queue/Main.main([Ljava/lang/String;)V"
+    ],
+    "jvm_duration": "35ms"
+  },
+  {
+    "name": "col_streams_ops",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "46ms",
+    "go_duration": "267ms"
+  },
+  {
+    "name": "col_treemap_nav",
+    "outcome": "MISMATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "detail": "line 9:\n  jvm: \"after sub.put(25): tm={10=ten, 20=twenty, 25=twenty-five, 30=thirty, 40=forty, 50=fifty}\"\n  go:  \"after sub.put(25): tm={10=ten, 20=twenty, 30=thirty, 40=forty, 50=fifty}\"\nline 12:\n  jvm: \"pollFirst=10=ten pollLast=50=fifty rem={20=twenty, 25=twenty-five, 30=thirty, 40=forty}\"\n  go:  \"pollFirst=10=ten pollLast=50=fifty rem={20=twenty, 30=thirty, 40=forty}\"\n",
+    "jvm_duration": "37ms",
+    "go_duration": "255ms"
+  },
+  {
+    "name": "conc_atomics_chm_latch",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "51ms",
+    "go_duration": "258ms"
+  },
+  {
+    "name": "conc_completable_future",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "57ms",
+    "go_duration": "258ms"
+  },
+  {
+    "name": "conc_executor_future",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "79ms",
+    "go_duration": "277ms"
+  },
+  {
+    "name": "conc_sync_wait_notify",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "34ms",
+    "go_duration": "259ms"
+  },
+  {
+    "name": "conc_threadlocal_interrupt",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "68ms",
+    "go_duration": "262ms"
+  },
+  {
+    "name": "exc_catch_hierarchy",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "37ms",
+    "go_duration": "259ms"
+  },
+  {
+    "name": "exc_custom_chains",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "39ms",
+    "go_duration": "265ms"
+  },
+  {
+    "name": "exc_finally_override",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "44ms",
+    "go_duration": "250ms"
+  },
+  {
+    "name": "exc_nested_suppressed",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "39ms",
+    "go_duration": "257ms"
+  },
+  {
+    "name": "exc_npe_eval_order",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "44ms",
+    "go_duration": "264ms"
+  },
+  {
+    "name": "exc_static_init_fail",
+    "outcome": "MISMATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "detail": "line 2:\n  jvm: \"second: java.lang.NoClassDefFoundError hasCause=true\"\n  go:  \"second: java.lang.NoClassDefFoundError hasCause=false\"\n",
+    "jvm_duration": "35ms",
+    "go_duration": "251ms"
+  },
+  {
+    "name": "exc_try_in_loop_lambda",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "37ms",
+    "go_duration": "272ms"
+  },
+  {
+    "name": "exc_uncaught_exit",
+    "outcome": "MATCH",
+    "jvm_exit": 1,
+    "go_exit": 1,
+    "jvm_duration": "26ms",
+    "go_duration": "256ms"
+  },
+  {
+    "name": "fp_math_round_sums",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "64ms",
+    "go_duration": "273ms"
+  },
+  {
+    "name": "fp_nan_semantics",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "58ms",
+    "go_duration": "254ms"
+  },
+  {
+    "name": "fp_neg_zero",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/fp_neg_zero/Main.java:15: unmodelled-member: method java.lang.Float.hashCode(F)I has no pack model entry (method=cases/fp_neg_zero/Main.main([Ljava/lang/String;)V)"
+    ],
+    "not_emitted": [
+      "cases/fp_neg_zero/Main.main([Ljava/lang/String;)V"
+    ],
+    "jvm_duration": "49ms"
+  },
+  {
+    "name": "fp_printf_rounding",
+    "outcome": "MISMATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "detail": "line 15:\n  jvm: \"s=NaN |%f=NaN |%e=NaN |%E=NAN |%g=NaN |%G=NAN\"\n  go:  \"s=NaN |%f=NaN |%e=NaN |%E=NaN |%g=NaN |%G=NaN\"\nline 16:\n  jvm: \"s=Infinity |%f=Infinity |%e=Infinity |%E=INFINITY |%g=Infinity |%G=INFINITY\"\n  go:  \"s=Infinity |%f=Infinity |%e=Infinity |%E=Infinity |%g=Infinity |%G=Infinity\"\nline 17:\n  jvm: \"s=-Infinity |%f=-Infinity |%e=-Infinity |%E=-INFINITY |%g=-Infinity |%G=-INFINITY\"\n  go:  \"s=-Infinity |%f=-Infinity |%e=-Infinity |%E=-Infinity |%g=-Infinity |%G=-Infinity\"\n",
+    "jvm_duration": "51ms",
+    "go_duration": "307ms"
+  },
+  {
+    "name": "fp_tostring_magnitudes",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "34ms",
+    "go_duration": "264ms"
+  },
+  {
+    "name": "int_cache_identity",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "41ms",
+    "go_duration": "258ms"
+  },
+  {
+    "name": "int_compound_narrow",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "39ms",
+    "go_duration": "267ms"
+  },
+  {
+    "name": "int_div_rem_edge",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "53ms",
+    "go_duration": "273ms"
+  },
+  {
+    "name": "int_math_radix",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "63ms",
+    "go_duration": "241ms"
+  },
+  {
+    "name": "int_shifts_mixing",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "57ms",
+    "go_duration": "265ms"
+  },
+  {
+    "name": "obj_enums_advanced",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/obj_enums_advanced/Main.java:61: unmodelled-member: method java.util.EnumMap.put(Ljava/lang/Enum;Ljava/lang/Object;)Ljava/lang/Object; has no pack model entry (method=cases/obj_enums_advanced/Main.main([Ljava/lang/String;)V)",
+      "cases/obj_enums_advanced/Main.java:62: unmodelled-member: method java.util.EnumMap.put(Ljava/lang/Enum;Ljava/lang/Object;)Ljava/lang/Object; has no pack model entry (method=cases/obj_enums_advanced/Main.main([Ljava/lang/String;)V)",
+      "cases/obj_enums_advanced/Main.java:63: unmodelled-member: method java.util.EnumMap.put(Ljava/lang/Enum;Ljava/lang/Object;)Ljava/lang/Object; has no pack model entry (method=cases/obj_enums_advanced/Main.main([Ljava/lang/String;)V)"
+    ],
+    "not_emitted": [
+      "cases/obj_enums_advanced/Main.main([Ljava/lang/String;)V"
+    ],
+    "jvm_duration": "46ms"
+  },
+  {
+    "name": "obj_eq_hash_tostring",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "45ms",
+    "go_duration": "260ms"
+  },
+  {
+    "name": "obj_generics_erasure",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "51ms",
+    "go_duration": "268ms"
+  },
+  {
+    "name": "obj_init_order_inherit",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "50ms",
+    "go_duration": "723ms"
+  },
+  {
+    "name": "obj_inner_anon_capture",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "44ms",
+    "go_duration": "296ms"
+  },
+  {
+    "name": "obj_records_advanced",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "86ms",
+    "go_duration": "255ms"
+  },
+  {
+    "name": "obj_super_diamond",
+    "outcome": "BUILD_FAILURE",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "detail": "# jagoreview/cases/obj_super_diamond/app\ncases/obj_super_diamond/app/cases_obj_super_diamond__Main.go:133:64: in call to java.UpTo[Main_A], P (type Main_B) does not satisfy interface{comparable; java.Selfer} (missing method Self)\ncases/obj_super_diamond/app/cases_obj_super_diamond__Main.go:196:64: in call to java.UpTo[Main_A], P (type Main_C) does not satisfy interface{comparable; java.Selfer} (missing method Self)\n",
+    "jvm_duration": "50ms"
+  },
+  {
+    "name": "parse_int_long_edge",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "55ms",
+    "go_duration": "275ms"
+  },
+  {
+    "name": "prim_casts_all",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "51ms",
+    "go_duration": "266ms"
+  },
+  {
+    "name": "regex_backtrack_perf",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "46ms",
+    "go_duration": "279ms"
+  },
+  {
+    "name": "regex_flags_unicode",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "45ms",
+    "go_duration": "257ms"
+  },
+  {
+    "name": "regex_matcher_replace",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/regex_matcher_replace/Main.java:26: unmodelled-member: method java.util.regex.Matcher.useTransparentBounds(Z)Ljava/util/regex/Matcher; has no pack model entry (method=cases/regex_matcher_replace/Main.main([Ljava/lang/String;)V)",
+      "cases/regex_matcher_replace/Main.java:30: unmodelled-member: method java.util.regex.Matcher.useTransparentBounds(Z)Ljava/util/regex/Matcher; has no pack model entry (method=cases/regex_matcher_replace/Main.main([Ljava/lang/String;)V)"
+    ],
+    "not_emitted": [
+      "cases/regex_matcher_replace/Main.main([Ljava/lang/String;)V"
+    ],
+    "jvm_duration": "48ms"
+  },
+  {
+    "name": "regex_quantifiers_lookaround",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "41ms",
+    "go_duration": "251ms"
+  },
+  {
+    "name": "str_builder_surrogates",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/str_builder_surrogates/Main.java:11: unmodelled-member: method java.lang.StringBuilder.codePointAt(I)I has no pack model entry (method=cases/str_builder_surrogates/Main.main([Ljava/lang/String;)V)",
+      "cases/str_builder_surrogates/Main.java:12: unmodelled-member: method java.lang.StringBuilder.codePointAt(I)I has no pack model entry (method=cases/str_builder_surrogates/Main.main([Ljava/lang/String;)V)"
+    ],
+    "not_emitted": [
+      "cases/str_builder_surrogates/Main.main([Ljava/lang/String;)V"
+    ],
+    "jvm_duration": "68ms"
+  },
+  {
+    "name": "str_case_locale",
+    "outcome": "MISMATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "detail": "line 12:\n  jvm: \"ΟΣ-ΟΣ | up=ΟΣ-ΟΣ (len=5) | lo=οσ-ος (len=5)\"\n  go:  \"ΟΣ-ΟΣ | up=ΟΣ-ΟΣ (len=5) | lo=ος-ος (len=5)\"\nline 13:\n  jvm: \"ﬁle | up=FILE (len=4) | lo=ﬁle (len=3)\"\n  go:  \"ﬁle | up=ﬁLE (len=3) | lo=ﬁle (len=3)\"\n",
+    "jvm_duration": "47ms",
+    "go_duration": "257ms"
+  },
+  {
+    "name": "str_compare_hash",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "50ms",
+    "go_duration": "264ms"
+  },
+  {
+    "name": "str_format_flags",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "59ms",
+    "go_duration": "258ms"
+  },
+  {
+    "name": "str_identity_hidden",
+    "outcome": "MISMATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "detail": "line 1:\n  jvm: \"sameObj(lit, dyn1): false\"\n  go:  \"sameObj(lit, dyn1): true\"\nline 2:\n  jvm: \"sameObj(dyn1, dyn2): false\"\n  go:  \"sameObj(dyn1, dyn2): true\"\nline 3:\n  jvm: \"diffObj(dyn1, dyn2): true\"\n  go:  \"diffObj(dyn1, dyn2): false\"\nline 8:\n  jvm: \"ternary obj ==: false\"\n  go:  \"ternary obj ==: true\"\n",
+    "jvm_duration": "47ms",
+    "go_duration": "265ms"
+  },
+  {
+    "name": "str_modern_concat",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "47ms",
+    "go_duration": "269ms"
+  },
+  {
+    "name": "str_split_edge",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "62ms",
+    "go_duration": "266ms"
+  },
+  {
+    "name": "str_surrogates_utf16",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/str_surrogates_utf16/Main.java:13: unmodelled-member: method java.lang.String.codePointBefore(I)I has no pack model entry (method=cases/str_surrogates_utf16/Main.main([Ljava/lang/String;)V)"
+    ],
+    "not_emitted": [
+      "cases/str_surrogates_utf16/Main.main([Ljava/lang/String;)V"
+    ],
+    "jvm_duration": "55ms"
+  },
+  {
+    "name": "time_conversions_chrono",
+    "outcome": "MISMATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "detail": "line 9:\n  jvm: \"paris=Europe/Paris\"\n  go:  \"paris THREW UnsupportedOperationException: jago: java.time zone region Europe/Paris is not supported (only fixed offsets)\"\n",
+    "jvm_duration": "54ms",
+    "go_duration": "266ms"
+  },
+  {
+    "name": "time_formatter_parse",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/time_formatter_parse/Main.java:13: unmodelled-member: field java.time.format.DateTimeFormatter.ISO_OFFSET_DATE_TIME has no pack model entry (method=cases/time_formatter_parse/Main.main([Ljava/lang/String;)V)",
+      "cases/time_formatter_parse/Main.java:22: unmodelled-member: method java.time.OffsetDateTime.parse(Ljava/lang/CharSequence;Ljava/time/format/DateTimeFormatter;)Ljava/time/OffsetDateTime; has no pack model entry (method=cases/time_formatter_parse/Main.main([Ljava/lang/String;)V)",
+      "cases/time_formatter_parse/Main.java:34: unmodelled-member: method java.time.format.DateTimeParseException.getErrorIndex()I has no pack model entry (method=cases/time_formatter_parse/Main.main([Ljava/lang/String;)V)"
+    ],
+    "not_emitted": [
+      "cases/time_formatter_parse/Main.main([Ljava/lang/String;)V"
+    ],
+    "jvm_duration": "66ms"
+  },
+  {
+    "name": "time_localdate_arith",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_duration": "44ms",
+    "go_duration": "259ms"
+  },
+  {
+    "name": "time_period_duration",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/time_period_duration/Main.java:11: unmodelled-member: method java.time.Period.negated()Ljava/time/Period; has no pack model entry (method=cases/time_period_duration/Main.main([Ljava/lang/String;)V)"
+    ],
+    "not_emitted": [
+      "cases/time_period_duration/Main.main([Ljava/lang/String;)V"
+    ],
+    "jvm_duration": "47ms"
+  },
+  {
+    "name": "time_week_fields",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "diagnostics": [
+      "cases/time_week_fields/Main.java:14: unmodelled-member: field java.time.temporal.WeekFields.ISO has no pack model entry (method=cases/time_week_fields/Main.main([Ljava/lang/String;)V)",
+      "cases/time_week_fields/Main.java:14: unmodelled-type: type java.time.temporal.WeekFields has no pack model entry with a Go type (method=cases/time_week_fields/Main.main([Ljava/lang/String;)V)",
+      "cases/time_week_fields/Main.java:16: unmodelled-member: method java.time.LocalDate.get(Ljava/time/temporal/TemporalField;)I has no pack model entry (method=cases/time_week_fields/Main.main([Ljava/lang/String;)V)"
+    ],
+    "not_emitted": [
+      "cases/time_week_fields/Main.main([Ljava/lang/String;)V"
+    ],
+    "jvm_duration": "35ms"
+  }
+]

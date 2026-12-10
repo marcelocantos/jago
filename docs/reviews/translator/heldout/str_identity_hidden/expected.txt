@@ -1,0 +1,11 @@
+sameObj(lit, dyn1): false
+sameObj(dyn1, dyn2): false
+diffObj(dyn1, dyn2): true
+sameObj(dyn1, dyn1): true
+sameObj(null, null): true
+sameObj(lit, null): false
+null checks: true false false true
+ternary obj ==: false
+sw: hello
+sw: world
+sw: default other

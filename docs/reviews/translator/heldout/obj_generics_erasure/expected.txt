@@ -1,0 +1,7 @@
+max=pear
+dst=[10, 20, 30]
+bridge get=15 typed=15 cmp=1
+bridge CCE: ClassCastException: class java.lang.String cannot be cast to class java.lang.Integer (java.lang.String and java.lang.Integer are in module java.base of loader 'bootstrap')
+polluted size=2 elem0=ok
+polluted CCE: ClassCastException: class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap')
+asObject=42

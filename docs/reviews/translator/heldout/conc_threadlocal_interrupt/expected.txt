@@ -1,0 +1,8 @@
+main init=init
+child=init,child-val,init mainAfter=main-val
+isInt before sleep=true
+sleep IE, flagCleared=true
+wait IE, flagCleared=true
+latch IE, flagCleared=true
+interrupted1=true interrupted2=false
+after bad thread join: alive=false

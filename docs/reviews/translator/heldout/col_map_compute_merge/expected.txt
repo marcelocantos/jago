@@ -1,0 +1,19 @@
+cia absent: gen-absent
+cia nullVal: filled-nullVal
+cia present: v1
+cia returns null: null contains=false
+after cia: {present=v1, nullVal=filled-nullVal, absent=gen-absent}
+cip n2: null contains=true
+cip present->null removes: null contains=false
+cip absent: null
+comp absent->null: null contains=false
+comp n2->val: was-null
+comp n2->null removes: null contains=false
+merge on null val: newV
+merge on existing: newV+add
+merge returning null removes: null contains=false
+merge null value: NullPointerException
+getOrDef on null val: null
+putIfAbsent on null val: prev=null now=Z
+replace(k,old,new): false true now=Z2
+final: {nullVal=FILLED-NULLVAL, absent=GEN-ABSENT, z=Z2}

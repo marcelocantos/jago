@@ -1,0 +1,6 @@
+line 9:
+  jvm: "after sub.put(25): tm={10=ten, 20=twenty, 25=twenty-five, 30=thirty, 40=forty, 50=fifty}"
+  go:  "after sub.put(25): tm={10=ten, 20=twenty, 30=thirty, 40=forty, 50=fifty}"
+line 12:
+  jvm: "pollFirst=10=ten pollLast=50=fifty rem={20=twenty, 25=twenty-five, 30=thirty, 40=forty}"
+  go:  "pollFirst=10=ten pollLast=50=fifty rem={20=twenty, 30=thirty, 40=forty}"

@@ -1,0 +1,3 @@
+# jagoreview/cases/obj_super_diamond/app
+cases/obj_super_diamond/app/cases_obj_super_diamond__Main.go:133:64: in call to java.UpTo[Main_A], P (type Main_B) does not satisfy interface{comparable; java.Selfer} (missing method Self)
+cases/obj_super_diamond/app/cases_obj_super_diamond__Main.go:196:64: in call to java.UpTo[Main_A], P (type Main_C) does not satisfy interface{comparable; java.Selfer} (missing method Self)

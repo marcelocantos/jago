@@ -1,0 +1,3 @@
+Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8
+Exception in thread "main" java.lang.IllegalStateException: fatal failure
+	at cases.exc_uncaught_exit.Main.main(Main.java:6)

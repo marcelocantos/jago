@@ -1,0 +1,15 @@
+ci=true
+ml=true
+dotall=true no=false
+uc=true
+comments=true
+literal=true no=false
+inline=true no=false
+pL=true
+pL grp=αβγ
+pLu=BC,ÉF,
+pNd=true
+P_ASCII=true
+inter: a=true b=false c=false d=true
+union: b=true g=false n=true
+pse: desc=Unclosed group idx=9 pat=(unclosed

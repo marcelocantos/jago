@@ -1,0 +1,13 @@
+g1 keys=[fruit, veg] fruit=3
+g2={fruit=3, veg=2}
+g3={fruit=29, veg=8}
+g4={fruit=[apple, banana, cherry], veg=[carrot, pea]}
+part={false=[carrot, pea], true=[apple, banana, cherry]}
+join0=applecarrotbananapeacherry
+join1=apple,carrot,banana,pea,cherry
+join3=[apple, carrot, banana, pea, cherry]
+stats: cnt=5 sum=37 min=3 max=12 avg=7.4
+toMap dup: IllegalStateException: Duplicate key fruit (attempted merging values apple and banana)
+toMap merged={fruit=apple+banana+cherry, veg=carrot+pea}
+toMap null val: NullPointerException
+collectingAndThen=5

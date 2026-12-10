@@ -1,0 +1,5 @@
+p1 match=true
+p1 nomatch=false
+zero-width=[0..3:aaa][3..3:] count=2
+opt-loop=false
+p4 nomatch=false

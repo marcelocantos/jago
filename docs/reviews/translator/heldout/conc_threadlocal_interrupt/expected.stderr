@@ -1,0 +1,4 @@
+Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8
+Exception in thread "worker-bad" java.lang.RuntimeException: child-boom
+	at cases.conc_threadlocal_interrupt.Main.lambda$main$2(Main.java:61)
+	at java.base/java.lang.Thread.run(Thread.java:1583)

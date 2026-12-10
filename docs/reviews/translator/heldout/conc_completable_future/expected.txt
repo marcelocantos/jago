@@ -1,0 +1,9 @@
+combined=37
+join=CompletionException cause=IllegalStateException:boom
+get=ExecutionException cause=IllegalStateException:boom
+exceptionally=CompletionException/IllegalArgumentException
+failedFuture.exc=IllegalArgumentException/null
+handled=ok:true
+complete1=true complete2=false
+order=[third, second, first]
+allOf=AB

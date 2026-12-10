@@ -1,0 +1,28 @@
+Integer -129: == false != true eq true prim== true
+Integer -128: == true != false eq true prim== true
+Integer -1: == true != false eq true prim== true
+Integer 0: == true != false eq true prim== true
+Integer 1: == true != false eq true prim== true
+Integer 127: == true != false eq true prim== true
+Integer 128: == false != true eq true prim== true
+Integer 1000: == false != true eq true prim== true
+Long -129: == false eq true
+Long -128: == true eq true
+Long 0: == true eq true
+Long 127: == true eq true
+Long 128: == false eq true
+Short -129: == false
+Short -128: == true
+Short 0: == true
+Short 127: == true
+Short 128: == false
+Byte -128: == true
+Byte 0: == true
+Byte 127: == true
+Character 0: == true
+Character 65: == true
+Character 127: == true
+Character 128: == false
+Character 1000: == false
+Boolean: true true false
+Obj Integer 127==: true 128==: false

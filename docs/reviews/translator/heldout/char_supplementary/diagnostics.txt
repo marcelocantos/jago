@@ -1,0 +1,4 @@
+cases/char_supplementary/Main.java:22: unmodelled-member: method java.lang.Character.isSpaceChar(I)Z has no pack model entry (method=cases/char_supplementary/Main.main([Ljava/lang/String;)V)
+cases/char_supplementary/Main.java:28: unmodelled-member: method java.lang.Character.digit(II)I has no pack model entry (method=cases/char_supplementary/Main.main([Ljava/lang/String;)V)
+cases/char_supplementary/Main.java:38: unmodelled-member: method java.lang.Character.isSurrogatePair(CC)Z has no pack model entry (method=cases/char_supplementary/Main.main([Ljava/lang/String;)V)
+cases/char_supplementary/Main.java:39: unmodelled-member: method java.lang.Character.toCodePoint(CC)I has no pack model entry (method=cases/char_supplementary/Main.main([Ljava/lang/String;)V)

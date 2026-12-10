@@ -1,0 +1,20 @@
+Base.static1
+Base.staticBlock
+Mid.static1
+Mid.staticBlock
+Leaf.staticBlock
+Base.field1
+Base.initBlock bf1=10
+Base.ctor start
+Leaf.describe bf1=10 mf1=0 ms=null lf1=0 lconst=99 lflag=false
+Base.ctor end
+Mid.field1
+Mid.initBlock mf1=20
+Mid.ctor start
+Leaf.describe bf1=10 mf1=20 ms=initialized lf1=0 lconst=99 lflag=false
+Mid.ctor end
+Leaf.field1
+Leaf.ctor start
+Leaf.describe bf1=10 mf1=20 ms=initialized lf1=30 lconst=99 lflag=true
+Leaf.ctor end
+escapedSame=true

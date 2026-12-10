@@ -1,0 +1,17 @@
+41 letter=true digit=false ws=false space=false upper=true lower=false toUp=41 toLo=61 cnt=1 dig10=-1 alpha=true
+7a letter=true digit=false ws=false space=false upper=false lower=true toUp=5a toLo=7a cnt=1 dig10=-1 alpha=true
+35 letter=false digit=true ws=false space=false upper=false lower=false toUp=35 toLo=35 cnt=1 dig10=5 alpha=false
+20 letter=false digit=false ws=true space=true upper=false lower=false toUp=20 toLo=20 cnt=1 dig10=-1 alpha=false
+9 letter=false digit=false ws=true space=false upper=false lower=false toUp=9 toLo=9 cnt=1 dig10=-1 alpha=false
+a0 letter=false digit=false ws=false space=true upper=false lower=false toUp=a0 toLo=a0 cnt=1 dig10=-1 alpha=false
+2003 letter=false digit=false ws=true space=true upper=false lower=false toUp=2003 toLo=2003 cnt=1 dig10=-1 alpha=false
+df letter=true digit=false ws=false space=false upper=false lower=true toUp=df toLo=df cnt=1 dig10=-1 alpha=true
+3a3 letter=true digit=false ws=false space=false upper=true lower=false toUp=3a3 toLo=3c3 cnt=1 dig10=-1 alpha=true
+1f600 letter=false digit=false ws=false space=false upper=false lower=false toUp=1f600 toLo=1f600 cnt=2 dig10=-1 alpha=false
+10400 letter=true digit=false ws=false space=false upper=true lower=false toUp=10400 toLo=10428 cnt=2 dig10=-1 alpha=true
+10428 letter=true digit=false ws=false space=false upper=false lower=true toUp=10400 toLo=10428 cnt=2 dig10=-1 alpha=true
+1d7ce letter=false digit=true ws=false space=false upper=false lower=false toUp=1d7ce toLo=1d7ce cnt=2 dig10=0 alpha=false
+1d400 letter=true digit=false ws=false space=false upper=true lower=false toUp=1d400 toLo=1d400 cnt=2 dig10=-1 alpha=true
+d83d letter=false digit=false ws=false space=false upper=false lower=false toUp=d83d toLo=d83d cnt=1 dig10=-1 alpha=false
+de00 letter=false digit=false ws=false space=false upper=false lower=false toUp=de00 toLo=de00 cnt=1 dig10=-1 alpha=false
+pair: len=2 hi=d83d lo=de00 isHi=true isLo=true isPair=true toCP=1f600

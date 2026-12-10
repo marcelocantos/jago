@@ -1,0 +1,10 @@
+init: a😀b𝄞c len=7
+rev: c𝄞b😀a len=7 cp1=1d11e cp4=1f600
+rev2: a😀b𝄞c
+after insert: a😀XYb𝄞c
+after delete: aXYb𝄞c
+after deleteCharAt: XYb𝄞c
+after replace: Zb𝄞c
+after setCharAt: Qb𝄞c
+after appendCP: Qb𝄞c🚀 len=7
+sub: b𝄞 idxOf: 2

@@ -1,0 +1,22 @@
+npe-field-read [RE] NullPointerException: Cannot read field "f" because "b" is null
+npe-field-write [RE] NullPointerException: Cannot assign field "f" because "b" is null
+npe-call [RE] NullPointerException: Cannot invoke "String.length()" because "s" is null
+npe-arr-load [RE] NullPointerException: Cannot load from int array because "a" is null
+npe-arr-store [RE] NullPointerException: Cannot store to int array because "a" is null
+npe-arr-len [RE] NullPointerException: Cannot read the array length because "a" is null
+npe-unbox [RE] NullPointerException: Cannot invoke "java.lang.Integer.intValue()" because "i" is null
+npe-throw-null [RE] NullPointerException: Cannot throw exception because "e" is null
+npe-sync-null [RE] NullPointerException: Cannot enter synchronized block because "o" is null
+arith [RE] ArithmeticException: / by zero
+aioobe [RE] ArrayIndexOutOfBoundsException: Index 5 out of bounds for length 2
+aioobe-neg [RE] ArrayIndexOutOfBoundsException: Index -1 out of bounds for length 2
+neg-arr [RE] NegativeArraySizeException: -3
+nfe [RE] NumberFormatException: For input string: "xyz"
+cce [RE] ClassCastException: class java.lang.String cannot be cast to class java.lang.Integer (java.lang.String and java.lang.Integer are in module java.base of loader 'bootstrap')
+cme-list [RE] ConcurrentModificationException: null
+cme-map [RE] ConcurrentModificationException: null
+uoe-listof [RE] UnsupportedOperationException: null
+uoe-unmod [RE] UnsupportedOperationException: null
+nsee-opt [RE] NoSuchElementException: No value present
+nsee-iter [RE] NoSuchElementException: null
+error-catch [ER] AssertionError: boom

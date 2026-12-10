@@ -1,0 +1,10 @@
+default eq: true false false
+getClass: true false
+isInstance: true true false false
+getSuperclass: Plain Object null
+cast ok: true null=true
+cast fail: ClassCastException
+point eq: true false hash=1058==1058 str=Point(3,4)
+Objects.eq: true false true
+Objects.toString: null fb Point(3,4)
+reqNN: must not be null

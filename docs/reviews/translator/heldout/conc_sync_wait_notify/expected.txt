@@ -1,0 +1,9 @@
+reentrant=15
+before holdsLock=false
+outer holdsLock=true
+inner holdsLock=true
+after inner holdsLock=true
+after outer holdsLock=false
+notify outside sync: IllegalMonitorStateException
+wait outside sync: IllegalMonitorStateException
+pingpong=[ping-0, pong-0, ping-1, pong-1, ping-2, pong-2, ping-3, pong-3]

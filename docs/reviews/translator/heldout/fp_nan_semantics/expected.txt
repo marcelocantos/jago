@@ -1,0 +1,9 @@
+cmp: false true false false false false false false
+fcmp: false true false false
+D.compare: 0 1 -1
+F.compare: 0 1
+Arrays.sort: -Infinity, -1.0, -0.0, 0.0, 1.0, 3.0, Infinity, NaN, NaN
+List.sort: [-5.0, -0.0, 0.0, 2.0, NaN]
+Double.equals(NaN,NaN): true hash==: true
+map size=1 get(NaN)=second
+set size=1 contains=true

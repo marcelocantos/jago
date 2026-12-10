@@ -1,0 +1,2 @@
+cases/str_builder_surrogates/Main.java:11: unmodelled-member: method java.lang.StringBuilder.codePointAt(I)I has no pack model entry (method=cases/str_builder_surrogates/Main.main([Ljava/lang/String;)V)
+cases/str_builder_surrogates/Main.java:12: unmodelled-member: method java.lang.StringBuilder.codePointAt(I)I has no pack model entry (method=cases/str_builder_surrogates/Main.main([Ljava/lang/String;)V)

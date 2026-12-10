@@ -1,0 +1,1 @@
+cases/col_linked_hashmap/Main.java:19: unmodelled-member: constructor java.util.LinkedHashMap(IFZ)V has no pack model entry (method=cases/col_linked_hashmap/Main.main([Ljava/lang/String;)V)

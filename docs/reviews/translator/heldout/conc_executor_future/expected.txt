@@ -1,0 +1,7 @@
+ordered=[1, 4, 9, 16, 25]
+execEx cause=IllegalArgumentException:bad task
+timeout: TimeoutException
+cancelled=true isCancelled=true isDone=true
+cancelEx: CancellationException
+invokeAll=[A, B, C]
+terminated=true

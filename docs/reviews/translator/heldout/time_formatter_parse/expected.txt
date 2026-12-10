@@ -1,0 +1,12 @@
+ISO_LOCAL_DATE=2024-02-29
+ISO_LOCAL_DATE_TIME=2024-02-29T14:05:09.123
+ISO_OFFSET_DATE_TIME=2024-02-29T14:05:09.123+05:30
+BASIC_ISO_DATE=20240229
+pat1=29/02/2024 14:05:09.123 parsed=2024-02-29T14:05:09.123
+pat2=2024-02-29T14:05:09+05:30 parsed=2024-02-29T14:05:09+05:30
+pat3=Thu, Feb 29, 2024 02:05 PM
+bad(not-a-date): DateTimeParseException idx=0 msg=Text 'not-a-date' could not be parsed at index 0
+bad(2023-02-29): DateTimeParseException idx=0 msg=Text '2023-02-29' could not be parsed: Invalid date 'February 29' as '2023' is not a leap year
+bad(2023-13-01): DateTimeParseException idx=0 msg=Text '2023-13-01' could not be parsed: Invalid value for MonthOfYear (valid values 1 - 12): 13
+bad(2023-04-31): DateTimeParseException idx=0 msg=Text '2023-04-31' could not be parsed: Invalid date 'APRIL 31'
+smart 2023-02-29=2023-02-28

@@ -1,0 +1,4 @@
+after varargs mutate: s1[0]=orig
+instanceof Object[]: str=true int[]=false Integer[]=true
+write-through via Object[]: s2[0]=hello
+NO ArrayStoreException! oa[1]=99 s2[1]=world

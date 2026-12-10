@@ -1,0 +1,3 @@
+first: java.lang.ExceptionInInitializerError cause=java.lang.IllegalStateException:clinit boom
+second: java.lang.NoClassDefFoundError hasCause=true
+third: java.lang.NoClassDefFoundError

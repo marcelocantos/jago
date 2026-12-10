@@ -1,0 +1,44 @@
+int(null,-1) THREW NumberFormatException: Cannot parse null string
+int(,-1) THREW NumberFormatException: For input string: ""
+int(+,-1) THREW NumberFormatException: For input string: "+"
+int(-,-1) THREW NumberFormatException: For input string: "-"
+int(+0,-1)=0
+int(-0,-1)=0
+int(+42,-1)=42
+int(-42,-1)=-42
+int(007,-1)=7
+int(-2147483648,-1)=-2147483648
+int(2147483647,-1)=2147483647
+int(2147483648,-1) THREW NumberFormatException: For input string: "2147483648"
+int(-2147483649,-1) THREW NumberFormatException: For input string: "-2147483649"
+int( 1,-1) THREW NumberFormatException: For input string: " 1"
+int(1 ,-1) THREW NumberFormatException: For input string: "1 "
+int(1_000,-1) THREW NumberFormatException: For input string: "1_000"
+int(abc,-1) THREW NumberFormatException: For input string: "abc"
+int(99999999999999999999,-1) THREW NumberFormatException: For input string: "99999999999999999999"
+int(1010,2)=10
+int(-7fffffff,16)=-2147483647
+int(-80000000,16)=-2147483648
+int(80000000,16) THREW NumberFormatException: For input string: "80000000" under radix 16
+int(z,36)=35
+int(10,1) THREW NumberFormatException: radix 1 less than Character.MIN_RADIX
+int(10,37) THREW NumberFormatException: radix 37 greater than Character.MAX_RADIX
+long(null,-1) THREW NumberFormatException: Cannot parse null string
+long(,-1) THREW NumberFormatException: For input string: ""
+long(+,-1) THREW NumberFormatException: For input string: "+"
+long(-,-1) THREW NumberFormatException: For input string: "-"
+long(+0,-1)=0
+long(-0,-1)=0
+long(+42,-1)=42
+long(007,-1)=7
+long(-9223372036854775808,-1)=-9223372036854775808
+long(9223372036854775807,-1)=9223372036854775807
+long(9223372036854775808,-1) THREW NumberFormatException: For input string: "9223372036854775808"
+long(-9223372036854775809,-1) THREW NumberFormatException: For input string: "-9223372036854775809"
+long( 1,-1) THREW NumberFormatException: For input string: " 1"
+long(1L,-1) THREW NumberFormatException: For input string: "1L"
+long(-8000000000000000,16)=-9223372036854775808
+long(8000000000000000,16) THREW NumberFormatException: For input string: "8000000000000000" under radix 16
+long(zz,36)=1295
+long(10,1) THREW NumberFormatException: radix 1 less than Character.MIN_RADIX
+long(10,37) THREW NumberFormatException: radix 37 greater than Character.MAX_RADIX

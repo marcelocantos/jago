@@ -1,0 +1,5 @@
+Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8
+Exception in thread "main" java.lang.NullPointerException
+	at java.base/java.util.ImmutableCollections$ListN.indexOf(ImmutableCollections.java:723)
+	at java.base/java.util.ImmutableCollections$AbstractImmutableList.contains(ImmutableCollections.java:331)
+	at cases.col_immutable_of.Main.main(Main.java:20)

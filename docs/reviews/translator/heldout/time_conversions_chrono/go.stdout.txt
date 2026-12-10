@@ -1,0 +1,9 @@
+odt=2024-06-15T12:30:45.500+05:30 inst=2024-06-15T07:00:45.500Z epochSec=1718434845 nano=500000000
+sameInstant=2024-06-15T03:00:45.500-04:00
+sameLocal=2024-06-15T12:30:45.500-04:00
+ofInstant=2024-06-15T07:00:45.500Z
+ldtOfInstant=2024-06-15T12:30:45.500
+between days=1491 months=49 years=4
+time between: H=26 M=1590 S=95415 MS=95415000
+UTC=UTC +05:30=+05:30 Z=Z
+paris THREW UnsupportedOperationException: jago: java.time zone region Europe/Paris is not supported (only fixed offsets)

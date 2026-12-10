@@ -1,0 +1,12 @@
+eq=false eqSame=true cmp=0
+hash: a=311 b=3102 same=true
+hs.size=2 ts.size=1
+new(0.1)=0.1000000000000000055511151231257827021181583404541015625
+valueOf(0.1)=0.1
+new("0.1")=0.1
+new(-0.0)=0 scale=0
+NaN: NumberFormatException
+mc5 1/3=0.33333
+DEC32=1.234568
+DEC64=1.234567890123457
+prec=6 scale=3 unscaled=123450 left2=1.23450 right2=12345.0 right5=12345000

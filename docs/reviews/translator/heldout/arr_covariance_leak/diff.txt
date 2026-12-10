@@ -1,0 +1,9 @@
+line 1:
+  jvm: "after varargs mutate: s1[0]=changed"
+  go:  "after varargs mutate: s1[0]=orig"
+line 3:
+  jvm: "write-through via Object[]: s2[0]=mutated"
+  go:  "write-through via Object[]: s2[0]=hello"
+line 4:
+  jvm: "ArrayStoreException: ArrayStoreException"
+  go:  "NO ArrayStoreException! oa[1]=99 s2[1]=world"

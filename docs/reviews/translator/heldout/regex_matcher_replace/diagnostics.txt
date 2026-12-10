@@ -1,0 +1,2 @@
+cases/regex_matcher_replace/Main.java:26: unmodelled-member: method java.util.regex.Matcher.useTransparentBounds(Z)Ljava/util/regex/Matcher; has no pack model entry (method=cases/regex_matcher_replace/Main.main([Ljava/lang/String;)V)
+cases/regex_matcher_replace/Main.java:30: unmodelled-member: method java.util.regex.Matcher.useTransparentBounds(Z)Ljava/util/regex/Matcher; has no pack model entry (method=cases/regex_matcher_replace/Main.main([Ljava/lang/String;)V)

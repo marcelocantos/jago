@@ -1,0 +1,1 @@
+cases/str_surrogates_utf16/Main.java:13: unmodelled-member: method java.lang.String.codePointBefore(I)I has no pack model entry (method=cases/str_surrogates_utf16/Main.main([Ljava/lang/String;)V)

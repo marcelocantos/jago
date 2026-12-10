@@ -1,0 +1,3 @@
+line 2:
+  jvm: "second: java.lang.NoClassDefFoundError hasCause=true"
+  go:  "second: java.lang.NoClassDefFoundError hasCause=false"

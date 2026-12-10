@@ -1,0 +1,9 @@
+ADD ord=0 apply=9 desc=plus:+(0) swD=add swE=A
+SUB ord=1 apply=3 desc=-(1) swD=sub swE=S
+MUL ord=2 apply=18 desc=*(2) swD=other:MUL swE=M
+cmp: -2 2 0
+valueOf: SUB
+valueOf fail: IllegalArgumentException: No enum constant cases.obj_enums_advanced.Main.Op.DIV
+null switch: NullPointerException
+EnumMap: {ADD=a, SUB=s, MUL=m}
+EnumSet: [ADD, MUL] comp=[SUB] range=[ADD, SUB] all=[ADD, SUB, MUL] none=[]

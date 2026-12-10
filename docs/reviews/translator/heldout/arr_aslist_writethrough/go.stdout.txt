@@ -1,0 +1,10 @@
+after list.set: arr=[a, b, c] list=[a, B, c]
+after arr[2]=: arr=[a, b, C] list=[a, B, c]
+asList.add: UnsupportedOperationException
+asList.remove: UnsupportedOperationException
+copyOf5=[1, 2, 3, 4, 0, 0]
+copyOfRange=[2, 3, 4, 0]
+eq=true neq=false
+deepEq=true deepStr=[[1, 2], [3, 4]]
+fill=[0, 7, 7, 7, 0]
+binSearch: 2 -3

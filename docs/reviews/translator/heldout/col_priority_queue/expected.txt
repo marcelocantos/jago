@@ -1,0 +1,3 @@
+pq=[10, 10, 20, 30]
+rev peek=c poll=c b a
+pq null: NullPointerException

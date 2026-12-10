@@ -1,0 +1,11 @@
+lazy findFirst=Optional[20] trace=[p1:1, f:1, p1:2, f:2, m:2]
+anyMatch=true trace=[a:1, a:2]
+stableSort=[b, d, a, c, e]
+flatDistinct=[b, c]
+red1=Optional[10] empty=Optional.empty
+red2=20
+red3=6
+range=[1, 2, 3, 4]
+rangeClosed=15
+takeWhile=[2, 4, 6]
+dropWhile=[3, 8]

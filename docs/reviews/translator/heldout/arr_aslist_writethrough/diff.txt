@@ -1,0 +1,6 @@
+line 1:
+  jvm: "after list.set: arr=[a, B, c] list=[a, B, c]"
+  go:  "after list.set: arr=[a, b, c] list=[a, B, c]"
+line 2:
+  jvm: "after arr[2]=: arr=[a, B, C] list=[a, B, C]"
+  go:  "after arr[2]=: arr=[a, b, C] list=[a, B, c]"

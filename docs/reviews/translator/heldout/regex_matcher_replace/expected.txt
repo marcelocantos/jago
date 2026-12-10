@@ -1,0 +1,12 @@
+matches=false lookingAt=false
+groupCount=2
+hit: 3-7 g1=a(3-4) g2=10 k=a v=10
+hit: 8-12 g1=b(8-9) g2=20 k=b v=20
+hit: 13-17 g1=c(13-14) g2=30 k=c v=30
+find(8)=true grp=b=20
+opaque region=false
+transparent region=true grp=123
+appendRep=xx a:20 b:40 c:60 yy
+repAll=xx a->$10\ b->$20\ c->$30\ yy
+repFirst=xx [a=10] b=20 c=30 yy
+quoteRep=$1\$2

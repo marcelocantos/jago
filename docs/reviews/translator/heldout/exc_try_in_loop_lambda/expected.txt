@@ -1,0 +1,10 @@
+lambda-fin:5
+lambda-fin:0
+fn(5)=20 fn(0)=-1
+sw-fin:1
+sw(1)=one
+sw-fin:2
+sw(2)=caught:two
+sw(3)=other
+trace=0:0 if(0,0) 0:1 if(0,1) of(0) 1:0 if(1,0) 1:1 if(1,1) of(1)
+holdsLockAfter=false

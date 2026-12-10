@@ -1,0 +1,26 @@
+1/4=0.25
+1.00/4=0.25
+1/3 EX: Non-terminating decimal expansion; no exact representable decimal result.
+1/3 scale4=0.3333
+scale4=12345.6700
+scale-2=1.23E+4 plain=12300
+strip(0) -> str=0 plain=0 eng=0 scale=0
+strip(0.0) -> str=0 plain=0 eng=0 scale=0
+strip(0.00) -> str=0 plain=0 eng=0 scale=0
+strip(0E+5) -> str=0 plain=0 eng=0 scale=0
+strip(100) -> str=1E+2 plain=100 eng=100 scale=-2
+strip(100.00) -> str=1E+2 plain=100 eng=100 scale=-2
+strip(1.200) -> str=1.2 plain=1.2 eng=1.2 scale=1
+strip(-0.000) -> str=0 plain=0 eng=0 scale=0
+strip(600.0) -> str=6E+2 plain=600 eng=600 scale=-2
+1E-6 | str=0.000001 | plain=0.000001 | eng=0.000001
+1E-7 | str=1E-7 | plain=0.0000001 | eng=100E-9
+123E-8 | str=0.00000123 | plain=0.00000123 | eng=0.00000123
+123E-9 | str=1.23E-7 | plain=0.000000123 | eng=123E-9
+123E+5 | str=1.23E+7 | plain=12300000 | eng=12.3E+6
+123E+6 | str=1.23E+8 | plain=123000000 | eng=123E+6
+123E+7 | str=1.23E+9 | plain=1230000000 | eng=1.23E+9
+1234E+5 | str=1.234E+8 | plain=123400000 | eng=123.4E+6
+0E-7 | str=0E-7 | plain=0.0000000 | eng=0.0E-6
+0E+7 | str=0E+7 | plain=0 | eng=0.00E+9
+-12.34E-5 | str=-0.0001234 | plain=-0.0001234 | eng=-0.0001234

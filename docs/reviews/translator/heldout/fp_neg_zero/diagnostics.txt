@@ -1,0 +1,1 @@
+cases/fp_neg_zero/Main.java:15: unmodelled-member: method java.lang.Float.hashCode(F)I has no pack model entry (method=cases/fp_neg_zero/Main.main([Ljava/lang/String;)V)

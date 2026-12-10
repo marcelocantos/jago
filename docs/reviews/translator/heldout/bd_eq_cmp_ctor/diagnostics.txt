@@ -1,0 +1,2 @@
+cases/bd_eq_cmp_ctor/Main.java:34: unmodelled-member: constructor java.math.BigDecimal(Ljava/lang/String;Ljava/math/MathContext;)V has no pack model entry (method=cases/bd_eq_cmp_ctor/Main.main([Ljava/lang/String;)V)
+cases/bd_eq_cmp_ctor/Main.java:35: unmodelled-member: constructor java.math.BigDecimal(Ljava/lang/String;Ljava/math/MathContext;)V has no pack model entry (method=cases/bd_eq_cmp_ctor/Main.main([Ljava/lang/String;)V)

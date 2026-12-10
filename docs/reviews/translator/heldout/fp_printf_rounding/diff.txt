@@ -1,0 +1,9 @@
+line 15:
+  jvm: "s=NaN |%f=NaN |%e=NaN |%E=NAN |%g=NaN |%G=NAN"
+  go:  "s=NaN |%f=NaN |%e=NaN |%E=NaN |%g=NaN |%G=NaN"
+line 16:
+  jvm: "s=Infinity |%f=Infinity |%e=Infinity |%E=INFINITY |%g=Infinity |%G=INFINITY"
+  go:  "s=Infinity |%f=Infinity |%e=Infinity |%E=Infinity |%g=Infinity |%G=Infinity"
+line 17:
+  jvm: "s=-Infinity |%f=-Infinity |%e=-Infinity |%E=-INFINITY |%g=-Infinity |%G=-INFINITY"
+  go:  "s=-Infinity |%f=-Infinity |%e=-Infinity |%E=-Infinity |%g=-Infinity |%G=-Infinity"

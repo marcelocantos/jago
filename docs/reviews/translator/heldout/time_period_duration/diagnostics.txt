@@ -1,0 +1,1 @@
+cases/time_period_duration/Main.java:11: unmodelled-member: method java.time.Period.negated()Ljava/time/Period; has no pack model entry (method=cases/time_period_duration/Main.main([Ljava/lang/String;)V)

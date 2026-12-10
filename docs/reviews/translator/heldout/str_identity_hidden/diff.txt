@@ -1,0 +1,12 @@
+line 1:
+  jvm: "sameObj(lit, dyn1): false"
+  go:  "sameObj(lit, dyn1): true"
+line 2:
+  jvm: "sameObj(dyn1, dyn2): false"
+  go:  "sameObj(dyn1, dyn2): true"
+line 3:
+  jvm: "diffObj(dyn1, dyn2): true"
+  go:  "diffObj(dyn1, dyn2): false"
+line 8:
+  jvm: "ternary obj ==: false"
+  go:  "ternary obj ==: true"

@@ -1,0 +1,7 @@
+r1=Range[lo=1, hi=5] eq=true hash=true span=4
+compact threw: lo > hi: 10 > 5
+nNull eq(-0.0 vs 0.0): false hashEq=false
+nNan eq(NaN vs NaN): true hashEq=true str=Named[name=x, score=NaN]
+map get(o2)=v1 size=2
+set size=1
+box=Box[value=hello] val=HELLO

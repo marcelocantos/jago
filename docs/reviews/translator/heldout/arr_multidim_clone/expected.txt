@@ -1,0 +1,8 @@
+dims=[d1=2, d2=3] shape=2x3
+shallow: m[1][2]=77 sameOuter=false sameRow=true
+primClone: p[0]=1 pClone[0]=9
+jagged: s[0]=[a, b] s[1]=null
+negDim1: NegativeArraySizeException log=[neg1=-1, neg2=5]
+negDim2: NegativeArraySizeException log=[ok1=2, neg2=-3]
+subClone: orig=(42,hi) copy=(100,bye) same=false
+notCloneable: CloneNotSupportedException

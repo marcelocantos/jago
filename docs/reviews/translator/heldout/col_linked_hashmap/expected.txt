@@ -1,0 +1,9 @@
+ins={c=1, a=20, b=3}
+ins-readd={c=1, b=3, a=200}
+acc-init={a=1, b=2, c=3, d=4}
+acc-get(b)={a=1, c=3, d=4, b=2}
+acc-put(a)={c=3, d=4, b=2, a=10}
+acc-getOrDef(c)={d=4, b=2, a=10, c=3}
+acc-compute(d)={b=2, a=10, c=3, d=5}
+acc-containsKey(b)={b=2, a=10, c=3, d=5}
+lhs=[z, a, m]

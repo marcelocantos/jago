@@ -1,0 +1,12 @@
+hi-7-0007-7-hi
+C A A A B
+bool: false TRUE false true true
+hexhash: null 17862 2a
+str: [        hi] [hi        ] [he] [   HE] [null]
+char: a Z 😀
+int: 42 +42  42 00042 1,234,567 (42)
+oct/hex: 377 0377 ff 0xff FF 0XFF ffffffff
+pct: 100% done
+badconv: IllegalFormatConversionException
+missing: MissingFormatArgumentException
+badflags: IllegalFormatFlagsException

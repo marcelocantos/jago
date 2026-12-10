@@ -1,0 +1,10 @@
+e0 msg=null str=cases.exc_custom_chains.Main$AppException cause=null
+e1 msg=hello str=cases.exc_custom_chains.Main$AppException: hello cause=null
+e2 msg=java.lang.IllegalArgumentException: bad arg str=cases.exc_custom_chains.Main$AppException: java.lang.IllegalArgumentException: bad arg cause=java.lang.IllegalArgumentException: bad arg
+e3 msg=wrapped str=cases.exc_custom_chains.Main$AppException: wrapped cause=java.lang.IllegalArgumentException: bad arg
+e4 msg=null str=cases.exc_custom_chains.Main$AppException cause=null
+sub msg=not found str=cases.exc_custom_chains.Main$SubAppException: not found cause=java.lang.IllegalArgumentException: bad arg
+sub.code=404
+initCause msg=late str=cases.exc_custom_chains.Main$AppException: late cause=java.lang.IllegalArgumentException: bad arg
+initCause twice: IllegalStateException
+initCause self: IllegalArgumentException

@@ -1,0 +1,4 @@
+diamond: D[B>A,C>A] onlyA
+poly: D[B>A,C>A] D[B>A,C>A] D[B>A,C>A]
+L3: L3>L2>L1 | L3>B>A | L1.hidden
+classWins: BaseTag BaseTag

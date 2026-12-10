@@ -1,0 +1,15 @@
+jan31+1m=2023-02-28 +2m=2023-03-31 +3m=2023-04-30
+jan31Leap+1m=2024-02-29
+mar31-1m=2023-02-28
+leap+1y=2025-02-28 +4y=2028-02-29 -1y=2023-02-28
+y=1900 leap=false lenY=365 feb=28
+y=2000 leap=true lenY=366 feb=29
+y=2023 leap=false lenY=365 feb=28
+y=2024 leap=true lenY=366 feb=29
+y=2100 leap=false lenY=365 feb=28
+1970-01-01 dow=THURSDAY doy=1 ep=0 rt=1970-01-01
+1969-12-31 dow=WEDNESDAY doy=365 ep=-1 rt=1969-12-31
+0000-01-01 dow=SATURDAY doy=1 ep=-719528 rt=0000-01-01
+-0044-03-15 dow=THURSDAY doy=75 ep=-735525 rt=-0044-03-15
+2024-12-31 dow=TUESDAY doy=366 ep=20088 rt=2024-12-31
+withDay=2024-06-08

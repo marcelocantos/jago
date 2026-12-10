@@ -1,0 +1,14 @@
+tb len=37 repr=[line1  \nline2 continued\n"quoted" """\n]
+rep0=[] rep3=[ababab]
+rep-1: IllegalArgumentException
+trim len=9
+strip len=12
+stripLead len=13
+stripTrail len=12
+blank: nbsp=false em=true ideo=true nul=false empty=true
+chars=41,d83d,de00,42
+cps=41,1f600,42
+c1: nullX12
+c2: 91null
+c3: 42|null|null|true|5|-3|9|1.5|-0.0
+c4: nullnull

@@ -1,0 +1,9 @@
+dq=[z, a, b, c, b] first=z last=b
+desc=[b, c, b, a, z]
+remFirst(b)=true dq=[z, a, c, b]
+remLast(b)=true dq=[b, z, a, c]
+pop=TOP pollFirst=b pollLast=c
+null NPE: NullPointerException
+empty poll=null peek=null
+empty pop: NoSuchElementException
+empty removeFirst: NoSuchElementException

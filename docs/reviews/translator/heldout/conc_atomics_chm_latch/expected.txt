@@ -1,0 +1,8 @@
+ai: gni=10 casF=false casT=true upd=60 acc=65
+ar: true next final
+adder sum=400 reset=400 after=0
+chm total=400 t0=100 t3=100
+cia=99 cia2=99
+pia=99 rep=true val=100
+chm null val: NullPointerException
+chm null key: NullPointerException

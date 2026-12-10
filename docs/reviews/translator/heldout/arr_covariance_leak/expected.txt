@@ -1,0 +1,4 @@
+after varargs mutate: s1[0]=changed
+instanceof Object[]: str=true int[]=false Integer[]=true
+write-through via Object[]: s2[0]=mutated
+ArrayStoreException: ArrayStoreException

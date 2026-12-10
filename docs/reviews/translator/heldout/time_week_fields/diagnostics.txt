@@ -1,0 +1,3 @@
+cases/time_week_fields/Main.java:14: unmodelled-member: field java.time.temporal.WeekFields.ISO has no pack model entry (method=cases/time_week_fields/Main.main([Ljava/lang/String;)V)
+cases/time_week_fields/Main.java:14: unmodelled-type: type java.time.temporal.WeekFields has no pack model entry with a Go type (method=cases/time_week_fields/Main.main([Ljava/lang/String;)V)
+cases/time_week_fields/Main.java:16: unmodelled-member: method java.time.LocalDate.get(Ljava/time/temporal/TemporalField;)I has no pack model entry (method=cases/time_week_fields/Main.main([Ljava/lang/String;)V)

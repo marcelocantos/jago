@@ -1,0 +1,12 @@
+tm={10=ten, 20=twenty, 30=thirty, 40=forty, 50=fifty}
+first=10 last=50
+floor(25)=20 floor(20)=20 floor(5)=null
+ceil(25)=30 ceil(20)=20 ceil(55)=null
+lower(20)=10 higher(20)=30
+desc={50=fifty, 40=forty, 30=thirty, 20=twenty, 10=ten}
+sub(20,true,40,true)={20=twenty, 30=thirty, 40=forty}
+head(30)={10=ten, 20=twenty} tail(30)={30=thirty, 40=forty, 50=fifty}
+after sub.put(25): tm={10=ten, 20=twenty, 25=twenty-five, 30=thirty, 40=forty, 50=fifty}
+nat-null: NullPointerException
+nullOk={null=0, a=1, b=2} get(null)=0 firstKey=null
+pollFirst=10=ten pollLast=50=fifty rem={20=twenty, 25=twenty-five, 30=thirty, 40=forty}

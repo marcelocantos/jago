@@ -1,0 +1,3 @@
+line 9:
+  jvm: "paris=Europe/Paris"
+  go:  "paris THREW UnsupportedOperationException: jago: java.time zone region Europe/Paris is not supported (only fixed offsets)"

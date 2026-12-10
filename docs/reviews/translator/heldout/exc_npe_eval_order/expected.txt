@@ -1,0 +1,5 @@
+call-npe: log=[recv, a1, a2]
+field-store-npe: log=[recv, rhs]
+arr-store-npe: log=[arr, idx, val]
+arr-store-oob: log=[okArr, idx, val]
+bin-order: res=15 x=5

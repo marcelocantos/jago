@@ -1,0 +1,6 @@
+line 12:
+  jvm: "ΟΣ-ΟΣ | up=ΟΣ-ΟΣ (len=5) | lo=οσ-ος (len=5)"
+  go:  "ΟΣ-ΟΣ | up=ΟΣ-ΟΣ (len=5) | lo=ος-ος (len=5)"
+line 13:
+  jvm: "ﬁle | up=FILE (len=4) | lo=ﬁle (len=3)"
+  go:  "ﬁle | up=ﬁLE (len=3) | lo=ﬁle (len=3)"

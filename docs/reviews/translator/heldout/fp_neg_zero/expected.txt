@@ -1,0 +1,11 @@
+prim: == true < false > false
+1/nz=-Infinity 1/pz=Infinity
+Double.equals: false
+Double.compare: -1 1 0
+Float.compare: -1 1
+D.hash: nz=-2147483648 pz=0
+F.hash: nz=-2147483648 pz=0
+Math.min/max: min=-0.0 min2=-0.0 max=0.0 max2=0.0
+HashMap size=2 get(-0.0)=neg get(0.0)=pos
+TreeSet: [-0.0, 0.0]
+Float HashMap size=2 get(-0.0f)=fneg get(0.0f)=fpos

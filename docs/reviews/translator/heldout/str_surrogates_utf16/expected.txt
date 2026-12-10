@@ -1,0 +1,22 @@
+len=7 cpCount=5
+i=0 char=61 cpAt=61
+i=1 char=d83d cpAt=1f600
+i=2 char=de00 cpAt=de00
+i=3 char=62 cpAt=62
+i=4 char=d834 cpAt=1d11e
+i=5 char=dd1e cpAt=dd1e
+i=6 char=63 cpAt=63
+cpBefore(1)=61
+cpBefore(2)=d83d
+cpBefore(3)=1f600
+cpBefore(4)=62
+cpBefore(5)=d834
+cpBefore(6)=1d11e
+cpBefore(7)=63
+sub(1,3)=😀 len=2
+halfHi len=1 ch=d83d cp=d83d
+halfLo len=1 ch=de00 cp=de00
+rejoined eq=true cpAt0=1f600
+offset(0,2)=3 offset(7,-2)=4
+idx(😀)=1 idx(𝄞)=4 lastIdx(😀)=1
+chars=61,d83d,de00,62,d834,dd1e,63

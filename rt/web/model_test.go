@@ -414,7 +414,15 @@ func TestConvertersAreChecked(t *testing.T) {
 		if d.MessageConverters != nil {
 			listed++
 		}
-		if err := d.ConverterRefusal(); err != nil {
+		// Only the converters profile installs converters the pack does not
+		// model (it is the test of what happens then); every other recorded
+		// application has the modelled ones.
+		err = d.ConverterRefusal()
+		if strings.Contains(f, "/converters/") {
+			if err == nil {
+				t.Errorf("%s: the YAML and JAXB converters should be refused by name", f)
+			}
+		} else if err != nil {
 			t.Errorf("%s: %v", f, err)
 		}
 	}

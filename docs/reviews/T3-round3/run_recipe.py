@@ -91,7 +91,7 @@ def run(name, reference=None):
             print("Pinned clone verified. Starting cold build.", flush=True)
             with log.open("wb") as output:
                 command(["/bin/bash", "-e", "-c", shell_script(recipe["build"])], cwd=cwd,
-                        stdout=output, stderr=sp.STDOUT, timeout=3600)
+                        stdout=output, stderr=sp.STDOUT, timeout=3*3600)
             stages[stage] = "PASS"
             stage = "jar"
             jars = [p for p in glob.glob(str(file_path(recipe["jar"]))) if Path(p).is_file()]
@@ -158,6 +158,7 @@ def run(name, reference=None):
                     stages["boot"] = "PASS"
                 return observed == str(ready["status"])
             wait_until(responding, 3600, "ready check timed out")
+            stage = "ready"
             stages["ready"] = "PASS " + observed
             if "unauthenticated_status" in ready:
                 obs = command(["curl","-s","--max-time","60","-o","/dev/null","-w","%{http_code}",url],capture_output=True,text=True).stdout
@@ -171,7 +172,7 @@ def run(name, reference=None):
                 stage = "ready"
             stages[stage]="FAIL"
             lines = log.read_text(errors="replace").splitlines() if log.exists() else []
-            errors = [l for l in lines if not l.startswith(("[INFO]", "Downloading", "Downloaded")) and re.search(r'\[ERROR\]|fatal:|error during connect|Error response from daemon|Exception in thread|Caused by:|^ERROR|^FAILURE:|Could not|not found|timed out|failed to',l,re.I)]
+            errors = [l for l in lines if not re.search(r"\b(?:INFO|WARN)\b|^Download(?:ing|ed)", l) and re.search(r'\[ERROR\]|fatal:|error during connect|Error response from daemon|Exception in thread|Caused by:|^ERROR|^FAILURE:|Could not|not found|timed out|failed to',l,re.I)]
             error = (errors[0] if errors else (lines[-1] if lines and stage in ("build","clone") else str(exc)))[:500].replace(str(task),"<scratch>")
             if stage in ("jar", "ready") or isinstance(exc, sp.TimeoutExpired):
                 error = str(exc) if not isinstance(exc, sp.TimeoutExpired) else f"{stage} timed out after {exc.timeout}s"

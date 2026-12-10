@@ -1,0 +1,3 @@
+service	bean	facts field	archived class	jar	factory type	method	framework factory
+reitti	lettuceClientResources	type	io/lettuce/core/resource/DefaultClientResources	lettuce-core-7.5.2.RELEASE.jar	org/springframework/boot/data/redis/autoconfigure/LettuceConnectionConfiguration	lettuceClientResources	True
+reitti	quartzScheduler	type	org/quartz/impl/StdScheduler	quartz-2.5.2.jar	org/springframework/boot/quartz/autoconfigure/QuartzAutoConfiguration	quartzScheduler	True

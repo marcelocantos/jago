@@ -1,0 +1,3 @@
+     726: invokestatic  #224                // Method handleDeclareMixinAnnotation:(Lorg/aspectj/apache/bcel/classfile/annotation/RuntimeAnnos;Lorg/aspectj/weaver/bcel/AtAjAttributes$AjAttributeMethodStruct;)Z
+  private static boolean handleDeclareMixinAnnotation(org.aspectj.apache.bcel.classfile.annotation.RuntimeAnnos, org.aspectj.weaver.bcel.AtAjAttributes$AjAttributeMethodStruct);
+       1: getstatic     #703                // Field org/aspectj/weaver/AjcMemberMaker.DECLAREMIXIN_ANNOTATION:Lorg/aspectj/weaver/UnresolvedType;

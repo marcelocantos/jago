@@ -1,0 +1,21 @@
+case	factory	verified Spring result	kept	kinds	formatter call	open scan primitive
+scan-ant-one	shelf/middle/pantry/Pan	PineApple	True	definition-phase	[('org/springframework/util/StringUtils.trimAllWhitespace(Ljava/lang/String;)Ljava/lang/String;', 'dish()Ljava/lang/String;', 6, 'open')]	-
+scan-ant-zero	shelf/pantry/Pan	PineApple	False	-	[]	-
+scan-bound-14	pbbbbbbbbbbbbbb/Pan	PineApple	True	definition-phase	[('org/springframework/util/StringUtils.trimAllWhitespace(Ljava/lang/String;)Ljava/lang/String;', 'dish()Ljava/lang/String;', 6, 'open')]	component scan of packages named by configuration: p${key00}${key01}${key02}${key03}${key04}${key05}${key06}${key07}${key08}${key09}${key10}${key11}${key12}${key13}
+scan-bound-15	pbbbbbbbbbbbbbbb/Pan	PineApple	False	-	[]	component scan of packages named by configuration: p${key00}${key01}${key02}${key03}${key04}${key05}${key06}${key07}${key08}${key09}${key10}${key11}${key12}${key13}${key14}
+scan-composite	pantry/Pan	PineApple	True	definition-phase	[('org/springframework/util/StringUtils.trimAllWhitespace(Ljava/lang/String;)Ljava/lang/String;', 'dish()Ljava/lang/String;', 6, 'open')]	component scan of packages named by configuration: pan${review.tail:try}
+scan-default	pantry/Pan	PineApple	True	definition-phase	[('org/springframework/util/StringUtils.trimAllWhitespace(Ljava/lang/String;)Ljava/lang/String;', 'dish()Ljava/lang/String;', 6, 'open')]	component scan of packages named by configuration: ${review.scan:pantry}
+scan-delimited	pantry/Pan	PineApple	True	definition-phase	[('org/springframework/util/StringUtils.trimAllWhitespace(Ljava/lang/String;)Ljava/lang/String;', 'dish()Ljava/lang/String;', 6, 'open')]	-
+scan-empty	entry/Pan	PineApple	True	definition-phase	[('org/springframework/util/StringUtils.trimAllWhitespace(Ljava/lang/String;)Ljava/lang/String;', 'dish()Ljava/lang/String;', 6, 'open')]	-
+scan-escaped-value	pantry/Pan	PineApple	False	-	[]	component scan of packages named by configuration: ${review.scan}
+scan-many-values	pantry/Pan	PineApple	True	definition-phase	[('org/springframework/util/StringUtils.trimAllWhitespace(Ljava/lang/String;)Ljava/lang/String;', 'dish()Ljava/lang/String;', 6, 'open')]	component scan of packages named by configuration: pan${review.tail}
+scan-marker	pantry/Pan	PineApple	True	definition-phase	[('org/springframework/util/StringUtils.trimAllWhitespace(Ljava/lang/String;)Ljava/lang/String;', 'dish()Ljava/lang/String;', 6, 'open')]	-
+scan-nested-default	pantry/Pan	PineApple	True	definition-phase	[('org/springframework/util/StringUtils.trimAllWhitespace(Ljava/lang/String;)Ljava/lang/String;', 'dish()Ljava/lang/String;', 6, 'open')]	component scan of packages named by configuration: pan${review.outer:${review.tail:try}}
+scan-nested-key	pantry/Pan	PineApple	True	definition-phase	[('org/springframework/util/StringUtils.trimAllWhitespace(Ljava/lang/String;)Ljava/lang/String;', 'dish()Ljava/lang/String;', 6, 'open')]	component scan of packages named by configuration: ${review.${which:scan}:pantry}
+scan-pattern	shelf/pantry/Pan	PineApple	True	definition-phase	[('org/springframework/util/StringUtils.trimAllWhitespace(Ljava/lang/String;)Ljava/lang/String;', 'dish()Ljava/lang/String;', 6, 'open')]	-
+scan-placeholder	pantry/Pan	PineApple	False	-	[]	component scan of packages named by configuration: ${review.scan}
+scan-property	pantry/Pan	PineApple	True	definition-phase	[('org/springframework/util/StringUtils.trimAllWhitespace(Ljava/lang/String;)Ljava/lang/String;', 'dish()Ljava/lang/String;', 6, 'open')]	component scan of packages named by configuration: ${review.scan}
+scan-repeated	pantry/Pan	PineApple	True	definition-phase	[('org/springframework/util/StringUtils.trimAllWhitespace(Ljava/lang/String;)Ljava/lang/String;', 'dish()Ljava/lang/String;', 6, 'open')]	-
+scan-split	pantry/Pan	PineApple	True	definition-phase	[('org/springframework/util/StringUtils.trimAllWhitespace(Ljava/lang/String;)Ljava/lang/String;', 'dish()Ljava/lang/String;', 6, 'open')]	-
+scan-subonly	pantry/deep/Pan	PineApple	True	definition-phase	[('org/springframework/util/StringUtils.trimAllWhitespace(Ljava/lang/String;)Ljava/lang/String;', 'dish()Ljava/lang/String;', 6, 'open')]	-
+scan-unicode	épicerie/Pan	PineApple	False	-	[]	-

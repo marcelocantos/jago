@@ -1,0 +1,12 @@
+service	host	container evidence	method or definition	CLI kinds
+shenyu	org/apache/shenyu/admin/config/MatchingConditionProperties	ADAPTER	matchingConditionProperties; true; false; null	definition-phase,lifecycle
+shenyu	org/apache/shenyu/admin/config/properties/JwtProperties	INSTALLED	checkedInitMethods; private void org.apache.shenyu.admin.config.properties.JwtProperties.init()	definition-phase,annotated-callback
+shenyu	org/apache/shenyu/admin/disruptor/RegisterClientServerDisruptorPublisher	ADAPTER	registerClientServerDisruptorPublisher; false; false; [close]	lifecycle
+shenyu	org/apache/shenyu/admin/listener/websocket/WebsocketDataReconciler	ADAPTER	websocketDataReconciler; true; false; null	lifecycle
+shenyu	org/apache/shenyu/admin/mode/standalone/ShenyuStandaloneService	ADAPTER	shenyuRunningModeService; false; false; [shutdown]	lifecycle
+shenyu	org/apache/shenyu/admin/mode/standalone/ShenyuStandaloneService	DEFINITION	shenyuRunningModeService; null; [shutdown]	lifecycle
+shenyu	org/apache/shenyu/admin/scale/scaler/dynamic/TaskSchedulerManager	INSTALLED	checkedDestroyMethods; public void org.apache.shenyu.admin.scale.scaler.dynamic.TaskSchedulerManager.shutdown()	annotated-callback
+shenyu	org/apache/shenyu/admin/service/impl/AlertDispatchServiceImpl	ADAPTER	alertDispatchServiceImpl; true; false; null	lifecycle
+shenyu	org/apache/shenyu/admin/service/impl/InstanceCheckService	INSTALLED	checkedDestroyMethods; public void org.apache.shenyu.admin.service.impl.InstanceCheckService.close()	annotated-callback
+shenyu	org/apache/shenyu/admin/service/impl/UpstreamCheckService	INSTALLED	checkedDestroyMethods; public void org.apache.shenyu.admin.service.impl.UpstreamCheckService.close()	annotated-callback
+shenyu	org/apache/shenyu/admin/service/support/AiProxyRealKeyResolver	INSTALLED	checkedDestroyMethods; public void org.apache.shenyu.admin.service.support.AiProxyRealKeyResolver.destroy()	annotated-callback

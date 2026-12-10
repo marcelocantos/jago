@@ -1,0 +1,7 @@
+case	identical dependency promoted to input	class	method	line	member	status
+routes	targets.jar	hidden/Maker	<init>()V	6	org/springframework/util/StringUtils.trimAllWhitespace(Ljava/lang/String;)Ljava/lang/String;	open
+routes	targets.jar	hidden/Made	<init>()V	4	org/springframework/util/StringUtils.trimAllWhitespace(Ljava/lang/String;)Ljava/lang/String;	open
+ant-zero	kitchen.jar	shelf/pantry/Pan	dish()Ljava/lang/String;	6	org/springframework/util/StringUtils.trimAllWhitespace(Ljava/lang/String;)Ljava/lang/String;	open
+unicode	kitchen.jar	épicerie/Pan	dish()Ljava/lang/String;	6	org/springframework/util/StringUtils.trimAllWhitespace(Ljava/lang/String;)Ljava/lang/String;	open
+escaped-value	kitchen.jar	pantry/Pan	dish()Ljava/lang/String;	6	org/springframework/util/StringUtils.trimAllWhitespace(Ljava/lang/String;)Ljava/lang/String;	open
+bound-15	kitchen.jar	pbbbbbbbbbbbbbbb/Pan	dish()Ljava/lang/String;	6	org/springframework/util/StringUtils.trimAllWhitespace(Ljava/lang/String;)Ljava/lang/String;	open

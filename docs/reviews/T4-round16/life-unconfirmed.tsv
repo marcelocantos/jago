@@ -1,0 +1,18 @@
+service	host	CLI kinds	via	observed other lifecycle dispatch
+shenyu	org/apache/shenyu/admin/config/MapperConfig$OceanBaseSQLConfig	definition-phase,lifecycle	org/springframework/beans/factory/InitializingBean,org/springframework/context/annotation/Conditional,org/springframework/context/annotation/Configuration	False
+shenyu	org/apache/shenyu/admin/listener/AbstractDataChangedInit	lifecycle	org/springframework/boot/CommandLineRunner	False
+shenyu	org/apache/shenyu/admin/listener/AbstractDataChangedListener	lifecycle	org/springframework/beans/factory/InitializingBean	False
+shenyu	org/apache/shenyu/admin/listener/ApplicationStartListener	lifecycle	org/springframework/context/ApplicationListener	True
+shenyu	org/apache/shenyu/admin/listener/DataChangedInit	lifecycle	org/springframework/boot/CommandLineRunner	False
+shenyu	org/apache/shenyu/admin/listener/RecordLogDataChangedAdapterListener	lifecycle	org/springframework/context/ApplicationListener	True
+shenyu	org/apache/shenyu/admin/listener/etcd/EtcdDataChangedInit	lifecycle	org/springframework/boot/CommandLineRunner	False
+shenyu	org/apache/shenyu/admin/listener/http/HttpLongPollingDataChangedListener	lifecycle,annotated-callback	jakarta/annotation/PreDestroy,org/springframework/beans/factory/DisposableBean,org/springframework/beans/factory/InitializingBean	False
+shenyu	org/apache/shenyu/admin/listener/nacos/NacosDataChangedInit	lifecycle	org/springframework/boot/CommandLineRunner	False
+shenyu	org/apache/shenyu/admin/listener/zookeeper/ZookeeperDataChangedInit	lifecycle	org/springframework/boot/CommandLineRunner	False
+shenyu	org/apache/shenyu/admin/mode/ShenyuRunningModeService	lifecycle	org/springframework/context/annotation/Bean	False
+shenyu	org/apache/shenyu/admin/mode/cluster/filter/ClusterForwardFilter	container-access,runtime-extension,lifecycle	jakarta/servlet/Filter,org/springframework/beans/factory/BeanNameAware,org/springframework/beans/factory/DisposableBean,org/springframework/beans/factory/InitializingBean,org/springframework/context/EnvironmentAware,org/springframework/web/filter/GenericFilterBean,org/springframework/web/filter/OncePerRequestFilter	False
+shenyu	org/apache/shenyu/admin/mode/cluster/impl/zookeeper/ClusterZookeeperClient	lifecycle	org/springframework/context/annotation/Bean	False
+shenyu	org/apache/shenyu/admin/mode/cluster/service/ShenyuClusterService	lifecycle	org/springframework/context/annotation/Bean	False
+shenyu	org/apache/shenyu/admin/spring/ResourcePermissionDataSourceLoader	lifecycle,annotated-callback	org/springframework/boot/ApplicationRunner,org/springframework/transaction/annotation/Transactional	True
+shenyu	org/apache/shenyu/infra/etcd/client/EtcdClient	lifecycle	org/springframework/context/annotation/Bean	False
+shenyu	org/apache/shenyu/infra/zookeeper/client/ZookeeperClient	lifecycle	org/springframework/context/annotation/Bean	False

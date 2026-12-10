@@ -1,0 +1,76 @@
+{"category": "class-load", "class": "rev/seed/ReflectiveLoads", "line": 28, "member": "concatenated(Ljava/lang/String;)Ljava/lang/Class;", "pc": 6, "primitive": "java/lang/Class.forName", "status": "open"}
+{"class": "rev/seed/PlainCondition", "kind": "definition-phase", "via": ["org/springframework/context/annotation/Condition"]}
+{"framework": "spring-framework", "member": "org/springframework/util/StringUtils.hasText(Ljava/lang/String;)Z", "sites": [{"class": "rev/seed/FrameworkUses", "line": 16, "member": "lambda$textLambda$0(Ljava/lang/String;)Z", "pc": 1}, {"class": "rev/seed/FrameworkUses", "line": 12, "member": "text(Ljava/lang/String;)Z", "pc": 1}], "status": "open"}
+pet/pet.json 6eea128b92312708f74bb73476370726d3dc27bc1251479d712f0b19bca04963
+rest/pet2.json 6eea128b92312708f74bb73476370726d3dc27bc1251479d712f0b19bca04963
+history/round11/reports/det/repo.json aa25d65abade927b6ab70d4075b9a559787e480f3082045d101ed458d2b59a7c
+history/round11/reports/det/scratch.json aa25d65abade927b6ab70d4075b9a559787e480f3082045d101ed458d2b59a7c
+history/round11/reports/det/tmp.json aa25d65abade927b6ab70d4075b9a559787e480f3082045d101ed458d2b59a7c
+static sites audited 78 flagged 0
+DET r1 match
+DET r4 match
+DET r7 match
+DET craft match
+EXTRA order match
+PetClinic 121 81 40 missing frozen edges [] extra [] missing seam [] extra seam ['jakarta.persistence.CascadeType', 'jakarta.persistence.FetchType', 'jakarta.persistence.GenerationType'] JDK in seam []
+REST explicit references 2268 missing 0 {}
+portal	jdeps 599 edges 184 types
+portal	classes 575 instructions Counter({'jdk': 4799, 'seam': 351}) framework bootstrap sites 2
+portal	distinct direct members {'seam': 218, 'jdk': 123}
+portal	issues 0
+portal	oracle differences on kept/application	0
+shenyu	jdeps 1767 edges 346 types
+shenyu	classes 1381 instructions Counter({'jdk': 14504, 'seam': 1718}) framework bootstrap sites 13
+shenyu	distinct direct members {'jdk': 776, 'seam': 470}
+shenyu	issues 2158
+shenyu	oracle differences on kept/application	0
+reitti	Started ReittiApplication in 13.311 seconds (process running for 13.606)
+rest	Started PetClinicApplication in 5.367 seconds (process running for 5.843)
+RepoBoot	REPOSITORY count=0 type=audit.jpa.$Proxy110 excluded=true
+RepoBoot	audit/jpa/Rows	absent
+RepoBoot	audit/jpa/Omitted	absent
+MapperBoot	MAPPER 16
+MapperBoot	audit/mybatis/OnlyMapper	absent
+OrdinaryBoot	REPO_PROXY true org.springframework.dao.support.PersistenceExceptionTranslationInterceptor read
+OrdinaryBoot	SCOPED request
+OrdinaryBoot	JSON "custom"
+OrdinaryBoot	audit/ordinary/Store	absent
+OrdinaryBoot	audit/ordinary/Ticket	absent
+OrdinaryBoot	audit/ordinary/Codec	absent
+OrdinaryBoot	audit/ordinary/Codec$Encoder	runtime-extension
+LifeBoot	CALL warm
+LifeBoot	PRODUCT audit.life.LifeBoot$Actual
+LifeBoot	CALL cool
+LifeBoot	audit/life/LifeBoot$Actual	absent
+LifeBoot	audit/life/LifeBoot$Spare	lifecycle
+awake	CONSTRUCTScanHit
+awake	CONSTRUCTSelected
+awake	CONSTRUCTMaker
+awake	CONSTRUCTRegistered
+awake	CONSTRUCTMade
+awake	CONSTRUCTPosted
+awake	ROUTE	scanHit	remote.ScanHit
+awake	ROUTE	registered	hidden.Registered
+awake	ROUTE	hidden.Selected	hidden.Selected
+awake	ROUTE	posted	hidden.Posted
+awake	CONSTRUCTProduct
+awake	ROUTE	product	hidden.Product
+awake	ROUTE	made	hidden.Made
+second	CONSTRUCTGuarded
+second	CONSTRUCTScanHit
+second	CONSTRUCTSelected
+second	CONSTRUCTMaker
+second	CONSTRUCTRegistered
+second	CONSTRUCTMade
+second	CONSTRUCTPosted
+second	ROUTE	scanHit	remote.ScanHit
+second	ROUTE	registered	hidden.Registered
+second	ROUTE	hidden.Selected	hidden.Selected
+second	ROUTE	posted	hidden.Posted
+second	CONSTRUCTProduct
+second	ROUTE	product	hidden.Product
+second	ROUTE	made	hidden.Made
+MVC	MVC_RESULT model true
+MVC	MVC_RESULT handled
+MVC	{'class': 'review/web/LocalController', 'kind': 'annotated-callback', 'via': ['org/springframework/web/bind/annotation/ExceptionHandler', 'org/springframework/web/bind/annotation/InitBinder', 'org/springframework/web/bind/annotation/ModelAttribute']}
+ShenYu	MAPPER_SCAN	org.mybatis.spring.mapper.MapperScannerConfigurer	interface org.apache.ibatis.annotations.Mapper	org.apache.shenyu.admin

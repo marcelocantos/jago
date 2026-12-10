@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/marcelocantos/jago/oracle/internal/model"
 )
@@ -186,7 +187,25 @@ func Noise(w io.Writer, n *model.Noise) {
 			if e.Group > 0 {
 				grp = fmt.Sprintf(" group %d", e.Group)
 			}
-			fmt.Fprintf(w, "   %-9s %s%s%s%s  e.g. %s\n", e.Kind, e.Channel, e.Path, tok, grp, e.Sample)
+			extra := ""
+			if e.Class != "" {
+				extra += " " + e.Class
+			}
+			if e.Version != "" {
+				extra += " v" + e.Version
+			}
+			if e.Rule != "" && e.LoNs != nil && e.HiNs != nil {
+				extra += fmt.Sprintf(" anchor step %d, %s after its start, %s from its first sighting", e.Anchor, time.Duration(*e.LoNs), time.Duration(*e.HiNs))
+			} else if e.Lo != nil && e.Hi != nil {
+				extra += fmt.Sprintf(" anchor step %d, window offsets %dms..%dms (old rule)", e.Anchor, *e.Lo, *e.Hi)
+			}
+			if e.Digits > 0 {
+				extra += fmt.Sprintf(", %d fractional digits", e.Digits)
+			}
+			if e.Distinct {
+				extra += ", fresh in every run"
+			}
+			fmt.Fprintf(w, "   %-9s %s%s%s%s%s  e.g. %s\n", e.Kind, e.Channel, e.Path, tok, grp, extra, e.Sample)
 		}
 	}
 	for _, name := range model.SortedKeys(n.Errors) {

@@ -48,6 +48,7 @@ const (
 	TypesNclob                 int32 = 2011
 	TypesSqlxml                int32 = 2009
 	TypesRefCursor             int32 = 2012
+	TypesSQLXML                int32 = 2009
 	TypesTimeWithTimezone      int32 = 2013
 	TypesTimestampWithTimezone int32 = 2014
 )

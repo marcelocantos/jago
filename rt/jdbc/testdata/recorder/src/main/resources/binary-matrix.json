@@ -191,7 +191,7 @@
    "values": [
     "",
     "abc",
-    "naïve ☃",
+    "na\u00efve \u2603",
     "  12 ",
     "true",
     "t",
@@ -591,6 +591,199 @@
    "sql": "jsonb[]",
    "values": [
     "{\"{\\\"a\\\": 1}\",NULL}",
+    null
+   ]
+  },
+  {
+   "name": "hstore",
+   "sql": "hstore",
+   "values": [
+    "a=>NULL, b=>\"\", \"c d\"=>\"x\\\"y\\\\z\"",
+    "",
+    null
+   ]
+  },
+  {
+   "name": "bit1",
+   "sql": "bit(1)",
+   "values": [
+    "1",
+    "0",
+    null
+   ]
+  },
+  {
+   "name": "bit4",
+   "sql": "bit(4)",
+   "values": [
+    "0101",
+    "0000",
+    null
+   ]
+  },
+  {
+   "name": "varbit",
+   "sql": "bit varying",
+   "values": [
+    "",
+    "1",
+    "00000101",
+    null
+   ]
+  },
+  {
+   "name": "xml",
+   "sql": "xml",
+   "values": [
+    "<a>1</a>",
+    "",
+    null
+   ]
+  },
+  {
+   "name": "refcursor",
+   "sql": "refcursor",
+   "values": [
+    "c1",
+    null
+   ]
+  },
+  {
+   "name": "int8range",
+   "sql": "int8range",
+   "values": [
+    "empty",
+    "[1,10)",
+    "(,9223372036854775807)",
+    null
+   ]
+  },
+  {
+   "name": "tstzrange",
+   "sql": "tstzrange",
+   "values": [
+    "[2026-01-01 00:00+00,2026-02-01 00:00+00)",
+    null
+   ]
+  },
+  {
+   "name": "daterange",
+   "sql": "daterange",
+   "values": [
+    "[2026-01-01,2026-02-01)",
+    "empty",
+    null
+   ]
+  },
+  {
+   "name": "interval-array",
+   "sql": "interval[]",
+   "values": [
+    "{\"1 day\",\"-00:00:00.000001\",NULL}",
+    null
+   ]
+  },
+  {
+   "name": "money-array",
+   "sql": "money[]",
+   "values": [
+    "{1.00,-2.50}",
+    null
+   ]
+  },
+  {
+   "name": "json-array",
+   "sql": "json[]",
+   "values": [
+    "{\"[1]\",NULL}",
+    null
+   ]
+  },
+  {
+   "name": "hstore-array",
+   "sql": "hstore[]",
+   "values": [
+    "{\"a=>1\"}",
+    null
+   ]
+  },
+  {
+   "name": "bit-array",
+   "sql": "bit(2)[]",
+   "values": [
+    "{01,10}",
+    null
+   ]
+  },
+  {
+   "name": "varbit-array",
+   "sql": "bit varying[]",
+   "values": [
+    "{1,0101}",
+    null
+   ]
+  },
+  {
+   "name": "time-array",
+   "sql": "time[]",
+   "values": [
+    "{12:00:00,23:59:59.999999}",
+    null
+   ]
+  },
+  {
+   "name": "timetz-array",
+   "sql": "timetz[]",
+   "values": [
+    "{12:00:00+05}",
+    null
+   ]
+  },
+  {
+   "name": "name-array",
+   "sql": "name[]",
+   "values": [
+    "{a,b}",
+    null
+   ]
+  },
+  {
+   "name": "char1-array",
+   "sql": "\"char\"[]",
+   "values": [
+    "{a,b}",
+    null
+   ]
+  },
+  {
+   "name": "enum-array",
+   "sql": "mood[]",
+   "values": [
+    "{calm,sad}",
+    null
+   ]
+  },
+  {
+   "name": "point-array",
+   "sql": "point[]",
+   "values": [
+    "{\"(1,2)\"}",
+    null
+   ]
+  },
+  {
+   "name": "xml-array",
+   "sql": "xml[]",
+   "values": [
+    "{\"<a/>\"}",
+    null
+   ]
+  },
+  {
+   "name": "int8range-array",
+   "sql": "int8range[]",
+   "values": [
+    "{\"[1,2)\"}",
     null
    ]
   }

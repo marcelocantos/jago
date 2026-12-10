@@ -139,3 +139,7 @@ CREATE TABLE side.only_here (
     id    serial PRIMARY KEY,
     label text
 );
+
+-- Last, so that the object ids of the types above stay as they were
+-- (pgjdbc's messages name an unknown type by its oid).
+CREATE EXTENSION IF NOT EXISTS hstore;

@@ -140,4 +140,12 @@ jdbc/r3-binary-matrix-point	1/text/getShort	rt/jdbc: reading a column of the geo
 jdbc/r3-binary-matrix-point	1/text/getString	rt/jdbc: reading a column of the geometric type point is not implemented
 jdbc/r3-binary-matrix-point	1/text/getTime	rt/jdbc: reading a column of the geometric type point is not implemented
 jdbc/r3-binary-matrix-point	1/text/getTimestamp	rt/jdbc: reading a column of the geometric type point is not implemented
+jdbc/r3-binary-matrix-xml	1/binary/getObject	rt/jdbc: getObject of an xml column (java.sql.SQLXML) is not implemented
+jdbc/r3-binary-matrix-xml	1/binary/getObject(java.util.UUID)	rt/jdbc: getObject of an xml column (java.sql.SQLXML) is not implemented
+jdbc/r3-binary-matrix-xml	1/text/getObject	rt/jdbc: getObject of an xml column (java.sql.SQLXML) is not implemented
+jdbc/r3-binary-matrix-xml	1/text/getObject(java.util.UUID)	rt/jdbc: getObject of an xml column (java.sql.SQLXML) is not implemented
+jdbc/r3-binary-matrix-xml	2/binary/getObject	rt/jdbc: getObject of an xml column (java.sql.SQLXML) is not implemented
+jdbc/r3-binary-matrix-xml	2/binary/getObject(java.util.UUID)	rt/jdbc: getObject of an xml column (java.sql.SQLXML) is not implemented
+jdbc/r3-binary-matrix-xml	2/text/getObject	rt/jdbc: getObject of an xml column (java.sql.SQLXML) is not implemented
+jdbc/r3-binary-matrix-xml	2/text/getObject(java.util.UUID)	rt/jdbc: getObject of an xml column (java.sql.SQLXML) is not implemented
 jdbc/r3-config-keys	data-source-properties preparethreshold	rt/jdbc: data source URL property "preparethreshold" is not supported

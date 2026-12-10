@@ -68,6 +68,10 @@ func (ds *DataSource) lookupType(con *Connection, oid uint32) typeInfo {
 		case string(row[3]) == "d":
 			info.sqlType = TypesDistinct
 		}
+		if info.name == "hstore" {
+			// TypeInfoCache's pgNameToJavaClass.
+			info.class = "java.util.Map"
+		}
 	}
 	cat.mu.Lock()
 	cat.types[oid] = info

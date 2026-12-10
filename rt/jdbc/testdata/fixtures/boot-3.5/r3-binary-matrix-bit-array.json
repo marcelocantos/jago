@@ -1,0 +1,1652 @@
+{
+  "scenario": "jdbc/r3-binary-matrix-bit-array",
+  "steps": [
+    {
+      "name": "1/text/getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "java.lang.String"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "{01,10}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "1/text/getBoolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot cast to boolean: \"{01,10}\"",
+        "sql_state": "42846"
+      }
+    },
+    {
+      "name": "1/text/getByte",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type byte : {01,10}",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "1/text/getShort",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type short : {01,10}",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "1/text/getInt",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type int : {01,10}",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "1/text/getLong",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type long : {01,10}",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "1/text/getFloat",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type float : {01,10}",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "1/text/getDouble",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type double : {01,10}",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "1/text/getBigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type BigDecimal : {01,10}",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "1/text/getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "[B"
+          },
+          {
+            "type": "byte[]",
+            "value": "7b30312c31307d"
+          }
+        ]
+      }
+    },
+    {
+      "name": "1/text/getDate",
+      "exception": {
+        "class": "java.lang.ArrayIndexOutOfBoundsException",
+        "message": "Index 7 out of bounds for length 7"
+      }
+    },
+    {
+      "name": "1/text/getTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type timestamp/date/time: {01,10}",
+        "sql_state": "22007",
+        "cause": {
+          "class": "java.lang.NumberFormatException",
+          "message": "Trailing junk on timestamp: '{01,10}'"
+        }
+      }
+    },
+    {
+      "name": "1/text/getTimestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type timestamp/date/time: {01,10}",
+        "sql_state": "22007",
+        "cause": {
+          "class": "java.lang.NumberFormatException",
+          "message": "Trailing junk on timestamp: '{01,10}'"
+        }
+      }
+    },
+    {
+      "name": "1/text/getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.jdbc.PgArray"
+          },
+          {
+            "type": "java.sql.Array",
+            "value": "{01,10}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "1/text/getObject(java.lang.String)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "1/text/getObject(java.lang.Integer)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "1/text/getObject(java.lang.Long)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "1/text/getObject(java.lang.Short)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "1/text/getObject(java.lang.Double)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "1/text/getObject(java.lang.Float)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "1/text/getObject(java.math.BigDecimal)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "1/text/getObject(java.math.BigInteger)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "1/text/getObject(java.lang.Boolean)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "1/text/getObject(java.time.LocalDate)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type BIT_ARRAY to requested type java.time.LocalDate.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "1/text/getObject(java.time.LocalTime)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type BIT_ARRAY to requested type java.time.LocalTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "1/text/getObject(java.time.LocalDateTime)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type BIT_ARRAY to requested type java.time.LocalDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "1/text/getObject(java.time.OffsetDateTime)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type BIT_ARRAY to requested type java.time.OffsetDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "1/text/getObject(java.time.OffsetTime)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type BIT_ARRAY to requested type java.time.OffsetTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "1/text/getObject(java.util.UUID)",
+      "exception": {
+        "class": "java.lang.ClassCastException",
+        "message": "Cannot cast org.postgresql.jdbc.PgArray to java.util.UUID"
+      }
+    },
+    {
+      "name": "1/text/getObject([B)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "1/text/getObject(java.sql.Timestamp)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "1/text/getObject(java.sql.Date)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "1/text/getObject(java.sql.Time)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Time from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "1/text/getObject(java.sql.Array)",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.jdbc.PgArray"
+          },
+          {
+            "type": "java.sql.Array",
+            "value": "{01,10}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "1/text/getObject(java.lang.Object)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "2/text/getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "null"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/text/getBoolean",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "java.lang.Boolean"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/text/getByte",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "java.lang.Byte"
+          },
+          {
+            "type": "java.lang.Byte",
+            "value": "0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/text/getShort",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "java.lang.Short"
+          },
+          {
+            "type": "java.lang.Short",
+            "value": "0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/text/getInt",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "java.lang.Integer"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/text/getLong",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "java.lang.Long"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/text/getFloat",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "java.lang.Float"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "0",
+            "text": "0.0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/text/getDouble",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "java.lang.Double"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "0",
+            "text": "0.0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/text/getBigDecimal",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "null"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/text/getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "null"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/text/getDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "null"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/text/getTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "null"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/text/getTimestamp",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "null"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/text/getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "null"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/text/getObject(java.lang.String)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "2/text/getObject(java.lang.Integer)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "2/text/getObject(java.lang.Long)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "2/text/getObject(java.lang.Short)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "2/text/getObject(java.lang.Double)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "2/text/getObject(java.lang.Float)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "2/text/getObject(java.math.BigDecimal)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "2/text/getObject(java.math.BigInteger)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "2/text/getObject(java.lang.Boolean)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "2/text/getObject(java.time.LocalDate)",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "null"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/text/getObject(java.time.LocalTime)",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "null"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/text/getObject(java.time.LocalDateTime)",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "null"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/text/getObject(java.time.OffsetDateTime)",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "null"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/text/getObject(java.time.OffsetTime)",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "null"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/text/getObject(java.util.UUID)",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "null"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/text/getObject([B)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "2/text/getObject(java.sql.Timestamp)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "2/text/getObject(java.sql.Date)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "2/text/getObject(java.sql.Time)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Time from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "2/text/getObject(java.sql.Array)",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "null"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/text/getObject(java.lang.Object)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "1/binary/getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "java.lang.String"
+          },
+          {
+            "type": "java.lang.String",
+            "value": "{01,10}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "1/binary/getBoolean",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot cast to boolean: \"{01,10}\"",
+        "sql_state": "42846"
+      }
+    },
+    {
+      "name": "1/binary/getByte",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type byte : {01,10}",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "1/binary/getShort",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type short : {01,10}",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "1/binary/getInt",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type int : {01,10}",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "1/binary/getLong",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type long : {01,10}",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "1/binary/getFloat",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type float : {01,10}",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "1/binary/getDouble",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type double : {01,10}",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "1/binary/getBigDecimal",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type BigDecimal : {01,10}",
+        "sql_state": "22003"
+      }
+    },
+    {
+      "name": "1/binary/getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "[B"
+          },
+          {
+            "type": "byte[]",
+            "value": "7b30312c31307d"
+          }
+        ]
+      }
+    },
+    {
+      "name": "1/binary/getDate",
+      "exception": {
+        "class": "java.lang.ArrayIndexOutOfBoundsException",
+        "message": "Index 7 out of bounds for length 7"
+      }
+    },
+    {
+      "name": "1/binary/getTime",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type timestamp/date/time: {01,10}",
+        "sql_state": "22007",
+        "cause": {
+          "class": "java.lang.NumberFormatException",
+          "message": "Trailing junk on timestamp: '{01,10}'"
+        }
+      }
+    },
+    {
+      "name": "1/binary/getTimestamp",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Bad value for type timestamp/date/time: {01,10}",
+        "sql_state": "22007",
+        "cause": {
+          "class": "java.lang.NumberFormatException",
+          "message": "Trailing junk on timestamp: '{01,10}'"
+        }
+      }
+    },
+    {
+      "name": "1/binary/getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.jdbc.PgArray"
+          },
+          {
+            "type": "java.sql.Array",
+            "value": "{01,10}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "1/binary/getObject(java.lang.String)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "1/binary/getObject(java.lang.Integer)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "1/binary/getObject(java.lang.Long)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "1/binary/getObject(java.lang.Short)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "1/binary/getObject(java.lang.Double)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "1/binary/getObject(java.lang.Float)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "1/binary/getObject(java.math.BigDecimal)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "1/binary/getObject(java.math.BigInteger)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "1/binary/getObject(java.lang.Boolean)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "1/binary/getObject(java.time.LocalDate)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type BIT_ARRAY to requested type java.time.LocalDate.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "1/binary/getObject(java.time.LocalTime)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type BIT_ARRAY to requested type java.time.LocalTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "1/binary/getObject(java.time.LocalDateTime)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type BIT_ARRAY to requested type java.time.LocalDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "1/binary/getObject(java.time.OffsetDateTime)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type BIT_ARRAY to requested type java.time.OffsetDateTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "1/binary/getObject(java.time.OffsetTime)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "Cannot convert the column of type BIT_ARRAY to requested type java.time.OffsetTime.",
+        "sql_state": "42821"
+      }
+    },
+    {
+      "name": "1/binary/getObject(java.util.UUID)",
+      "exception": {
+        "class": "java.lang.ClassCastException",
+        "message": "Cannot cast org.postgresql.jdbc.PgArray to java.util.UUID"
+      }
+    },
+    {
+      "name": "1/binary/getObject([B)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "1/binary/getObject(java.sql.Timestamp)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "1/binary/getObject(java.sql.Date)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "1/binary/getObject(java.sql.Time)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Time from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "1/binary/getObject(java.sql.Array)",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "org.postgresql.jdbc.PgArray"
+          },
+          {
+            "type": "java.sql.Array",
+            "value": "{01,10}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "1/binary/getObject(java.lang.Object)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "2/binary/getString",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "null"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/binary/getBoolean",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "java.lang.Boolean"
+          },
+          {
+            "type": "java.lang.Boolean",
+            "value": "false"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/binary/getByte",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "java.lang.Byte"
+          },
+          {
+            "type": "java.lang.Byte",
+            "value": "0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/binary/getShort",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "java.lang.Short"
+          },
+          {
+            "type": "java.lang.Short",
+            "value": "0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/binary/getInt",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "java.lang.Integer"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/binary/getLong",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "java.lang.Long"
+          },
+          {
+            "type": "java.lang.Long",
+            "value": "0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/binary/getFloat",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "java.lang.Float"
+          },
+          {
+            "type": "java.lang.Float",
+            "value": "0",
+            "text": "0.0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/binary/getDouble",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "java.lang.Double"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "0",
+            "text": "0.0"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/binary/getBigDecimal",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "null"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/binary/getBytes",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "null"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/binary/getDate",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "null"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/binary/getTime",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "null"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/binary/getTimestamp",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "null"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/binary/getObject",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "null"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/binary/getObject(java.lang.String)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.String from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "2/binary/getObject(java.lang.Integer)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Integer from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "2/binary/getObject(java.lang.Long)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Long from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "2/binary/getObject(java.lang.Short)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Short from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "2/binary/getObject(java.lang.Double)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Double from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "2/binary/getObject(java.lang.Float)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Float from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "2/binary/getObject(java.math.BigDecimal)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigDecimal from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "2/binary/getObject(java.math.BigInteger)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.math.BigInteger from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "2/binary/getObject(java.lang.Boolean)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Boolean from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "2/binary/getObject(java.time.LocalDate)",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "null"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/binary/getObject(java.time.LocalTime)",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "null"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/binary/getObject(java.time.LocalDateTime)",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "null"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/binary/getObject(java.time.OffsetDateTime)",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "null"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/binary/getObject(java.time.OffsetTime)",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "null"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/binary/getObject(java.util.UUID)",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "null"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/binary/getObject([B)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class [B from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "2/binary/getObject(java.sql.Timestamp)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Timestamp from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "2/binary/getObject(java.sql.Date)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Date from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "2/binary/getObject(java.sql.Time)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.sql.Time from _bit not supported",
+        "sql_state": "22023"
+      }
+    },
+    {
+      "name": "2/binary/getObject(java.sql.Array)",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "null"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    {
+      "name": "2/binary/getObject(java.lang.Object)",
+      "exception": {
+        "class": "org.postgresql.util.PSQLException",
+        "message": "conversion to class java.lang.Object from _bit not supported",
+        "sql_state": "22023"
+      }
+    }
+  ],
+  "tables": {
+    "account": [
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":100.00,\"active\":true,\"note\":null}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"second\"}",
+      "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"closed\"}"
+    ],
+    "audit": [],
+    "deferred_ref": [],
+    "entry": [
+      "{\"id\":1,\"account_id\":1,\"amount\":10.00,\"memo\":\"open\",\"created_at\":\"2024-03-01T09:30:00\"}",
+      "{\"id\":2,\"account_id\":1,\"amount\":-2.50,\"memo\":null,\"created_at\":\"2024-03-02T10:00:00\"}",
+      "{\"id\":3,\"account_id\":2,\"amount\":50.50,\"memo\":\"open\",\"created_at\":\"2024-03-03T11:15:30.123456\"}"
+    ],
+    "gadget": [],
+    "owners": [
+      "{\"id\":1,\"first_name\":\"George\",\"last_name\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}",
+      "{\"id\":2,\"first_name\":\"Betty\",\"last_name\":\"Davis\",\"address\":\"638 Cardinal Ave.\",\"city\":\"Sun Prairie\",\"telephone\":\"6085551749\"}",
+      "{\"id\":3,\"first_name\":\"Eduardo\",\"last_name\":\"Rodriquez\",\"address\":\"2693 Commerce St.\",\"city\":\"McFarland\",\"telephone\":\"6085558763\"}"
+    ],
+    "person": [
+      "{\"id\":1,\"name\":\"ann\",\"mood\":\"happy\",\"tags\":[\"a\",\"b\"]}",
+      "{\"id\":2,\"name\":\"ben\",\"mood\":null,\"tags\":null}"
+    ],
+    "pets": [
+      "{\"id\":1,\"name\":\"Leo\",\"birth_date\":\"2010-09-07\",\"type_id\":1,\"owner_id\":1}",
+      "{\"id\":2,\"name\":\"Basil\",\"birth_date\":\"2012-08-06\",\"type_id\":3,\"owner_id\":2}",
+      "{\"id\":3,\"name\":\"Rosy\",\"birth_date\":\"2011-04-17\",\"type_id\":2,\"owner_id\":3}",
+      "{\"id\":4,\"name\":\"Jewel\",\"birth_date\":\"2010-03-07\",\"type_id\":2,\"owner_id\":3}"
+    ],
+    "side.gadget": [],
+    "side.only_here": [],
+    "typed": [
+      "{\"id\":1,\"c_bool\":true,\"c_int2\":7,\"c_int4\":42,\"c_int8\":9000000000,\"c_float4\":1.5,\"c_float8\":2.25,\"c_numeric\":1234.560000,\"c_text\":\"text value\",\"c_varchar\":\"varchar value\",\"c_char\":\"ab   \",\"c_date\":\"2024-02-29\",\"c_time\":\"13:45:10\",\"c_ts\":\"2024-02-29T13:45:10.5\",\"c_tstz\":\"2024-02-29T13:45:10.5+00:00\",\"c_uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"c_bytea\":\"\\\\x00017f80ff\",\"c_jsonb\":{\"k\": [1, 2]},\"c_ints\":[1,2,3]}",
+      "{\"id\":2,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}"
+    ],
+    "types": [
+      "{\"id\":1,\"name\":\"cat\"}",
+      "{\"id\":2,\"name\":\"dog\"}",
+      "{\"id\":3,\"name\":\"lizard\"}"
+    ],
+    "visits": [
+      "{\"id\":1,\"pet_id\":3,\"visit_date\":\"2013-01-01\",\"description\":\"rabies shot\"}",
+      "{\"id\":2,\"pet_id\":4,\"visit_date\":\"2013-01-02\",\"description\":\"rabies shot\"}",
+      "{\"id\":3,\"pet_id\":4,\"visit_date\":\"2013-01-03\",\"description\":\"neutered\"}",
+      "{\"id\":4,\"pet_id\":3,\"visit_date\":\"2013-01-04\",\"description\":\"spayed\"}"
+    ]
+  },
+  "transcript": {
+    "entries": [
+      {
+        "conn": 1,
+        "sql": "SELECT v FROM (VALUES (1, CAST('{01,10}' AS bit(2)[])), (2, CAST(NULL AS bit(2)[]))) AS m(i, v) ORDER BY i",
+        "raw": "execute \u003cunnamed\u003e: SELECT v FROM (VALUES (1, CAST('{01,10}' AS bit(2)[])), (2, CAST(NULL AS bit(2)[]))) AS m(i, v) ORDER BY i"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT v FROM (VALUES (1, CAST('{01,10}' AS bit(2)[])), (2, CAST(NULL AS bit(2)[]))) AS m(i, v) ORDER BY i",
+        "raw": "execute \u003cunnamed\u003e: SELECT v FROM (VALUES (1, CAST('{01,10}' AS bit(2)[])), (2, CAST(NULL AS bit(2)[]))) AS m(i, v) ORDER BY i"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT v FROM (VALUES (1, CAST('{01,10}' AS bit(2)[])), (2, CAST(NULL AS bit(2)[]))) AS m(i, v) ORDER BY i",
+        "raw": "execute \u003cunnamed\u003e: SELECT v FROM (VALUES (1, CAST('{01,10}' AS bit(2)[])), (2, CAST(NULL AS bit(2)[]))) AS m(i, v) ORDER BY i"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT v FROM (VALUES (1, CAST('{01,10}' AS bit(2)[])), (2, CAST(NULL AS bit(2)[]))) AS m(i, v) ORDER BY i",
+        "raw": "execute \u003cunnamed\u003e: SELECT v FROM (VALUES (1, CAST('{01,10}' AS bit(2)[])), (2, CAST(NULL AS bit(2)[]))) AS m(i, v) ORDER BY i"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT v FROM (VALUES (1, CAST('{01,10}' AS bit(2)[])), (2, CAST(NULL AS bit(2)[]))) AS m(i, v) ORDER BY i",
+        "raw": "execute S_16: SELECT v FROM (VALUES (1, CAST('{01,10}' AS bit(2)[])), (2, CAST(NULL AS bit(2)[]))) AS m(i, v) ORDER BY i"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT v FROM (VALUES (1, CAST('{01,10}' AS bit(2)[])), (2, CAST(NULL AS bit(2)[]))) AS m(i, v) ORDER BY i",
+        "raw": "execute S_16: SELECT v FROM (VALUES (1, CAST('{01,10}' AS bit(2)[])), (2, CAST(NULL AS bit(2)[]))) AS m(i, v) ORDER BY i"
+      }
+    ],
+    "housekeeping": [
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'jago-peer'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'jago-peer'"
+      }
+    ]
+  }
+}

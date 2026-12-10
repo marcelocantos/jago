@@ -776,6 +776,22 @@ var typeInfos = map[uint32]typeInfo{
 	oidUUID:        {"uuid", TypesOther, "java.util.UUID"},
 	oidJSONB:       {"jsonb", TypesOther, "org.postgresql.util.PGobject"},
 	oidInterval:    {"interval", TypesOther, "org.postgresql.util.PGInterval"},
+	// The rest of pgjdbc's core types (TypeInfoCache.types, and xml,
+	// which PgConnection adds), so that their java.sql.Types code and
+	// getObject follow pgjdbc's rather than a catalogue lookup's.
+	1560: {"bit", TypesBit, "java.lang.Boolean"},
+	1562: {"varbit", TypesOther, "java.lang.String"},
+	142:  {"xml", TypesSQLXML, "java.sql.SQLXML"},
+	1790: {"refcursor", TypesRefCursor, "java.sql.ResultSet"},
+	600:  {"point", TypesOther, "org.postgresql.geometric.PGpoint"},
+	603:  {"box", TypesOther, "org.postgresql.geometric.PGBox"},
+	1001: {"_bytea", TypesArray, "java.sql.Array"}, 1002: {"_char", TypesArray, "java.sql.Array"},
+	1003: {"_name", TypesArray, "java.sql.Array"}, 1028: {"_oid", TypesArray, "java.sql.Array"},
+	1183: {"_time", TypesArray, "java.sql.Array"}, 1270: {"_timetz", TypesArray, "java.sql.Array"},
+	791: {"_money", TypesArray, "java.sql.Array"}, 1561: {"_bit", TypesArray, "java.sql.Array"},
+	1563: {"_varbit", TypesArray, "java.sql.Array"}, 143: {"_xml", TypesArray, "java.sql.Array"},
+	2201: {"_refcursor", TypesArray, "java.sql.Array"}, 1017: {"_point", TypesArray, "java.sql.Array"},
+	1020: {"_box", TypesArray, "java.sql.Array"},
 	// One-dimensional arrays of the common element types.
 	1000: {"_bool", TypesArray, "java.sql.Array"}, 1005: {"_int2", TypesArray, "java.sql.Array"},
 	1007: {"_int4", TypesArray, "java.sql.Array"}, 1016: {"_int8", TypesArray, "java.sql.Array"},
@@ -812,7 +828,25 @@ func (rs *ResultSet) GetObject(index int32) any {
 	info := rs.typeInfo(index)
 	switch info.sqlType {
 	case TypesBit, TypesBoolean:
-		return java.BoxBool(rs.GetBoolean(index))
+		// A bit string is a Boolean only when it is one bit long; any
+		// other length falls through to a PGobject
+		// (PgResultSet.internalGetObject).
+		if info.name != "bit" || len(v) == 1 {
+			return java.BoxBool(rs.GetBoolean(index))
+		}
+	case TypesSQLXML:
+		throwJava(java.NewUnsupportedOperationException("rt/jdbc: getObject of an xml column (java.sql.SQLXML) is not implemented"))
+	case TypesRefCursor:
+		// PgResultSet.internalGetObject: FETCH ALL IN the named cursor,
+		// on a statement of the connection's own that sends no BEGIN
+		// (PgConnection.execSQLQuery). A cursor that does not exist
+		// fails as in pgjdbc; the result set of one that does is not
+		// implemented, and is refused after the same FETCH.
+		st := pgwire.NewStatement(rs.con.pc)
+		st.SetSuppressBegin(true)
+		_, err := st.Execute(rs.con.ctx, "FETCH ALL IN \""+strings.ReplaceAll(string(v), "\"", "\"\"")+"\"")
+		check(rs.con.pc.Check(err))
+		throwJava(java.NewUnsupportedOperationException("rt/jdbc: getObject of a refcursor column returns the cursor's rows as a ResultSet, which is not implemented"))
 	case TypesSmallint, TypesInteger, TypesTinyint:
 		return java.BoxInt(rs.GetInt(index))
 	case TypesBigint:
@@ -877,6 +911,11 @@ func (rs *ResultSet) GetObject(index int32) any {
 			return binaryUUID(v)
 		}
 		return newValue("java.util.UUID", string(v))
+	case "hstore":
+		// HStoreConverter.fromString: a java.util.HashMap, an SQL NULL
+		// value as null. hstore has no fixed OID, so pgjdbc never asks
+		// for it in binary form.
+		return hstoreMap(string(v))
 	case "interval":
 		o := NewPGobject()
 		iv := parseInterval(string(v))
@@ -1144,4 +1183,49 @@ func (iv pgInterval) hashCode() int32 {
 		h = h*31 + f
 	}
 	return h * 31
+}
+
+// hstoreMap is pgjdbc's HStoreConverter.fromString, on the server's
+// text form of an hstore: "key"=>"value" pairs, a value NULL unquoted.
+// The quote and backslash it looks for are single bytes in UTF-8, so
+// working on bytes finds what pgjdbc finds on chars.
+func hstoreMap(s string) java.Map {
+	m := java.NewHashMap()
+	untilQuote := func(sb *strings.Builder, pos int) int {
+		for pos++; pos < len(s); pos++ {
+			ch := s[pos]
+			if ch == '"' {
+				break
+			}
+			if ch == '\\' {
+				pos++
+				ch = s[pos]
+			}
+			sb.WriteByte(ch)
+		}
+		return pos
+	}
+	pos := 0
+	for pos < len(s) {
+		var sb strings.Builder
+		start := strings.IndexByte(s[pos:], '"')
+		if start < 0 {
+			break
+		}
+		end := untilQuote(&sb, pos+start)
+		key := java.FromGo(sb.String())
+		pos = end + 3
+		var val any
+		if pos < len(s) && s[pos] == 'N' {
+			pos += 4
+		} else {
+			sb.Reset()
+			end = untilQuote(&sb, pos)
+			val = java.FromGo(sb.String())
+			pos = end
+		}
+		pos++
+		m.Put(key, val)
+	}
+	return m
 }

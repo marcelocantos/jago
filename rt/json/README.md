@@ -21,8 +21,8 @@ alongside and replays every case.
 
 | Line | Mapper | Profiles | Cases | Types refused by name | Compared |
 |---|---|---|---|---|---|
-| `boot-3.5` | Jackson 2.21.4 | default, jackson-a, -b, -c, -zone, `jp-*` (one `spring.jackson.*` property each), `graphs`, `gen`, `gen2` | 20,796 | 225 cases | everything |
-| `boot-4.0` | Jackson 3.0.4 | the same profiles | 18,964 | 3,133 cases | everything except the wording of 1,934 failures (below) |
+| `boot-3.5` | Jackson 2.21.4 | default, jackson-a, -b, -c, -zone, `jp-*` (one `spring.jackson.*` property each), `graphs`, `gen`, `gen2` | 30,928 | 317 cases | everything |
+| `boot-4.0` | Jackson 3.0.4 | the same profiles | 29,096 | 4,890 cases | everything except the wording of 2,857 failures (below) |
 
 Boot 4.1 and 4.2 (Jackson 3.1) are **not** held: Jackson 3.1 has nine
 features this package has no recording of, so a mapper configured by a
@@ -75,12 +75,17 @@ profile are the corpus case's. Every case is recorded on both lines and compared
 |---|---|---|---|
 | `gen.txt` | 20261211 | 8,007 | `gen` |
 | `gen2.txt` | 42 | 5,033 | `gen2` |
+| `gen3.txt` | 777 | 5,033 | `gen3` |
+| `gen4.txt` | 31337 | 5,034 | `gen4` |
+| `found-by-generator.txt` | by hand, around gen3's findings | 65 | `gen3` |
 
-`gen2` was drawn after the repairs the first list drove. Boot 3.5: **0
-unexplained differences** in both (225 cases over the whole run are of
-types refused by name, of which 85 are these lists'). Boot 4.0: 0
-unexplained; 1,407 + 885 cases are of types refused by name (mostly
-types that contain an enum-keyed map) and 722 + 433 differ in wording only, listed in the ratchet.
+`gen2`, `gen3` and `gen4` were drawn after the repairs the earlier lists
+drove, and `gen2` and `gen3` each found more; `gen4`, the last, found
+nothing. Boot 3.5: **0 unexplained differences** in all five (317 cases over
+the whole run, 177 of them in these lists, are of types refused by name).
+Boot 4.0: 0 unexplained; the refused-by-name cases of these lists are
+mostly types that contain an enum-keyed map, and 2,078 differ in
+wording only (listed in the ratchet).
 
 What the generator found, now fixed (each is in a case list): the BOM no
 longer shifts the column of an error; a byte that is not UTF-8 inside a
@@ -92,7 +97,11 @@ missing-creator-instantiator error uses Java's `trim` and the integer's
 text; a `byte[]` element's message names the array type; base64 gives its
 padding hint only after a backslash; Jackson 3 raises a definition error
 for a creator property repeated after the bean exists; an equal map in the
-test shim.
+test shim; `gen3` found two more: a date text with a signed year (Jackson
+2.21's `StdDateFormat` takes `[+-]?\d{4,}` as a year: `-2024-01-01T10:00:00.000Z`
+reads, `-0000-01-01` is "seems to fit", a year past six digits is refused,
+`json.ErrExtendedYear`), and a raw timestamp of `-0`, which Jackson prints
+as `0`.
 
 `TestBootDefaults` holds the default-feature tables to the recordings.
 The tests use stand-in JDK value types ([jsontest](jsontest/jdk.go));
@@ -128,8 +137,8 @@ Declared gaps on Jackson 3, both kept honest by the test:
   backticks, formats spelled out, different exception classes for
   wrapped parser errors). This package words a failure as Jackson 2
   does. That the input is rejected, and Spring's exception, agree; the
-  text does not for 1,934 recorded cases (of the Jackson 3.0.4 line, over all
-  profiles; 722 and 433 of them are the two generated lists), listed in
+  text does not for 2,857 recorded cases (of the Jackson 3.0.4 line, over all
+  profiles; 2,078 of them are the generated lists), listed in
   [testdata/jackson3-wording.txt](testdata/jackson3-wording.txt). The
   list is a ratchet: a case that starts to differ, or stops differing,
   fails the test until the list is regenerated on purpose

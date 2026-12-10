@@ -1,0 +1,864 @@
+{
+ "cases": [
+  {
+   "id": "found-by-generator.txt:4",
+   "json": "{\"legacy\":\"-0000-01-01\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.Date` from String \"-0000-01-01\": not a valid representation (error: Failed to parse Date value '-0000-01-01': Cannot parse date \"-0000-01-01\": while it seems to fit format 'yyyy-MM-dd'T'HH:mm:ss.SSSX', parsing fails (leniency? null))",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.util.Date` from String \"-0000-01-01\": not a valid representation (error: Failed to parse Date value '-0000-01-01': Cannot parse date \"-0000-01-01\": while it seems to fit format 'yyyy-MM-dd'T'HH:mm:ss.SSSX', parsing fails (leniency? null))\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.util.Date` from String \"-0000-01-01\": not a valid representation (error: Failed to parse Date value '-0000-01-01': Cannot parse date \"-0000-01-01\": while it seems to fit format 'yyyy-MM-dd'T'HH:mm:ss.SSSX', parsing fails (leniency? null))\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:5",
+   "json": "{\"legacy\":\"-0001-01-01\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.Date` from String \"-0001-01-01\": not a valid representation (error: Failed to parse Date value '-0001-01-01': Cannot parse date \"-0001-01-01\": while it seems to fit format 'yyyy-MM-dd'T'HH:mm:ss.SSSX', parsing fails (leniency? null))",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.util.Date` from String \"-0001-01-01\": not a valid representation (error: Failed to parse Date value '-0001-01-01': Cannot parse date \"-0001-01-01\": while it seems to fit format 'yyyy-MM-dd'T'HH:mm:ss.SSSX', parsing fails (leniency? null))\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.util.Date` from String \"-0001-01-01\": not a valid representation (error: Failed to parse Date value '-0001-01-01': Cannot parse date \"-0001-01-01\": while it seems to fit format 'yyyy-MM-dd'T'HH:mm:ss.SSSX', parsing fails (leniency? null))\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:6",
+   "json": "{\"legacy\":\"+2024-01-01\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.Date` from String \"+2024-01-01\": not a valid representation (error: Failed to parse Date value '+2024-01-01': Cannot parse date \"+2024-01-01\": while it seems to fit format 'yyyy-MM-dd'T'HH:mm:ss.SSSX', parsing fails (leniency? null))",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.util.Date` from String \"+2024-01-01\": not a valid representation (error: Failed to parse Date value '+2024-01-01': Cannot parse date \"+2024-01-01\": while it seems to fit format 'yyyy-MM-dd'T'HH:mm:ss.SSSX', parsing fails (leniency? null))\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.util.Date` from String \"+2024-01-01\": not a valid representation (error: Failed to parse Date value '+2024-01-01': Cannot parse date \"+2024-01-01\": while it seems to fit format 'yyyy-MM-dd'T'HH:mm:ss.SSSX', parsing fails (leniency? null))\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:7",
+   "json": "{\"legacy\":\"-2024-01-01\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.Date` from String \"-2024-01-01\": not a valid representation (error: Failed to parse Date value '-2024-01-01': Cannot parse date \"-2024-01-01\": while it seems to fit format 'yyyy-MM-dd'T'HH:mm:ss.SSSX', parsing fails (leniency? null))",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.util.Date` from String \"-2024-01-01\": not a valid representation (error: Failed to parse Date value '-2024-01-01': Cannot parse date \"-2024-01-01\": while it seems to fit format 'yyyy-MM-dd'T'HH:mm:ss.SSSX', parsing fails (leniency? null))\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.util.Date` from String \"-2024-01-01\": not a valid representation (error: Failed to parse Date value '-2024-01-01': Cannot parse date \"-2024-01-01\": while it seems to fit format 'yyyy-MM-dd'T'HH:mm:ss.SSSX', parsing fails (leniency? null))\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:8",
+   "json": "{\"legacy\":\"-2024-01-01T10:00:00.000Z\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":null,\"offset\":null,\"zoned\":null,\"legacy\":\"-2024-01-01T10:00:00.000+00:00\",\"duration\":null,\"uuid\":null}"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:9",
+   "json": "{\"legacy\":\"-0000-01-01T00:00:00.000Z\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":null,\"offset\":null,\"zoned\":null,\"legacy\":\"+0000-01-01T00:00:00.000+00:00\",\"duration\":null,\"uuid\":null}"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:10",
+   "json": "{\"legacy\":\"-12345-01-01\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.Date` from String \"-12345-01-01\": not a valid representation (error: Failed to parse Date value '-12345-01-01': Cannot parse date \"-12345-01-01\": while it seems to fit format 'yyyy-MM-dd'T'HH:mm:ss.SSSX', parsing fails (leniency? null))",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.util.Date` from String \"-12345-01-01\": not a valid representation (error: Failed to parse Date value '-12345-01-01': Cannot parse date \"-12345-01-01\": while it seems to fit format 'yyyy-MM-dd'T'HH:mm:ss.SSSX', parsing fails (leniency? null))\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.util.Date` from String \"-12345-01-01\": not a valid representation (error: Failed to parse Date value '-12345-01-01': Cannot parse date \"-12345-01-01\": while it seems to fit format 'yyyy-MM-dd'T'HH:mm:ss.SSSX', parsing fails (leniency? null))\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:11",
+   "json": "{\"legacy\":\"+12345-01-01\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.Date` from String \"+12345-01-01\": not a valid representation (error: Failed to parse Date value '+12345-01-01': Cannot parse date \"+12345-01-01\": while it seems to fit format 'yyyy-MM-dd'T'HH:mm:ss.SSSX', parsing fails (leniency? null))",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.util.Date` from String \"+12345-01-01\": not a valid representation (error: Failed to parse Date value '+12345-01-01': Cannot parse date \"+12345-01-01\": while it seems to fit format 'yyyy-MM-dd'T'HH:mm:ss.SSSX', parsing fails (leniency? null))\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.util.Date` from String \"+12345-01-01\": not a valid representation (error: Failed to parse Date value '+12345-01-01': Cannot parse date \"+12345-01-01\": while it seems to fit format 'yyyy-MM-dd'T'HH:mm:ss.SSSX', parsing fails (leniency? null))\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:12",
+   "json": "{\"legacy\":\"- 2024-01-01\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.Date` from String \"- 2024-01-01\": not a valid representation (error: Failed to parse Date value '- 2024-01-01': Cannot parse date \"- 2024-01-01\": not compatible with any of standard forms (\"yyyy-MM-dd'T'HH:mm:ss.SSSX\", \"yyyy-MM-dd'T'HH:mm:ss.SSS\", \"EEE, dd MMM yyyy HH:mm:ss zzz\", \"yyyy-MM-dd\"))",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.util.Date` from String \"- 2024-01-01\": not a valid representation (error: Failed to parse Date value '- 2024-01-01': Cannot parse date \"- 2024-01-01\": not compatible with any of standard forms (\"yyyy-MM-dd'T'HH:mm:ss.SSSX\", \"yyyy-MM-dd'T'HH:mm:ss.SSS\", \"EEE, dd MMM yyyy HH:mm:ss zzz\", \"yyyy-MM-dd\"))\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.util.Date` from String \"- 2024-01-01\": not a valid representation (error: Failed to parse Date value '- 2024-01-01': Cannot parse date \"- 2024-01-01\": not compatible with any of standard forms (\"yyyy-MM-dd'T'HH:mm:ss.SSSX\", \"yyyy-MM-dd'T'HH:mm:ss.SSS\", \"EEE, dd MMM yyyy HH:mm:ss zzz\", \"yyyy-MM-dd\"))\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:13",
+   "json": "{\"legacy\":\"-2024-1-1\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.Date` from String \"-2024-1-1\": not a valid representation (error: Failed to parse Date value '-2024-1-1': Cannot parse date \"-2024-1-1\": not compatible with any of standard forms (\"yyyy-MM-dd'T'HH:mm:ss.SSSX\", \"yyyy-MM-dd'T'HH:mm:ss.SSS\", \"EEE, dd MMM yyyy HH:mm:ss zzz\", \"yyyy-MM-dd\"))",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.util.Date` from String \"-2024-1-1\": not a valid representation (error: Failed to parse Date value '-2024-1-1': Cannot parse date \"-2024-1-1\": not compatible with any of standard forms (\"yyyy-MM-dd'T'HH:mm:ss.SSSX\", \"yyyy-MM-dd'T'HH:mm:ss.SSS\", \"EEE, dd MMM yyyy HH:mm:ss zzz\", \"yyyy-MM-dd\"))\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.util.Date` from String \"-2024-1-1\": not a valid representation (error: Failed to parse Date value '-2024-1-1': Cannot parse date \"-2024-1-1\": not compatible with any of standard forms (\"yyyy-MM-dd'T'HH:mm:ss.SSSX\", \"yyyy-MM-dd'T'HH:mm:ss.SSS\", \"EEE, dd MMM yyyy HH:mm:ss zzz\", \"yyyy-MM-dd\"))\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:14",
+   "json": "{\"legacy\":\"-0000-01-01x\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.Date` from String \"-0000-01-01x\": not a valid representation (error: Failed to parse Date value '-0000-01-01x': Cannot parse date \"-0000-01-01x\": while it seems to fit format 'yyyy-MM-dd'T'HH:mm:ss.SSSX', parsing fails (leniency? null))",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.util.Date` from String \"-0000-01-01x\": not a valid representation (error: Failed to parse Date value '-0000-01-01x': Cannot parse date \"-0000-01-01x\": while it seems to fit format 'yyyy-MM-dd'T'HH:mm:ss.SSSX', parsing fails (leniency? null))\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.util.Date` from String \"-0000-01-01x\": not a valid representation (error: Failed to parse Date value '-0000-01-01x': Cannot parse date \"-0000-01-01x\": while it seems to fit format 'yyyy-MM-dd'T'HH:mm:ss.SSSX', parsing fails (leniency? null))\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:15",
+   "json": "{\"legacy\":\"+0000-01-01\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.Date` from String \"+0000-01-01\": not a valid representation (error: Failed to parse Date value '+0000-01-01': Cannot parse date \"+0000-01-01\": while it seems to fit format 'yyyy-MM-dd'T'HH:mm:ss.SSSX', parsing fails (leniency? null))",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.util.Date` from String \"+0000-01-01\": not a valid representation (error: Failed to parse Date value '+0000-01-01': Cannot parse date \"+0000-01-01\": while it seems to fit format 'yyyy-MM-dd'T'HH:mm:ss.SSSX', parsing fails (leniency? null))\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.util.Date` from String \"+0000-01-01\": not a valid representation (error: Failed to parse Date value '+0000-01-01': Cannot parse date \"+0000-01-01\": while it seems to fit format 'yyyy-MM-dd'T'HH:mm:ss.SSSX', parsing fails (leniency? null))\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:16",
+   "json": "{\"legacy\":\"-2024\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":null,\"offset\":null,\"zoned\":null,\"legacy\":\"1969-12-31T23:59:57.976+00:00\",\"duration\":null,\"uuid\":null}"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:17",
+   "json": "{\"legacy\":\"+2024\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.Date` from String \"+2024\": not a valid representation (error: Failed to parse Date value '+2024': Cannot parse date \"+2024\": not compatible with any of standard forms (\"yyyy-MM-dd'T'HH:mm:ss.SSSX\", \"yyyy-MM-dd'T'HH:mm:ss.SSS\", \"EEE, dd MMM yyyy HH:mm:ss zzz\", \"yyyy-MM-dd\"))",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.util.Date` from String \"+2024\": not a valid representation (error: Failed to parse Date value '+2024': Cannot parse date \"+2024\": not compatible with any of standard forms (\"yyyy-MM-dd'T'HH:mm:ss.SSSX\", \"yyyy-MM-dd'T'HH:mm:ss.SSS\", \"EEE, dd MMM yyyy HH:mm:ss zzz\", \"yyyy-MM-dd\"))\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.util.Date` from String \"+2024\": not a valid representation (error: Failed to parse Date value '+2024': Cannot parse date \"+2024\": not compatible with any of standard forms (\"yyyy-MM-dd'T'HH:mm:ss.SSSX\", \"yyyy-MM-dd'T'HH:mm:ss.SSS\", \"EEE, dd MMM yyyy HH:mm:ss zzz\", \"yyyy-MM-dd\"))\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:18",
+   "json": "{\"legacy\":\"+2024-01-01T10:00:00Z\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":null,\"offset\":null,\"zoned\":null,\"legacy\":\"2024-01-01T10:00:00.000+00:00\",\"duration\":null,\"uuid\":null}"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:19",
+   "json": "{\"legacy\":\"-2024-13-45\"}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot deserialize value of type `java.util.Date` from String \"-2024-13-45\": not a valid representation (error: Failed to parse Date value '-2024-13-45': Cannot parse date \"-2024-13-45\": while it seems to fit format 'yyyy-MM-dd'T'HH:mm:ss.SSSX', parsing fails (leniency? null))",
+    "cause": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "causeMessage": "Cannot deserialize value of type `java.util.Date` from String \"-2024-13-45\": not a valid representation (error: Failed to parse Date value '-2024-13-45': Cannot parse date \"-2024-13-45\": while it seems to fit format 'yyyy-MM-dd'T'HH:mm:ss.SSSX', parsing fails (leniency? null))\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])",
+    "root": "com.fasterxml.jackson.databind.exc.InvalidFormatException",
+    "rootMessage": "Cannot deserialize value of type `java.util.Date` from String \"-2024-13-45\": not a valid representation (error: Failed to parse Date value '-2024-13-45': Cannot parse date \"-2024-13-45\": while it seems to fit format 'yyyy-MM-dd'T'HH:mm:ss.SSSX', parsing fails (leniency? null))\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11] (through reference chain: recorder.json.Temporals[\"legacy\"])"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:20",
+   "json": "{\"dateTime\":-0}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: raw timestamp (0) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "raw timestamp (0) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "raw timestamp (0) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:21",
+   "json": "{\"date\":-0}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":\"1970-01-01\",\"dateTime\":null,\"time\":null,\"instant\":null,\"offset\":null,\"zoned\":null,\"legacy\":null,\"duration\":null,\"uuid\":null}"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:22",
+   "json": "{\"time\":-0}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: raw timestamp (0) not allowed for `java.time.LocalTime`: need additional information such as an offset or time-zone (see class Javadocs)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "raw timestamp (0) not allowed for `java.time.LocalTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"time\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "raw timestamp (0) not allowed for `java.time.LocalTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"time\"])"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:23",
+   "json": "{\"instant\":-0}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":\"1970-01-01T00:00:00Z\",\"offset\":null,\"zoned\":null,\"legacy\":null,\"duration\":null,\"uuid\":null}"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:24",
+   "json": "{\"offset\":-0}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":null,\"offset\":\"1970-01-01T00:00:00Z\",\"zoned\":null,\"legacy\":null,\"duration\":null,\"uuid\":null}"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:25",
+   "json": "{\"zoned\":-0}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":null,\"offset\":null,\"zoned\":\"1970-01-01T00:00:00Z\",\"legacy\":null,\"duration\":null,\"uuid\":null}"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:26",
+   "json": "{\"duration\":-0}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":null,\"offset\":null,\"zoned\":null,\"legacy\":null,\"duration\":\"PT0S\",\"uuid\":null}"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:27",
+   "json": "{\"dateTime\":-0.0}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Expected array or string",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:28",
+   "json": "{\"date\":-0.0}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Expected array or string",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"date\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"date\"])"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:29",
+   "json": "{\"time\":-0.0}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Expected array or string",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"time\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"time\"])"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:30",
+   "json": "{\"instant\":-0.0}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":\"1970-01-01T00:00:00Z\",\"offset\":null,\"zoned\":null,\"legacy\":null,\"duration\":null,\"uuid\":null}"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:31",
+   "json": "{\"offset\":-0.0}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":null,\"offset\":\"1970-01-01T00:00:00Z\",\"zoned\":null,\"legacy\":null,\"duration\":null,\"uuid\":null}"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:32",
+   "json": "{\"zoned\":-0.0}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":null,\"offset\":null,\"zoned\":\"1970-01-01T00:00:00Z\",\"legacy\":null,\"duration\":null,\"uuid\":null}"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:33",
+   "json": "{\"duration\":-0.0}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":null,\"offset\":null,\"zoned\":null,\"legacy\":null,\"duration\":\"PT0S\",\"uuid\":null}"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:34",
+   "json": "{\"dateTime\":-00}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Invalid numeric value: Leading zeroes not allowed",
+    "cause": "com.fasterxml.jackson.core.JsonParseException",
+    "causeMessage": "Invalid numeric value: Leading zeroes not allowed\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15]",
+    "root": "com.fasterxml.jackson.core.JsonParseException",
+    "rootMessage": "Invalid numeric value: Leading zeroes not allowed\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15]"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:35",
+   "json": "{\"date\":-00}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Invalid numeric value: Leading zeroes not allowed",
+    "cause": "com.fasterxml.jackson.core.JsonParseException",
+    "causeMessage": "Invalid numeric value: Leading zeroes not allowed\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11]",
+    "root": "com.fasterxml.jackson.core.JsonParseException",
+    "rootMessage": "Invalid numeric value: Leading zeroes not allowed\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11]"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:36",
+   "json": "{\"time\":-00}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Invalid numeric value: Leading zeroes not allowed",
+    "cause": "com.fasterxml.jackson.core.JsonParseException",
+    "causeMessage": "Invalid numeric value: Leading zeroes not allowed\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11]",
+    "root": "com.fasterxml.jackson.core.JsonParseException",
+    "rootMessage": "Invalid numeric value: Leading zeroes not allowed\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 11]"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:37",
+   "json": "{\"instant\":-00}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Invalid numeric value: Leading zeroes not allowed",
+    "cause": "com.fasterxml.jackson.core.JsonParseException",
+    "causeMessage": "Invalid numeric value: Leading zeroes not allowed\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14]",
+    "root": "com.fasterxml.jackson.core.JsonParseException",
+    "rootMessage": "Invalid numeric value: Leading zeroes not allowed\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 14]"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:38",
+   "json": "{\"offset\":-00}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Invalid numeric value: Leading zeroes not allowed",
+    "cause": "com.fasterxml.jackson.core.JsonParseException",
+    "causeMessage": "Invalid numeric value: Leading zeroes not allowed\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13]",
+    "root": "com.fasterxml.jackson.core.JsonParseException",
+    "rootMessage": "Invalid numeric value: Leading zeroes not allowed\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13]"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:39",
+   "json": "{\"zoned\":-00}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Invalid numeric value: Leading zeroes not allowed",
+    "cause": "com.fasterxml.jackson.core.JsonParseException",
+    "causeMessage": "Invalid numeric value: Leading zeroes not allowed\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12]",
+    "root": "com.fasterxml.jackson.core.JsonParseException",
+    "rootMessage": "Invalid numeric value: Leading zeroes not allowed\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 12]"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:40",
+   "json": "{\"duration\":-00}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Invalid numeric value: Leading zeroes not allowed",
+    "cause": "com.fasterxml.jackson.core.JsonParseException",
+    "causeMessage": "Invalid numeric value: Leading zeroes not allowed\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15]",
+    "root": "com.fasterxml.jackson.core.JsonParseException",
+    "rootMessage": "Invalid numeric value: Leading zeroes not allowed\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 15]"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:41",
+   "json": "{\"dateTime\":0}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: raw timestamp (0) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "raw timestamp (0) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "raw timestamp (0) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:42",
+   "json": "{\"date\":0}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":\"1970-01-01\",\"dateTime\":null,\"time\":null,\"instant\":null,\"offset\":null,\"zoned\":null,\"legacy\":null,\"duration\":null,\"uuid\":null}"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:43",
+   "json": "{\"time\":0}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: raw timestamp (0) not allowed for `java.time.LocalTime`: need additional information such as an offset or time-zone (see class Javadocs)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "raw timestamp (0) not allowed for `java.time.LocalTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"time\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "raw timestamp (0) not allowed for `java.time.LocalTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"time\"])"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:44",
+   "json": "{\"instant\":0}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":\"1970-01-01T00:00:00Z\",\"offset\":null,\"zoned\":null,\"legacy\":null,\"duration\":null,\"uuid\":null}"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:45",
+   "json": "{\"offset\":0}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":null,\"offset\":\"1970-01-01T00:00:00Z\",\"zoned\":null,\"legacy\":null,\"duration\":null,\"uuid\":null}"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:46",
+   "json": "{\"zoned\":0}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":null,\"offset\":null,\"zoned\":\"1970-01-01T00:00:00Z\",\"legacy\":null,\"duration\":null,\"uuid\":null}"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:47",
+   "json": "{\"duration\":0}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":null,\"offset\":null,\"zoned\":null,\"legacy\":null,\"duration\":\"PT0S\",\"uuid\":null}"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:48",
+   "json": "{\"dateTime\":-1}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: raw timestamp (-1) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "raw timestamp (-1) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "raw timestamp (-1) not allowed for `java.time.LocalDateTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:49",
+   "json": "{\"date\":-1}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":\"1969-12-31\",\"dateTime\":null,\"time\":null,\"instant\":null,\"offset\":null,\"zoned\":null,\"legacy\":null,\"duration\":null,\"uuid\":null}"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:50",
+   "json": "{\"time\":-1}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: raw timestamp (-1) not allowed for `java.time.LocalTime`: need additional information such as an offset or time-zone (see class Javadocs)",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "raw timestamp (-1) not allowed for `java.time.LocalTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"time\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "raw timestamp (-1) not allowed for `java.time.LocalTime`: need additional information such as an offset or time-zone (see class Javadocs)\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"time\"])"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:51",
+   "json": "{\"instant\":-1}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":\"1969-12-31T23:59:59Z\",\"offset\":null,\"zoned\":null,\"legacy\":null,\"duration\":null,\"uuid\":null}"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:52",
+   "json": "{\"offset\":-1}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":null,\"offset\":\"1969-12-31T23:59:59Z\",\"zoned\":null,\"legacy\":null,\"duration\":null,\"uuid\":null}"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:53",
+   "json": "{\"zoned\":-1}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":null,\"offset\":null,\"zoned\":\"1969-12-31T23:59:59Z\",\"legacy\":null,\"duration\":null,\"uuid\":null}"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:54",
+   "json": "{\"duration\":-1}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":null,\"offset\":null,\"zoned\":null,\"legacy\":null,\"duration\":\"PT-1S\",\"uuid\":null}"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:55",
+   "json": "{\"dateTime\":-0e0}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Expected array or string",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:56",
+   "json": "{\"date\":-0e0}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Expected array or string",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"date\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"date\"])"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:57",
+   "json": "{\"time\":-0e0}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Expected array or string",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"time\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"time\"])"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:58",
+   "json": "{\"instant\":-0e0}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":\"1970-01-01T00:00:00Z\",\"offset\":null,\"zoned\":null,\"legacy\":null,\"duration\":null,\"uuid\":null}"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:59",
+   "json": "{\"offset\":-0e0}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":null,\"offset\":\"1970-01-01T00:00:00Z\",\"zoned\":null,\"legacy\":null,\"duration\":null,\"uuid\":null}"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:60",
+   "json": "{\"zoned\":-0e0}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":null,\"offset\":null,\"zoned\":\"1970-01-01T00:00:00Z\",\"legacy\":null,\"duration\":null,\"uuid\":null}"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:61",
+   "json": "{\"duration\":-0e0}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":null,\"offset\":null,\"zoned\":null,\"legacy\":null,\"duration\":\"PT0S\",\"uuid\":null}"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:62",
+   "json": "{\"dateTime\":-0E5}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Expected array or string",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Temporals[\"dateTime\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13] (through reference chain: recorder.json.Temporals[\"dateTime\"])"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:63",
+   "json": "{\"date\":-0E5}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Expected array or string",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"date\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"date\"])"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:64",
+   "json": "{\"time\":-0E5}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Expected array or string",
+    "cause": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "causeMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"time\"])",
+    "root": "com.fasterxml.jackson.databind.exc.MismatchedInputException",
+    "rootMessage": "Expected array or string\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 9] (through reference chain: recorder.json.Temporals[\"time\"])"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:65",
+   "json": "{\"instant\":-0E5}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":\"1970-01-01T00:00:00Z\",\"offset\":null,\"zoned\":null,\"legacy\":null,\"duration\":null,\"uuid\":null}"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:66",
+   "json": "{\"offset\":-0E5}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":null,\"offset\":\"1970-01-01T00:00:00Z\",\"zoned\":null,\"legacy\":null,\"duration\":null,\"uuid\":null}"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:67",
+   "json": "{\"zoned\":-0E5}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":null,\"offset\":null,\"zoned\":\"1970-01-01T00:00:00Z\",\"legacy\":null,\"duration\":null,\"uuid\":null}"
+   }
+  },
+  {
+   "id": "found-by-generator.txt:68",
+   "json": "{\"duration\":-0E5}",
+   "type": "recorder.json.Temporals",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"date\":null,\"dateTime\":null,\"time\":null,\"instant\":null,\"offset\":null,\"zoned\":null,\"legacy\":null,\"duration\":\"PT0S\",\"uuid\":null}"
+   }
+  }
+ ],
+ "recorded": {
+  "boot": "3.5.16",
+  "jackson": "2.21.4",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "gen3",
+  "profiles": "gen3",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "6.2.19",
+  "timezone": "UTC",
+  "validator": "8.0.3.Final"
+ }
+}

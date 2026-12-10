@@ -4,6 +4,7 @@
 package json
 
 import (
+	"errors"
 	"fmt"
 	"math/big"
 	"strconv"
@@ -740,7 +741,7 @@ func (r *reader) readTemporal(t *Type, f *Format) (any, *Error) {
 			}
 			return jdk.LocalTime.Make(tp), nil
 		case tkInt:
-			return nil, r.mismatchMsg(t, fmt.Sprintf("raw timestamp (%s) not allowed for `%s`: need additional information such as an offset or time-zone (see class Javadocs)", p.num, t.Class))
+			return nil, r.mismatchMsg(t, fmt.Sprintf("raw timestamp (%s) not allowed for `%s`: need additional information such as an offset or time-zone (see class Javadocs)", integerText(p.num), t.Class))
 		}
 		return nil, r.mismatchMsg(t, "Expected array or string")
 	case KindLocalDateTime:
@@ -808,7 +809,7 @@ func (r *reader) readTemporal(t *Type, f *Format) (any, *Error) {
 			}
 			return jdk.LocalDateTime.Make(DateTimeParts{d, tp}), nil
 		case tkInt:
-			return nil, r.mismatchMsg(t, fmt.Sprintf("raw timestamp (%s) not allowed for `%s`: need additional information such as an offset or time-zone (see class Javadocs)", p.num, t.Class))
+			return nil, r.mismatchMsg(t, fmt.Sprintf("raw timestamp (%s) not allowed for `%s`: need additional information such as an offset or time-zone (see class Javadocs)", integerText(p.num), t.Class))
 		}
 		return nil, r.mismatchMsg(t, "Expected array or string")
 	case KindInstant, KindOffsetDateTime, KindZonedDateTime:
@@ -1147,10 +1148,41 @@ func allDigits(s string, positions ...int) bool {
 	return true
 }
 
+// looksLikeISO8601 is StdDateFormat.looksLikeISO8601 of Jackson 2.21: a
+// year of four digits followed by '-', or a signed year (an extended
+// year, [databind#4535]) in a text of at least 11 characters that is
+// not a signed number.
+func looksLikeISO8601(s string) bool {
+	if len(s) < 7 {
+		return false
+	}
+	if s[0] == '+' || s[0] == '-' {
+		rest := s[1:]
+		digits := rest != ""
+		for i := 0; i < len(rest); i++ {
+			if rest[i] < '0' || rest[i] > '9' {
+				digits = false
+				break
+			}
+		}
+		if digits {
+			return false
+		}
+		return len(s) >= 11 && s[1] >= '0' && s[1] <= '9'
+	}
+	return allDigits(s, 0, 3, 5) && s[4] == '-'
+}
+
+// ErrExtendedYear reports a date text whose year is signed or longer than
+// four digits and has more than six digits: Jackson parses it to an int
+// and the calendar's arithmetic overflows in its own way, which this
+// package does not reproduce.
+var ErrExtendedYear = errors.New("json: not implemented: a date with a year of more than six digits")
+
 // parseStdDate is StdDateFormat.parse. It returns the ParseException
 // message on failure.
 func parseStdDate(s string, loc *time.Location) (int64, string) {
-	looksISO := len(s) >= 7 && allDigits(s, 0, 3, 5) && s[4] == '-'
+	looksISO := looksLikeISO8601(s)
 	if looksISO {
 		zone := loc
 		if s[len(s)-1] == 'Z' {
@@ -1205,17 +1237,39 @@ func inLongRange(s string) bool {
 
 // parseISO8601Date matches yyyy-MM-ddTHH:mm[:ss][.fraction][Z|±HH[[:]mm]].
 func parseISO8601Date(s string, zone *time.Location) (int64, bool, string) {
-	if len(s) < 16 || !allDigits(s, 0, 1, 2, 3, 5, 6, 8, 9, 11, 12, 14, 15) || s[4] != '-' || s[7] != '-' || s[10] != 'T' || s[13] != ':' {
+	// (?:[+-]?\d{4,})[-]\d\d[-]\d\d[T]\d\d[:]\d\d(?:[:]\d\d)?(\.\d+)?(Z|[+-]\d\d(?:[:]?\d\d)?)?
+	y := 0
+	if len(s) > 0 && (s[0] == '+' || s[0] == '-') {
+		y = 1
+	}
+	yearEnd := y
+	for yearEnd < len(s) && s[yearEnd] >= '0' && s[yearEnd] <= '9' {
+		yearEnd++
+	}
+	if yearEnd-y < 4 {
 		return 0, false, ""
 	}
-	i := 16
+	// The year is the text before the first '-' after any sign, which
+	// is where the digits end when the pattern matches.
+	o := yearEnd - 4
+	if len(s) < 16+o || !allDigits(s, 5+o, 6+o, 8+o, 9+o, 11+o, 12+o, 14+o, 15+o) || s[yearEnd] != '-' || s[7+o] != '-' || s[10+o] != 'T' || s[13+o] != ':' {
+		return 0, false, ""
+	}
+	if yearEnd-y > 6 {
+		panic(ErrExtendedYear)
+	}
+	year := digitsAt(s, y, yearEnd-y)
+	if s[0] == '-' {
+		year = -year
+	}
+	i := 16 + o
 	seconds := int64(0)
 	if i < len(s) && s[i] == ':' {
-		if !allDigits(s, 17, 18) {
+		if !allDigits(s, i+1, i+2) {
 			return 0, false, ""
 		}
-		seconds = digitsAt(s, 17, 2)
-		i = 19
+		seconds = digitsAt(s, i+1, 2)
+		i += 3
 	}
 	ms := int64(0)
 	if i < len(s) && s[i] == '.' {
@@ -1270,7 +1324,7 @@ func parseISO8601Date(s string, zone *time.Location) (int64, bool, string) {
 			return 0, false, ""
 		}
 	}
-	return lenientMillis(digitsAt(s, 0, 4), digitsAt(s, 5, 2), digitsAt(s, 8, 2), digitsAt(s, 11, 2), digitsAt(s, 14, 2), seconds, ms, offset, zone), true, ""
+	return lenientMillis(year, digitsAt(s, 5+o, 2), digitsAt(s, 8+o, 2), digitsAt(s, 11+o, 2), digitsAt(s, 14+o, 2), seconds, ms, offset, zone), true, ""
 }
 
 // parseRFC1123 reads "EEE, dd MMM yyyy HH:mm:ss zzz" with the zone

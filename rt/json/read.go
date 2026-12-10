@@ -29,7 +29,7 @@ func (m *Mapper) Read(t *Type, data []byte) (v any, err error) {
 		return nil, ErrEncoding
 	}
 	defer func() {
-		if r := recover(); r == ErrInvalidMemberName || r == ErrCreatorFallback {
+		if r := recover(); r == ErrInvalidMemberName || r == ErrCreatorFallback || r == ErrExtendedYear {
 			v, err = nil, r.(error)
 		} else if r != nil {
 			panic(r)

@@ -181,7 +181,7 @@ func replay(t *testing.T, mapper *json.Mapper, built *witness.Built, c *fixtureC
 		}
 		return true
 	}
-	if errors.Is(err, json.ErrEncoding) || errors.Is(err, json.ErrInvalidMemberName) || errors.Is(err, json.ErrCreatorFallback) {
+	if errors.Is(err, json.ErrEncoding) || errors.Is(err, json.ErrInvalidMemberName) || errors.Is(err, json.ErrCreatorFallback) || errors.Is(err, json.ErrExtendedYear) {
 		// Declared residue: Jackson detects UTF-16 and UTF-32; this pack refuses them.
 		return true
 	}

@@ -332,7 +332,7 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 	// fingerprint would be of an empty wiring) and keeps its place.
 	constrained, single := map[string][]string{}, ""
 	if len(opNames) > 0 {
-		constrained, single = st.constrainQuestions(wplan, assertedKeys)
+		constrained, single = st.constrainQuestions(wplan, ops, opNames, assertedKeys)
 	} else {
 		for _, d := range st.decisionsFile.Decisions {
 			if strings.HasPrefix(d.ID, "key:") || d.ID == "region:single-point" {

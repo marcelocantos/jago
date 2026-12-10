@@ -383,11 +383,24 @@ their arguments (a string concatenation's recipe). Measured by
 field initialiser, a changed superclass method, a constant changed two
 calls deep, a changed concatenation recipe and a changed annotation
 value on the handler; it does not change for a comment above the class
-(line numbers are not in the digest, which is wanted) or for a changed
-resource file the code reads by name.
+(line numbers are not in the digest, which is wanted). An operation
+decision's fingerprint (`opFingerprint`) is that closure fingerprint
+with the digest of every non-class file of the application's own
+(second review, finding 4: adding the message bundle Spring looked up
+changed a kept operation's response and the decision stood). Which
+resources a closure reads cannot be told from its code in general (a
+bundle is found by base name, a template by view name), so any change
+to them voids every operation decision, `application.properties`
+included; that is over-invalidation, accepted. Files inside dependency
+jars are not covered: they change with the jar, which the build
+identity covers, but not with any fingerprint. Equally accepted: a
+change to code in the closure that does not change behaviour (the
+review's unused private field) voids the decision.
 
 **A condition** (G15): its class, every method its reads were derived
-from, and the keys derived. **A constrain decision** (G20). **A bean
+from, and the keys derived. **A constrain decision** (G20), with the
+closure fingerprint of each converted operation whose wiring reads the
+key. **A bean
 replacement**: the candidate's source, type, types and guards.
 
 **What no fingerprint covers, and why that is sound.** Resource files,
@@ -447,8 +460,18 @@ voided one. The decisions file rejects unknown fields, so a misspelt
 in the converted operations' wiring that reads the key: each guard on a
 candidate or a configuration class that consults it, each `@Value`
 placeholder naming it, and each condition whose derived reads include
-it (by that condition's fingerprint). The question's `observed` lists
-them in words. `region:single-point`'s fingerprint covers every
+it (by that condition's fingerprint); and the closure fingerprint of
+every converted operation whose own wiring reads it, since the value is
+used wherever that code carries it (second review, finding 4: changing
+only the constructor that consumed the injected greeting changed
+Spring's response and the decision stood). Any change to such a
+closure voids the decision, whether or not it touches the value. The
+question's `observed` lists the readers in words and the operations
+(`used_by_operations`). The fingerprint therefore depends on which
+operations convert: `jago decide -provisional -refresh` refreshes it
+as a `-provisional` build asks it. Tests:
+`TestT9KeyDecisionCoversTheCodeThatUsesTheValue`, and the
+`resource-content` case of `TestT9FingerprintCoverage`. `region:single-point`'s fingerprint covers every
 candidate and gate of the wiring with its guards. A wrong or empty
 fingerprint voids the decision like any other. When an assertion and a
 constrain decision both limit a key, the binary allows their

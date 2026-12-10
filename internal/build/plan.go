@@ -5,6 +5,8 @@ package build
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"io"
 	"path/filepath"
@@ -168,7 +170,8 @@ func (st *State) replan(version string, later map[string]*LaterBlocker) {
 	asked := map[string]bool{}
 	for _, op := range st.Analysis.Ix.Operations() {
 		res := st.Analysis.Analyze(op)
-		po := PlannedOp{Name: op.Name, Class: op.Class, Method: op.Method, Fingerprint: res.Fingerprint, Blockers: len(res.Blockers), result: res}
+		fingerprint := opFingerprint(res.Fingerprint, st.App.Resources)
+		po := PlannedOp{Name: op.Name, Class: op.Class, Method: op.Method, Fingerprint: fingerprint, Blockers: len(res.Blockers), result: res}
 		id := "op:" + op.Name
 		lb := later[op.Name]
 		switch {
@@ -186,7 +189,7 @@ func (st *State) replan(version string, later map[string]*LaterBlocker) {
 			// may still keep it on Java.
 			po.Lane, po.Reason = "go", "every unit in its closure is supported"
 			if d := st.Resolver.Peek(id); d != nil && d.Kind == decisions.KindKeepOnJava {
-				q := decisions.Question{ID: id, Site: "operation " + op.Name, Observed: "closes; kept on Java by choice", Permitted: []string{decisions.KindKeepOnJava}, Fingerprint: res.Fingerprint}
+				q := decisions.Question{ID: id, Site: "operation " + op.Name, Observed: "closes; kept on Java by choice", Permitted: []string{decisions.KindKeepOnJava}, Fingerprint: fingerprint}
 				if st.Resolver.Ask(q) != nil {
 					po.Lane, po.Reason = "java", "kept on Java by decision"
 				}
@@ -235,7 +238,7 @@ func (st *State) replan(version string, later map[string]*LaterBlocker) {
 				Observed:    observed,
 				Permitted:   []string{decisions.KindKeepOnJava},
 				Offered:     opOffered,
-				Fingerprint: res.Fingerprint,
+				Fingerprint: fingerprint,
 			}
 			if d := st.Resolver.Ask(q); d == nil {
 				po.Lane, po.Reason = "java", "open question: first blocker "+first
@@ -303,4 +306,26 @@ func (p *Plan) Converted() []*closure.Result {
 		}
 	}
 	return out
+}
+
+// opFingerprint is an operation decision's fingerprint: its closure's
+// (closure.Result.Fingerprint, the code) and every non-class file of
+// the application's own (second review, finding 4). Which resources a
+// closure reads cannot be told from its code in general (a message
+// bundle is found by a base name, a template by a view name), so a
+// change to any of them voids every operation decision; files inside
+// dependency jars are not covered.
+func opFingerprint(closureFP string, resources map[string][]byte) string {
+	h := sha256.New()
+	fmt.Fprintf(h, "closure %s\n", closureFP)
+	paths := make([]string, 0, len(resources))
+	for p := range resources {
+		paths = append(paths, p)
+	}
+	sort.Strings(paths)
+	for _, p := range paths {
+		d := sha256.Sum256(resources[p])
+		fmt.Fprintf(h, "resource %s %s\n", p, hex.EncodeToString(d[:]))
+	}
+	return hex.EncodeToString(h.Sum(nil))
 }

@@ -6,6 +6,8 @@ package build
 import (
 	"archive/zip"
 	"bytes"
+	"encoding/json"
+	"errors"
 	"io"
 	"os"
 	"os/exec"
@@ -18,8 +20,8 @@ import (
 // reaches each kind of code a fingerprint might miss: a field
 // initialiser, a superclass method, a constant two calls deep, a string
 // concatenation recipe (invokedynamic), a resource read by name, and an
-// annotation value on the handler. Each %X% is changed alone between
-// two variants.
+// annotation value on the handler; %USE% changes how the injected
+// greeting is used. Each %X% is changed alone between two variants.
 const greetingTemplate = `package seed.service;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -39,7 +41,7 @@ public class GreetingService extends BaseGreeter {
     }
 
     public String greet(String name) {
-        return greeting + ", " + name + punctuation.mark() + kind + suffix() + Helper.first() + ("x" + name.length() + "%CONCAT%") + Loader.read();
+        return greeting%USE% + ", " + name + punctuation.mark() + kind + suffix() + Helper.first() + ("x" + name.length() + "%CONCAT%") + Loader.read();
     }
 }
 
@@ -98,11 +100,11 @@ func variantJar(t *testing.T, name string, subst map[string]string, resource str
 	src := filepath.Join(dir, "src")
 	out := filepath.Join(dir, "classes")
 	fill := func(tmpl string) string {
-		for _, k := range []string{"COMMENT", "FIELD", "CONCAT", "SUPER", "DEEP", "ANN"} {
+		for _, k := range []string{"COMMENT", "FIELD", "CONCAT", "SUPER", "DEEP", "ANN", "USE"} {
 			v, ok := subst[k]
 			if !ok {
 				v = map[string]string{"COMMENT": "", "ANN": "world"}[k]
-				if v == "" && k != "COMMENT" {
+				if v == "" && k != "COMMENT" && k != "USE" {
 					v = "a"
 				}
 			}
@@ -215,11 +217,61 @@ func TestT9FingerprintCoverage(t *testing.T) {
 		{"concatenation-recipe", map[string]string{"CONCAT": "b"}, "one", true},
 		{"annotation-value", map[string]string{"ANN": "earth"}, "one", true},
 		{"comment-above-class", map[string]string{"COMMENT": "// a comment\n// over two lines"}, "one", false},
-		{"resource-content", nil, "two", false},
+		// Any change to the application's own resources voids an
+		// operation's decisions (second review, finding 4; G18).
+		{"resource-content", nil, "two", true},
 	} {
 		got := fp(c.name, c.subst, c.res)
 		if (got != base) != c.changes {
 			t.Errorf("%s: fingerprint changed=%v, want %v", c.name, got != base, c.changes)
 		}
+	}
+}
+
+// TestT9KeyDecisionCoversTheCodeThatUsesTheValue: a constrain
+// decision's fingerprint covers the closure of every converted
+// operation whose wiring reads its key, so a change to how the value is
+// used voids it (second review, finding 4). The review changed the
+// constructor assignment of the injected value; this changes its use
+// in another method (greet), and checks that a resource change, which
+// voids operation decisions, leaves the key's fingerprint alone.
+func TestT9KeyDecisionCoversTheCodeThatUsesTheValue(t *testing.T) {
+	seedApp(t)
+	fingerprints(t)
+	keyFP := func(name string, subst map[string]string, resource string) string {
+		jar := variantJar(t, name, subst, resource)
+		m, _ := manifest(t, jar, decisionsFile(`  - id: key:seed.greeting
+    kind: constrain
+    fingerprint: x
+    answer: {allowed: [Hi]}
+    by: build_test
+    reason: probe
+`))
+		// The variants change no bean: the seed's facts, re-stamped
+		// with the variant jar's digest, are its facts.
+		var facts map[string]any
+		data, _ := os.ReadFile(filepath.Join(seed.facts, "default.json"))
+		json.Unmarshal(data, &facts)
+		facts["jar_sha256"] = fileSum(jar)
+		m.Facts = t.TempDir()
+		data, _ = json.Marshal(facts)
+		os.WriteFile(filepath.Join(m.Facts, "default.json"), data, 0o644)
+		_, err := Build(m, &Options{Version: "test", NoCheck: true, Provisional: true})
+		var qe *QuestionsError
+		if !errors.As(err, &qe) {
+			t.Fatalf("%s: want open questions, got %v", name, err)
+		}
+		q := questionByID(qe.Questions, "key:seed.greeting")
+		if q == nil {
+			t.Fatalf("%s: no question for key:seed.greeting", name)
+		}
+		return q.Fingerprint
+	}
+	base := keyFP("key-base", nil, "one")
+	if keyFP("key-use", map[string]string{"USE": ".toUpperCase()"}, "one") == base {
+		t.Error("a change to how the injected value is used left the key decision's fingerprint unchanged")
+	}
+	if keyFP("key-resource", nil, "two") != base {
+		t.Error("a resource change changed the key decision's fingerprint")
 	}
 }

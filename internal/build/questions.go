@@ -232,8 +232,13 @@ func assertionKeys(refs []*referenceEnv, reads Reads, given any) (map[string][]s
 // constrainQuestions asks a question for each constrain decision in the
 // file (key:<key> and region:single-point), each with a fingerprint
 // over the code that reads the key, and returns the honoured allowed
-// sets and the single point's configuration.
-func (st *State) constrainQuestions(wplan *gen.WiringPlan, assertedKeys map[string][]string) (map[string][]string, string) {
+// sets and the single point's configuration. A key's fingerprint covers
+// what reads it (guards, @Value sites, conditions) and the closure of
+// every converted operation whose own wiring reads it, since the value
+// is used wherever that code carries it (second review, finding 4).
+// Any change to such a closure voids the decision, a use of the value
+// or not.
+func (st *State) constrainQuestions(wplan *gen.WiringPlan, ops map[string]*opWork, opNames []string, assertedKeys map[string][]string) (map[string][]string, string) {
 	constrained := map[string][]string{}
 	single := ""
 	for _, d := range st.decisionsFile.Decisions {
@@ -246,10 +251,17 @@ func (st *State) constrainQuestions(wplan *gen.WiringPlan, assertedKeys map[stri
 			for _, r := range readers {
 				fmt.Fprintf(fp, "%s\n", r)
 			}
+			var users []string
+			for _, name := range opNames {
+				if len(keyReaders(st, ops[name].reach, key)) > 0 {
+					fmt.Fprintf(fp, "operation %s closure %s\n", name, ops[name].res.Fingerprint)
+					users = append(users, name)
+				}
+			}
 			q := decisions.Question{
 				ID:          d.ID,
 				Site:        "configuration key " + key,
-				Observed:    map[string]any{"read_by": readers, "answer": "allowed: the values the binary accepts; any other value is refused at startup"},
+				Observed:    map[string]any{"read_by": readers, "used_by_operations": users, "answer": "allowed: the values the binary accepts; any other value is refused at startup"},
 				Permitted:   []string{decisions.KindConstrain},
 				Fingerprint: hex.EncodeToString(fp.Sum(nil)),
 			}

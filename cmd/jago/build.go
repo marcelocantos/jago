@@ -80,9 +80,10 @@ func runDecide(args []string) error {
 	by := fs.String("by", "", "who is deciding (required)")
 	reason := fs.String("reason", "", "why (required with -keep-open-on-java)")
 	keep := fs.Bool("keep-open-on-java", false, "answer every open question that permits keep-on-java with keep-on-java")
+	provisional := fs.Bool("provisional", false, "ask the questions of a -provisional build (risky decisions honoured without evidence, as jago build -provisional does): a constrain decision's fingerprint covers the converted operations, which differ between the two")
 	refresh := fs.Bool("refresh", false, "re-record each voided risk-free decision (keep-on-java, constrain) with the fingerprint its question now carries, keeping its kind, answer and reason; the voided questions are listed. Risky decisions are never refreshed")
 	fs.Usage = func() {
-		fmt.Fprintln(fs.Output(), "Usage: jago decide (-keep-open-on-java -reason WHY | -refresh) -by WHO <jago.yaml>")
+		fmt.Fprintln(fs.Output(), "Usage: jago decide [-provisional] (-keep-open-on-java -reason WHY | -refresh) -by WHO <jago.yaml>")
 		fmt.Fprintln(fs.Output(), "Only risk-free decisions are recorded here. Other kinds are written by hand and need oracle evidence. The questions are those jago build asks (it stops at them).")
 		fs.PrintDefaults()
 	}
@@ -103,7 +104,7 @@ func runDecide(args []string) error {
 	if err != nil {
 		return err
 	}
-	res, err := build.Build(m, &build.Options{Version: version, WiringOnly: true})
+	res, err := build.Build(m, &build.Options{Version: version, WiringOnly: true, Provisional: *provisional})
 	var qe *build.QuestionsError
 	switch {
 	case errors.As(err, &qe):

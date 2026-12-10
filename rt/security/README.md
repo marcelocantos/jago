@@ -463,11 +463,6 @@ pack:
   built in spite of the diagnostic fails when it runs, with a Go type
   assertion (`*app.X is not security.AuthenticationEntryPoint`) and not
   a refusal by name (third review, section D).
-- **A preflight request the chain denies, on Boot 3.5 through rt/web**:
-  Spring MVC rejects it on the error dispatch (403, "Invalid CORS
-  request", the chain's `WWW-Authenticate` kept) where rt/web answers
-  the chain's own 401. Both deny. It is rt/web's to reproduce; the
-  replay on rt/web names and counts it (S32).
 - **Paths the container or firewall refuses** (malformed escapes,
   escapes that are not UTF-8, `;`, encoded `/`, `\`, `%`, `.`): the
   path differential reports where Spring's matcher throws on them and

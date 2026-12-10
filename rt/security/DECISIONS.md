@@ -651,12 +651,11 @@ versions it was recorded from. Go's side:
 line, and expects the named refusal of the other two. The ignoring
 chains' position in Spring's proxy (first, without filters) is sourced
 from `WebSecurity.performBuild` on 6.5.11 and 7.2.0, not recorded
-through the witness. On Boot 3.5 one difference remains and is rt/web's:
-a preflight request that the chain denies with `sendError` is rejected
-by Spring MVC on the error dispatch (403, "Invalid CORS request"),
-where rt/web answers the chain's 401; both deny; the replay names it
-and counts it (two exchanges per configuration with a chain that has
-no `CorsFilter`).
+through the witness. The recordings also showed a difference that was
+rt/web's: on Boot 3.5 a preflight request that the chain denies with
+`sendError` is rejected by Spring MVC on the error dispatch (403,
+"Invalid CORS request"), where rt/web answered the chain's 401. Its
+maker fixed it (941f4b1d), and the replay now tolerates nothing.
 
 **Who made this.** Started by a Claude Opus 5.5 delegate (the
 undecided-filter idea and thirteen recorder configurations, unrecorded),

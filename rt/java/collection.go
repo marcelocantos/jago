@@ -230,8 +230,10 @@ func setEquals(s Set, o any) bool {
 	if o == any(s) {
 		return true
 	}
+	// Set has Collection's method set, so the Go assertion alone also
+	// accepts a values view or a list: Java's test is instanceof Set.
 	other, ok := o.(Set)
-	if !ok || other.Size() != s.Size() {
+	if !ok || !IsSet(o) || other.Size() != s.Size() {
 		return false
 	}
 	return s.ContainsAll(other)

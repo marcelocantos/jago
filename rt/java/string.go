@@ -309,14 +309,36 @@ func StringLastIndexOfCharFrom(s string, ch, from int32) int32 {
 	return StringLastIndexOfFrom(s, fromCodePoint(ch), from)
 }
 
+// hasLoneSurrogate reports whether a WTF-8 string holds a surrogate code
+// unit on its own (ED A0..BF xx): then matching bytes is not matching
+// code units, since a lone low surrogate matches the second half of a
+// pair, which WTF-8 spells as part of a four-byte sequence (fresh strings
+// seeds 203 and 242: "\ud83d\ude00".contains("\ude00")).
+func hasLoneSurrogate(s string) bool {
+	for i := 0; i+1 < len(s); i++ {
+		if s[i] == 0xED && s[i+1] >= 0xA0 && s[i+1] <= 0xBF {
+			return true
+		}
+	}
+	return false
+}
+
 // StringContains is String.contains.
 func StringContains(s string, sub any) bool {
-	return strings.Contains(s, seqArg(sub, "s"))
+	t := seqArg(sub, "s")
+	if hasLoneSurrogate(t) {
+		return StringIndexOfFrom(s, t, 0) >= 0
+	}
+	return strings.Contains(s, t)
 }
 
 // StringStartsWith is String.startsWith(String).
 func StringStartsWith(s, prefix string) bool {
-	return strings.HasPrefix(s, argNamed(prefix, "Cannot invoke \"String.length()\" because \"prefix\" is null"))
+	argNamed(prefix, "Cannot invoke \"String.length()\" because \"prefix\" is null")
+	if hasLoneSurrogate(prefix) {
+		return StringStartsWithAt(s, prefix, 0)
+	}
+	return strings.HasPrefix(s, prefix)
 }
 
 // StringStartsWithAt is String.startsWith(String, int).
@@ -331,7 +353,12 @@ func StringStartsWithAt(s, prefix string, offset int32) bool {
 
 // StringEndsWith is String.endsWith.
 func StringEndsWith(s, suffix string) bool {
-	return strings.HasSuffix(s, argNamed(suffix, "Cannot invoke \"String.length()\" because \"suffix\" is null"))
+	argNamed(suffix, "Cannot invoke \"String.length()\" because \"suffix\" is null")
+	if hasLoneSurrogate(suffix) {
+		u, v := units(s), units(suffix)
+		return len(v) <= len(u) && slices.Equal(u[len(u)-len(v):], v)
+	}
+	return strings.HasSuffix(s, suffix)
 }
 
 // StringIsEmpty is String.isEmpty.

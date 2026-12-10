@@ -963,7 +963,7 @@ func (v *mapView) Equals(o any) bool {
 	if v.kind == viewValues {
 		return o == any(v)
 	}
-	return setEquals(v, o)
+	return abstractSetEquals(v, o)
 }
 func (v *mapView) HashCode() int32 {
 	if v.kind == viewValues {
@@ -1076,7 +1076,9 @@ func (s *setBase) Clear() {
 func (s *setBase) Iterator() Iterator { return s.m.KeySet().Iterator() }
 func (s *setBase) AddAll(c Collection) bool {
 	s.writable()
-	return addAll(s.self, c)
+	// AbstractCollection.addAll walks c's iterator, so adding to the set
+	// while it is its own argument fails fast as on the JVM.
+	return abstractAddAll(s.self, c)
 }
 func (s *setBase) ContainsAll(c Collection) bool { return containsAll(s.self, c) }
 
@@ -1113,7 +1115,7 @@ func (s *setBase) RemoveIf(p Predicate) bool {
 func (s *setBase) ToArray() []any     { return toArray(s.self) }
 func (s *setBase) Stream() *Stream    { return streamOfIterable(s.self) }
 func (s *setBase) ForEach(f Consumer) { forEach(s.self, f) }
-func (s *setBase) Equals(o any) bool  { return setEquals(s.self, o) }
+func (s *setBase) Equals(o any) bool  { return abstractSetEquals(s.self, o) }
 func (s *setBase) HashCode() int32    { return setHashCode(s.self) }
 func (s *setBase) ToString() string   { return collectionToString(s.self) }
 
@@ -1151,6 +1153,17 @@ func (r *readOnlyIterator) Next() any {
 	return e
 }
 func (r *readOnlyIterator) Remove() { panic(unsupported()) }
+
+// ForEachRemaining delegates, as UnmodifiableCollection's iterator does:
+// the wrapped iterator decides whether a modification is detected.
+func (r *readOnlyIterator) ForEachRemaining(f Consumer) {
+	if r.wrap != nil {
+		requireNonNull(f == nil)
+		IteratorForEachRemaining(r.it, func(e any) { f(r.wrap(e)) })
+		return
+	}
+	IteratorForEachRemaining(r.it, f)
+}
 
 // unmodifiableEntry is Collections.UnmodifiableEntrySet's entry: the
 // entry itself, without setValue.

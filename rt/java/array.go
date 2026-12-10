@@ -518,6 +518,12 @@ func StreamToArrayGen[S ~[]E, E any](s *Stream, gen IntFunction) S {
 		if int64(len(out)) != s.size {
 			panic(NewIllegalStateException(fmt.Sprintf("Begin size %d is not equal to fixed size %d", s.size, len(out))))
 		}
+		// The array is made, then the pipeline is evaluated: an upstream
+		// sorted() takes every element first (fresh streams seed 220).
+		if p := s.prime; p != nil {
+			s.prime = nil
+			p()
+		}
 		for i := range out {
 			v, ok := s.next()
 			if !ok {
@@ -533,6 +539,10 @@ func StreamToArrayGen[S ~[]E, E any](s *Stream, gen IntFunction) S {
 			}
 		}
 		return out
+	}
+	if p := s.prime; p != nil {
+		s.prime = nil
+		p()
 	}
 	var elems []any
 	for {

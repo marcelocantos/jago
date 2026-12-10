@@ -61,6 +61,14 @@ func SetCopyOf(c Collection) Set {
 	if s, ok := c.(*immSet); ok {
 		return s
 	}
+	if c == nil {
+		panic(nullCollection("isEmpty", "coll"))
+	}
+	// Set.copyOf asks isEmpty first: on a sub-map's view that compares
+	// the first key with the bound, which decides the exception.
+	if c.IsEmpty() {
+		return SetOf(nil)
+	}
 	return SetOf(NewHashSetOf(c).ToArray())
 }
 
@@ -182,7 +190,11 @@ func MapCopyOf(src Map) Map {
 		return m
 	}
 	if src == nil {
-		panic(NewNullPointerException(`Cannot invoke "java.util.Map.entrySet()" because "map" is null`))
+		panic(NewNullPointerException(`Cannot invoke "java.util.Map.isEmpty()" because "map" is null`))
+	}
+	// Map.copyOf asks isEmpty first (JDK 21 and 25), as Set.copyOf does.
+	if src.IsEmpty() {
+		return MapOf(nil)
 	}
 	return MapOfEntries(src.EntrySet().ToArray())
 }

@@ -303,13 +303,34 @@ public class Main {
     }
 
     static SetSubject argSet() {
+        return argSet(true);
+    }
+
+    /**
+     * A set to pass as an argument; with entries false, never one holding
+     * map entries. An entry's hash changes with setValue and entries have
+     * no comparable order, so in a hashed set the generator builds they
+     * reach what the JVM decides per run: a tree bin's order by identity
+     * hash (tieBreakOrder) and Set.copyOf's probing by its salt.
+     */
+    static SetSubject argSet(boolean entries) {
         for (int i = 0; i < 20; i++) {
             SetSubject s = pickSet();
-            if (!s.unordered && !enumKeyed(s)) {
+            if (!s.unordered && !enumKeyed(s) && (entries || !holdsEntries(s))) {
                 return s;
             }
         }
         return new SetSubject("empty", new ArrayList<>(), null, null, null, false, 0);
+    }
+
+    /** An entry-set view, or a view over one: the only sets holding entries. */
+    static boolean holdsEntries(SetSubject s) {
+        for (SetSubject r = s; r != null; r = r.root instanceof SetSubject p ? p : null) {
+            if (r.name.startsWith("es")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     static Comparator<Object> comparator() {
@@ -591,7 +612,7 @@ public class Main {
                     break;
                 }
                 case 2: {
-                    SetSubject src = argSet();
+                    SetSubject src = argSet(false);
                     Out.op("new HashSet(" + src.name + ")");
                     Set<Object> s = new HashSet<>(src.coll);
                     addSet(new SetSubject(newName("hs"), s, s, null, null, false, 0));
@@ -614,7 +635,7 @@ public class Main {
                     break;
                 }
                 case 5: {
-                    SetSubject src = argSet();
+                    SetSubject src = argSet(false);
                     Out.op("new LinkedHashSet(" + src.name + ")");
                     Set<Object> s = new LinkedHashSet<>(src.coll);
                     addSet(new SetSubject(newName("lhs"), s, s, null, null, src.unordered, 0));
@@ -649,7 +670,7 @@ public class Main {
                     opSetOf();
                     break;
                 case 10: {
-                    SetSubject src = argSet();
+                    SetSubject src = argSet(false);
                     Out.op("Set.copyOf(" + src.name + ")");
                     Set<Object> s = Set.copyOf(src.coll);
                     addSet(new SetSubject(newName("scp"), s, s, null, null, true, 0));
@@ -1288,7 +1309,7 @@ public class Main {
                     break;
                 }
                 case 5: {
-                    SetSubject o = argSet();
+                    SetSubject o = argSet(false);
                     Out.op(s.name + ".addAll(" + o.name + ")");
                     Out.val(c.addAll(o.coll));
                     break;
@@ -1329,7 +1350,7 @@ public class Main {
                 case 11: {
                     SetSubject o = pickSet();
                     Out.op(s.name + ".equals(" + o.name + ")");
-                    Out.val(s.set == null ? "values" : c.equals(o.coll) + " " + c.equals(new HashSet<>(c)));
+                    Out.val(s.set == null ? "values" : c.equals(o.coll) + " " + (holdsEntries(s) ? "entries" : String.valueOf(c.equals(new HashSet<>(c)))));
                     break;
                 }
                 case 12: {
@@ -1581,7 +1602,15 @@ public class Main {
                     Out.val(e.equals(o) + " " + e.equals(e) + " " + e.equals(new AbstractMap.SimpleEntry<>(e.getKey(), e.getValue())));
                     break;
                 }
-                default: Out.op(name + ".toString()"); Out.val(e.toString()); break;
+                default: {
+                    Out.op(name + ".toString()");
+                    // A detached EnumMap entry prints as Object.toString:
+                    // its identity hash differs between JVM runs.
+                    String t = e.toString();
+                    String plain = e.getClass().getName() + "@";
+                    Out.val(t.startsWith(plain) && t.substring(plain.length()).matches("[0-9a-f]+") ? plain + "<identity hash>" : t);
+                    break;
+                }
             }
         } catch (Throwable t) {
             Out.ex(t);

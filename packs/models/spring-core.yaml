@@ -1,0 +1,65 @@
+# Copyright 2026 Marcelo Cantos
+# SPDX-License-Identifier: Apache-2.0
+#
+# The Spring core and Boot annotations the generators consume: bean
+# declaration, injection, profiles and conditions. They emit no code in
+# translated bodies; internal/spring reads them into the candidate
+# universe (stereotypes, @Bean, @Import, the condition annotations into
+# guards) and internal/gen into constructors, injections and
+# lifecycle calls. Each is consumed as internal/gen/DECISIONS.md G3
+# lists; one the generators do not consume is not here and stays a
+# blocker (@PropertySource, @ConfigurationProperties,
+# @ConditionalOnExpression, @EventListener, @Async, @Scheduled ...).
+#
+# Checked against Spring Framework 7.0 and Spring Boot 4.0.2 by
+# internal/gen's TestSpringCoreModelProbe, which compiles and
+# translates a class carrying every one of them.
+pack: spring-core
+types:
+  # --- stereotypes and configuration (internal/spring/candidates.go) ----
+  org/springframework/stereotype/Component: {all_members: true}
+  org/springframework/stereotype/Service: {all_members: true}
+  org/springframework/stereotype/Indexed: {all_members: true}
+  org/springframework/context/annotation/Configuration: {all_members: true}
+  org/springframework/context/annotation/Bean: {all_members: true}
+  org/springframework/context/annotation/Import: {all_members: true}
+  org/springframework/context/annotation/ComponentScan: {all_members: true}
+  org/springframework/context/annotation/ComponentScan$Filter: {all_members: true}
+  org/springframework/context/annotation/FilterType: {all_members: true}
+  org/springframework/context/annotation/Profile: {all_members: true}
+  org/springframework/context/annotation/Primary: {all_members: true}
+  org/springframework/context/annotation/Fallback: {all_members: true}
+  org/springframework/context/annotation/Conditional: {all_members: true}
+  org/springframework/context/annotation/Description: {all_members: true}
+  org/springframework/context/annotation/Role: {all_members: true}
+  org/springframework/core/annotation/Order: {all_members: true}
+  org/springframework/core/annotation/AliasFor: {all_members: true}
+  org/springframework/boot/SpringBootConfiguration: {all_members: true}
+  org/springframework/boot/autoconfigure/SpringBootApplication: {all_members: true}
+  org/springframework/boot/autoconfigure/EnableAutoConfiguration: {all_members: true}
+  org/springframework/boot/autoconfigure/AutoConfiguration: {all_members: true}
+  org/springframework/boot/autoconfigure/AutoConfigureOrder: {all_members: true}
+  org/springframework/boot/autoconfigure/AutoConfigureBefore: {all_members: true}
+  org/springframework/boot/autoconfigure/AutoConfigureAfter: {all_members: true}
+  org/springframework/boot/autoconfigure/AutoConfigurationPackage: {all_members: true}
+  # --- injection (internal/gen/inject.go) ---------------------------------
+  org/springframework/beans/factory/annotation/Autowired: {all_members: true}
+  org/springframework/beans/factory/annotation/Value: {all_members: true}
+  org/springframework/beans/factory/annotation/Qualifier: {all_members: true}
+  jakarta/annotation/PostConstruct: {all_members: true}
+  # --- Boot's condition annotations (internal/spring/candidates.go turns
+  # each into a guard, or folds it against the fixed class path) ----------
+  org/springframework/boot/autoconfigure/condition/ConditionalOnProperty: {all_members: true}
+  org/springframework/boot/autoconfigure/condition/ConditionalOnBooleanProperty: {all_members: true}
+  org/springframework/boot/autoconfigure/condition/ConditionalOnBean: {all_members: true}
+  org/springframework/boot/autoconfigure/condition/ConditionalOnMissingBean: {all_members: true}
+  org/springframework/boot/autoconfigure/condition/ConditionalOnSingleCandidate: {all_members: true}
+  org/springframework/boot/autoconfigure/condition/ConditionalOnClass: {all_members: true}
+  org/springframework/boot/autoconfigure/condition/ConditionalOnMissingClass: {all_members: true}
+  org/springframework/boot/autoconfigure/condition/ConditionalOnWebApplication: {all_members: true}
+  org/springframework/boot/autoconfigure/condition/ConditionalOnWebApplication$Type: {all_members: true}
+  org/springframework/boot/autoconfigure/condition/ConditionalOnNotWebApplication: {all_members: true}
+  org/springframework/boot/autoconfigure/condition/ConditionalOnResource: {all_members: true}
+  org/springframework/boot/autoconfigure/condition/ConditionalOnJava: {all_members: true}
+  org/springframework/boot/autoconfigure/condition/ConditionalOnThreading: {all_members: true}
+  org/springframework/boot/autoconfigure/condition/SearchStrategy: {all_members: true}

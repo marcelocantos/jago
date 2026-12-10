@@ -1,0 +1,22 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+package seed.web;
+
+import org.springframework.core.env.Environment;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/** The changed variant: the same handler with a different default. */
+@RestController
+public class EnvironmentController {
+    private final Environment environment;
+
+    public EnvironmentController(Environment environment) {
+        this.environment = environment;
+    }
+
+    @GetMapping("/env")
+    public String env() {
+        return environment.getProperty("seed.greeting", "changed");
+    }
+}

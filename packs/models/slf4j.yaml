@@ -1,0 +1,51 @@
+# Copyright 2026 Marcelo Cantos
+# SPDX-License-Identifier: Apache-2.0
+#
+# The slf4j surface service code uses, onto rt/log: a stand-in that
+# writes Spring Boot's default console pattern. Logging is not compared
+# by the oracle (docs/design/generator.md); the logging accommodation is
+# target T14. Formatting follows slf4j's MessageFormatter: {} anchors,
+# \{} escapes, a trailing Throwable with no anchor left is the
+# exception. Checked by internal/gen's TestSlf4jModelProbe.
+pack: slf4j
+imports:
+  log: rt/log
+types:
+  org/slf4j/LoggerFactory:
+    members:
+      "getLogger(Ljava/lang/Class;)Lorg/slf4j/Logger;": {go: "log.GetLoggerClass($0)"}
+      "getLogger(Ljava/lang/String;)Lorg/slf4j/Logger;": {go: "log.GetLogger($0)"}
+  org/slf4j/Logger:
+    go: "*log.Logger"
+    members:
+      "getName()Ljava/lang/String;": {go: GetName}
+      "isTraceEnabled()Z": {go: "$recv.IsEnabled(log.Trace)"}
+      "isDebugEnabled()Z": {go: "$recv.IsEnabled(log.Debug)"}
+      "isInfoEnabled()Z": {go: "$recv.IsEnabled(log.Info)"}
+      "isWarnEnabled()Z": {go: "$recv.IsEnabled(log.Warn)"}
+      "isErrorEnabled()Z": {go: "$recv.IsEnabled(log.Error)"}
+      "trace(Ljava/lang/String;)V": {go: "$recv.Log(log.Trace, $0, nil)"}
+      "trace(Ljava/lang/String;Ljava/lang/Object;)V": {go: "$recv.Log(log.Trace, $0, []any{$1})"}
+      "trace(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V": {go: "$recv.Log(log.Trace, $0, []any{$1, $2})"}
+      "trace(Ljava/lang/String;[Ljava/lang/Object;)V": {go: "$recv.Log(log.Trace, $0, $1)"}
+      "trace(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: "$recv.Log(log.Trace, $0, []any{$1})"}
+      "debug(Ljava/lang/String;)V": {go: "$recv.Log(log.Debug, $0, nil)"}
+      "debug(Ljava/lang/String;Ljava/lang/Object;)V": {go: "$recv.Log(log.Debug, $0, []any{$1})"}
+      "debug(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V": {go: "$recv.Log(log.Debug, $0, []any{$1, $2})"}
+      "debug(Ljava/lang/String;[Ljava/lang/Object;)V": {go: "$recv.Log(log.Debug, $0, $1)"}
+      "debug(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: "$recv.Log(log.Debug, $0, []any{$1})"}
+      "info(Ljava/lang/String;)V": {go: "$recv.Log(log.Info, $0, nil)"}
+      "info(Ljava/lang/String;Ljava/lang/Object;)V": {go: "$recv.Log(log.Info, $0, []any{$1})"}
+      "info(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V": {go: "$recv.Log(log.Info, $0, []any{$1, $2})"}
+      "info(Ljava/lang/String;[Ljava/lang/Object;)V": {go: "$recv.Log(log.Info, $0, $1)"}
+      "info(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: "$recv.Log(log.Info, $0, []any{$1})"}
+      "warn(Ljava/lang/String;)V": {go: "$recv.Log(log.Warn, $0, nil)"}
+      "warn(Ljava/lang/String;Ljava/lang/Object;)V": {go: "$recv.Log(log.Warn, $0, []any{$1})"}
+      "warn(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V": {go: "$recv.Log(log.Warn, $0, []any{$1, $2})"}
+      "warn(Ljava/lang/String;[Ljava/lang/Object;)V": {go: "$recv.Log(log.Warn, $0, $1)"}
+      "warn(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: "$recv.Log(log.Warn, $0, []any{$1})"}
+      "error(Ljava/lang/String;)V": {go: "$recv.Log(log.Error, $0, nil)"}
+      "error(Ljava/lang/String;Ljava/lang/Object;)V": {go: "$recv.Log(log.Error, $0, []any{$1})"}
+      "error(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V": {go: "$recv.Log(log.Error, $0, []any{$1, $2})"}
+      "error(Ljava/lang/String;[Ljava/lang/Object;)V": {go: "$recv.Log(log.Error, $0, $1)"}
+      "error(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: "$recv.Log(log.Error, $0, []any{$1})"}

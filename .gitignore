@@ -9,3 +9,5 @@
 **/build/
 !oracle/**/build.gradle
 /out/
+# internal/build is a Go package, not a build output.
+!/internal/build/

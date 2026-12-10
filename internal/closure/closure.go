@@ -259,6 +259,12 @@ func (a *Analysis) findCrossCutting() {
 			if a.kept[rt] || a.Cat.FrameworkOf(rt) == "" || a.injectedFw[rt] {
 				continue
 			}
+			// A product only a self-contained framework consumes (an
+			// OpenAPI description) serves that framework's own
+			// endpoints, not the application's operations.
+			if a.Cat.IsSelfContained(a.Cat.FrameworkOf(rt)) {
+				continue
+			}
 			isWeb := false
 			for _, p := range webOnly {
 				if strings.HasPrefix(rt, p) {
@@ -332,6 +338,16 @@ func (a *Analysis) Analyze(op spring.Operation) *Result {
 	}
 	res.Fingerprint = hex.EncodeToString(h.Sum(nil))
 	return res
+}
+
+// isConditional reports whether an annotation is @Conditional or is
+// meta-annotated with it (Boot's @ConditionalOn... annotations).
+func (a *Analysis) isConditional(an *classfile.Annotation) bool {
+	const conditional = "org/springframework/context/annotation/Conditional"
+	if an.TypeName() == conditional {
+		return true
+	}
+	return a.Ix.Find([]*classfile.Annotation{an}, conditional) != nil
 }
 
 func splitMember(m string) (name, desc string) {
@@ -453,6 +469,14 @@ func (w *walker) annotations(as []*classfile.Annotation, at sweep.Where) {
 		w.useType(an.TypeName(), at)
 		if an.TypeName() == spring.AnnTransactional {
 			w.tx = true
+		}
+		if w.a.isConditional(an) {
+			// The condition classes a @Conditional names run in the
+			// definition phase, not in any operation: the wiring
+			// stage evaluates them, or asks about them when no Go
+			// implementation exists (docs/design/generator.md, stage
+			// 2). Their annotation type is still a use.
+			continue
 		}
 		for _, el := range an.Elements {
 			w.element(el.Value, at)
@@ -666,11 +690,11 @@ func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
 		}
 		return
 	}
-	for _, t := range classfile.DescriptorClasses(ref.Descriptor) {
-		w.useType(t, at)
-	}
 	fw := w.a.Cat.FrameworkOf(owner)
 	if fw == "" {
+		for _, t := range classfile.DescriptorClasses(ref.Descriptor) {
+			w.useType(t, at)
+		}
 		return
 	}
 	if _, onPath := w.a.App.Classes[owner]; !onPath && isJDKName(owner) {
@@ -681,14 +705,55 @@ func (w *walker) member(ref classfile.MemberRef, virtual bool, at sweep.Where) {
 		w.block(Blocker{Kind: BlockSeamType, Name: owner, Framework: fw, Where: at})
 		return
 	}
-	if mt.AllMembers {
+	// A modelled member carries its own Go side: the types in its
+	// descriptor are the translator's to resolve (a result type with no
+	// model entry is a translator diagnostic where the value is used,
+	// and stage 4 of a build sends the operation back). Only an
+	// unmodelled member's types are named here.
+	if w.a.modelled(owner, ref.Name, ref.Descriptor, map[string]bool{}) {
 		return
 	}
-	if _, ok := mt.Members[ref.Name+ref.Descriptor]; ok {
-		return
-	}
-	if _, ok := mt.Members[ref.Name]; ok {
-		return
+	_ = mt
+	for _, t := range classfile.DescriptorClasses(ref.Descriptor) {
+		w.useType(t, at)
 	}
 	w.block(Blocker{Kind: BlockSeamMember, Name: ref.String(), Framework: fw, Where: at})
+}
+
+// modelled reports whether a framework member is modelled on its type
+// or, as the translator resolves members, on a modelled supertype (the
+// model's supers, then the class files' own) or a JDK supertype, which
+// the translator checks against the JDK model.
+func (a *Analysis) modelled(owner, name, desc string, seen map[string]bool) bool {
+	if seen[owner] {
+		return false
+	}
+	seen[owner] = true
+	mt, ok := a.Model.Types[owner]
+	if ok {
+		if mt.AllMembers {
+			return true
+		}
+		if _, ok := mt.Members[name+desc]; ok {
+			return true
+		}
+		if _, ok := mt.Members[name]; ok {
+			return true
+		}
+	} else if _, onPath := a.App.Classes[owner]; !onPath && isJDKName(owner) {
+		return strings.HasPrefix(owner, "java/")
+	}
+	supers := append([]string{}, mt.Supers...)
+	if e, ok := a.App.Classes[owner]; ok {
+		if e.Class.Super != "" {
+			supers = append(supers, e.Class.Super)
+		}
+		supers = append(supers, e.Class.Interfaces...)
+	}
+	for _, s := range supers {
+		if a.modelled(s, name, desc, seen) {
+			return true
+		}
+	}
+	return false
 }

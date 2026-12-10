@@ -44,6 +44,20 @@ frameworks:
   - {name: ibm-mq, prefixes: [com/ibm/mq/, com/ibm/msg/client/, com/ibm/jms/]}
   - {name: opentelemetry, prefixes: [io/opentelemetry/]}
   - {name: compression, prefixes: [org/xerial/snappy/, com/github/luben/zstd/]}
+  # JMX export (Spring's exporter and the JDK's MBean server), named so
+  # that it can be listed as self-contained below.
+  - {name: jmx, prefixes: [org/springframework/jmx/, javax/management/]}
+
+# Framework families that serve only their own endpoints: a bean whose
+# product type belongs to one (an OpenAPI description, an MBean export)
+# is consumed by that framework alone and is left out of the closure of
+# every other operation (docs/design/generator.md; judgement call J22).
+# Each entry is a judgement about that family, recorded in
+# internal/gen/DECISIONS.md G2; a family wrongly listed here would
+# silently drop behaviour, which only the oracle can catch.
+self_contained:
+  - openapi
+  - jmx
 
 # Framework types that kept code extends or implements, by what that
 # makes the kept class. A kept class with a framework supertype not

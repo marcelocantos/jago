@@ -57,6 +57,21 @@ type Catalog struct {
 	DynamicTypes    []string         `yaml:"dynamic_types"`
 	DynamicPackages []DynamicPackage `yaml:"dynamic_packages"`
 	BenignMembers   []string         `yaml:"benign_members"`
+	// SelfContained lists framework families that serve only their own
+	// endpoints: a bean method whose product type belongs to one is not
+	// cross-cutting for the application's operations.
+	SelfContained []string `yaml:"self_contained"`
+}
+
+// IsSelfContained reports whether a framework family serves only its
+// own endpoints.
+func (c *Catalog) IsSelfContained(family string) bool {
+	for _, f := range c.SelfContained {
+		if f == family {
+			return true
+		}
+	}
+	return false
 }
 
 // ModelType is the model entry for one framework type.

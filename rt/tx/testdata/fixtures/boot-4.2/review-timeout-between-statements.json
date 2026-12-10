@@ -5,7 +5,7 @@
       "name": "second-stmt-expired",
       "exception": {
         "class": "org.springframework.transaction.TransactionTimedOutException",
-        "message": "Transaction timed out: deadline was Wed Dec 09 19:40:57 EST 2026"
+        "message": "Transaction timed out: deadline was Wed Dec 09 20:28:25 EST 2026"
       }
     },
     {
@@ -22,14 +22,14 @@
       "name": "template-timeout",
       "exception": {
         "class": "org.springframework.transaction.TransactionTimedOutException",
-        "message": "Transaction timed out: deadline was Wed Dec 09 19:40:58 EST 2026"
+        "message": "Transaction timed out: deadline was Wed Dec 09 20:28:27 EST 2026"
       }
     },
     {
       "name": "timeout-zero",
       "exception": {
         "class": "org.springframework.transaction.TransactionTimedOutException",
-        "message": "Transaction timed out: deadline was Wed Dec 09 19:40:59 EST 2026"
+        "message": "Transaction timed out: deadline was Wed Dec 09 20:28:27 EST 2026"
       }
     },
     {

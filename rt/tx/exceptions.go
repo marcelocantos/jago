@@ -49,6 +49,85 @@ func (e *NestedRuntimeException) GetMostSpecificCause() java.Throwable {
 	return e.Self().(java.Throwable)
 }
 
+// Contains is NestedRuntimeException.contains(Class): whether this
+// exception or one of its causes is of the given class.
+func (e *NestedRuntimeException) Contains(exType *java.Class) bool {
+	if exType == nil {
+		return false
+	}
+	self := e.Self()
+	if instanceOf(exType, self) {
+		return true
+	}
+	cause := e.GetCause()
+	if cause == nil || cause == self {
+		return false
+	}
+	if nested, ok := cause.(NestedThrowable); ok {
+		return nested.Contains(exType)
+	}
+	for cause != nil {
+		if instanceOf(exType, cause) {
+			return true
+		}
+		next := cause.GetCause()
+		if next == cause {
+			break
+		}
+		cause = next
+	}
+	return false
+}
+
+// instanceOf is Class.isInstance for a throwable: the class is the
+// throwable's own or one its struct embeds (its superclasses).
+func instanceOf(class *java.Class, x any) bool {
+	if class.IsInstance(x) {
+		return true
+	}
+	t, ok := x.(java.Throwable)
+	if !ok {
+		return false
+	}
+	for _, name := range classChain(t) {
+		if name == class.GetName() {
+			return true
+		}
+	}
+	return false
+}
+
+// NestedThrowable is the Go type of an expression whose static type is
+// NestedRuntimeException or one of its subclasses that add no
+// accessors: every DataAccessException and TransactionException is
+// one. A generated call of getRootCause, getMostSpecificCause or
+// contains is a call of the interface's method.
+type NestedThrowable interface {
+	java.Throwable
+	As_NestedRuntimeException() *NestedRuntimeException
+	GetRootCause() java.Throwable
+	GetMostSpecificCause() java.Throwable
+	Contains(exType *java.Class) bool
+}
+
+// TransactionSystemThrowable is the Go type of an expression whose
+// static type is TransactionSystemException.
+type TransactionSystemThrowable interface {
+	NestedThrowable
+	As_TransactionSystemException() *TransactionSystemException
+	GetApplicationException() java.Throwable
+	GetOriginalException() java.Throwable
+	InitApplicationException(ex java.Throwable)
+}
+
+// InvalidTimeoutThrowable is the Go type of an expression whose static
+// type is InvalidTimeoutException.
+type InvalidTimeoutThrowable interface {
+	NestedThrowable
+	As_InvalidTimeoutException() *InvalidTimeoutException
+	GetTimeout() int32
+}
+
 // TransactionException is org.springframework.transaction.TransactionException.
 type TransactionException struct{ NestedRuntimeException }
 

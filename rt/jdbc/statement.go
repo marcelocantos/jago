@@ -847,9 +847,9 @@ func setParameterValue(ps *PreparedStatement, index, sqlType int32, in any) {
 			// setNString; of the four pgjdbc implements setString.
 			switch {
 			case java.StringLength(s) > 4000 && sqlType == TypesNclob:
-				notImplemented("setNClob(int, Reader, long)")
+				ps.notImplemented("setNClob(int, Reader, long)")
 			case java.StringLength(s) > 4000:
-				notImplemented("setClob(int, Reader, long)")
+				ps.notImplemented("setClob(int, Reader, long)")
 			case sqlType == TypesNclob:
 				ps.SetNString(index, s)
 			default:
@@ -933,14 +933,15 @@ func setParameterValue(ps *PreparedStatement, index, sqlType int32, in any) {
 // notImplemented raises what pgjdbc raises for a JDBC method it does
 // not implement (Driver.notImplemented): SQLFeatureNotSupportedException
 // with SQL state 0A000, which Spring translates to
-// InvalidDataAccessApiUsageException.
-func notImplemented(method string) {
-	throwSQL(&pgwire.SQLError{Class: pgwire.ClassSQLFeatureNotSupported, SQLState: "0A000",
-		Message: "Method org.postgresql.jdbc.PgPreparedStatement." + method + " is not yet implemented."})
+// InvalidDataAccessApiUsageException and after which HikariCP closes
+// the connection.
+func (p *PreparedStatement) notImplemented(method string) {
+	throwSQL(p.con.pc.Check(&pgwire.SQLError{Class: pgwire.ClassSQLFeatureNotSupported, SQLState: "0A000",
+		Message: "Method org.postgresql.jdbc.PgPreparedStatement." + method + " is not yet implemented."}))
 }
 
 // SetNString is setNString, which pgjdbc does not implement. Fixture:
 // jdbc/review-sql-parameter-value-scale.
 func (p *PreparedStatement) SetNString(index int32, v string) {
-	notImplemented("setNString(int, String)")
+	p.notImplemented("setNString(int, String)")
 }

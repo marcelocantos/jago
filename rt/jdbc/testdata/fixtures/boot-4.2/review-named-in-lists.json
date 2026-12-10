@@ -230,15 +230,15 @@
     "housekeeping": [
       {
         "conn": 0,
-        "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
-        "simple": true,
-        "raw": "statement: SET application_name = 'PostgreSQL JDBC Driver'"
-      },
-      {
-        "conn": 0,
         "sql": "SET application_name = 'jago-peer'",
         "simple": true,
         "raw": "statement: SET application_name = 'jago-peer'"
+      },
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'PostgreSQL JDBC Driver'"
       }
     ]
   }

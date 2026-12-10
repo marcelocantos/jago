@@ -104,8 +104,9 @@ func Recorded(pack, bootLine string) ([]string, error) {
 
 // Texts that differ between two runs of the same implementation and are
 // masked on both sides before comparing: a pool wait in milliseconds,
-// a transaction deadline, and the identity hash in the default
-// toString of a byte array.
+// a transaction deadline, the identity hash in the default toString of
+// a byte array, and the process and transaction numbers in the
+// server's description of a deadlock.
 var noise = []struct {
 	re   *regexp.Regexp
 	repl string
@@ -116,6 +117,10 @@ var noise = []struct {
 	// A byte array's default toString parsed as a number: how much of
 	// it Java's BigInteger quotes depends on the length of the hash.
 	{regexp.MustCompile(`For input string: "\[B?"`), `For input string: "[B@<hash> prefix"`},
+	// The server's account of a deadlock names the backend processes
+	// and transaction ids involved.
+	{regexp.MustCompile(`Process \d+ waits for (\w+) on transaction \d+; blocked by process \d+\.`),
+		"Process <P> waits for $1 on transaction <X>; blocked by process <P>."},
 }
 
 func mask(s *string) *string {

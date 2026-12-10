@@ -48,9 +48,19 @@ func Encode(v any) Value {
 	case *uint16:
 		return Value{Type: "java.lang.Character", Value: str(java.CharToString(*x))}
 	case *float64:
-		return Value{Type: "java.lang.Double", Value: str(strconv.FormatUint(math.Float64bits(*x), 16)), Text: java.DoubleToString(*x)}
+		// Double.doubleToLongBits and Float.floatToIntBits: every NaN
+		// is the one canonical NaN.
+		bits := math.Float64bits(*x)
+		if math.IsNaN(*x) {
+			bits = 0x7ff8000000000000
+		}
+		return Value{Type: "java.lang.Double", Value: str(strconv.FormatUint(bits, 16)), Text: java.DoubleToString(*x)}
 	case *float32:
-		return Value{Type: "java.lang.Float", Value: str(strconv.FormatUint(uint64(math.Float32bits(*x)), 16)), Text: java.FloatToString(*x)}
+		bits := math.Float32bits(*x)
+		if *x != *x {
+			bits = 0x7fc00000
+		}
+		return Value{Type: "java.lang.Float", Value: str(strconv.FormatUint(uint64(bits), 16)), Text: java.FloatToString(*x)}
 	case []int8:
 		if x == nil {
 			return Value{Type: "null"}
@@ -67,6 +77,15 @@ func Encode(v any) Value {
 		out := Value{Type: "int[]", Items: []Value{}}
 		for _, n := range x {
 			out.Items = append(out.Items, Encode(n))
+		}
+		return out
+	case []string:
+		if x == nil {
+			return Value{Type: "null"}
+		}
+		out := Value{Type: "java.lang.String[]", Items: []Value{}}
+		for _, item := range x {
+			out.Items = append(out.Items, Encode(java.SAny(item)))
 		}
 		return out
 	case [][]int32:

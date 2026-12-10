@@ -168,12 +168,6 @@
         "conn": 3,
         "simple": true,
         "raw": "statement: "
-      },
-      {
-        "conn": 0,
-        "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
-        "simple": true,
-        "raw": "statement: SET application_name = 'PostgreSQL JDBC Driver'"
       }
     ]
   }

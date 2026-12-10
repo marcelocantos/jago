@@ -67,8 +67,10 @@ var (
 		``,
 		`SET extra_float_digits = 3`,
 		`SET application_name = '[^']*'`,
+		// PgConnection.getCatalog, asked once per connection.
+		`select current_catalog`,
 		`SELECT c\.oid, a\.attnum, a\.attname, c\.relname, n\.nspname, a\.attnotnull OR .*`,
-		`SELECT n\.nspname = ANY\(current_schemas\(true\)\), n\.nspname, t\.typname FROM pg_catalog\.pg_type t .*`,
+		`SELECT n\.nspname = ANY\(current_schemas\(true\)\), n\.nspname, t\.typname\b.*`,
 		`SELECT typinput='pg_catalog\.array_in'::regproc as is_array, typtype, typname, pg_type\.oid .*`,
 		`SELECT pg_type\.oid, typname .*FROM pg_catalog\.pg_type .*`,
 		`SELECT e\.typdelim FROM pg_catalog\.pg_type t, pg_catalog\.pg_type e .*`,

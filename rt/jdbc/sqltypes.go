@@ -424,12 +424,20 @@ type PGobject struct {
 	java.Object
 	typ   string
 	value string
+	// class is the subclass pgjdbc makes for the type (PGInterval);
+	// nil for PGobject itself.
+	class *java.Class
 }
 
 var pgObjectClass = java.JDKClass("org.postgresql.util.PGobject")
 
 func (o *PGobject) As_PGobject() *PGobject { return o }
-func (o *PGobject) Class_() *java.Class    { return pgObjectClass }
+func (o *PGobject) Class_() *java.Class {
+	if o.class != nil {
+		return o.class
+	}
+	return pgObjectClass
+}
 
 // NewPGobject is new PGobject().
 func NewPGobject() *PGobject {

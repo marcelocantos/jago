@@ -530,6 +530,49 @@ final class MoreScenarios {
             }));
             c.step("after-batches", () -> c.jdbc.queryForList("SELECT id FROM account WHERE id >= 4000 ORDER BY id",
                     Integer.class));
+            // The driver's message for a failed entry past the thousandth: how it prints the index.
+            c.step("entry-number-in-message", () -> c.tx.required(() -> {
+                List<Object[]> rows = new ArrayList<>();
+                for (int i = 0; i < 1300; i++) {
+                    rows.add(new Object[] {i == 1234 ? 1 : 5000 + i, "m" + i, BigDecimal.ONE});
+                }
+                try {
+                    c.jdbc.batchUpdate(ins, rows);
+                    return "no failure";
+                } catch (DataAccessException e) {
+                    String message = e.getCause().getMessage();
+                    return message.substring(0, message.indexOf(" was aborted"));
+                }
+            }));
+            c.step("parameter-number-in-message", () -> {
+                StringBuilder sql = new StringBuilder("SELECT 0");
+                for (int i = 0; i < 1100; i++) {
+                    sql.append(" + ?");
+                }
+                Object[] args = new Object[1050];
+                Arrays.fill(args, 1);
+                return c.jdbc.queryForObject(sql.toString(), Integer.class, args);
+            });
+        });
+
+        s.put("tx/default-timeout-edges", c -> {
+            // A default timeout of zero is a timeout: the first statement finds it expired.
+            JdbcTransactionManager zero = new JdbcTransactionManager(c.dataSource);
+            zero.setDefaultTimeout(0);
+            c.note("zero-default", zero.getDefaultTimeout());
+            TransactionTemplate zeroTt = new TransactionTemplate(zero);
+            c.step("zero-default-statement", () -> zeroTt.execute(st -> TxScenarios.audit(c, "zero-1")));
+            c.step("zero-default-no-statement", () -> zeroTt.execute(st -> "nothing run"));
+            TransactionTemplate override = new TransactionTemplate(zero);
+            override.setTimeout(5);
+            c.step("definition-overrides-zero", () -> override.execute(st -> TxScenarios.audit(c, "zero-2")));
+            c.run("negative-default", () -> new JdbcTransactionManager(c.dataSource).setDefaultTimeout(-2));
+            JdbcTransactionManager none = new JdbcTransactionManager(c.dataSource);
+            none.setDefaultTimeout(-1);
+            c.step("minus-one-is-none", () -> new TransactionTemplate(none).execute(st -> TxScenarios.audit(c, "none-1")));
+            c.note("none-default", none.getDefaultTimeout());
+            c.note("rollback-on-commit-failure-default", none.isRollbackOnCommitFailure());
+            c.peer("peer-end", TxScenarios.WHATS);
         });
 
         s.put("jdbc/statement-timeouts", c -> {

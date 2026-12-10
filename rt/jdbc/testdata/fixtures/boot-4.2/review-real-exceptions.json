@@ -14,13 +14,20 @@
       }
     },
     {
+      "name": "second-thread-failed",
+      "value": {
+        "type": "java.lang.Boolean",
+        "value": "false"
+      }
+    },
+    {
       "name": "real-deadlock",
       "exception": {
         "class": "org.springframework.dao.PessimisticLockingFailureException",
-        "message": "StatementCallback; SQL [UPDATE account SET note = 'd2b' WHERE id = 1]; ERROR: deadlock detected\n  Detail: Process 90 waits for ShareLock on transaction 1159; blocked by process 71.\nProcess 71 waits for ShareLock on transaction 1160; blocked by process 90.\n  Hint: See server log for query details.\n  Where: while updating tuple (0,4) in relation \"account\"",
+        "message": "StatementCallback; SQL [UPDATE account SET note = 'd1b' WHERE id = 2]; ERROR: deadlock detected\n  Detail: Process 71 waits for ShareLock on transaction 1153; blocked by process 90.\nProcess 90 waits for ShareLock on transaction 1152; blocked by process 71.\n  Hint: See server log for query details.\n  Where: while updating tuple (0,2) in relation \"account\"",
         "cause": {
           "class": "org.postgresql.util.PSQLException",
-          "message": "ERROR: deadlock detected\n  Detail: Process 90 waits for ShareLock on transaction 1159; blocked by process 71.\nProcess 71 waits for ShareLock on transaction 1160; blocked by process 90.\n  Hint: See server log for query details.\n  Where: while updating tuple (0,4) in relation \"account\"",
+          "message": "ERROR: deadlock detected\n  Detail: Process 71 waits for ShareLock on transaction 1153; blocked by process 90.\nProcess 90 waits for ShareLock on transaction 1152; blocked by process 71.\n  Hint: See server log for query details.\n  Where: while updating tuple (0,2) in relation \"account\"",
           "sql_state": "40P01"
         }
       }
@@ -75,8 +82,8 @@
   ],
   "tables": {
     "account": [
-      "{\"id\":1,\"owner\":\"alice\",\"balance\":102.00,\"active\":true,\"note\":\"d1\"}",
-      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"d1b\"}",
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":102.00,\"active\":true,\"note\":\"d2b\"}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"d2\"}",
       "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"held2\"}"
     ],
     "audit": [],
@@ -133,15 +140,20 @@
         "raw": "execute \u003cunnamed\u003e: SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL SERIALIZABLE"
       },
       {
-        "conn": 2,
-        "sql": "SHOW TRANSACTION ISOLATION LEVEL",
-        "raw": "execute \u003cunnamed\u003e: SHOW TRANSACTION ISOLATION LEVEL"
-      },
-      {
         "conn": 1,
         "sql": "BEGIN",
         "simple": true,
         "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT balance FROM account WHERE id = 1",
+        "raw": "execute \u003cunnamed\u003e: SELECT balance FROM account WHERE id = 1"
+      },
+      {
+        "conn": 2,
+        "sql": "SHOW TRANSACTION ISOLATION LEVEL",
+        "raw": "execute \u003cunnamed\u003e: SHOW TRANSACTION ISOLATION LEVEL"
       },
       {
         "conn": 2,
@@ -149,11 +161,6 @@
         "raw": "execute \u003cunnamed\u003e: SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL SERIALIZABLE"
       },
       {
-        "conn": 1,
-        "sql": "SELECT balance FROM account WHERE id = 1",
-        "raw": "execute \u003cunnamed\u003e: SELECT balance FROM account WHERE id = 1"
-      },
-      {
         "conn": 2,
         "sql": "BEGIN",
         "simple": true,
@@ -165,38 +172,38 @@
         "raw": "execute \u003cunnamed\u003e: SELECT balance FROM account WHERE id = 1"
       },
       {
-        "conn": 1,
+        "conn": 2,
         "sql": "UPDATE account SET balance = balance + 2 WHERE id = 1",
         "raw": "execute \u003cunnamed\u003e: UPDATE account SET balance = balance + 2 WHERE id = 1"
       },
       {
-        "conn": 1,
+        "conn": 2,
         "sql": "COMMIT",
-        "raw": "execute S_17: COMMIT"
+        "raw": "execute S_1: COMMIT"
       },
       {
-        "conn": 1,
+        "conn": 2,
         "sql": "SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL READ COMMITTED",
         "raw": "execute \u003cunnamed\u003e: SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL READ COMMITTED"
       },
       {
-        "conn": 2,
+        "conn": 1,
         "sql": "UPDATE account SET balance = balance + 1 WHERE id = 1",
         "raw": "execute \u003cunnamed\u003e: UPDATE account SET balance = balance + 1 WHERE id = 1"
       },
       {
-        "conn": 2,
+        "conn": 1,
         "error": "could not serialize access due to concurrent update",
         "sql_state": "40001",
         "raw": "could not serialize access due to concurrent update"
       },
       {
-        "conn": 2,
+        "conn": 1,
         "sql": "ROLLBACK",
-        "raw": "execute S_2: ROLLBACK"
+        "raw": "execute S_13: ROLLBACK"
       },
       {
-        "conn": 2,
+        "conn": 1,
         "sql": "SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL READ COMMITTED",
         "raw": "execute \u003cunnamed\u003e: SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL READ COMMITTED"
       },
@@ -233,20 +240,20 @@
         "raw": "execute \u003cunnamed\u003e: UPDATE account SET note = 'd2b' WHERE id = 1"
       },
       {
-        "conn": 2,
+        "conn": 1,
         "error": "deadlock detected",
         "sql_state": "40P01",
         "raw": "deadlock detected"
       },
       {
         "conn": 2,
-        "sql": "ROLLBACK",
-        "raw": "execute S_2: ROLLBACK"
+        "sql": "COMMIT",
+        "raw": "execute S_1: COMMIT"
       },
       {
         "conn": 1,
-        "sql": "COMMIT",
-        "raw": "execute S_17: COMMIT"
+        "sql": "ROLLBACK",
+        "raw": "execute S_13: ROLLBACK"
       },
       {
         "conn": 1,

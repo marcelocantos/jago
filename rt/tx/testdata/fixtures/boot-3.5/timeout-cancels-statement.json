@@ -36,7 +36,7 @@
       "name": "caught-then-continue",
       "exception": {
         "class": "org.springframework.transaction.TransactionTimedOutException",
-        "message": "Transaction timed out: deadline was Wed Dec 09 19:37:48 EST 2026"
+        "message": "Transaction timed out: deadline was Wed Dec 09 20:26:48 EST 2026"
       }
     },
     {

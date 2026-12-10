@@ -2,8 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Scenarios written by the independent reviewer of these packs (round 1,
-// docs/reviews/rt-jdbc), brought into the recorder unchanged so that their
-// fixtures are recorded by it from real Spring like every other.
+// docs/reviews/rt-jdbc), brought into the recorder so that their fixtures
+// are recorded by it from real Spring like every other. They are as the
+// reviewer wrote them, except jdbc/review-real-exceptions: its two steps
+// with racing threads (the serialization failure and the deadlock) are
+// sequenced here, so that which thread goes first, and so which one the
+// server makes the victim, is the same in every recording.
 
 package jago.recorder;
 
@@ -1200,9 +1204,11 @@ final class ReviewScenarios {
         });
 
         s.put("jdbc/review-real-exceptions", c -> {
-            // Real serialization failure (40001) between two concurrent SERIALIZABLE transactions
+            // Real serialization failure (40001) between two concurrent SERIALIZABLE transactions.
+            // The second thread reads first; this thread then reads, updates and commits; the
+            // second thread's update is the one that fails.
             c.step("real-serialization-failure", () -> {
-                CountDownLatch bothRead = new CountDownLatch(2);
+                CountDownLatch t2Read = new CountDownLatch(1);
                 CountDownLatch t1Committed = new CountDownLatch(1);
                 AtomicReference<Throwable> t2Err = new AtomicReference<>();
 
@@ -1210,8 +1216,7 @@ final class ReviewScenarios {
                     try {
                         c.tx.serializable(() -> {
                             c.jdbc.queryForObject("SELECT balance FROM account WHERE id = 1", BigDecimal.class);
-                            bothRead.countDown();
-                            bothRead.await(5, TimeUnit.SECONDS);
+                            t2Read.countDown();
                             t1Committed.await(5, TimeUnit.SECONDS);
                             return c.jdbc.update("UPDATE account SET balance = balance + 1 WHERE id = 1");
                         });
@@ -1220,10 +1225,9 @@ final class ReviewScenarios {
                     }
                 });
                 t2.start();
+                t2Read.await(5, TimeUnit.SECONDS);
                 c.tx.serializable(() -> {
                     c.jdbc.queryForObject("SELECT balance FROM account WHERE id = 1", BigDecimal.class);
-                    bothRead.countDown();
-                    bothRead.await(5, TimeUnit.SECONDS);
                     return c.jdbc.update("UPDATE account SET balance = balance + 2 WHERE id = 1");
                 });
                 t1Committed.countDown();
@@ -1234,17 +1238,21 @@ final class ReviewScenarios {
                 return "no-conflict";
             });
 
-            // Real deadlock (40P01) between two concurrent transactions
+            // Real deadlock (40P01) between two concurrent transactions. The first thread locks
+            // row 1, the second row 2; the first then asks for row 2 and waits, and 300 ms later
+            // the second asks for row 1. The server's deadlock check fires first for the one
+            // that has waited longest, the first thread, which is therefore the victim.
             c.step("real-deadlock", () -> {
-                CountDownLatch lockedFirst = new CountDownLatch(2);
+                CountDownLatch firstLocked = new CountDownLatch(1);
+                CountDownLatch secondLocked = new CountDownLatch(1);
                 AtomicReference<Throwable> err1 = new AtomicReference<>();
                 AtomicReference<Throwable> err2 = new AtomicReference<>();
                 Thread t1 = new Thread(() -> {
                     try {
                         c.tx.required(() -> {
                             c.jdbc.update("UPDATE account SET note = 'd1' WHERE id = 1");
-                            lockedFirst.countDown();
-                            lockedFirst.await(5, TimeUnit.SECONDS);
+                            firstLocked.countDown();
+                            secondLocked.await(5, TimeUnit.SECONDS);
                             return c.jdbc.update("UPDATE account SET note = 'd1b' WHERE id = 2");
                         });
                     } catch (Throwable t) {
@@ -1253,10 +1261,11 @@ final class ReviewScenarios {
                 });
                 Thread t2 = new Thread(() -> {
                     try {
+                        firstLocked.await(5, TimeUnit.SECONDS);
                         c.tx.required(() -> {
                             c.jdbc.update("UPDATE account SET note = 'd2' WHERE id = 2");
-                            lockedFirst.countDown();
-                            lockedFirst.await(5, TimeUnit.SECONDS);
+                            secondLocked.countDown();
+                            Thread.sleep(300);
                             return c.jdbc.update("UPDATE account SET note = 'd2b' WHERE id = 1");
                         });
                     } catch (Throwable t) {
@@ -1267,10 +1276,9 @@ final class ReviewScenarios {
                 t2.start();
                 t1.join(10000);
                 t2.join(10000);
-                Throwable e = err1.get() != null ? err1.get() : err2.get();
-                if (e != null) {
-                    // Normalize which row won the deadlock by reporting the exception class + SQLState + top line
-                    throw e;
+                c.note("second-thread-failed", err2.get() != null);
+                if (err1.get() != null) {
+                    throw err1.get();
                 }
                 return "no-deadlock";
             });

@@ -248,32 +248,30 @@ func NewBeanPropertySqlParameterSource(bean any) *BeanPropertySqlParameterSource
 	return s
 }
 
+// HasValue is hasValue: whether the name is a readable property, or a
+// path of them ("pet.id").
 func (s *BeanPropertySqlParameterSource) HasValue(name string) bool {
-	if name == "class" {
-		return true
-	}
-	p := s.info.property(name)
-	return p != nil && p.Get != nil
+	_, _, ok := propertyPath(s.bean, name)
+	return ok
 }
 
 func (s *BeanPropertySqlParameterSource) GetValue(name string) any {
-	if name == "class" {
-		return s.info.Class
-	}
-	p := s.info.property(name)
-	if p == nil || p.Get == nil {
+	value, _, ok := propertyPath(s.bean, name)
+	if !ok {
 		illegalArgument("Invalid property '" + name + "' of bean class [" + s.info.Class.GetName() + "]: Bean property '" + name +
 			"' is not readable or has an invalid getter method: Does the return type of the getter match the parameter type of the setter?")
 	}
-	return p.Get(s.bean)
+	return value
 }
 
+// GetSqlType is getSqlType: the registered type, else the SQL type of
+// the property's declared Java type.
 func (s *BeanPropertySqlParameterSource) GetSqlType(name string) int32 {
 	if t, ok := s.types[name]; ok {
 		return t
 	}
-	if p := s.info.property(name); p != nil {
-		return javaTypeToSqlParameterType(p.Type)
+	if _, typ, ok := propertyPath(s.bean, name); ok {
+		return javaTypeToSqlParameterType(typ)
 	}
 	return TypeUnknown
 }

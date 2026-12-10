@@ -317,11 +317,6 @@
       },
       {
         "conn": 1,
-        "simple": true,
-        "raw": "statement: "
-      },
-      {
-        "conn": 1,
         "sql": "SELECT n.nspname = ANY(current_schemas(true)), n.nspname, t.typname FROM pg_catalog.pg_type t JOIN pg_catalog.pg_namespace n ON t.typnamespace = n.oid WHERE t.oid = $1",
         "parameters": "$1 = '16436'",
         "raw": "execute \u003cunnamed\u003e: SELECT n.nspname = ANY(current_schemas(true)), n.nspname, t.typname FROM pg_catalog.pg_type t JOIN pg_catalog.pg_namespace n ON t.typnamespace = n.oid WHERE t.oid = $1"

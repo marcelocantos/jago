@@ -84,6 +84,10 @@ type Conn struct {
 	// close with the next exchange, as pgjdbc does.
 	portalID     int
 	closePortals []string
+	// catalog is the database name once the driver has asked for it
+	// (PgConnection.getCatalog asks once per connection).
+	catalog    string
+	hasCatalog bool
 }
 
 // Dial opens a connection.

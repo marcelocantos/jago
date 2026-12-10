@@ -159,6 +159,10 @@ type Ctx struct {
 	Client *jdbc.Client
 	TM     *tx.Manager
 
+	// Suite is the suite the scenario runs in: its database, for a
+	// scenario that builds pools of its own.
+	Suite *Suite
+
 	t     *testing.T
 	peer  *Peer
 	steps []Step
@@ -376,7 +380,7 @@ func (s *Suite) RunScenario(t *testing.T, name string, scenario Scenario) *Fixtu
 		t.Fatal(err)
 	}
 	defer peer.Close()
-	c := &Ctx{Th: java.NewThread(ctx, "main"), DS: s.ds, JDBC: jdbc.NewTemplate(s.ds), TM: s.tm, t: t, peer: peer}
+	c := &Ctx{Th: java.NewThread(ctx, "main"), DS: s.ds, JDBC: jdbc.NewTemplate(s.ds), TM: s.tm, Suite: s, t: t, peer: peer}
 	c.Named = jdbc.NewNamedTemplate(c.JDBC)
 	c.Client = jdbc.NewClient(c.JDBC)
 	if err := s.pg.Begin(ctx); err != nil {

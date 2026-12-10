@@ -203,7 +203,7 @@ func (rs *ResultSet) GetByte(index int32) int8 {
 	if v == nil {
 		return 0
 	}
-	return int8(integer(string(v), "byte", math.MinInt8, math.MaxInt8))
+	return int8(integer(trimMoney(string(v)), "byte", math.MinInt8, math.MaxInt8))
 }
 
 func (rs *ResultSet) GetShort(index int32) int16 {
@@ -211,7 +211,7 @@ func (rs *ResultSet) GetShort(index int32) int16 {
 	if v == nil {
 		return 0
 	}
-	return int16(integer(string(v), "short", math.MinInt16, math.MaxInt16))
+	return int16(integer(trimMoney(string(v)), "short", math.MinInt16, math.MaxInt16))
 }
 
 func (rs *ResultSet) GetInt(index int32) int32 {
@@ -219,7 +219,7 @@ func (rs *ResultSet) GetInt(index int32) int32 {
 	if v == nil {
 		return 0
 	}
-	return int32(integer(string(v), "int", math.MinInt32, math.MaxInt32))
+	return int32(integer(trimMoney(string(v)), "int", math.MinInt32, math.MaxInt32))
 }
 
 func (rs *ResultSet) GetLong(index int32) int64 {
@@ -227,7 +227,30 @@ func (rs *ResultSet) GetLong(index int32) int64 {
 	if v == nil {
 		return 0
 	}
-	return integer(string(v), "long", math.MinInt64, math.MaxInt64)
+	return integer(trimMoney(string(v)), "long", math.MinInt64, math.MaxInt64)
+}
+
+// trimMoney is PgResultSet.trimMoney, which every numeric getter
+// applies: the text of a money value without its currency sign, a
+// value in parentheses being negative.
+func trimMoney(s string) string {
+	if len(s) < 2 || s[0] > '-' {
+		return s
+	}
+	switch {
+	case s[0] == '(':
+		// PGtokenizer.removePara, then the currency sign.
+		inner := strings.TrimSuffix(strings.TrimPrefix(s, "("), ")")
+		if inner == "" {
+			return "-"
+		}
+		return "-" + inner[1:]
+	case s[0] == '$':
+		return s[1:]
+	case s[0] == '-' && s[1] == '$':
+		return "-" + s[2:]
+	}
+	return s
 }
 
 var floatPattern = regexp.MustCompile(`^[+-]?(NaN|Infinity|(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?[fFdD]?)$`)
@@ -250,7 +273,7 @@ func (rs *ResultSet) GetFloat(index int32) float32 {
 	if v == nil {
 		return 0
 	}
-	return float32(parseFloat(string(v), "float", 32))
+	return float32(parseFloat(trimMoney(string(v)), "float", 32))
 }
 
 // GetDouble is getDouble(index).
@@ -259,7 +282,7 @@ func (rs *ResultSet) GetDouble(index int32) float64 {
 	if v == nil {
 		return 0
 	}
-	return parseFloat(string(v), "double", 64)
+	return parseFloat(trimMoney(string(v)), "double", 64)
 }
 
 // GetBigDecimal is getBigDecimal(index); nil for NULL.
@@ -268,7 +291,7 @@ func (rs *ResultSet) GetBigDecimal(index int32) *java.BigDecimal {
 	if v == nil {
 		return nil
 	}
-	s := strings.TrimSpace(string(v))
+	s := strings.TrimSpace(trimMoney(string(v)))
 	if !decimalPattern.MatchString(s) {
 		badValue("BigDecimal", s)
 	}
@@ -655,9 +678,8 @@ func (rs *ResultSet) GetObject(index int32) any {
 	case TypesReal:
 		return java.BoxFloat(rs.GetFloat(index))
 	case TypesDouble, TypesFloat:
-		if info.name == "money" {
-			throwJava(java.NewUnsupportedOperationException("rt/jdbc: reading a money column with getObject is not implemented"))
-		}
+		// A money column is read as a double too (fixture
+		// jdbc/review-resultset-extra).
 		return java.BoxDouble(rs.GetDouble(index))
 	case TypesChar, TypesVarchar, TypesLongvarchar:
 		return rs.GetString(index)
@@ -685,7 +707,10 @@ func (rs *ResultSet) GetObject(index int32) any {
 	case "uuid":
 		return newValue("java.util.UUID", string(v))
 	case "interval":
-		throwJava(java.NewUnsupportedOperationException("rt/jdbc: reading an interval column with getObject is not implemented"))
+		o := NewPGobject()
+		o.typ, o.value = "interval", java.FromGo(intervalValue(string(v)))
+		o.class = pgIntervalClass
+		return o
 	}
 	o := NewPGobject()
 	o.typ, o.value = info.name, java.FromGo(string(v))
@@ -767,4 +792,122 @@ func (md *ResultSetMetaData) GetColumnTypeName(column int32) string {
 func (md *ResultSetMetaData) GetColumnClassName(column int32) string {
 	md.field(column)
 	return md.rs.typeInfo(column).class
+}
+
+var pgIntervalClass = java.JDKClass("org.postgresql.util.PGInterval")
+
+// intervalValue is new PGInterval(text).getValue(): the interval the
+// server printed, in PostgreSQL's own style, as pgjdbc prints it back
+// (only the parts that are not zero). The other interval styles a
+// session can be switched to are refused by name.
+func intervalValue(text string) string {
+	if strings.HasPrefix(text, "P") || strings.HasPrefix(text, "@") {
+		throwJava(java.NewUnsupportedOperationException(
+			"rt/jdbc: reading an interval printed in the iso_8601 or postgres_verbose IntervalStyle is not implemented: " + text))
+	}
+	bad := func() {
+		throwSQL(&pgwire.SQLError{Class: pgwire.ClassPSQLException, SQLState: "22003", Message: "Conversion of interval failed"})
+	}
+	atoi := func(s string) int {
+		n, err := strconv.ParseInt(s, 10, 32)
+		if err != nil {
+			bad()
+		}
+		return int(n)
+	}
+	var years, months, days, hours, minutes int
+	var seconds float64
+	value := ""
+	hasValue := false
+	for i, token := range strings.Fields(strings.ToLower(strings.ReplaceAll(text, "+", " "))) {
+		if i%2 == 0 {
+			endHours := strings.IndexByte(token, ':')
+			if endHours < 0 {
+				value, hasValue = token, true
+				continue
+			}
+			offset := 0
+			if token[0] == '-' {
+				offset = 1
+			}
+			if endHours+3 > len(token) {
+				bad()
+			}
+			hours = atoi(token[offset:endHours])
+			minutes = atoi(token[endHours+1 : endHours+3])
+			if endMinutes := strings.IndexByte(token[endHours+1:], ':'); endMinutes >= 0 {
+				f, err := strconv.ParseFloat(token[endHours+1+endMinutes+1:], 64)
+				if err != nil {
+					bad()
+				}
+				seconds = f
+			}
+			if offset == 1 {
+				hours, minutes, seconds = -hours, -minutes, -seconds
+			}
+			hasValue = false
+			continue
+		}
+		n := 0
+		if hasValue {
+			if strings.HasPrefix(token, "sec") {
+				f, err := strconv.ParseFloat(value, 64)
+				if err != nil {
+					bad()
+				}
+				seconds = f
+				continue
+			}
+			n = atoi(value)
+		}
+		switch {
+		case strings.HasPrefix(token, "year"):
+			years = n
+		case strings.HasPrefix(token, "mon"):
+			months = n
+		case strings.HasPrefix(token, "day"):
+			days = n
+		case strings.HasPrefix(token, "hour"):
+			hours = n
+		case strings.HasPrefix(token, "min"):
+			minutes = n
+		}
+	}
+	whole := int64(seconds)
+	micros := int64(math.Round((seconds - float64(whole)) * 1000000))
+	var b strings.Builder
+	unit := func(n int, name string) {
+		if n == 0 {
+			return
+		}
+		if b.Len() > 0 {
+			b.WriteByte(' ')
+		}
+		b.WriteString(strconv.Itoa(n) + name)
+	}
+	unit(years, " years")
+	unit(months, " mons")
+	unit(days, " days")
+	unit(hours, " hours")
+	unit(minutes, " mins")
+	if b.Len() == 0 || whole != 0 || micros != 0 {
+		if b.Len() > 0 {
+			b.WriteByte(' ')
+		}
+		if whole < 0 || micros < 0 {
+			b.WriteByte('-')
+		}
+		abs := func(n int64) int64 {
+			if n < 0 {
+				return -n
+			}
+			return n
+		}
+		b.WriteString(strconv.FormatInt(abs(whole), 10))
+		if micros != 0 {
+			b.WriteString("." + strings.TrimRight(fmt.Sprintf("%06d", abs(micros)), "0"))
+		}
+		b.WriteString(" secs")
+	}
+	return b.String()
 }

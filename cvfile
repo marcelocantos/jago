@@ -72,3 +72,10 @@ jdbcBoot ?= 3.5.16
 # cv -d -pool default -label pilot-reference pilot-reference.
 !pilot-reference:
     make pilot-reference
+
+# Both recorded Boot lines of the JDBC and transaction packs, one after
+# the other: Boot 3.5 (Spring Framework 6.2, pgjdbc 42.7.11) and Boot
+# 4.2 (Spring Framework 7.1, pgjdbc 42.7.14), the pilot service's.
+!jdbc-record-all [pool: default]:
+    go run ./rt/jdbc/testdata/recorder/driver -boot 3.5.16
+    go run ./rt/jdbc/testdata/recorder/driver -boot 4.2.0

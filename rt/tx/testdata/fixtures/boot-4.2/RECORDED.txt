@@ -10,10 +10,11 @@ spring-orm: 7.1.0
 spring-tx: 7.1.0
 postgresql server: 16.15 (Debian 16.15-1.pgdg13+2) (postgres:16)
 jvm default time zone: America/New_York
-scenarios: 56
+scenarios: 57
   tx/checked-exception-commits
   tx/commit-failure
   tx/connection-reuse
+  tx/default-timeout-edges
   tx/empty-transaction
   tx/error-rolls-back
   tx/inner-checked-caught

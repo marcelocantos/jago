@@ -5,49 +5,49 @@
       "name": "spelling maximum-pool-size",
       "value": {
         "type": "java.lang.String",
-        "value": "CannotGetJdbcConnectionException: relaxed - Connection is not available, request timed out after 313ms (total=1, active=1, idle=0, waiting=0)"
+        "value": "CannotGetJdbcConnectionException: relaxed - Connection is not available, request timed out after 300ms (total=1, active=1, idle=0, waiting=0)"
       }
     },
     {
       "name": "spelling maximumPoolSize",
       "value": {
         "type": "java.lang.String",
-        "value": "CannotGetJdbcConnectionException: relaxed - Connection is not available, request timed out after 302ms (total=1, active=1, idle=0, waiting=0)"
+        "value": "CannotGetJdbcConnectionException: relaxed - Connection is not available, request timed out after 324ms (total=1, active=1, idle=0, waiting=0)"
       }
     },
     {
       "name": "spelling maximum_pool_size",
       "value": {
         "type": "java.lang.String",
-        "value": "CannotGetJdbcConnectionException: relaxed - Connection is not available, request timed out after 283ms (total=1, active=1, idle=0, waiting=0)"
+        "value": "CannotGetJdbcConnectionException: relaxed - Connection is not available, request timed out after 416ms (total=1, active=1, idle=0, waiting=0)"
       }
     },
     {
       "name": "spelling MAXIMUM-POOL-SIZE",
       "value": {
         "type": "java.lang.String",
-        "value": "CannotGetJdbcConnectionException: relaxed - Connection is not available, request timed out after 298ms (total=1, active=1, idle=0, waiting=0)"
+        "value": "CannotGetJdbcConnectionException: relaxed - Connection is not available, request timed out after 260ms (total=1, active=1, idle=0, waiting=0)"
       }
     },
     {
       "name": "spelling maximumpoolsize",
       "value": {
         "type": "java.lang.String",
-        "value": "CannotGetJdbcConnectionException: relaxed - Connection is not available, request timed out after 295ms (total=1, active=1, idle=0, waiting=0)"
+        "value": "CannotGetJdbcConnectionException: relaxed - Connection is not available, request timed out after 321ms (total=1, active=1, idle=0, waiting=0)"
       }
     },
     {
       "name": "spelling MaximumPoolSize",
       "value": {
         "type": "java.lang.String",
-        "value": "CannotGetJdbcConnectionException: relaxed - Connection is not available, request timed out after 355ms (total=1, active=1, idle=0, waiting=0)"
+        "value": "CannotGetJdbcConnectionException: relaxed - Connection is not available, request timed out after 313ms (total=1, active=1, idle=0, waiting=0)"
       }
     },
     {
       "name": "spelling maximum-poolSize",
       "value": {
         "type": "java.lang.String",
-        "value": "CannotGetJdbcConnectionException: relaxed - Connection is not available, request timed out after 354ms (total=1, active=1, idle=0, waiting=0)"
+        "value": "CannotGetJdbcConnectionException: relaxed - Connection is not available, request timed out after 326ms (total=1, active=1, idle=0, waiting=0)"
       }
     },
     {
@@ -280,11 +280,6 @@
       },
       {
         "conn": 5,
-        "simple": true,
-        "raw": "statement: "
-      },
-      {
-        "conn": 0,
         "simple": true,
         "raw": "statement: "
       },

@@ -13,8 +13,9 @@ import (
 // SQLException is java.sql.SQLException, a checked exception.
 type SQLException struct {
 	java.Exception
-	sqlState string
-	next     SQLThrowable
+	sqlState   string
+	vendorCode int32
+	next       SQLThrowable
 }
 
 // SQLThrowable is the Go type of an expression whose static type is
@@ -67,8 +68,17 @@ func (e *SQLException) InitStateCause(reason, sqlState string, cause java.Throwa
 	}
 }
 
-// GetErrorCode is getErrorCode. pgjdbc never sets a vendor code.
-func (e *SQLException) GetErrorCode() int32 { return 0 }
+// InitStateCode is SQLException(String reason, String SQLState, int
+// vendorCode).
+func (e *SQLException) InitStateCode(reason, sqlState string, vendorCode int32) {
+	e.InitState(reason, sqlState)
+	e.vendorCode = vendorCode
+}
+
+// GetErrorCode is getErrorCode: the vendor code, which pgjdbc never
+// sets, so it is zero unless the application made the exception with
+// one.
+func (e *SQLException) GetErrorCode() int32 { return e.vendorCode }
 
 // GetNextException is getNextException.
 func (e *SQLException) GetNextException() SQLThrowable { return e.next }
@@ -84,6 +94,15 @@ func NewSQLException(reason string) *SQLException {
 // NewSQLExceptionState is new SQLException(reason, sqlState).
 func NewSQLExceptionState(reason, sqlState string) *SQLException {
 	return java.New2((*SQLException).InitState, reason, sqlState)
+}
+
+// NewSQLExceptionStateCode is new SQLException(reason, sqlState,
+// vendorCode).
+func NewSQLExceptionStateCode(reason, sqlState string, vendorCode int32) *SQLException {
+	e := &SQLException{}
+	e.SetSelf(e)
+	e.InitStateCode(reason, sqlState, vendorCode)
+	return e
 }
 
 // PSQLException is org.postgresql.util.PSQLException: what pgjdbc
@@ -314,8 +333,29 @@ func (e *BadSqlGrammarException) InitTask(task, sql string, ex java.Throwable) {
 // GetSql is getSql.
 func (e *BadSqlGrammarException) GetSql() string { return e.sql }
 
-// GetSQLException is getSQLException.
-func (e *BadSqlGrammarException) GetSQLException() java.Throwable { return e.GetCause() }
+// GetSQLException is getSQLException: the cause.
+func (e *BadSqlGrammarException) GetSQLException() SQLThrowable {
+	sq, _ := e.GetCause().(SQLThrowable)
+	return sq
+}
+
+// BadSqlGrammarThrowable is the Go type of an expression whose static
+// type is BadSqlGrammarException.
+type BadSqlGrammarThrowable interface {
+	tx.NestedThrowable
+	As_BadSqlGrammarException() *BadSqlGrammarException
+	GetSql() string
+	GetSQLException() SQLThrowable
+}
+
+// NewBadSqlGrammarException is new BadSqlGrammarException(task, sql,
+// ex).
+func NewBadSqlGrammarException(task, sql string, ex SQLThrowable) *BadSqlGrammarException {
+	e := &BadSqlGrammarException{}
+	e.SetSelf(e)
+	e.InitTask(task, sql, ex)
+	return e
+}
 
 // UncategorizedSQLException: an SQLException Spring could not classify.
 type UncategorizedSQLException struct {
@@ -333,8 +373,52 @@ func (e *UncategorizedSQLException) Class_() *java.Class { return uncategorizedS
 // GetSql is getSql; java.NullString when there was no statement.
 func (e *UncategorizedSQLException) GetSql() string { return e.sql }
 
-// GetSQLException is getSQLException.
-func (e *UncategorizedSQLException) GetSQLException() java.Throwable { return e.GetCause() }
+// GetSQLException is getSQLException: the cause.
+func (e *UncategorizedSQLException) GetSQLException() SQLThrowable {
+	sq, _ := e.GetCause().(SQLThrowable)
+	return sq
+}
+
+// UncategorizedSQLThrowable is the Go type of an expression whose
+// static type is UncategorizedSQLException.
+type UncategorizedSQLThrowable interface {
+	tx.NestedThrowable
+	As_UncategorizedSQLException() *UncategorizedSQLException
+	GetSql() string
+	GetSQLException() SQLThrowable
+}
+
+// InitTask is UncategorizedSQLException(String task, String sql,
+// SQLException ex); sql may be java.NullString.
+func (e *UncategorizedSQLException) InitTask(task, sql string, ex SQLThrowable) {
+	e.InitMC(uncategorizedMessage(task, sql, ex), ex)
+	e.sql = sql
+}
+
+// NewUncategorizedSQLException is new UncategorizedSQLException(task,
+// sql, ex).
+func NewUncategorizedSQLException(task, sql string, ex SQLThrowable) *UncategorizedSQLException {
+	e := &UncategorizedSQLException{}
+	e.SetSelf(e)
+	e.InitTask(task, sql, ex)
+	return e
+}
+
+// uncategorizedMessage is the message UncategorizedSQLException builds.
+func uncategorizedMessage(task, sql string, ex java.Throwable) string {
+	message := task + "; uncategorized SQLException"
+	if sql != java.NullString {
+		message += " for SQL [" + sql + "]"
+	}
+	state, code := "null", int32(0)
+	if sq, ok := ex.(SQLThrowable); ok {
+		if sq.As_SQLException().sqlState != "" {
+			state = sq.As_SQLException().sqlState
+		}
+		code = sq.GetErrorCode()
+	}
+	return message + "; SQL state [" + state + "]; error code [" + java.IntToString(code) + "]; " + nullText(ex.GetMessage())
+}
 
 // CannotGetJdbcConnectionException: no connection could be obtained.
 type CannotGetJdbcConnectionException struct {
@@ -348,6 +432,25 @@ func (e *CannotGetJdbcConnectionException) As_CannotGetJdbcConnectionException()
 }
 func (e *CannotGetJdbcConnectionException) Class_() *java.Class {
 	return cannotGetJdbcConnectionExceptionClass
+}
+
+// InitSQLException is CannotGetJdbcConnectionException(String msg,
+// SQLException ex); ex may be nil.
+func (e *CannotGetJdbcConnectionException) InitSQLException(message string, ex SQLThrowable) {
+	if ex == nil {
+		e.InitM(message)
+		return
+	}
+	e.InitMC(message, ex)
+}
+
+// NewCannotGetJdbcConnectionException is new
+// CannotGetJdbcConnectionException(msg, ex).
+func NewCannotGetJdbcConnectionException(message string, ex SQLThrowable) *CannotGetJdbcConnectionException {
+	e := &CannotGetJdbcConnectionException{}
+	e.SetSelf(e)
+	e.InitSQLException(message, ex)
+	return e
 }
 
 // IncorrectResultSetColumnCountException: a single-column query that
@@ -379,6 +482,16 @@ func (e *IncorrectResultSetColumnCountException) GetExpectedCount() int32 { retu
 // GetActualCount is getActualCount.
 func (e *IncorrectResultSetColumnCountException) GetActualCount() int32 { return e.actual }
 
+// IncorrectResultSetColumnCountThrowable is the Go type of an
+// expression whose static type is
+// IncorrectResultSetColumnCountException.
+type IncorrectResultSetColumnCountThrowable interface {
+	tx.NestedThrowable
+	As_IncorrectResultSetColumnCountException() *IncorrectResultSetColumnCountException
+	GetExpectedCount() int32
+	GetActualCount() int32
+}
+
 // InvalidResultSetAccessException: a ResultSet used in an invalid way.
 type InvalidResultSetAccessException struct {
 	dao.InvalidDataAccessResourceUsageException
@@ -402,15 +515,7 @@ func translate(task, sql string, ex java.Throwable) java.Throwable {
 	if t := translateOrNil(task, sql, ex); t != nil {
 		return t
 	}
-	message := task + "; uncategorized SQLException"
-	if sql != java.NullString {
-		message += " for SQL [" + sql + "]"
-	}
-	state := "null"
-	if sq, ok := ex.(SQLThrowable); ok && sq.As_SQLException().sqlState != "" {
-		state = sq.As_SQLException().sqlState
-	}
-	message += "; SQL state [" + state + "]; error code [0]; " + nullText(ex.GetMessage())
+	message := uncategorizedMessage(task, sql, ex)
 	e := dao.NewCause[UncategorizedSQLException](message, ex)
 	e.sql = sql
 	return e

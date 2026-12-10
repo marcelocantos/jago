@@ -315,6 +315,14 @@ func (pc *PooledConn) check(err *SQLError) *SQLError {
 	return err
 }
 
+// Check passes an error the driver raised without the server through
+// the pool's eviction rule, as HikariCP's proxies pass every
+// SQLException a JDBC call throws: after one whose SQL state says the
+// connection is unusable (a JDBC method the driver does not implement
+// has state 0A000, which is on HikariCP's list) the connection is
+// closed. Fixture: jdbc/review-sql-parameter-value-scale.
+func (pc *PooledConn) Check(err *SQLError) *SQLError { return pc.check(err) }
+
 // IsClosed is Connection.isClosed on the proxy.
 func (pc *PooledConn) IsClosed() bool { return pc.conn == nil }
 
@@ -459,6 +467,22 @@ func (pc *PooledConn) Run(ctx context.Context, queries []Bound, suppressBegin bo
 	}
 	res, err := pc.conn.Run(ctx, queries, suppressBegin)
 	return res, pc.check(err)
+}
+
+// Catalog returns the database name the physical connection has
+// already asked the server for, if it has.
+func (pc *PooledConn) Catalog() (string, bool) {
+	if pc.conn == nil {
+		return "", false
+	}
+	return pc.conn.catalog, pc.conn.hasCatalog
+}
+
+// SetCatalog remembers the database name for the physical connection.
+func (pc *PooledConn) SetCatalog(name string) {
+	if pc.conn != nil {
+		pc.conn.catalog, pc.conn.hasCatalog = name, true
+	}
 }
 
 // NewPortal names a cursor on the physical connection.

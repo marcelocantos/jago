@@ -418,3 +418,121 @@ func NewEmptyResult(expected int32) *EmptyResultDataAccessException {
 func incorrectSize(expected, actual int32) string {
 	return "Incorrect result size: expected " + java.IntToString(expected) + ", actual " + java.IntToString(actual)
 }
+
+// IncorrectResultSizeThrowable is the Go type of an expression whose
+// static type is IncorrectResultSizeDataAccessException or
+// EmptyResultDataAccessException.
+type IncorrectResultSizeThrowable interface {
+	tx.NestedThrowable
+	As_IncorrectResultSizeDataAccessException() *IncorrectResultSizeDataAccessException
+	GetExpectedSize() int32
+	GetActualSize() int32
+}
+
+// ObjectRetrievalFailureException is Spring's exception of that name
+// (org.springframework.orm, in spring-orm): an object that could not
+// be found by its identifier. Fixture: jdbc/object-retrieval-failure.
+type ObjectRetrievalFailureException struct {
+	DataRetrievalFailureException
+	// persistentClass is a *java.Class or a class name; nil when the
+	// exception was made from a message.
+	persistentClass any
+	identifier      any
+}
+
+var objectRetrievalFailureExceptionClass = java.JDKClass("org.springframework.orm.ObjectRetrievalFailureException")
+
+func (e *ObjectRetrievalFailureException) As_ObjectRetrievalFailureException() *ObjectRetrievalFailureException {
+	return e
+}
+func (e *ObjectRetrievalFailureException) Class_() *java.Class {
+	return objectRetrievalFailureExceptionClass
+}
+
+// ObjectRetrievalFailureThrowable is the Go type of an expression
+// whose static type is ObjectRetrievalFailureException.
+type ObjectRetrievalFailureThrowable interface {
+	tx.NestedThrowable
+	As_ObjectRetrievalFailureException() *ObjectRetrievalFailureException
+	GetPersistentClass() *java.Class
+	GetPersistentClassName() string
+	GetIdentifier() any
+}
+
+func notFound(class string, identifier any) string {
+	return "Object of class [" + class + "] with identifier [" + java.ToString(identifier) + "]: not found"
+}
+
+// InitClassIdentifier is ObjectRetrievalFailureException(Class<?>
+// persistentClass, Object identifier).
+func (e *ObjectRetrievalFailureException) InitClassIdentifier(persistentClass *java.Class, identifier any) {
+	e.InitM(notFound(persistentClass.GetName(), identifier))
+	e.persistentClass, e.identifier = persistentClass, identifier
+}
+
+// InitClassIdentifierMessageCause is ObjectRetrievalFailureException(
+// Class<?> persistentClass, Object identifier, String msg, Throwable
+// cause).
+func (e *ObjectRetrievalFailureException) InitClassIdentifierMessageCause(persistentClass *java.Class, identifier any,
+	message string, cause java.Throwable) {
+	e.initMessageCause(message, cause)
+	e.persistentClass, e.identifier = persistentClass, identifier
+}
+
+// InitNameIdentifier is ObjectRetrievalFailureException(String
+// persistentClassName, Object identifier).
+func (e *ObjectRetrievalFailureException) InitNameIdentifier(persistentClassName string, identifier any) {
+	e.InitM(notFound(persistentClassName, identifier))
+	e.persistentClass, e.identifier = persistentClassName, identifier
+}
+
+// InitNameIdentifierMessageCause is ObjectRetrievalFailureException(
+// String persistentClassName, Object identifier, String msg, Throwable
+// cause).
+func (e *ObjectRetrievalFailureException) InitNameIdentifierMessageCause(persistentClassName string, identifier any,
+	message string, cause java.Throwable) {
+	e.initMessageCause(message, cause)
+	if persistentClassName != java.NullString {
+		e.persistentClass = persistentClassName
+	}
+	e.identifier = identifier
+}
+
+func (e *ObjectRetrievalFailureException) initMessageCause(message string, cause java.Throwable) {
+	if cause != nil {
+		e.InitMC(message, cause)
+	} else {
+		e.InitM(message)
+	}
+}
+
+// GetPersistentClass is getPersistentClass: nil when the exception
+// names the class by a string.
+func (e *ObjectRetrievalFailureException) GetPersistentClass() *java.Class {
+	class, _ := e.persistentClass.(*java.Class)
+	return class
+}
+
+// GetPersistentClassName is getPersistentClassName; java.NullString
+// when there is none.
+func (e *ObjectRetrievalFailureException) GetPersistentClassName() string {
+	switch c := e.persistentClass.(type) {
+	case *java.Class:
+		return c.GetName()
+	case string:
+		return c
+	}
+	return java.NullString
+}
+
+// GetIdentifier is getIdentifier.
+func (e *ObjectRetrievalFailureException) GetIdentifier() any { return e.identifier }
+
+// NewObjectRetrievalFailure is new
+// ObjectRetrievalFailureException(persistentClass, identifier).
+func NewObjectRetrievalFailure(persistentClass *java.Class, identifier any) *ObjectRetrievalFailureException {
+	e := &ObjectRetrievalFailureException{}
+	e.SetSelf(e)
+	e.InitClassIdentifier(persistentClass, identifier)
+	return e
+}

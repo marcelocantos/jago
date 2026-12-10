@@ -5,11 +5,9 @@ package jdbctest
 
 import (
 	"fmt"
-	"strings"
 	"time"
 
 	"github.com/marcelocantos/jago/rt/java"
-	"github.com/marcelocantos/jago/rt/jdbc"
 )
 
 // JavaValue stands in, in the tests, for a JDK value type that rt/java
@@ -78,25 +76,17 @@ func LocalDateTime(text string) any { return java.LocalDateTimeParse(text) }
 func Instant(text string) any { return java.InstantParse(text) }
 
 // OffsetDateTime is OffsetDateTime.parse(text).
-func OffsetDateTime(text string) *JavaValue {
-	i := strings.LastIndexAny(text, "Z+-")
-	date, clock, _ := strings.Cut(text[:i], "T")
-	t := parse([]string{"15:04:05.999999999", "15:04"}, clock)
-	return value("java.time.OffsetDateTime", date+"T"+javaTime(t.Hour(), t.Minute(), t.Second(), t.Nanosecond(), false)+text[i:])
-}
+func OffsetDateTime(text string) any { return java.OffsetDateTimeParse(text) }
 
-// ZonedDateTime carries only its class and text.
+// ZonedDateTime carries only its class and text: rt/java has no
+// ZonedDateTime yet.
 func ZonedDateTime(text string) *JavaValue { return value("java.time.ZonedDateTime", text) }
 
 // UUID is UUID.fromString(text).
-func UUID(text string) *JavaValue { return value("java.util.UUID", strings.ToLower(text)) }
+func UUID(text string) any { return java.UUIDFromString(text) }
 
 // UtilDate is new java.util.Date(millis).
-func UtilDate(millis int64) *JavaValue {
-	v := value("java.util.Date", time.UnixMilli(millis).In(jdbc.DefaultZone).Format("Mon Jan 02 15:04:05 MST 2006"))
-	v.millis = millis
-	return v
-}
+func UtilDate(millis int64) any { return java.NewDateMillis(millis) }
 
 // Colour is the recorder's enum TypeScenarios.Colour.
 type Colour struct{ java.Enum }
@@ -119,9 +109,4 @@ func newColour(name string, ordinal int32) *Colour {
 	c.SetSelf(c)
 	c.InitEnum(name, ordinal)
 	return c
-}
-
-func init() {
-	jdbc.RegisterValueType("java.time.OffsetDateTime", func(s string) any { return OffsetDateTime(s) })
-	jdbc.RegisterValueType("java.util.UUID", func(s string) any { return UUID(s) })
 }

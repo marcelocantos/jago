@@ -2824,14 +2824,14 @@
       "name": "c_bytea.OffsetDateTime",
       "exception": {
         "class": "org.springframework.dao.TypeMismatchDataAccessException",
-        "message": "Type mismatch affecting row number 0 and column type 'bytea': Value [[B@bfec2f9] is of type [[B] and cannot be converted to required type [java.time.OffsetDateTime]"
+        "message": "Type mismatch affecting row number 0 and column type 'bytea': Value [[B@1682c08c] is of type [[B] and cannot be converted to required type [java.time.OffsetDateTime]"
       }
     },
     {
       "name": "c_bytea.Instant",
       "exception": {
         "class": "org.springframework.dao.TypeMismatchDataAccessException",
-        "message": "Type mismatch affecting row number 0 and column type 'bytea': Value [[B@708eb310] is of type [[B] and cannot be converted to required type [java.time.Instant]"
+        "message": "Type mismatch affecting row number 0 and column type 'bytea': Value [[B@3fd05b3e] is of type [[B] and cannot be converted to required type [java.time.Instant]"
       }
     },
     {
@@ -5244,11 +5244,6 @@
         "sql": "SET application_name = 'jago-peer'",
         "simple": true,
         "raw": "statement: SET application_name = 'jago-peer'"
-      },
-      {
-        "conn": 1,
-        "simple": true,
-        "raw": "statement: "
       },
       {
         "conn": 1,

@@ -365,7 +365,7 @@ func (f *fn) fieldRef(n *frontend.Node, qual *frontend.Node) (string, *jtype) {
 		f.unsupported(n, "field", "field "+dotted(s.Owner)+"."+s.Name+" has no declaration in the model")
 		return "nil", f.nodeType(n)
 	}
-	if !tr.emit[owner.name] {
+	if !tr.converted(owner.name) {
 		f.diagAt(n, "outside-closure", "field "+dotted(s.Owner)+"."+s.Name+" belongs to a class that is not being converted")
 	}
 	if bad := tr.checkType(fi.typ); bad != "" {

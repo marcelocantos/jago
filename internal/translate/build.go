@@ -404,6 +404,7 @@ func (tr *translator) build() error {
 	tr.samCache = map[string]*samInfo{}
 	tr.supCache = map[string][]string{}
 	tr.implicitMembers()
+	tr.declareShells()
 	tr.families()
 	tr.nameMembers()
 	tr.dispatch()
@@ -1080,3 +1081,87 @@ func (tr *translator) memberOn(typ, name, desc string) bool {
 	_, ok = mt.Members[name]
 	return ok
 }
+
+// declareShells adds the application classes that the declarations of
+// the requested classes mention (a supertype, a field's type, a
+// parameter or result of any method, stubs included) and that were
+// not requested. Go needs their types to compile the package. Such a
+// class is emitted as a shell: its struct or interface with every
+// method a stub. Using a shell's members from translated code is
+// still an outside-closure diagnostic.
+func (tr *translator) declareShells() {
+	tr.shell = map[string]bool{}
+	var queue []*classInfo
+	for _, name := range tr.order {
+		if tr.emit[name] {
+			queue = append(queue, tr.classes[name])
+		}
+	}
+	var visit func(t *jtype)
+	add := func(name string) {
+		c := tr.classes[name]
+		if c == nil || tr.emit[name] || c.isAnnotation || c.tree == nil {
+			return
+		}
+		// A nested class is declared with its top-level class's file,
+		// but only it becomes a shell.
+		tr.emit[name] = true
+		tr.shell[name] = true
+		queue = append(queue, c)
+		for _, l := range tr.order {
+			lc := tr.classes[l]
+			if lc.isLocal && !tr.emit[l] && !lc.isAnnotation {
+				for o := lc.outer; o != nil; o = o.outer {
+					if o == c {
+						tr.emit[l] = true
+						tr.shell[l] = true
+						break
+					}
+				}
+			}
+		}
+	}
+	visit = func(t *jtype) {
+		if t == nil {
+			return
+		}
+		switch t.k {
+		case 'L':
+			add(t.name)
+		case '[':
+			visit(t.elem)
+		}
+		for _, a := range t.args {
+			visit(a)
+		}
+	}
+	for len(queue) > 0 {
+		c := queue[0]
+		queue = queue[1:]
+		if c.super != nil {
+			add(c.super.name)
+		}
+		for _, i := range c.interfaces {
+			add(i)
+		}
+		if c.outer != nil && !c.isLocal {
+			add(c.outer.name)
+		}
+		for _, f := range c.fields {
+			visit(f.typ)
+		}
+		for _, m := range c.methods {
+			for _, p := range m.params {
+				visit(p)
+			}
+			visit(m.result)
+		}
+		for _, cp := range c.captures {
+			visit(cp.typ)
+		}
+	}
+}
+
+// converted reports whether a class's members are being translated:
+// it was requested, not merely declared as a shell.
+func (tr *translator) converted(name string) bool { return tr.emit[name] && !tr.shell[name] }

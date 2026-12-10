@@ -7,7 +7,26 @@ public class Shapes {
     static final List<String> NAMES = List.of("a", "b");
 
     enum Colour {
-        RED(1), GREEN("g");
+        RED(1), GREEN("g"), BLUE(2) {
+            @Override
+            String shade() {
+                return "deep";
+            }
+        };
+
+        String shade() {
+            return label.toLowerCase();
+        }
+
+        static int rank(Colour c) {
+            switch (c) {
+                case RED:
+                    return 1;
+                default:
+                    return 0;
+            }
+        }
+
 
         final String label;
 

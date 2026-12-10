@@ -362,7 +362,7 @@ func (f *fn) appCall(c *call, owner *classInfo) (string, *jtype) {
 		f.unsupported(c.n, "call", "method "+dotted(owner.name)+"."+c.sym.Name+c.sym.Desc+" has no declaration in the model")
 		return "nil", c.static
 	}
-	if !tr.emit[owner.name] {
+	if !tr.converted(owner.name) {
 		f.diagAt(c.n, "outside-closure", "call to "+dotted(owner.name)+"."+m.name+m.desc+", whose class is not being converted")
 	}
 	for _, p := range append(append([]*jtype{}, m.params...), m.result) {
@@ -1101,7 +1101,7 @@ func (f *fn) newApp(c *call, owner *classInfo, enclosing *frontend.Node) (string
 		f.unsupported(c.n, "new", "constructor "+dotted(owner.name)+c.sym.Desc+" has no declaration in the model")
 		return "nil", t
 	}
-	if !tr.emit[owner.name] {
+	if !tr.converted(owner.name) {
 		f.diagAt(c.n, "outside-closure", "construction of "+dotted(owner.name)+", which is not being converted")
 	}
 	f.noteCall(m)

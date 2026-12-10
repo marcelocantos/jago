@@ -107,6 +107,21 @@ func buildModel(jar string, roots []string, cpFile, work, release string, javacA
 	if len(roots) == 0 {
 		return model.Build(app, nil), nil, nil
 	}
+	if release == "" {
+		// Compile for the Java release the application was built for:
+		// javac resolves overloads against that release's class
+		// library, and a newer one can pick a method the built jar
+		// does not call.
+		major := 0
+		for _, name := range app.AppClasses() {
+			if v := int(app.Classes[name].Class.Major); v > major {
+				major = v
+			}
+		}
+		if major >= 52 {
+			release = fmt.Sprint(major - 44)
+		}
+	}
 	if work == "" {
 		return nil, nil, fmt.Errorf("a -work directory is required with sources")
 	}

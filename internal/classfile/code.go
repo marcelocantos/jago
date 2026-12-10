@@ -16,6 +16,9 @@ type Code struct {
 	Refs     []Ref
 	Handlers []string // catch types, in table order; "" is catch-all
 	Err      error    // non-nil when the bytecode could not be decoded
+	// FirstLine is the lowest source line the body maps to, 0 when the
+	// class was compiled without line numbers.
+	FirstLine int
 	// Digest is a hash of the instructions with every constant-pool
 	// operand replaced by what it names, so it changes when the method
 	// changes and not when the constant pool is merely renumbered.
@@ -124,6 +127,11 @@ func (c *Class) code(r *reader) *Code {
 	if r.err != nil {
 		out.Err = r.err
 		return out
+	}
+	for _, l := range lines {
+		if out.FirstLine == 0 || l.line < out.FirstLine {
+			out.FirstLine = l.line
+		}
 	}
 	sort.Slice(lines, func(i, j int) bool { return lines[i].pc < lines[j].pc })
 	lineAt := func(pc int) int {

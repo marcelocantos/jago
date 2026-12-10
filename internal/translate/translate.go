@@ -102,6 +102,10 @@ type ClassSymbol struct {
 	GoType    string // "*Owner" for a class, "Owner" for an interface
 	File      string
 	Interface bool
+	// Shell is set for a class that was not requested and is emitted
+	// only because a requested class's declarations mention its type:
+	// every method is a stub.
+	Shell bool
 }
 
 // MethodSymbol describes one emitted method or constructor.
@@ -160,6 +164,7 @@ type translator struct {
 	classes map[string]*classInfo // every application class that has a tree
 	order   []string              // sorted class names
 	emit    map[string]bool       // classes to emit
+	shell   map[string]bool       // emitted classes that are declarations only (declareShells)
 	want    map[string]bool       // requested method keys; nil = all
 	advised map[string]bool
 
@@ -204,7 +209,7 @@ func (tr *translator) emitAll() *Result {
 		var body strings.Builder
 		for _, c := range byTop[top] {
 			body.WriteString(tr.emitClass(c))
-			res.Symbols.Classes[c.name] = ClassSymbol{GoType: tr.goType(&jtype{k: 'L', name: c.name}), File: tc.fileName(), Interface: c.isInterface}
+			res.Symbols.Classes[c.name] = ClassSymbol{GoType: tr.goType(&jtype{k: 'L', name: c.name}), File: tc.fileName(), Interface: c.isInterface, Shell: tr.shell[c.name]}
 		}
 		src, err := tr.finishFile(tc, body.String())
 		if err != nil {
@@ -261,6 +266,12 @@ func (tr *translator) emitAll() *Result {
 		if i > 0 && d == tr.diags[i-1] {
 			continue
 		}
+		// A shell is a declaration nobody asked to translate: what
+		// its own declarations cannot express does not bear on the
+		// request.
+		if tr.shell[d.Class] {
+			continue
+		}
 		out = append(out, d)
 	}
 	res.Diagnostics = out
@@ -302,6 +313,9 @@ func (tr *translator) tainted() []string {
 }
 
 func (tr *translator) wanted(m *methodInfo) bool {
+	if tr.shell[m.class.name] {
+		return false
+	}
 	if tr.want == nil || m.class.isLocal || m.bridge || m.implicit != "" || m.defaultOf != nil {
 		return true
 	}

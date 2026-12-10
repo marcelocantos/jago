@@ -3,10 +3,9 @@
 
 // Package model is the typed model of an application's own code. Its
 // shape is the same whether a class came with source or not:
-// declarations, annotations and descriptors always come from the class
-// file; a method's body is javac's attributed tree when source exists
-// and the bytecode's references when it does not. Both kinds of body
-// answer the same question, which calls and fields a method uses.
+// declarations, annotations, descriptors and each method's calls
+// always come from the class file. A class with source also carries
+// javac's attributed trees, which the faithful source lane translates.
 package model
 
 import (
@@ -145,7 +144,7 @@ func Build(app *appjar.App, units []*frontend.Unit) *Model {
 		c := &Class{Name: name, Decl: e.Class, Tree: trees[name], File: files[name]}
 		m.Classes[name] = c
 		m.Names = append(m.Names, name)
-		line := 0
+		line := classLine(e.Class)
 		if c.Tree != nil {
 			line = c.Tree.Line
 		}
@@ -189,7 +188,7 @@ func Build(app *appjar.App, units []*frontend.Unit) *Model {
 		for _, md := range e.Class.Methods {
 			meth := &Method{Class: c, Decl: md}
 			if md.Code != nil && md.Code.Err != nil {
-				m.Diagnostics = append(m.Diagnostics, Diagnostic{Severity: "error", File: classFile(e.Class), Line: line, Class: name, Message: "bytecode of " + md.Name + md.Descriptor + " could not be decoded: " + md.Code.Err.Error()})
+				m.Diagnostics = append(m.Diagnostics, Diagnostic{Severity: "error", File: classFile(e.Class), Line: methodLine(md, line), Class: name, Message: "bytecode of " + md.Name + md.Descriptor + " could not be decoded: " + md.Code.Err.Error()})
 			}
 			switch md.Name {
 			case "<init>":
@@ -205,17 +204,20 @@ func Build(app *appjar.App, units []*frontend.Unit) *Model {
 			if meth.Tree == nil {
 				meth.Implicit = implicit(e.Class, md)
 				if c.Tree != nil && !meth.Implicit {
-					m.Diagnostics = append(m.Diagnostics, Diagnostic{Severity: "error", File: c.File, Line: line, Class: name, Message: "method " + md.Name + md.Descriptor + " has no source tree, or its tree could not be matched to it unambiguously"})
+					m.Diagnostics = append(m.Diagnostics, Diagnostic{Severity: "error", File: c.File, Line: methodLine(md, line), Class: name, Message: "method " + md.Name + md.Descriptor + " has no source tree, or its tree could not be matched to it unambiguously"})
 				}
 			}
 			c.Methods = append(c.Methods, meth)
 		}
 		switch {
 		case units == nil || c.Tree != nil:
+		case e.Class.Access&classfile.AccSynthetic != 0:
+			// A class the compiler made up (an enum switch map): there
+			// is no source for it to lack.
 		case strings.HasSuffix(name, "package-info") || name == "module-info":
 			m.Diagnostics = append(m.Diagnostics, Diagnostic{Severity: "note", File: classFile(e.Class), Class: name, Message: "no tree is exported for " + name[strings.LastIndexByte(name, '/')+1:] + "; its annotations are in the class file"})
 		default:
-			m.Diagnostics = append(m.Diagnostics, Diagnostic{Severity: "error", File: classFile(e.Class), Class: name, Message: "class has no source tree: only its class file is in the model, so its method bodies cannot take the source lane"})
+			m.Diagnostics = append(m.Diagnostics, Diagnostic{Severity: "error", File: classFile(e.Class), Line: line, Class: name, Message: "class has no source tree: only its class file is in the model, so its method bodies cannot take the source lane"})
 		}
 	}
 	sort.Slice(m.Diagnostics, func(i, j int) bool { return m.Diagnostics[i].String() < m.Diagnostics[j].String() })
@@ -233,6 +235,25 @@ func classFile(c *classfile.Class) string {
 		return c.Name[:i+1] + c.SourceFile
 	}
 	return c.SourceFile
+}
+
+// classLine is the first source line any method of a class file maps
+// to: where a class with no tree can be found in its source file.
+func classLine(c *classfile.Class) int {
+	line := 0
+	for _, m := range c.Methods {
+		if m.Code != nil && m.Code.FirstLine > 0 && (line == 0 || m.Code.FirstLine < line) {
+			line = m.Code.FirstLine
+		}
+	}
+	return line
+}
+
+func methodLine(m *classfile.Member, fallback int) int {
+	if m.Code != nil && m.Code.FirstLine > 0 {
+		return m.Code.FirstLine
+	}
+	return fallback
 }
 
 // delegates reports whether a constructor's body starts with this(...).
@@ -313,7 +334,9 @@ func matchConstructors(c *classfile.Class, trees []*frontend.Node) map[*classfil
 		// an optional outer instance first and the same captured
 		// variables last. Find the one (outer, captured) shape under
 		// which each compiled constructor has exactly one tree.
-		for skip := 0; skip <= 1; skip++ {
+		// An enum constant with a body is an anonymous class whose
+		// constructor also carries the constant's name and ordinal.
+		for skip := 0; skip <= 3; skip++ {
 			for captured := 0; captured <= 64; captured++ {
 				pairing := map[*classfile.Member]*frontend.Node{}
 				used := map[*frontend.Node]bool{}

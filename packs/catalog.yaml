@@ -82,6 +82,12 @@ annotation_participants:
     - org/springframework/boot/context/properties/EnableConfigurationProperties
     - org/springframework/boot/context/properties/ConfigurationPropertiesScan
     - org/springframework/boot/context/properties/ConfigurationProperties
+    - org/springframework/context/annotation/PropertySources
+    - org/springframework/boot/actuate/endpoint/annotation/Endpoint
+    - org/springframework/boot/actuate/endpoint/web/annotation/WebEndpoint
+    - org/springframework/boot/actuate/endpoint/web/annotation/RestControllerEndpoint
+    - jakarta/servlet/annotation/HandlesTypes
+    - javax/servlet/annotation/HandlesTypes
     # A persistence mapping defines the provider's model at start-up.
     - jakarta/persistence/Entity
     - jakarta/persistence/MappedSuperclass
@@ -142,6 +148,35 @@ annotation_participants:
     - javax/annotation/security/RolesAllowed
     - org/springframework/validation/annotation/Validated
     - org/springframework/retry/annotation/Retryable
+    # Web callbacks a controller declares beside its routes.
+    - org/springframework/web/bind/annotation/InitBinder
+    - org/springframework/web/bind/annotation/ModelAttribute
+    - org/springframework/web/bind/annotation/ExceptionHandler
+    # Messaging, integration, actuator and domain-event callbacks.
+    - org/springframework/amqp/rabbit/annotation/RabbitListeners
+    - org/springframework/kafka/annotation/KafkaListeners
+    - org/springframework/jms/annotation/JmsListeners
+    - org/springframework/integration/annotation/ServiceActivator
+    - org/springframework/integration/annotation/Transformer
+    - org/springframework/integration/annotation/Router
+    - org/springframework/integration/annotation/Filter
+    - org/springframework/integration/annotation/Splitter
+    - org/springframework/integration/annotation/Aggregator
+    - org/springframework/integration/annotation/InboundChannelAdapter
+    - org/springframework/boot/actuate/endpoint/annotation/ReadOperation
+    - org/springframework/boot/actuate/endpoint/annotation/WriteOperation
+    - org/springframework/boot/actuate/endpoint/annotation/DeleteOperation
+    - org/springframework/data/domain/DomainEvents
+    - org/springframework/data/domain/AfterDomainEventPublication
+    - org/springframework/beans/factory/annotation/Lookup
+    - jakarta/persistence/PersistenceContext
+    - jakarta/persistence/PersistenceUnit
+    - javax/persistence/PersistenceContext
+    - javax/persistence/PersistenceUnit
+    - jakarta/annotation/security/PermitAll
+    - jakarta/annotation/security/DenyAll
+    - javax/annotation/security/PermitAll
+    - javax/annotation/security/DenyAll
     # A method the container calls while it populates the bean: an
     # injected setter or configuration method. On a field or on a
     # constructor these are ordinary injection and are not read here.
@@ -178,9 +213,84 @@ annotation_participants:
     - javax/persistence/PostRemove
     - javax/persistence/PostLoad
 
+# Framework annotations positively known to give a class no start-up
+# or extension role of its own. A name, or a package prefix ending in
+# "/". The participant annotations above are matched first, so a
+# prefix here does not hide them. Any framework annotation on a class
+# or one of its methods that is in neither list makes the class an
+# unclassified participant.
+ordinary_annotations:
+  # Discovery: the class is a bean, nothing more.
+  - org/springframework/stereotype/
+  - org/springframework/web/bind/annotation/
+  - org/springframework/context/annotation/Primary
+  - org/springframework/context/annotation/Lazy
+  - org/springframework/context/annotation/Scope
+  - org/springframework/context/annotation/DependsOn
+  - org/springframework/context/annotation/Description
+  - org/springframework/context/annotation/Role
+  - org/springframework/context/annotation/Fallback
+  - org/springframework/beans/factory/annotation/Qualifier
+  - org/springframework/core/annotation/Order
+  - org/springframework/core/annotation/AliasFor
+  - org/springframework/lang/
+  - org/springframework/format/annotation/
+  - org/springframework/web/context/annotation/
+  - org/springframework/boot/context/properties/NestedConfigurationProperty
+  - org/springframework/boot/context/properties/bind/
+  - org/springframework/boot/jackson/JsonComponent
+  # Data mapping and repository method metadata; the role-giving
+  # persistence annotations are participant annotations.
+  - jakarta/persistence/
+  - javax/persistence/
+  - org/hibernate/annotations/
+  - org/springframework/data/annotation/
+  - org/springframework/data/jpa/repository/
+  - org/springframework/data/jdbc/repository/query/
+  - org/springframework/data/relational/core/mapping/
+  - org/springframework/data/repository/
+  - org/springframework/data/web/
+  - org/apache/ibatis/annotations/
+  - com/baomidou/mybatisplus/annotation/
+  # Validation, serialisation, documentation, nullness, code generation.
+  - jakarta/validation/
+  - javax/validation/
+  - org/hibernate/validator/constraints/
+  - com/fasterxml/jackson/
+  - tools/jackson/
+  - io/swagger/
+  - org/springdoc/
+  - org/jspecify/
+  - jakarta/annotation/Nullable
+  - jakarta/annotation/Nonnull
+  - jakarta/annotation/Generated
+  - javax/annotation/Nullable
+  - javax/annotation/Nonnull
+  - javax/annotation/Generated
+  - jakarta/xml/bind/annotation/
+  - javax/xml/bind/annotation/
+  - lombok/
+  - org/mapstruct/
+  - io/micrometer/common/lang/
+  - org/aspectj/lang/annotation/
+
 # Annotations that make the framework scan packages for components.
 scan_annotations:
   - org/springframework/context/annotation/ComponentScan
+  - org/springframework/context/annotation/ComponentScans
+  - org/springframework/boot/autoconfigure/AutoConfigurationPackage
+  - org/springframework/data/map/repository/config/EnableMapRepositories
+  - org/springframework/data/mongodb/repository/config/EnableMongoRepositories
+  - org/springframework/data/mongodb/repository/config/EnableReactiveMongoRepositories
+  - org/springframework/data/redis/repository/configuration/EnableRedisRepositories
+  - org/springframework/data/ldap/repository/config/EnableLdapRepositories
+  - org/springframework/data/r2dbc/repository/config/EnableR2dbcRepositories
+  - org/springframework/data/elasticsearch/repository/config/EnableElasticsearchRepositories
+  - org/springframework/data/cassandra/repository/config/EnableCassandraRepositories
+  - org/springframework/data/neo4j/repository/config/EnableNeo4jRepositories
+  - org/springframework/integration/annotation/IntegrationComponentScan
+  - org/springframework/cloud/openfeign/EnableFeignClients
+  - org/mybatis/spring/annotation/MapperScans
   - org/springframework/boot/context/properties/ConfigurationPropertiesScan
   - org/springframework/boot/persistence/autoconfigure/EntityScan
   - org/springframework/boot/autoconfigure/domain/EntityScan

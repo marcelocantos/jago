@@ -56,6 +56,14 @@ type Catalog struct {
 	// its interfaces: a configuration class, an advice, an aspect. An
 	// annotation carrying one of these on its own declaration counts.
 	AnnotationParticipants map[string][]string `yaml:"annotation_participants"`
+	// OrdinaryAnnotations are the framework annotations positively
+	// known to give a class no start-up or extension role of its own
+	// (a stereotype, a route mapping, a validation constraint, a
+	// serialisation hint): a name, or a package prefix ending in "/".
+	// A framework annotation on a class or method that is neither a
+	// participant annotation nor ordinary makes the class an
+	// unclassified participant: nothing is left out for being unknown.
+	OrdinaryAnnotations []string `yaml:"ordinary_annotations"`
 	// ScanAnnotations are the annotations that make the framework scan
 	// packages for components: the package of the class that carries
 	// one, and any package its values name.

@@ -446,6 +446,37 @@ into them that the sweep had missed. Three findings remained, fixed:
   has. Round 13's fix had let an annotation kind hide it (mall-admin's
   `DynamicSecurityMetadataSource`).
 
+**After round 15 (`docs/reviews/T4-review-round15.md`, Astra):** round
+14's three findings are fixed and nothing reported earlier was lost,
+and the reviewer found seven more cases (four further forms of a
+packaged scan; two classes whose `shutdown` and `close` Spring calls
+because a factory method makes them; a controller with `@InitBinder`,
+`@ModelAttribute` and `@ExceptionHandler` methods). More important
+than the cases is its assessment, which I accept: a hand-kept list
+with silent fall-through cannot justify the criterion's universal
+wording, fewer findings per round is not a coverage bound, and the
+static lists should be reconciled with what Spring really registers.
+See J32 for what I did about the target. In the tool:
+
+- **Default-deny for annotations.** A framework annotation on a class
+  or one of its methods that the catalogue neither classifies nor
+  lists as ordinary (`ordinary_annotations`: stereotypes, route
+  mappings, validation, serialisation, documentation) makes the class
+  an unclassified participant. The catalogue now errs by listing too
+  much, as it already did for framework interfaces.
+- **A factory's lifecycle callback falls on its product.** The
+  classes a `@Bean` method returns or instantiates, with the destroy
+  or init method it names or that Spring infers (`close`,
+  `shutdown`), are lifecycle participants.
+- **Scan strings**: nested placeholders, package patterns (`?`, `*`,
+  `**`), repeated annotations in their container, and every packaged
+  candidate value up to a bound of 16,384 combinations.
+- **Reconciliation with a witness boot** (`jago sweep -facts`): a
+  dependency class that Spring was seen to register without a
+  framework factory and that no static rule reached is kept and
+  listed as `witnessed_only`. On the pilot the list is empty: the
+  static rules had reached every such class of that boot.
+
 **Entry points the primitives list does not classify, by name**
 (round 3 and round 4 judged these disclosed limits; each now appears
 in `jdk_members` as open unless a model entry covers it): other `java.lang.Class` methods
@@ -1224,3 +1255,63 @@ reference at all is the residue.
 
 **Reversal cost.** Low: a rule in the kept-closure, and a noisier
 report.
+
+## J32. Target T4 after fifteen review rounds: not achieved as worded, and why
+
+**What happened.** The sweep went through fifteen independent review
+rounds, eleven by Grok 4.7 and four by GPT-6.2 Astra. Criteria 3 to 6
+(determinism, the PetClinic seam, the seeded jar, statuses) have been
+met since round 3 and have held on every real service measured
+since. Criteria 1 and 2 (completeness of the three lists, and
+default-deny) were judged partly met in every round: each round
+confirmed the previous round's repairs and found new cases. The
+cases moved outward: instruction forms and constant-pool corners
+(rounds 1 to 9), which class body a JVM loads (10), what names a
+class besides code (11), annotations as participants and members on
+real services under real Spring (12 to 14), and finally scan forms
+and callbacks declared on one class for another (15).
+
+**The reviewer's assessment (round 15), which I accept.** On real
+services the first two lists are now measured complete for the
+applications' own code: on five services, every framework type and
+member an independent class-file inventory found is listed. The third
+list, participants, and the rule for which dependency classes a scan
+brings in, depend on a catalogue of what Spring reacts to. A positive
+list with silent fall-through cannot be shown complete, and a
+shrinking number of findings per round is not a bound. The reviewer's
+requirement for an achievement claim: conservative results for what
+is not recognised, an inventory of registration mechanisms derived
+independently of the catalogue, and reconciliation of the static
+lists with what Spring really registers under each reference
+configuration.
+
+**Choice.**
+
+- T4 is **not marked achieved** in this pass. Its text is not
+  changed: I do not narrow a criterion to fit the tool.
+- The tool is moved toward what the reviewer requires, in three
+  steps taken now: default-deny for annotations and for framework
+  interfaces (an unknown one makes an unclassified participant
+  instead of nothing); conservative handling of scans (a scan whose
+  packages are not all in the archive is an open primitive); and a
+  first reconciliation with a witness boot (`jago sweep -facts`),
+  for the classes Spring registers.
+- What is not built is a new target, 🎯T15: the reconciliation for
+  start-up roles and callbacks (the witness does not yet record init
+  and destroy methods, scheduled tasks, listeners, advice or handler
+  callbacks), and the independent inventory of registration
+  mechanisms.
+
+**For the owner's review.** T4's first criterion may be unachievable
+as worded for any tool that reads only the archive, because what
+takes part in a Spring application's start-up is decided by Spring's
+code, by configuration and by other libraries' post-processors. The
+design already has the answer in principle (principles.md section 2,
+real Spring as the build-time witness); T4 was written before that
+was applied to the sweep. A candid rewording would be: the static
+lists are conservative (nothing unrecognised is silently absent) and
+are reconciled with a witness boot for every reference
+configuration, with every difference reported. That is a change of
+the target's meaning, so it is the owner's to make.
+
+**Reversal cost.** None: nothing was changed to fit.

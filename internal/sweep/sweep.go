@@ -10,6 +10,7 @@ package sweep
 import (
 	"bytes"
 	"fmt"
+	"regexp"
 	"slices"
 	"sort"
 	"strings"
@@ -45,6 +46,10 @@ type Report struct {
 	// reverse.
 	JDKMembers  []SeamMember `json:"jdk_members"`
 	KeptLibrary []string     `json:"kept_library_classes"`
+	// WitnessedOnly are the dependency classes kept only because a
+	// boot of real Spring registered them: no static rule reached
+	// them. Present when witness facts were given.
+	WitnessedOnly []WitnessedClass `json:"witnessed_only,omitempty"`
 	// UnreferencedLibraries are the dependency jars that hold classes
 	// outside every framework and the JDK, none of which is kept: no
 	// code or resource of the application leads to them. They run only
@@ -55,6 +60,13 @@ type Report struct {
 	UnreferencedLibraries []UnreferencedLibrary `json:"unreferenced_libraries"`
 	Missing               []string              `json:"missing_classes"`
 	Skipped               []string              `json:"unparsed_class_files"`
+}
+
+// WitnessedClass is one class kept only because Spring registered it.
+type WitnessedClass struct {
+	Class string `json:"class"`
+	// Beans names the beans that show it, as configuration:bean.
+	Beans []string `json:"beans"`
 }
 
 // UnreferencedLibrary is one dependency jar no kept code leads to.
@@ -161,11 +173,46 @@ type sweeper struct {
 	// libClasses are the dependency classes outside every framework
 	// and the JDK, sorted, for finding those under a package.
 	libClasses []string
+	// witnessed are the beans Spring was seen to register;
+	// witnessedOnly the classes kept for that reason alone, with the
+	// beans that show them.
+	witnessed     []Witnessed
+	witnessedOnly map[string][]string
+	// lifecycle maps a kept class to the methods the container calls
+	// on it because a factory method makes it (a declared or inferred
+	// init or destroy method).
+	lifecycle map[string][]string
 }
 
 // Run sweeps a loaded application.
 func Run(app *appjar.App, cat *packs.Catalog, model *packs.Model) *Report {
-	s := &sweeper{app: app, cat: cat, model: model, kept: map[string]bool{}, missing: map[string]bool{}}
+	return RunWitnessed(app, cat, model, nil)
+}
+
+// Witnessed is one bean that real Spring registered when the
+// application was booted under a reference configuration (jago
+// witness). Class names are internal names.
+type Witnessed struct {
+	Config string // the reference configuration's name
+	Bean   string // the bean's name
+	Type   string // the class of the bean
+	// FactoryType is the class of the bean whose factory method made
+	// this one; empty when the bean was scanned, imported or
+	// registered directly.
+	FactoryType string
+}
+
+// RunWitnessed sweeps a loaded application and reconciles what the
+// static rules keep with the beans Spring was seen to register. A
+// dependency class outside the frameworks that Spring registered
+// without a framework factory (found by a scan, imported, or made by
+// kept code) and that no static rule reached is kept all the same and
+// listed in the report as witnessed only: a miss of the static rules,
+// made visible and repaired for the configurations that were booted.
+// A boot shows what was registered under its configuration; it says
+// nothing of beans behind a guard that configuration did not open.
+func RunWitnessed(app *appjar.App, cat *packs.Catalog, model *packs.Model, witnessed []Witnessed) *Report {
+	s := &sweeper{app: app, cat: cat, model: model, kept: map[string]bool{}, missing: map[string]bool{}, witnessed: witnessed, witnessedOnly: map[string][]string{}}
 	s.benign = map[string]bool{}
 	for _, b := range cat.BenignMembers {
 		s.benign[b] = true
@@ -183,6 +230,7 @@ func Run(app *appjar.App, cat *packs.Catalog, model *packs.Model) *Report {
 	}
 	sort.Strings(s.libClasses)
 	s.closeKept()
+	s.findLifecycle()
 
 	rep := &Report{Skipped: app.Skipped}
 	prims := map[string]*packs.Primitive{}
@@ -392,6 +440,11 @@ func Run(app *appjar.App, cat *packs.Catalog, model *packs.Model) *Report {
 		jar := app.Classes[name].Origin
 		perJar[jar]++
 		keptInJar[jar] = keptInJar[jar] || s.kept[name]
+	}
+	for _, class := range sortedKeys(keysOf(s.witnessedOnly)) {
+		beans := s.witnessedOnly[class]
+		sort.Strings(beans)
+		rep.WitnessedOnly = append(rep.WitnessedOnly, WitnessedClass{Class: class, Beans: beans})
 	}
 	rep.UnreferencedLibraries = []UnreferencedLibrary{}
 	for _, jar := range sortedKeys(keptInJar) {
@@ -824,6 +877,9 @@ func (s *sweeper) metaAnnotations(name string) []string {
 	var visit func(as []*classfile.Annotation)
 	visit = func(as []*classfile.Annotation) {
 		for _, a := range as {
+			// An annotation held as a value of another (the container
+			// of a repeated annotation) is on the class as well.
+			visit(nestedAnnotations(a))
 			t := a.TypeName()
 			if seen[t] || strings.HasPrefix(t, "java/lang/annotation/") {
 				continue
@@ -848,6 +904,135 @@ func (s *sweeper) metaAnnotations(name string) []string {
 		}
 	}
 	return out
+}
+
+// nestedAnnotations returns the annotations that are values of an
+// annotation's elements, directly or in arrays.
+func nestedAnnotations(a *classfile.Annotation) []*classfile.Annotation {
+	var out []*classfile.Annotation
+	var value func(v classfile.ElementValue)
+	value = func(v classfile.ElementValue) {
+		switch v.Tag {
+		case '@':
+			out = append(out, v.Annotation)
+		case '[':
+			for _, x := range v.Array {
+				value(x)
+			}
+		}
+	}
+	for _, el := range a.Elements {
+		value(el.Value)
+	}
+	return out
+}
+
+// directAnnotations returns the types of the annotations written on
+// any body of a class and on its methods other than constructors,
+// with those held in repeatable containers.
+func (s *sweeper) directAnnotations(name string) []string {
+	seen := map[string]bool{}
+	var note func(as []*classfile.Annotation)
+	note = func(as []*classfile.Annotation) {
+		for _, a := range as {
+			seen[a.TypeName()] = true
+			note(nestedAnnotations(a))
+		}
+	}
+	for _, c := range s.bodies(name) {
+		note(c.Annotations)
+		for _, m := range c.Methods {
+			if m.Name != "<init>" {
+				note(m.Annotations)
+			}
+		}
+	}
+	return sortedKeys(seen)
+}
+
+// ordinary reports whether the catalogue says an annotation gives a
+// class no start-up or extension role of its own.
+func (s *sweeper) ordinary(ann string) bool {
+	for _, o := range s.cat.OrdinaryAnnotations {
+		if o == ann || strings.HasSuffix(o, "/") && strings.HasPrefix(ann, o) {
+			return true
+		}
+	}
+	return false
+}
+
+// beanAnnotation is the annotation of a factory method.
+const beanAnnotation = "org/springframework/context/annotation/Bean"
+
+// inferredDestroyMethods are the methods Spring calls when a context
+// closes on a factory method's product that declares no destroy
+// method of its own.
+var inferredDestroyMethods = []string{"close", "shutdown"}
+
+// findLifecycle records, for every factory method in kept code, the
+// classes it may produce (its return type and every class it
+// instantiates) that have a method the container will call: the init
+// or destroy method the annotation names, or one Spring infers. The
+// factory declares the callback; the product is the class called.
+func (s *sweeper) findLifecycle() {
+	s.lifecycle = map[string][]string{}
+	hasMethod := func(class, method string) bool {
+		for _, owner := range append([]string{class}, s.supers(class)...) {
+			for _, c := range s.bodies(owner) {
+				for _, m := range c.Methods {
+					if m.Name == method && strings.HasPrefix(m.Descriptor, "()") {
+						return true
+					}
+				}
+			}
+		}
+		return false
+	}
+	for _, name := range s.keptNames() {
+		for _, c := range s.bodies(name) {
+			for _, m := range c.Methods {
+				var bean *classfile.Annotation
+				for _, a := range m.Annotations {
+					if a.TypeName() == beanAnnotation {
+						bean = a
+					}
+				}
+				if bean == nil {
+					continue
+				}
+				methods := append([]string{}, inferredDestroyMethods...)
+				for _, el := range bean.Elements {
+					if str, ok := el.Value.Const.(string); ok && (el.Name == "initMethod" || el.Name == "destroyMethod") {
+						if el.Name == "destroyMethod" {
+							methods = nil // named, or switched off by the empty string
+						}
+						if str != "" {
+							methods = append(methods, str)
+						}
+					}
+				}
+				_, ret := classfile.SplitDescriptor(m.Descriptor)
+				products := classfile.DescriptorClasses(ret)
+				if m.Code != nil {
+					for i := range m.Code.Refs {
+						if r := &m.Code.Refs[i]; r.Op == classfile.OpNew && r.Class != "" {
+							products = append(products, r.Class)
+						}
+					}
+				}
+				for _, product := range products {
+					if !s.kept[product] {
+						continue
+					}
+					for _, method := range methods {
+						if hasMethod(product, method) && !slices.Contains(s.lifecycle[product], method) {
+							s.lifecycle[product] = append(s.lifecycle[product], method)
+						}
+					}
+				}
+			}
+		}
+	}
 }
 
 // participant reports a kept class with a framework supertype.
@@ -880,6 +1065,34 @@ func (s *sweeper) participant(name string, extKind map[string]string) *Participa
 			}
 		}
 	}
+	// A framework annotation written on the class or one of its
+	// methods that the catalogue neither classifies (directly or
+	// through an annotation it carries) nor lists as ordinary: what it
+	// makes of the class is not known, so the class is listed.
+	classified := func(ann string) bool {
+		if _, ok := s.annKind[ann]; ok {
+			return true
+		}
+		for _, meta := range s.metaAnnotations(ann) {
+			if _, ok := s.annKind[meta]; ok {
+				return true
+			}
+		}
+		return false
+	}
+	for _, ann := range s.directAnnotations(name) {
+		if s.frameworkOf(ann) != "" && !classified(ann) && !s.ordinary(ann) {
+			any = true
+			via[ann] = true
+			kinds["unclassified"] = true
+		}
+	}
+	// A product of a factory method with a method the container calls.
+	if len(s.lifecycle[name]) > 0 {
+		any = true
+		via[beanAnnotation] = true
+		kinds["lifecycle"] = true
+	}
 	if !any {
 		return nil
 	}
@@ -907,6 +1120,12 @@ func (s *sweeper) participant(name string, extKind map[string]string) *Participa
 				if d != "" && s.frameworkOf(d) != "" && !catalogued(d) {
 					kinds["unclassified"] = true
 					via[d] = true
+					// Its framework ancestors are named with it.
+					for _, sup := range s.supers(d) {
+						if s.frameworkOf(sup) != "" {
+							via[sup] = true
+						}
+					}
 				}
 			}
 		}
@@ -1091,20 +1310,24 @@ func (s *sweeper) scans(name string) bool {
 }
 
 // maxExpansions bounds the texts one annotation string expands to
-// when several placeholders each have several values in the archive.
-const maxExpansions = 64
+// when its placeholders have many values in the archive. Beyond it
+// the remaining combinations are not tried; the scan that uses the
+// string is an open primitive in any case.
+const maxExpansions = 1 << 14
 
-// packagesIn returns the package names a text may stand for, as the
-// framework reads a list of packages to scan: placeholders are
-// replaced by what the archive says they stand for, and the result is
-// split at commas, semicolons and white space. A trailing wildcard
-// (".*", ".**") is dropped.
+// maxPlaceholderDepth bounds placeholders inside the values of
+// placeholders.
+const maxPlaceholderDepth = 8
+
+// packagesIn returns the package names or patterns a text may stand
+// for, as the framework reads a list of packages to scan:
+// placeholders are replaced by what the archive says they stand for,
+// and the result is split at commas, semicolons and white space.
 func (s *sweeper) packagesIn(text string) []string {
 	var out []string
-	for _, expanded := range s.expand(text) {
+	for _, expanded := range s.expand(text, 0) {
 		for _, tok := range strings.FieldsFunc(expanded, func(r rune) bool { return strings.ContainsRune(",; \t\r\n", r) }) {
-			tok = strings.TrimRight(tok, ".*/")
-			if tok != "" {
+			if tok = strings.Trim(tok, "./"); tok != "" {
 				out = append(out, tok)
 			}
 		}
@@ -1115,28 +1338,68 @@ func (s *sweeper) packagesIn(text string) []string {
 // expand replaces each ${key} and ${key:default} of a text by what
 // the archive itself says it stands for: the default, and each value
 // a resource of the application gives the key as "key=value" or
-// "key: value". A placeholder the archive gives no value for is
-// replaced by nothing; the scan that uses it is reported as an open
-// primitive, since its value comes when the service is started.
-func (s *sweeper) expand(text string) []string {
+// "key: value". Placeholders nest: a default, a key and a packaged
+// value may hold further placeholders. A placeholder the archive
+// gives no value for is replaced by nothing; the scan that uses it is
+// reported as an open primitive, since its value comes when the
+// service is started.
+func (s *sweeper) expand(text string, depth int) []string {
 	i := strings.Index(text, "${")
-	if i < 0 {
+	if i < 0 || depth > maxPlaceholderDepth {
 		return []string{text}
 	}
-	j := strings.IndexByte(text[i:], '}')
+	// The closing brace that balances this opening one.
+	j, open := -1, 0
+	for k := i + 2; k < len(text); k++ {
+		switch {
+		case strings.HasPrefix(text[k:], "${"):
+			open++
+			k++
+		case text[k] == '}' && open > 0:
+			open--
+		case text[k] == '}':
+			j = k
+		}
+		if j >= 0 {
+			break
+		}
+	}
 	if j < 0 {
 		return []string{text}
 	}
-	key, def, hasDefault := strings.Cut(text[i+2:i+j], ":")
-	values := s.packagedValues(key)
+	// key[:default], the colon being the first outside any nested
+	// placeholder.
+	inner := text[i+2 : j]
+	key, def, hasDefault := inner, "", false
+	open = 0
+	for k := 0; k < len(inner); k++ {
+		switch {
+		case strings.HasPrefix(inner[k:], "${"):
+			open++
+			k++
+		case inner[k] == '}' && open > 0:
+			open--
+		case inner[k] == ':' && open == 0:
+			key, def, hasDefault = inner[:k], inner[k+1:], true
+		}
+		if hasDefault {
+			break
+		}
+	}
+	var values []string
+	for _, k := range s.expand(key, depth+1) {
+		for _, packaged := range s.packagedValues(k) {
+			values = append(values, s.expand(packaged, depth+1)...)
+		}
+	}
 	if hasDefault {
-		values = append(values, def)
+		values = append(values, s.expand(def, depth+1)...)
 	}
 	if len(values) == 0 {
 		values = []string{""}
 	}
 	var out []string
-	for _, rest := range s.expand(text[i+j+1:]) {
+	for _, rest := range s.expand(text[j+1:], depth) {
 		for _, v := range values {
 			if len(out) == maxExpansions {
 				return out
@@ -1235,15 +1498,54 @@ func annotationStrings(c *classfile.Class) []string {
 // name written with dots or slashes; nil otherwise.
 func (s *sweeper) underPackage(text string) []string {
 	if text == "" || strings.ContainsFunc(text, func(r rune) bool {
-		return !(r == '.' || r == '/' || r == '_' || r == '$' || r >= '0' && r <= '9' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z')
+		return !(r == '.' || r == '/' || r == '_' || r == '$' || r == '?' || r == '*' || r >= '0' && r <= '9' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z')
 	}) {
 		return nil
 	}
-	prefix := strings.Trim(strings.ReplaceAll(text, ".", "/"), "/") + "/"
-	i := sort.SearchStrings(s.libClasses, prefix)
+	pkg := strings.Trim(strings.ReplaceAll(text, ".", "/"), "/")
+	// A trailing wildcard only says "and below", which is the rule.
+	for _, tail := range []string{"/**", "/*"} {
+		for strings.HasSuffix(pkg, tail) {
+			pkg = strings.TrimSuffix(pkg, tail)
+		}
+	}
+	if pkg == "" || pkg == "*" || pkg == "**" {
+		return nil
+	}
 	var out []string
-	for ; i < len(s.libClasses) && strings.HasPrefix(s.libClasses[i], prefix); i++ {
-		out = append(out, s.libClasses[i])
+	if !strings.ContainsAny(pkg, "?*") {
+		prefix := pkg + "/"
+		for i := sort.SearchStrings(s.libClasses, prefix); i < len(s.libClasses) && strings.HasPrefix(s.libClasses[i], prefix); i++ {
+			out = append(out, s.libClasses[i])
+		}
+		return out
+	}
+	// The framework resolves the package as a resource pattern: "?" is
+	// one character, "*" any run within a segment, "**" any segments.
+	var re strings.Builder
+	re.WriteString("^")
+	for i := 0; i < len(pkg); i++ {
+		switch {
+		case strings.HasPrefix(pkg[i:], "**"):
+			re.WriteString(".*")
+			i++
+		case pkg[i] == '*':
+			re.WriteString("[^/]*")
+		case pkg[i] == '?':
+			re.WriteString("[^/]")
+		default:
+			re.WriteString(regexp.QuoteMeta(pkg[i : i+1]))
+		}
+	}
+	re.WriteString("/.+$")
+	pattern, err := regexp.Compile(re.String())
+	if err != nil {
+		return nil
+	}
+	for _, class := range s.libClasses {
+		if pattern.MatchString(class) {
+			out = append(out, class)
+		}
 	}
 	return out
 }
@@ -1349,90 +1651,119 @@ func (s *sweeper) closeKept() {
 		}
 	}
 	sort.Strings(work)
-	for len(work) > 0 {
-		name := work[len(work)-1]
-		work = work[:len(work)-1]
-		// Every body a JVM may load for this class counts.
-		bodies := []*classfile.Class{s.app.Classes[name].Class}
-		for _, v := range s.app.Variants[name] {
-			bodies = append(bodies, v.Class)
-		}
-		var refs []string
-		for _, body := range bodies {
-			refs = append(refs, classRefs(body)...)
-		}
-		named := len(refs)
-		// A string constant that is the name of a dependency class
-		// outside every framework may be how that class is brought in
-		// (an import selector returns names; a bootstrap method is
-		// handed a name and loads it). It is kept, whether an
-		// instruction loads the string or a bootstrap receives it.
-		for _, body := range bodies {
-			for _, str := range body.ConstantStrings() {
-				refs = append(refs, s.classNamesIn([]byte(str))...)
+	for ; len(work) > 0; work = s.keepWitnessed() {
+		for len(work) > 0 {
+			name := work[len(work)-1]
+			work = work[:len(work)-1]
+			// Every body a JVM may load for this class counts.
+			bodies := []*classfile.Class{s.app.Classes[name].Class}
+			for _, v := range s.app.Variants[name] {
+				bodies = append(bodies, v.Class)
 			}
-			// A string value of an annotation is not a string constant
-			// of the pool. It may name a class (@ConditionalOnClass)
-			// or a package the framework scans for components.
-			// On a class that carries a scanning annotation the string
-			// is read as the framework reads a list of packages:
-			// placeholders replaced, several packages in one string.
-			// Elsewhere only a string that is a package name as a whole
-			// counts, or any word of a query or a message would.
-			scanning := s.scans(name)
-			for _, str := range annotationStrings(body) {
-				refs = append(refs, s.classNamesIn([]byte(str))...)
-				if !scanning {
-					refs = append(refs, s.underPackage(str)...)
-					continue
-				}
-				for _, pkg := range s.packagesIn(str) {
-					refs = append(refs, s.underPackage(pkg)...)
-				}
-			}
-		}
-		// A class that carries a scanning annotation, directly or
-		// through another annotation, has its own package scanned:
-		// the modules of a multi-module application are found so.
-		if s.scans(name) {
-			if i := strings.LastIndexByte(name, '/'); i > 0 {
-				refs = append(refs, s.underPackage(name[:i])...)
-			}
-			// The packages may also be given as marker classes
-			// (basePackageClasses) or through a placeholder.
+			var refs []string
 			for _, body := range bodies {
-				for _, class := range annotationClasses(body.Annotations) {
-					if i := strings.LastIndexByte(class, '/'); i > 0 {
-						refs = append(refs, s.underPackage(class[:i])...)
+				refs = append(refs, classRefs(body)...)
+			}
+			named := len(refs)
+			// A string constant that is the name of a dependency class
+			// outside every framework may be how that class is brought in
+			// (an import selector returns names; a bootstrap method is
+			// handed a name and loads it). It is kept, whether an
+			// instruction loads the string or a bootstrap receives it.
+			for _, body := range bodies {
+				for _, str := range body.ConstantStrings() {
+					refs = append(refs, s.classNamesIn([]byte(str))...)
+				}
+				// A string value of an annotation is not a string constant
+				// of the pool. It may name a class (@ConditionalOnClass)
+				// or a package the framework scans for components.
+				// On a class that carries a scanning annotation the string
+				// is read as the framework reads a list of packages:
+				// placeholders replaced, several packages in one string.
+				// Elsewhere only a string that is a package name as a whole
+				// counts, or any word of a query or a message would.
+				scanning := s.scans(name)
+				for _, str := range annotationStrings(body) {
+					refs = append(refs, s.classNamesIn([]byte(str))...)
+					if !scanning {
+						refs = append(refs, s.underPackage(str)...)
+						continue
+					}
+					for _, pkg := range s.packagesIn(str) {
+						refs = append(refs, s.underPackage(pkg)...)
 					}
 				}
 			}
-		}
-		for i, ref := range refs {
-			if i >= named {
-				// By name only: never report it as missing.
-				if _, ok := s.app.Classes[ref]; !ok {
+			// A class that carries a scanning annotation, directly or
+			// through another annotation, has its own package scanned:
+			// the modules of a multi-module application are found so.
+			if s.scans(name) {
+				if i := strings.LastIndexByte(name, '/'); i > 0 {
+					refs = append(refs, s.underPackage(name[:i])...)
+				}
+				// The packages may also be given as marker classes
+				// (basePackageClasses) or through a placeholder.
+				for _, body := range bodies {
+					for _, class := range annotationClasses(body.Annotations) {
+						if i := strings.LastIndexByte(class, '/'); i > 0 {
+							refs = append(refs, s.underPackage(class[:i])...)
+						}
+					}
+				}
+			}
+			for i, ref := range refs {
+				if i >= named {
+					// By name only: never report it as missing.
+					if _, ok := s.app.Classes[ref]; !ok {
+						continue
+					}
+				}
+				ref = elementClass(ref)
+				if ref == "" || s.kept[ref] {
 					continue
 				}
-			}
-			ref = elementClass(ref)
-			if ref == "" || s.kept[ref] {
-				continue
-			}
-			e, ok := s.app.Classes[ref]
-			if !ok {
-				if !isJDK(ref) {
-					s.missing[ref] = true
+				e, ok := s.app.Classes[ref]
+				if !ok {
+					if !isJDK(ref) {
+						s.missing[ref] = true
+					}
+					continue
 				}
-				continue
+				if e.Origin == appjar.OriginApp || s.cat.FrameworkOf(ref) != "" || jdkPackage(ref) {
+					continue
+				}
+				s.kept[ref] = true
+				work = append(work, ref)
 			}
-			if e.Origin == appjar.OriginApp || s.cat.FrameworkOf(ref) != "" || jdkPackage(ref) {
-				continue
-			}
-			s.kept[ref] = true
-			work = append(work, ref)
 		}
 	}
+}
+
+// keepWitnessed keeps the dependency classes that Spring was seen to
+// register and that nothing has reached, and returns them for the
+// closure to continue from. A bean made by a framework's own factory
+// is that framework's choice of implementation and is not kept (see
+// Report.UnreferencedLibraries).
+func (s *sweeper) keepWitnessed() []string {
+	var added []string
+	for _, w := range s.witnessed {
+		e, ok := s.app.Classes[w.Type]
+		if !ok || s.kept[w.Type] && s.witnessedOnly[w.Type] == nil || e.Origin == appjar.OriginApp || s.cat.FrameworkOf(w.Type) != "" || jdkPackage(w.Type) {
+			continue
+		}
+		if w.FactoryType != "" && !s.kept[w.FactoryType] {
+			continue
+		}
+		if !s.kept[w.Type] {
+			s.kept[w.Type] = true
+			added = append(added, w.Type)
+		}
+		if bean := w.Config + ":" + w.Bean; !slices.Contains(s.witnessedOnly[w.Type], bean) {
+			s.witnessedOnly[w.Type] = append(s.witnessedOnly[w.Type], bean)
+		}
+	}
+	sort.Strings(added)
+	return added
 }
 
 func (s *sweeper) keptNames() []string {
@@ -1681,6 +2012,15 @@ func isJDK(name string) bool {
 		}
 	}
 	return false
+}
+
+// keysOf returns a map's keys as a set.
+func keysOf[V any](m map[string]V) map[string]bool {
+	out := make(map[string]bool, len(m))
+	for k := range m {
+		out[k] = true
+	}
+	return out
 }
 
 func sortedKeys(m map[string]bool) []string {

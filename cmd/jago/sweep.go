@@ -8,9 +8,13 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"path/filepath"
+	"sort"
+	"strings"
 
 	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/internal/sweep"
+	"github.com/marcelocantos/jago/internal/witness"
 	"github.com/marcelocantos/jago/packs"
 )
 
@@ -22,6 +26,8 @@ func runSweep(args []string) error {
 	fs := flag.NewFlagSet("sweep", flag.ContinueOnError)
 	out := fs.String("o", "", "write the report to this file (default: standard output)")
 	summary := fs.Bool("summary", false, "print only the summary")
+	var facts stringList
+	fs.Var(&facts, "facts", "witness facts of a boot of this jar (jago witness), repeatable: classes Spring registered that no static rule reached are kept and listed as witnessed only")
 	fs.Usage = func() {
 		fmt.Fprintln(fs.Output(), "Usage: jago sweep [flags] <app.jar | classes directory> [dependency.jar ...]")
 		fs.PrintDefaults()
@@ -36,7 +42,11 @@ func runSweep(args []string) error {
 		fs.Usage()
 		return fmt.Errorf("sweep: no application given")
 	}
-	rep, err := sweepApp(fs.Arg(0), fs.Args()[1:])
+	witnessed, err := witnessedBeans(facts)
+	if err != nil {
+		return err
+	}
+	rep, err := sweepApp(fs.Arg(0), fs.Args()[1:], witnessed)
 	if err != nil {
 		return err
 	}
@@ -56,7 +66,48 @@ func runSweep(args []string) error {
 	return os.WriteFile(*out, data, 0o644)
 }
 
-func sweepApp(path string, extra []string) (*sweep.Report, error) {
+// stringList is a repeatable string flag.
+type stringList []string
+
+func (l *stringList) String() string     { return strings.Join(*l, ",") }
+func (l *stringList) Set(v string) error { *l = append(*l, v); return nil }
+
+// witnessedBeans reads witness facts files into the beans the sweep
+// reconciles its kept classes with.
+func witnessedBeans(files []string) ([]sweep.Witnessed, error) {
+	var out []sweep.Witnessed
+	for _, file := range files {
+		data, err := os.ReadFile(file)
+		if err != nil {
+			return nil, err
+		}
+		var facts witness.Facts
+		if err := json.Unmarshal(data, &facts); err != nil {
+			return nil, fmt.Errorf("%s: %w", file, err)
+		}
+		config := facts.Config
+		if config == "" {
+			config = filepath.Base(file)
+		}
+		internal := func(class string) string { return strings.ReplaceAll(class, ".", "/") }
+		names := make([]string, 0, len(facts.Beans))
+		for name := range facts.Beans {
+			names = append(names, name)
+		}
+		sort.Strings(names)
+		for _, name := range names {
+			bean := facts.Beans[name]
+			w := sweep.Witnessed{Config: config, Bean: name, Type: internal(bean.Type)}
+			if factory, ok := facts.Beans[bean.FactoryBean]; ok {
+				w.FactoryType = internal(factory.Type)
+			}
+			out = append(out, w)
+		}
+	}
+	return out, nil
+}
+
+func sweepApp(path string, extra []string, witnessed []sweep.Witnessed) (*sweep.Report, error) {
 	app, err := appjar.Load(path, extra)
 	if err != nil {
 		return nil, err
@@ -69,5 +120,5 @@ func sweepApp(path string, extra []string) (*sweep.Report, error) {
 	if err != nil {
 		return nil, err
 	}
-	return sweep.Run(app, cat, model), nil
+	return sweep.RunWitnessed(app, cat, model, witnessed), nil
 }

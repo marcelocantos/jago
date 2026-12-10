@@ -6,12 +6,14 @@ package sweep
 import (
 	"archive/zip"
 	"bytes"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 
+	"github.com/marcelocantos/jago/internal/appjar"
 	"github.com/marcelocantos/jago/packs"
 )
 
@@ -1138,5 +1140,204 @@ func TestMoreStartupRolesAreParticipants(t *testing.T) {
 	}
 	if !has("ws/Customizer", "definition-phase") || !has("ws/Source", "annotated-callback") {
 		t.Error("the other kinds of ws/Customizer or ws/Source were lost")
+	}
+}
+
+// The cases of the round 15 review, and the default-deny rules that
+// answer its recommendation.
+
+// More forms of a packaged scan, each resolved by Spring from the
+// archive alone: a nested placeholder default, a package pattern, a
+// repeated annotation, and a value among many packaged candidates.
+func TestScanFormsResolvedFromTheArchive(t *testing.T) {
+	stubs := scanStubs(t)
+	more := classDir(t, compiled(t, map[string]string{
+		"org/springframework/context/annotation/ComponentScan.java":  `package org.springframework.context.annotation; import java.lang.annotation.*; @Retention(RetentionPolicy.RUNTIME) @Repeatable(ComponentScans.class) public @interface ComponentScan { String[] value() default {}; String[] basePackages() default {}; Class<?>[] basePackageClasses() default {}; }`,
+		"org/springframework/context/annotation/ComponentScans.java": `package org.springframework.context.annotation; import java.lang.annotation.*; @Retention(RetentionPolicy.RUNTIME) public @interface ComponentScans { ComponentScan[] value(); }`,
+	}, ""))
+	cp := more + string(os.PathListSeparator) + stubs
+	lib := pantryJar(t, stubs)
+	keptPan := func(annotations string, resources map[string]string) bool {
+		t.Helper()
+		app := compiled(t, map[string]string{
+			"entry/Start.java": `package entry; import org.springframework.context.annotation.*; @Configuration ` + annotations + ` public class Start { }`,
+		}, cp)
+		entries := []zipEntry{
+			{"META-INF/MANIFEST.MF", []byte("Manifest-Version: 1.0\r\n\r\n")},
+			{"BOOT-INF/classes/entry/Start.class", app["entry/Start.class"]},
+			{"BOOT-INF/lib/pantry.jar", lib},
+		}
+		for name, text := range resources {
+			entries = append(entries, zipEntry{"BOOT-INF/classes/" + name, []byte(text)})
+		}
+		path := filepath.Join(t.TempDir(), "app.jar")
+		if err := os.WriteFile(path, zipOf(t, entries), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		rep := sweepJar(t, path)
+		return contains(rep.KeptLibrary, "pantry/Pan") && memberListed(rep, "org/springframework/util/StringUtils.trimAllWhitespace", "pantry/Pan")
+	}
+	if !keptPan(`@ComponentScan("pan${review.outer:${review.tail:try}}")`, nil) {
+		t.Error("a nested placeholder default was not resolved")
+	}
+	if !keptPan(`@ComponentScan("pa?try")`, nil) || !keptPan(`@ComponentScan("p*y")`, nil) {
+		t.Error("a package pattern was not matched")
+	}
+	if !keptPan(`@ComponentScan("unused") @ComponentScan("ignored,pantry")`, nil) {
+		t.Error("a repeated @ComponentScan was not read")
+	}
+	many := map[string]string{"zz.properties": "review.tail=try\n"}
+	for i := 0; i < 80; i++ {
+		many[fmt.Sprintf("a%02d.properties", i)] = fmt.Sprintf("review.tail=other%d\n", i)
+	}
+	if !keptPan(`@ComponentScan("pan${review.tail}")`, many) {
+		t.Error("a packaged value among many candidates was not tried")
+	}
+}
+
+// A factory method declares a lifecycle callback on the class it
+// produces: by name, or by Spring's inference of close and shutdown.
+func TestFactoryProductWithLifecycleMethodIsAParticipant(t *testing.T) {
+	stubs := classDir(t, compiled(t, map[string]string{
+		"org/springframework/context/annotation/Bean.java":          `package org.springframework.context.annotation; import java.lang.annotation.*; @Retention(RetentionPolicy.RUNTIME) public @interface Bean { String initMethod() default ""; String destroyMethod() default "(inferred)"; }`,
+		"org/springframework/context/annotation/Configuration.java": `package org.springframework.context.annotation; import java.lang.annotation.*; @Retention(RetentionPolicy.RUNTIME) public @interface Configuration { }`,
+	}, ""))
+	app := compiled(t, map[string]string{
+		"mode/Mode.java":       `package mode; public interface Mode { }`,
+		"mode/Standalone.java": `package mode; public class Standalone implements Mode { public void shutdown() {} }`,
+		"mode/Publisher.java":  `package mode; public class Publisher { public void close() {} }`,
+		"mode/Quiet.java":      `package mode; public class Quiet { public void close() {} }`,
+		"mode/Inert.java":      `package mode; public class Inert { public void stop() {} }`,
+		"mode/Config.java": `package mode; import org.springframework.context.annotation.*; @Configuration public class Config {
+			@Bean(destroyMethod = "shutdown") public Mode mode() { return new Standalone(); }
+			@Bean public Publisher publisher() { return new Publisher(); }
+			@Bean(destroyMethod = "") public Quiet quiet() { return new Quiet(); }
+			@Bean public Inert inert() { return new Inert(); }
+		}`,
+	}, stubs)
+	entries := []zipEntry{{"META-INF/MANIFEST.MF", []byte("Manifest-Version: 1.0\r\n\r\n")}}
+	for name, data := range app {
+		entries = append(entries, zipEntry{"BOOT-INF/classes/" + name, data})
+	}
+	path := filepath.Join(t.TempDir(), "app.jar")
+	if err := os.WriteFile(path, zipOf(t, entries), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	got := participantsOf(sweepJar(t, path))
+	t.Logf("participants %v", got)
+	for _, class := range []string{"mode/Standalone", "mode/Publisher"} {
+		if got[class] != "lifecycle" {
+			t.Errorf("%s: participant kind %q, want lifecycle", class, got[class])
+		}
+	}
+	for _, class := range []string{"mode/Quiet", "mode/Inert"} {
+		if _, ok := got[class]; ok {
+			t.Errorf("%s has no method the container calls and is a participant", class)
+		}
+	}
+}
+
+// Default-deny for annotations: a framework annotation the catalogue
+// neither classifies nor lists as ordinary makes its class an
+// unclassified participant, and the three web callbacks a controller
+// may declare beside its routes are callbacks.
+func TestUnknownFrameworkAnnotationMakesAnUnclassifiedParticipant(t *testing.T) {
+	ann := func(pkg, name, target string) (string, string) {
+		return strings.ReplaceAll(pkg, ".", "/") + "/" + name + ".java",
+			"package " + pkg + "; import java.lang.annotation.*; @Retention(RetentionPolicy.RUNTIME) " + target + " public @interface " + name + " { }"
+	}
+	sources := map[string]string{}
+	add := func(path, src string) { sources[path] = src }
+	add(ann("org.springframework.stereotype", "Controller", ""))
+	add(ann("org.springframework.web.bind.annotation", "GetMapping", ""))
+	add(ann("org.springframework.web.bind.annotation", "InitBinder", ""))
+	add(ann("org.springframework.web.bind.annotation", "ModelAttribute", ""))
+	add(ann("org.springframework.web.bind.annotation", "ExceptionHandler", ""))
+	add(ann("org.springframework.experimental", "Enchanted", ""))
+	add(ann("org.springframework.experimental", "Summoned", ""))
+	stubs := classDir(t, compiled(t, sources, ""))
+	app := compiled(t, map[string]string{
+		"web/Routes.java":   `package web; @org.springframework.stereotype.Controller public class Routes { @org.springframework.web.bind.annotation.GetMapping public String list() { return ""; } }`,
+		"web/Local.java":    `package web; import org.springframework.web.bind.annotation.*; @org.springframework.stereotype.Controller public class Local { @InitBinder public void configure() {} @ModelAttribute public String label() { return ""; } @ExceptionHandler public String handled() { return ""; } public String show(@ModelAttribute String form) { return form; } }`,
+		"web/Param.java":    `package web; import org.springframework.web.bind.annotation.*; @org.springframework.stereotype.Controller public class Param { @GetMapping public String show(@ModelAttribute String form) { return form; } }`,
+		"web/OnClass.java":  `package web; @org.springframework.experimental.Enchanted public class OnClass { }`,
+		"web/OnMethod.java": `package web; public class OnMethod { @org.springframework.experimental.Summoned public void rise() {} }`,
+	}, stubs)
+	entries := []zipEntry{{"META-INF/MANIFEST.MF", []byte("Manifest-Version: 1.0\r\n\r\n")}}
+	for name, data := range app {
+		entries = append(entries, zipEntry{"BOOT-INF/classes/" + name, data})
+	}
+	path := filepath.Join(t.TempDir(), "app.jar")
+	if err := os.WriteFile(path, zipOf(t, entries), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	got := participantsOf(sweepJar(t, path))
+	t.Logf("participants %v", got)
+	for class, kind := range map[string]string{
+		"web/Local":    "annotated-callback",
+		"web/OnClass":  "unclassified",
+		"web/OnMethod": "unclassified",
+	} {
+		if got[class] != kind {
+			t.Errorf("%s: participant kind %q, want %q", class, got[class], kind)
+		}
+	}
+	for _, class := range []string{"web/Routes", "web/Param"} {
+		if _, ok := got[class]; ok {
+			t.Errorf("%s has only ordinary annotations and is a participant (%s)", class, got[class])
+		}
+	}
+}
+
+// What Spring was seen to register is reconciled with what the static
+// rules kept: a dependency class a scan found, which no rule reached,
+// is kept and listed as witnessed only; a class a framework's own
+// factory made is not.
+func TestWitnessedBeansAreReconciled(t *testing.T) {
+	stubs := scanStubs(t)
+	lib := compiled(t, map[string]string{
+		"found/Scanned.java": `package found; @org.springframework.context.annotation.Configuration public class Scanned { @org.springframework.context.annotation.Bean public String dish() { return org.springframework.util.StringUtils.trimAllWhitespace("a b"); } }`,
+		"found/Driver.java":  `package found; public class Driver { static { try { Class.forName(System.getProperty("x")); } catch (Exception e) {} } }`,
+	}, stubs)
+	var libEntries []zipEntry
+	for name, data := range lib {
+		libEntries = append(libEntries, zipEntry{name, data})
+	}
+	app := compiled(t, map[string]string{
+		"app/Main.java": `package app; public class Main { public static void main(String[] a) {} }`,
+	}, "")
+	jar := bootJar(t, app, "found.jar", zipOf(t, libEntries))
+
+	model, err := packs.LoadModel()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cat, err := packs.LoadCatalog()
+	if err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := appjar.Load(jar, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if static := Run(loaded, cat, model); len(static.KeptLibrary) != 0 || len(static.WitnessedOnly) != 0 {
+		t.Fatalf("without facts: kept %v, witnessed only %v", static.KeptLibrary, static.WitnessedOnly)
+	}
+	rep := RunWitnessed(loaded, cat, model, []Witnessed{
+		{Config: "default", Bean: "scanned", Type: "found/Scanned"},
+		{Config: "default", Bean: "driver", Type: "found/Driver", FactoryType: "org/springframework/boot/autoconfigure/SomeAutoConfiguration"},
+		{Config: "default", Bean: "main", Type: "app/Main"},
+	})
+	if !contains(rep.KeptLibrary, "found/Scanned") || contains(rep.KeptLibrary, "found/Driver") {
+		t.Errorf("kept %v: want found/Scanned and not found/Driver", rep.KeptLibrary)
+	}
+	if len(rep.WitnessedOnly) != 1 || rep.WitnessedOnly[0].Class != "found/Scanned" || !contains(rep.WitnessedOnly[0].Beans, "default:scanned") {
+		t.Errorf("witnessed only %+v", rep.WitnessedOnly)
+	}
+	if !memberListed(rep, "org/springframework/util/StringUtils.trimAllWhitespace", "found/Scanned") {
+		t.Error("the framework call in the witnessed class is not a seam member")
+	}
+	if participantsOf(rep)["found/Scanned"] != "definition-phase" {
+		t.Error("the witnessed configuration class is not a participant")
 	}
 }

@@ -528,7 +528,10 @@ func init() {
 	refused("imp-g14-unknown-prefix", "custom:thing", "spring.config.import", true)
 	refused("imp-g15-http", "http://localhost:1/extra.properties", "URL config locations", true)
 	refused("imp-g16-https", "https://localhost:1/extra.yml", "URL config locations", true)
-	refused("imp-g17-classpath-star", "classpath*:extra.properties", "wildcard class path locations", true)
+	// Recorded as accepted by mistake of the scenario's author: Boot stops on classpath*:
+	// whoever declares it (README, rev-12), so it is an ordinary error case, not a refusal.
+	add(scenario{name: "imp-g17-classpath-star", desc: "classpath*: is an error in Boot too",
+		work: files("application.properties", app("optional:classpath*:extra.properties"))})
 	refused("imp-g18-jar-url", "jar:file:./x.jar!/extra.properties", "URL config locations", true)
 	add(scenario{name: "imp-g19-yaml-list-with-refused", desc: "a refused kind inside a YAML list after a good import", unsupported: "spring.config.import",
 		work: files("application.yml", "spring:\n  config:\n    import:\n      - optional:a.yml\n      - optional:vault://secret/app\n", "a.yml", "k: a\nfile: a\n")})
@@ -625,4 +628,87 @@ func init() {
 		work: files("application.properties", app("  optional:a.properties , optional:b.properties  "), "a.properties", kfile("a"), "b.properties", kfile("b"))})
 	add(scenario{name: "imp-i12-yaml-imports-properties-and-back", desc: "a YAML file imports a properties file that imports a YAML file",
 		work: files("application.yml", "k: base\nspring:\n  config:\n    import: optional:a.properties\n", "a.properties", kfile("a", "spring.config.import=optional:b.yml"), "b.yml", "k: b\nfile: b\n")})
+
+	// --- K: a second batch, fixed before it was recorded: relative paths from other kinds of
+	// location, directory variants, deeper chains with profiles ---
+	add(scenario{name: "imp-k01-classpath-dotdot", desc: "a class path file in sub/ imports ../c.properties",
+		cp: files("application.properties", app("optional:classpath:sub/a.properties"), "sub/a.properties", kfile("cp-sub-a", "spring.config.import=optional:../c.properties"), "c.properties", kfile("cp-c"))})
+	add(scenario{name: "imp-k02-absolute-from-classpath", desc: "a class path file imports an absolute path that does not exist",
+		cp: files("application.properties", app("optional:/jago-none/x.properties"))})
+	add(scenario{name: "imp-k03-space-in-name", desc: "a file name with a space",
+		work: files("application.properties", app("optional:extra file.properties"), "extra file.properties", kfile("spaced"))})
+	add(scenario{name: "imp-k04-unicode-name", desc: "a file name with a non-ASCII letter",
+		work: files("application.properties", app("optional:caf\u00e9.properties"), "caf\u00e9.properties", kfile("unicode"))})
+	add(scenario{name: "imp-k05-two-locations-each-imports", desc: "two config locations, each file importing extra.properties beside itself",
+		args: []string{"--spring.config.location=optional:file:./one/;optional:file:./two/"},
+		work: files("one/application.properties", app("optional:extra.properties"), "one/extra.properties", kfile("one-extra"),
+			"two/application.properties", app("optional:extra.properties"), "two/extra.properties", kfile("two-extra"))})
+	add(scenario{name: "imp-k06-location-file-imports", desc: "spring.config.location names one file, which imports a sibling",
+		args: []string{"--spring.config.location=file:./custom.properties"},
+		work: files("custom.properties", app("optional:extra.properties"), "extra.properties", kfile("extra"))})
+	add(scenario{name: "imp-k07-additional-location-imports", desc: "a file in spring.config.additional-location imports a sibling",
+		args: []string{"--spring.config.additional-location=file:./add/"},
+		work: files("add/application.properties", app("optional:extra.properties"), "add/extra.properties", kfile("add-extra"), "extra.properties", kfile("work-extra"))})
+	add(scenario{name: "imp-k08-directory-without-prefix", desc: "a relative directory import with no prefix",
+		work: files("application.properties", app("optional:extras/"), "extras/application.properties", kfile("extras"))})
+	add(scenario{name: "imp-k09-directory-variants-and-subdirectory", desc: "a directory import with a profile variant and a subdirectory",
+		args: dev,
+		work: files("application.properties", app("optional:file:./extras/"), "extras/application.properties", kfile("extras"), "extras/application-dev.properties", kfile("extras-dev"),
+			"extras/sub/application.properties", kfile("extras-sub"))})
+	add(scenario{name: "imp-k10-classpath-directory-variant", desc: "a class path directory import with a profile variant",
+		args: dev,
+		work: files("application.properties", app("optional:classpath:/extras/")),
+		cp:   files("extras/application.properties", kfile("cp-extras"), "extras/application-dev.properties", kfile("cp-extras-dev"))})
+	add(scenario{name: "imp-k11-two-config-names-directory", desc: "a directory import with spring.config.name=app,common",
+		args: []string{"--spring.config.name=app,common"},
+		work: files("app.properties", app("optional:file:./extras/"), "extras/app.properties", kfile("extras-app"), "extras/common.properties", kfile("extras-common"))})
+	add(scenario{name: "imp-k12-same-file-through-dotdot", desc: "config/../a.properties and a.properties are one file",
+		work: files("application.properties", app("optional:config/../a.properties,optional:a.properties"), "a.properties", kfile("a"))})
+	add(scenario{name: "imp-k13-profile-expression-document", desc: "a document for 'dev & !prod' declares the import",
+		args: dev,
+		work: files("application.yml", "k: base\n---\nspring:\n  config:\n    activate:\n      on-profile: \"dev & !prod\"\n    import: optional:extra.yml\n", "extra.yml", "k: extra\nfile: extra\n")})
+	add(scenario{name: "imp-k14-imported-document-imports", desc: "a document of an imported file, for dev, declares an import",
+		args: dev,
+		work: files("application.properties", app("optional:extra.yml"), "extra.yml", "k: extra\nfile: extra\n---\nspring:\n  config:\n    activate:\n      on-profile: dev\n    import: optional:more.yml\n",
+			"more.yml", "k: more\nfile: more\n")})
+	add(scenario{name: "imp-k15-imported-document-imports-inactive", desc: "the same with profile prod",
+		args: []string{"--spring.profiles.active=prod"},
+		work: files("application.properties", app("optional:extra.yml"), "extra.yml", "k: extra\nfile: extra\n---\nspring:\n  config:\n    activate:\n      on-profile: dev\n    import: optional:more.yml\n",
+			"more.yml", "k: more\nfile: more\n")})
+	add(scenario{name: "imp-k16-include-and-variants", desc: "spring.profiles.include in the declaring file with variants of the import",
+		work: files("application.properties", app("optional:extra.properties", "spring.profiles.include=inc"), "extra.properties", kfile("extra"), "extra-inc.properties", kfile("extra-inc"))})
+	add(scenario{name: "imp-k17-declared-in-profile-file-with-variants", desc: "application-dev.properties imports a file that has a dev variant",
+		args: dev,
+		work: files("application.properties", kfile("base"), "application-dev.properties", app("optional:extra.properties"), "extra.properties", kfile("extra"), "extra-dev.properties", kfile("extra-dev"))})
+	add(scenario{name: "imp-k18-profile-from-environment", desc: "SPRING_PROFILES_ACTIVE=dev with an import and its variant",
+		environ: []string{"SPRING_PROFILES_ACTIVE=dev"},
+		work:    files("application.properties", app("optional:extra.properties"), "extra.properties", kfile("extra"), "extra-dev.properties", kfile("extra-dev"))})
+	add(scenario{name: "imp-k19-null-import-then-document", desc: "a null import in one YAML document and an import in the next",
+		work: files("application.yml", "k: base\nspring:\n  config:\n    import:\n---\nspring:\n  config:\n    import: optional:a.yml\n", "a.yml", "k: a\nfile: a\n")})
+	add(scenario{name: "imp-k20-semicolons", desc: "empty parts and a trailing ; in an import",
+		work: files("application.properties", app("optional:a.properties;;optional:b.properties;"), "a.properties", kfile("a"), "b.properties", kfile("b"))})
+	add(scenario{name: "imp-k21-resource-prefix-directory", desc: "resource: with a directory",
+		work: files("application.properties", app("optional:resource:extras/"), "extras/application.properties", kfile("extras"))})
+	add(scenario{name: "imp-k22-directory-imports-file-prefixed-directory", desc: "a directory import's file imports file:./inner/, which is fixed to the working directory",
+		work: files("application.properties", app("optional:file:./extras/"), "extras/application.properties", kfile("extras", "spring.config.import=optional:file:./inner/"),
+			"extras/inner/application.properties", kfile("extras-inner"), "inner/application.properties", kfile("work-inner"))})
+	add(scenario{name: "imp-k23-dotdot-from-wildcard-file", desc: "a file found through ./config/*/ imports ../shared.properties",
+		work: files("config/a/application.properties", app("optional:../shared.properties"), "config/shared.properties", kfile("shared"))})
+	add(scenario{name: "imp-k24-three-levels-with-two-profiles", desc: "application imports a, which imports b; profiles x,y; every file has both variants",
+		args: []string{"--spring.profiles.active=x,y"},
+		work: files("application.properties", app("optional:a.properties"), "application-x.properties", kfile("app-x"), "application-y.properties", kfile("app-y"),
+			"a.properties", kfile("a", "spring.config.import=optional:b.properties"), "a-x.properties", kfile("a-x"), "a-y.properties", kfile("a-y"),
+			"b.properties", kfile("b"), "b-x.properties", kfile("b-x"), "b-y.properties", kfile("b-y"))})
+	add(scenario{name: "imp-k25-classpath-profile-file-imports", desc: "a class path config/application-dev.properties imports extra.properties",
+		args: dev,
+		cp:   files("application.properties", kfile("cp-base"), "config/application-dev.properties", app("optional:extra.properties"), "config/extra.properties", kfile("cp-config-extra"), "extra.properties", kfile("cp-extra"))})
+	add(scenario{name: "imp-k26-mandatory-missing-in-imported", desc: "an imported file imports a mandatory file that is missing",
+		work: files("application.properties", app("optional:a.properties"), "a.properties", kfile("a", "spring.config.import=missing.properties"))})
+	add(scenario{name: "imp-k27-two-yaml-docs-each-with-variants", desc: "two documents import files that both have dev variants",
+		args: dev,
+		work: files("application.yml", "spring:\n  config:\n    import: optional:a.yml\n---\nspring:\n  config:\n    import: optional:b.yml\n",
+			"a.yml", "k: a\nfile: a\n", "a-dev.yml", "k: a-dev\nfile: a-dev\n", "b.yml", "k: b\nfile: b\n", "b-dev.yml", "k: b-dev\nfile: b-dev\n")})
+	add(scenario{name: "imp-k28-variant-of-argument-import", desc: "an argument import has dev variants",
+		args: []string{"--spring.config.import=optional:extra.properties", "--spring.profiles.active=dev"},
+		work: files("extra.properties", kfile("extra"), "extra-dev.properties", kfile("extra-dev"))})
 }

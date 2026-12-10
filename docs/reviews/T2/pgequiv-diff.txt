@@ -1,0 +1,43 @@
+tx 6
+  JDBC write | INSERT INTO extra (id, ts) VALUES ($1, $2) | ["int:7","oid1184:undecodable:infinity"] | INSERT 0 1
+  PGX  write | INSERT INTO extra (id, ts) VALUES ($1, $2) | ["int:7","tstz:infinity"] | INSERT 0 1
+tx 8
+  JDBC write | INSERT INTO extra (id, lts) VALUES ($1, $2) | ["int:9","oid1114:undecodable:infinity"] | INSERT 0 1
+  PGX  write | INSERT INTO extra (id, lts) VALUES ($1, $2) | ["int:9","ts:infinity"] | INSERT 0 1
+tx 16
+  JDBC write | INSERT INTO extra (id, iv) VALUES ($1, $2) | ["int:17","oid1186:1 years 2 mons 3 days 4 hours"] | INSERT 0 1
+  PGX  write | INSERT INTO extra (id, iv) VALUES ($1, $2) | ["int:17","interval:14mon3d14400000000us"] | INSERT 0 1
+tx 25
+  JDBC read | SELECT id FROM extra ORDER BY id | null | SUSPENDED
+  PGX  read | SELECT id FROM extra ORDER BY id | null | SELECT 26
+  JDBC read | SELECT id FROM extra ORDER BY id | null | SUSPENDED
+  PGX  <none>
+  JDBC read | SELECT id FROM extra ORDER BY id | null | SUSPENDED
+  PGX  <none>
+  JDBC read | SELECT id FROM extra ORDER BY id | null | SUSPENDED
+  PGX  <none>
+  JDBC read | SELECT id FROM extra ORDER BY id | null | SUSPENDED
+  PGX  <none>
+  JDBC read | SELECT id FROM extra ORDER BY id | null | SUSPENDED
+  PGX  <none>
+  JDBC read | SELECT id FROM extra ORDER BY id | null | SUSPENDED
+  PGX  <none>
+  JDBC read | SELECT id FROM extra ORDER BY id | null | SUSPENDED
+  PGX  <none>
+  JDBC read | SELECT id FROM extra ORDER BY id | null | SUSPENDED
+  PGX  <none>
+  JDBC read | SELECT id FROM extra ORDER BY id | null | SUSPENDED
+  PGX  <none>
+  JDBC read | SELECT id FROM extra ORDER BY id | null | SUSPENDED
+  PGX  <none>
+  JDBC read | SELECT id FROM extra ORDER BY id | null | SUSPENDED
+  PGX  <none>
+  JDBC read | SELECT id FROM extra ORDER BY id | null | SUSPENDED
+  PGX  <none>
+  JDBC read | SELECT id FROM extra ORDER BY id | null | SELECT 0
+  PGX  <none>
+tx 26
+  JDBC write | INSERT INTO extra (id, txt) VALUES (50, 'multi-a') | null | INSERT 0 1
+  PGX  write | INSERT INTO extra (id, txt) VALUES (50, 'multi-a'); INSERT INTO extra (id, txt) VALUES (51, 'multi-b') | null | INSERT 0 1;INSERT 0 1
+  JDBC write | INSERT INTO extra (id, txt) VALUES (51, 'multi-b') | null | INSERT 0 1
+  PGX  <none>

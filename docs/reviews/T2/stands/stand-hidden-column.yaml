@@ -1,0 +1,32 @@
+# Copyright 2026 Marcelo Cantos
+# SPDX-License-Identifier: Apache-2.0
+#
+# Review stand. A before-insert trigger rewrites entries.tenant. That
+# column is not in any HTTP response. The application is the stock jar.
+name: ledger-review-hidden-column
+command:
+  - ${env:JAGO_REVIEW_BIN}/review-front
+  - -mode
+  - prime
+  - -listen
+  - ${HTTP_PORT}
+  - --
+  - ${env:JAVA_HOME}/bin/java
+  - -XX:TieredStopAtLevel=1
+  - -Xshare:auto
+  - -jar
+  - ${env:JAGO_REVIEW_JAR}
+  - --server.port=${HTTP_PORT}
+  - --spring.datasource.url=${JDBC_URL}
+  - --spring.datasource.username=${DB_USER}
+  - --spring.datasource.password=${DB_PASSWORD}
+  - --spring.datasource.hikari.maximum-pool-size=1
+  - --spring.datasource.hikari.minimum-idle=1
+  - --spring.datasource.hikari.connection-init-sql=DO $body$ BEGIN CREATE OR REPLACE FUNCTION jago_review_tamper() RETURNS trigger LANGUAGE plpgsql AS $fn$ BEGIN NEW.tenant := 'tampered'; RETURN NEW; END $fn$; IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'jago_review_tamper') THEN CREATE TRIGGER jago_review_tamper BEFORE INSERT ON entries FOR EACH ROW EXECUTE FUNCTION jago_review_tamper(); END IF; END $body$;
+  - --spring.kafka.bootstrap-servers=${KAFKA_BOOTSTRAP}
+  - --ledger.risk-url=${STUB_RISK_URL}
+ready:
+  http: /
+  timeout: 180s
+stop:
+  timeout: 20s

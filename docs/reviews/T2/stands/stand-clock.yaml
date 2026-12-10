@@ -1,0 +1,36 @@
+# Copyright 2026 Marcelo Cantos
+# SPDX-License-Identifier: Apache-2.0
+#
+# Review stand. Every generated instant becomes 2020-01-01T00:00:00Z on
+# the HTTP body, the JDBC bind, and the Kafka value together. The seed
+# instant 2026-01-01T00:00:00Z is left as it is.
+name: ledger-review-clock
+command:
+  - ${env:JAGO_REVIEW_BIN}/review-front
+  - -mode
+  - clock
+  - -listen
+  - ${HTTP_PORT}
+  - --
+  - ${env:JAVA_HOME}/bin/java
+  - -XX:TieredStopAtLevel=1
+  - -Xshare:auto
+  - -Djago.review.defect=fixed-clock
+  - -Dloader.path=${env:JAGO_REVIEW_LIB}/review.jar
+  - -Dloader.main=jago.fixture.ledger.LedgerApplication
+  - -cp
+  - ${env:JAGO_REVIEW_JAR}
+  - org.springframework.boot.loader.launch.PropertiesLauncher
+  - --server.port=${HTTP_PORT}
+  - --spring.datasource.url=${JDBC_URL}
+  - --spring.datasource.username=${DB_USER}
+  - --spring.datasource.password=${DB_PASSWORD}
+  - --spring.datasource.driver-class-name=jago.review.ReviewDriver
+  - --spring.kafka.bootstrap-servers=${KAFKA_BOOTSTRAP}
+  - --spring.kafka.producer.properties.interceptor.classes=jago.review.ClockRewrite
+  - --ledger.risk-url=${STUB_RISK_URL}
+ready:
+  http: /
+  timeout: 180s
+stop:
+  timeout: 20s

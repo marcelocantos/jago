@@ -1,0 +1,27 @@
+# Copyright 2026 Marcelo Cantos
+# SPDX-License-Identifier: Apache-2.0
+#
+# Review stand. Publishes the same value on the partition the original
+# key would have used, under the key "not-" plus that key.
+name: ledger-review-message-key
+command:
+  - ${env:JAVA_HOME}/bin/java
+  - -XX:TieredStopAtLevel=1
+  - -Xshare:auto
+  - -Dloader.path=${env:JAGO_REVIEW_LIB}/review.jar
+  - -Dloader.main=jago.fixture.ledger.LedgerApplication
+  - -cp
+  - ${env:JAGO_REVIEW_JAR}
+  - org.springframework.boot.loader.launch.PropertiesLauncher
+  - --server.port=${HTTP_PORT}
+  - --spring.datasource.url=${JDBC_URL}
+  - --spring.datasource.username=${DB_USER}
+  - --spring.datasource.password=${DB_PASSWORD}
+  - --spring.kafka.bootstrap-servers=${KAFKA_BOOTSTRAP}
+  - --spring.kafka.producer.properties.interceptor.classes=jago.review.KeySwap
+  - --ledger.risk-url=${STUB_RISK_URL}
+ready:
+  http: /
+  timeout: 180s
+stop:
+  timeout: 20s

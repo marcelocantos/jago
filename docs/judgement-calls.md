@@ -526,3 +526,37 @@ reflection metadata.
 
 **Reversal cost.** None; it is a record. The owner may want any of
 these pulled into the pass.
+
+## J18. The corpus was re-opened after its review; the pilot may change after makers saw one
+
+**Question.** The independent review of the corpus
+(`docs/reviews/T3-review.md`, Gemini 4 Neon) found 🎯T3 not
+achieved. The mechanical parts of the rule were applied correctly and
+every sampled recipe built and booted, but the clerk had found only one
+family with a JDBC-write candidate where the rule requires three, so
+there was no held-out service for 🎯T1 and the pilot came from an
+under-searched pool; the reviewer found four more candidates in fifteen
+minutes. It also found wrong feature flags and three higher-starred
+Boot 3 repositories skipped. By then the first freeze had named
+spring-petclinic-rest as the pilot and the orchestrator had sent the
+pack and translator delegates its details.
+
+**Choice.** The corpus goes back to the clerk to be rebuilt as the
+rule yields and re-frozen, in its own commit with the reason. The
+clerk was told that makers have seen spring-petclinic-rest and that
+this must not change which family the rule picks: if the hash order
+now yields another pilot, the pilot changes. Work already aimed at
+spring-petclinic-rest stands as work on a corpus service, and the
+clerk session writing its oracle suite continues.
+
+**What this costs in evidence.** If spring-petclinic-rest stays the
+pilot, makers had its details before the corpus was finally frozen
+(though after the rule chose it once). If the pilot changes, the new
+one is unseen until its freeze, which is cleaner, and the pack work
+done for the old pilot carries over only as far as the two services
+overlap. The review judged the earlier Fineract challenge (J16) a
+fair reading of the rule, and also "a modest maker-influence
+boundary".
+
+**Reversal cost.** Time: a second corpus pass, and possibly a second
+round of pilot-specific pack work.

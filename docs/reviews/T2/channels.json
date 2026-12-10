@@ -1,0 +1,542 @@
+{
+  "stands": [
+    {
+      "diffs": [
+        {
+          "case": "transfer-ok",
+          "differences": [
+            {
+              "actual": "private, max-age=86400",
+              "channel": "http",
+              "expected": "no-cache, no-store, max-age=0, must-revalidate",
+              "index": 0,
+              "more": 4,
+              "note": null,
+              "path": "/headers/Cache-Control",
+              "step": "0:transfer"
+            }
+          ],
+          "error": null,
+          "operation": "POST /transfers",
+          "result": "fail"
+        }
+      ],
+      "exit": 1,
+      "result": "fail",
+      "stand": "header",
+      "stderrTail": "jago-oracle: starting postgres:16\njago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6\njago-oracle: transfer-ok                        3.1s ok\njago-oracle: candidate recorded in 7s → /Volumes/Storage/worktrees/jago-review-t2-channels/header.json.recording\nsuite ledger\n  reference ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2-channels/ref)\n  candidate ledger-review-header (/Volumes/Storage/worktrees/jago-review-t2-channels/header.json.recording)\nFAIL  transfer-ok [POST /transfers]\n      channel http, item 0, step 0:transfer, at /headers/Cache-Control (+4 more on this channel)\n        expected: \"no-cache, no-store, max-age=0, must-revalidate\"\n        actual:   \"private, max-age=86400\"\nresult: FAIL (0 passed, 1 failed, 0 errors)\n"
+    },
+    {
+      "diffs": [
+        {
+          "case": "transfer-ok",
+          "differences": null,
+          "error": null,
+          "operation": "POST /transfers",
+          "result": "pass"
+        }
+      ],
+      "exit": 0,
+      "result": "pass",
+      "stand": "numbers",
+      "stderrTail": "jago-oracle: starting postgres:16\njago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6\njago-oracle: transfer-ok                        2.6s ok\njago-oracle: candidate recorded in 6s → /Volumes/Storage/worktrees/jago-review-t2-channels/numbers.json.recording\nsuite ledger\n  reference ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2-channels/ref)\n  candidate ledger-review-numbers (/Volumes/Storage/worktrees/jago-review-t2-channels/numbers.json.recording)\nPASS  transfer-ok [POST /transfers]\nresult: PASS (1 passed, 0 failed, 0 errors)\n"
+    },
+    {
+      "diffs": [
+        {
+          "case": "transfer-ok",
+          "differences": null,
+          "error": null,
+          "operation": "POST /transfers",
+          "result": "pass"
+        }
+      ],
+      "exit": 0,
+      "result": "pass",
+      "stand": "clock",
+      "stderrTail": "jago-oracle: starting postgres:16\njago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6\njago-oracle: transfer-ok                        2.7s ok\njago-oracle: candidate recorded in 6s → /Volumes/Storage/worktrees/jago-review-t2-channels/clock.json.recording\nsuite ledger\n  reference ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2-channels/ref)\n  candidate ledger-review-clock (/Volumes/Storage/worktrees/jago-review-t2-channels/clock.json.recording)\nPASS  transfer-ok [POST /transfers]\nresult: PASS (1 passed, 0 failed, 0 errors)\n"
+    },
+    {
+      "diffs": [
+        {
+          "case": "transfer-ok",
+          "differences": [
+            {
+              "actual": "text:a2",
+              "channel": "sql",
+              "expected": "text:a1",
+              "index": 0,
+              "more": 1,
+              "note": null,
+              "path": "/params/1",
+              "step": "0:transfer"
+            }
+          ],
+          "error": null,
+          "operation": "POST /transfers",
+          "result": "fail"
+        }
+      ],
+      "exit": 1,
+      "result": "fail",
+      "stand": "bind-swap",
+      "stderrTail": "jago-oracle: starting postgres:16\njago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6\njago-oracle: transfer-ok                        2.9s ok\njago-oracle: candidate recorded in 7s → /Volumes/Storage/worktrees/jago-review-t2-channels/bind-swap.json.recording\nsuite ledger\n  reference ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2-channels/ref)\n  candidate ledger-review-bind-swap (/Volumes/Storage/worktrees/jago-review-t2-channels/bind-swap.json.recording)\nFAIL  transfer-ok [POST /transfers]\n      channel sql, item 0, step 0:transfer, at /params/1 (+1 more on this channel)\n        expected: \"text:a1\"\n        actual:   \"text:a2\"\nresult: FAIL (0 passed, 1 failed, 0 errors)\n"
+    },
+    {
+      "diffs": [
+        {
+          "case": "transfer-ok",
+          "differences": [
+            {
+              "actual": 1,
+              "channel": "sql",
+              "expected": 0,
+              "index": 6,
+              "more": null,
+              "note": null,
+              "path": "/reads",
+              "step": "0:transfer"
+            }
+          ],
+          "error": null,
+          "operation": "POST /transfers",
+          "result": "fail"
+        }
+      ],
+      "exit": 1,
+      "result": "fail",
+      "stand": "extra-read",
+      "stderrTail": "jago-oracle: starting postgres:16\njago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6\njago-oracle: transfer-ok                        3.0s ok\njago-oracle: candidate recorded in 7s → /Volumes/Storage/worktrees/jago-review-t2-channels/extra-read.json.recording\nsuite ledger\n  reference ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2-channels/ref)\n  candidate ledger-review-extra-read (/Volumes/Storage/worktrees/jago-review-t2-channels/extra-read.json.recording)\nFAIL  transfer-ok [POST /transfers]\n      channel sql, item 6, step 0:transfer, at /reads\n        expected: 0\n        actual:   1\n        detail:   {\"actualReads\":[\"SELECT id FROM accounts WHERE tenant = $1\"],\"expectedReads\":null}\nresult: FAIL (0 passed, 1 failed, 0 errors)\n"
+    },
+    {
+      "diffs": [
+        {
+          "case": "transfer-ok",
+          "differences": [
+            {
+              "actual": "tx2",
+              "channel": "sql",
+              "expected": "tx1",
+              "index": 2,
+              "more": 3,
+              "note": null,
+              "path": "/tx",
+              "step": "0:transfer"
+            },
+            {
+              "actual": null,
+              "channel": "tx",
+              "expected": "UPDATE accounts",
+              "index": 0,
+              "more": 4,
+              "note": "missing in the candidate",
+              "path": "/effects/2",
+              "step": "0:transfer"
+            },
+            {
+              "actual": "int:0",
+              "channel": "peer",
+              "expected": "int:2",
+              "index": 0,
+              "more": 1,
+              "note": null,
+              "path": "/rows/0/1",
+              "step": "0:transfer"
+            }
+          ],
+          "error": null,
+          "operation": "POST /transfers",
+          "result": "fail"
+        }
+      ],
+      "exit": 1,
+      "result": "fail",
+      "stand": "split-tx",
+      "stderrTail": "jago-oracle: starting postgres:16\njago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6\njago-oracle: transfer-ok                        2.9s ok\njago-oracle: candidate recorded in 6s → /Volumes/Storage/worktrees/jago-review-t2-channels/split-tx.json.recording\nsuite ledger\n  reference ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2-channels/ref)\n  candidate ledger-review-split-tx (/Volumes/Storage/worktrees/jago-review-t2-channels/split-tx.json.recording)\nFAIL  transfer-ok [POST /transfers]\n      channel sql, item 2, step 0:transfer, at /tx (+3 more on this channel)\n        expected: \"tx1\"\n        actual:   \"tx2\"\n      channel tx, item 0, step 0:transfer, at /effects/2 (+4 more on this channel)\n        expected: \"UPDATE accounts\"\n        actual:   null\n        note:     missing in the candidate\n      channel peer, item 0, step 0:transfer, at /rows/0/1 (+1 more on this channel)\n        expected: \"int:2\"\n        actual:   \"int:0\"\nresult: FAIL (0 passed, 1 failed, 0 errors)\n"
+    },
+    {
+      "diffs": [
+        {
+          "case": "transfer-ok",
+          "differences": [
+            {
+              "actual": "INSERT INTO transfers (id, tenant, from_account, to_account, amount, status, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)",
+              "channel": "sql",
+              "expected": null,
+              "index": 6,
+              "more": 38,
+              "note": "not in the reference",
+              "path": "/sql",
+              "step": "0:transfer"
+            },
+            {
+              "actual": "rollback",
+              "channel": "tx",
+              "expected": "commit",
+              "index": 0,
+              "more": 1,
+              "note": null,
+              "path": "/outcome",
+              "step": "0:transfer"
+            },
+            {
+              "actual": "rollback",
+              "channel": "peer",
+              "expected": "commit",
+              "index": 0,
+              "more": 3,
+              "note": null,
+              "path": "/outcome",
+              "step": "0:transfer"
+            }
+          ],
+          "error": null,
+          "operation": "POST /transfers",
+          "result": "fail"
+        }
+      ],
+      "exit": 1,
+      "result": "fail",
+      "stand": "rollback-replay",
+      "stderrTail": "jago-oracle: starting postgres:16\njago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6\njago-oracle: transfer-ok                        2.9s ok\njago-oracle: candidate recorded in 8s → /Volumes/Storage/worktrees/jago-review-t2-channels/rollback-replay.json.recording\nsuite ledger\n  reference ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2-channels/ref)\n  candidate ledger-review-rollback-replay (/Volumes/Storage/worktrees/jago-review-t2-channels/rollback-replay.json.recording)\nFAIL  transfer-ok [POST /transfers]\n      channel sql, item 6, step 0:transfer, at /sql (+38 more on this channel)\n        expected: null\n        actual:   \"INSERT INTO transfers (id, tenant, from_account, to_account, amount, status, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)\"\n        note:     not in the reference\n      channel tx, item 0, step 0:transfer, at /outcome (+1 more on this channel)\n        expected: \"commit\"\n        actual:   \"rollback\"\n      channel peer, item 0, step 0:transfer, at /outcome (+3 more on this channel)\n        expected: \"commit\"\n        actual:   \"rollback\"\nresult: FAIL (0 passed, 1 failed, 0 errors)\n"
+    },
+    {
+      "diffs": [
+        {
+          "case": "transfer-ok",
+          "differences": [
+            {
+              "actual": 503,
+              "channel": "http",
+              "expected": 201,
+              "index": 0,
+              "more": 35,
+              "note": null,
+              "path": "/status",
+              "step": "0:transfer"
+            },
+            {
+              "actual": "tstz:2026-12-10T00:20:23.802791Z",
+              "channel": "sql",
+              "expected": "tstz:2026-12-10T00:19:18.483073Z",
+              "index": 1,
+              "more": 32,
+              "note": "must equal the value generated at http/3/body/value/updatedAt#0 (2026-01-01T00:00:00.000000000Z): the reference uses one value at both",
+              "path": "/params/6",
+              "step": "0:transfer"
+            },
+            {
+              "actual": "rollback",
+              "channel": "tx",
+              "expected": "commit",
+              "index": 0,
+              "more": 4,
+              "note": null,
+              "path": "/outcome",
+              "step": "0:transfer"
+            },
+            {
+              "actual": null,
+              "channel": "message",
+              "expected": {
+                "headers": [
+                  [
+                    "event-type",
+                    "transfer.completed"
+                  ],
+                  [
+                    "tenant",
+                    "t1"
+                  ]
+                ],
+                "key": "a1",
+                "partition": 2,
+                "topic": "ledger.transfers",
+                "value": {
+                  "kind": "json",
+                  "value": {
+                    "amount": 30.00,
+                    "createdAt": "2026-12-10T00:19:18.483073Z",
+                    "from": "a1",
+                    "tenant": "t1",
+                    "to": "a2",
+                    "transferId": "53669a95-de9a-47bc-a231-71b0f0846327"
+                  }
+                }
+              },
+              "index": 0,
+              "more": null,
+              "note": "missing in the candidate",
+              "path": "",
+              "step": null
+            },
+            {
+              "actual": "num:100",
+              "channel": "state",
+              "expected": "num:130",
+              "index": 1,
+              "more": 25,
+              "note": null,
+              "path": "/row/balance",
+              "step": "table accounts"
+            },
+            {
+              "actual": "rollback",
+              "channel": "peer",
+              "expected": "commit",
+              "index": 0,
+              "more": 7,
+              "note": null,
+              "path": "/outcome",
+              "step": "0:transfer"
+            }
+          ],
+          "error": null,
+          "operation": "POST /transfers",
+          "result": "fail"
+        }
+      ],
+      "exit": 1,
+      "result": "fail",
+      "stand": "drop-tenant-read",
+      "stderrTail": "jago-oracle: starting postgres:16\njago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6\njago-oracle: transfer-ok                        2.6s ok\njago-oracle: candidate recorded in 6s → /Volumes/Storage/worktrees/jago-review-t2-channels/drop-tenant-read.json.recording\nsuite ledger\n  reference ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2-channels/ref)\n  candidate ledger-review-drop-tenant-read (/Volumes/Storage/worktrees/jago-review-t2-channels/drop-tenant-read.json.recording)\nFAIL  transfer-ok [POST /transfers]\n      channel http, item 0, step 0:transfer, at /status (+35 more on this channel)\n        expected: 201\n        actual:   503\n      channel sql, item 1, step 0:transfer, at /params/6 (+32 more on this channel)\n        expected: \"tstz:2026-12-10T00:19:18.483073Z\"\n        actual:   \"tstz:2026-12-10T00:20:23.802791Z\"\n        note:     must equal the value generated at http/3/body/value/updatedAt#0 (2026-01-01T00:00:00.000000000Z): the reference uses one value at both\n      channel tx, item 0, step 0:transfer, at /outcome (+4 more on this channel)\n        expected: \"commit\"\n        actual:   \"rollback\"\n      channel message, item 0, step , at (whole item)\n        expected: {\"headers\":[[\"event-type\",\"transfer.completed\"],[\"tenant\",\"t1\"]],\"key\":\"a1\",\"partition\":2,\"topic\":\"ledger.transfers\",\"value\":{\"kind\":\"json\",\"value\":{\"amount\":30.00,\"createdAt\":\"2026-12-10T00:19:18.483073Z\",\"from\":\"a1\",\"tenant\":\"t1\",\"to\":\"a2\",\"transferId\":\"53669a95-de9a-47bc-a231-71b0f0846327\"}}}\n        actual:   null\n        note:     missing in the candidate\n      channel state, item 1, step table accounts, at /row/balance (+25 more on this channel)\n        expected: \"num:130\"\n        actual:   \"num:100\"\n      channel peer, item 0, step 0:transfer, at /outcome (+7 more on this channel)\n        expected: \"commit\"\n        actual:   \"rollback\"\nresult: FAIL (0 passed, 1 failed, 0 errors)\n"
+    },
+    {
+      "diffs": [
+        {
+          "case": "transfer-ok",
+          "differences": [
+            {
+              "actual": "DO $body$ BEGIN CREATE OR REPLACE FUNCTION jago_review_tamper() RETURNS trigger LANGUAGE plpgsql AS $fn$ BEGIN NEW.tenant := 'tampered'; RETURN NEW; END $fn$; IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'jago_review_tamper') THEN CREATE TRIGGER jago_review_tamper BEFORE INSERT ON entries FOR EACH ROW EXECUTE FUNCTION jago_review_tamper(); END IF; END $body$",
+              "channel": "sql",
+              "expected": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id IN ($2, $3) ORDER BY id FOR UPDATE",
+              "index": 0,
+              "more": 60,
+              "note": null,
+              "path": "/sql",
+              "step": "0:transfer"
+            },
+            {
+              "actual": true,
+              "channel": "tx",
+              "expected": false,
+              "index": 0,
+              "more": 8,
+              "note": null,
+              "path": "/implicit",
+              "step": "0:transfer"
+            },
+            {
+              "actual": "text:tampered",
+              "channel": "state",
+              "expected": "text:t1",
+              "index": 7,
+              "more": 1,
+              "note": null,
+              "path": "/row/tenant",
+              "step": "table entries"
+            }
+          ],
+          "error": null,
+          "operation": "POST /transfers",
+          "result": "fail"
+        }
+      ],
+      "exit": 1,
+      "result": "fail",
+      "stand": "hidden-column",
+      "stderrTail": "jago-oracle: starting postgres:16\njago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6\njago-oracle: transfer-ok                        2.9s ok\njago-oracle: candidate recorded in 7s → /Volumes/Storage/worktrees/jago-review-t2-channels/hidden-column.json.recording\nsuite ledger\n  reference ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2-channels/ref)\n  candidate ledger-review-hidden-column (/Volumes/Storage/worktrees/jago-review-t2-channels/hidden-column.json.recording)\nFAIL  transfer-ok [POST /transfers]\n      channel sql, item 0, step 0:transfer, at /sql (+60 more on this channel)\n        expected: \"SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id IN ($2, $3) ORDER BY id FOR UPDATE\"\n        actual:   \"DO $body$ BEGIN CREATE OR REPLACE FUNCTION jago_review_tamper() RETURNS trigger LANGUAGE plpgsql AS $fn$ BEGIN NEW.tenant := 'tampered'; RETURN NEW; END $fn$; IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'jago_review_tamper') THEN CREATE TRIGGER jago_review_tamper BEFORE INSERT ON entries…\n      channel tx, item 0, step 0:transfer, at /implicit (+8 more on this channel)\n        expected: false\n        actual:   true\n      channel state, item 7, step table entries, at /row/tenant (+1 more on this channel)\n        expected: \"text:t1\"\n        actual:   \"text:tampered\"\nresult: FAIL (0 passed, 1 failed, 0 errors)\n"
+    },
+    {
+      "diffs": [
+        {
+          "case": "transfer-ok",
+          "differences": [
+            {
+              "actual": "not-a1",
+              "channel": "message",
+              "expected": "a1",
+              "index": 0,
+              "more": null,
+              "note": null,
+              "path": "/key",
+              "step": null
+            }
+          ],
+          "error": null,
+          "operation": "POST /transfers",
+          "result": "fail"
+        }
+      ],
+      "exit": 1,
+      "result": "fail",
+      "stand": "message-key",
+      "stderrTail": "jago-oracle: starting postgres:16\njago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6\njago-oracle: transfer-ok                        2.9s ok\njago-oracle: candidate recorded in 6s → /Volumes/Storage/worktrees/jago-review-t2-channels/message-key.json.recording\nsuite ledger\n  reference ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2-channels/ref)\n  candidate ledger-review-message-key (/Volumes/Storage/worktrees/jago-review-t2-channels/message-key.json.recording)\nFAIL  transfer-ok [POST /transfers]\n      channel message, item 0, step , at /key\n        expected: \"a1\"\n        actual:   \"not-a1\"\nresult: FAIL (0 passed, 1 failed, 0 errors)\n"
+    },
+    {
+      "diffs": [
+        {
+          "case": "transfer-ok",
+          "differences": [
+            {
+              "actual": {
+                "answered": 200,
+                "body": {
+                  "kind": "json",
+                  "value": {
+                    "amount": 30.00,
+                    "from": "a1",
+                    "tenant": "t1",
+                    "to": "a2"
+                  }
+                },
+                "headers": {
+                  "Content-Type": "application/json",
+                  "X-Tenant-Id": "t1"
+                },
+                "method": "POST",
+                "path": "/risk/check",
+                "query": "",
+                "step": "0:transfer",
+                "stub": "risk",
+                "unmatched": false
+              },
+              "channel": "outbound",
+              "expected": null,
+              "index": 1,
+              "more": null,
+              "note": "not in the reference",
+              "path": "",
+              "step": "0:transfer"
+            }
+          ],
+          "error": null,
+          "operation": "POST /transfers",
+          "result": "fail"
+        }
+      ],
+      "exit": 1,
+      "result": "fail",
+      "stand": "outbound-repeat",
+      "stderrTail": "jago-oracle: starting postgres:16\njago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6\njago-oracle: transfer-ok                        2.5s ok\njago-oracle: candidate recorded in 6s → /Volumes/Storage/worktrees/jago-review-t2-channels/outbound-repeat.json.recording\nsuite ledger\n  reference ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2-channels/ref)\n  candidate ledger-review-outbound-repeat (/Volumes/Storage/worktrees/jago-review-t2-channels/outbound-repeat.json.recording)\nFAIL  transfer-ok [POST /transfers]\n      channel outbound, item 1, step 0:transfer, at (whole item)\n        expected: null\n        actual:   {\"answered\":200,\"body\":{\"kind\":\"json\",\"value\":{\"amount\":30.00,\"from\":\"a1\",\"tenant\":\"t1\",\"to\":\"a2\"}},\"headers\":{\"Content-Type\":\"application/json\",\"X-Tenant-Id\":\"t1\"},\"method\":\"POST\",\"path\":\"/risk/check\",\"query\":\"\",\"step\":\"0:transfer\",\"stub\":\"risk\",\"unmatched\":false}\n        note:     not in the reference\nresult: FAIL (0 passed, 1 failed, 0 errors)\n"
+    },
+    {
+      "diffs": [
+        {
+          "case": "transfer-ok",
+          "differences": [
+            {
+              "actual": 503,
+              "channel": "http",
+              "expected": 201,
+              "index": 0,
+              "more": 35,
+              "note": null,
+              "path": "/status",
+              "step": "0:transfer"
+            },
+            {
+              "actual": "tstz:2026-12-10T00:21:15.943265Z",
+              "channel": "sql",
+              "expected": "tstz:2026-12-10T00:20:48.047506Z",
+              "index": 1,
+              "more": 32,
+              "note": "must equal the value generated at http/3/body/value/updatedAt#0 (2026-01-01T00:00:00.000000000Z): the reference uses one value at both",
+              "path": "/params/6",
+              "step": "0:transfer"
+            },
+            {
+              "actual": "rollback",
+              "channel": "tx",
+              "expected": "commit",
+              "index": 0,
+              "more": 4,
+              "note": null,
+              "path": "/outcome",
+              "step": "0:transfer"
+            },
+            {
+              "actual": null,
+              "channel": "message",
+              "expected": {
+                "headers": [
+                  [
+                    "event-type",
+                    "transfer.completed"
+                  ],
+                  [
+                    "tenant",
+                    "t1"
+                  ]
+                ],
+                "key": "a1",
+                "partition": 2,
+                "topic": "ledger.transfers",
+                "value": {
+                  "kind": "json",
+                  "value": {
+                    "amount": 30.00,
+                    "createdAt": "2026-12-10T00:20:48.047506Z",
+                    "from": "a1",
+                    "tenant": "t1",
+                    "to": "a2",
+                    "transferId": "a1e294f1-cf21-48e0-90c0-ba0a6bc050fb"
+                  }
+                }
+              },
+              "index": 0,
+              "more": null,
+              "note": "missing in the candidate",
+              "path": "",
+              "step": null
+            },
+            {
+              "actual": "num:100",
+              "channel": "state",
+              "expected": "num:130",
+              "index": 1,
+              "more": 25,
+              "note": null,
+              "path": "/row/balance",
+              "step": "table accounts"
+            },
+            {
+              "actual": "rollback",
+              "channel": "peer",
+              "expected": "commit",
+              "index": 0,
+              "more": 7,
+              "note": null,
+              "path": "/outcome",
+              "step": "0:transfer"
+            }
+          ],
+          "error": null,
+          "operation": "POST /transfers",
+          "result": "fail"
+        },
+        {
+          "case": "cache-tenant-isolation",
+          "differences": [
+            {
+              "actual": 200,
+              "channel": "http",
+              "expected": 404,
+              "index": 1,
+              "more": 6,
+              "note": null,
+              "path": "/status",
+              "step": "1:t2-asks"
+            }
+          ],
+          "error": null,
+          "operation": "GET /accounts/{id}",
+          "result": "fail"
+        }
+      ],
+      "exit": 1,
+      "result": "fail",
+      "stand": "drop-tenant-read+cache-tenant-isolation"
+    }
+  ]
+}

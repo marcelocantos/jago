@@ -1,0 +1,53 @@
+===== drop-tenant-transfer-ok =====
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: transfer-ok                        3.1s ok
+jago-oracle: candidate recorded in 6s → /Volumes/Storage/worktrees/jago-review-t2-channels/drop-tenant-r2.json.recording
+suite ledger
+  reference ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2-channels/ref)
+  candidate ledger-review-drop-tenant-read (/Volumes/Storage/worktrees/jago-review-t2-channels/drop-tenant-r2.json.recording)
+FAIL  transfer-ok [POST /transfers]
+      channel http, item 2, step 2:other-tenant-read, at /status (+8 more on this channel)
+        expected: 404
+        actual:   200
+result: FAIL (0 passed, 1 failed, 0 errors)
+exit 1
+===== drop-tenant-both =====
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: transfer-ok                        2.9s ok
+jago-oracle: cache-tenant-isolation             2.5s ok
+jago-oracle: candidate recorded in 9s → /Volumes/Storage/worktrees/jago-review-t2-channels/drop-tenant-both-r2.json.recording
+suite ledger
+  reference ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2-channels/ref-tenant)
+  candidate ledger-review-drop-tenant-read (/Volumes/Storage/worktrees/jago-review-t2-channels/drop-tenant-both-r2.json.recording)
+FAIL  transfer-ok [POST /transfers]
+      channel http, item 2, step 2:other-tenant-read, at /status (+8 more on this channel)
+        expected: 404
+        actual:   200
+FAIL  cache-tenant-isolation [GET /accounts/{id}]
+      channel http, item 1, step 1:t2-asks, at /status (+6 more on this channel)
+        expected: 404
+        actual:   200
+result: FAIL (0 passed, 2 failed, 0 errors)
+exit 1
+===== hidden-column =====
+jago-oracle: starting postgres:16
+jago-oracle: starting docker.redpanda.com/redpandadata/redpanda:v24.3.6
+jago-oracle: transfer-ok                        3.0s ok
+jago-oracle: candidate recorded in 7s → /Volumes/Storage/worktrees/jago-review-t2-channels/hidden-r2.json.recording
+suite ledger
+  reference ledger-jvm (/Volumes/Storage/worktrees/jago-review-t2-channels/ref)
+  candidate ledger-review-hidden-column (/Volumes/Storage/worktrees/jago-review-t2-channels/hidden-r2.json.recording)
+FAIL  transfer-ok [POST /transfers]
+      channel sql, item 0, step 0:transfer, at /sql (+53 more on this channel)
+        expected: "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id IN ($2, $3) ORDER BY id FOR UPDATE"
+        actual:   "DO $body$ BEGIN CREATE OR REPLACE FUNCTION jago_review_tamper() RETURNS trigger LANGUAGE plpgsql AS $fn$ BEGIN NEW.tenant := 'tampered'; RETURN NEW; END $fn$; IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'jago_review_tamper') THEN CREATE TRIGGER jago_review_tamper BEFORE INSERT ON entries…
+      channel tx, item 0, step 0:transfer, at /implicit (+7 more on this channel)
+        expected: false
+        actual:   true
+      channel state, item 7, step table entries, at /row/tenant (+1 more on this channel)
+        expected: "text:t1"
+        actual:   "text:tampered"
+result: FAIL (0 passed, 1 failed, 0 errors)
+exit 1

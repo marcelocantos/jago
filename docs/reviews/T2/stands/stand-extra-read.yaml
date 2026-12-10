@@ -1,0 +1,27 @@
+# Copyright 2026 Marcelo Cantos
+# SPDX-License-Identifier: Apache-2.0
+#
+# Review stand. Adds one real read of accounts beside the row lock.
+name: ledger-review-extra-read
+command:
+  - ${env:JAVA_HOME}/bin/java
+  - -XX:TieredStopAtLevel=1
+  - -Xshare:auto
+  - -Djago.review.defect=extra-read
+  - -Dloader.path=${env:JAGO_REVIEW_LIB}/review.jar
+  - -Dloader.main=jago.fixture.ledger.LedgerApplication
+  - -cp
+  - ${env:JAGO_REVIEW_JAR}
+  - org.springframework.boot.loader.launch.PropertiesLauncher
+  - --server.port=${HTTP_PORT}
+  - --spring.datasource.url=${JDBC_URL}
+  - --spring.datasource.username=${DB_USER}
+  - --spring.datasource.password=${DB_PASSWORD}
+  - --spring.datasource.driver-class-name=jago.review.ReviewDriver
+  - --spring.kafka.bootstrap-servers=${KAFKA_BOOTSTRAP}
+  - --ledger.risk-url=${STUB_RISK_URL}
+ready:
+  http: /
+  timeout: 180s
+stop:
+  timeout: 20s

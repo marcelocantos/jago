@@ -34,6 +34,16 @@ func TestChainFilters(t *testing.T) {
 			}
 			want := strings.Split(strings.TrimSpace(string(data)), "\n")
 			_, chains, err := buildChains(name, line, nil)
+			if expected := boundRefused[line.boot+"/"+name]; expected != "" {
+				// Refused on this line's Framework (S28); the chains are
+				// still compared, built with the bound check off.
+				if err == nil || !strings.Contains(err.Error(), expected) {
+					t.Fatalf("%s %s: expected the regex-bound refusal of %s, got %v", line.boot, name, expected, err)
+				}
+				unbounded := line
+				unbounded.framework = "7.0.7"
+				_, chains, err = buildChains(name, unbounded, nil)
+			}
 			if err != nil {
 				t.Fatal(err)
 			}

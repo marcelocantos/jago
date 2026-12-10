@@ -56,11 +56,14 @@ var superclass = map[string]string{
 	lang + "ArrayIndexOutOfBoundsException": lang + "IndexOutOfBoundsException",
 	lang + "SecurityException":              lang + "RuntimeException",
 	lang + "ClassCastException":             lang + "RuntimeException",
-	webPkg + "ItemNotFoundException":        lang + "RuntimeException",
-	webPkg + "DuplicateItemException":       lang + "RuntimeException",
-	advised + "DomainException":             lang + "RuntimeException",
-	advised + "SubDomainException":          advised + "DomainException",
-	advised + "TeapotException":             lang + "Exception",
+	// What the container raises (web.Exception's own table has them too).
+	"org.apache.tomcat.util.http.InvalidParameterException": lang + "IllegalStateException",
+	"org.apache.tomcat.util.http.PostTooLargeException":     lang + "IllegalStateException",
+	webPkg + "ItemNotFoundException":                        lang + "RuntimeException",
+	webPkg + "DuplicateItemException":                       lang + "RuntimeException",
+	advised + "DomainException":                             lang + "RuntimeException",
+	advised + "SubDomainException":                          advised + "DomainException",
+	advised + "TeapotException":                             lang + "Exception",
 }
 
 // InstanceOf is instanceof for a Throwable.

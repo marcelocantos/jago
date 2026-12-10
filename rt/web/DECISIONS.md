@@ -429,7 +429,7 @@ value would be a guess.
 ## W36. The request generator is a regression net, with held-out seeds
 
 **Choice.** `internal/gen` draws requests over the witness's mappings from
-a seed; six lists (15,000 requests) are committed and recorded on 3.5 and
+a seed; eight lists (21,000 requests) are committed and recorded on 3.5 and
 4.0. The first two seeds drove repairs; four more were drawn after them
 and found more; all six replay with 0 differences. **Why.** The first
 review's hand-written lists missed the interactions (a `params` condition

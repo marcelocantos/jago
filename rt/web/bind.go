@@ -679,7 +679,14 @@ func RequestBody(c *Ctx, b *BodyArg) any {
 	if !noContentType {
 		m, err := ParseMediaType(ctHeader)
 		if err != nil {
-			panic(newMediaTypeNotSupported(err.Error(), true, []MediaType{MediaJSON, MediaJSONPlus}, r.Method))
+			// The types the converters read for the parameter's type, sorted by
+			// specificity: a String is read by StringHttpMessageConverter
+			// (text/plain, */*) as well as by the JSON converter.
+			supported := []MediaType{MediaJSON, MediaJSONPlus}
+			if b.Type == nil {
+				supported = []MediaType{MediaTextPlain, MediaJSON, MediaJSONPlus, MediaAll}
+			}
+			panic(newMediaTypeNotSupported(err.Error(), true, supported, r.Method))
 		}
 		ct = m
 	}

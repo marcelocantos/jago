@@ -169,14 +169,19 @@ other:
 | `gen-xml-seed8.txt` | 8 | 1,500 | `gen2xml` |
 | `gen-default-seed99.txt` | 99 | 3,000 | `gen3` |
 | `gen-xml-seed100.txt` | 100 | 1,500 | `gen3xml` |
+| `gen-default-seed4242.txt` | 4242 | 3,000 | `gen4` |
+| `gen-default-seed5150.txt` | 5150 | 3,000 | `gen5` |
 
-15,000 requests, each recorded on Boot 3.5 and 4.0, compared on status,
+21,000 requests, each recorded on Boot 3.5 and 4.0, compared on status,
 every header and the body: **0 differences**. The first two seeds
 drove the repairs below; the others were drawn after them, unseen, and
-found and drove more (a repeated `params` condition on a non-matching
+found and drove more; the last (`gen5`) found nothing in the pack (a repeated `params` condition on a non-matching
 method, the charset of `produces`, `Accept-Query` on a Boot 4.2 `OPTIONS`,
 a semicolon in a direct-lookup path, what `ETag` and `Last-Modified`
-do on a 406). The one shape left out of the lists is the Boot 4 `HEAD`
+do on a 406, the `Accept` of the 415 for a `String` body whose `Content-Type`
+does not parse). `gen5`'s one difference was in the test's own `Throwable`
+class table, which did not know that Tomcat's `InvalidParameterException` is
+an `IllegalStateException` (rt/web's table does). The one shape left out of the lists is the Boot 4 `HEAD`
 with a bad percent escape ("Declared residue"). Regenerate with
 `go run ./internal/gen -dump testdata/fixtures/boot-3.5/default/witness-mvc.json -profile P -seed N -count N -out testdata/requests/<name>.txt`
 (see its header), then record the profile.

@@ -464,3 +464,129 @@ func TestVersionedBodyMakesTheClassAParticipant(t *testing.T) {
 		t.Error("pk/Kind, whose versioned body implements ApplicationContextInitializer, is not a participant")
 	}
 }
+
+// The cases of the round 11 review: a dependency class that runs
+// because something other than code names it.
+
+// initBody compiles a dependency class whose static initialiser loads
+// a class named by a system property, so the call is an open site.
+func initBody(t *testing.T, class string) []byte {
+	t.Helper()
+	pkg, name, _ := strings.Cut(class, "/")
+	src := `package ` + pkg + `; public class ` + name + ` { static { try { Class.forName(System.getProperty("x")); } catch (Exception e) {} } }`
+	return compiled(t, map[string]string{class + ".java": src}, "")[class+".class"]
+}
+
+func TestClassesNamedByResourcesAreKept(t *testing.T) {
+	lib := zipOf(t, []zipEntry{
+		{"dep/DepLf.class", initBody(t, "dep/DepLf")},
+		{"dep/DepCrlf.class", initBody(t, "dep/DepCrlf")},
+		{"dep/DepImp.class", initBody(t, "dep/DepImp")},
+		{"dep/DepSvc.class", initBody(t, "dep/DepSvc")},
+		{"dep/DepComp.class", initBody(t, "dep/DepComp")},
+		{"dep/DepXml.class", initBody(t, "dep/DepXml")},
+		{"dep/Unnamed.class", initBody(t, "dep/Unnamed")},
+		{"META-INF/spring.components", []byte("dep.DepComp=org.springframework.stereotype.Component\ndep.NoComp=org.springframework.stereotype.Component\n")},
+	})
+	app := compiled(t, map[string]string{
+		"app/Main.java": `package app; public class Main { public static void main(String[] a) {} }`,
+	}, "")
+	entries := []zipEntry{
+		{"META-INF/MANIFEST.MF", []byte("Manifest-Version: 1.0\r\n\r\n")},
+		{"BOOT-INF/classes/app/Main.class", app["app/Main.class"]},
+		{"BOOT-INF/classes/META-INF/spring.factories", []byte("# registered below\r\norg.springframework.context.ApplicationContextInitializer=dep.DepLf,\\\r\n  dep.DepCrlf,\\\r\n  dep.NoSuch\r\n")},
+		{"BOOT-INF/classes/META-INF/spring/org.springframework.context.ApplicationContextInitializer.imports", []byte("# twice\ndep.DepImp\ndep.DepImp\ndep.MissingImp\n")},
+		{"BOOT-INF/classes/META-INF/services/dep.Marker", []byte("# provider\ndep.DepSvc\n")},
+		{"BOOT-INF/classes/beans.xml", []byte(`<beans><bean id="x" class="dep.DepXml"/></beans>`)},
+		{"BOOT-INF/lib/dep.jar", lib},
+	}
+	path := filepath.Join(t.TempDir(), "app.jar")
+	if err := os.WriteFile(path, zipOf(t, entries), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	rep := sweepJar(t, path)
+	sites := forNameSites(rep)
+	t.Logf("kept %v; Class.forName at %q", rep.KeptLibrary, sites)
+	for _, want := range []string{"dep/DepLf", "dep/DepCrlf", "dep/DepImp", "dep/DepSvc", "dep/DepComp", "dep/DepXml"} {
+		if !contains(rep.KeptLibrary, want) {
+			t.Errorf("%s is named by a resource and not kept", want)
+		}
+		if !contains(sites, want) {
+			t.Errorf("the call in %s's static initialiser is not reported", want)
+		}
+	}
+	if contains(rep.KeptLibrary, "dep/Unnamed") {
+		t.Error("dep/Unnamed is named by nothing and is kept")
+	}
+	for _, p := range rep.Participants {
+		if strings.ContainsAny(p.Class, "\\\r ") || p.Class == "" {
+			t.Errorf("a participant that is not a class name: %q (the registration file has CRLF line ends and continuations)", p.Class)
+		}
+	}
+}
+
+// An annotation attribute whose default is a class literal: code that
+// reads the attribute gets that class and may initialise it.
+func TestAnnotationDefaultClassIsKept(t *testing.T) {
+	libClasses := compiled(t, map[string]string{
+		"ann/AnnHid.java": `package ann; public class AnnHid { static { try { Class.forName(System.getProperty("x")); } catch (Exception e) {} } }`,
+	}, "")
+	app := compiled(t, map[string]string{
+		"app/Gate.java": `package app; import java.lang.annotation.*; @Retention(RetentionPolicy.RUNTIME) public @interface Gate { Class<?> value() default ann.AnnHid.class; }`,
+		"app/Main.java": `package app; @Gate public class Main { public static void main(String[] a) throws Exception { Class.forName(Main.class.getAnnotation(Gate.class).value().getName()); } }`,
+	}, classDir(t, libClasses))
+	rep := sweepJar(t, bootJar(t, app, "ann.jar", zipOf(t, []zipEntry{{"ann/AnnHid.class", libClasses["ann/AnnHid.class"]}})))
+	if !contains(rep.KeptLibrary, "ann/AnnHid") {
+		t.Errorf("ann/AnnHid, an annotation attribute's default, is not kept: %v", rep.KeptLibrary)
+	}
+	if !contains(forNameSites(rep), "ann/AnnHid") {
+		t.Error("the call in ann/AnnHid's static initialiser is not reported")
+	}
+}
+
+// A class file stored under another name, which a class loader of the
+// application's own reads as a resource and defines.
+func TestClassFileUnderAnotherNameIsSwept(t *testing.T) {
+	hid := body(t, "hd/Hid", "x")
+	app := compiled(t, map[string]string{
+		"app/Main.java": `package app; public class Main extends ClassLoader { public static void main(String[] a) throws Exception { byte[] b = Main.class.getResourceAsStream("/Hid.clazz").readAllBytes(); new Main().defineClass("hd.Hid", b, 0, b.length); } }`,
+	}, "")
+	entries := []zipEntry{
+		{"META-INF/MANIFEST.MF", []byte("Manifest-Version: 1.0\r\n\r\n")},
+		{"BOOT-INF/classes/app/Main.class", app["app/Main.class"]},
+		{"BOOT-INF/classes/Hid.clazz", hid},
+	}
+	path := filepath.Join(t.TempDir(), "app.jar")
+	if err := os.WriteFile(path, zipOf(t, entries), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if sites := forNameSites(sweepJar(t, path)); !contains(sites, "hd/Hid") {
+		t.Errorf("the call in the class stored as Hid.clazz is not reported: %q", sites)
+	}
+}
+
+// A string constant names a dependency class in the forms code uses
+// when it builds a name or a resource path itself: with slashes, as a
+// descriptor, as a class-file path, or inside a longer text.
+func TestClassNamedByAStringInAnyFormIsKept(t *testing.T) {
+	var libEntries []zipEntry
+	for _, c := range []string{"fm/Slashed", "fm/Described", "fm/Pathed", "fm/Listed", "fm/Never"} {
+		libEntries = append(libEntries, zipEntry{c + ".class", initBody(t, c)})
+	}
+	app := compiled(t, map[string]string{
+		"app/Main.java": `package app; public class Main { public static void main(String[] a) throws Exception {
+			String[] names = { "fm/Slashed", "Lfm/Described;", "/fm/Pathed.class", "first=fm.Listed, second=fm.Absent" };
+			for (String n : names) System.out.println(n);
+		} }`,
+	}, "")
+	rep := sweepJar(t, bootJar(t, app, "fm.jar", zipOf(t, libEntries)))
+	t.Logf("kept %v", rep.KeptLibrary)
+	for _, want := range []string{"fm/Slashed", "fm/Described", "fm/Pathed", "fm/Listed"} {
+		if !contains(rep.KeptLibrary, want) {
+			t.Errorf("%s is named by a string constant and not kept", want)
+		}
+	}
+	if contains(rep.KeptLibrary, "fm/Never") {
+		t.Error("fm/Never is named by nothing and is kept")
+	}
+}

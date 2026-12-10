@@ -340,6 +340,30 @@ all of them. This over-reports wherever a JVM would load only one
 (duplicate classes across jars are common in real services), and that
 is the price of not having to predict the loader.
 
+**After round 11 (`docs/reviews/T4-review-round11.md`):** the round 10
+fix held (every body is read), statuses and determinism were checked
+on 54 sites without a finding, and the reviewer found seven calls in
+dependency classes that run because something other than code names
+the class: an annotation attribute's default class literal; the
+application's own `spring.factories`, `*.imports` and service-loader
+files; a dependency's `META-INF/spring.components`; and a class file
+stored under another extension that the application's own loader
+defines. The rule for what is kept is now stated once, broadly: a
+dependency class outside the frameworks and the JDK is kept when kept
+code names it (any constant, descriptor, annotation value or default,
+or a string in any written form: dotted, slashed, a descriptor, a
+class-file path), when **any resource the application ships** names
+it (registration files, XML, properties, logging configuration: every
+text is scanned for names of classes on the class path), when a
+dependency's Spring registration files or component index name it, or
+when the manifest names it. A class file is read whatever its entry
+is called. This over-reports (a class named in a comment is kept).
+
+What stays a named limit, by the reviewers' repeated judgement:
+providers a **dependency** jar registers under `META-INF/services`
+(the `ServiceLoader` call is what is listed), and classes named only
+in a dependency's other resources.
+
 **Entry points the primitives list does not classify, by name**
 (round 3 and round 4 judged these disclosed limits; each now appears
 in `jdk_members` as open unless a model entry covers it): other `java.lang.Class` methods

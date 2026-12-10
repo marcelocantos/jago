@@ -8,6 +8,7 @@
 package sweep
 
 import (
+	"bytes"
 	"fmt"
 	"sort"
 	"strings"
@@ -754,21 +755,8 @@ func (s *sweeper) registered(rep *Report) {
 		rep.Participants = append(rep.Participants, Participant{Class: name, Kind: "registered", Via: via})
 	}
 	for _, path := range files {
-		text := strings.ReplaceAll(string(s.app.Resources[path]), "\\\n", "")
-		for _, line := range strings.Split(text, "\n") {
-			if i := strings.IndexByte(line, '#'); i >= 0 {
-				line = line[:i]
-			}
-			if i := strings.IndexByte(line, '='); i >= 0 {
-				line = line[i+1:]
-			}
-			for _, n := range strings.Split(line, ",") {
-				n = strings.TrimSpace(n)
-				if n == "" {
-					continue
-				}
-				rep.Participants = append(rep.Participants, Participant{Class: strings.ReplaceAll(n, ".", "/"), Kind: "registered", Via: []string{path}})
-			}
+		for _, n := range registrationNames(s.app.Resources[path]) {
+			rep.Participants = append(rep.Participants, Participant{Class: n, Kind: "registered", Via: []string{path}})
 		}
 	}
 }
@@ -850,6 +838,69 @@ func registrationNames(data []byte) []string {
 	return out
 }
 
+// maxScannedResource bounds the application resources read for class
+// names; larger files are assets, not configuration.
+const maxScannedResource = 8 << 20
+
+// classNamesIn returns the classes on the class path that a text
+// names: every run of name characters that is the name of a class the
+// archive holds, written with dots or with slashes, bare, as a
+// descriptor (Lpkg/Name;) or as a resource path (pkg/Name.class).
+// Comments, continuations and line endings need no handling: a name
+// is a name wherever it stands.
+func (s *sweeper) classNamesIn(data []byte) []string {
+	var out []string
+	seen := map[string]bool{}
+	isName := func(b byte) bool {
+		return b == '.' || b == '/' || b == '_' || b == '$' || b >= '0' && b <= '9' || b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z'
+	}
+	try := func(tok string) {
+		name := strings.ReplaceAll(tok, ".", "/")
+		if _, ok := s.app.Classes[name]; ok && !seen[name] {
+			seen[name] = true
+			out = append(out, name)
+		}
+	}
+	for i := 0; i < len(data); {
+		if !isName(data[i]) {
+			i++
+			continue
+		}
+		j := i
+		for j < len(data) && isName(data[j]) {
+			j++
+		}
+		tok := strings.Trim(string(data[i:j]), "./")
+		i = j
+		if !strings.ContainsAny(tok, "./") {
+			continue
+		}
+		try(tok)
+		try(strings.TrimSuffix(tok, ".class"))
+		if rest, ok := strings.CutPrefix(tok, "L"); ok {
+			try(rest)
+		}
+	}
+	return out
+}
+
+// resourceNamed returns the dependency classes outside every
+// framework and the JDK that the application's own resources name.
+func (s *sweeper) resourceNamed() []string {
+	found := map[string]bool{}
+	for _, data := range s.app.Resources {
+		if len(data) > maxScannedResource || bytes.IndexByte(data[:min(len(data), 1024)], 0) >= 0 {
+			continue
+		}
+		for _, name := range s.classNamesIn(data) {
+			if e := s.app.Classes[name]; e.Origin != appjar.OriginApp && s.cat.FrameworkOf(name) == "" && !jdkPackage(name) {
+				found[name] = true
+			}
+		}
+	}
+	return sortedKeys(found)
+}
+
 // libRegistrations returns the classes outside every framework that
 // dependency jars register, with the files that name them.
 func (s *sweeper) libRegistrations() map[string][]string {
@@ -859,11 +910,13 @@ func (s *sweeper) libRegistrations() map[string][]string {
 		// a dependency registers a provider that runs only if its
 		// service is looked up, and that lookup is itself a swept
 		// primitive.
-		if path != "META-INF/spring.factories" && !strings.HasSuffix(path, ".imports") {
+		if path != "META-INF/spring.factories" && path != "META-INF/spring.components" && !strings.HasSuffix(path, ".imports") {
 			continue
 		}
 		for _, f := range files {
-			for _, name := range registrationNames(f.Data) {
+			// Every class the file names, on either side of an "=":
+			// spring.components lists the class as the key.
+			for _, name := range s.classNamesIn(f.Data) {
 				e, ok := s.app.Classes[name]
 				if !ok || e.Origin == appjar.OriginApp || s.cat.FrameworkOf(name) != "" {
 					continue
@@ -905,6 +958,18 @@ func (s *sweeper) closeKept() {
 			work = append(work, name)
 		}
 	}
+	// Dependency classes the application's own resources name: its
+	// registration files (spring.factories, *.imports, service-loader
+	// files, the component index) and any other text it ships (a
+	// logging configuration, an XML bean file, properties). The
+	// framework or the application reads the file and loads the class
+	// by that name.
+	for _, name := range s.resourceNamed() {
+		if !s.kept[name] {
+			s.kept[name] = true
+			work = append(work, name)
+		}
+	}
 	// Classes the manifest names to be run, when a dependency supplies
 	// them. Framework classes (Boot's launcher) are the seam, not kept.
 	for _, name := range s.manifestClasses() {
@@ -934,9 +999,7 @@ func (s *sweeper) closeKept() {
 		// instruction loads the string or a bootstrap receives it.
 		for _, body := range bodies {
 			for _, str := range body.ConstantStrings() {
-				if strings.Contains(str, ".") && !strings.ContainsAny(str, " /") {
-					refs = append(refs, strings.ReplaceAll(str, ".", "/"))
-				}
+				refs = append(refs, s.classNamesIn([]byte(str))...)
 			}
 		}
 		for i, ref := range refs {
@@ -1129,6 +1192,11 @@ func classRefs(c *classfile.Class) []string {
 			out = append(out, classfile.DescriptorClasses(m.Descriptor)...)
 			out = append(out, classfile.DescriptorClasses(m.Signature)...)
 			out = append(out, m.Exceptions...)
+			// An annotation attribute's default may be a class literal:
+			// code that reads the attribute gets that class.
+			if m.AnnotationDefault != nil {
+				out = append(out, elementValueClasses(*m.AnnotationDefault)...)
+			}
 			if m.Code != nil {
 				for i := range m.Code.Refs {
 					r := &m.Code.Refs[i]
@@ -1148,28 +1216,32 @@ func classRefs(c *classfile.Class) []string {
 // reached only as @Conditional(X.class) is reached all the same.
 func annotationClasses(as []*classfile.Annotation) []string {
 	var out []string
-	var value func(v classfile.ElementValue)
-	value = func(v classfile.ElementValue) {
-		switch v.Tag {
-		case 'e':
-			out = append(out, classfile.DescriptorClasses(v.EnumType)...)
-		case 'c':
-			out = append(out, classfile.DescriptorClasses(v.Class)...)
-		case '@':
-			out = append(out, annotationClasses([]*classfile.Annotation{v.Annotation})...)
-		case '[':
-			for _, x := range v.Array {
-				value(x)
-			}
-		}
-	}
 	for _, a := range as {
 		out = append(out, a.TypeName())
 		for _, el := range a.Elements {
-			value(el.Value)
+			out = append(out, elementValueClasses(el.Value)...)
 		}
 	}
 	return out
+}
+
+// elementValueClasses lists the classes one annotation value names.
+func elementValueClasses(v classfile.ElementValue) []string {
+	switch v.Tag {
+	case 'e':
+		return classfile.DescriptorClasses(v.EnumType)
+	case 'c':
+		return classfile.DescriptorClasses(v.Class)
+	case '@':
+		return annotationClasses([]*classfile.Annotation{v.Annotation})
+	case '[':
+		var out []string
+		for _, x := range v.Array {
+			out = append(out, elementValueClasses(x)...)
+		}
+		return out
+	}
+	return nil
 }
 
 // elementClass strips array dimensions from a class constant and

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+	"unicode"
 )
 
 // A port of org.springframework.web.util.pattern.PathPattern as Spring
@@ -150,6 +151,9 @@ func ParsePattern(text string) (*PathPattern, error) {
 			}
 			if strings.HasPrefix(rest, "{*") && strings.HasSuffix(rest, "}") && !strings.Contains(rest, "/") {
 				name := rest[2 : len(rest)-1]
+				if err := checkVariableName(name); err != nil {
+					return nil, fmt.Errorf("pattern %q: %v", text, err)
+				}
 				p.elems = append(p.elems, patternElem{kind: elCaptureRest, name: name, length: 1, captures: 1})
 				i = len(src)
 				continue
@@ -185,6 +189,22 @@ func ParsePattern(text string) (*PathPattern, error) {
 		p.elems = append(p.elems, el)
 		i = j
 	}
+	seen := map[string]bool{}
+	for _, e := range p.elems {
+		var names []string
+		switch e.kind {
+		case elCapture, elCaptureRest:
+			names = []string{e.name}
+		case elRegex:
+			names = e.names
+		}
+		for _, n := range names {
+			if seen[n] {
+				return nil, fmt.Errorf("pattern %q: Not allowed to capture '%s' twice in the same pattern", text, n)
+			}
+			seen[n] = true
+		}
+	}
 	for _, e := range p.elems {
 		p.score += e.score
 		p.length += e.length
@@ -195,6 +215,33 @@ func ParsePattern(text string) (*PathPattern, error) {
 		p.catchAll = k == elWildcardRest || k == elCaptureRest
 	}
 	return p, nil
+}
+
+// javaIdentifierStart is Character.isJavaIdentifierStart.
+func javaIdentifierStart(r rune) bool {
+	return unicode.IsLetter(r) || unicode.Is(unicode.Nl, r) || unicode.Is(unicode.Sc, r) || unicode.Is(unicode.Pc, r)
+}
+
+// javaIdentifierPart is Character.isJavaIdentifierPart.
+func javaIdentifierPart(r rune) bool {
+	return javaIdentifierStart(r) || unicode.IsDigit(r) || unicode.Is(unicode.Mn, r) || unicode.Is(unicode.Mc, r) ||
+		unicode.Is(unicode.Cf, r) || (r >= 0 && r <= 8) || (r >= 0xE && r <= 0x1B) || (r >= 0x7F && r <= 0x9F)
+}
+
+// checkVariableName is what PathPatternParser accepts as the name of a
+// captured variable: a Java identifier, with hyphens allowed after the
+// first character ("item-id" is a name; "a.b", "2y" and "-a" are not).
+// The pattern is refused at startup otherwise.
+func checkVariableName(name string) error {
+	for i, r := range name {
+		switch {
+		case i == 0 && !javaIdentifierStart(r):
+			return fmt.Errorf("Char '%c' not allowed at start of captured variable name", r)
+		case i > 0 && r != '-' && !javaIdentifierPart(r):
+			return fmt.Errorf("Char '%c' is not allowed in a captured variable name", r)
+		}
+	}
+	return nil
 }
 
 func parseSegment(seg string) (patternElem, error) {
@@ -218,6 +265,9 @@ func parseSegment(seg string) (patternElem, error) {
 		body := seg[1 : len(seg)-1]
 		name, expr, constrained := strings.Cut(body, ":")
 		el := patternElem{kind: elCapture, name: name, length: 1, captures: 1, score: 1}
+		if err := checkVariableName(name); err != nil && !strings.HasPrefix(name, "*") {
+			return patternElem{}, err
+		}
 		if strings.HasPrefix(name, "*") {
 			return patternElem{}, fmt.Errorf("{*%s} is only allowed at the end of a pattern", name[1:])
 		}
@@ -264,6 +314,9 @@ func parseSegment(seg string) (patternElem, error) {
 			}
 			body := seg[i+1 : j]
 			name, expr, constrained := strings.Cut(body, ":")
+			if err := checkVariableName(name); err != nil {
+				return patternElem{}, err
+			}
 			names = append(names, name)
 			if constrained {
 				b.WriteString("(" + expr + ")")

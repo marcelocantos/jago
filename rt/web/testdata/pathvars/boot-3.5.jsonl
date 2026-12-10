@@ -1,0 +1,44 @@
+{"pattern":"/x/{item-id}","path":"/x/abc","ok":true,"matches":true,"vars":{"item-id":"abc"}}
+{"pattern":"/x/{item_id}","path":"/x/abc","ok":true,"matches":true,"vars":{"item_id":"abc"}}
+{"pattern":"/x/{itemId}","path":"/x/abc","ok":true,"matches":true,"vars":{"itemId":"abc"}}
+{"pattern":"/x/{ItemID}","path":"/x/abc","ok":true,"matches":true,"vars":{"ItemID":"abc"}}
+{"pattern":"/x/{a.b}","path":"/x/abc","ok":false,"error":"Char '.' is not allowed in a captured variable name"}
+{"pattern":"/x/{2y}","path":"/x/abc","ok":false,"error":"Char '2' not allowed at start of captured variable name"}
+{"pattern":"/x/{y2}","path":"/x/abc","ok":true,"matches":true,"vars":{"y2":"abc"}}
+{"pattern":"/x/{na\u00efve}","path":"/x/abc","ok":true,"matches":true,"vars":{"na\u00efve":"abc"}}
+{"pattern":"/x/{\u00e9}","path":"/x/abc","ok":true,"matches":true,"vars":{"\u00e9":"abc"}}
+{"pattern":"/x/{\u65e5\u672c}","path":"/x/abc","ok":true,"matches":true,"vars":{"\u65e5\u672c":"abc"}}
+{"pattern":"/x/{item-id:\\d+}","path":"/x/12","ok":true,"matches":true,"vars":{"item-id":"12"}}
+{"pattern":"/x/{item-id:\\d+}","path":"/x/ab","ok":true,"matches":false}
+{"pattern":"/x/{*rest-of}","path":"/x/a/b/c","ok":true,"matches":true,"vars":{"rest-of":"/a/b/c"}}
+{"pattern":"/x/{*rest.of}","path":"/x/a/b/c","ok":false,"error":"Char '.' is not allowed in a captured variable name"}
+{"pattern":"/x/{a$b}","path":"/x/abc","ok":true,"matches":true,"vars":{"a$b":"abc"}}
+{"pattern":"/x/{$a}","path":"/x/abc","ok":true,"matches":true,"vars":{"$a":"abc"}}
+{"pattern":"/x/{_a}","path":"/x/abc","ok":true,"matches":true,"vars":{"_a":"abc"}}
+{"pattern":"/x/{-a}","path":"/x/abc","ok":false,"error":"Char '-' not allowed at start of captured variable name"}
+{"pattern":"/x/{a-}","path":"/x/abc","ok":true,"matches":true,"vars":{"a-":"abc"}}
+{"pattern":"/x/{--}","path":"/x/abc","ok":false,"error":"Char '-' not allowed at start of captured variable name"}
+{"pattern":"/x/{a b}","path":"/x/abc","ok":false,"error":"Char ' ' is not allowed in a captured variable name"}
+{"pattern":"/x/{a@b}","path":"/x/abc","ok":false,"error":"Char '@' is not allowed in a captured variable name"}
+{"pattern":"/x/{a,b}","path":"/x/abc","ok":false,"error":"Char ',' is not allowed in a captured variable name"}
+{"pattern":"/x/{a;b}","path":"/x/abc","ok":false,"error":"Char ';' is not allowed in a captured variable name"}
+{"pattern":"/x/{a=b}","path":"/x/abc","ok":false,"error":"Char '=' is not allowed in a captured variable name"}
+{"pattern":"/x/{a+b}","path":"/x/abc","ok":false,"error":"Char '+' is not allowed in a captured variable name"}
+{"pattern":"/x/{a*b}","path":"/x/abc","ok":false,"error":"Char '*' is not allowed in a captured variable name"}
+{"pattern":"/x/{a?b}","path":"/x/abc","ok":false,"error":"Char '?' is not allowed in a captured variable name"}
+{"pattern":"/x/{a#b}","path":"/x/abc","ok":false,"error":"Char '#' is not allowed in a captured variable name"}
+{"pattern":"/x/{a%b}","path":"/x/abc","ok":false,"error":"Char '%' is not allowed in a captured variable name"}
+{"pattern":"/x/{a\u00a2b}","path":"/x/abc","ok":true,"matches":true,"vars":{"a\u00a2b":"abc"}}
+{"pattern":"/x/{\u00a2}","path":"/x/abc","ok":true,"matches":true,"vars":{"\u00a2":"abc"}}
+{"pattern":"/x/{a\u00b7b}","path":"/x/abc","ok":false,"error":"Char '\u00b7' is not allowed in a captured variable name"}
+{"pattern":"/x/{a\u0301}","path":"/x/abc","ok":true,"matches":true,"vars":{"a\u0301":"abc"}}
+{"pattern":"/x/{}","path":"/x/abc","ok":true,"matches":true,"vars":{"":"abc"}}
+{"pattern":"/x/{:\\d+}","path":"/x/12","ok":true,"matches":true,"vars":{"":"12"}}
+{"pattern":"/x/{a}-{b}","path":"/x/1-2","ok":true,"matches":true,"vars":{"a":"1","b":"2"}}
+{"pattern":"/x/{first-name}-{last-name}","path":"/x/ada-lovelace","ok":true,"matches":true,"vars":{"first-name":"ada","last-name":"lovelace"}}
+{"pattern":"/x/{a}/{a}","path":"/x/1/2","ok":false,"error":"Not allowed to capture 'a' twice in the same pattern"}
+{"pattern":"/x/{item-id}.{ext}","path":"/x/f.txt","ok":true,"matches":true,"vars":{"ext":"txt","item-id":"f"}}
+{"pattern":"/{item-id}","path":"/abc","ok":true,"matches":true,"vars":{"item-id":"abc"}}
+{"pattern":"{item-id}","path":"/abc","ok":true,"matches":false}
+{"pattern":"/x/*/{item-id}","path":"/x/a/b","ok":true,"matches":true,"vars":{"item-id":"b"}}
+{"pattern":"/x/{a:[a-z]+}/{b-c}","path":"/x/ab/9","ok":true,"matches":true,"vars":{"a":"ab","b-c":"9"}}

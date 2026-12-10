@@ -1,0 +1,58 @@
+[
+  {
+    "name": "compact_main",
+    "outcome": "MATCH",
+    "jvm_stdout": "6:7\n",
+    "go_stdout": "6:7\n",
+    "determinism": "same"
+  },
+  {
+    "name": "flex_ctor_field",
+    "outcome": "MATCH",
+    "jvm_stdout": "7\n",
+    "go_stdout": "7\n",
+    "determinism": "same"
+  },
+  {
+    "name": "flex_ctor_order",
+    "outcome": "MATCH",
+    "jvm_stdout": "76",
+    "go_stdout": "76",
+    "determinism": "same"
+  },
+  {
+    "name": "instance_main",
+    "outcome": "MATCH",
+    "jvm_stdout": "9:0\n",
+    "go_stdout": "9:0\n",
+    "determinism": "same"
+  },
+  {
+    "name": "unnamed_catch",
+    "outcome": "MATCH",
+    "jvm_stdout": "3\n",
+    "go_stdout": "3\n",
+    "determinism": "same"
+  },
+  {
+    "name": "unnamed_lambda",
+    "outcome": "MATCH",
+    "jvm_stdout": "13\n",
+    "go_stdout": "13\n",
+    "determinism": "same"
+  },
+  {
+    "name": "unnamed_record",
+    "outcome": "MATCH",
+    "jvm_stdout": "4\n",
+    "go_stdout": "4\n",
+    "determinism": "same"
+  },
+  {
+    "name": "unnamed_switch",
+    "outcome": "MATCH",
+    "jvm_stdout": "3\n",
+    "go_stdout": "3\n",
+    "determinism": "same"
+  }
+]

@@ -121,3 +121,10 @@ Independently, **all forty original programs failed the Go build**. javac accept
 
 Six other probes exercised inheritance, an interface default, a reference or a lambda target. executor_lambda, executor_reference, matchresult_inherited, semaphore_subclass and stage_default were refused at source locations. number_widen matched through the separately supported Number.longValue when the dynamic receiver was AtomicInteger. In matchresult_inherited, a slow JVM launch under the detached runner initially timed out. The same compiled JVM program later completed normally and printed 1. [Sources](translator-round3/routes) · [route results and source locations](translator-round3/routes-results.json) · [alias and standalone control sources](translator-round3/controls).
 
+
+## Java 25 and determinism
+
+All eight release-25 programs matched their own JDK 25 recordings on both complete runs. The generated module directories compared byte for byte equal. The tests exercised compact main (6:7), instance main (9:0), flexible constructor bodies before super (7 and 76), unnamed catch (3), lambda (13), record pattern (4) and switch pattern (3). Individual case names are compact_main, instance_main, flex_ctor_field, flex_ctor_order, unnamed_catch, unnamed_lambda, unnamed_record and unnamed_switch. [Reference outputs](translator-round3/held25-results.json) · [Java](translator-round3/held25) · [first run](translator-round3/evidence/recent1.log) · [second run](translator-round3/evidence/recent2.log).
+
+Together the **50 frozen held-outs** produced **45 MATCH, one REFUSED, four MISMATCH, zero BUILD FAILURE, zero CRASH and zero HANG**. The forty removed-member build failures and the standalone sam_f build failure are separate experiments. Determinism does not distinguish stable wrong output from stable correct output.
+

@@ -1,6 +1,6 @@
 # Independent round-three corpus review
 
-**Verdict so far: keep 🎯T3 open.** The selected family names agree with the frozen rule. The record does not support a blind five-family evaluation, and two of the pilot's twenty replay entries are refactors.
+**Keep 🎯T3 open.** All 18 pinned services built and passed their specified HTTP readiness checks. The selected family names agree with the frozen rule. The record does not support a blind five-family evaluation, and two of the pilot's twenty replay entries are refactors.
 
 GPT-6.2 Astra reviewed Grok 4.7's freeze `dbe202bf` on the reference Mac. The acceptance text is from [the ledger](../../bullseye.yaml). “Measured” below means a check against Git objects, a clone, a command result or an HTTP response. Earlier reviewers' executions are explicitly attributed. The ratings and their implications are my judgement.
 
@@ -9,7 +9,7 @@ GPT-6.2 Astra reviewed Grok 4.7's freeze `dbe202bf` on the reference Mac. The ac
 | 1. Each service has the required identity, Boot major and five feature flags | **MET** | All 18 rows pass the field and type checks. Comparing each row to the previously audited pin established that no repository, revision, Boot major or feature boolean changed. |
 | 2. The rule was written and applied before converter or pack work against the corpus | **PARTLY MET** | The prospective rule and arithmetic stand. The final assignment postdates work using the corpus. The pilot replay includes two entries without a feature or bug fix. |
 | 3. The split names whole service families that makers may not read or run | **PARTLY MET** | The 16 assignments, public manifest and five sealed recipes agree. Prior measurement, published reports and disclosure of the selected T1 operation limit the claim of independence. |
-| 4. Every service builds and boots at its pin on the reference machine, or has an exclusion with a reason | **Pending cold runs** | The five exclusions have pinned revisions and reasons. The live results below distinguish the application, its dependencies and its HTTP response. |
+| 4. Every service builds and boots at its pin on the reference machine, or has an exclusion with a reason | **MET** | All 18 pinned services cloned, built, produced their declared runnable jar, booted and passed the specified HTTP check. The five exclusions have pinned revisions and reasons. |
 
 ## Membership and split
 
@@ -62,7 +62,7 @@ I inspected these kept diffs. Classification is a judgement based on the changes
 | 7183db57 | Excludes synthetic points from the raw-point query | Behavioural |
 | 9f598514 | Adds dates and coordinates to the timeline statistics returned to the UI | Feature |
 
-I checked the six non-merge skips by diff. `6c8630c5` changes browser selection and resources, `25e5f2a2` German translations, `01ed52c7` French translations, `9cb448e5` avatar CSS, `a4d4e63d` a French label and `56061ab1` funding metadata. Sampled merge skips `c34a6991` and `9220143e` each have two parents. Their first-parent diffs respectively remove a settings operation and update the Boot parent from 4.1.1 to 4.1.2. The rule explicitly skips merges even when the joined branch changes Java. Two refactors in the kept list mean the walk stopped too early.
+I checked the six non-merge skips by diff. `6c8630c5` changes browser selection and resources, `25e5f2a2` German translations, `01ed52c7` French translations, `9cb448e5` avatar CSS, `a4d4e63d` a French label and `56061ab1` funding metadata. Sampled merge skips `c34a6991` and `9220143e` each have two parents. Their first-parent diffs respectively remove a settings operation and update the Boot parent from 4.1.1 to 4.1.2. The rule explicitly skips merges even when the joined branch changes Java. The replay file treats any remaining main-Java change as a feature if its subject lacks a fix keyword. The selection rule requires a feature or bug fix by both diff and message. Two refactors in the kept list mean the walk stopped too early.
 
 **Pilot operations meet the wording (judgement).** The pin, the three operations and their inputs did not change. The only edit to the operations file describes where the JDK runs. I checked the pinned insert, role matchers and transactional child-then-parent deletes in the clone. Round two's live original-JVM evidence establishes (1) an authenticated admin form POST inserting a user through explicit JDBC, (2) a later foreign-key failure rolling back the earlier settings deletion with the child still present, and (3) HTTP 401 for an unauthenticated visits request after setup. The database check distinguishes a rollback from a failed first write. The successful handler uses form login and renders HTML. The service also has the separate REST/JSON interface the rule requires.
 
@@ -81,3 +81,37 @@ In the moved README both relative links to the operations file and corpus manife
 The [runner](T3-round3/run_recipe.py) reads the recipe from the reviewed commit, resolves each declared subdirectory and runs the build and boot strings. Each job gets its own fresh upstream checkout and initially empty private cache under scratch-root. The application environment contains HOME, the specified system/Homebrew PATH and JAGO_CACHE, with Docker connection variables if supplied. There is no Maven executable on that PATH. Cold means the supplied dependency-cache directory began empty. The prescribed HOME and the Docker engine are the host's real ones. The host Maven wrapper can reuse its distribution from HOME, and Docker can reuse local image layers. No dependency repository, build output or generated configuration was copied into a fresh cache. Docker runs carry review ownership labels. Only the job's own containers are removed. Where a host port is busy the runner remaps it and records the change. “Blocked” means the previous stage failed and the downstream property was not measured. Prior rounds' passes have not been substituted for a cold run.
 
 The five exclusions have pinned revisions and reasons. Zipkin uses Armeria, Fineract uses JAX-RS for its API, Gravitee is outside Spring Boot, DataEase needs an unavailable license SDK, and ThingsBoard depends on a private snapshot. These are sourced exclusion reasons. They were not re-admitted or rebuilt in this review.
+
+Three runs needed a second observation. Each used the same frozen recipe throughout.
+
+| Service | First run and first failed check | Evidence resolving it |
+|---|---|---|
+| MeterSphere | Job 1521, clone failed with `error: RPC failed; curl 56 Recv failure: Connection reset by peer`. Every later stage was blocked. | Job 1682 made a fresh upstream clone using a Git object reference and `--dissociate`, verified HEAD, built with an empty dependency cache and received HTTP 302. |
+| spring-petclinic-rest | Job 1479's four-second HTTP client timed out with status 000. Its failure report picked up an unrelated optional logging configuration message. | The same JVM returned authenticated HTTP 200 in 8.37 s and unauthenticated HTTP 401 in 2.87 s with a longer client deadline. [Observation](T3-round3/petclinic-rest-probe.md) |
+| wvp-gb28181-pro | Job 1555's clone, build, jar and dependencies passed. The JVM started. The first failed check was `ready check timed out (last HTTP 000)` at the reviewer's fifteen-minute deadline. | Job 1691 repeated the full cold run with a longer observation window. Its specified JSON POST received HTTP 400. |
+
+The table records the observed result at each stage. “None” means the recipe declares no external dependency. An HTTP 302, 400 or 401 passes only where the recipe specifies that response. Reitti-oldest is the separate historical pilot build. It is outside the denominator of 18 services. No run required a port change.
+
+| Service | cv job | Clone | Build | Jar | Dependencies | Boot | Ready (HTTP) | First failed attempt |
+|---|---|---|---|---|---|---|---|---|
+| alf.io | 1496 | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |
+| eladmin | 1634 | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |
+| jeecg | 1531 | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |
+| kkfileview | 1596 | PASS | PASS | PASS | None | PASS | PASS 200 | — |
+| litemall | 1587 | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |
+| mall-admin | 1491 | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |
+| mall-portal | 1695 | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |
+| metersphere | 1521, 1682 | PASS | PASS | PASS | PASS | PASS | PASS 302 | Clone reset (1521) |
+| nacos | 1598 | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |
+| novel | 1692 | PASS | PASS | PASS | PASS | PASS | PASS 401 | — |
+| piggymetrics | 1681 | PASS | PASS | PASS | PASS | PASS | PASS 401 | — |
+| reitti-oldest | 1481 | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |
+| reitti | 1478 | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |
+| ruoyi | 1513 | PASS | PASS | PASS | PASS | PASS | PASS 200 | — |
+| shenyu | 1674 | PASS | PASS | PASS | None | PASS | PASS 200 | — |
+| spring-petclinic-rest | 1479 | PASS | PASS | PASS | PASS | PASS | PASS 200/401 | 4 s HTTP timeout (1479) |
+| spring-petclinic | 1703 | PASS | PASS | PASS | None | PASS | PASS 200 | — |
+| wvp-gb28181-pro | 1555, 1691 | PASS | PASS | PASS | PASS | PASS | PASS 400 | Ready timeout (1555) |
+| xxl-job | 1698 | PASS | PASS | PASS | PASS | PASS | PASS 302 | — |
+
+At the end of the review, I checked both scratch locations, Docker container ownership labels and the cv job list. No round-three scratch directory, review-owned container or running review job remained.

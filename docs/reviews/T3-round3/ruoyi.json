@@ -1,0 +1,12 @@
+{
+  "service": "ruoyi",
+  "pin": "8a508568ae57887b5cd45ccc9485561343200459",
+  "clone": "PASS",
+  "build": "PASS",
+  "jar": "PASS",
+  "dependencies": "PASS",
+  "boot": "PASS",
+  "ready": "PASS 200",
+  "error": "",
+  "remapped": {}
+}

@@ -1,0 +1,1037 @@
+[
+  {
+    "name": "open-build-wrote-nothing",
+    "output_exists": false
+  },
+  {
+    "name": "keep-only-condition-open",
+    "exit": 3,
+    "stderr": "jago: 1 open decision points: answer them in the decisions file (the questions are in the plan): condition:review.config.ShoutCondition",
+    "digest": "",
+    "counts": {
+      "honoured_by_kind": {
+        "assertion": 0,
+        "constrain": 0,
+        "keep-on-java": 3,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "honoured": 3,
+      "risk_free": 3,
+      "voided": [],
+      "stale": []
+    },
+    "questions": [
+      {
+        "id": "condition:review.config.ShoutCondition",
+        "refused": null,
+        "voided": null,
+        "fingerprint": "23b41ef8aea52430d5f7e7a354a6aa24269dcd8d3c2e7339d1632979f0e84d8e"
+      }
+    ],
+    "output_files": 0
+  },
+  {
+    "name": "lower-lane-on-load",
+    "exit": 3,
+    "stderr": "jago: 2 open decision points: answer them in the decisions file (the questions are in the plan): condition:review.config.ShoutCondition, op:GET /load",
+    "digest": "",
+    "counts": {
+      "honoured_by_kind": {
+        "assertion": 0,
+        "constrain": 0,
+        "keep-on-java": 2,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "honoured": 2,
+      "risk_free": 2,
+      "voided": [],
+      "stale": []
+    },
+    "questions": [
+      {
+        "id": "condition:review.config.ShoutCondition",
+        "refused": null,
+        "voided": null,
+        "fingerprint": "23b41ef8aea52430d5f7e7a354a6aa24269dcd8d3c2e7339d1632979f0e84d8e"
+      },
+      {
+        "id": "op:GET /load",
+        "refused": "a lower-lane decision for a whole operation is not implemented; only keep-on-java is",
+        "voided": null,
+        "fingerprint": "05264e1b833a74a7f7d00e63116f011d8d9bc78558cb98a3b6079ab3cbf1b668"
+      }
+    ],
+    "output_files": 0
+  },
+  {
+    "name": "duplicate-id-rejected",
+    "exit": 1,
+    "stderr": "jago: /Volumes/Storage/worktrees/jago-review-gen-t9/probes/duplicate-id-rejected/decisions.yaml: more than one decision for \"op:GET /load\"",
+    "digest": "",
+    "counts": null,
+    "questions": [],
+    "output_files": 0
+  },
+  {
+    "name": "replacement-with-evidence",
+    "exit": 3,
+    "stderr": "jago: 2 open decision points: answer them in the decisions file (the questions are in the plan): condition:review.config.ShoutCondition, op:GET /notice",
+    "digest": "",
+    "counts": {
+      "honoured_by_kind": {
+        "assertion": 0,
+        "constrain": 0,
+        "keep-on-java": 2,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "honoured": 2,
+      "risk_free": 2,
+      "voided": [],
+      "stale": []
+    },
+    "questions": [
+      {
+        "id": "condition:review.config.ShoutCondition",
+        "refused": null,
+        "voided": null,
+        "fingerprint": "23b41ef8aea52430d5f7e7a354a6aa24269dcd8d3c2e7339d1632979f0e84d8e"
+      },
+      {
+        "id": "op:GET /notice",
+        "refused": "a replacement decision for a whole operation is not implemented; only keep-on-java is",
+        "voided": null,
+        "fingerprint": "efc842ce85deb45fb2eff0c4b2ad507a04104f22ac088735dfdfaa10ed2a29e7"
+      }
+    ]
+  },
+  {
+    "name": "assertion-on-operation",
+    "exit": 3,
+    "stderr": "jago: 2 open decision points: answer them in the decisions file (the questions are in the plan): condition:review.config.ShoutCondition, op:GET /notice",
+    "digest": "",
+    "counts": {
+      "honoured_by_kind": {
+        "assertion": 0,
+        "constrain": 0,
+        "keep-on-java": 2,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "honoured": 2,
+      "risk_free": 2,
+      "voided": [],
+      "stale": []
+    },
+    "questions": [
+      {
+        "id": "condition:review.config.ShoutCondition",
+        "refused": null,
+        "voided": null,
+        "fingerprint": "23b41ef8aea52430d5f7e7a354a6aa24269dcd8d3c2e7339d1632979f0e84d8e"
+      },
+      {
+        "id": "op:GET /notice",
+        "refused": "a assertion decision for a whole operation is not implemented; only keep-on-java is",
+        "voided": null,
+        "fingerprint": "efc842ce85deb45fb2eff0c4b2ad507a04104f22ac088735dfdfaa10ed2a29e7"
+      }
+    ]
+  },
+  {
+    "name": "condition-keep-on-java",
+    "exit": 3,
+    "stderr": "jago: 1 open decision points: answer them in the decisions file (the questions are in the plan): condition:review.config.ShoutCondition",
+    "digest": "",
+    "counts": {
+      "honoured_by_kind": {
+        "assertion": 0,
+        "constrain": 0,
+        "keep-on-java": 3,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "honoured": 3,
+      "risk_free": 3,
+      "voided": [],
+      "stale": []
+    },
+    "questions": [
+      {
+        "id": "condition:review.config.ShoutCondition",
+        "refused": "an assertion about a condition must answer holds: true or false",
+        "voided": null,
+        "fingerprint": "23b41ef8aea52430d5f7e7a354a6aa24269dcd8d3c2e7339d1632979f0e84d8e"
+      }
+    ],
+    "output_files": 0
+  },
+  {
+    "name": "assertion-no-evidence",
+    "exit": 3,
+    "stderr": "jago: 1 open decision points: answer them in the decisions file (the questions are in the plan): condition:review.config.ShoutCondition",
+    "digest": "",
+    "counts": {
+      "honoured_by_kind": {
+        "assertion": 0,
+        "constrain": 0,
+        "keep-on-java": 3,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "honoured": 3,
+      "risk_free": 3,
+      "voided": [],
+      "stale": []
+    },
+    "questions": [
+      {
+        "id": "condition:review.config.ShoutCondition",
+        "refused": "a assertion decision is not honoured until an oracle run that covers it has passed: no evidence recorded",
+        "voided": null,
+        "fingerprint": "23b41ef8aea52430d5f7e7a354a6aa24269dcd8d3c2e7339d1632979f0e84d8e"
+      }
+    ],
+    "output_files": 0
+  },
+  {
+    "name": "assertion-author-reviews",
+    "exit": 3,
+    "stderr": "jago: 1 open decision points: answer them in the decisions file (the questions are in the plan): condition:review.config.ShoutCondition",
+    "digest": "",
+    "counts": {
+      "honoured_by_kind": {
+        "assertion": 0,
+        "constrain": 0,
+        "keep-on-java": 3,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "honoured": 3,
+      "risk_free": 3,
+      "voided": [],
+      "stale": []
+    },
+    "questions": [
+      {
+        "id": "condition:review.config.ShoutCondition",
+        "refused": "a assertion decision must be accepted by a reviewer other than its author (maker)",
+        "voided": null,
+        "fingerprint": "23b41ef8aea52430d5f7e7a354a6aa24269dcd8d3c2e7339d1632979f0e84d8e"
+      }
+    ]
+  },
+  {
+    "name": "assertion-failing-report",
+    "exit": 3,
+    "stderr": "jago: 1 open decision points: answer them in the decisions file (the questions are in the plan): condition:review.config.ShoutCondition",
+    "digest": "",
+    "counts": {
+      "honoured_by_kind": {
+        "assertion": 0,
+        "constrain": 0,
+        "keep-on-java": 3,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "honoured": 3,
+      "risk_free": 3,
+      "voided": [],
+      "stale": []
+    },
+    "questions": [
+      {
+        "id": "condition:review.config.ShoutCondition",
+        "refused": "oracle report report.json records differences or errors",
+        "voided": null,
+        "fingerprint": "23b41ef8aea52430d5f7e7a354a6aa24269dcd8d3c2e7339d1632979f0e84d8e"
+      }
+    ]
+  },
+  {
+    "name": "assertion-sha-mismatch",
+    "exit": 3,
+    "stderr": "jago: 1 open decision points: answer them in the decisions file (the questions are in the plan): condition:review.config.ShoutCondition",
+    "digest": "",
+    "counts": {
+      "honoured_by_kind": {
+        "assertion": 0,
+        "constrain": 0,
+        "keep-on-java": 3,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "honoured": 3,
+      "risk_free": 3,
+      "voided": [],
+      "stale": []
+    },
+    "questions": [
+      {
+        "id": "condition:review.config.ShoutCondition",
+        "refused": "oracle report report.json does not match the recorded sha256",
+        "voided": null,
+        "fingerprint": "23b41ef8aea52430d5f7e7a354a6aa24269dcd8d3c2e7339d1632979f0e84d8e"
+      }
+    ]
+  },
+  {
+    "name": "assertion-unrelated-old-report",
+    "exit": 0,
+    "stderr": "",
+    "digest": "output: /Volumes/Storage/worktrees/jago-review-gen-t9/probes/assertion-unrelated-old-report/out (digest 48402abbb191473b2c4a492c9bc9968811a6e109e76d75019e2b68555bb16005)",
+    "counts": {
+      "honoured_by_kind": {
+        "assertion": 1,
+        "constrain": 1,
+        "keep-on-java": 3,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "honoured": 5,
+      "risk_free": 4,
+      "voided": [],
+      "stale": [
+        "key:review.greeting"
+      ]
+    },
+    "questions": [],
+    "report_mtime": "2020-01-01",
+    "report_case": "some-other-application",
+    "provisional_banner": false
+  },
+  {
+    "name": "fingerprint-copied-from-notice",
+    "exit": 3,
+    "stderr": "jago: 2 open decision points: answer them in the decisions file (the questions are in the plan): condition:review.config.ShoutCondition, op:GET /load",
+    "digest": "",
+    "counts": {
+      "honoured_by_kind": {
+        "assertion": 0,
+        "constrain": 0,
+        "keep-on-java": 2,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "honoured": 2,
+      "risk_free": 2,
+      "voided": [
+        "op:GET /load"
+      ],
+      "stale": []
+    },
+    "questions": [
+      {
+        "id": "condition:review.config.ShoutCondition",
+        "refused": null,
+        "voided": null,
+        "fingerprint": "23b41ef8aea52430d5f7e7a354a6aa24269dcd8d3c2e7339d1632979f0e84d8e"
+      },
+      {
+        "id": "op:GET /load",
+        "refused": null,
+        "voided": null,
+        "fingerprint": "05264e1b833a74a7f7d00e63116f011d8d9bc78558cb98a3b6079ab3cbf1b668"
+      }
+    ],
+    "output_files": 0
+  },
+  {
+    "name": "constrain-wrong-fingerprint-while-open",
+    "exit": 3,
+    "stderr": "jago: 1 open decision points: answer them in the decisions file (the questions are in the plan): condition:review.config.ShoutCondition",
+    "digest": "",
+    "counts": {
+      "honoured_by_kind": {
+        "assertion": 0,
+        "constrain": 1,
+        "keep-on-java": 3,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "honoured": 4,
+      "risk_free": 4,
+      "voided": [],
+      "stale": [
+        "key:review.greeting"
+      ]
+    },
+    "questions": [
+      {
+        "id": "condition:review.config.ShoutCondition",
+        "refused": null,
+        "voided": null,
+        "fingerprint": "23b41ef8aea52430d5f7e7a354a6aa24269dcd8d3c2e7339d1632979f0e84d8e"
+      }
+    ],
+    "output_files": 0
+  },
+  {
+    "name": "provisional",
+    "exit": 0,
+    "stderr": "",
+    "digest": "output: /Volumes/Storage/worktrees/jago-review-gen-t9/probes/provisional/out (digest e380e97d1a2b752e516b4fc56db33a182123946656923fb090764470a028c5e9)",
+    "counts": {
+      "honoured_by_kind": {
+        "assertion": 1,
+        "constrain": 1,
+        "keep-on-java": 3,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "honoured": 5,
+      "risk_free": 4,
+      "voided": [],
+      "stale": [
+        "key:review.greeting"
+      ]
+    },
+    "questions": [],
+    "output_files": 186,
+    "provisional_banner": true,
+    "region_has_guard_word": false,
+    "decision_table": "| Input | Path | SHA-256 |\n|---|---|---|\n| jar | `/Volumes/Storage/worktrees/jago-review-gen-t9/build/libs/reviewapp-1.0.jar` | `e120291b77c76517a54695f6c8dee3e5974e9fbbc6614214835d835ac3e12e39` |\n| source root | `/Users/marcelo/work/github.com/marcelocantos/jago/docs/reviews/gen/app/src/main/java` | `003df937fdb7069e8da2b44f759e1649cdda2eb12b716a710beb0ca7d2469b73` |\n| compile class path | `/Volumes/Storage/worktrees/jago-review-gen-t9/build/classpath.txt` | `afcb14dd27784d166adb2e4ac2a49a02fd2cc7ba6913f296fd378f15574e1463` |\n| decisions | `decisions.yaml` | `081b67603b1e277737c3b754a56f4e19f2197f7bf5a1122c5d9f3f9f11659b11` |\n| witness facts, default | `/Volumes/Storage/worktrees/jago-review-gen-t9/facts/default.json` | `30bacb32dc0fd9445f876abca9e4248bb1642630fb63a49dcc1635ca8ae4a6b1` |\n| Operation | Lane | Why |\n|---|---|---|\n| `GET /extra` | java | kept on Java by decision |\n| `GET /load` | java | kept on Java by decision: first blocker jvm-primitive java/lang/Class.forName |\n| `GET /notice` | java | kept on Java by decision: first blocker framework-type org/springframework/context/MessageSource |\n| `GET /ping` | go | every unit in its closure is supported |\n| Kind | Honoured |\n|---|---|\n| assertion | 1 |\n| constrain | 1 |\n| keep-on-java | 3 |\n| lower-lane | 0 |\n| replacement | 0 |\n| **total** | 5 |\n| Key | State | Allowed | Refused | `default` |\n|---|---|---|---|---|\n| `spring.profiles.active` | constrained | `(any other value)`, `(unset)` | `hidden` | `(unset)` |"
+  },
+  {
+    "name": "provisional-repeat",
+    "exit": 0,
+    "stderr": "",
+    "digest": "output: /Volumes/Storage/worktrees/jago-review-gen-t9/probes/provisional/out (digest e380e97d1a2b752e516b4fc56db33a182123946656923fb090764470a028c5e9)",
+    "counts": {
+      "honoured_by_kind": {
+        "assertion": 1,
+        "constrain": 1,
+        "keep-on-java": 3,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "honoured": 5,
+      "risk_free": 4,
+      "voided": [],
+      "stale": [
+        "key:review.greeting"
+      ]
+    },
+    "questions": [],
+    "compare": {
+      "files": 186,
+      "only_a": [],
+      "only_b": [],
+      "differ": [],
+      "bin_same": true
+    }
+  },
+  {
+    "name": "byte-identical-same-inputs",
+    "exit": 0,
+    "stderr": "",
+    "digest": "output: /Volumes/Storage/worktrees/jago-review-gen-t9/probes/provisional-b/out (digest e380e97d1a2b752e516b4fc56db33a182123946656923fb090764470a028c5e9)",
+    "counts": {
+      "honoured_by_kind": {
+        "assertion": 1,
+        "constrain": 1,
+        "keep-on-java": 3,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "honoured": 5,
+      "risk_free": 4,
+      "voided": [],
+      "stale": [
+        "key:review.greeting"
+      ]
+    },
+    "questions": [],
+    "compare": {
+      "files": 186,
+      "only_a": [],
+      "only_b": [],
+      "differ": [],
+      "bin_same": false
+    }
+  },
+  {
+    "name": "byte-identical-other-directory",
+    "exit": 0,
+    "stderr": "",
+    "digest": "output: /Volumes/Storage/worktrees/jago-review-gen-t9/probes/provisional-otherdir/out (digest e380e97d1a2b752e516b4fc56db33a182123946656923fb090764470a028c5e9)",
+    "counts": {
+      "honoured_by_kind": {
+        "assertion": 1,
+        "constrain": 1,
+        "keep-on-java": 3,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "honoured": 5,
+      "risk_free": 4,
+      "voided": [],
+      "stale": [
+        "key:review.greeting"
+      ]
+    },
+    "questions": [],
+    "compare": {
+      "files": 186,
+      "only_a": [],
+      "only_b": [],
+      "differ": [],
+      "bin_same": false
+    }
+  },
+  {
+    "name": "byte-identical-other-home",
+    "exit": 0,
+    "stderr": "",
+    "digest": "output: /Volumes/Storage/worktrees/jago-review-gen-t9/probes/provisional-home/out (digest e380e97d1a2b752e516b4fc56db33a182123946656923fb090764470a028c5e9)",
+    "counts": {
+      "honoured_by_kind": {
+        "assertion": 1,
+        "constrain": 1,
+        "keep-on-java": 3,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "honoured": 5,
+      "risk_free": 4,
+      "voided": [],
+      "stale": [
+        "key:review.greeting"
+      ]
+    },
+    "questions": [],
+    "compare": {
+      "files": 186,
+      "only_a": [],
+      "only_b": [],
+      "differ": [],
+      "bin_same": false
+    }
+  },
+  {
+    "name": "shuffled-decisions",
+    "exit": 1,
+    "stderr": "jago: stage 6: the output does not compile; each error is a defect in a generator or a pack model entry (never fix the output):\n# example.com/review/rt/tx\nrt/tx/aspect.go:7:2: could not import reflect (open /Users/marcelo/Library/Caches/go-build/b9/b9a3d81e8136fbfa96659fc7358f830dffc48bb148fc2ef4adc25461ef16aa25-d: no such file or directory)\nrt/tx/synchronization.go:8:2: could not import sort (open /Users/marcelo/Library/Caches/go-build/78/78196da8e31baba0ce34e12f0a5bd46e8558dc403299ab4e07ff86e2f6e1c8e1-d: no such file or directory)\n# example.com/review/rt/log\nrt/log/log.go:12:2: could not import fmt (open /Users/marcelo/Library/Caches/go-build/4d/4d63d9ea1a6f30fdfdc01c37ae563dca7242eef242f16418297419f667cda352-d: no such file or directory)\nrt/log/log.go:13:2: could not import io (open /Us",
+    "digest": "",
+    "counts": {
+      "honoured_by_kind": {
+        "assertion": 1,
+        "constrain": 1,
+        "keep-on-java": 3,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "honoured": 5,
+      "risk_free": 4,
+      "voided": [],
+      "stale": [
+        "key:review.greeting"
+      ]
+    },
+    "questions": [],
+    "compare": {
+      "files": 186,
+      "only_a": [],
+      "only_b": [],
+      "differ": [
+        ".jago-output",
+        "REGION.md"
+      ],
+      "bin_same": null
+    }
+  },
+  {
+    "name": "shuffled-manifest-args",
+    "first": {
+      "exit": 0,
+      "stderr": "",
+      "digest": "output: /Volumes/Storage/worktrees/jago-review-gen-t9/probes/provisional-shuffled-manifest/out (digest e380e97d1a2b752e516b4fc56db33a182123946656923fb090764470a028c5e9)",
+      "counts": {
+        "honoured_by_kind": {
+          "assertion": 1,
+          "constrain": 1,
+          "keep-on-java": 3,
+          "lower-lane": 0,
+          "replacement": 0
+        },
+        "honoured": 5,
+        "risk_free": 4,
+        "voided": [],
+        "stale": [
+          "key:review.greeting"
+        ]
+      },
+      "questions": []
+    },
+    "second": {
+      "exit": 0,
+      "stderr": "",
+      "digest": "output: /Volumes/Storage/worktrees/jago-review-gen-t9/probes/provisional-shuffled-manifest-b/out (digest e380e97d1a2b752e516b4fc56db33a182123946656923fb090764470a028c5e9)",
+      "counts": {
+        "honoured_by_kind": {
+          "assertion": 1,
+          "constrain": 1,
+          "keep-on-java": 3,
+          "lower-lane": 0,
+          "replacement": 0
+        },
+        "honoured": 5,
+        "risk_free": 4,
+        "voided": [],
+        "stale": [
+          "key:review.greeting"
+        ]
+      },
+      "questions": []
+    },
+    "compare": {
+      "files": 186,
+      "only_a": [],
+      "only_b": [],
+      "differ": [],
+      "bin_same": false
+    }
+  },
+  {
+    "name": "single-point",
+    "exit": 0,
+    "stderr": "",
+    "digest": "output: /Volumes/Storage/worktrees/jago-review-gen-t9/probes/single-point/out (digest bab6b38d868ffcfd0c78a35e9a43799d176d3aea2932e81bd9a114b3dd3faceb)",
+    "counts": {
+      "honoured_by_kind": {
+        "assertion": 1,
+        "constrain": 2,
+        "keep-on-java": 3,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "honoured": 6,
+      "risk_free": 5,
+      "voided": [],
+      "stale": [
+        "key:review.greeting",
+        "region:single-point"
+      ]
+    },
+    "questions": [],
+    "output_files": 186,
+    "provisional_banner": true,
+    "region_has_guard_word": false,
+    "decision_table": "| Input | Path | SHA-256 |\n|---|---|---|\n| jar | `/Volumes/Storage/worktrees/jago-review-gen-t9/build/libs/reviewapp-1.0.jar` | `e120291b77c76517a54695f6c8dee3e5974e9fbbc6614214835d835ac3e12e39` |\n| source root | `/Users/marcelo/work/github.com/marcelocantos/jago/docs/reviews/gen/app/src/main/java` | `003df937fdb7069e8da2b44f759e1649cdda2eb12b716a710beb0ca7d2469b73` |\n| compile class path | `/Volumes/Storage/worktrees/jago-review-gen-t9/build/classpath.txt` | `afcb14dd27784d166adb2e4ac2a49a02fd2cc7ba6913f296fd378f15574e1463` |\n| decisions | `decisions.yaml` | `04ee03f81d8f83eaa9ba54feae4e9add287cfca1e016d92ecf0e1eb387011d23` |\n| witness facts, default | `/Volumes/Storage/worktrees/jago-review-gen-t9/facts/default.json` | `30bacb32dc0fd9445f876abca9e4248bb1642630fb63a49dcc1635ca8ae4a6b1` |\n| Operation | Lane | Why |\n|---|---|---|\n| `GET /extra` | java | kept on Java by decision |\n| `GET /load` | java | kept on Java by decision: first blocker jvm-primitive java/lang/Class.forName |\n| `GET /notice` | java | kept on Java by decision: first blocker framework-type org/springframework/context/MessageSource |\n| `GET /ping` | go | every unit in its closure is supported |\n| Kind | Honoured |\n|---|---|\n| assertion | 1 |\n| constrain | 2 |\n| keep-on-java | 3 |\n| lower-lane | 0 |\n| replacement | 0 |\n| **total** | 6 |\n| Key | State | Allowed | Refused | `default` |\n|---|---|---|---|---|\n| `spring.profiles.active` | constrained | `(any other value)`, `(unset)` | `hidden` | `(unset)` |"
+  },
+  {
+    "name": "single-point-guards",
+    "wiring_exists": true,
+    "guard_literals": 0,
+    "guards_nil": 4,
+    "comment": true
+  },
+  {
+    "name": "assertion-without-keys",
+    "exit": 0,
+    "stderr": "",
+    "digest": "output: /Volumes/Storage/worktrees/jago-review-gen-t9/probes/assertion-without-keys/out (digest fd28a6990d713bdf87ea3317bda3948f463332d3e7fbe83bf9e5d83cebe8f51a)",
+    "counts": {
+      "honoured_by_kind": {
+        "assertion": 1,
+        "constrain": 1,
+        "keep-on-java": 3,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "honoured": 5,
+      "risk_free": 4,
+      "voided": [],
+      "stale": [
+        "key:review.greeting"
+      ]
+    },
+    "questions": [],
+    "output_files": 186,
+    "provisional_banner": true,
+    "region_has_guard_word": false,
+    "decision_table": "| Input | Path | SHA-256 |\n|---|---|---|\n| jar | `/Volumes/Storage/worktrees/jago-review-gen-t9/build/libs/reviewapp-1.0.jar` | `e120291b77c76517a54695f6c8dee3e5974e9fbbc6614214835d835ac3e12e39` |\n| source root | `/Users/marcelo/work/github.com/marcelocantos/jago/docs/reviews/gen/app/src/main/java` | `003df937fdb7069e8da2b44f759e1649cdda2eb12b716a710beb0ca7d2469b73` |\n| compile class path | `/Volumes/Storage/worktrees/jago-review-gen-t9/build/classpath.txt` | `afcb14dd27784d166adb2e4ac2a49a02fd2cc7ba6913f296fd378f15574e1463` |\n| decisions | `decisions.yaml` | `29106bfb3d6f8c064ff5572d676585aa5debd2424c3636805ee2af70a6f6a5e6` |\n| witness facts, default | `/Volumes/Storage/worktrees/jago-review-gen-t9/facts/default.json` | `30bacb32dc0fd9445f876abca9e4248bb1642630fb63a49dcc1635ca8ae4a6b1` |\n| Operation | Lane | Why |\n|---|---|---|\n| `GET /extra` | java | kept on Java by decision |\n| `GET /load` | java | kept on Java by decision: first blocker jvm-primitive java/lang/Class.forName |\n| `GET /notice` | java | kept on Java by decision: first blocker framework-type org/springframework/context/MessageSource |\n| `GET /ping` | go | every unit in its closure is supported |\n| Kind | Honoured |\n|---|---|\n| assertion | 1 |\n| constrain | 1 |\n| keep-on-java | 3 |\n| lower-lane | 0 |\n| replacement | 0 |\n| **total** | 5 |\n| Key | State | Allowed | Refused | `default` |\n|---|---|---|---|---|\n| `spring.profiles.active` | constrained | `(any other value)`, `(unset)` | `hidden` | `(unset)` |"
+  },
+  {
+    "name": "startup-matrix",
+    "cases": {
+      "baseline": {
+        "java": {
+          "up": false,
+          "exit": null,
+          "refused": false,
+          "provisional_banner": false,
+          "notable": [],
+          "log_tail": "\n  .   ____          _            __ _ _\n /\\\\ / ___'_ __ _ _(_)_ __  __ _ \\ \\ \\ \\\n( ( )\\___ | '_ | '_| | '_ \\/ _` | \\ \\ \\ \\\n \\\\/  ___)| |_)| | | | | || (_| |  ) ) ) )\n  '  |____| .__|_| |_|_| |_\\__, | / / / /\n =========|_|==============|___/=/_/_/_/\n\n :: Spring Boot ::                (v4.0.2)\n\n2026-12-10T17:30:55.606+11:00  INFO 13337 --- [review] [           main] review.ReviewApplication                 : Starting ReviewApplication v1.0 using Java 21.0.13.1 with PID 13337 (/Volumes/Storage/worktrees/jago-review-gen-t9/build/libs/reviewapp-1.0.jar started by marcelo in /Volumes/Storage/worktrees/jago-review-gen-t9/startup)\n2026-12-10T17:30:55.764+11:00  INFO 13337 --- [review] [           main] review.ReviewApplication                 : No active profile set, falling back to 1 default profile: \"default\""
+        },
+        "go": {
+          "up": true,
+          "exit": null,
+          "status": 200,
+          "body": "Hello, there!",
+          "x_stamp": null,
+          "refused": false,
+          "provisional_banner": true,
+          "notable": [],
+          "log_tail": "jago: PROVISIONAL BUILD: risky decisions are honoured without accepted oracle evidence\njago: review listening on [::]:19117"
+        }
+      },
+      "greeting-outside-region": {
+        "java": {
+          "up": false,
+          "exit": null,
+          "refused": false,
+          "provisional_banner": false,
+          "notable": [],
+          "log_tail": " /\\\\ / ___'_ __ _ _(_)_ __  __ _ \\ \\ \\ \\\n( ( )\\___ | '_ | '_| | '_ \\/ _` | \\ \\ \\ \\\n \\\\/  ___)| |_)| | | | | || (_| |  ) ) ) )\n  '  |____| .__|_| |_|_| |_\\__, | / / / /\n =========|_|==============|___/=/_/_/_/\n\n :: Spring Boot ::                (v4.0.2)\n\n2026-12-10T17:31:59.864+11:00  INFO 25779 --- [review] [           main] review.ReviewApplication                 : Starting ReviewApplication v1.0 using Java 21.0.13.1 with PID 25779 (/Volumes/Storage/worktrees/jago-review-gen-t9/build/libs/reviewapp-1.0.jar started by marcelo in /Volumes/Storage/worktrees/jago-review-gen-t9/startup)\n2026-12-10T17:31:59.869+11:00  INFO 25779 --- [review] [           main] review.ReviewApplication                 : No active profile set, falling back to 1 default profile: \"default\"\n2026-12-10T17:32:16.031+11:00  INFO 25779 --- [review] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 19117 (http)\n2026-12-10T17:32:16.139+11:00  INFO 25779 --- [review] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 13961 ms"
+        },
+        "go": {
+          "up": false,
+          "exit": 1,
+          "refused": true,
+          "provisional_banner": true,
+          "notable": [
+            "jago: refusing to start: configuration key review.greeting is \"nope\", outside the supported region; allowed: Hello, FromEnv, FromProfile, FromArg, FromFile"
+          ],
+          "log_tail": "jago: PROVISIONAL BUILD: risky decisions are honoured without accepted oracle evidence\njago: refusing to start: configuration key review.greeting is \"nope\", outside the supported region; allowed: Hello, FromEnv, FromProfile, FromArg, FromFile"
+        }
+      },
+      "unknown-key": {
+        "java": {
+          "up": true,
+          "exit": null,
+          "status": 200,
+          "body": "Hello, there!",
+          "x_stamp": "programmatic",
+          "refused": false,
+          "provisional_banner": false,
+          "notable": [],
+          "log_tail": "2026-12-10T17:32:28.125+11:00  INFO 37191 --- [review] [           main] review.ReviewApplication                 : No active profile set, falling back to 1 default profile: \"default\"\n2026-12-10T17:32:35.802+11:00  INFO 37191 --- [review] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 19117 (http)\n2026-12-10T17:32:36.089+11:00  INFO 37191 --- [review] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]\n2026-12-10T17:32:36.089+11:00  INFO 37191 --- [review] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.15]\n2026-12-10T17:32:36.407+11:00  INFO 37191 --- [review] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 7530 ms\n2026-12-10T17:32:40.200+11:00  INFO 37191 --- [review] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 19117 (http) with context path '/'\n2026-12-10T17:32:40.487+11:00  INFO 37191 --- [review] [           main] review.ReviewApplication                 : Started ReviewApplication in 17.131 seconds (process running for 23.266)\n2026-12-10T17:32:40.649+11:00  INFO 37191 --- [review] [io-19117-exec-2] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'\n2026-12-10T17:32:40.649+11:00  INFO 37191 --- [review] [io-19117-exec-2] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'\n2026-12-10T17:32:40.651+11:00  INFO 37191 --- [review] [io-19117-exec-2] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms\n2026-12-10T17:32:41.206+11:00  INFO 37191 --- [review] [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete\n2026-12-10T17:32:43.347+11:00  INFO 37191 --- [review] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete"
+        },
+        "go": {
+          "up": true,
+          "exit": null,
+          "status": 200,
+          "body": "Hello, there!",
+          "x_stamp": null,
+          "refused": false,
+          "provisional_banner": true,
+          "notable": [],
+          "log_tail": "jago: PROVISIONAL BUILD: risky decisions are honoured without accepted oracle evidence\njago: review listening on [::]:19117"
+        }
+      },
+      "profile-hidden": {
+        "java": {
+          "up": true,
+          "exit": null,
+          "status": 200,
+          "body": "Hello, there!",
+          "x_stamp": "programmatic",
+          "refused": false,
+          "provisional_banner": false,
+          "notable": [],
+          "log_tail": "2026-12-10T17:32:52.557+11:00  INFO 45542 --- [review] [           main] review.ReviewApplication                 : The following 1 profile is active: \"hidden\"\n2026-12-10T17:33:01.782+11:00  INFO 45542 --- [review] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 19117 (http)\n2026-12-10T17:33:01.910+11:00  INFO 45542 --- [review] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]\n2026-12-10T17:33:01.911+11:00  INFO 45542 --- [review] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.15]\n2026-12-10T17:33:02.227+11:00  INFO 45542 --- [review] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 8940 ms\n2026-12-10T17:33:07.247+11:00  INFO 45542 --- [review] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 19117 (http) with context path '/'\n2026-12-10T17:33:07.475+11:00  INFO 45542 --- [review] [           main] review.ReviewApplication                 : Started ReviewApplication in 18.71 seconds (process running for 22.766)\n2026-12-10T17:33:07.685+11:00  INFO 45542 --- [review] [io-19117-exec-2] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'\n2026-12-10T17:33:07.686+11:00  INFO 45542 --- [review] [io-19117-exec-2] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'\n2026-12-10T17:33:07.686+11:00  INFO 45542 --- [review] [io-19117-exec-2] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms\n2026-12-10T17:33:08.762+11:00  INFO 45542 --- [review] [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete\n2026-12-10T17:33:11.125+11:00  INFO 45542 --- [review] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete"
+        },
+        "go": {
+          "up": false,
+          "exit": 1,
+          "refused": true,
+          "provisional_banner": true,
+          "notable": [
+            "jago: refusing to start: bean hiddenToken (review.config.HiddenConfig#hiddenToken) would be registered; no reference configuration registers it, so its code is not part of this binary"
+          ],
+          "log_tail": "jago: PROVISIONAL BUILD: risky decisions are honoured without accepted oracle evidence\njago: refusing to start: bean hiddenToken (review.config.HiddenConfig#hiddenToken) would be registered; no reference configuration registers it, so its code is not part of this binary"
+        }
+      },
+      "env-relaxed": {
+        "java": {
+          "up": true,
+          "exit": null,
+          "status": 200,
+          "body": "FromEnv, there!",
+          "x_stamp": "programmatic",
+          "refused": false,
+          "provisional_banner": false,
+          "notable": [],
+          "log_tail": "2026-12-10T17:33:20.449+11:00  INFO 52445 --- [review] [           main] review.ReviewApplication                 : No active profile set, falling back to 1 default profile: \"default\"\n2026-12-10T17:33:28.059+11:00  INFO 52445 --- [review] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 19117 (http)\n2026-12-10T17:33:28.137+11:00  INFO 52445 --- [review] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]\n2026-12-10T17:33:28.137+11:00  INFO 52445 --- [review] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.15]\n2026-12-10T17:33:28.340+11:00  INFO 52445 --- [review] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 7582 ms\n2026-12-10T17:33:32.149+11:00  INFO 52445 --- [review] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 19117 (http) with context path '/'\n2026-12-10T17:33:32.350+11:00  INFO 52445 --- [review] [io-19117-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'\n2026-12-10T17:33:32.350+11:00  INFO 52445 --- [review] [io-19117-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'\n2026-12-10T17:33:32.351+11:00  INFO 52445 --- [review] [io-19117-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms\n2026-12-10T17:33:32.383+11:00  INFO 52445 --- [review] [           main] review.ReviewApplication                 : Started ReviewApplication in 15.937 seconds (process running for 20.179)\n2026-12-10T17:33:32.835+11:00  INFO 52445 --- [review] [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete\n2026-12-10T17:33:34.880+11:00  INFO 52445 --- [review] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete"
+        },
+        "go": {
+          "up": true,
+          "exit": null,
+          "status": 200,
+          "body": "FromEnv, there!",
+          "x_stamp": null,
+          "refused": false,
+          "provisional_banner": true,
+          "notable": [],
+          "log_tail": "jago: PROVISIONAL BUILD: risky decisions are honoured without accepted oracle evidence\njago: review listening on [::]:19117"
+        }
+      },
+      "profile-extra": {
+        "java": {
+          "up": true,
+          "exit": null,
+          "status": 200,
+          "body": "FromProfile, there!",
+          "x_stamp": "programmatic",
+          "refused": false,
+          "provisional_banner": false,
+          "notable": [],
+          "log_tail": "2026-12-10T17:33:48.323+11:00  INFO 60039 --- [review] [           main] review.ReviewApplication                 : The following 1 profile is active: \"extra\"\n2026-12-10T17:33:55.683+11:00  INFO 60039 --- [review] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 19117 (http)\n2026-12-10T17:33:55.856+11:00  INFO 60039 --- [review] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]\n2026-12-10T17:33:55.857+11:00  INFO 60039 --- [review] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.15]\n2026-12-10T17:33:56.355+11:00  INFO 60039 --- [review] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 7365 ms\n2026-12-10T17:33:58.883+11:00  INFO 60039 --- [review] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 19117 (http) with context path '/'\n2026-12-10T17:33:58.973+11:00  INFO 60039 --- [review] [           main] review.ReviewApplication                 : Started ReviewApplication in 15.838 seconds (process running for 22.198)\n2026-12-10T17:33:59.012+11:00  INFO 60039 --- [review] [io-19117-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'\n2026-12-10T17:33:59.012+11:00  INFO 60039 --- [review] [io-19117-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'\n2026-12-10T17:33:59.105+11:00  INFO 60039 --- [review] [io-19117-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 92 ms\n2026-12-10T17:33:59.323+11:00  INFO 60039 --- [review] [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete\n2026-12-10T17:34:01.396+11:00  INFO 60039 --- [review] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete"
+        },
+        "go": {
+          "up": true,
+          "exit": null,
+          "status": 200,
+          "body": "FromProfile, there!",
+          "x_stamp": null,
+          "refused": false,
+          "provisional_banner": true,
+          "notable": [],
+          "log_tail": "jago: PROVISIONAL BUILD: risky decisions are honoured without accepted oracle evidence\njago: review listening on [::]:19117"
+        }
+      },
+      "command-line": {
+        "java": {
+          "up": true,
+          "exit": null,
+          "status": 200,
+          "body": "FromArg, there!",
+          "x_stamp": "programmatic",
+          "refused": false,
+          "provisional_banner": false,
+          "notable": [],
+          "log_tail": "2026-12-10T17:34:10.985+11:00  INFO 67471 --- [review] [           main] review.ReviewApplication                 : No active profile set, falling back to 1 default profile: \"default\"\n2026-12-10T17:34:28.399+11:00  INFO 67471 --- [review] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 19117 (http)\n2026-12-10T17:34:28.502+11:00  INFO 67471 --- [review] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]\n2026-12-10T17:34:28.502+11:00  INFO 67471 --- [review] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.15]\n2026-12-10T17:34:28.890+11:00  INFO 67471 --- [review] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 17230 ms\n2026-12-10T17:34:33.174+11:00  INFO 67471 --- [review] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 19117 (http) with context path '/'\n2026-12-10T17:34:33.348+11:00  INFO 67471 --- [review] [           main] review.ReviewApplication                 : Started ReviewApplication in 27.291 seconds (process running for 30.816)\n2026-12-10T17:34:33.495+11:00  INFO 67471 --- [review] [io-19117-exec-2] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'\n2026-12-10T17:34:33.495+11:00  INFO 67471 --- [review] [io-19117-exec-2] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'\n2026-12-10T17:34:33.497+11:00  INFO 67471 --- [review] [io-19117-exec-2] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms\n2026-12-10T17:34:33.941+11:00  INFO 67471 --- [review] [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete\n2026-12-10T17:34:35.994+11:00  INFO 67471 --- [review] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete"
+        },
+        "go": {
+          "up": true,
+          "exit": null,
+          "status": 200,
+          "body": "FromArg, there!",
+          "x_stamp": null,
+          "refused": false,
+          "provisional_banner": true,
+          "notable": [],
+          "log_tail": "jago: PROVISIONAL BUILD: risky decisions are honoured without accepted oracle evidence\njago: review listening on [::]:19117"
+        }
+      },
+      "precedence": {
+        "java": {
+          "up": true,
+          "exit": null,
+          "status": 200,
+          "body": "FromArg, there!",
+          "x_stamp": "programmatic",
+          "refused": false,
+          "provisional_banner": false,
+          "notable": [],
+          "log_tail": "2026-12-10T17:34:52.135+11:00  INFO 75793 --- [review] [           main] review.ReviewApplication                 : The following 1 profile is active: \"extra\"\n2026-12-10T17:35:07.891+11:00  INFO 75793 --- [review] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 19117 (http)\n2026-12-10T17:35:07.928+11:00  INFO 75793 --- [review] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]\n2026-12-10T17:35:07.939+11:00  INFO 75793 --- [review] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.15]\n2026-12-10T17:35:08.560+11:00  INFO 75793 --- [review] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 15247 ms\n2026-12-10T17:35:17.070+11:00  INFO 75793 --- [review] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 19117 (http) with context path '/'\n2026-12-10T17:35:17.241+11:00  INFO 75793 --- [review] [           main] review.ReviewApplication                 : Started ReviewApplication in 33.393 seconds (process running for 40.124)\n2026-12-10T17:35:17.765+11:00  INFO 75793 --- [review] [io-19117-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'\n2026-12-10T17:35:17.766+11:00  INFO 75793 --- [review] [io-19117-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'\n2026-12-10T17:35:17.766+11:00  INFO 75793 --- [review] [io-19117-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms\n2026-12-10T17:35:19.243+11:00  INFO 75793 --- [review] [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete\n2026-12-10T17:35:19.765+11:00  INFO 75793 --- [review] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete"
+        },
+        "go": {
+          "up": true,
+          "exit": null,
+          "status": 200,
+          "body": "FromArg, there!",
+          "x_stamp": null,
+          "refused": false,
+          "provisional_banner": true,
+          "notable": [],
+          "log_tail": "jago: PROVISIONAL BUILD: risky decisions are honoured without accepted oracle evidence\njago: review listening on [::]:19117"
+        }
+      },
+      "quiet-true": {
+        "java": {
+          "up": false,
+          "exit": null,
+          "refused": false,
+          "provisional_banner": false,
+          "notable": [],
+          "log_tail": ""
+        },
+        "go": {
+          "up": false,
+          "exit": 1,
+          "refused": true,
+          "provisional_banner": true,
+          "notable": [
+            "jago: refusing to start: configuration key review.quiet is \"true\", outside the supported region; allowed: (unset), false"
+          ],
+          "log_tail": "jago: PROVISIONAL BUILD: risky decisions are honoured without accepted oracle evidence\njago: refusing to start: configuration key review.quiet is \"true\", outside the supported region; allowed: (unset), false"
+        }
+      },
+      "quiet-true-no-keys": {
+        "java": {
+          "up": false,
+          "exit": null,
+          "refused": false,
+          "provisional_banner": false,
+          "notable": [],
+          "log_tail": "\n  .   ____          _            __ _ _\n /\\\\ / ___'_ __ _ _(_)_ __  __ _ \\ \\ \\ \\\n( ( )\\___ | '_ | '_| | '_ \\/ _` | \\ \\ \\ \\\n \\\\/  ___)| |_)| | | | | || (_| |  ) ) ) )\n  '  |____| .__|_| |_|_| |_\\__, | / / / /\n =========|_|==============|___/=/_/_/_/\n\n :: Spring Boot ::                (v4.0.2)\n\n2026-12-10T17:36:40.850+11:00  INFO 92703 --- [review] [           main] review.ReviewApplication                 : Starting ReviewApplication v1.0 using Java 21.0.13.1 with PID 92703 (/Volumes/Storage/worktrees/jago-review-gen-t9/build/libs/reviewapp-1.0.jar started by marcelo in /Volumes/Storage/worktrees/jago-review-gen-t9/startup)\n2026-12-10T17:36:41.265+11:00  INFO 92703 --- [review] [           main] review.ReviewApplication                 : No active profile set, falling back to 1 default profile: \"default\""
+        },
+        "go": {
+          "up": true,
+          "exit": null,
+          "status": 200,
+          "body": "Hello, there!",
+          "x_stamp": null,
+          "refused": false,
+          "provisional_banner": true,
+          "notable": [],
+          "log_tail": "jago: PROVISIONAL BUILD: risky decisions are honoured without accepted oracle evidence\njago: review listening on [::]:19117"
+        }
+      },
+      "single-point-outside": {
+        "go": {
+          "up": false,
+          "exit": 1,
+          "refused": true,
+          "provisional_banner": true,
+          "notable": [
+            "jago: refusing to start: configuration key review.greeting is \"nope\", outside the supported region; allowed: Hello, FromEnv, FromProfile, FromArg, FromFile"
+          ],
+          "log_tail": "jago: PROVISIONAL BUILD: risky decisions are honoured without accepted oracle evidence\njago: refusing to start: configuration key review.greeting is \"nope\", outside the supported region; allowed: Hello, FromEnv, FromProfile, FromArg, FromFile"
+        }
+      },
+      "single-point-env": {
+        "go": {
+          "up": true,
+          "exit": null,
+          "status": 200,
+          "body": "FromEnv, there!",
+          "x_stamp": null,
+          "refused": false,
+          "provisional_banner": true,
+          "notable": [],
+          "log_tail": "jago: PROVISIONAL BUILD: risky decisions are honoured without accepted oracle evidence\njago: review listening on [::]:19117"
+        }
+      }
+    }
+  },
+  {
+    "name": "change-load-body",
+    "exit": 0,
+    "stderr": "",
+    "digest": "output: /Volumes/Storage/worktrees/jago-review-gen-t9/probes/change-load-body/out (digest da9beac0ff03e06acffeab65defec92d198c4fcf2202bdd7f1b349493811b5cd)",
+    "counts": {
+      "honoured_by_kind": {
+        "assertion": 1,
+        "constrain": 1,
+        "keep-on-java": 3,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "honoured": 5,
+      "risk_free": 4,
+      "voided": [],
+      "stale": [
+        "key:review.greeting"
+      ]
+    },
+    "questions": [],
+    "output_files": 186,
+    "provisional_banner": true,
+    "region_has_guard_word": false,
+    "decision_table": "| Input | Path | SHA-256 |\n|---|---|---|\n| jar | `/Volumes/Storage/worktrees/jago-review-gen-t9/variants/change-load-body-build/libs/reviewapp-1.0.jar` | `14313adc9d1f7d0d5f5120298f0166d84aa6e8a4ba5a64fc1c98e81ec7f07f06` |\n| source root | `/Volumes/Storage/worktrees/jago-review-gen-t9/variants/change-load-body/src/main/java` | `742d36aa6d37331a7e1c27fdfcd0c13416d74bfb9104e7a90646245aae3cea67` |\n| compile class path | `/Volumes/Storage/worktrees/jago-review-gen-t9/build/classpath.txt` | `afcb14dd27784d166adb2e4ac2a49a02fd2cc7ba6913f296fd378f15574e1463` |\n| decisions | `decisions.yaml` | `081b67603b1e277737c3b754a56f4e19f2197f7bf5a1122c5d9f3f9f11659b11` |\n| witness facts, default | `/Volumes/Storage/worktrees/jago-review-gen-t9/variants/change-load-body-facts/default.json` | `167f4bb130c886889ee1008e3303c9e25a912fa4bf6f0a3636f71781e96b5593` |\n| Operation | Lane | Why |\n|---|---|---|\n| `GET /extra` | java | kept on Java by decision |\n| `GET /load` | java | kept on Java by decision: first blocker jvm-primitive java/lang/Class.forName |\n| `GET /notice` | java | kept on Java by decision: first blocker framework-type org/springframework/context/MessageSource |\n| `GET /ping` | go | every unit in its closure is supported |\n| Kind | Honoured |\n|---|---|\n| assertion | 1 |\n| constrain | 1 |\n| keep-on-java | 3 |\n| lower-lane | 0 |\n| replacement | 0 |\n| **total** | 5 |\n| Key | State | Allowed | Refused | `default` |\n|---|---|---|---|---|\n| `spring.profiles.active` | constrained | `(any oth"
+  },
+  {
+    "name": "change-notice-body",
+    "exit": 3,
+    "stderr": "jago: 1 open decision points: answer them in the decisions file (the questions are in the plan): op:GET /notice",
+    "digest": "",
+    "counts": {
+      "honoured_by_kind": {
+        "assertion": 1,
+        "constrain": 1,
+        "keep-on-java": 2,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "honoured": 4,
+      "risk_free": 3,
+      "voided": [
+        "op:GET /notice"
+      ],
+      "stale": [
+        "key:review.greeting"
+      ]
+    },
+    "questions": [
+      {
+        "id": "op:GET /notice",
+        "refused": null,
+        "voided": null,
+        "fingerprint": "95bd39e611089e69ddffb40a52a490c6d9671bc237cc7bba57d5d15f8a1243f9"
+      }
+    ],
+    "output_files": 0
+  },
+  {
+    "name": "change-hidden-token",
+    "exit": 0,
+    "stderr": "",
+    "digest": "output: /Volumes/Storage/worktrees/jago-review-gen-t9/probes/change-hidden-token/out (digest 82415ce7aaeaab9f01b3172e875f39dc001d09bbada7899a690c5ccd73cc9e2b)",
+    "counts": {
+      "honoured_by_kind": {
+        "assertion": 1,
+        "constrain": 1,
+        "keep-on-java": 3,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "honoured": 5,
+      "risk_free": 4,
+      "voided": [],
+      "stale": [
+        "key:review.greeting"
+      ]
+    },
+    "questions": [],
+    "output_files": 186,
+    "provisional_banner": true,
+    "region_has_guard_word": false,
+    "decision_table": "| Input | Path | SHA-256 |\n|---|---|---|\n| jar | `/Volumes/Storage/worktrees/jago-review-gen-t9/variants/change-hidden-token-build/libs/reviewapp-1.0.jar` | `4ec11e4b64c5d77d347e686f1a2a73df5eeaa62b7d1c92117858a2d393827b8a` |\n| source root | `/Volumes/Storage/worktrees/jago-review-gen-t9/variants/change-hidden-token/src/main/java` | `680f5f1a8357077b3d4785948802a01ebce9be48f8ff292904e294f4006b7c7e` |\n| compile class path | `/Volumes/Storage/worktrees/jago-review-gen-t9/build/classpath.txt` | `afcb14dd27784d166adb2e4ac2a49a02fd2cc7ba6913f296fd378f15574e1463` |\n| decisions | `decisions.yaml` | `081b67603b1e277737c3b754a56f4e19f2197f7bf5a1122c5d9f3f9f11659b11` |\n| witness facts, default | `/Volumes/Storage/worktrees/jago-review-gen-t9/variants/change-hidden-token-facts/default.json` | `f1013ea00fd97f812c5e7f4c49b3105b2ad0120fc073701cbaba409c753c54b0` |\n| Operation | Lane | Why |\n|---|---|---|\n| `GET /extra` | java | kept on Java by decision |\n| `GET /load` | java | kept on Java by decision: first blocker jvm-primitive java/lang/Class.forName |\n| `GET /notice` | java | kept on Java by decision: first blocker framework-type org/springframework/context/MessageSource |\n| `GET /ping` | go | every unit in its closure is supported |\n| Kind | Honoured |\n|---|---|\n| assertion | 1 |\n| constrain | 1 |\n| keep-on-java | 3 |\n| lower-lane | 0 |\n| replacement | 0 |\n| **total** | 5 |\n| Key | State | Allowed | Refused | `default` |\n|---|---|---|---|---|\n| `spring.profiles.active` | constrained | "
+  },
+  {
+    "name": "change-condition-body",
+    "exit": 3,
+    "stderr": "jago: 1 open decision points: answer them in the decisions file (the questions are in the plan): condition:review.config.ShoutCondition",
+    "digest": "",
+    "counts": {
+      "honoured_by_kind": {
+        "assertion": 0,
+        "constrain": 1,
+        "keep-on-java": 3,
+        "lower-lane": 0,
+        "replacement": 0
+      },
+      "honoured": 4,
+      "risk_free": 4,
+      "voided": [
+        "condition:review.config.ShoutCondition"
+      ],
+      "stale": [
+        "key:review.greeting"
+      ]
+    },
+    "questions": [
+      {
+        "id": "condition:review.config.ShoutCondition",
+        "refused": null,
+        "voided": null,
+        "fingerprint": "07ccd151e77433ce83d2770b63ab79cb1a9ee2239606485135a0e01ae938e513"
+      }
+    ],
+    "output_files": 0
+  },
+  {
+    "name": "change-condition-comment",
+    "exit": 1,
+    "stderr": "jago: open /Volumes/Storage/worktrees/jago-review-gen-t9/probes/change-condition-comment/decisions.yaml: operation not permitted",
+    "digest": "",
+    "counts": null,
+    "questions": [],
+    "output_files": 0
+  }
+]

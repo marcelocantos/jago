@@ -1,0 +1,608 @@
+{
+  "reference_count": 502,
+  "reference_args": [
+    "--spring.docker.compose.enabled=false",
+    "--spring.sql.init.mode=never",
+    "--server.port=0",
+    "--spring.profiles.active=postgres,jdbc",
+    "--petclinic.security.enable=true"
+  ],
+  "diffs": {
+    "cache-simple": {
+      "args": [
+        "--spring.docker.compose.enabled=false",
+        "--spring.sql.init.mode=never",
+        "--server.port=0",
+        "--spring.profiles.active=postgres,jdbc",
+        "--petclinic.security.enable=true",
+        "--spring.cache.type=simple"
+      ],
+      "count": 502,
+      "only_this": [],
+      "only_reference": [],
+      "changed": []
+    },
+    "management-port": {
+      "args": [
+        "--spring.docker.compose.enabled=false",
+        "--spring.sql.init.mode=never",
+        "--server.port=0",
+        "--spring.profiles.active=postgres,jdbc",
+        "--petclinic.security.enable=true",
+        "--management.server.port=9090"
+      ],
+      "count": 493,
+      "only_this": [
+        {
+          "name": "childManagementContextInitializer",
+          "type": "org.springframework.boot.actuate.autoconfigure.web.server.ChildManagementContextInitializer",
+          "definition_class": "org.springframework.boot.actuate.autoconfigure.web.server.ManagementContextAutoConfiguration$DifferentManagementContextConfiguration",
+          "factory_bean": "",
+          "factory_method": "childManagementContextInitializer",
+          "scope": "singleton"
+        },
+        {
+          "name": "management.server-org.springframework.boot.actuate.autoconfigure.web.server.ManagementServerProperties",
+          "type": "org.springframework.boot.actuate.autoconfigure.web.server.ManagementServerProperties",
+          "definition_class": "org.springframework.boot.actuate.autoconfigure.web.server.ManagementServerProperties",
+          "factory_bean": "",
+          "factory_method": "",
+          "scope": "singleton"
+        },
+        {
+          "name": "org.springframework.boot.actuate.autoconfigure.web.server.ManagementContextAutoConfiguration$DifferentManagementContextConfiguration",
+          "type": "org.springframework.boot.actuate.autoconfigure.web.server.ManagementContextAutoConfiguration$DifferentManagementContextConfiguration",
+          "definition_class": "org.springframework.boot.actuate.autoconfigure.web.server.ManagementContextAutoConfiguration$DifferentManagementContextConfiguration",
+          "factory_bean": "",
+          "factory_method": "",
+          "scope": "singleton"
+        },
+        {
+          "name": "org.springframework.boot.tomcat.autoconfigure.actuate.web.server.TomcatServletManagementContextAutoConfiguration",
+          "type": "org.springframework.boot.tomcat.autoconfigure.actuate.web.server.TomcatServletManagementContextAutoConfiguration",
+          "definition_class": "org.springframework.boot.tomcat.autoconfigure.actuate.web.server.TomcatServletManagementContextAutoConfiguration",
+          "factory_bean": "",
+          "factory_method": "",
+          "scope": "singleton"
+        },
+        {
+          "name": "servletWebChildContextFactory",
+          "type": "org.springframework.boot.actuate.autoconfigure.web.server.ManagementContextFactory",
+          "definition_class": "org.springframework.boot.tomcat.autoconfigure.actuate.web.server.TomcatServletManagementContextAutoConfiguration",
+          "factory_bean": "",
+          "factory_method": "servletWebChildContextFactory",
+          "scope": "singleton"
+        }
+      ],
+      "only_reference": [
+        {
+          "name": "controllerEndpointHandlerMapping",
+          "type": "org.springframework.boot.webmvc.actuate.endpoint.web.ControllerEndpointHandlerMapping",
+          "definition_class": "",
+          "factory_bean": "org.springframework.boot.webmvc.autoconfigure.actuate.web.WebMvcEndpointManagementContextConfiguration",
+          "factory_method": "controllerEndpointHandlerMapping",
+          "scope": "singleton"
+        },
+        {
+          "name": "endpointJsonMapperWebMvcConfigurer",
+          "type": "org.springframework.boot.webmvc.autoconfigure.actuate.web.WebMvcEndpointManagementContextConfiguration$EndpointJsonMapperWebMvcConfigurer",
+          "definition_class": "org.springframework.boot.webmvc.autoconfigure.actuate.web.WebMvcEndpointManagementContextConfiguration",
+          "factory_bean": "",
+          "factory_method": "endpointJsonMapperWebMvcConfigurer",
+          "scope": "singleton"
+        },
+        {
+          "name": "management.endpoints.web.cors-org.springframework.boot.actuate.autoconfigure.endpoint.web.CorsEndpointProperties",
+          "type": "org.springframework.boot.actuate.autoconfigure.endpoint.web.CorsEndpointProperties",
+          "definition_class": "org.springframework.boot.actuate.autoconfigure.endpoint.web.CorsEndpointProperties",
+          "factory_bean": "",
+          "factory_method": "",
+          "scope": "singleton"
+        },
+        {
+          "name": "org.springframework.boot.actuate.autoconfigure.web.server.ManagementContextAutoConfiguration$SameManagementContextConfiguration",
+          "type": "org.springframework.boot.actuate.autoconfigure.web.server.ManagementContextAutoConfiguration$SameManagementContextConfiguration",
+          "definition_class": "org.springframework.boot.actuate.autoconfigure.web.server.ManagementContextAutoConfiguration$SameManagementContextConfiguration",
+          "factory_bean": "",
+          "factory_method": "",
+          "scope": "singleton"
+        },
+        {
+          "name": "org.springframework.boot.actuate.autoconfigure.web.server.ManagementContextAutoConfiguration$SameManagementContextConfiguration$EnableSameManagementContextConfiguration",
+          "type": "org.springframework.boot.actuate.autoconfigure.web.server.ManagementContextAutoConfiguration$SameManagementContextConfiguration$EnableSameManagementContextConfiguration",
+          "definition_class": "org.springframework.boot.actuate.autoconfigure.web.server.ManagementContextAutoConfiguration$SameManagementContextConfiguration$EnableSameManagementContextConfiguration",
+          "factory_bean": "",
+          "factory_method": "",
+          "scope": "singleton"
+        },
+        {
+          "name": "org.springframework.boot.security.autoconfigure.actuate.web.servlet.SecurityRequestMatchersManagementContextConfiguration",
+          "type": "org.springframework.boot.security.autoconfigure.actuate.web.servlet.SecurityRequestMatchersManagementContextConfiguration",
+          "definition_class": "org.springframework.boot.security.autoconfigure.actuate.web.servlet.SecurityRequestMatchersManagementContextConfiguration",
+          "factory_bean": "",
+          "factory_method": "",
+          "scope": "singleton"
+        },
+        {
+          "name": "org.springframework.boot.security.autoconfigure.actuate.web.servlet.SecurityRequestMatchersManagementContextConfiguration$MvcRequestMatcherConfiguration",
+          "type": "org.springframework.boot.security.autoconfigure.actuate.web.servlet.SecurityRequestMatchersManagementContextConfiguration$MvcRequestMatcherConfiguration",
+          "definition_class": "org.springframework.boot.security.autoconfigure.actuate.web.servlet.SecurityRequestMatchersManagementContextConfiguration$MvcRequestMatcherConfiguration",
+          "factory_bean": "",
+          "factory_method": "",
+          "scope": "singleton"
+        },
+        {
+          "name": "org.springframework.boot.servlet.autoconfigure.actuate.web.ServletEndpointManagementContextConfiguration",
+          "type": "org.springframework.boot.servlet.autoconfigure.actuate.web.ServletEndpointManagementContextConfiguration",
+          "definition_class": "org.springframework.boot.servlet.autoconfigure.actuate.web.ServletEndpointManagementContextConfiguration",
+          "factory_bean": "",
+          "factory_method": "",
+          "scope": "singleton"
+        },
+        {
+          "name": "org.springframework.boot.webmvc.autoconfigure.actuate.web.WebMvcEndpointManagementContextConfiguration",
+          "type": "org.springframework.boot.webmvc.autoconfigure.actuate.web.WebMvcEndpointManagementContextConfiguration",
+          "definition_class": "org.springframework.boot.webmvc.autoconfigure.actuate.web.WebMvcEndpointManagementContextConfiguration",
+          "factory_bean": "",
+          "factory_method": "",
+          "scope": "singleton"
+        },
+        {
+          "name": "org.springframework.boot.webmvc.autoconfigure.actuate.web.WebMvcEndpointManagementContextConfiguration$HealthConfiguration",
+          "type": "org.springframework.boot.webmvc.autoconfigure.actuate.web.WebMvcEndpointManagementContextConfiguration$HealthConfiguration",
+          "definition_class": "org.springframework.boot.webmvc.autoconfigure.actuate.web.WebMvcEndpointManagementContextConfiguration$HealthConfiguration",
+          "factory_bean": "",
+          "factory_method": "",
+          "scope": "singleton"
+        },
+        {
+          "name": "requestMatcherProvider",
+          "type": "org.springframework.boot.security.autoconfigure.actuate.web.servlet.PathPatternRequestMatcherProvider",
+          "definition_class": "",
+          "factory_bean": "org.springframework.boot.security.autoconfigure.actuate.web.servlet.SecurityRequestMatchersManagementContextConfiguration$MvcRequestMatcherConfiguration",
+          "factory_method": "requestMatcherProvider",
+          "scope": "singleton"
+        },
+        {
+          "name": "servletEndpointRegistrar",
+          "type": "org.springframework.boot.actuate.endpoint.web.ServletEndpointRegistrar",
+          "definition_class": "",
+          "factory_bean": "org.springframework.boot.webmvc.autoconfigure.actuate.web.WebMvcEndpointManagementContextConfiguration",
+          "factory_method": "servletEndpointRegistrar",
+          "scope": "singleton"
+        },
+        {
+          "name": "servletExposeExcludePropertyEndpointFilter",
+          "type": "org.springframework.boot.actuate.autoconfigure.endpoint.expose.IncludeExcludeEndpointFilter",
+          "definition_class": "",
+          "factory_bean": "org.springframework.boot.servlet.autoconfigure.actuate.web.ServletEndpointManagementContextConfiguration",
+          "factory_method": "servletExposeExcludePropertyEndpointFilter",
+          "scope": "singleton"
+        },
+        {
+          "name": "webEndpointServletHandlerMapping",
+          "type": "org.springframework.boot.webmvc.actuate.endpoint.web.WebMvcEndpointHandlerMapping",
+          "definition_class": "",
+          "factory_bean": "org.springframework.boot.webmvc.autoconfigure.actuate.web.WebMvcEndpointManagementContextConfiguration",
+          "factory_method": "webEndpointServletHandlerMapping",
+          "scope": "singleton"
+        }
+      ],
+      "changed": [
+        {
+          "name": "entityManagerFactory",
+          "reference": {
+            "type": "jdk.proxy2.$Proxy167",
+            "definition_class": "",
+            "factory_bean": "org.springframework.boot.hibernate.autoconfigure.HibernateJpaConfiguration",
+            "factory_method": "entityManagerFactory",
+            "scope": "singleton"
+          },
+          "this": {
+            "type": "jdk.proxy2.$Proxy165",
+            "definition_class": "",
+            "factory_bean": "org.springframework.boot.hibernate.autoconfigure.HibernateJpaConfiguration",
+            "factory_method": "entityManagerFactory",
+            "scope": "singleton"
+          }
+        },
+        {
+          "name": "jpaSharedEM_entityManagerFactory",
+          "reference": {
+            "type": "jdk.proxy2.$Proxy168",
+            "definition_class": "org.springframework.orm.jpa.SharedEntityManagerCreator",
+            "factory_bean": "",
+            "factory_method": "createSharedEntityManager",
+            "scope": "singleton"
+          },
+          "this": {
+            "type": "jdk.proxy2.$Proxy166",
+            "definition_class": "org.springframework.orm.jpa.SharedEntityManagerCreator",
+            "factory_bean": "",
+            "factory_method": "createSharedEntityManager",
+            "scope": "singleton"
+          }
+        }
+      ]
+    },
+    "open-in-view": {
+      "args": [
+        "--spring.docker.compose.enabled=false",
+        "--spring.sql.init.mode=never",
+        "--server.port=0",
+        "--spring.profiles.active=postgres,jdbc",
+        "--petclinic.security.enable=true",
+        "--spring.jpa.open-in-view=false"
+      ],
+      "count": 502,
+      "only_this": [],
+      "only_reference": [],
+      "changed": []
+    },
+    "open-in-view-true": {
+      "args": [
+        "--spring.docker.compose.enabled=false",
+        "--spring.sql.init.mode=never",
+        "--server.port=0",
+        "--spring.profiles.active=postgres,jdbc",
+        "--petclinic.security.enable=true",
+        "--spring.jpa.open-in-view=true"
+      ],
+      "count": 505,
+      "only_this": [
+        {
+          "name": "openEntityManagerInViewInterceptor",
+          "type": "org.springframework.orm.jpa.support.OpenEntityManagerInViewInterceptor",
+          "definition_class": "",
+          "factory_bean": "org.springframework.boot.jpa.autoconfigure.JpaBaseConfiguration$JpaWebConfiguration",
+          "factory_method": "openEntityManagerInViewInterceptor",
+          "scope": "singleton"
+        },
+        {
+          "name": "openEntityManagerInViewInterceptorConfigurer",
+          "type": "org.springframework.boot.jpa.autoconfigure.JpaBaseConfiguration$JpaWebConfiguration$1",
+          "definition_class": "",
+          "factory_bean": "org.springframework.boot.jpa.autoconfigure.JpaBaseConfiguration$JpaWebConfiguration",
+          "factory_method": "openEntityManagerInViewInterceptorConfigurer",
+          "scope": "singleton"
+        },
+        {
+          "name": "org.springframework.boot.jpa.autoconfigure.JpaBaseConfiguration$JpaWebConfiguration",
+          "type": "org.springframework.boot.jpa.autoconfigure.JpaBaseConfiguration$JpaWebConfiguration",
+          "definition_class": "org.springframework.boot.jpa.autoconfigure.JpaBaseConfiguration$JpaWebConfiguration",
+          "factory_bean": "",
+          "factory_method": "",
+          "scope": "singleton"
+        }
+      ],
+      "only_reference": [],
+      "changed": []
+    },
+    "security-off": {
+      "args": [
+        "--spring.docker.compose.enabled=false",
+        "--spring.sql.init.mode=never",
+        "--server.port=0",
+        "--spring.profiles.active=postgres,jdbc",
+        "--petclinic.security.enable=false"
+      ],
+      "count": 481,
+      "only_this": [
+        {
+          "name": "disableSecurityConfig",
+          "type": "org.springframework.samples.petclinic.security.DisableSecurityConfig",
+          "definition_class": "org.springframework.samples.petclinic.security.DisableSecurityConfig$$SpringCGLIB$$0",
+          "factory_bean": "",
+          "factory_method": "",
+          "scope": "singleton"
+        }
+      ],
+      "only_reference": [
+        {
+          "name": "_prePostMethodSecurityConfiguration",
+          "type": "org.springframework.security.config.annotation.method.configuration.PrePostMethodSecurityConfiguration",
+          "definition_class": "org.springframework.security.config.annotation.method.configuration.PrePostMethodSecurityConfiguration",
+          "factory_bean": "",
+          "factory_method": "",
+          "scope": "singleton"
+        },
+        {
+          "name": "authorizationProxyFactory",
+          "type": "org.springframework.security.authorization.method.AuthorizationAdvisorProxyFactory",
+          "definition_class": "org.springframework.security.config.annotation.method.configuration.AuthorizationProxyConfiguration",
+          "factory_bean": "",
+          "factory_method": "authorizationProxyFactory",
+          "scope": "singleton"
+        },
+        {
+          "name": "authorizeReturnObjectAdvisor",
+          "type": "org.springframework.security.config.annotation.method.configuration.MethodSecurityAdvisorRegistrar$AdvisorWrapper",
+          "definition_class": "org.springframework.security.config.annotation.method.configuration.MethodSecurityAdvisorRegistrar$AdvisorWrapper",
+          "factory_bean": "",
+          "factory_method": "of",
+          "scope": "singleton"
+        },
+        {
+          "name": "authorizeReturnObjectHintsRegistrar",
+          "type": "org.springframework.security.aot.hint.AuthorizeReturnObjectCoreHintsRegistrar",
+          "definition_class": "org.springframework.security.config.annotation.method.configuration.AuthorizationProxyConfiguration",
+          "factory_bean": "",
+          "factory_method": "authorizeReturnObjectHintsRegistrar",
+          "scope": "singleton"
+        },
+        {
+          "name": "authorizeReturnObjectMethodInterceptor",
+          "type": "org.springframework.security.authorization.method.AuthorizeReturnObjectMethodInterceptor",
+          "definition_class": "org.springframework.security.config.annotation.method.configuration.AuthorizationProxyConfiguration",
+          "factory_bean": "",
+          "factory_method": "authorizeReturnObjectMethodInterceptor",
+          "scope": "singleton"
+        },
+        {
+          "name": "basicAuthenticationConfig",
+          "type": "org.springframework.samples.petclinic.security.BasicAuthenticationConfig",
+          "definition_class": "org.springframework.samples.petclinic.security.BasicAuthenticationConfig$$SpringCGLIB$$0",
+          "factory_bean": "",
+          "factory_method": "",
+          "scope": "singleton"
+        },
+        {
+          "name": "methodAuthorizationManagerPostProcessor",
+          "type": "org.springframework.security.config.annotation.method.configuration.MethodObservationConfiguration$1",
+          "definition_class": "org.springframework.security.config.annotation.method.configuration.MethodObservationConfiguration",
+          "factory_bean": "",
+          "factory_method": "methodAuthorizationManagerPostProcessor",
+          "scope": "singleton"
+        },
+        {
+          "name": "methodResultAuthorizationManagerPostProcessor",
+          "type": "org.springframework.security.config.annotation.method.configuration.MethodObservationConfiguration$2",
+          "definition_class": "org.springframework.security.config.annotation.method.configuration.MethodObservationConfiguration",
+          "factory_bean": "",
+          "factory_method": "methodResultAuthorizationManagerPostProcessor",
+          "scope": "singleton"
+        },
+        {
+          "name": "org.springframework.security.config.annotation.method.configuration.AuthorizationProxyConfiguration",
+          "type": "org.springframework.security.config.annotation.method.configuration.AuthorizationProxyConfiguration",
+          "definition_class": "org.springframework.security.config.annotation.method.configuration.AuthorizationProxyConfiguration",
+          "factory_bean": "",
+          "factory_method": "",
+          "scope": "singleton"
+        },
+        {
+          "name": "org.springframework.security.config.annotation.method.configuration.AuthorizationProxyWebConfiguration",
+          "type": "org.springframework.security.config.annotation.method.configuration.AuthorizationProxyWebConfiguration",
+          "definition_class": "org.springframework.security.config.annotation.method.configuration.AuthorizationProxyWebConfiguration$$SpringCGLIB$$0",
+          "factory_bean": "",
+          "factory_method": "",
+          "scope": "singleton"
+        },
+        {
+          "name": "org.springframework.security.config.annotation.method.configuration.MethodObservationConfiguration",
+          "type": "org.springframework.security.config.annotation.method.configuration.MethodObservationConfiguration",
+          "definition_class": "org.springframework.security.config.annotation.method.configuration.MethodObservationConfiguration",
+          "factory_bean": "",
+          "factory_method": "",
+          "scope": "singleton"
+        },
+        {
+          "name": "passwordEncoder",
+          "type": "org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder",
+          "definition_class": "",
+          "factory_bean": "basicAuthenticationConfig",
+          "factory_method": "passwordEncoder",
+          "scope": "singleton"
+        },
+        {
+          "name": "postAuthorizeAuthorizationAdvisor",
+          "type": "org.springframework.security.config.annotation.method.configuration.MethodSecurityAdvisorRegistrar$AdvisorWrapper",
+          "definition_class": "org.springframework.security.config.annotation.method.configuration.MethodSecurityAdvisorRegistrar$AdvisorWrapper",
+          "factory_bean": "",
+          "factory_method": "of",
+          "scope": "singleton"
+        },
+        {
+          "name": "postAuthorizeAuthorizationMethodInterceptor",
+          "type": "org.springframework.security.config.annotation.method.configuration.DeferringMethodInterceptor",
+          "definition_class": "org.springframework.security.config.annotation.method.configuration.PrePostMethodSecurityConfiguration",
+          "factory_bean": "",
+          "factory_method": "postAuthorizeAuthorizationMethodInterceptor",
+          "scope": "singleton"
+        },
+        {
+          "name": "postFilterAuthorizationAdvisor",
+          "type": "org.springframework.security.config.annotation.method.configuration.MethodSecurityAdvisorRegistrar$AdvisorWrapper",
+          "definition_class": "org.springframework.security.config.annotation.method.configuration.MethodSecurityAdvisorRegistrar$AdvisorWrapper",
+          "factory_bean": "",
+          "factory_method": "of",
+          "scope": "singleton"
+        },
+        {
+          "name": "postFilterAuthorizationMethodInterceptor",
+          "type": "org.springframework.security.config.annotation.method.configuration.DeferringMethodInterceptor",
+          "definition_class": "org.springframework.security.config.annotation.method.configuration.PrePostMethodSecurityConfiguration",
+          "factory_bean": "",
+          "factory_method": "postFilterAuthorizationMethodInterceptor",
+          "scope": "singleton"
+        },
+        {
+          "name": "preAuthorizeAuthorizationAdvisor",
+          "type": "org.springframework.security.config.annotation.method.configuration.MethodSecurityAdvisorRegistrar$AdvisorWrapper",
+          "definition_class": "org.springframework.security.config.annotation.method.configuration.MethodSecurityAdvisorRegistrar$AdvisorWrapper",
+          "factory_bean": "",
+          "factory_method": "of",
+          "scope": "singleton"
+        },
+        {
+          "name": "preAuthorizeAuthorizationMethodInterceptor",
+          "type": "org.springframework.security.config.annotation.method.configuration.DeferringMethodInterceptor",
+          "definition_class": "org.springframework.security.config.annotation.method.configuration.PrePostMethodSecurityConfiguration",
+          "factory_bean": "",
+          "factory_method": "preAuthorizeAuthorizationMethodInterceptor",
+          "scope": "singleton"
+        },
+        {
+          "name": "preFilterAuthorizationAdvisor",
+          "type": "org.springframework.security.config.annotation.method.configuration.MethodSecurityAdvisorRegistrar$AdvisorWrapper",
+          "definition_class": "org.springframework.security.config.annotation.method.configuration.MethodSecurityAdvisorRegistrar$AdvisorWrapper",
+          "factory_bean": "",
+          "factory_method": "of",
+          "scope": "singleton"
+        },
+        {
+          "name": "preFilterAuthorizationMethodInterceptor",
+          "type": "org.springframework.security.config.annotation.method.configuration.DeferringMethodInterceptor",
+          "definition_class": "org.springframework.security.config.annotation.method.configuration.PrePostMethodSecurityConfiguration",
+          "factory_bean": "",
+          "factory_method": "preFilterAuthorizationMethodInterceptor",
+          "scope": "singleton"
+        },
+        {
+          "name": "prePostAuthorizeExpressionHintsRegistrar",
+          "type": "org.springframework.security.aot.hint.PrePostAuthorizeHintsRegistrar",
+          "definition_class": "org.springframework.security.config.annotation.method.configuration.PrePostMethodSecurityConfiguration",
+          "factory_bean": "",
+          "factory_method": "prePostAuthorizeExpressionHintsRegistrar",
+          "scope": "singleton"
+        },
+        {
+          "name": "webTargetVisitor",
+          "type": "org.springframework.security.config.annotation.method.configuration.AuthorizationProxyWebConfiguration$WebTargetVisitor",
+          "definition_class": "",
+          "factory_bean": "org.springframework.security.config.annotation.method.configuration.AuthorizationProxyWebConfiguration",
+          "factory_method": "webTargetVisitor",
+          "scope": "singleton"
+        }
+      ],
+      "changed": [
+        {
+          "name": "entityManagerFactory",
+          "reference": {
+            "type": "jdk.proxy2.$Proxy167",
+            "definition_class": "",
+            "factory_bean": "org.springframework.boot.hibernate.autoconfigure.HibernateJpaConfiguration",
+            "factory_method": "entityManagerFactory",
+            "scope": "singleton"
+          },
+          "this": {
+            "type": "jdk.proxy2.$Proxy165",
+            "definition_class": "",
+            "factory_bean": "org.springframework.boot.hibernate.autoconfigure.HibernateJpaConfiguration",
+            "factory_method": "entityManagerFactory",
+            "scope": "singleton"
+          }
+        },
+        {
+          "name": "filterChain",
+          "reference": {
+            "type": "org.springframework.security.web.DefaultSecurityFilterChain",
+            "definition_class": "",
+            "factory_bean": "basicAuthenticationConfig",
+            "factory_method": "filterChain",
+            "scope": "singleton"
+          },
+          "this": {
+            "type": "org.springframework.security.web.DefaultSecurityFilterChain",
+            "definition_class": "",
+            "factory_bean": "disableSecurityConfig",
+            "factory_method": "filterChain",
+            "scope": "singleton"
+          }
+        },
+        {
+          "name": "jpaSharedEM_entityManagerFactory",
+          "reference": {
+            "type": "jdk.proxy2.$Proxy168",
+            "definition_class": "org.springframework.orm.jpa.SharedEntityManagerCreator",
+            "factory_bean": "",
+            "factory_method": "createSharedEntityManager",
+            "scope": "singleton"
+          },
+          "this": {
+            "type": "jdk.proxy2.$Proxy166",
+            "definition_class": "org.springframework.orm.jpa.SharedEntityManagerCreator",
+            "factory_bean": "",
+            "factory_method": "createSharedEntityManager",
+            "scope": "singleton"
+          }
+        }
+      ]
+    },
+    "virtual-threads": {
+      "args": [
+        "--spring.docker.compose.enabled=false",
+        "--spring.sql.init.mode=never",
+        "--server.port=0",
+        "--spring.profiles.active=postgres,jdbc",
+        "--petclinic.security.enable=true",
+        "--spring.threads.virtual.enabled=true"
+      ],
+      "count": 503,
+      "only_this": [
+        {
+          "name": "tomcatVirtualThreadsProtocolHandlerCustomizer",
+          "type": "org.springframework.boot.tomcat.autoconfigure.TomcatVirtualThreadsWebServerFactoryCustomizer",
+          "definition_class": "",
+          "factory_bean": "org.springframework.boot.tomcat.autoconfigure.TomcatWebServerConfiguration",
+          "factory_method": "tomcatVirtualThreadsProtocolHandlerCustomizer",
+          "scope": "singleton"
+        }
+      ],
+      "only_reference": [],
+      "changed": [
+        {
+          "name": "applicationTaskExecutor",
+          "reference": {
+            "type": "org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor",
+            "definition_class": "",
+            "factory_bean": "org.springframework.boot.autoconfigure.task.TaskExecutorConfigurations$TaskExecutorConfiguration",
+            "factory_method": "applicationTaskExecutor",
+            "scope": "singleton"
+          },
+          "this": {
+            "type": "org.springframework.core.task.SimpleAsyncTaskExecutor",
+            "definition_class": "",
+            "factory_bean": "org.springframework.boot.autoconfigure.task.TaskExecutorConfigurations$TaskExecutorConfiguration",
+            "factory_method": "applicationTaskExecutorVirtualThreads",
+            "scope": "singleton"
+          }
+        },
+        {
+          "name": "simpleAsyncTaskExecutorBuilder",
+          "reference": {
+            "type": "org.springframework.boot.task.SimpleAsyncTaskExecutorBuilder",
+            "definition_class": "",
+            "factory_bean": "org.springframework.boot.autoconfigure.task.TaskExecutorConfigurations$SimpleAsyncTaskExecutorBuilderConfiguration",
+            "factory_method": "simpleAsyncTaskExecutorBuilder",
+            "scope": "singleton"
+          },
+          "this": {
+            "type": "org.springframework.boot.task.SimpleAsyncTaskExecutorBuilder",
+            "definition_class": "",
+            "factory_bean": "org.springframework.boot.autoconfigure.task.TaskExecutorConfigurations$SimpleAsyncTaskExecutorBuilderConfiguration",
+            "factory_method": "simpleAsyncTaskExecutorBuilderVirtualThreads",
+            "scope": "singleton"
+          }
+        },
+        {
+          "name": "simpleAsyncTaskSchedulerBuilder",
+          "reference": {
+            "type": "org.springframework.boot.task.SimpleAsyncTaskSchedulerBuilder",
+            "definition_class": "",
+            "factory_bean": "org.springframework.boot.autoconfigure.task.TaskSchedulingConfigurations$SimpleAsyncTaskSchedulerBuilderConfiguration",
+            "factory_method": "simpleAsyncTaskSchedulerBuilder",
+            "scope": "singleton"
+          },
+          "this": {
+            "type": "org.springframework.boot.task.SimpleAsyncTaskSchedulerBuilder",
+            "definition_class": "",
+            "factory_bean": "org.springframework.boot.autoconfigure.task.TaskSchedulingConfigurations$SimpleAsyncTaskSchedulerBuilderConfiguration",
+            "factory_method": "simpleAsyncTaskSchedulerBuilderVirtualThreads",
+            "scope": "singleton"
+          }
+        }
+      ]
+    }
+  }
+}

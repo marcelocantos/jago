@@ -1,0 +1,29 @@
+{
+  "baseline": {
+    "up": true,
+    "exit": null,
+    "status": 200,
+    "body": "Hello, there!",
+    "x_stamp": "programmatic",
+    "started": true,
+    "log_tail": "2026-12-10T17:42:24.978+11:00  INFO 48350 --- [review] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 388 ms\n2026-12-10T17:42:25.119+11:00  INFO 48350 --- [review] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 19119 (http) with context path '/'\n2026-12-10T17:42:25.124+11:00  INFO 48350 --- [review] [           main] review.ReviewApplication                 : Started ReviewApplication in 0.72 seconds (process running for 0.931)\n2026-12-10T17:42:25.273+11:00  INFO 48350 --- [review] [io-19119-exec-2] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'\n2026-12-10T17:42:25.273+11:00  INFO 48350 --- [review] [io-19119-exec-2] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'\n2026-12-10T17:42:25.273+11:00  INFO 48350 --- [review] [io-19119-exec-2] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms\n2026-12-10T17:42:25.294+11:00  INFO 48350 --- [review] [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete\n2026-12-10T17:42:27.317+11:00  INFO 48350 --- [review] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete"
+  },
+  "greeting-nope": {
+    "up": true,
+    "exit": null,
+    "status": 200,
+    "body": "nope, there!",
+    "x_stamp": "programmatic",
+    "started": true,
+    "log_tail": "2026-12-10T17:42:28.254+11:00  INFO 48954 --- [review] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 305 ms\n2026-12-10T17:42:28.384+11:00  INFO 48954 --- [review] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 19119 (http) with context path '/'\n2026-12-10T17:42:28.388+11:00  INFO 48954 --- [review] [           main] review.ReviewApplication                 : Started ReviewApplication in 0.614 seconds (process running for 0.805)\n2026-12-10T17:42:28.424+11:00  INFO 48954 --- [review] [io-19119-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'\n2026-12-10T17:42:28.424+11:00  INFO 48954 --- [review] [io-19119-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'\n2026-12-10T17:42:28.425+11:00  INFO 48954 --- [review] [io-19119-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms\n2026-12-10T17:42:28.449+11:00  INFO 48954 --- [review] [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete\n2026-12-10T17:42:30.467+11:00  INFO 48954 --- [review] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete"
+  },
+  "quiet-true": {
+    "up": true,
+    "exit": null,
+    "status": 200,
+    "body": "Hello, there.",
+    "x_stamp": "programmatic",
+    "started": true,
+    "log_tail": "2026-12-10T17:42:31.411+11:00  INFO 49493 --- [review] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 324 ms\n2026-12-10T17:42:31.548+11:00  INFO 49493 --- [review] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 19119 (http) with context path '/'\n2026-12-10T17:42:31.554+11:00  INFO 49493 --- [review] [           main] review.ReviewApplication                 : Started ReviewApplication in 0.642 seconds (process running for 0.831)\n2026-12-10T17:42:31.797+11:00  INFO 49493 --- [review] [io-19119-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'\n2026-12-10T17:42:31.797+11:00  INFO 49493 --- [review] [io-19119-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'\n2026-12-10T17:42:31.798+11:00  INFO 49493 --- [review] [io-19119-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms\n2026-12-10T17:42:31.817+11:00  INFO 49493 --- [review] [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete\n2026-12-10T17:42:33.840+11:00  INFO 49493 --- [review] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete"
+  }
+}

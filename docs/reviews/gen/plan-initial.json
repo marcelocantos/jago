@@ -1,0 +1,141 @@
+{
+  "operations": [
+    {
+      "name": "GET /extra",
+      "lane": "java",
+      "reason": "open question: first blocker wiring: review/web/ExtraController: needs a bean of type review.config.Extra, which no statically readable bean definition provides (it is registered programmatically)",
+      "first_blocker": "wiring: review/web/ExtraController: needs a bean of type review.config.Extra, which no statically readable bean definition provides (it is registered programmatically)",
+      "blockers": 1
+    },
+    {
+      "name": "GET /load",
+      "lane": "java",
+      "reason": "open question: first blocker jvm-primitive java/lang/Class.forName",
+      "first_blocker": "jvm-primitive java/lang/Class.forName",
+      "blockers": 1
+    },
+    {
+      "name": "GET /notice",
+      "lane": "java",
+      "reason": "open question: first blocker framework-type org/springframework/context/MessageSource",
+      "first_blocker": "framework-type org/springframework/context/MessageSource",
+      "blockers": 2
+    },
+    {
+      "name": "GET /ping",
+      "lane": "go",
+      "reason": "every unit in its closure is supported",
+      "first_blocker": null,
+      "blockers": 0
+    }
+  ],
+  "questions": [
+    {
+      "id": "condition:review.config.ShoutCondition",
+      "site": "condition class review.config.ShoutCondition, guarding review.config.ReviewConfig#exclaim",
+      "observed": {
+        "answer": "holds: true or false, for every configuration in the region",
+        "why": "@Conditional(review.config.ShoutCondition)",
+        "witness": {
+          "default": {
+            "review.config.ReviewConfig.exclaim": {
+              "bean_registered": true,
+              "in_condition_report": false
+            }
+          }
+        }
+      },
+      "permitted": [
+        "assertion",
+        "keep-on-java"
+      ],
+      "fingerprint": "23b41ef8aea52430d5f7e7a354a6aa24269dcd8d3c2e7339d1632979f0e84d8e"
+    },
+    {
+      "id": "op:GET /extra",
+      "site": "operation GET /extra (review/web/ExtraController.extra()Ljava/lang/String;)",
+      "observed": {
+        "blocker_count": 0,
+        "closes": true,
+        "closure_method": 4,
+        "first_blocker": null,
+        "later_stage_blocker": {
+          "stage": "wiring",
+          "what": "review/web/ExtraController: needs a bean of type review.config.Extra, which no statically readable bean definition provides (it is registered programmatically)",
+          "count": 1
+        }
+      },
+      "permitted": [
+        "keep-on-java",
+        "replacement",
+        "assertion",
+        "lower-lane"
+      ],
+      "fingerprint": "323b012d7afa88aadfa4d0aa96c669e79d052a851d8eafc36179d9433182b14b"
+    },
+    {
+      "id": "op:GET /load",
+      "site": "operation GET /load (review/web/LoadController.load(Ljava/lang/String;)Ljava/lang/String;)",
+      "observed": {
+        "blocker_count": 1,
+        "closes": false,
+        "closure_method": 2,
+        "first_blocker": {
+          "kind": "jvm-primitive",
+          "name": "java/lang/Class.forName",
+          "where": {
+            "class": "review/web/LoadController",
+            "member": "load(Ljava/lang/String;)Ljava/lang/String;",
+            "line": 15,
+            "pc": 8
+          }
+        }
+      },
+      "permitted": [
+        "keep-on-java",
+        "replacement",
+        "assertion",
+        "lower-lane"
+      ],
+      "fingerprint": "05264e1b833a74a7f7d00e63116f011d8d9bc78558cb98a3b6079ab3cbf1b668"
+    },
+    {
+      "id": "op:GET /notice",
+      "site": "operation GET /notice (review/web/NoticeController.notice()Ljava/lang/String;)",
+      "observed": {
+        "blocker_count": 2,
+        "closes": false,
+        "closure_method": 2,
+        "first_blocker": {
+          "kind": "framework-type",
+          "name": "org/springframework/context/MessageSource",
+          "framework": "spring-framework",
+          "where": {
+            "class": "review/web/NoticeController",
+            "member": "messages"
+          }
+        }
+      },
+      "permitted": [
+        "keep-on-java",
+        "replacement",
+        "assertion",
+        "lower-lane"
+      ],
+      "fingerprint": "efc842ce85deb45fb2eff0c4b2ad507a04104f22ac088735dfdfaa10ed2a29e7"
+    }
+  ],
+  "decisions": {
+    "honoured_by_kind": {
+      "assertion": 0,
+      "constrain": 0,
+      "keep-on-java": 0,
+      "lower-lane": 0,
+      "replacement": 0
+    },
+    "honoured": 0,
+    "risk_free": 0,
+    "voided": [],
+    "stale": []
+  }
+}

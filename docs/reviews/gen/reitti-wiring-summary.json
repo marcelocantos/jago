@@ -1,0 +1,23 @@
+{
+  "wiring_rows": 117,
+  "unique_wiring_names": 110,
+  "spring_beans": 749,
+  "wiring_names_in_spring": 102,
+  "wiring_names_absent_from_spring": [
+    "clientRegistrationRepository",
+    "inMemoryUserDetailsManager",
+    "oauth2LoginConfigurer",
+    "oidcLogoutSuccessHandler",
+    "oidcSecurityConfiguration",
+    "reactiveClientRegistrationRepository",
+    "redisConnectionFactoryVirtualThreads",
+    "spring.security.oauth2.client-org.springframework.boot.security.oauth2.client.autoconfigure.OAuth2ClientProperties"
+  ],
+  "duplicate_names": [
+    "dataSource",
+    "localeResolver",
+    "redisConnectionFactory",
+    "spring.security.oauth2.client-org.springframework.boot.security.oauth2.client.autoconfigure.OAuth2ClientProperties"
+  ],
+  "note": "jago wiring prints kind, name and source. It does not print guards and does not evaluate them, so this is a name overlap with the reference boot, not a registration-set equality."
+}

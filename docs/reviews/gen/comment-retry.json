@@ -1,0 +1,16 @@
+{
+  "name": "change-condition-comment",
+  "note": "The probe's own build failed with 'open decisions.yaml: operation not permitted'. This retry ran the same manifest after the file was readable.",
+  "exit": 0,
+  "voided": [],
+  "honoured_by_kind": {
+    "assertion": 1,
+    "constrain": 1,
+    "keep-on-java": 3,
+    "lower-lane": 0,
+    "replacement": 0
+  },
+  "questions": [],
+  "stdout": "decisions honoured: 5 (assertion 1, constrain 1, keep-on-java 3, lower-lane 0, replacement 0)",
+  "change": "A comment line inserted above 'public class ShoutCondition'. The assertion's fingerprint still matched."
+}

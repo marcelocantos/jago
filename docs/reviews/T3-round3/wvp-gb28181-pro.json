@@ -1,0 +1,12 @@
+{
+  "service": "wvp-gb28181-pro",
+  "pin": "f5c95211b6f6747656cb07aac7cafc9527513d6a",
+  "clone": "PASS",
+  "build": "PASS",
+  "jar": "PASS",
+  "dependencies": "PASS",
+  "boot": "started",
+  "ready": "FAIL",
+  "error": "ready check timed out (last HTTP 000)",
+  "remapped": {}
+}

@@ -34,17 +34,29 @@ it, the known keys are probed in kebab-case and camelCase.
 - URL `jdbc:postgresql://host[:port]/database?property=value`. Driver
   properties: `user`, `password`, `ApplicationName`, `currentSchema`,
   `options`, `sslmode`, `ssl`, `sslrootcert`, `sslcert`, `sslkey`,
-  `connectTimeout`, `stringtype`.
+  `connectTimeout`, `loginTimeout`, `stringtype`, `prepareThreshold`,
+  `preparedStatementCacheQueries`, `binaryTransfer`.
+- Every property Spring Boot binds under `spring.datasource`,
+  `spring.jdbc`, `spring.transaction`, `spring.dao`, `spring.sql.init`
+  and `spring.jpa`, every HikariConfig property and every pgjdbc driver
+  property is classified in `testdata/config/audit.yaml` as honoured
+  (with the fixtures that show it), harmless (with the reason) or
+  refused by name; `TestConfigurationAudit` holds the classification to
+  the property lists extracted from the libraries of each Boot line
+  (`testdata/config/boot-<line>.json`, written by
+  `testdata/config/extract`) and to the code. That file, not this
+  README, is the list.
 - Pool: `maximum-pool-size`, `connection-timeout`, `validation-timeout`,
   `pool-name`, `auto-commit`, `read-only`, `transaction-isolation`,
   `connection-init-sql`, `schema`, `data-source-properties.*`.
 - The session is opened as pgjdbc opens it: `client_encoding=UTF8`,
   `DateStyle=ISO`, `TimeZone` set to the service's default zone
   (`jdbc.DefaultZone`), `application_name=PostgreSQL JDBC Driver`.
-- Connections are handed out as HikariCP does: the most recently
-  returned first, a new one while the pool is below its size, then a
-  wait that ends in `SQLTransientConnectionException` with HikariCP's
-  message. A connection is given back in the pool's own state: work left
+- Connections are handed out as HikariCP's ConcurrentBag does
+  (DECISIONS D20): the calling thread's own returned connections,
+  newest first, then the pool's in creation order, a new one while the
+  pool is below its size, then a fair wait that ends in
+  `SQLTransientConnectionException` with HikariCP's message. A connection is given back in the pool's own state: work left
   uncommitted is rolled back, changed auto-commit, read-only and
   isolation are restored. A connection that raised SQL state `08xxx` (or
   one of HikariCP's other eviction states) is dropped.
@@ -62,9 +74,15 @@ it, the known keys are probed in kebab-case and camelCase.
   `SHOW TRANSACTION ISOLATION LEVEL` and set with
   `SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL`.
 - Generated keys append `\nRETURNING *` or the quoted column names.
-- A batch is sent before one `Sync` per 256 entries; on failure the
-  `BatchUpdateException` has pgjdbc's message (the failed entry with its
-  parameters as literals) and update counts.
+- A batch is sent with a `Sync` wherever pgjdbc's estimate of the
+  reply size says so (it differs between 42.7.11 and 42.7.14); on
+  failure the `BatchUpdateException` has pgjdbc's message (the failed
+  entry with its parameters as literals) and update counts, and
+  generated keys of a batch are returned as pgjdbc returns them.
+- pgjdbc's statement cache is kept per connection: after
+  `prepareThreshold` executions of one text, results come back in
+  binary form for the types pgjdbc reads in binary, and the getters
+  decode them as pgjdbc's binary getters do (DECISIONS D19).
 - Parameters carry the types pgjdbc declares: `int4`, `int8`, `int2`,
   `float4`, `float8`, `bool`, `varchar`, `numeric`, `bytea`, `uuid`,
   `date`, `time`, `timestamp`, `timestamptz`, and no type for
@@ -134,7 +152,7 @@ make and this pack does not know.
 
 Not modelled (an operation that uses one stays on Java):
 `SimpleJdbcCall` and stored procedures, `queryForRowSet`,
-`queryForStream`, `DataClassRowMapper`, the `SqlUpdate`/`MappingSqlQuery`
+`DataClassRowMapper`, the `SqlUpdate`/`MappingSqlQuery`
 object API, LOB handlers, custom `SQLExceptionTranslator`s,
 `sql-error-codes.xml`, `ArgumentPreparedStatementSetter` (reitti's
 two call sites pass an `Object[]` to `query`; `query(String, Object[],
@@ -143,29 +161,32 @@ RowMapper)` is the modelled form), and PostGIS or JTS geometry values
 `SimpleJdbcInsert`,
 `BeanPropertyRowMapper` and `OneToManyResultSetExtractor` are modelled.
 
-Accepted with no effect (pool housekeeping this pool does differently,
-or driver internals with nothing observable at this level):
-`hikari.minimum-idle`, `idle-timeout`, `max-lifetime`, `keepalive-time`,
-`leak-detection-threshold`, `initialization-fail-timeout`,
-`connection-test-query`; URL properties `loggerLevel`, `tcpKeepAlive`
-and the like. `prepareThreshold` and `binaryTransfer` are not on that
-list: they decide when getters follow a binary result (DECISIONS D3).
+Accepted with no effect, refused by name, and why: see
+`testdata/config/audit.yaml`. Among the refusals the review asked
+about: `hikari.initialization-fail-timeout` above 1 (HikariCP would
+retry the first connection for that long; 1, 0 and negative values are
+implemented), `gssEncMode=prefer` or `require` (pgjdbc would send a
+GSSENCRequest first), `assumeMinServerVersion` that is not a version,
+and a pgjdbc property spelled other than pgjdbc spells it, such as the
+lower-cased `preparethreshold` an environment variable produces for
+`data-source-properties` (pgjdbc would ignore it).
 
 Known differences from the Java stack, by design:
 
-- **No named server-side prepared statements.** The pack still sends
-  unnamed statements and reads text. After `prepareThreshold`
-  executions of the same text it formats getter results as pgjdbc does
-  once that statement would have been binary. The server log does not
-  show the difference; `jdbc/number-edges` and `jdbc/time-edges` do.
+- **No named server-side prepared statements.** The pack sends every
+  statement unnamed with a Parse; it asks for the result formats pgjdbc
+  would. The server log does not show the difference.
 - **A running statement is not cancelled at the transaction deadline.**
   The deadline is checked before each statement, as Spring does, and
   raises `TransactionTimedOutException`; pgjdbc would also cancel a
   statement that overruns it.
 - **The pool opens connections on demand** and does not retire idle
-  ones. HikariCP fills to its minimum in the background. A thread is
-  handed back a connection it returned while nobody was waiting.
-- `JdbcClient.stream()` reads all rows before returning.
+  ones. HikariCP fills to its minimum in the background.
+- `JdbcClient...stream()` and `queryForStream` hold the connection,
+  statement and result set until the stream is closed, as Spring does
+  (DECISIONS D26).
+- Geometric column types (`point`, `box`, ...) are refused by name
+  when read (DECISIONS D19).
 
 ## Evidence
 
@@ -179,23 +200,18 @@ log per connection (statement text, bind values as the server prints
 them, simple or extended protocol, errors), the final contents of every
 table, and what a second connection saw at named moments.
 
-JDBC scenarios (35): `jdbc/batch-update`, `jdbc/batch-update-failure`,
-`jdbc/bind-sql-types`, `jdbc/bind-types`, `jdbc/callbacks`,
-`jdbc/client-errors`, `jdbc/client-keys`, `jdbc/client-mapped-class`,
-`jdbc/client-query`, `jdbc/client-update`, `jdbc/custom-types`,
-`jdbc/errors`, `jdbc/execute`, `jdbc/generated-keys`,
-`jdbc/named-batch`, `jdbc/named-bean`, `jdbc/named-keys`,
-`jdbc/named-parsing`, `jdbc/named-query`, `jdbc/named-update`,
-`jdbc/query-callback-handler`, `jdbc/query-extractor`,
-`jdbc/query-for-list`, `jdbc/query-for-map`,
-`jdbc/query-for-object-mapper`, `jdbc/query-for-object-type`,
-`jdbc/query-rowmapper`, `jdbc/resultset-get-object-class`,
-`jdbc/resultset-getters`, `jdbc/resultset-navigation`, `jdbc/session`,
-`jdbc/single-column-types`, `jdbc/typed-insert-read`,
-`jdbc/update-args`, `jdbc/update-static`. The transaction scenarios
-(42) are listed in [../tx/README.md](../tx/README.md).
+JDBC scenarios: 151 `jdbc/` fixtures on each Boot line
+(`testdata/fixtures/boot-3.5/`, `boot-4.2/`; `RECORDED.txt` in each
+names the library versions, and `REFUSED.txt` lists the steps refused
+by name, all of them reads of geometric columns in
+`jdbc/r3-binary-matrix-*` and the lower-cased driver property in
+`jdbc/r3-config-keys`). The transaction scenarios (62, and the same 62
+again with JpaTransactionManager plus two of its own) are described in
+[../tx/README.md](../tx/README.md).
 
-Three of them are matrices: every `ResultSet` getter on every column
+Among them are matrices: `jdbc/r3-binary-matrix-*` (every supported
+column type, every getter, before and after the statement turns
+binary, at extreme values, DECISIONS D19), and every `ResultSet` getter on every column
 type, `getObject(column, Class)` for 19 classes on every column type,
 and `queryForObject(sql, Class)` for the same.
 

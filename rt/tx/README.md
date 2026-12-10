@@ -7,7 +7,8 @@ synchronisation state, rollback rules, `TransactionTemplate`, and the
 entry point a generated proxy for an `@Transactional` method calls. The
 resource itself is supplied by a `ResourceManager`;
 [../jdbc](../jdbc/README.md) has the one for a data source
-(`DataSourceTransactionManager` and `JdbcTransactionManager`).
+(`DataSourceTransactionManager` and `JdbcTransactionManager`) and the
+one for `JpaTransactionManager` used for JDBC work only (below).
 `rt/tx/dao` is the `DataAccessException` hierarchy
 (`org.springframework.dao`, which ships in spring-tx).
 
@@ -47,6 +48,42 @@ rollback-only, existing transactions are not validated against a
 participant's isolation and read-only attributes, no early failure on a
 rollback-only mark.
 
+## JpaTransactionManager
+
+A service with spring-boot-starter-data-jpa and an entity gets
+`JpaTransactionManager` (Boot's `HibernateJpaConfiguration`), and its
+`JdbcTemplate`, `NamedParameterJdbcTemplate` and `JdbcClient` work runs
+on the connection of the transaction's Hibernate session.
+`jdbc.NewJpaTransactionManager(dataSource, env)` reproduces that path
+(rt/jdbc/jpa.go; DECISIONS D24). Every `tx/` scenario is recorded again
+with it as `txjpa/` (testdata/fixtures-jpa/), plus `txjpa/jpa-wiring`
+(the manager's settings and the beans beside it) and
+`txjpa/jpa-synchronizations`.
+
+On the wire and in what the application sees, it is the same as
+`DataSourceTransactionManager` in the scenarios that do not touch the
+points below, and different here (each shown by the named fixtures):
+
+| Point | DataSourceTransactionManager | JpaTransactionManager |
+|---|---|---|
+| JDBC work in `afterCommit` / `afterCompletion` | runs in a new transaction committed when the connection is reset | auto-commits statement by statement: Hibernate switches auto-commit back on right after the commit or rollback (`synchronization-callbacks-use-jdbc`, `review-sync-writes-after-commit-and-completion`) |
+| a participant marked the transaction rollback-only, outer commit | rolls back at once, "Transaction rolled back because it has been marked as rollback-only" | goes through the commit path (beforeCommit and beforeCompletion callbacks run), Hibernate rolls back, "Transaction silently rolled back because..." (`inner-fails-caught`, `platform-api`, `set-rollback-only`, `template`, `review-rollback-only-unexpected`, `r2-unexpected-rollback-and-rules`, `r2-propagation-matrix-edges`) |
+| a timeout reached between statements, caught by the body | the transaction is rollback-only: UnexpectedRollbackException | the mark is on the ConnectionHolder, which JpaTransactionManager does not read: the transaction commits (`review-timeout-between-statements`) |
+| `NESTED` inside a transaction, savepoints on a status | savepoints | NestedTransactionNotSupportedException, "JpaDialect does not support savepoints - check your JPA provider's capabilities" on Spring 6; Spring 7's JpaTransactionManager does not allow nested transactions by default (`nested-*`, `savepoints`, `savepoint-failures`, `state`, `empty-transaction`, `statement-fails-caught`, `synchronization-scopes`, `review-savepoint-release-order`, `review-requires-new-in-nested-in-required`) |
+| a failed commit | `JDBC commit; ...` (JdbcTransactionManager's translation), then a rollback | `Hibernate transaction: Unable to commit against JDBC Connection; ...`, no rollback call (`commit-failure`, `r2-connection-dropped-mid-transaction`) |
+| a failed rollback | TransactionSystemException "JDBC rollback failed" | JpaSystemException "Unable to rollback against JDBC Connection" with Hibernate's TransactionException (`r2-connection-dropped-mid-transaction`) |
+| no connection available at begin | CannotCreateTransactionException "Could not open JDBC Connection for transaction" | "Could not open JPA EntityManager for transaction", caused by Hibernate's JDBCConnectionException (`pool-exhausted`) |
+| `status.flush()` | calls the synchronisations' `flush` | flushes the EntityManager only (`review-sync-ordering-and-edge`) |
+| a beforeCommit callback throws a TransactionException | the connection is reset, which commits | the session's transaction stays open and the connection stays checked out of the pool (`review-sync-writes-after-commit-and-completion`) |
+
+Refused by name: `spring.jpa.open-in-view` other than `false` (Boot's
+default for a web application, which binds an EntityManager and its
+connection to each request), `spring.jpa.hibernate.ddl-auto` other than
+`none`, and any other `spring.jpa.*` key except `show-sql`. The
+EntityManager itself (entities, JPA repositories,
+`@PersistenceContext`, JPQL, entity listeners, the second-level cache)
+has no model, so a service that uses it stays on Java.
+
 ## What is not there
 
 - A declared `timeout = 0`: `tx.Attributes` cannot express it (zero is
@@ -64,32 +101,21 @@ None of these is modelled: an operation that uses one stays on Java.
 
 ## Evidence
 
-**Measured against real Spring**: the 42 scenarios below, replayed by
-`go test ./rt/tx/...` through this pack and rt/jdbc against PostgreSQL
-in Docker and compared with what real Spring did: return values,
-exception classes and messages, the order of synchronisation callbacks,
-the thread-bound state inside each scope, and the server's statement
-log per connection, which shows when `BEGIN`, `COMMIT`, `ROLLBACK` and
-the savepoint commands reach the server and on which connection, the
-final tables, and what a second connection saw before and after.
-
-`tx/checked-exception-commits`, `tx/commit-failure`,
-`tx/connection-reuse`, `tx/empty-transaction`, `tx/error-rolls-back`,
-`tx/inner-checked-caught`, `tx/inner-fails-caught`,
-`tx/inner-fails-propagates`, `tx/isolation`, `tx/mandatory`,
-`tx/nested-commit`, `tx/nested-first-statement`,
-`tx/nested-inner-required-fails`, `tx/nested-no-outer`,
-`tx/nested-outer-fails`, `tx/nested-rollback`, `tx/never`,
-`tx/not-supported`, `tx/platform-api`, `tx/pool-exhausted`,
-`tx/read-only`, `tx/read-only-propagation`, `tx/required-commit`,
-`tx/required-joins`, `tx/required-rollback-runtime`,
-`tx/requires-new-chain`, `tx/requires-new-commits-outer-rolls-back`,
-`tx/requires-new-fails-outer-commits`, `tx/requires-new-no-outer`,
-`tx/rollback-rules`, `tx/savepoints`, `tx/set-rollback-only`,
-`tx/state`, `tx/statement-fails-caught`, `tx/supports`,
-`tx/synchronization`, `tx/synchronization-callbacks-use-jdbc`,
-`tx/synchronization-scopes`, `tx/synchronization-throws`,
-`tx/template`, `tx/threads`, `tx/timeout`.
+**Measured against real Spring**: 62 `tx/` scenarios on each Boot
+line (`testdata/fixtures/boot-3.5/` and `boot-4.2/`), and 64 `txjpa/`
+scenarios (the same 62 with JpaTransactionManager, plus
+`txjpa/jpa-wiring` and `txjpa/jpa-synchronizations`;
+`testdata/fixtures-jpa/`, recorded with Hibernate ORM 6.6.53 on Boot
+3.5 and 7.4.15 on Boot 4.2), replayed by `go test ./rt/tx/...` through
+this pack and rt/jdbc against PostgreSQL in Docker and compared with
+what real Spring did: return values, exception classes and messages,
+the order of synchronisation callbacks, the thread-bound state inside
+each scope, and the server's statement log per connection, which shows
+when `BEGIN`, `COMMIT`, `ROLLBACK` and the savepoint commands reach the
+server and on which connection, the final tables, and what a second
+connection saw before and after. `testdata/conditions/boot-<line>-jpa.json`
+is what `jago witness` recorded about the beans of the JPA recorder;
+`TestJPAWiringAgainstWitness` holds the model to it.
 
 **Sourced** (ported from Spring Framework 6.2.19, no fixture): a default
 timeout, rollback on commit failure, `InvalidTimeoutException`, the
@@ -105,7 +131,9 @@ The fixtures here are under `testdata/fixtures/boot-<line>/`.
 ## For the generator
 
 **The transaction manager** comes from rt/jdbc:
-`jdbc.NewTransactionManager(dataSource, env)` returns a `*tx.Manager`.
+`jdbc.NewTransactionManager(dataSource, env)` returns a `*tx.Manager`,
+and `jdbc.NewJpaTransactionManager(dataSource, env)` is the one a JPA
+service gets (the model's `PlatformTransactionManager` bean).
 Every Java transaction manager type a JDBC service sees
 (`PlatformTransactionManager`, `DataSourceTransactionManager`,
 `JdbcTransactionManager`) is that one Go type.

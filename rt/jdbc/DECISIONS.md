@@ -1,7 +1,8 @@
 # Judgement calls: rt/jdbc and rt/tx
 
 Calls made by the maker of these packs (Claude Fable 5.2, 10 December
-2026) without consulting anyone, for review. Each entry: the question,
+2026; D19 onwards, the round-3 rework, Claude Opus 5.5) without
+consulting anyone, for review. Each entry: the question,
 the choice, the alternatives, why, and what it costs to reverse.
 
 ## D1. Driver: pgx's wire layer, not a database driver
@@ -48,6 +49,9 @@ versus text values. The oracle's proxy sees those.
 **Reversal cost.** Low: the harness is one package.
 
 ## D3. Unnamed text on the wire; getters follow a binary result
+
+*Superseded by D19: results now travel in binary form when pgjdbc's
+would.*
 
 **Question.** pgjdbc names a statement after `prepareThreshold`
 executions (default 5) and from the next execution asks for binary
@@ -197,6 +201,9 @@ in it, so a wrong zone shows up in bind values and results.
 
 ## D12. Pool behaviour that is not reproduced
 
+*The hand-out order below is superseded by D20 (HikariCP's
+ConcurrentBag); the rest stands.*
+
 **Choice.** Connections are opened on demand and never retired when
 idle. A thread is handed back a connection it returned while nobody
 was waiting, which is HikariCP's thread-local bag; otherwise the most
@@ -275,3 +282,195 @@ is the one edit outside `rt/jdbc` and `rt/tx`. `jdbc/time-edges` pins
 the values the parser has to build.
 
 **Reversal cost.** The dates in that fixture stop being constructible.
+
+## D19. Binary results, ported from pgjdbc's binary getters
+
+**Question.** Round 2 found getters that disagree with real Spring once
+a statement passes `prepareThreshold`: D3 reformatted the server's text
+to imitate binary results and missed cases. Port pgjdbc's binary
+decoding, or refuse every getter whose binary and text results differ?
+
+**Choice.** Port. `internal/pgwire/querycache.go` keeps pgjdbc's
+statement cache state per connection (LruCache of CachedQuery,
+SimpleQuery's prepared types and described fields, the execution
+count, PgPreparedStatement.executeBatch's jump to the threshold), and
+from the execution pgjdbc would ask for binary results the pack asks
+the server for the same result format codes. `binary.go` decodes them
+as pgjdbc 42.7.11 and 42.7.14 do (ByteConverter, TimestampUtils'
+binary paths, the numeric scale each version applies, ArrayEncoding's
+text of an array, the `[B@` text of a byte array). Geometric types
+(`point`, `lseg`, `path`, `box`, `polygon`, `line`, `circle`) are
+refused by name in every mode. The statement is still sent unnamed
+with a Parse each time: the server log cannot tell, and nothing a
+service observes depends on it.
+
+**Evidence.** `jdbc/r3-binary-matrix`: every supported type × every
+getter × before and after the threshold, at extreme values, recorded on
+both lines (rt/jdbc/testdata/recorder/.../BinaryMatrix.java and
+`binary-matrix.json`), with the refused cells listed in REFUSED.txt.
+
+**Reversal cost.** Contained in `binary.go` and `querycache.go`.
+
+## D20. Pool hand-out order is HikariCP's ConcurrentBag
+
+**Question.** Round 2 showed connections handed out in an order HikariCP
+does not use, visible as which session a statement runs on (session
+settings, temporary tables, advisory locks).
+
+**Choice.** `internal/pgwire/pool.go` ports
+`com.zaxxer.hikari.util.ConcurrentBag` (HikariCP 6.3.3 and 7.1.0, the
+same algorithm): borrow scans the calling thread's list newest first,
+removing what it scans, then the shared list in creation order, then
+waits; a waiter is handed a returned connection directly; requite puts
+a returned connection on the returning thread's list (at most 16); a
+connection marked evicted is closed when returned; an idle connection
+older than HikariCP's alive-bypass window (500 ms) is validated before
+it is handed out. Fixtures `jdbc/r3-pool-*` (two threads, three
+threads, many threads, waiters, eviction and replacement,
+maximum-pool-size 1).
+
+**Not reproduced** (unchanged from D12): background fill to
+`minimum-idle`, idle retirement and `max-lifetime`.
+
+**Reversal cost.** Contained in `pool.go`.
+
+## D21. Every scenario starts from the same pool state
+
+**Question.** Hand-out order depends on which thread returned which
+connection in earlier scenarios, so a fixture recorded after one
+scenario does not replay after another.
+
+**Choice.** Before its log window opens, every scenario, on both sides,
+borrows every idle connection, resets the session state the scenarios
+change (`RESET jago.tag`, `RESET work_mem`, `DISCARD TEMP`,
+`pg_advisory_unlock_all()`), and returns them on the scenario's thread
+in the order the server started them. This is harness, not product:
+it is outside the transcript and the steps.
+
+**Reversal cost.** Re-record.
+
+## D22. Refusals are a committed ledger
+
+**Question.** A scenario step that the packs refuse by name
+(`UnsupportedOperationException` beginning `rt/jdbc:` or `rt/tx:`)
+cannot match Spring's value. Accept such steps silently, or list them?
+
+**Choice.** Each fixture directory has `REFUSED.txt`, one line per
+refused step with the refusal's text. Replay accepts a refusal only if
+it is listed, and fails on a listed line that no longer occurs.
+`JAGO_JDBC_WRITE_REFUSALS=1` rewrites the ledger, so a change in what
+is refused is a reviewed diff.
+
+## D23. `List.of` classes are masked in the comparison
+
+**Question.** `rt/java`'s `List.of` reports
+`java.util.ImmutableCollections$ListN` where the JDK reports `List12`
+(and the reverse) for some sizes. That is a defect in `rt/java`, which
+these packs do not own.
+
+**Choice.** Reported to the orchestrator, not fixed. The harness masks
+the two class names to one in both sides (`harness/fixture.go`), so the
+packs' own fixtures do not fail on it; the reviewers' tests, which do
+not use that mask, still show it.
+
+## D24. JpaTransactionManager, for JDBC work only
+
+**Question.** A service with spring-boot-starter-data-jpa and an entity
+gets JpaTransactionManager, not DataSourceTransactionManager. How much
+of it does the pack reproduce?
+
+**Choice.** The path its JDBC work takes, ported from spring-orm
+(JpaTransactionManager, HibernateJpaDialect) and Hibernate ORM 6.6
+(LogicalConnectionManagedImpl, AbstractLogicalConnectionImplementor,
+JdbcResourceLocalTransactionCoordinatorImpl, SessionImpl.close), as a
+second resource manager in `rt/jdbc/jpa.go` behind rt/tx's propagation
+algorithm (one new switch there:
+`ManagerArgs.CommitOnGlobalRollbackOnly`). Recorded on both lines by
+the JPA recorder (`rt/tx/testdata/jpa-recorder`), which runs every
+`tx/` scenario again as `txjpa/` with Hibernate on the class path and
+an `Account` entity. Where the behaviour differs from
+DataSourceTransactionManager is listed in `jpa.go` and
+`rt/tx/README.md`.
+
+A beforeCommit callback that throws a TransactionException leaves the
+Hibernate session's transaction active; Hibernate then defers closing
+the session, and the connection stays checked out with its transaction
+(and locks) open for the life of the process. The pack does the same,
+because that is what the service does; it is recorded
+(`txjpa/review-sync-writes-after-commit-and-completion`, run last on
+both sides for that reason, `Suite.RunLast`).
+
+**Refused by name.** `spring.jpa.open-in-view` other than `false`
+(Boot's default for a web application binds an EntityManager, and its
+connection, to each request); `spring.jpa.hibernate.ddl-auto` other
+than `none`; `generate-ddl` or `defer-datasource-initialization`
+true; any other `spring.jpa.*` key. EntityManager use,
+`@PersistenceContext`, JPA repositories, entity listeners and the
+second-level cache have no model, so the generator refuses them.
+
+**Reversal cost.** Contained in `jpa.go`; removing it leaves JPA
+services refused.
+
+## D25. `Optional` bean properties carry their element type
+
+**Question.** `BeanPropertyRowMapper` and `DataClassRowMapper` convert a
+column to an `Optional<T>` property through Spring's
+ObjectToOptionalConverter, which needs `T`.
+
+**Choice.** `BeanProperty.Element` names `T` (a new field: existing
+registrations still compile). A registration without it is refused by
+name when the property is `Optional`, never guessed.
+
+## D26. A JdbcClient stream holds its connection until it is closed
+
+**Question.** `JdbcClient...stream()` is lazy in Spring: the connection,
+statement and result set stay open until the stream is closed.
+
+**Choice.** The same (`template.go`, `queryForStream`): closing twice is
+harmless, an SQLException while the stream is consumed is
+InvalidResultSetAccessException, and a stream never closed keeps its
+connection (in a transaction, until the transaction ends).
+
+## D27. `Connection.close()` takes the thread
+
+**Question.** HikariCP puts a returned connection on the list of the
+thread that returns it, not the one that borrowed it (D20).
+
+**Choice.** The model maps `java/sql/Connection.close()V` to
+`CloseOn(thread)`; `Close()` (no thread) keeps the borrower's list.
+
+## D28. Configuration: honoured with a fixture, harmless with a reason, or refused
+
+**Question.** Round 2 asked for a default-deny audit of every
+configuration property the packs could meet. What counts as honoured,
+and what happens to a property that is implemented but not measured?
+
+**Choice.** `testdata/config/audit.yaml` classifies every property
+Spring Boot binds under the packs' prefixes, every HikariConfig
+property and every pgjdbc property, for both Boot lines, from lists
+extracted from the libraries (`testdata/config/extract`), and
+`TestConfigurationAudit` holds code and classification together. A
+property is honoured only with a fixture that shows its effect; one
+implemented from the source but never measured is refused, except at
+its default. That turned these into refusals: `sslrootcert`,
+`sslcert`, `sslkey`, `sslmode=verify-ca|verify-full`, `ssl=true`
+(verify-full), `hikari.validation-timeout` other than 5000,
+`hikari.initialization-fail-timeout` above 1, `gssEncMode=prefer`
+(a GSSENCRequest first), `assumeMinServerVersion` that is not a
+version, `spring.datasource.connection-fetch=lazy` (Boot 4.2), and any
+unknown `spring.dao.*` key (it was ignored). A pgjdbc property spelled
+other than pgjdbc spells it (`preparethreshold`, as an environment
+variable produces for `data-source-properties`) is refused by name,
+where pgjdbc would ignore it. `spring.datasource.hikari.jdbc-url`
+without `spring.datasource.url` is refused, as Boot fails to start
+then. `jdbc/r3-config-keys` records the honoured keys that had no
+fixture.
+
+**Harmless, by judgement.** `minimum-idle`, `idle-timeout`,
+`max-lifetime` and `keepalive-time` decide when connections are opened
+and retired, which the database sees as connection churn but no
+statement's result changes (D12); deprecated keys Boot no longer binds
+are refused rather than ignored, so a service that relies on one is
+noticed.
+
+**Reversal cost.** A refusal becomes honoured by adding a fixture.

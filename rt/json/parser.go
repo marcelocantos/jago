@@ -96,10 +96,12 @@ type parser struct {
 	rowStart int
 	limits   readLimits
 
-	cur        tokenKind
-	pending    tokenKind // the value token scanned along with a field name
-	tokRow     int
-	tokCol     int
+	cur     tokenKind
+	pending tokenKind // the value token scanned along with a field name
+	tokRow  int
+	tokCol  int
+	// offsets is set in Jackson 3 mode: errors locate by byte offset.
+	offsets    *offsets
 	nameRow    int
 	nameCol    int
 	incomplete bool // the current (or pending) string value has not been scanned
@@ -140,18 +142,27 @@ func (p *parser) top() *frame { return &p.stack[len(p.stack)-1] }
 // ---- errors
 
 func (p *parser) errCur(class, msg string) *Error {
-	return &Error{Class: class, Original: msg, Line: p.row, Column: p.pos - p.rowStart + 1}
+	return &Error{Class: class, Original: msg, Line: p.row, Column: p.pos - p.rowStart + 1, offsets: p.offsets}
 }
 
 // errPrev reports at the character just consumed (Jackson's
 // _currentLocationMinusOne).
 func (p *parser) errPrev(class, msg string) *Error {
-	return &Error{Class: class, Original: msg, Line: p.row, Column: p.pos - p.rowStart}
+	return &Error{Class: class, Original: msg, Line: p.row, Column: p.pos - p.rowStart, offsets: p.offsets}
 }
 
 // errTok reports at the start of the token being scanned.
 func (p *parser) errTok(class, msg string) *Error {
-	return &Error{Class: class, Original: msg, Line: p.tokRow, Column: p.tokCol}
+	return &Error{Class: class, Original: msg, Line: p.tokRow, Column: p.tokCol, offsets: p.offsets}
+}
+
+// markerDesc describes where an open array or object started. Jackson
+// 3 keeps no offset for it.
+func (p *parser) markerDesc(row, col int) string {
+	if p.offsets != nil {
+		return unknownOffset
+	}
+	return locationDesc(row, col)
 }
 
 // tokenLocation is JsonParser.currentTokenLocation().
@@ -282,6 +293,9 @@ func (p *parser) invalidToken(matched string) *Error {
 func (p *parser) newline() {
 	p.row++
 	p.rowStart = p.pos
+	if p.offsets != nil {
+		p.offsets.rowStarts = append(p.offsets.rowStarts, p.rowStart)
+	}
 }
 
 // skipSpace consumes white space and returns the next byte (consumed),
@@ -324,7 +338,7 @@ func (p *parser) skipWSOrEnd() (int, *Error) {
 			if f.array {
 				marker = "Array"
 			}
-			return 0, p.eof(": expected close marker for " + marker + " (start marker at " + locationDesc(f.row, f.col) + ")")
+			return 0, p.eof(": expected close marker for " + marker + " (start marker at " + p.markerDesc(f.row, f.col) + ")")
 		}
 	}
 	return c, nil
@@ -385,7 +399,7 @@ func (p *parser) mismatchedEnd(act byte, exp byte) *Error {
 		}
 		return p.errPrev(ClassParse, fmt.Sprintf("Unexpected close marker '%c': no open %s to close", act, kind))
 	}
-	return p.errPrev(ClassParse, fmt.Sprintf("Unexpected close marker '%c': expected '%c' (for %s starting at %s)", act, exp, f.typeDesc(), locationDesc(f.row, f.col)))
+	return p.errPrev(ClassParse, fmt.Sprintf("Unexpected close marker '%c': expected '%c' (for %s starting at %s)", act, exp, f.typeDesc(), p.markerDesc(f.row, f.col)))
 }
 
 // nextToken is UTF8StreamJsonParser.nextToken.

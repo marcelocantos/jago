@@ -56,6 +56,23 @@ type Error struct {
 	// JsonMappingException a reference chain wraps it in. Empty when
 	// the exception is its own root, or when Cause is.
 	RootClass, RootMessage string
+
+	// offsets is set for input read as Jackson 3 reads it: a location is
+	// then a byte offset, found from the line and column.
+	offsets *offsets
+}
+
+// offsets maps a line to the byte offset its first column has.
+type offsets struct{ rowStarts []int }
+
+// unknownOffset is how Jackson 3 prints a location it has no offset for.
+const unknownOffset = sourceDesc + "byte offset: #UNKNOWN]"
+
+func (o *offsets) desc(line, col int) string {
+	if line < 1 || line > len(o.rowStarts) || col < 1 {
+		return unknownOffset
+	}
+	return sourceDesc + "byte offset: #" + strconv.Itoa(o.rowStarts[line-1]+col-1) + "]"
 }
 
 // MostSpecific is the class and message of the innermost cause this
@@ -99,7 +116,11 @@ func (e *Error) Error() string {
 	b.WriteString(e.Suffix)
 	if e.Line > 0 {
 		b.WriteString("\n at ")
-		b.WriteString(locationDesc(e.Line, e.Column))
+		if e.offsets != nil {
+			b.WriteString(e.offsets.desc(e.Line, e.Column))
+		} else {
+			b.WriteString(locationDesc(e.Line, e.Column))
+		}
 	}
 	if len(e.Path) > 0 {
 		b.WriteString(" (through reference chain: ")

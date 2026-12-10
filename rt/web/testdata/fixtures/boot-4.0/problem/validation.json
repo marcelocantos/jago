@@ -1,0 +1,630 @@
+{
+ "recorded": {
+  "boot": "4.0.2",
+  "jackson": "3.0.4",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "problem",
+  "profiles": "problem",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.0.3",
+  "timezone": "UTC",
+  "validator": "9.0.1.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "validation.txt:4",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":\"c\",\"email\":\"a@b.co\",\"quantity\":1,\"priority\":1,\"total\":1.00,\"tags\":[\"t\"],\"first\":{\"sku\":\"s\",\"count\":1},\"accepted\":true}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"accepted\":true,\"code\":null,\"customer\":\"c\",\"discount\":0,\"email\":\"a@b.co\",\"first\":{\"count\":1,\"sku\":\"s\"},\"lines\":null,\"note\":\"ok\",\"priority\":1,\"quantity\":1,\"reference\":null,\"tags\":[\"t\"],\"total\":1.00}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:9",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Invalid request content.\",\"instance\":\"/val/order\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:14",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":\"c\",\"email\":\"a@b.co\",\"quantity\":1,\"priority\":1,\"total\":1.00,\"tags\":[\"t\"],\"first\":{\"sku\":\"s\",\"count\":1},\"accepted\":false}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Invalid request content.\",\"instance\":\"/val/order\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:19",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":\"  \",\"email\":\"a@b.co\",\"quantity\":1,\"priority\":1,\"total\":1.00,\"tags\":[\"t\"],\"first\":{\"sku\":\"s\",\"count\":1},\"accepted\":true}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Invalid request content.\",\"instance\":\"/val/order\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:24",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":\"c\",\"email\":\"bad@\",\"quantity\":1,\"priority\":1,\"total\":1.00,\"tags\":[\"t\"],\"first\":{\"sku\":\"s\",\"count\":1},\"accepted\":true}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Invalid request content.\",\"instance\":\"/val/order\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:29",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":\"c\",\"email\":\"a@b.co\",\"code\":\"x\",\"quantity\":1,\"priority\":1,\"total\":1.00,\"tags\":[\"t\"],\"first\":{\"sku\":\"s\",\"count\":1},\"accepted\":true}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Invalid request content.\",\"instance\":\"/val/order\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:34",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":\"c\",\"email\":\"a@b.co\",\"code\":\"123456789\",\"reference\":\"ab-123\",\"quantity\":1,\"priority\":1,\"total\":1.00,\"tags\":[\"t\"],\"first\":{\"sku\":\"s\",\"count\":1},\"accepted\":true}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Invalid request content.\",\"instance\":\"/val/order\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:39",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":\"c\",\"email\":\"a@b.co\",\"reference\":\"AB-123\",\"quantity\":0,\"priority\":0,\"discount\":-1,\"total\":0.001,\"tags\":[\"t\"],\"first\":{\"sku\":\"s\",\"count\":1},\"accepted\":true}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Invalid request content.\",\"instance\":\"/val/order\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:44",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":\"c\",\"email\":\"a@b.co\",\"quantity\":100,\"priority\":2147483647,\"total\":10000.00,\"tags\":[],\"first\":{\"sku\":\"s\",\"count\":1},\"accepted\":true}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Invalid request content.\",\"instance\":\"/val/order\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:49",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":\"c\",\"email\":\"a@b.co\",\"quantity\":1,\"priority\":1,\"total\":99999,\"tags\":[\"a\",\"\",\"  \",\"d\"],\"first\":{\"sku\":\"s\",\"count\":1},\"accepted\":true}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Invalid request content.\",\"instance\":\"/val/order\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:54",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":\"c\",\"email\":\"a@b.co\",\"quantity\":1,\"priority\":1,\"total\":1.00,\"tags\":[\"t\"],\"first\":{\"sku\":\" \",\"count\":0},\"lines\":[{\"sku\":\"a\",\"count\":1},{\"count\":0},{\"sku\":\"\"}],\"accepted\":true}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Invalid request content.\",\"instance\":\"/val/order\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:59",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":\"c\",\"email\":\"a@b.co\",\"quantity\":1,\"priority\":1,\"total\":1.00,\"tags\":[\"t\"],\"first\":{\"sku\":\"s\",\"count\":1},\"accepted\":true,\"note\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Invalid request content.\",\"instance\":\"/val/order\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:64",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":\"c\",\"email\":\"a@b.co\",\"quantity\":1,\"priority\":1,\"total\":1.00,\"tags\":[\"t\"],\"first\":{\"sku\":\"s\",\"count\":1},\"accepted\":true,\"note\":\"too long a note\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Invalid request content.\",\"instance\":\"/val/order\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:69",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":null,\"email\":\"\",\"quantity\":-5,\"priority\":null,\"total\":null,\"tags\":null,\"first\":null,\"lines\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Invalid request content.\",\"instance\":\"/val/order\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:74",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"quantity\":\"x\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to read request\",\"instance\":\"/val/order\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:78",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Failed to read request\",\"instance\":\"/val/order\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:81",
+    "method": "POST",
+    "path": "/val/order-validated",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":\"\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Invalid request content.\",\"instance\":\"/val/order-validated\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:86",
+    "method": "POST",
+    "path": "/val/order-unchecked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"customer\":\"\"}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"accepted\":false,\"code\":null,\"customer\":\"\",\"discount\":0,\"email\":null,\"first\":null,\"lines\":null,\"note\":\"ok\",\"priority\":null,\"quantity\":0,\"reference\":null,\"tags\":null,\"total\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:90",
+    "method": "POST",
+    "path": "/val/line",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"sku\":\"\",\"count\":0}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Invalid request content.\",\"instance\":\"/val/line\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:95",
+    "method": "POST",
+    "path": "/val/line",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"sku\":\"a\",\"count\":1}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"count\":1,\"sku\":\"a\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:99",
+    "method": "POST",
+    "path": "/val/misc",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Invalid request content.\",\"instance\":\"/val/misc\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:104",
+    "method": "POST",
+    "path": "/val/misc",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"negative\":-1,\"negativeOrZero\":0,\"past\":\"2000-01-01\",\"pastOrPresent\":\"2000-01-01T00:00:00\",\"future\":\"2999-01-01T00:00:00Z\",\"futureOrPresent\":\"2999-01-01\",\"mustBeFalse\":false,\"attributes\":{\"a\":\"b\"},\"sized\":{\"a\":\"b\"},\"text\":\"t\",\"above\":10.01,\"decimalMin\":5,\"longMax\":5,\"array\":[\"a\",\"b\"]}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "valid"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:109",
+    "method": "POST",
+    "path": "/val/misc",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"negative\":0,\"negativeOrZero\":0.5,\"past\":\"2999-01-01\",\"pastOrPresent\":\"2999-01-01T00:00:00\",\"future\":\"2000-01-01T00:00:00Z\",\"futureOrPresent\":\"2000-01-01\",\"mustBeFalse\":true,\"mustBeNull\":\"x\",\"attributes\":{},\"sized\":{\"a\":\"1\",\"b\":\"2\",\"c\":\"3\"},\"text\":\"\",\"above\":10,\"decimalMin\":4.99,\"longMax\":6,\"array\":[\"a\"]}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Invalid request content.\",\"instance\":\"/val/misc\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:114",
+    "method": "POST",
+    "path": "/val/misc",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"negative\":1,\"negativeOrZero\":-0.0,\"attributes\":{\"k\":\"v\"},\"sized\":{},\"text\":\" \",\"above\":10.0,\"decimalMin\":5.00,\"longMax\":-9223372036854775808,\"array\":[]}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/problem+json"
+     ]
+    },
+    "body": "{\"detail\":\"Invalid request content.\",\"instance\":\"/val/misc\",\"status\":400,\"title\":\"Bad Request\"}"
+   }
+  }
+ ]
+}

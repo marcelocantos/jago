@@ -29,12 +29,15 @@ func (m *Mapper) Read(t *Type, data []byte) (v any, err error) {
 		return nil, ErrEncoding
 	}
 	r := &reader{m: m, p: newParser(data, m.limits)}
+	if m.cfg.ByteOffsetLocations {
+		r.p.offsets = &offsets{rowStarts: []int{r.p.rowStart}}
+	}
 	tok, perr := r.p.nextToken()
 	if perr != nil {
 		return nil, perr
 	}
 	if tok == tkNone {
-		return nil, &Error{Class: ClassMismatched, Original: "No content to map due to end-of-input", Line: 1, TargetType: t.Java}
+		return nil, &Error{Class: ClassMismatched, Original: "No content to map due to end-of-input", Line: 1, TargetType: t.Java, offsets: r.p.offsets}
 	}
 	var rerr *Error
 	if tok == tkNull {
@@ -44,6 +47,16 @@ func (m *Mapper) Read(t *Type, data []byte) (v any, err error) {
 	}
 	if rerr != nil {
 		return nil, rerr
+	}
+	if m.cfg.FailOnTrailingTokens {
+		tok, perr := r.p.nextToken()
+		if perr != nil {
+			return nil, perr
+		}
+		if tok != tkNone {
+			return nil, r.at(&Error{Class: ClassMismatched, TargetType: t.Java, Original: fmt.Sprintf(
+				"Trailing token (`JsonToken.%s`) found after value (bound as `%s`): not allowed as per `DeserializationFeature.FAIL_ON_TRAILING_TOKENS`", tok, t.Java)})
+		}
 	}
 	return v, nil
 }
@@ -61,6 +74,7 @@ type reader struct {
 
 func (r *reader) at(e *Error) *Error {
 	e.Line, e.Column = r.p.tokenLocation()
+	e.offsets = r.p.offsets
 	return e
 }
 
@@ -527,6 +541,10 @@ func (r *reader) readFloating(t *Type) (any, *Error) {
 		text = s
 	default:
 		return nil, r.unexpectedToken(t)
+	}
+	if r.m.cfg.Jackson == 3 && text == "+INF" {
+		// Jackson 3 no longer takes the signed short form.
+		text = "+INF "
 	}
 	switch text {
 	case "Infinity", "INF", "+Infinity", "+INF":

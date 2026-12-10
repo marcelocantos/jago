@@ -93,6 +93,7 @@ func TestFixtures(t *testing.T) {
 			}
 			files, _ := filepath.Glob(filepath.Join(dir, "*.json"))
 			total, refused := 0, 0
+			gaps := &messageGaps{line: filepath.Base(filepath.Dir(dir)), profile: filepath.Base(dir), jackson3: built.Config.Jackson == 3, found: map[string]bool{}}
 			for _, file := range files {
 				if filepath.Base(file) == "witness-json.json" {
 					continue
@@ -108,18 +109,20 @@ func TestFixtures(t *testing.T) {
 				for i := range f.Cases {
 					c := &f.Cases[i]
 					total++
-					if replay(t, mapper, built, c) {
+					if replay(t, mapper, built, c, gaps) {
 						refused++
 					}
 				}
 			}
-			t.Logf("%d cases, of which %d are of types the pack refuses by name", total, refused)
+			gaps.check(t)
+			t.Logf("%d cases, of which %d are of types the pack refuses by name and %d fail with a message this pack words as Jackson 2 does",
+				total, refused, len(gaps.found))
 		})
 	}
 }
 
 // replay runs one case and reports whether its type is refused.
-func replay(t *testing.T, mapper *json.Mapper, built *witness.Built, c *fixtureCase) (refused bool) {
+func replay(t *testing.T, mapper *json.Mapper, built *witness.Built, c *fixtureCase, gaps *messageGaps) (refused bool) {
 	typ := built.Types[c.Type]
 	if typ == nil {
 		t.Errorf("%s: type %s is not in the witness dump", c.ID, c.Type)
@@ -133,7 +136,10 @@ func replay(t *testing.T, mapper *json.Mapper, built *witness.Built, c *fixtureC
 	v, err := mapper.Read(typ, in)
 	var unsupported *witness.Unsupported
 	if errors.As(err, &unsupported) {
-		if !strings.HasPrefix(c.Type, "recorder.json.Unsupported$") {
+		// On Jackson 3 a map keyed by an enum is an EnumMap, which this
+		// pack does not build: such types are refused there.
+		enumMap := gaps.jackson3 && strings.Contains(err.Error(), "EnumMapDeserializer")
+		if !strings.HasPrefix(c.Type, "recorder.json.Unsupported$") && !enumMap {
 			fail("refused: %v", err)
 		}
 		return true
@@ -161,16 +167,29 @@ func replay(t *testing.T, mapper *json.Mapper, built *witness.Built, c *fixtureC
 		if c.Read.Exception != wantSpring {
 			fail("Spring raises %s; this maps to %s", c.Read.Exception, wantSpring)
 		}
-		if c.Read.Cause != nil && *c.Read.Cause != jerr.Class {
-			fail("exception class\n   got %s\n  want %s", jerr.Class, *c.Read.Cause)
+		// The wording: Jackson's class and message, and Spring's message
+		// built from it. On the Jackson 3 line these are compared against
+		// a committed list of the cases known to differ.
+		wording := fail
+		if gaps.jackson3 {
+			differs := false
+			wording = func(string, ...any) { differs = true }
+			defer func() {
+				if differs {
+					gaps.found[c.ID] = true
+				}
+			}()
+		}
+		if c.Read.Cause != nil && jackson2Exception(*c.Read.Cause) != jerr.Class {
+			wording("exception class\n   got %s\n  want %s", jerr.Class, *c.Read.Cause)
 		}
 		if !jerr.Definition() {
 			if got := "JSON parse error: " + jerr.Original; got != c.Read.Message {
-				fail("Spring's message\n   got %q\n  want %q", got, c.Read.Message)
+				wording("Spring's message\n   got %q\n  want %q", got, c.Read.Message)
 			}
 		}
 		if c.Read.CauseMessage != nil && jerr.Error() != *c.Read.CauseMessage {
-			fail("Jackson's message\n   got %q\n  want %q", jerr.Error(), *c.Read.CauseMessage)
+			wording("Jackson's message\n   got %q\n  want %q", jerr.Error(), *c.Read.CauseMessage)
 		}
 		return false
 	}
@@ -207,4 +226,93 @@ func deref(s *string) string {
 		return ""
 	}
 	return *s
+}
+
+// jackson2Exception names a Jackson 3 exception class as Jackson 2
+// names it: json.Error.Class is the Jackson 2 vocabulary on both lines.
+func jackson2Exception(class string) string {
+	switch class {
+	case "tools.jackson.core.exc.StreamReadException":
+		return json.ClassParse
+	case "tools.jackson.core.exc.UnexpectedEndOfInputException":
+		return json.ClassEOF
+	case "tools.jackson.databind.DatabindException":
+		return json.ClassMapping
+	}
+	if rest, ok := strings.CutPrefix(class, "tools.jackson."); ok {
+		return "com.fasterxml.jackson." + rest
+	}
+	return class
+}
+
+// messageGaps holds the cases of one profile whose failure this pack
+// words differently from the recording. Jackson 3 reworded many of its
+// messages; rt/json words them as Jackson 2 does. What is accepted,
+// what is rejected and what is written are compared on both lines;
+// the wording on Jackson 3 is a declared gap, kept as a ratchet in
+// testdata/jackson3-wording.txt: a case that starts to differ, or stops
+// differing, fails the test until the list is changed on purpose
+// (JAGO_UPDATE_WORDING=1 rewrites it).
+type messageGaps struct {
+	line, profile string
+	jackson3      bool
+	found         map[string]bool
+}
+
+const wordingFile = "testdata/jackson3-wording.txt"
+
+func (g *messageGaps) key(id string) string { return g.line + "/" + g.profile + " " + id }
+
+var wordingUpdates = map[string][]string{}
+
+func (g *messageGaps) check(t *testing.T) {
+	if !g.jackson3 {
+		return
+	}
+	var found []string
+	for id := range g.found {
+		found = append(found, g.key(id))
+	}
+	sort.Strings(found)
+	if os.Getenv("JAGO_UPDATE_WORDING") != "" {
+		wordingUpdates[g.line+"/"+g.profile] = found
+		return
+	}
+	known := map[string]bool{}
+	data, _ := os.ReadFile(wordingFile)
+	prefix := g.line + "/" + g.profile + " "
+	for _, line := range strings.Split(string(data), "\n") {
+		if strings.HasPrefix(line, prefix) {
+			known[line] = true
+		}
+	}
+	for _, k := range found {
+		if !known[k] {
+			t.Errorf("%s: the wording differs from Jackson 3's and the case is not in %s", k, wordingFile)
+		}
+		delete(known, k)
+	}
+	for k := range known {
+		t.Errorf("%s: listed in %s, but the wording now agrees: remove it from the list", k, wordingFile)
+	}
+}
+
+// TestMain writes the wording list when asked to.
+func TestMain(m *testing.M) {
+	code := m.Run()
+	if os.Getenv("JAGO_UPDATE_WORDING") != "" && len(wordingUpdates) > 0 {
+		var all []string
+		for _, lines := range wordingUpdates {
+			all = append(all, lines...)
+		}
+		sort.Strings(all)
+		head := "# Cases recorded on the Jackson 3 line whose failure rt/json words as Jackson 2 does\n" +
+			"# (the exception class or the message text differs; that the input is rejected agrees).\n" +
+			"# Maintained by: JAGO_UPDATE_WORDING=1 go test ./rt/json/ -run TestFixtures\n"
+		if err := os.WriteFile(wordingFile, []byte(head+strings.Join(all, "\n")+"\n"), 0o644); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			code = 1
+		}
+	}
+	os.Exit(code)
 }

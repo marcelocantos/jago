@@ -41,7 +41,7 @@ func formatOffset(off int) string {
 
 // formatStdDate is Jackson's StdDateFormat: yyyy-MM-dd'T'HH:mm:ss.SSSXXX
 // in the given zone, with the offset written as +00:00 even for UTC.
-func formatStdDate(millis int64, loc *time.Location) string {
+func formatStdDate(millis int64, loc *time.Location, zeroAsZ bool) string {
 	sec := floorDiv(millis, 1000)
 	ms := int(floorMod(millis, 1000))
 	off := legacyOffsetAt(loc, sec)
@@ -60,6 +60,11 @@ func formatStdDate(millis int64, loc *time.Location) string {
 		fmt.Fprintf(&b, "%04d", y)
 	}
 	fmt.Fprintf(&b, "-%02d-%02dT%02d:%02d:%02d.%03d", dt.Month, dt.Day, dt.Hour, dt.Minute, dt.Second, ms)
+	if off == 0 && zeroAsZ {
+		// Jackson 3's StdDateFormat.
+		b.WriteByte('Z')
+		return b.String()
+	}
 	sign := byte('+')
 	if off < 0 {
 		sign = '-'
@@ -526,7 +531,7 @@ func (w *writer) temporal(t *Type, v any, f *Format) error {
 		case m.dateFormat != nil:
 			return text(formatSimpleDate(m.dateFormat, millis, m.zone))
 		default:
-			w.quoted(formatStdDate(millis, m.zone))
+			w.quoted(formatStdDate(millis, m.zone, m.cfg.Jackson == 3))
 		}
 	case KindDuration:
 		d := jdk.Duration.Parts(v)
@@ -1001,6 +1006,11 @@ func (r *reader) readInstantLike(t *Type, formatter *Formatter, f *Format) (any,
 	}
 	fromDecimal := func(d Decimal) (any, *Error) {
 		sec, nanos := secondsAndNanos(d)
+		if m.cfg.Jackson == 3 && nanos < 0 {
+			// Jackson 3 takes the fraction of a negative timestamp as a
+			// positive adjustment: -1.5 is half a second before the epoch.
+			nanos = -nanos
+		}
 		return fromEpoch(normInstant(sec, nanos))
 	}
 	switch p.cur {

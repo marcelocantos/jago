@@ -37,6 +37,22 @@ type Config struct {
 	IndentOutput                     bool
 	OrderMapEntriesByKeys            bool
 	FailOnEmptyBeans                 bool
+	// Jackson is the Jackson line reproduced where the two differ in
+	// behaviour rather than configuration: 0 or 2 for Jackson 2, 3 for
+	// Jackson 3 (which writes a zero offset of a java.util.Date as Z,
+	// refuses "+INF", and reads a negative fractional timestamp its
+	// own way).
+	Jackson int
+	// CombineSurrogates is JsonWriteFeature.COMBINE_UNICODE_SURROGATES_IN_UTF8:
+	// a supplementary character is written as its UTF-8 bytes instead
+	// of two \uXXXX escapes.
+	CombineSurrogates bool
+	// ByteOffsetLocations is set for Jackson 3, which locates an error
+	// by byte offset where Jackson 2 gives a line and a column.
+	ByteOffsetLocations bool
+	// MaxNestingDepth is StreamReadConstraints.getMaxNestingDepth();
+	// zero means Jackson 2's default, 1000.
+	MaxNestingDepth int
 	// JsonGenerator.Feature
 	WriteBigDecimalAsPlain bool
 
@@ -119,8 +135,6 @@ func NewMapper(cfg *Config) (*Mapper, error) {
 		{!cfg.WriteDatesWithContextTimeZone, "SerializationFeature.WRITE_DATES_WITH_CONTEXT_TIME_ZONE disabled"},
 		{!cfg.WriteDateTimestampsAsNanoseconds, "SerializationFeature.WRITE_DATE_TIMESTAMPS_AS_NANOSECONDS disabled"},
 		{!cfg.ReadDateTimestampsAsNanoseconds, "DeserializationFeature.READ_DATE_TIMESTAMPS_AS_NANOSECONDS disabled"},
-		{!cfg.FailOnEmptyBeans, "SerializationFeature.FAIL_ON_EMPTY_BEANS disabled"},
-		{cfg.FailOnTrailingTokens, "DeserializationFeature.FAIL_ON_TRAILING_TOKENS"},
 		{cfg.FailOnIgnoredProperties, "DeserializationFeature.FAIL_ON_IGNORED_PROPERTIES"},
 		{cfg.FailOnNullCreatorProperties, "DeserializationFeature.FAIL_ON_NULL_CREATOR_PROPERTIES"},
 		{cfg.FailOnMissingCreatorProperties, "DeserializationFeature.FAIL_ON_MISSING_CREATOR_PROPERTIES"},
@@ -138,6 +152,9 @@ func NewMapper(cfg *Config) (*Mapper, error) {
 		}
 	}
 	m := &Mapper{cfg: *cfg, jdk: cfg.JDK, byGo: map[reflect.Type]*Type{}, limits: defaultLimits}
+	if cfg.MaxNestingDepth > 0 {
+		m.limits.maxDepth = cfg.MaxNestingDepth
+	}
 	zone := cfg.TimeZone
 	if zone == "" {
 		zone = "UTC"

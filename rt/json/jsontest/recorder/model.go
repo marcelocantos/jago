@@ -374,7 +374,15 @@ func enum(goType any, constants map[string]any, factory func(string) any) *witne
 func Accessors() *witness.Accessors {
 	return &witness.Accessors{
 		Beans: map[string]*witness.BeanAccessors{
-			"recorder.web.Address":                jt.Bean[Address](nil, nil),
+			// Jackson 3 finds the constructor's parameter names and builds
+			// an Address through it; Jackson 2 uses the setters.
+			"recorder.web.Address": jt.Bean[Address](nil, &witness.BeanAccessors{
+				Creators: map[string]func([]any) any{
+					"constructor:(java.lang.String,java.lang.String,java.lang.String)": func(a []any) any {
+						return &Address{Street: jt.Str(a[0]), City: jt.Str(a[1]), Postcode: jt.Str(a[2])}
+					},
+				},
+			}),
 			"recorder.web.Person":                 jt.Bean[Person](nil, nil),
 			"recorder.web.ValidatedOrder$Line":    jt.Bean[Line](nil, nil),
 			"recorder.web.ValidatedOrder":         jt.Bean(func(o *ValidatedOrder) { o.Note = "ok" }, nil),
@@ -435,7 +443,7 @@ func Accessors() *witness.Accessors {
 			"recorder.json.Unsupported$CustomSer":      jt.Bean[CustomSer](nil, nil),
 			"recorder.json.Unsupported$NoCreator":      jt.Bean[NoCreator](nil, nil),
 			"recorder.json.Unsupported$Empty":          jt.Bean[Empty](nil, nil),
-			"recorder.json.Unsupported$GetterOnlyList": jt.Bean[GetterOnlyList](nil, nil),
+			"recorder.json.Unsupported$GetterOnlyList": jt.Bean(func(g *GetterOnlyList) { g.Items = jt.List() }, nil),
 		},
 		Enums: map[string]*witness.EnumAccessors{
 			"recorder.web.Color":  enum(ColorRED, map[string]any{"RED": ColorRED, "GREEN": ColorGREEN, "BLUE": ColorBLUE}, nil),

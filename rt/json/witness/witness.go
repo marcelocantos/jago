@@ -19,6 +19,7 @@ import (
 	"fmt"
 	"os"
 	"reflect"
+	"regexp"
 	"sort"
 	"strings"
 
@@ -36,9 +37,13 @@ type Dump struct {
 
 // Mapper is the ObjectMapper's configuration: every feature by name.
 type Mapper struct {
-	Serialization           map[string]bool `json:"serialization"`
-	Deserialization         map[string]bool `json:"deserialization"`
-	MapperFeatures          map[string]bool `json:"mapperFeatures"`
+	Serialization   map[string]bool `json:"serialization"`
+	Deserialization map[string]bool `json:"deserialization"`
+	MapperFeatures  map[string]bool `json:"mapperFeatures"`
+	// DateTime and EnumFeatures are Jackson 3's DateTimeFeature and
+	// EnumFeature; absent from a Jackson 2 dump.
+	DateTime                map[string]bool `json:"dateTime"`
+	EnumFeatures            map[string]bool `json:"enumFeatures"`
 	Generator               map[string]bool `json:"generator"`
 	Parser                  map[string]bool `json:"parser"`
 	TimeZone                string          `json:"timeZone"`
@@ -257,6 +262,14 @@ func Load(path string) (*Dump, error) {
 	if err := json.Unmarshal(data, d); err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
+	if strings.HasPrefix(d.Jackson, "3.") {
+		// Jackson 3 renamed its packages and some classes; the rest of
+		// this package knows them by their Jackson 2 names.
+		d = &Dump{}
+		if err := json.Unmarshal(jackson3Class.ReplaceAllFunc(data, jackson2Name), d); err != nil {
+			return nil, fmt.Errorf("%s: %w", path, err)
+		}
+	}
 	if d.Format != 1 {
 		return nil, fmt.Errorf("%s: witness dump format %d is not supported (want 1)", path, d.Format)
 	}
@@ -376,14 +389,66 @@ var introspectionOnly = map[string]bool{
 	"USE_FAST_DOUBLE_PARSER": true, "USE_FAST_BIG_NUMBER_PARSER": true, "USE_FAST_DOUBLE_WRITER": true, "CLEAR_CURRENT_TOKEN_ON_CLOSE": true,
 }
 
+// jackson3Class finds a Jackson 3 class name in a dump's JSON text.
+var jackson3Class = regexp.MustCompile(`"tools\.jackson\.[A-Za-z0-9_.$]+"`)
+
+// renamed3 are the Jackson 3 classes whose Jackson 2 counterpart is
+// not found by the package rules of jackson2Name.
+var renamed3 = map[string]string{
+	"tools.jackson.databind.ser.UnrolledBeanSerializer":                jacksonSer + "BeanSerializer",
+	"tools.jackson.databind.ser.bean.UnwrappingBeanPropertyWriter":     jacksonSer + "impl.UnwrappingBeanPropertyWriter",
+	"tools.jackson.databind.ser.jdk.StringArraySerializer":             jacksonSer + "impl.StringArraySerializer",
+	"tools.jackson.databind.ser.jdk.StringCollectionSerializer":        jacksonSer + "impl.StringCollectionSerializer",
+	"tools.jackson.databind.ser.jdk.JavaUtilDateSerializer":            jacksonSer + "std.DateSerializer",
+	"tools.jackson.databind.deser.jdk.JavaUtilDateDeserializer":        jacksonDeser + "std.DateDeserializers$DateDeserializer",
+	"tools.jackson.databind.ser.jackson.JsonValueSerializer":           jacksonSer + "std.JsonValueSerializer",
+	"tools.jackson.databind.ext.jdk8.Jdk8OptionalSerializer":           "com.fasterxml.jackson.datatype.jdk8.OptionalSerializer",
+	"tools.jackson.databind.ext.jdk8.Jdk8OptionalDeserializer":         "com.fasterxml.jackson.datatype.jdk8.OptionalDeserializer",
+	"tools.jackson.databind.deser.bean.BeanDeserializer":               jacksonDeser + "BeanDeserializer",
+	"tools.jackson.databind.deser.bean.BeanDeserializerBase":           jacksonDeser + "BeanDeserializerBase",
+	"tools.jackson.databind.deser.jackson.JsonNodeDeserializer":        jacksonDeser + "std.JsonNodeDeserializer",
+	"tools.jackson.databind.deser.jackson.JacksonDeserializers":        jacksonDeser + "std.JacksonDeserializers",
+	"tools.jackson.databind.ser.jackson.JacksonSerializableSerializer": jacksonSer + "std.SerializableSerializer",
+}
+
+// jackson2Name turns a quoted Jackson 3 class name into the Jackson 2
+// name of the same class. A class without a counterpart keeps a name
+// nothing here recognises, so the type that needs it is refused.
+func jackson2Name(quoted []byte) []byte {
+	name := string(quoted[1 : len(quoted)-1])
+	if to, ok := renamed3[name]; ok {
+		return []byte(`"` + to + `"`)
+	}
+	for _, rule := range [][2]string{
+		{"tools.jackson.databind.ext.javatime.", "com.fasterxml.jackson.datatype.jsr310."},
+		{"tools.jackson.databind.ser.jdk.", jacksonSer + "std."},
+		{"tools.jackson.databind.deser.jdk.", jacksonDeser + "std."},
+		{"tools.jackson.", "com.fasterxml.jackson."},
+	} {
+		if rest, ok := strings.CutPrefix(name, rule[0]); ok {
+			name = rule[1] + rest
+			break
+		}
+	}
+	for _, r := range [][2]string{
+		{".JDKKeyDeserializer", ".StdKeyDeserializer"}, {".JDKKeySerializers", ".StdKeySerializers"},
+		{".JDKArraySerializers", ".StdArraySerializers"},
+	} {
+		name = strings.Replace(name, r[0], r[1], 1)
+	}
+	return []byte(`"` + name + `"`)
+}
+
+type featureGroup struct {
+	name     string
+	got      map[string]bool
+	defaults map[string]bool
+	set      map[string]*bool
+}
+
 func config(m *Mapper, jdk *rt.JDK) (*rt.Config, error) {
 	cfg := rt.BootDefaults(jdk)
-	type group struct {
-		name     string
-		got      map[string]bool
-		defaults map[string]bool
-		set      map[string]*bool
-	}
+	type group = featureGroup
 	groups := []group{
 		{"SerializationFeature", m.Serialization, bootSerialization, map[string]*bool{
 			"WRITE_DATES_AS_TIMESTAMPS":            &cfg.WriteDatesAsTimestamps,
@@ -421,6 +486,11 @@ func config(m *Mapper, jdk *rt.JDK) (*rt.Config, error) {
 		}},
 		{"JsonParser.Feature", m.Parser, bootParser, map[string]*bool{}},
 	}
+	if m.DateTime != nil {
+		groups = config3(m, cfg)
+		cfg.ByteOffsetLocations = true
+		cfg.Jackson = 3
+	}
 	for _, g := range groups {
 		names := make([]string, 0, len(g.got))
 		for n := range g.got {
@@ -445,6 +515,15 @@ func config(m *Mapper, jdk *rt.JDK) (*rt.Config, error) {
 			}
 		}
 	}
+	if m.DateTime == nil {
+		// Recorded for Jackson 3 only, whose messages differ.
+		if cfg.FailOnTrailingTokens {
+			return nil, fmt.Errorf("json: not implemented: DeserializationFeature.FAIL_ON_TRAILING_TOKENS on Jackson 2")
+		}
+		if !cfg.FailOnEmptyBeans {
+			return nil, fmt.Errorf("json: not implemented: SerializationFeature.FAIL_ON_EMPTY_BEANS disabled on Jackson 2")
+		}
+	}
 	cfg.TimeZone = m.TimeZone
 	cfg.ExplicitTimeZone = m.ExplicitTimeZone
 	switch m.DateFormat.Class {
@@ -463,12 +542,64 @@ func config(m *Mapper, jdk *rt.JDK) (*rt.Config, error) {
 	}
 	cfg.DefaultContent = inc
 	want := map[string]int{"maxNestingDepth": 1000, "maxNumberLength": 1000, "maxStringLength": 20000000, "maxNameLength": 50000, "maxDocumentLength": -1}
+	if depth, ok := m.ReadConstraints["maxNestingDepth"]; ok {
+		// Jackson 2 allows 1000 levels by default, Jackson 3 half that.
+		cfg.MaxNestingDepth = depth
+		want["maxNestingDepth"] = depth
+	}
 	for k, v := range m.ReadConstraints {
 		if w, ok := want[k]; !ok || w != v {
 			return nil, fmt.Errorf("json: not implemented: StreamReadConstraints.%s = %d", k, v)
 		}
 	}
 	return cfg, nil
+}
+
+// config3 is the feature layout of a Jackson 3 dump: the same
+// settings, under the enums Jackson 3 moved them to.
+func config3(m *Mapper, cfg *rt.Config) []featureGroup {
+	return []featureGroup{
+		{"SerializationFeature", m.Serialization, boot4Serialization, map[string]*bool{
+			"INDENT_OUTPUT":             &cfg.IndentOutput,
+			"ORDER_MAP_ENTRIES_BY_KEYS": &cfg.OrderMapEntriesByKeys,
+			"FAIL_ON_EMPTY_BEANS":       &cfg.FailOnEmptyBeans,
+		}},
+		{"DeserializationFeature", m.Deserialization, boot4Deserialization, map[string]*bool{
+			"FAIL_ON_UNKNOWN_PROPERTIES":         &cfg.FailOnUnknownProperties,
+			"FAIL_ON_NULL_FOR_PRIMITIVES":        &cfg.FailOnNullForPrimitives,
+			"FAIL_ON_TRAILING_TOKENS":            &cfg.FailOnTrailingTokens,
+			"FAIL_ON_IGNORED_PROPERTIES":         &cfg.FailOnIgnoredProperties,
+			"FAIL_ON_NULL_CREATOR_PROPERTIES":    &cfg.FailOnNullCreatorProperties,
+			"FAIL_ON_MISSING_CREATOR_PROPERTIES": &cfg.FailOnMissingCreatorProperties,
+			"ACCEPT_SINGLE_VALUE_AS_ARRAY":       &cfg.AcceptSingleValueAsArray,
+			"ACCEPT_FLOAT_AS_INT":                &cfg.AcceptFloatAsInt,
+			"ACCEPT_EMPTY_STRING_AS_NULL_OBJECT": &cfg.AcceptEmptyStringAsNullObject,
+			"USE_BIG_DECIMAL_FOR_FLOATS":         &cfg.UseBigDecimalForFloats,
+			"USE_BIG_INTEGER_FOR_INTS":           &cfg.UseBigIntegerForInts,
+			"USE_LONG_FOR_INTS":                  &cfg.UseLongForInts,
+		}},
+		{"MapperFeature", m.MapperFeatures, boot4MapperFeatures, map[string]*bool{
+			"ALLOW_COERCION_OF_SCALARS": &cfg.AllowCoercionOfScalars,
+		}},
+		{"DateTimeFeature", m.DateTime, boot4DateTime, map[string]*bool{
+			"WRITE_DATES_AS_TIMESTAMPS":            &cfg.WriteDatesAsTimestamps,
+			"WRITE_DURATIONS_AS_TIMESTAMPS":        &cfg.WriteDurationsAsTimestamps,
+			"WRITE_DATE_TIMESTAMPS_AS_NANOSECONDS": &cfg.WriteDateTimestampsAsNanoseconds,
+			"WRITE_DATES_WITH_ZONE_ID":             &cfg.WriteDatesWithZoneID,
+			"WRITE_DATES_WITH_CONTEXT_TIME_ZONE":   &cfg.WriteDatesWithContextTimeZone,
+			"ADJUST_DATES_TO_CONTEXT_TIME_ZONE":    &cfg.AdjustDatesToContextTimeZone,
+			"READ_DATE_TIMESTAMPS_AS_NANOSECONDS":  &cfg.ReadDateTimestampsAsNanoseconds,
+		}},
+		{"EnumFeature", m.EnumFeatures, boot4Enum, map[string]*bool{
+			"FAIL_ON_NUMBERS_FOR_ENUMS":        &cfg.FailOnNumbersForEnums,
+			"READ_UNKNOWN_ENUM_VALUES_AS_NULL": &cfg.ReadUnknownEnumValuesAsNull,
+		}},
+		{"StreamWriteFeature", m.Generator, boot4Generator, map[string]*bool{
+			"WRITE_BIGDECIMAL_AS_PLAIN":          &cfg.WriteBigDecimalAsPlain,
+			"COMBINE_UNICODE_SURROGATES_IN_UTF8": &cfg.CombineSurrogates,
+		}},
+		{"StreamReadFeature", m.Parser, boot4Parser, map[string]*bool{}},
+	}
 }
 
 func include(name string) (rt.Include, error) {

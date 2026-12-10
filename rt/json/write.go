@@ -106,7 +106,7 @@ func (w *writer) quoted(s string) {
 			continue
 		}
 		r, n := utf8.DecodeRuneInString(s[i:])
-		if r >= 0x10000 {
+		if r >= 0x10000 && !w.m.cfg.CombineSurrogates {
 			r -= 0x10000
 			b = escapeUnit(b, 0xD800+(r>>10))
 			b = escapeUnit(b, 0xDC00+(r&0x3FF))

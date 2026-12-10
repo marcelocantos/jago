@@ -174,16 +174,11 @@ func (b *EntityBuilder) CacheControl(value string) *EntityBuilder {
 	return b
 }
 
-// ETag is BodyBuilder.eTag: a value without quotes gets them.
+// ETag is BodyBuilder.eTag: HttpHeaders.setETag, which quotes a value that
+// is not quoted (ETag.quoteETagIfNecessary).
 func (b *EntityBuilder) ETag(tag string) *EntityBuilder {
 	if tag != NullString {
-		if !strings.HasPrefix(tag, "\"") && !strings.HasPrefix(tag, "W/\"") {
-			tag = "\"" + tag
-		}
-		if !strings.HasSuffix(tag, "\"") {
-			tag += "\""
-		}
-		b.headers.Set("ETag", tag)
+		b.headers.Set("ETag", quoteETagIfNecessary(tag))
 	}
 	return b
 }

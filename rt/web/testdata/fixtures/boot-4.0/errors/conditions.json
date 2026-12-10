@@ -28,6 +28,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "get"
    }
   },
@@ -47,6 +49,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "post"
    }
   },
@@ -66,6 +70,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 12,
     "body": "put-or-patch"
    }
   },
@@ -85,6 +91,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 12,
     "body": "put-or-patch"
    }
   },
@@ -98,13 +106,14 @@
     "status": 405,
     "headers": {
      "Allow": [
-      "PUT, PATCH, GET, POST"
+      "PUT, PATCH, POST, GET"
      ],
      "Content-Type": [
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:06.129Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"exception\":\"org.springframework.web.HttpRequestMethodNotSupportedException\",\"message\":\"Method 'DELETE' is not supported.\",\"path\":\"/routing/method\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.054Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"exception\":\"org.springframework.web.HttpRequestMethodNotSupportedException\",\"message\":\"Method 'DELETE' is not supported.\",\"path\":\"/routing/method\"}"
    }
   },
   {
@@ -123,6 +132,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": ""
    }
   },
@@ -139,12 +150,13 @@
       ""
      ],
      "Allow": [
-      "PUT,PATCH,GET,HEAD,POST,OPTIONS"
+      "PUT,PATCH,POST,GET,HEAD,OPTIONS"
      ],
      "Content-Length": [
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -164,7 +176,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:06.248Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"message\":\"TRACE method is not allowed\",\"path\":\"/routing/method\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.056Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"message\":\"TRACE method is not allowed\",\"path\":\"/routing/method\"}"
    }
   },
   {
@@ -183,6 +196,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "any"
    }
   },
@@ -202,6 +217,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "any"
    }
   },
@@ -221,6 +238,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "any"
    }
   },
@@ -240,6 +259,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": ""
    }
   },
@@ -262,6 +283,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -274,6 +296,7 @@
    "response": {
     "status": 200,
     "headers": {},
+    "framing": "close",
     "body": ""
    }
   },
@@ -293,6 +316,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 16,
     "body": "get-for-headonly"
    }
   },
@@ -306,13 +331,14 @@
     "status": 405,
     "headers": {
      "Allow": [
-      "HEAD, GET"
+      "GET, HEAD"
      ],
      "Content-Type": [
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:06.289Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"exception\":\"org.springframework.web.HttpRequestMethodNotSupportedException\",\"message\":\"Method 'POST' is not supported.\",\"path\":\"/routing/headonly\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.059Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"exception\":\"org.springframework.web.HttpRequestMethodNotSupportedException\",\"message\":\"Method 'POST' is not supported.\",\"path\":\"/routing/headonly\"}"
    }
   },
   {
@@ -328,12 +354,13 @@
       ""
      ],
      "Allow": [
-      "HEAD,GET,OPTIONS"
+      "GET,HEAD,OPTIONS"
      ],
      "Content-Length": [
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -353,6 +380,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": ""
    }
   },
@@ -375,6 +404,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -394,7 +424,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:06.294Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"exception\":\"org.springframework.web.HttpRequestMethodNotSupportedException\",\"message\":\"Method 'POST' is not supported.\",\"path\":\"/routing/literal\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.063Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"exception\":\"org.springframework.web.HttpRequestMethodNotSupportedException\",\"message\":\"Method 'POST' is not supported.\",\"path\":\"/routing/literal\"}"
    }
   },
   {
@@ -413,7 +444,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:06.296Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"exception\":\"org.springframework.web.HttpRequestMethodNotSupportedException\",\"message\":\"Method 'PUT' is not supported.\",\"path\":\"/routing/items/5\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.064Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"exception\":\"org.springframework.web.HttpRequestMethodNotSupportedException\",\"message\":\"Method 'PUT' is not supported.\",\"path\":\"/routing/items/5\"}"
    }
   },
   {
@@ -429,7 +461,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:06.298Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource routing/nope.\",\"path\":\"/routing/nope\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.065Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource routing/nope.\",\"path\":\"/routing/nope\"}"
    }
   },
   {
@@ -451,6 +484,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -470,6 +504,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": "no-mode"
    }
   },
@@ -489,6 +525,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "a"
    }
   },
@@ -508,6 +546,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "b"
    }
   },
@@ -527,6 +567,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": "b-extra"
    }
   },
@@ -546,6 +588,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": "b-extra"
    }
   },
@@ -562,7 +606,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:06.316Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.UnsatisfiedServletRequestParameterException\",\"message\":\"Invalid request parameters.\",\"path\":\"/routing/params\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.069Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.UnsatisfiedServletRequestParameterException\",\"message\":\"Invalid request parameters.\",\"path\":\"/routing/params\"}"
    }
   },
   {
@@ -578,7 +623,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:06.319Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.UnsatisfiedServletRequestParameterException\",\"message\":\"Invalid request parameters.\",\"path\":\"/routing/params\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.071Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.UnsatisfiedServletRequestParameterException\",\"message\":\"Invalid request parameters.\",\"path\":\"/routing/params\"}"
    }
   },
   {
@@ -597,6 +643,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "a"
    }
   },
@@ -616,6 +664,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": "no-mode"
    }
   },
@@ -635,7 +685,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:06.388Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"exception\":\"org.springframework.web.HttpRequestMethodNotSupportedException\",\"message\":\"Method 'POST' is not supported.\",\"path\":\"/routing/params\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.072Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"exception\":\"org.springframework.web.HttpRequestMethodNotSupportedException\",\"message\":\"Method 'POST' is not supported.\",\"path\":\"/routing/params\"}"
    }
   },
   {
@@ -654,6 +705,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "not-x"
    }
   },
@@ -673,6 +726,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "not-x"
    }
   },
@@ -689,7 +744,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:06.428Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.UnsatisfiedServletRequestParameterException\",\"message\":\"Invalid request parameters.\",\"path\":\"/routing/params2\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.075Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.UnsatisfiedServletRequestParameterException\",\"message\":\"Invalid request parameters.\",\"path\":\"/routing/params2\"}"
    }
   },
   {
@@ -705,7 +761,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:06.431Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource routing/headers.\",\"path\":\"/routing/headers\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.078Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource routing/headers.\",\"path\":\"/routing/headers\"}"
    }
   },
   {
@@ -730,6 +787,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "v1"
    }
   },
@@ -755,6 +814,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "v2"
    }
   },
@@ -777,7 +838,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:06.444Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource routing/headers.\",\"path\":\"/routing/headers\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.083Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource routing/headers.\",\"path\":\"/routing/headers\"}"
    }
   },
   {
@@ -802,6 +864,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "v1"
    }
   },
@@ -831,6 +895,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 13,
     "body": "api-and-extra"
    }
   },
@@ -860,6 +926,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 13,
     "body": "api-and-extra"
    }
   },
@@ -879,6 +947,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 11,
     "body": "not-blocked"
    }
   },
@@ -901,7 +971,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:06.458Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource routing/headers2.\",\"path\":\"/routing/headers2\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.088Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource routing/headers2.\",\"path\":\"/routing/headers2\"}"
    }
   },
   {
@@ -927,6 +998,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 6,
     "body": "json:2"
    }
   },
@@ -953,6 +1026,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 6,
     "body": "json:2"
    }
   },
@@ -979,6 +1054,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 6,
     "body": "text:5"
    }
   },
@@ -999,13 +1076,14 @@
     "status": 415,
     "headers": {
      "Accept": [
-      "text/plain, application/json"
+      "application/json, text/plain"
      ],
      "Content-Type": [
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:06.534Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'application/xml' is not supported.\",\"path\":\"/routing/consumes\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.092Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'application/xml' is not supported.\",\"path\":\"/routing/consumes\"}"
    }
   },
   {
@@ -1019,13 +1097,14 @@
     "status": 415,
     "headers": {
      "Accept": [
-      "text/plain, application/json"
+      "application/json, text/plain"
      ],
      "Content-Type": [
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:06.545Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'null' is not supported.\",\"path\":\"/routing/consumes\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.093Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'null' is not supported.\",\"path\":\"/routing/consumes\"}"
    }
   },
   {
@@ -1038,13 +1117,14 @@
     "status": 415,
     "headers": {
      "Accept": [
-      "text/plain, application/json"
+      "application/json, text/plain"
      ],
      "Content-Type": [
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:06.557Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'null' is not supported.\",\"path\":\"/routing/consumes\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.094Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'null' is not supported.\",\"path\":\"/routing/consumes\"}"
    }
   },
   {
@@ -1064,13 +1144,14 @@
     "status": 415,
     "headers": {
      "Accept": [
-      "text/plain, application/json"
+      "application/json, text/plain"
      ],
      "Content-Type": [
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:06.559Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Could not parse Content-Type.\",\"path\":\"/routing/consumes\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.094Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Could not parse Content-Type.\",\"path\":\"/routing/consumes\"}"
    }
   },
   {
@@ -1096,6 +1177,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 6,
     "body": "json:2"
    }
   },
@@ -1122,6 +1205,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 9,
     "body": "anytext:3"
    }
   },
@@ -1148,7 +1233,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:06.565Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'application/json' is not supported.\",\"path\":\"/routing/consumes-any-text\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.096Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'application/json' is not supported.\",\"path\":\"/routing/consumes-any-text\"}"
    }
   },
   {
@@ -1174,6 +1260,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 8,
     "body": "not-text"
    }
   },
@@ -1197,7 +1285,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:06.616Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'text/plain' is not supported.\",\"path\":\"/routing/consumes-not\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.100Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'text/plain' is not supported.\",\"path\":\"/routing/consumes-not\"}"
    }
   },
   {
@@ -1216,6 +1305,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 8,
     "body": "not-text"
    }
   },
@@ -1232,6 +1323,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"kind\":\"json\"}"
    }
   },
@@ -1254,6 +1346,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"kind\":\"json\"}"
    }
   },
@@ -1279,6 +1372,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "text"
    }
   },
@@ -1304,6 +1399,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "text"
    }
   },
@@ -1326,6 +1423,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"kind\":\"json\"}"
    }
   },
@@ -1351,6 +1449,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -1373,6 +1472,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"kind\":\"json\"}"
    }
   },
@@ -1398,6 +1498,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "text"
    }
   },
@@ -1420,6 +1522,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"kind\":\"json\"}"
    }
   },
@@ -1442,6 +1545,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"kind\":\"json\"}"
    }
   },
@@ -1467,6 +1571,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -1498,7 +1603,9 @@
       "text/html;charset=UTF-8"
      ]
     },
-    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 00:45:06 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003cdiv\u003eAcceptable representations: [text/plain, application/json].\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+    "framing": "length",
+    "contentLength": 350,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:17:26 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003cdiv\u003eAcceptable representations: [text/plain, application/json].\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   },
   {
@@ -1517,6 +1624,8 @@
       "text/csv;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 8,
     "body": "a,b\n1,2\n"
    }
   },
@@ -1542,6 +1651,8 @@
       "text/csv;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 8,
     "body": "a,b\n1,2\n"
    }
   },
@@ -1567,7 +1678,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:06.640Z\",\"status\":406,\"error\":\"Not Acceptable\",\"exception\":\"org.springframework.web.HttpMediaTypeNotAcceptableException\",\"message\":\"Acceptable representations: [text/csv].\",\"path\":\"/routing/produces-csv\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.118Z\",\"status\":406,\"error\":\"Not Acceptable\",\"exception\":\"org.springframework.web.HttpMediaTypeNotAcceptableException\",\"message\":\"Acceptable representations: [text/csv].\",\"path\":\"/routing/produces-csv\"}"
    }
   },
   {
@@ -1592,6 +1704,8 @@
       "text/csv;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 8,
     "body": "a,b\n1,2\n"
    }
   }

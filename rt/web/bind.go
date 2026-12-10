@@ -5,11 +5,10 @@ package web
 
 import (
 	"fmt"
-	"math"
-	"math/big"
 	"net/http"
 	"strconv"
 	"strings"
+	"unicode/utf16"
 
 	"github.com/marcelocantos/jago/rt/json"
 )
@@ -41,6 +40,11 @@ type Converter struct {
 	// Editor marks a type with a default property editor: when the
 	// conversion fails the client sees the editor's exception message.
 	Editor bool
+	// Service, when set, is the conversion service's own attempt: Convert
+	// then also holds the fallback editor's leniency (a text of nothing but
+	// whitespace is null), which a conversion of one element of an array does
+	// not have.
+	Service func(text string) (v any, null bool, fail *string)
 	// Convert converts one value. null reports a conversion to null
 	// (an empty string, for most types); fail is the failure, with the
 	// editor's message when the type has one.
@@ -57,16 +61,6 @@ func failure(format string, args ...any) *string {
 	return &s
 }
 
-// trimAllWhitespace is StringUtils.trimAllWhitespace.
-func trimAllWhitespace(s string) string {
-	return strings.Map(func(r rune) rune {
-		if r == ' ' || (r >= '\t' && r <= '\r') || (r >= 0x1C && r <= 0x1F) {
-			return -1
-		}
-		return r
-	}, s)
-}
-
 func isHexNumber(s string) bool {
 	if strings.HasPrefix(s, "-") {
 		s = s[1:]
@@ -77,54 +71,37 @@ func isHexNumber(s string) bool {
 func forInput(s string) *string { return failure("For input string: \"%s\"", s) }
 
 // parseInteger is NumberUtils.parseNumber for the integral types: the
-// value, or the NumberFormatException message.
+// value, or the NumberFormatException message (numparse.go).
 func parseInteger(text string, bits int) (int64, *string) {
-	s := trimAllWhitespace(text)
-	if isHexNumber(s) {
-		neg := strings.HasPrefix(s, "-")
-		rest := strings.TrimPrefix(s, "-")
-		rest = strings.TrimPrefix(strings.TrimPrefix(strings.TrimPrefix(rest, "0x"), "0X"), "#")
-		if rest == "" {
-			return 0, failure("Zero length string")
-		}
-		if strings.HasPrefix(rest, "-") || strings.HasPrefix(rest, "+") {
-			return 0, failure("Sign character in wrong position")
-		}
-		v, err := strconv.ParseInt(rest, 16, 64)
-		if neg {
-			v = -v
-		}
-		lo, hi := int64(-1)<<(bits-1), int64(1)<<(bits-1)-1
-		if err != nil || v < lo || v > hi {
-			return 0, failure("For input string: \"%s\" under radix 16", rest)
-		}
-		return v, nil
-	}
-	body := strings.TrimLeft(s, "+-")
-	valid := body != "" && len(s)-len(body) <= 1
-	for i := 0; valid && i < len(body); i++ {
-		valid = body[i] >= '0' && body[i] <= '9'
-	}
-	if !valid {
-		return 0, forInput(s)
-	}
-	v, err := strconv.ParseInt(s, 10, 64)
-	switch {
-	case bits == 64 && err != nil:
-		return 0, forInput(s)
-	case bits == 32 && (err != nil || v < math.MinInt32 || v > math.MaxInt32):
-		return 0, forInput(s)
-	case bits < 32 && (err != nil || v < -1<<(bits-1) || v > 1<<(bits-1)-1):
-		// Short.parseShort and Byte.parseByte parse an int, then check the range.
-		if err != nil || v < math.MinInt32 || v > math.MaxInt32 {
-			return 0, forInput(s)
-		}
-		return 0, failure("Value out of range. Value:\"%s\" Radix:10", s)
+	v, msg := parseNumberInteger(text, bits)
+	if msg != "" {
+		return 0, &msg
 	}
 	return v, nil
 }
 
+// lenient adds the leniency of the fallback property editor: when the
+// conversion service fails, the default editors (CustomNumberEditor,
+// UUIDEditor, an enum's trimmed empty name) read a text of nothing but
+// whitespace as null, unless the parameter is primitive.
+func lenient(c *Converter, primitive bool) *Converter {
+	service := c.Convert
+	c.Service = service
+	c.Convert = func(text string) (any, bool, *string) {
+		v, null, fail := service(text)
+		if fail != nil && !primitive && !hasText(text) {
+			return nil, true, nil
+		}
+		return v, null, fail
+	}
+	return c
+}
+
 func integer(bits int, primitive bool, make func(int64) any) *Converter {
+	return lenient(integerService(bits, primitive, make), primitive)
+}
+
+func integerService(bits int, primitive bool, make func(int64) any) *Converter {
 	return &Converter{Primitive: primitive, Editor: true, Convert: func(text string) (any, bool, *string) {
 		if text == "" {
 			if primitive {
@@ -141,6 +118,10 @@ func integer(bits int, primitive bool, make func(int64) any) *Converter {
 }
 
 func floating(bits int, primitive bool, make func(float64) any) *Converter {
+	return lenient(floatingService(bits, primitive, make), primitive)
+}
+
+func floatingService(bits int, primitive bool, make func(float64) any) *Converter {
 	return &Converter{Primitive: primitive, Editor: true, Convert: func(text string) (any, bool, *string) {
 		if text == "" {
 			if primitive {
@@ -162,7 +143,7 @@ func floating(bits int, primitive bool, make func(float64) any) *Converter {
 
 func boolean(primitive bool) *Converter {
 	return &Converter{Primitive: primitive, Editor: true, Convert: func(text string) (any, bool, *string) {
-		switch strings.ToLower(strings.TrimSpace(text)) {
+		switch strings.ToLower(javaTrim(text)) {
 		case "true", "on", "yes", "1":
 			return box(true, primitive), false, nil
 		case "false", "off", "no", "0":
@@ -259,12 +240,16 @@ func bigDecimalError(s string) string {
 
 // BigDecimal converts to java.math.BigDecimal.
 func BigDecimal(jdk *json.JDK) *Converter {
+	return lenient(bigDecimalService(jdk), false)
+}
+
+func bigDecimalService(jdk *json.JDK) *Converter {
 	return &Converter{Editor: true, Convert: func(text string) (any, bool, *string) {
 		if text == "" {
 			return nil, true, nil
 		}
 		s := trimAllWhitespace(text)
-		d, ok := json.ParseDecimal(s)
+		d, ok := json.ParseDecimal(asciiDigits(s))
 		if !ok {
 			return nil, false, failure("%s", bigDecimalError(s))
 		}
@@ -274,60 +259,66 @@ func BigDecimal(jdk *json.JDK) *Converter {
 
 // BigInteger converts to java.math.BigInteger.
 func BigInteger(jdk *json.JDK) *Converter {
+	return lenient(bigIntegerService(jdk), false)
+}
+
+func bigIntegerService(jdk *json.JDK) *Converter {
 	return &Converter{Editor: true, Convert: func(text string) (any, bool, *string) {
 		if text == "" {
 			return nil, true, nil
 		}
-		s := trimAllWhitespace(text)
-		v, ok := new(big.Int).SetString(strings.TrimPrefix(s, "+"), 10)
-		if !ok || s == "" {
-			if s == "" {
-				return nil, false, failure("Zero length BigInteger")
-			}
-			return nil, false, forInput(s)
+		v, msg := parseJavaBigInteger(trimAllWhitespace(text))
+		if msg != "" {
+			return nil, false, &msg
 		}
 		return jdk.BigInteger.Make(v), false, nil
 	}}
 }
 
-// parseUUID is java.util.UUID.fromString, with its messages.
+// parseUUID is java.util.UUID.fromString (JDK 21): the five dash-separated
+// groups read by Long.parseLong over a range, with its messages.
 func parseUUID(name string) ([16]byte, *string) {
 	var u [16]byte
-	invalid := failure("Invalid UUID string: %s", name)
-	if len(name) > 36 {
+	if len(utf16.Encode([]rune(name))) > 36 {
 		return u, failure("UUID string too large")
 	}
-	parts := strings.Split(name, "-")
-	if len(parts) != 5 {
+	invalid := failure("Invalid UUID string: %s", name)
+	dashes := make([]int, 0, 5)
+	from := 0
+	for k := 0; k < 5; k++ {
+		i := strings.IndexByte(name[from:], '-')
+		if i < 0 {
+			break
+		}
+		dashes = append(dashes, from+i)
+		from += i + 1
+	}
+	if len(dashes) < 4 || len(dashes) >= 5 {
 		return u, invalid
 	}
+	parts := []string{name[:dashes[0]], name[dashes[0]+1 : dashes[1]], name[dashes[1]+1 : dashes[2]], name[dashes[2]+1 : dashes[3]], name[dashes[3]+1:]}
 	widths := []int{4, 2, 2, 2, 6}
 	pos := 0
+	var vals [5]int64
 	for i, part := range parts {
-		if part == "" {
-			return u, failure("")
+		v, fail := parseLongRange(part, 16)
+		if fail != nil {
+			return u, fail
 		}
-		v, err := strconv.ParseUint(part, 16, 64)
-		if err != nil {
-			if strings.HasPrefix(part, "+") {
-				if v2, err2 := strconv.ParseUint(part[1:], 16, 64); err2 == nil {
-					v, err = v2, nil
-				}
-			}
-			if err != nil {
-				for j := 0; j < len(part); j++ {
-					if _, ok := unhex(part[j]); !ok && !(j == 0 && (part[j] == '+' || part[j] == '-')) {
-						return u, failure("Error at index %d in: \"%s\"", j, part)
-					}
-				}
-				return u, forInput(part)
-			}
+		if i == 0 {
+			v &= 0xffffffff
 		}
-		for k := widths[i] - 1; k >= 0; k-- {
-			u[pos+k] = byte(v)
-			v >>= 8
-		}
-		pos += widths[i]
+		vals[i] = v
+	}
+	// mostSigBits = (v0 << 32) | ((v1 & 0xffff) << 16) | (v2 & 0xffff);
+	// leastSigBits = ((v3 & 0xffff) << 48) | (v4 & 0xffffffffffff).
+	most := vals[0]<<32 | (vals[1]&0xffff)<<16 | vals[2]&0xffff
+	least := (vals[3]&0xffff)<<48 | vals[4]&0xffffffffffff
+	_ = widths
+	_ = pos
+	for k := 0; k < 8; k++ {
+		u[k] = byte(most >> (56 - 8*k))
+		u[8+k] = byte(least >> (56 - 8*k))
 	}
 	return u, nil
 }
@@ -335,10 +326,10 @@ func parseUUID(name string) ([16]byte, *string) {
 // UUID converts to java.util.UUID.
 func UUID(jdk *json.JDK) *Converter {
 	return &Converter{Editor: true, Convert: func(text string) (any, bool, *string) {
-		if strings.TrimSpace(text) == "" {
+		if !hasText(text) {
 			return nil, true, nil
 		}
-		u, fail := parseUUID(strings.TrimSpace(text))
+		u, fail := parseUUID(javaTrim(text))
 		if fail != nil {
 			return nil, false, fail
 		}
@@ -348,11 +339,15 @@ func UUID(jdk *json.JDK) *Converter {
 
 // Enum converts to an enum constant by name.
 func Enum(constants map[string]any) *Converter {
+	return lenient(enumService(constants), false)
+}
+
+func enumService(constants map[string]any) *Converter {
 	return &Converter{Convert: func(text string) (any, bool, *string) {
 		if text == "" {
 			return nil, true, nil
 		}
-		v, ok := constants[strings.TrimSpace(text)]
+		v, ok := constants[javaTrim(text)]
 		if !ok {
 			return nil, false, new(string)
 		}
@@ -396,10 +391,10 @@ func (f *DateFormat) formatter(kind json.Kind) (*json.Formatter, error) {
 func Temporal(jdk *json.JDK, kind json.Kind, format *DateFormat) *Converter {
 	if kind == json.KindInstant && format == nil {
 		return &Converter{Convert: func(text string) (any, bool, *string) {
-			if strings.TrimSpace(text) == "" {
+			if !hasText(text) {
 				return nil, true, nil
 			}
-			if ms, err := strconv.ParseInt(text, 10, 64); err == nil {
+			if ms, msg := parseJavaInteger(text, 10, 64); msg == "" {
 				return jdk.Instant.Make(json.InstantParts{Seconds: floorDiv(ms, 1000), Nanos: int(floorMod(ms, 1000)) * 1e6}), false, nil
 			}
 			res, derr := json.ISOInstant.Parse(text)
@@ -418,7 +413,7 @@ func Temporal(jdk *json.JDK, kind json.Kind, format *DateFormat) *Converter {
 		json.KindLocalDateTime: json.ISOLocalDateTime, json.KindInstant: json.ISOInstant,
 	}[kind]
 	return &Converter{Convert: func(text string) (any, bool, *string) {
-		if strings.TrimSpace(text) == "" {
+		if !hasText(text) {
 			return nil, true, nil
 		}
 		res, derr := fm.Parse(text)
@@ -475,7 +470,12 @@ func ListOf(elem *Converter) *Converter {
 		}
 		out := make([]any, 0, len(fields))
 		for _, f := range fields {
-			v, _, fail := elem.Convert(strings.TrimSpace(f))
+			if len(values) == 1 {
+				// StringToCollectionConverter trims each field; an array's
+				// elements are converted as they are.
+				f = javaTrim(f)
+			}
+			v, _, fail := elem.Convert(f)
 			if fail != nil {
 				cause := *fail
 				if len(values) == 1 && elem.Editor {
@@ -513,12 +513,24 @@ func Optional(elem *Converter) *Converter {
 		if len(values) == 0 {
 			return nil, true
 		}
-		text := strings.Join(values, ",")
-		v, null, fail := elem.Convert(text)
+		// ObjectToOptionalConverter: one value is converted whole; several
+		// arrive as an array, whose first element is the Optional's.
+		text := values[0]
+		var original any = text
+		source := "java.lang.String"
+		if len(values) > 1 {
+			original = append([]string{}, values...)
+			source = "java.lang.String[]"
+		}
+		convert := elem.Convert
+		if elem.Service != nil {
+			convert = elem.Service
+		}
+		v, null, fail := convert(text)
 		if fail != nil {
 			// The conversion service converts to Optional: no property
 			// editor's message, whatever the element type.
-			panic(newTypeMismatch(p, text, "java.lang.String",
+			panic(newTypeMismatch(p, original, source,
 				"Failed to convert from type [java.lang.String] to type ["+p.Descriptor+"] for value ["+text+"]"))
 		}
 		return v, null
@@ -587,7 +599,11 @@ func (c *Ctx) bind(p *Param, conv *Converter, values []string, present bool, src
 	if len(values) > 1 && !conv.text {
 		// ArrayToObjectConverter converts the first element; when that
 		// fails, the property editor is given the joined text.
-		if first, firstNull, firstFail := conv.Convert(values[0]); firstFail == nil {
+		service := conv.Convert
+		if conv.Service != nil {
+			service = conv.Service
+		}
+		if first, firstNull, firstFail := service(values[0]); firstFail == nil {
 			v, null, fail = first, firstNull, nil
 		}
 	}
@@ -629,8 +645,8 @@ func RequestHeader(c *Ctx, p *Param, conv *Converter) any {
 // CookieValue binds a @CookieValue.
 func CookieValue(c *Ctx, p *Param, conv *Converter) any {
 	var values []string
-	if ck, err := c.Request.Cookie(p.Name); err == nil {
-		values = []string{ck.Value}
+	if v, ok := c.cookie(p.Name); ok {
+		values = []string{v}
 	}
 	return c.bind(p, conv, values, len(values) > 0, &source{missing: func(n, t string, after bool) any { return newMissingCookie(n, t, after) }})
 }
@@ -781,6 +797,10 @@ func readFailure(t *json.Type, err error) any {
 	if !ok {
 		// A type or input this pack refuses.
 		return newConversion(err.Error(), err)
+	}
+	if jerr.Raw {
+		// A Java exception no Jackson code wraps escapes the converter.
+		return newJava(jerr.RootClass, jerr.RootMessage)
 	}
 	if jerr.Definition() {
 		return newConversion("Type definition error: [simple type, class "+t.Class+"]", jerr)

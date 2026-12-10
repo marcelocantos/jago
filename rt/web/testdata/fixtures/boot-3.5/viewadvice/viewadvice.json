@@ -28,6 +28,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "ok"
    }
   },
@@ -52,7 +54,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T05:32:06.082+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/va/state\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:32:52.950+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/va/state\"}"
    }
   },
   {
@@ -82,7 +85,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T05:32:06.436+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/va/state\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:32:53.016+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/va/state\"}"
    }
   },
   {
@@ -98,7 +102,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T05:32:06.439+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/va/arith\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:32:53.035+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/va/arith\"}"
    }
   },
   {
@@ -114,7 +119,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T05:32:06.442+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/va/illegal\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:32:53.039+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/va/illegal\"}"
    }
   },
   {
@@ -135,7 +141,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T05:32:06.444+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/va/nosuch\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:32:53.041+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/va/nosuch\"}"
    }
   },
   {
@@ -154,7 +161,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T05:32:06.446+00:00\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/rv/va/ok\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:32:53.046+00:00\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/rv/va/ok\"}"
    }
   }
  ]

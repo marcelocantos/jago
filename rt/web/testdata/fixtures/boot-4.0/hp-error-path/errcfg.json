@@ -25,7 +25,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:53:03.796Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/nosuch\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:18:49.733Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/nosuch\"}"
    }
   },
   {
@@ -53,7 +54,9 @@
       "text/html;charset=UTF-8"
      ]
     },
-    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 14:53:03 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Found, status=404).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+    "framing": "length",
+    "contentLength": 275,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:18:49 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Found, status=404).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   },
   {
@@ -75,7 +78,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:53:03.807Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/nosuch\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:18:49.746Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/nosuch\"}"
    }
   },
   {
@@ -91,7 +95,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:53:03.810Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/runtime\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:18:49.770Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/runtime\"}"
    }
   },
   {
@@ -119,7 +124,9 @@
       "text/html;charset=UTF-8"
      ]
     },
-    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 14:53:03 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Internal Server Error, status=500).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+    "framing": "length",
+    "contentLength": 287,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:18:49 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Internal Server Error, status=500).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   },
   {
@@ -135,7 +142,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:53:03.814Z\",\"status\":999,\"error\":\"None\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:18:49.777Z\",\"status\":999,\"error\":\"None\"}"
    }
   },
   {
@@ -163,7 +171,9 @@
       "text/html;charset=UTF-8"
      ]
     },
-    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 14:53:03 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=None, status=999).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+    "framing": "length",
+    "contentLength": 270,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:18:49 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=None, status=999).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   },
   {
@@ -179,7 +189,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:53:03.817Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/error\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:18:49.785Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/error\"}"
    }
   },
   {
@@ -207,7 +218,9 @@
       "text/html;charset=UTF-8"
      ]
     },
-    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 14:53:03 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Found, status=404).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+    "framing": "length",
+    "contentLength": 275,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:18:49 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Found, status=404).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   },
   {
@@ -226,7 +239,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:53:03.820Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/bind/path/string/x\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:18:49.792Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/bind/path/string/x\"}"
    }
   }
  ]

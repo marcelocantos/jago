@@ -40,6 +40,7 @@ func main() {
 	count := flag.Int("count", 1000, "how many inputs")
 	profile := flag.String("profile", "gen", "the recorder profile the list is recorded under")
 	out := flag.String("out", "", "output file")
+	flag.BoolVar(&classMode, "classes", false, "draw scalar replacements from the input classes of classes.go as often as from the generic pool")
 	flag.Parse()
 	corpus, order, err := readCorpus(*casesDir)
 	if err != nil {
@@ -94,7 +95,7 @@ func readCorpus(dir string) (map[string][][]byte, []string, error) {
 	var order []string
 	for _, p := range paths {
 		name := strings.TrimSuffix(filepath.Base(p), ".txt")
-		if skip[name] || strings.HasPrefix(name, "gen") {
+		if skip[name] || strings.HasPrefix(name, "gen") || name == "classes" {
 			continue
 		}
 		data, err := os.ReadFile(p)
@@ -314,7 +315,13 @@ var scalars = []string{
 	"[]", "{}", "[1,2,3]", `["a","b"]`, `[null]`, `[[]]`, `{"a":1}`, `{"a":{"b":[1]}}`, `{"":1}`, `[1,"a",null,true]`,
 }
 
+// classMode is the -classes flag.
+var classMode bool
+
 func randomScalar(rng *rand.Rand, pool []string) string {
+	if classMode && rng.Intn(2) == 0 {
+		return classScalars[rng.Intn(len(classScalars))]
+	}
 	if len(pool) > 0 && rng.Intn(3) == 0 {
 		return pool[rng.Intn(len(pool))]
 	}

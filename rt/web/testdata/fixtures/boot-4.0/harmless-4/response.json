@@ -28,6 +28,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "hello"
    }
   },
@@ -53,6 +55,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "hello"
    }
   },
@@ -78,6 +82,8 @@
       "application/json"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "hello"
    }
   },
@@ -103,6 +109,8 @@
       "text/html;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "hello"
    }
   },
@@ -128,6 +136,8 @@
       "application/xml;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "hello"
    }
   },
@@ -153,6 +163,8 @@
       "text/plain;charset=ISO-8859-1"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "hello"
    }
   },
@@ -178,6 +190,8 @@
       "image/png;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "hello"
    }
   },
@@ -197,6 +211,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": ""
    }
   },
@@ -219,6 +235,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -238,6 +255,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 18,
     "body": "héllo 世界 😀"
    }
   },
@@ -254,6 +273,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -273,6 +293,7 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -289,6 +310,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -301,6 +323,7 @@
    "response": {
     "status": 204,
     "headers": {},
+    "framing": "length",
     "body": ""
    }
   },
@@ -324,6 +347,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":100,\"name\":\"new\",\"tags\":null}"
    }
   },
@@ -340,7 +364,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:34.179Z\",\"status\":418,\"error\":\"I'm a teapot\",\"path\":\"/resp/status-reason\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:18:19.817Z\",\"status\":418,\"error\":\"I'm a teapot\",\"path\":\"/resp/status-reason\"}"
    }
   },
   {
@@ -356,6 +381,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"queued\":true}"
    }
   },
@@ -372,6 +398,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
    }
   },
@@ -394,6 +421,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
    }
   },
@@ -416,6 +444,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
    }
   },
@@ -438,6 +467,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
    }
   },
@@ -460,6 +490,7 @@
       "application/vnd.acme+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
    }
   },
@@ -485,6 +516,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -516,7 +548,9 @@
       "text/html;charset=UTF-8"
      ]
     },
-    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 14:56:34 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+    "framing": "length",
+    "contentLength": 280,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:18:19 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   },
   {
@@ -538,6 +572,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
    }
   },
@@ -560,6 +595,7 @@
       "application/json;charset=UTF-8"
      ]
     },
+    "framing": "chunked",
     "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
    }
   },
@@ -582,6 +618,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
    }
   },
@@ -604,6 +641,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
    }
   },
@@ -620,6 +658,7 @@
       "application/json"
      ]
     },
+    "framing": "close",
     "body": ""
    }
   },
@@ -636,6 +675,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -652,6 +692,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "[{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]},{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":null,\"tags\":null}]"
    }
   },
@@ -668,6 +709,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "[]"
    }
   },
@@ -684,6 +726,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"s\":\"text\",\"i\":1,\"l\":5000000000,\"d\":1.5,\"b\":false,\"n\":null,\"dec\":1.10,\"list\":[1,\"two\",null],\"nested\":{\"k\":\"v\"},\"person\":{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]},\"color\":\"BLUE\"}"
    }
   },
@@ -700,6 +743,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "42"
    }
   },
@@ -716,6 +760,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -732,6 +777,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "true"
    }
   },
@@ -748,6 +794,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "0.1"
    }
   },
@@ -764,6 +811,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "1E+3"
    }
   },
@@ -780,6 +828,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "\"RED\""
    }
   },
@@ -796,6 +845,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "null"
    }
   },
@@ -812,6 +862,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
    }
   },
@@ -831,6 +882,8 @@
       "application/octet-stream"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "bodyBase64": "AAEC/0E="
    }
   },
@@ -856,6 +909,8 @@
       "application/json"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "bodyBase64": "AAEC/0E="
    }
   },
@@ -875,6 +930,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "plain"
    }
   },
@@ -900,7 +957,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:34.197Z\",\"status\":406,\"error\":\"Not Acceptable\",\"path\":\"/resp/produces-text\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:18:19.842Z\",\"status\":406,\"error\":\"Not Acceptable\",\"path\":\"/resp/produces-text\"}"
    }
   },
   {
@@ -919,6 +977,8 @@
       "application/json"
      ]
     },
+    "framing": "length",
+    "contentLength": 12,
     "body": "{\"raw\":true}"
    }
   },
@@ -944,6 +1004,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -963,6 +1024,8 @@
       "text/plain;charset=ISO-8859-1"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "bodyBase64": "Y2Fm6Q=="
    }
   },
@@ -979,6 +1042,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
    }
   },
@@ -1001,6 +1065,7 @@
       "application/vnd.acme+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
    }
   },
@@ -1026,7 +1091,8 @@
       "application/vnd.other+json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:34.201Z\",\"status\":406,\"error\":\"Not Acceptable\",\"path\":\"/resp/produces-two\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:18:19.846Z\",\"status\":406,\"error\":\"Not Acceptable\",\"path\":\"/resp/produces-two\"}"
    }
   },
   {
@@ -1042,6 +1108,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
    }
   },
@@ -1068,6 +1135,7 @@
       "/resp/person/8"
      ]
     },
+    "framing": "chunked",
     "body": "{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":8,\"name\":\"made\",\"tags\":null}"
    }
   },
@@ -1087,6 +1155,7 @@
       "http://recorder.test/resp/person/9"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -1099,6 +1168,7 @@
    "response": {
     "status": 204,
     "headers": {},
+    "framing": "length",
     "body": ""
    }
   },
@@ -1115,6 +1185,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -1131,6 +1202,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"code\":201}"
    }
   },
@@ -1147,6 +1219,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"code\":404}"
    }
   },
@@ -1163,6 +1236,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"code\":500}"
    }
   },
@@ -1179,6 +1253,7 @@
       "application/json"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -1191,6 +1266,7 @@
    "response": {
     "status": 304,
     "headers": {},
+    "framing": "length",
     "body": ""
    }
   },
@@ -1207,6 +1283,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"code\":999}"
    }
   },
@@ -1223,7 +1300,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:34.208Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/resp/entity/status\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:18:19.856Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/resp/entity/status\"}"
    }
   },
   {
@@ -1239,6 +1317,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -1255,6 +1334,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -1284,6 +1364,7 @@
       "z"
      ]
     },
+    "framing": "chunked",
     "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
    }
   },
@@ -1306,6 +1387,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "fresh"
    }
   },
@@ -1325,6 +1408,8 @@
       "text/html"
      ]
     },
+    "framing": "length",
+    "contentLength": 9,
     "body": "\u003cp\u003ehi\u003c/p\u003e"
    }
   },
@@ -1350,6 +1435,8 @@
       "text/html"
      ]
     },
+    "framing": "length",
+    "contentLength": 9,
     "body": "\u003cp\u003ehi\u003c/p\u003e"
    }
   },
@@ -1369,6 +1456,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 9,
     "body": "text body"
    }
   },
@@ -1394,6 +1483,8 @@
       "application/json"
      ]
     },
+    "framing": "length",
+    "contentLength": 9,
     "body": "text body"
    }
   },
@@ -1413,6 +1504,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "bad"
    }
   },
@@ -1429,6 +1522,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -1445,6 +1539,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -1461,6 +1556,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
    }
   },
@@ -1477,6 +1573,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
    }
   },
@@ -1502,6 +1599,8 @@
       "by-constructor"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "moved"
    }
   },
@@ -1518,6 +1617,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -1534,6 +1634,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
    }
   },
@@ -1550,6 +1651,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"error\":\"failed\"}"
    }
   },
@@ -1569,6 +1671,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "odd"
    }
   }

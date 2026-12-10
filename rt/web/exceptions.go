@@ -604,6 +604,7 @@ var superclass = map[string]string{
 	invalidParameter: "java.lang.IllegalStateException",
 	postTooLarge:     "java.lang.IllegalStateException",
 	// The JDK exceptions this package raises itself (JavaException).
+	"java.time.DateTimeException":        javaRuntime,
 	"java.lang.IllegalStateException":    javaRuntime,
 	"java.lang.IllegalArgumentException": javaRuntime,
 	javaRuntime:                          javaException,

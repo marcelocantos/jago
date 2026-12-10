@@ -1172,11 +1172,11 @@
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
-    "message": "JSON parse error: Cannot deserialize value of type `java.time.LocalDate` from String \"29/02/2024\": Failed to deserialize `java.time.LocalDate` (with format 'Value(DayOfMonth,2)'/'Value(MonthOfYear,2)'/'Value(YearOfEra,4,19,EXCEEDS_PAD)'): (java.time.format.DateTimeParseException) Text '29/02/2024' could not be parsed: Unable to obtain LocalDate from TemporalAccessor: {YearOfEra=2024, DayOfMonth=29, MonthOfYear=2},ISO of type java.time.format.Parsed",
+    "message": "JSON parse error: Cannot deserialize value of type `java.time.LocalDate` from String \"29/02/2024\": Failed to deserialize `java.time.LocalDate` (with format 'Value(DayOfMonth,2)'/'Value(MonthOfYear,2)'/'Value(YearOfEra,4,19,EXCEEDS_PAD)'): (java.time.format.DateTimeParseException) Text '29/02/2024' could not be parsed: Unable to obtain LocalDate from TemporalAccessor: {YearOfEra=2024, MonthOfYear=2, DayOfMonth=29},ISO of type java.time.format.Parsed",
     "cause": "tools.jackson.databind.exc.InvalidFormatException",
-    "causeMessage": "Cannot deserialize value of type `java.time.LocalDate` from String \"29/02/2024\": Failed to deserialize `java.time.LocalDate` (with format 'Value(DayOfMonth,2)'/'Value(MonthOfYear,2)'/'Value(YearOfEra,4,19,EXCEEDS_PAD)'): (java.time.format.DateTimeParseException) Text '29/02/2024' could not be parsed: Unable to obtain LocalDate from TemporalAccessor: {YearOfEra=2024, DayOfMonth=29, MonthOfYear=2},ISO of type java.time.format.Parsed\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Formats[\"slashDate\"])",
+    "causeMessage": "Cannot deserialize value of type `java.time.LocalDate` from String \"29/02/2024\": Failed to deserialize `java.time.LocalDate` (with format 'Value(DayOfMonth,2)'/'Value(MonthOfYear,2)'/'Value(YearOfEra,4,19,EXCEEDS_PAD)'): (java.time.format.DateTimeParseException) Text '29/02/2024' could not be parsed: Unable to obtain LocalDate from TemporalAccessor: {YearOfEra=2024, MonthOfYear=2, DayOfMonth=29},ISO of type java.time.format.Parsed\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Formats[\"slashDate\"])",
     "root": "java.time.DateTimeException",
-    "rootMessage": "Unable to obtain LocalDate from TemporalAccessor: {YearOfEra=2024, DayOfMonth=29, MonthOfYear=2},ISO of type java.time.format.Parsed"
+    "rootMessage": "Unable to obtain LocalDate from TemporalAccessor: {YearOfEra=2024, MonthOfYear=2, DayOfMonth=29},ISO of type java.time.format.Parsed"
    }
   },
   {
@@ -1214,11 +1214,11 @@
    "read": {
     "ok": false,
     "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
-    "message": "JSON parse error: Cannot deserialize value of type `java.time.LocalDate` from String \"31/02/2024\": Failed to deserialize `java.time.LocalDate` (with format 'Value(DayOfMonth,2)'/'Value(MonthOfYear,2)'/'Value(YearOfEra,4,19,EXCEEDS_PAD)'): (java.time.format.DateTimeParseException) Text '31/02/2024' could not be parsed: Unable to obtain LocalDate from TemporalAccessor: {YearOfEra=2024, DayOfMonth=31, MonthOfYear=2},ISO of type java.time.format.Parsed",
+    "message": "JSON parse error: Cannot deserialize value of type `java.time.LocalDate` from String \"31/02/2024\": Failed to deserialize `java.time.LocalDate` (with format 'Value(DayOfMonth,2)'/'Value(MonthOfYear,2)'/'Value(YearOfEra,4,19,EXCEEDS_PAD)'): (java.time.format.DateTimeParseException) Text '31/02/2024' could not be parsed: Unable to obtain LocalDate from TemporalAccessor: {YearOfEra=2024, MonthOfYear=2, DayOfMonth=31},ISO of type java.time.format.Parsed",
     "cause": "tools.jackson.databind.exc.InvalidFormatException",
-    "causeMessage": "Cannot deserialize value of type `java.time.LocalDate` from String \"31/02/2024\": Failed to deserialize `java.time.LocalDate` (with format 'Value(DayOfMonth,2)'/'Value(MonthOfYear,2)'/'Value(YearOfEra,4,19,EXCEEDS_PAD)'): (java.time.format.DateTimeParseException) Text '31/02/2024' could not be parsed: Unable to obtain LocalDate from TemporalAccessor: {YearOfEra=2024, DayOfMonth=31, MonthOfYear=2},ISO of type java.time.format.Parsed\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Formats[\"slashDate\"])",
+    "causeMessage": "Cannot deserialize value of type `java.time.LocalDate` from String \"31/02/2024\": Failed to deserialize `java.time.LocalDate` (with format 'Value(DayOfMonth,2)'/'Value(MonthOfYear,2)'/'Value(YearOfEra,4,19,EXCEEDS_PAD)'): (java.time.format.DateTimeParseException) Text '31/02/2024' could not be parsed: Unable to obtain LocalDate from TemporalAccessor: {YearOfEra=2024, MonthOfYear=2, DayOfMonth=31},ISO of type java.time.format.Parsed\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.json.Formats[\"slashDate\"])",
     "root": "java.time.DateTimeException",
-    "rootMessage": "Unable to obtain LocalDate from TemporalAccessor: {YearOfEra=2024, DayOfMonth=31, MonthOfYear=2},ISO of type java.time.format.Parsed"
+    "rootMessage": "Unable to obtain LocalDate from TemporalAccessor: {YearOfEra=2024, MonthOfYear=2, DayOfMonth=31},ISO of type java.time.format.Parsed"
    }
   },
   {

@@ -25,6 +25,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"FirstAdvice.onDomain\",\"code\":\"D1\",\"message\":\"domain failure\"}"
    }
   },
@@ -41,6 +42,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"FirstAdvice.onSubDomain\",\"message\":\"sub failure\"}"
    }
   },
@@ -57,6 +59,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"SecondAdvice.onIllegalArgument\",\"message\":\"bad argument\"}"
    }
   },
@@ -73,6 +76,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"AdvisedController\",\"message\":\"bad state\"}"
    }
   },
@@ -89,6 +93,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"SecondAdvice.onRuntime\",\"type\":\"RuntimeException\",\"message\":\"plain runtime\"}"
    }
   },
@@ -105,7 +110,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:44:11.215Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/adv/checked\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:18.705Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/adv/checked\"}"
    }
   },
   {
@@ -121,6 +127,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"FirstAdvice.onDomain\",\"code\":\"D2\",\"message\":\"inner domain\"}"
    }
   },
@@ -137,6 +144,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"AdvisedController\",\"message\":\"inner state\"}"
    }
   },
@@ -153,6 +161,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"SecondAdvice.onRuntime\",\"type\":\"ItemNotFoundException\",\"message\":\"annotated but advised\"}"
    }
   },
@@ -169,7 +178,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:44:11.362Z\",\"status\":418,\"error\":\"I'm a teapot\",\"path\":\"/adv/teapot\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:18.716Z\",\"status\":418,\"error\":\"I'm a teapot\",\"path\":\"/adv/teapot\"}"
    }
   },
   {
@@ -185,6 +195,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"SecondAdvice.onRuntime\",\"type\":\"ResponseStatusException\",\"message\":\"406 NOT_ACCEPTABLE \\\"rse in advised\\\"\"}"
    }
   },
@@ -201,6 +212,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"For input string: \\\"x1\\\"\",\"instance\":\"/adv/number-format\",\"status\":400,\"title\":\"Not a number\"}"
    }
   },
@@ -217,7 +229,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:44:12.168Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/adv/handler-throws\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:18.748Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/adv/handler-throws\"}"
    }
   },
   {
@@ -233,6 +246,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -252,6 +266,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 9,
     "body": "cast:cast"
    }
   },
@@ -277,6 +293,8 @@
       "application/json"
      ]
     },
+    "framing": "length",
+    "contentLength": 9,
     "body": "cast:cast"
    }
   },
@@ -299,6 +317,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -321,6 +340,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -340,6 +360,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "5x2"
    }
   },
@@ -356,6 +378,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"FirstAdvice.onMismatch\",\"name\":\"id\",\"value\":\"x\",\"required\":\"int\",\"message\":\"Method parameter 'id': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"x\\\"\"}"
    }
   },
@@ -372,6 +395,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"FirstAdvice.onMissingParam\",\"name\":\"qty\",\"type\":\"int\",\"message\":\"Required request parameter 'qty' for method parameter type int is not present\"}"
    }
   },
@@ -388,6 +412,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"FirstAdvice.onMismatch\",\"name\":\"qty\",\"value\":\"\",\"required\":\"int\",\"message\":\"Method parameter 'qty': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"\\\"\"}"
    }
   },
@@ -404,6 +429,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"FirstAdvice.onMismatch\",\"name\":\"qty\",\"value\":\"many\",\"required\":\"int\",\"message\":\"Method parameter 'qty': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"many\\\"\"}"
    }
   },
@@ -423,7 +449,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:44:13.027Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/adv/item/5\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:18.785Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/adv/item/5\"}"
    }
   },
   {
@@ -439,7 +466,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:44:13.275Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/adv/nope\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:18.788Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/adv/nope\"}"
    }
   },
   {
@@ -462,6 +490,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":\"ok\",\"tags\":null}"
    }
   },
@@ -485,6 +514,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"FirstAdvice.onUnreadable\",\"message\":\"JSON parse error: Cannot deserialize value of type `int` from String \\\"x\\\": not a valid `int` value\",\"specific\":\"Cannot deserialize value of type `int` from String \\\"x\\\": not a valid `int` value\\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #7] (through reference chain: recorder.web.Person[\\\"age\\\"])\"}"
    }
   },
@@ -508,6 +538,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"FirstAdvice.onUnreadable\",\"message\":\"JSON parse error: Unexpected end-of-input within/between Object entries\",\"specific\":\"Unexpected end-of-input within/between Object entries\\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #8]\"}"
    }
   },
@@ -530,6 +561,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"FirstAdvice.onUnreadable\",\"message\":\"Required request body is missing: public recorder.web.Person recorder.web.advised.AdvisedController.person(recorder.web.Person)\",\"specific\":\"Required request body is missing: public recorder.web.Person recorder.web.advised.AdvisedController.person(recorder.web.Person)\"}"
    }
   },
@@ -556,7 +588,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:44:13.785Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/adv/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:18.816Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/adv/person\"}"
    }
   },
   {
@@ -579,6 +612,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"FirstAdvice.onUnreadable\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.time.LocalDate` from String \\\"soon\\\": Failed to deserialize `java.time.LocalDate` (with format 'Value(Year,4,10,EXCEEDS_PAD)'-'Value(MonthOfYear,2)'-'Value(DayOfMonth,2)'): (java.time.format.DateTimeParseException) Text 'soon' could not be parsed at index 0\",\"specific\":\"Text 'soon' could not be parsed at index 0\"}"
    }
   },
@@ -602,6 +636,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"FirstAdvice.onUnreadable\",\"message\":\"JSON parse error: Cannot deserialize value of type `recorder.web.Color` from String \\\"PURPLE\\\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\",\"specific\":\"Cannot deserialize value of type `recorder.web.Color` from String \\\"PURPLE\\\": not one of the values accepted for Enum class: [RED, BLUE, GREEN]\\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13] (through reference chain: recorder.web.Person[\\\"favourite\\\"])\"}"
    }
   },
@@ -625,6 +660,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"FirstAdvice.onUnreadable\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)\",\"specific\":\"Cannot deserialize value of type `java.lang.String` from Array value (token `JsonToken.START_ARRAY`)\\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #19] (through reference chain: recorder.web.Person[\\\"address\\\"]-\u003erecorder.web.Address[\\\"city\\\"])\"}"
    }
   },
@@ -648,6 +684,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"FirstAdvice.onUnreadable\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\",\"specific\":\"Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #9] (through reference chain: recorder.web.Person[\\\"tags\\\"]-\u003ejava.util.ArrayList[0])\"}"
    }
   },
@@ -671,6 +708,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"FirstAdvice.onUnreadable\",\"message\":\"JSON parse error: Cannot deserialize value of type `recorder.web.Person` from Array value (token `JsonToken.START_ARRAY`)\",\"specific\":\"Cannot deserialize value of type `recorder.web.Person` from Array value (token `JsonToken.START_ARRAY`)\\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #0]\"}"
    }
   },
@@ -694,6 +732,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"FirstAdvice.onUnreadable\",\"message\":\"JSON parse error: Unrecognized token 'extra': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\",\"specific\":\"Unrecognized token 'extra': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')\\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #13]\"}"
    }
   },
@@ -717,6 +756,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"FirstAdvice.onUnreadable\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.math.BigDecimal` from String \\\"1,5\\\": not a valid representation\",\"specific\":\"Cannot deserialize value of type `java.math.BigDecimal` from String \\\"1,5\\\": not a valid representation\\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #11] (through reference chain: recorder.web.Person[\\\"balance\\\"])\"}"
    }
   },
@@ -740,6 +780,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"FirstAdvice.onUnreadable\",\"message\":\"JSON parse error: Numeric value (99999999999999999999) out of range of `long` (-9223372036854775808 - 9223372036854775807)\",\"specific\":\"Numeric value (99999999999999999999) out of range of `long` (-9223372036854775808 - 9223372036854775807)\\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #26] (through reference chain: recorder.web.Person[\\\"id\\\"])\"}"
    }
   },
@@ -763,6 +804,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"FirstAdvice.onUnreadable\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.lang.Boolean` from String \\\"maybe\\\": only \\\"true\\\" or \\\"false\\\" recognized\",\"specific\":\"Cannot deserialize value of type `java.lang.Boolean` from String \\\"maybe\\\": only \\\"true\\\" or \\\"false\\\" recognized\\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); byte offset: #10] (through reference chain: recorder.web.Person[\\\"active\\\"])\"}"
    }
   },
@@ -789,7 +831,8 @@
       "application/json"
      ]
     },
-    "body": "{\"handledBy\":\"FirstAdvice.onInvalid\",\"object\":\"validatedOrder\",\"count\":8,\"errors\":[{\"field\":\"first\",\"message\":\"must not be null\",\"rejected\":null,\"code\":\"NotNull\"},{\"field\":\"email\",\"message\":\"must not be null\",\"rejected\":null,\"code\":\"NotNull\"},{\"field\":\"customer\",\"message\":\"must not be blank\",\"rejected\":\"\",\"code\":\"NotBlank\"},{\"field\":\"accepted\",\"message\":\"terms must be accepted\",\"rejected\":false,\"code\":\"AssertTrue\"},{\"field\":\"priority\",\"message\":\"must not be null\",\"rejected\":null,\"code\":\"NotNull\"},{\"field\":\"tags\",\"message\":\"must not be empty\",\"rejected\":null,\"code\":\"NotEmpty\"},{\"field\":\"quantity\",\"message\":\"must be greater than or equal to 1\",\"rejected\":0,\"code\":\"Min\"},{\"field\":\"total\",\"message\":\"must not be null\",\"rejected\":null,\"code\":\"NotNull\"}]}"
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"FirstAdvice.onInvalid\",\"object\":\"validatedOrder\",\"count\":8,\"errors\":[{\"field\":\"customer\",\"message\":\"must not be blank\",\"rejected\":\"\",\"code\":\"NotBlank\"},{\"field\":\"priority\",\"message\":\"must not be null\",\"rejected\":null,\"code\":\"NotNull\"},{\"field\":\"tags\",\"message\":\"must not be empty\",\"rejected\":null,\"code\":\"NotEmpty\"},{\"field\":\"email\",\"message\":\"must not be null\",\"rejected\":null,\"code\":\"NotNull\"},{\"field\":\"first\",\"message\":\"must not be null\",\"rejected\":null,\"code\":\"NotNull\"},{\"field\":\"quantity\",\"message\":\"must be greater than or equal to 1\",\"rejected\":0,\"code\":\"Min\"},{\"field\":\"accepted\",\"message\":\"terms must be accepted\",\"rejected\":false,\"code\":\"AssertTrue\"},{\"field\":\"total\",\"message\":\"must not be null\",\"rejected\":null,\"code\":\"NotNull\"}]}"
    }
   },
   {
@@ -815,6 +858,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"accepted\":true,\"code\":null,\"customer\":\"c\",\"discount\":0,\"email\":\"a@b.co\",\"first\":{\"count\":1,\"sku\":\"s\"},\"lines\":null,\"note\":\"ok\",\"priority\":1,\"quantity\":1,\"reference\":null,\"tags\":[\"t\"],\"total\":1.00}"
    }
   },
@@ -841,7 +885,8 @@
       "application/json"
      ]
     },
-    "body": "{\"handledBy\":\"FirstAdvice.onInvalid\",\"object\":\"validatedOrder\",\"count\":16,\"errors\":[{\"field\":\"quantity\",\"message\":\"must be less than or equal to 100\",\"rejected\":101,\"code\":\"Max\"},{\"field\":\"priority\",\"message\":\"must be greater than 0\",\"rejected\":-1,\"code\":\"Positive\"},{\"field\":\"first.sku\",\"message\":\"must not be blank\",\"rejected\":\"\",\"code\":\"NotBlank\"},{\"field\":\"discount\",\"message\":\"must be greater than or equal to 0\",\"rejected\":-5,\"code\":\"PositiveOrZero\"},{\"field\":\"total\",\"message\":\"numeric value out of bounds (\u003c4 digits\u003e.\u003c2 digits\u003e expected)\",\"rejected\":12345.678,\"code\":\"Digits\"},{\"field\":\"email\",\"message\":\"must be a well-formed email address\",\"rejected\":\"not-an-email\",\"code\":\"Email\"},{\"field\":\"note\",\"message\":\"note length must be 1..5\",\"rejected\":\"\",\"code\":\"Size\"},{\"field\":\"tags\",\"message\":\"size must be between 0 and 3\",\"rejected\":[\"a\",\"b\",\"c\",\"d\"],\"code\":\"Size\"},{\"field\":\"note\",\"message\":\"note is required when present: {min}\",\"rejected\":\"\",\"code\":\"NotBlank\"},{\"field\":\"first.count\",\"message\":\"at least one\",\"rejected\":0,\"code\":\"Min\"},{\"field\":\"lines[1].sku\",\"message\":\"must not be blank\",\"rejected\":null,\"code\":\"NotBlank\"},{\"field\":\"reference\",\"message\":\"must match \\\"[A-Z]{2}-[0-9]{3}\\\"\",\"rejected\":\"bad\",\"code\":\"Pattern\"},{\"field\":\"lines[1].count\",\"message\":\"at least one\",\"rejected\":-1,\"code\":\"Min\"},{\"field\":\"accepted\",\"message\":\"terms must be accepted\",\"rejected\":false,\"code\":\"AssertTrue\"},{\"field\":\"total\",\"message\":\"must be less than or equal to 9999.99\",\"rejected\":12345.678,\"code\":\"DecimalMax\"},{\"field\":\"code\",\"message\":\"size must be between 2 and 8\",\"rejected\":\"x\",\"code\":\"Size\"}]}"
+    "framing": "chunked",
+    "body": "{\"handledBy\":\"FirstAdvice.onInvalid\",\"object\":\"validatedOrder\",\"count\":16,\"errors\":[{\"field\":\"first.sku\",\"message\":\"must not be blank\",\"rejected\":\"\",\"code\":\"NotBlank\"},{\"field\":\"reference\",\"message\":\"must match \\\"[A-Z]{2}-[0-9]{3}\\\"\",\"rejected\":\"bad\",\"code\":\"Pattern\"},{\"field\":\"discount\",\"message\":\"must be greater than or equal to 0\",\"rejected\":-5,\"code\":\"PositiveOrZero\"},{\"field\":\"email\",\"message\":\"must be a well-formed email address\",\"rejected\":\"not-an-email\",\"code\":\"Email\"},{\"field\":\"tags\",\"message\":\"size must be between 0 and 3\",\"rejected\":[\"a\",\"b\",\"c\",\"d\"],\"code\":\"Size\"},{\"field\":\"note\",\"message\":\"note length must be 1..5\",\"rejected\":\"\",\"code\":\"Size\"},{\"field\":\"lines[1].count\",\"message\":\"at least one\",\"rejected\":-1,\"code\":\"Min\"},{\"field\":\"lines[1].sku\",\"message\":\"must not be blank\",\"rejected\":null,\"code\":\"NotBlank\"},{\"field\":\"total\",\"message\":\"must be less than or equal to 9999.99\",\"rejected\":12345.678,\"code\":\"DecimalMax\"},{\"field\":\"priority\",\"message\":\"must be greater than 0\",\"rejected\":-1,\"code\":\"Positive\"},{\"field\":\"quantity\",\"message\":\"must be less than or equal to 100\",\"rejected\":101,\"code\":\"Max\"},{\"field\":\"note\",\"message\":\"note is required when present: {min}\",\"rejected\":\"\",\"code\":\"NotBlank\"},{\"field\":\"accepted\",\"message\":\"terms must be accepted\",\"rejected\":false,\"code\":\"AssertTrue\"},{\"field\":\"code\",\"message\":\"size must be between 2 and 8\",\"rejected\":\"x\",\"code\":\"Size\"},{\"field\":\"total\",\"message\":\"numeric value out of bounds (\u003c4 digits\u003e.\u003c2 digits\u003e expected)\",\"rejected\":12345.678,\"code\":\"Digits\"},{\"field\":\"first.count\",\"message\":\"at least one\",\"rejected\":0,\"code\":\"Min\"}]}"
    }
   }
  ]

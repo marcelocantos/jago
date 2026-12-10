@@ -85,16 +85,19 @@ func Response(c *web.Ctx) security.HttpServletResponse {
 	return response{res}
 }
 
-// Hook runs servlet filters in front of rt/web's dispatcher, in order:
-// springSecurityFilterChain first, then the application's Filter beans,
-// as Boot registers them, each for every dispatcher type and URL. The
-// request and response the last filter passes on reach the dispatcher
-// and the controller. HookRegistered honours a registration's order,
-// dispatcher types and URL patterns.
+// Hook runs servlet filters in front of rt/web's dispatcher, in the order
+// given, each for every dispatcher type and URL: what Boot registers
+// springSecurityFilterChain for (REQUEST, ERROR and ASYNC). An
+// application's own filters are registered with their Boot defaults by
+// HookRegistered, which honours a registration's order, dispatcher types
+// and URL patterns and, with none selected, runs a filter for REQUEST
+// only (every type for a OncePerRequestFilter). The request and response
+// the last filter passes on reach the dispatcher and the controller.
 func Hook(filters ...security.Filter) web.FilterHook {
 	regs := make([]Registered, len(filters))
 	for i, f := range filters {
-		regs[i] = Registered{Filter: f}
+		regs[i] = Registered{Filter: f, Registration: &Registration{
+			DispatcherTypes: []string{web.DispatchRequest, web.DispatchError, "FORWARD", "INCLUDE", "ASYNC"}}}
 	}
 	hook, err := HookRegistered(regs...)
 	if err != nil {

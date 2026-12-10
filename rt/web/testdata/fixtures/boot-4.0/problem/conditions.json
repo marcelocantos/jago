@@ -28,6 +28,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "get"
    }
   },
@@ -47,6 +49,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "post"
    }
   },
@@ -66,6 +70,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 12,
     "body": "put-or-patch"
    }
   },
@@ -85,6 +91,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 12,
     "body": "put-or-patch"
    }
   },
@@ -98,12 +106,13 @@
     "status": 405,
     "headers": {
      "Allow": [
-      "PUT, PATCH, POST, GET"
+      "POST, PUT, PATCH, GET"
      ],
      "Content-Type": [
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Method 'DELETE' is not supported.\",\"instance\":\"/routing/method\",\"status\":405,\"title\":\"Method Not Allowed\"}"
    }
   },
@@ -123,6 +132,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": ""
    }
   },
@@ -139,12 +150,13 @@
       ""
      ],
      "Allow": [
-      "PUT,PATCH,POST,GET,HEAD,OPTIONS"
+      "POST,PUT,PATCH,GET,HEAD,OPTIONS"
      ],
      "Content-Length": [
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -164,7 +176,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:49:36.272Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/routing/method\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:19:45.528Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/routing/method\"}"
    }
   },
   {
@@ -183,6 +196,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "any"
    }
   },
@@ -202,6 +217,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "any"
    }
   },
@@ -221,6 +238,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "any"
    }
   },
@@ -240,6 +259,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": ""
    }
   },
@@ -262,6 +283,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -274,6 +296,7 @@
    "response": {
     "status": 200,
     "headers": {},
+    "framing": "close",
     "body": ""
    }
   },
@@ -293,6 +316,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 16,
     "body": "get-for-headonly"
    }
   },
@@ -312,6 +337,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Method 'POST' is not supported.\",\"instance\":\"/routing/headonly\",\"status\":405,\"title\":\"Method Not Allowed\"}"
    }
   },
@@ -334,6 +360,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -353,6 +380,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": ""
    }
   },
@@ -375,6 +404,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -394,6 +424,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Method 'POST' is not supported.\",\"instance\":\"/routing/literal\",\"status\":405,\"title\":\"Method Not Allowed\"}"
    }
   },
@@ -413,6 +444,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Method 'PUT' is not supported.\",\"instance\":\"/routing/items/5\",\"status\":405,\"title\":\"Method Not Allowed\"}"
    }
   },
@@ -429,6 +461,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"No static resource routing/nope.\",\"instance\":\"/routing/nope\",\"status\":404,\"title\":\"Not Found\"}"
    }
   },
@@ -451,6 +484,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -470,6 +504,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": "no-mode"
    }
   },
@@ -489,6 +525,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "a"
    }
   },
@@ -508,6 +546,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "b"
    }
   },
@@ -527,6 +567,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": "b-extra"
    }
   },
@@ -546,6 +588,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": "b-extra"
    }
   },
@@ -562,6 +606,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Invalid request parameters.\",\"instance\":\"/routing/params\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -578,6 +623,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Invalid request parameters.\",\"instance\":\"/routing/params\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -597,6 +643,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "a"
    }
   },
@@ -616,6 +664,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": "no-mode"
    }
   },
@@ -635,6 +685,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Method 'POST' is not supported.\",\"instance\":\"/routing/params\",\"status\":405,\"title\":\"Method Not Allowed\"}"
    }
   },
@@ -654,6 +705,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "not-x"
    }
   },
@@ -673,6 +726,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "not-x"
    }
   },
@@ -689,6 +744,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Invalid request parameters.\",\"instance\":\"/routing/params2\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -705,6 +761,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"No static resource routing/headers.\",\"instance\":\"/routing/headers\",\"status\":404,\"title\":\"Not Found\"}"
    }
   },
@@ -730,6 +787,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "v1"
    }
   },
@@ -755,6 +814,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "v2"
    }
   },
@@ -777,6 +838,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"No static resource routing/headers.\",\"instance\":\"/routing/headers\",\"status\":404,\"title\":\"Not Found\"}"
    }
   },
@@ -802,6 +864,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "v1"
    }
   },
@@ -831,6 +895,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 13,
     "body": "api-and-extra"
    }
   },
@@ -860,6 +926,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 13,
     "body": "api-and-extra"
    }
   },
@@ -879,6 +947,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 11,
     "body": "not-blocked"
    }
   },
@@ -901,6 +971,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"No static resource routing/headers2.\",\"instance\":\"/routing/headers2\",\"status\":404,\"title\":\"Not Found\"}"
    }
   },
@@ -927,6 +998,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 6,
     "body": "json:2"
    }
   },
@@ -953,6 +1026,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 6,
     "body": "json:2"
    }
   },
@@ -979,6 +1054,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 6,
     "body": "text:5"
    }
   },
@@ -999,12 +1076,13 @@
     "status": 415,
     "headers": {
      "Accept": [
-      "application/json, text/plain"
+      "text/plain, application/json"
      ],
      "Content-Type": [
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Content-Type 'application/xml' is not supported.\",\"instance\":\"/routing/consumes\",\"status\":415,\"title\":\"Unsupported Media Type\"}"
    }
   },
@@ -1019,12 +1097,13 @@
     "status": 415,
     "headers": {
      "Accept": [
-      "application/json, text/plain"
+      "text/plain, application/json"
      ],
      "Content-Type": [
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Content-Type 'null' is not supported.\",\"instance\":\"/routing/consumes\",\"status\":415,\"title\":\"Unsupported Media Type\"}"
    }
   },
@@ -1038,12 +1117,13 @@
     "status": 415,
     "headers": {
      "Accept": [
-      "application/json, text/plain"
+      "text/plain, application/json"
      ],
      "Content-Type": [
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Content-Type 'null' is not supported.\",\"instance\":\"/routing/consumes\",\"status\":415,\"title\":\"Unsupported Media Type\"}"
    }
   },
@@ -1064,12 +1144,13 @@
     "status": 415,
     "headers": {
      "Accept": [
-      "application/json, text/plain"
+      "text/plain, application/json"
      ],
      "Content-Type": [
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Could not parse Content-Type.\",\"instance\":\"/routing/consumes\",\"status\":415,\"title\":\"Unsupported Media Type\"}"
    }
   },
@@ -1096,6 +1177,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 6,
     "body": "json:2"
    }
   },
@@ -1122,6 +1205,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 9,
     "body": "anytext:3"
    }
   },
@@ -1148,6 +1233,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Content-Type 'application/json' is not supported.\",\"instance\":\"/routing/consumes-any-text\",\"status\":415,\"title\":\"Unsupported Media Type\"}"
    }
   },
@@ -1174,6 +1260,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 8,
     "body": "not-text"
    }
   },
@@ -1197,6 +1285,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Content-Type 'text/plain' is not supported.\",\"instance\":\"/routing/consumes-not\",\"status\":415,\"title\":\"Unsupported Media Type\"}"
    }
   },
@@ -1216,6 +1305,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 8,
     "body": "not-text"
    }
   },
@@ -1232,6 +1323,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"kind\":\"json\"}"
    }
   },
@@ -1254,6 +1346,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"kind\":\"json\"}"
    }
   },
@@ -1279,6 +1372,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "text"
    }
   },
@@ -1304,6 +1399,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "text"
    }
   },
@@ -1326,6 +1423,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"kind\":\"json\"}"
    }
   },
@@ -1351,6 +1449,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Acceptable representations: [text/plain, application/json].\",\"instance\":\"/routing/produces\",\"status\":406,\"title\":\"Not Acceptable\"}"
    }
   },
@@ -1373,6 +1472,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"kind\":\"json\"}"
    }
   },
@@ -1398,6 +1498,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "text"
    }
   },
@@ -1420,6 +1522,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"kind\":\"json\"}"
    }
   },
@@ -1442,6 +1545,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"kind\":\"json\"}"
    }
   },
@@ -1467,6 +1571,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -1492,6 +1597,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Acceptable representations: [text/plain, application/json].\",\"instance\":\"/routing/produces\",\"status\":406,\"title\":\"Not Acceptable\"}"
    }
   },
@@ -1511,6 +1617,8 @@
       "text/csv;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 8,
     "body": "a,b\n1,2\n"
    }
   },
@@ -1536,6 +1644,8 @@
       "text/csv;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 8,
     "body": "a,b\n1,2\n"
    }
   },
@@ -1561,6 +1671,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Acceptable representations: [text/csv].\",\"instance\":\"/routing/produces-csv\",\"status\":406,\"title\":\"Not Acceptable\"}"
    }
   },
@@ -1586,6 +1697,8 @@
       "text/csv;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 8,
     "body": "a,b\n1,2\n"
    }
   }

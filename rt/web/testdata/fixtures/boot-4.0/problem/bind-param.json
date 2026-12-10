@@ -28,6 +28,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "[bob]"
    }
   },
@@ -47,6 +49,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "[]"
    }
   },
@@ -66,6 +70,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "[]"
    }
   },
@@ -82,6 +88,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Required parameter 'name' is not present.\",\"instance\":\"/bind/param/required\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -101,6 +108,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "[a,b]"
    }
   },
@@ -120,6 +129,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 9,
     "body": "[a b c+d]"
    }
   },
@@ -139,6 +150,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 8,
     "body": "[世界]"
    }
   },
@@ -155,6 +168,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Required parameter 'name' is not present.\",\"instance\":\"/bind/param/required\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -171,7 +185,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:49:33.075Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/required\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:19:45.259Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/required\"}"
    }
   },
   {
@@ -190,6 +205,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "null"
    }
   },
@@ -209,6 +226,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "x"
    }
   },
@@ -228,6 +247,7 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -247,6 +267,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "10"
    }
   },
@@ -266,6 +288,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "5"
    }
   },
@@ -285,6 +309,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "10"
    }
   },
@@ -301,6 +327,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Failed to convert 'size' with value: 'abc'\",\"instance\":\"/bind/param/default\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -320,6 +347,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 6,
     "body": "[anon]"
    }
   },
@@ -339,6 +368,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 6,
     "body": "[anon]"
    }
   },
@@ -358,6 +389,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "[z]"
    }
   },
@@ -377,6 +410,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 9,
     "body": "find/null"
    }
   },
@@ -396,6 +431,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 6,
     "body": "find/3"
    }
   },
@@ -412,6 +449,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Required parameter 'q' is not present.\",\"instance\":\"/bind/param/named\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -428,6 +466,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Failed to convert 'p' with value: 'x'\",\"instance\":\"/bind/param/named\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -447,6 +486,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "12"
    }
   },
@@ -466,6 +507,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "-12"
    }
   },
@@ -485,6 +528,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "12"
    }
   },
@@ -504,6 +549,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "12"
    }
   },
@@ -520,6 +567,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Failed to convert 'n' with value: ''\",\"instance\":\"/bind/param/int\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -536,6 +584,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Required parameter 'n' is not present.\",\"instance\":\"/bind/param/int\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -552,6 +601,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Failed to convert 'n' with value: 'abc'\",\"instance\":\"/bind/param/int\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -571,6 +621,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "1"
    }
   },
@@ -587,6 +639,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Failed to convert 'n' with value: '99999999999'\",\"instance\":\"/bind/param/int\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -606,6 +659,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "16"
    }
   },
@@ -622,6 +677,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Failed to convert 'n' with value: '1.0'\",\"instance\":\"/bind/param/int\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -641,6 +697,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "null"
    }
   },
@@ -660,6 +718,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "null"
    }
   },
@@ -679,6 +739,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "8"
    }
   },
@@ -695,6 +757,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Failed to convert 'n' with value: 'eight'\",\"instance\":\"/bind/param/integer\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -711,6 +774,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Required parameter 'n' is not present.\",\"instance\":\"/bind/param/integer-required\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -727,6 +791,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Required parameter 'n' is not present.\",\"instance\":\"/bind/param/integer-required\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -746,6 +811,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "3"
    }
   },
@@ -762,7 +829,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:49:33.818Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/bind/param/primitive-optional\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:19:45.306Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/bind/param/primitive-optional\"}"
    }
   },
   {
@@ -781,6 +849,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "4"
    }
   },
@@ -797,6 +867,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Failed to convert 'n' with value: ''\",\"instance\":\"/bind/param/primitive-optional\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -816,6 +887,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 10,
     "body": "5000000000"
    }
   },
@@ -832,6 +905,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Failed to convert 'n' with value: '5000000000L'\",\"instance\":\"/bind/param/long\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -851,6 +925,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "2.5"
    }
   },
@@ -870,6 +946,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 8,
     "body": "Infinity"
    }
   },
@@ -889,6 +967,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "0.5"
    }
   },
@@ -908,6 +988,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "5.0"
    }
   },
@@ -927,6 +1009,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "8.0"
    }
   },
@@ -943,6 +1027,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Failed to convert 'n' with value: 'x'\",\"instance\":\"/bind/param/double\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -962,6 +1047,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "true"
    }
   },
@@ -981,6 +1068,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "false"
    }
   },
@@ -1000,6 +1089,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "true"
    }
   },
@@ -1016,6 +1107,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Failed to convert 'flag' with value: ''\",\"instance\":\"/bind/param/bool\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -1032,6 +1124,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Failed to convert 'flag' with value: 'nope'\",\"instance\":\"/bind/param/bool\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -1048,6 +1141,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Required parameter 'flag' is not present.\",\"instance\":\"/bind/param/bool\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -1067,6 +1161,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "null"
    }
   },
@@ -1086,6 +1182,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "null"
    }
   },
@@ -1105,6 +1203,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "true"
    }
   },
@@ -1121,6 +1221,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Failed to convert 'flag' with value: 'y'\",\"instance\":\"/bind/param/boolean-box\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -1140,6 +1241,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": "10.00/2"
    }
   },
@@ -1159,6 +1262,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": "1E+2/-2"
    }
   },
@@ -1175,6 +1280,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Required parameter 'amount' is not present.\",\"instance\":\"/bind/param/decimal\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -1191,6 +1297,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Failed to convert 'amount' with value: 'ten'\",\"instance\":\"/bind/param/decimal\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -1210,6 +1317,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 36,
     "body": "123e4567-e89b-12d3-a456-426614174000"
    }
   },
@@ -1226,6 +1335,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Failed to convert 'id' with value: 'xyz'\",\"instance\":\"/bind/param/uuid\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -1245,6 +1355,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "BLUE"
    }
   },
@@ -1261,6 +1373,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Failed to convert 'color' with value: 'blue'\",\"instance\":\"/bind/param/enum\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -1277,6 +1390,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Required parameter 'color' is not present.\",\"instance\":\"/bind/param/enum\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -1293,6 +1407,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Required parameter 'color' is not present.\",\"instance\":\"/bind/param/enum\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -1312,6 +1427,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "null"
    }
   },
@@ -1331,6 +1448,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "null"
    }
   },
@@ -1347,6 +1466,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Failed to convert 'color' with value: 'MAUVE'\",\"instance\":\"/bind/param/enum-optional\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -1366,6 +1486,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 10,
     "body": "2024-12-31"
    }
   },
@@ -1382,6 +1504,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Failed to convert 'day' with value: '2024-13-01'\",\"instance\":\"/bind/param/date\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -1398,6 +1521,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Failed to convert 'day' with value: '31/12/2024'\",\"instance\":\"/bind/param/date\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -1414,6 +1538,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Required parameter 'day' is not present.\",\"instance\":\"/bind/param/date\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -1433,6 +1558,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 19,
     "body": "2024-12-31T23:59:59"
    }
   },
@@ -1452,6 +1579,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 16,
     "body": "2024-12-31T23:59"
    }
   },
@@ -1471,6 +1600,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 29,
     "body": "2024-12-31T23:59:59.123456789"
    }
   },
@@ -1490,6 +1621,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 19,
     "body": "2024-12-31T23:59:59"
    }
   },
@@ -1506,6 +1639,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Failed to convert 'at' with value: '2024-12-31'\",\"instance\":\"/bind/param/datetime\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -1525,6 +1659,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 10,
     "body": "2024-12-31"
    }
   },
@@ -1544,6 +1680,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 10,
     "body": "2024-12-31"
    }
   },
@@ -1560,6 +1698,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Failed to convert 'day' with value: '1/2/2024'\",\"instance\":\"/bind/param/date-pattern\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -1579,6 +1718,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 10,
     "body": "2024-12-31"
    }
   },
@@ -1598,6 +1739,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 10,
     "body": "2024-12-31"
    }
   },
@@ -1617,6 +1760,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 20,
     "body": "2024-12-31T23:59:59Z"
    }
   },
@@ -1636,6 +1781,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 24,
     "body": "2024-12-31T21:59:59.500Z"
    }
   },
@@ -1655,6 +1802,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 20,
     "body": "1970-01-20T16:13:20Z"
    }
   },
@@ -1671,6 +1820,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Failed to convert 'at' with value: 'yesterday'\",\"instance\":\"/bind/param/instant\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -1690,6 +1840,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "2:a|b"
    }
   },
@@ -1709,6 +1861,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": "3:a|b|c"
    }
   },
@@ -1728,6 +1882,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": "2:a,b|c"
    }
   },
@@ -1747,6 +1903,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "0:"
    }
   },
@@ -1766,6 +1924,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 6,
     "body": "3:a||b"
    }
   },
@@ -1785,6 +1945,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "2:a|b"
    }
   },
@@ -1801,6 +1963,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Required parameter 'tag' is not present.\",\"instance\":\"/bind/param/list\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -1820,6 +1983,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "null"
    }
   },
@@ -1839,6 +2004,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "[x]"
    }
   },
@@ -1858,6 +2025,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "3:6"
    }
   },
@@ -1877,6 +2046,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "3:6"
    }
   },
@@ -1893,6 +2064,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Failed to convert 'id' with value: '1,x'\",\"instance\":\"/bind/param/intlist\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -1912,6 +2084,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "0:0"
    }
   },
@@ -1931,6 +2105,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "2:a|b"
    }
   },
@@ -1950,6 +2126,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "2:a|b"
    }
   },
@@ -1966,6 +2144,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Required parameter 'tag' is not present.\",\"instance\":\"/bind/param/array\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -1985,6 +2164,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "2:9"
    }
   },
@@ -2001,7 +2182,8 @@
       "application/problem+json"
      ]
     },
-    "body": "{\"detail\":\"Failed to convert 'id' with value: '[Ljava.lang.String;@2cb22cff'\",\"instance\":\"/bind/param/intarray\",\"status\":400,\"title\":\"Bad Request\"}"
+    "framing": "chunked",
+    "body": "{\"detail\":\"Failed to convert 'id' with value: '[Ljava.lang.String;@49d29953'\",\"instance\":\"/bind/param/intarray\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
   {
@@ -2020,6 +2202,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "none"
    }
   },
@@ -2039,6 +2223,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 6,
     "body": "some:9"
    }
   },
@@ -2058,6 +2244,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "none"
    }
   },
@@ -2074,6 +2262,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Failed to convert 'n' with value: 'x'\",\"instance\":\"/bind/param/optional-type\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -2093,6 +2282,7 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -2112,6 +2302,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 8,
     "body": "a=1;b=2;"
    }
   },
@@ -2131,6 +2323,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 6,
     "body": "z=;y=;"
    }
   },
@@ -2150,6 +2344,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 14,
     "body": "x/0/null/false"
    }
   },
@@ -2169,6 +2365,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 11,
     "body": "x/2/50/true"
    }
   },
@@ -2185,6 +2383,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Required parameter 'q' is not present.\",\"instance\":\"/bind/param/multi\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -2201,6 +2400,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Failed to convert 'page' with value: 'two'\",\"instance\":\"/bind/param/multi\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -2217,6 +2417,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Failed to convert 'page' with value: 'two'\",\"instance\":\"/bind/param/multi\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -2243,6 +2444,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 8,
     "body": "widgetx3"
    }
   },
@@ -2269,6 +2472,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 6,
     "body": "a b!x1"
    }
   },
@@ -2295,6 +2500,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 11,
     "body": "fromqueryx2"
    }
   },
@@ -2321,6 +2528,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 8,
     "body": "q,bodyx1"
    }
   },
@@ -2344,6 +2553,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Required parameter 'name' is not present.\",\"instance\":\"/bind/param/form\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -2367,6 +2577,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"Required parameter 'name' is not present.\",\"instance\":\"/bind/param/form\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -2386,6 +2597,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 6,
     "body": "noctx1"
    }
   }

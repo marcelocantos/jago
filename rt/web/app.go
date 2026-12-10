@@ -798,9 +798,9 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	c.req.secure = r.TLS != nil || (a.cfg.ForwardHeaders && strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https"))
 	c.res.base = c.req.GetScheme() + "://" + r.Host
 	c.res.req = c.req
-	if ck, err := r.Cookie(a.sessionName()); err == nil {
-		c.req.requested = ck.Value
-		c.req.session = a.sessionAccess(ck.Value)
+	if ck, ok := c.cookie(a.sessionName()); ok {
+		c.req.requested = ck
+		c.req.session = a.sessionAccess(ck)
 	}
 
 	if slots, ok := c.Thread.(threadSlots); ok {
@@ -821,6 +821,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			location += "?" + query
 		}
 		c.res.SendRedirect(location)
+		c.res.flushed = true // CoyoteAdapter commits it before the length is known
 	case outside:
 		// No context serves the path: Tomcat's own 404.
 		c.res.status = http.StatusNotFound
@@ -938,11 +939,36 @@ func (c *Ctx) flush(w http.ResponseWriter) {
 	if !statusAllowsBody(c.res.status) {
 		body = nil
 	}
-	if c.orig.Method == http.MethodHead {
-		h.Set("Content-Length", fmt.Sprint(len(body)))
+	// How Tomcat delimits the body (README, "Response framing"): a body
+	// the Jackson converter wrote was flushed before its length was known,
+	// so the response was committed without a Content-Length (chunked on
+	// HTTP/1.1, and none at all for HEAD); any other body is complete
+	// when the handler returns and has its Content-Length.
+	chunked := c.res.flushed && statusAllowsBody(c.res.status)
+	if c.res.flushed && c.orig.Method == http.MethodHead {
 		body = nil
+	} else if c.res.explicitLength && body != nil && c.orig.Method != http.MethodHead {
+		// A converter that knows the length (String, byte[]) sets it, and
+		// it holds past the response buffer.
+		h.Set("Content-Length", fmt.Sprint(len(body)))
+	} else if c.orig.Method == http.MethodHead {
+		// A HEAD answer with no body written carries no length at all.
+		if len(body) > 0 || c.res.explicitLength {
+			h.Set("Content-Length", fmt.Sprint(len(body)))
+		}
+		body = nil
+	} else if !chunked && body != nil && len(body) <= tomcatOutputBuffer {
+		h.Set("Content-Length", fmt.Sprint(len(body)))
+	} else if body != nil {
+		chunked = true
 	}
 	w.WriteHeader(c.res.status)
+	if chunked {
+		// Commit before the body, as Tomcat did: Go then sends it chunked.
+		if f, ok := w.(http.Flusher); ok {
+			f.Flush()
+		}
+	}
 	_, _ = w.Write(body)
 	if c.res.aborted {
 		if f, ok := w.(http.Flusher); ok {

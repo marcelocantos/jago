@@ -68,6 +68,12 @@ var modelledConverters = map[string]bool{
 // does not list the converters is not checked: the generator must
 // supply it.
 func (d *MVCDump) ConverterRefusal() error {
+	if d.MessageConverters == nil {
+		// Absence of the evidence is not evidence that the converters are
+		// the modelled ones: a dump written before the witness recorded
+		// them, or by a witness that does not, is refused.
+		return fmt.Errorf("web: not implemented: the MVC dump does not list the application's message converters, so it cannot be shown that they are the ones this pack models (re-record the witness)")
+	}
 	for _, c := range d.MessageConverters {
 		if !modelledConverters[c.Class] {
 			return fmt.Errorf("web: not implemented: the message converter %s (media types %s): a request that accepts them would be answered by it, and not by this pack", c.Class, strings.Join(c.MediaTypes, ", "))

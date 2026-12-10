@@ -108,6 +108,8 @@ func (c *Ctx) rejectCors() {
 	c.res.status = http.StatusForbidden
 	c.res.body = []byte(invalidCORS)
 	c.res.committed = true
+	// DefaultCorsProcessor writes the body and flushes: chunked.
+	c.res.flushed = true
 }
 
 // processCors is DefaultCorsProcessor.processRequest for the mapping's

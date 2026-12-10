@@ -25,7 +25,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:15.497+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.130+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -41,7 +42,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:16.270+00:00\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.148+00:00\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -57,7 +59,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:16.273+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.150+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -73,7 +76,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:16.277+00:00\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.154+00:00\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -89,7 +93,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:16.281+00:00\",\"status\":406,\"error\":\"Not Acceptable\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.158+00:00\",\"status\":406,\"error\":\"Not Acceptable\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -105,7 +110,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:16.290+00:00\",\"status\":409,\"error\":\"Conflict\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.162+00:00\",\"status\":409,\"error\":\"Conflict\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -121,7 +127,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:16.296+00:00\",\"status\":410,\"error\":\"Gone\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.165+00:00\",\"status\":410,\"error\":\"Gone\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -137,7 +144,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:16.401+00:00\",\"status\":413,\"error\":\"Payload Too Large\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.169+00:00\",\"status\":413,\"error\":\"Payload Too Large\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -153,7 +161,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:16.408+00:00\",\"status\":414,\"error\":\"URI Too Long\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.172+00:00\",\"status\":414,\"error\":\"URI Too Long\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -169,7 +178,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:16.412+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.175+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -185,7 +195,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:16.415+00:00\",\"status\":416,\"error\":\"Requested range not satisfiable\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.178+00:00\",\"status\":416,\"error\":\"Requested range not satisfiable\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -201,7 +212,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:16.420+00:00\",\"status\":417,\"error\":\"Expectation Failed\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.181+00:00\",\"status\":417,\"error\":\"Expectation Failed\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -217,7 +229,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:16.426+00:00\",\"status\":418,\"error\":\"I'm a teapot\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.184+00:00\",\"status\":418,\"error\":\"I'm a teapot\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -233,7 +246,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:16.429+00:00\",\"status\":421,\"error\":\"Destination Locked\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.187+00:00\",\"status\":421,\"error\":\"Destination Locked\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -249,7 +263,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:16.431+00:00\",\"status\":422,\"error\":\"Unprocessable Entity\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.189+00:00\",\"status\":422,\"error\":\"Unprocessable Entity\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -265,7 +280,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:16.433+00:00\",\"status\":423,\"error\":\"Locked\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.191+00:00\",\"status\":423,\"error\":\"Locked\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -281,7 +297,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:16.517+00:00\",\"status\":424,\"error\":\"Failed Dependency\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.194+00:00\",\"status\":424,\"error\":\"Failed Dependency\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -297,7 +314,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:16.557+00:00\",\"status\":425,\"error\":\"Too Early\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.197+00:00\",\"status\":425,\"error\":\"Too Early\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -313,7 +331,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:16.572+00:00\",\"status\":426,\"error\":\"Upgrade Required\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.202+00:00\",\"status\":426,\"error\":\"Upgrade Required\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -329,7 +348,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:16.576+00:00\",\"status\":428,\"error\":\"Precondition Required\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.236+00:00\",\"status\":428,\"error\":\"Precondition Required\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -345,7 +365,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:16.762+00:00\",\"status\":429,\"error\":\"Too Many Requests\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.241+00:00\",\"status\":429,\"error\":\"Too Many Requests\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -361,7 +382,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:16.766+00:00\",\"status\":431,\"error\":\"Request Header Fields Too Large\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.244+00:00\",\"status\":431,\"error\":\"Request Header Fields Too Large\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -377,7 +399,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:16.772+00:00\",\"status\":451,\"error\":\"Unavailable For Legal Reasons\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.247+00:00\",\"status\":451,\"error\":\"Unavailable For Legal Reasons\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -393,7 +416,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:16.776+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.257+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -409,7 +433,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:16.837+00:00\",\"status\":501,\"error\":\"Not Implemented\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.276+00:00\",\"status\":501,\"error\":\"Not Implemented\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -425,7 +450,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:16.881+00:00\",\"status\":502,\"error\":\"Bad Gateway\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.283+00:00\",\"status\":502,\"error\":\"Bad Gateway\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -441,7 +467,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:16.887+00:00\",\"status\":503,\"error\":\"Service Unavailable\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.295+00:00\",\"status\":503,\"error\":\"Service Unavailable\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -457,7 +484,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:16.915+00:00\",\"status\":504,\"error\":\"Gateway Timeout\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.302+00:00\",\"status\":504,\"error\":\"Gateway Timeout\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -473,7 +501,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:17.031+00:00\",\"status\":505,\"error\":\"HTTP Version not supported\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.309+00:00\",\"status\":505,\"error\":\"HTTP Version not supported\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -489,7 +518,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:17.128+00:00\",\"status\":507,\"error\":\"Insufficient Storage\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.315+00:00\",\"status\":507,\"error\":\"Insufficient Storage\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -505,7 +535,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:17.156+00:00\",\"status\":508,\"error\":\"Loop Detected\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.323+00:00\",\"status\":508,\"error\":\"Loop Detected\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -521,7 +552,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:17.202+00:00\",\"status\":510,\"error\":\"Not Extended\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.347+00:00\",\"status\":510,\"error\":\"Not Extended\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -537,7 +569,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:17.276+00:00\",\"status\":511,\"error\":\"Network Authentication Required\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.350+00:00\",\"status\":511,\"error\":\"Network Authentication Required\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -553,7 +586,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:17.283+00:00\",\"status\":419,\"error\":\"Insufficient Space On Resource\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.352+00:00\",\"status\":419,\"error\":\"Insufficient Space On Resource\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -569,7 +603,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:17.287+00:00\",\"status\":420,\"error\":\"Method Failure\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.354+00:00\",\"status\":420,\"error\":\"Method Failure\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -585,7 +620,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:17.299+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.360+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -601,7 +637,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:17.309+00:00\",\"status\":422,\"error\":\"Unprocessable Entity\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.367+00:00\",\"status\":422,\"error\":\"Unprocessable Entity\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -617,7 +654,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:22:17.463+00:00\",\"status\":413,\"error\":\"Payload Too Large\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:40.370+00:00\",\"status\":413,\"error\":\"Payload Too Large\",\"path\":\"/err/rse\"}"
    }
   }
  ]

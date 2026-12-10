@@ -28,9 +28,11 @@
       "text/plain;charset=UTF-8"
      ],
      "Set-Cookie": [
-      "JSESSIONID=97DBCA947A2478C30C825CB191F4A537; Path=/store; HttpOnly"
+      "JSESSIONID=727C5F944B3E089ACA38BACA939FFC80; Path=/store; HttpOnly"
      ]
     },
+    "framing": "length",
+    "contentLength": 17,
     "body": "new=true max=1800"
    }
   },
@@ -56,9 +58,11 @@
       "text/plain;charset=UTF-8"
      ],
      "Set-Cookie": [
-      "JSESSIONID=C5D8E4C58C8CA183B8A6BEE8358AC557; Path=/store; HttpOnly"
+      "JSESSIONID=0D35D0E32423139B8C19295FB8A1BA24; Path=/store; HttpOnly"
      ]
     },
+    "framing": "length",
+    "contentLength": 17,
     "body": "new=true max=1800"
    }
   },
@@ -84,9 +88,11 @@
       "text/plain;charset=UTF-8"
      ],
      "Set-Cookie": [
-      "JSESSIONID=151DD0589E0A99B4BC9AABA2EE435B84; Path=/store; HttpOnly"
+      "JSESSIONID=1479162B86392A5F9252B34EA566D88A; Path=/store; HttpOnly"
      ]
     },
+    "framing": "length",
+    "contentLength": 17,
     "body": "new=true max=1800"
    }
   },
@@ -106,6 +112,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "none"
    }
   },
@@ -131,6 +139,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "none"
    }
   },
@@ -150,9 +160,11 @@
       "text/plain;charset=UTF-8"
      ],
      "Set-Cookie": [
-      "JSESSIONID=EE3955C59FE697B0BFF48FB1E55B87F4; Path=/store; HttpOnly"
+      "JSESSIONID=6A2C00DF7CE2AEC0487281ACB5DA568E; Path=/store; HttpOnly"
      ]
     },
+    "framing": "length",
+    "contentLength": 25,
     "body": "id-length=32 secure=false"
    }
   },
@@ -178,9 +190,11 @@
       "text/plain;charset=UTF-8"
      ],
      "Set-Cookie": [
-      "JSESSIONID=EB5E83BC9169360204147734483FBD6F; Path=/store; HttpOnly"
+      "JSESSIONID=B07B51BCAB397C2D3A23EDFB21CF59DE; Path=/store; HttpOnly"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "set"
    }
   },
@@ -200,6 +214,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "none"
    }
   },
@@ -219,9 +235,11 @@
       "text/plain;charset=UTF-8"
      ],
      "Set-Cookie": [
-      "JSESSIONID=512570CCDF789E01F6476F70E6CAFD54; Path=/store; HttpOnly"
+      "JSESSIONID=1556BEF8FE708488EBB8004149830632; Path=/store; HttpOnly"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": "changed"
    }
   },
@@ -241,6 +259,7 @@
       "/a"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -260,6 +279,7 @@
       "/a/b?x=1"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -279,6 +299,7 @@
       "b"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -298,6 +319,7 @@
       "./c"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -317,6 +339,7 @@
       "../d"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -336,6 +359,7 @@
       "../../e"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -355,6 +379,7 @@
       ""
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -374,6 +399,7 @@
       "?q=1"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -393,6 +419,7 @@
       "#frag"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -412,6 +439,7 @@
       "http://other.test/x"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -431,6 +459,7 @@
       "https://other.test:8443/x"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -450,6 +479,7 @@
       "//other.test/x"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -469,6 +499,7 @@
       "/a b"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -488,6 +519,7 @@
       "a b"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -507,6 +539,7 @@
       "/a b c"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -526,6 +559,7 @@
       "/a/./b/../c"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -545,6 +579,7 @@
       "//"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -564,6 +599,7 @@
       "/"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -583,6 +619,7 @@
       "."
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -602,6 +639,7 @@
       ""
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -621,6 +659,7 @@
       "mailto:a@b"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -640,6 +679,7 @@
       "/a;jsessionid=1"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -659,6 +699,7 @@
       "/a?b"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -678,6 +719,7 @@
       "../../../x"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -697,6 +739,7 @@
       "/../x"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -716,6 +759,7 @@
       "/a/../../x"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -735,6 +779,7 @@
       "/a/../b/.."
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -754,6 +799,7 @@
       "/a/b/.."
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -773,6 +819,7 @@
       "/a/."
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -792,6 +839,7 @@
       "/."
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -811,6 +859,7 @@
       "x/../../../y"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -833,6 +882,7 @@
       "http://recorder.test/a"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -855,6 +905,7 @@
       "http://recorder.test/store/rv/session/b"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   }

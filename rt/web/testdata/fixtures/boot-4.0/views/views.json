@@ -28,7 +28,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T05:48:50.217Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/view/string\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:20:40.625Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/view/string\"}"
    }
   },
   {
@@ -53,7 +54,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T05:48:50.796Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/view/string\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:20:40.633Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/view/string\"}"
    }
   },
   {
@@ -75,6 +77,7 @@
       "http://recorder.test/rv/view/target"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -97,6 +100,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 6,
     "body": "target"
    }
   },
@@ -116,7 +121,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T05:48:50.815Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/view/model\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:20:40.654Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/view/model\"}"
    }
   },
   {
@@ -135,7 +141,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T05:48:50.821Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/view/void\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:20:40.657Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/view/void\"}"
    }
   },
   {
@@ -154,7 +161,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T05:48:50.829Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/view/state\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:20:40.661Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/view/state\"}"
    }
   },
   {
@@ -173,6 +181,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 6,
     "body": "target"
    }
   },
@@ -192,6 +202,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "body"
    }
   },
@@ -217,6 +229,8 @@
       "application/json"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "body"
    }
   },
@@ -236,6 +250,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 6,
     "body": "entity"
    }
   },
@@ -252,6 +268,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"problem\",\"instance\":\"/rv/viewok/problem\",\"status\":409,\"title\":\"Conflict\"}"
    }
   },
@@ -268,6 +285,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -287,6 +305,8 @@
       "text/plain;charset=ISO-8859-1"
      ]
     },
+    "framing": "length",
+    "contentLength": 6,
     "body": "direct"
    }
   },
@@ -306,6 +326,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 15,
     "body": "handled:ok-boom"
    }
   },
@@ -325,6 +347,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 14,
     "body": "arith:ok-arith"
    }
   }

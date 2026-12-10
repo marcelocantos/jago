@@ -28,6 +28,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "[abc]"
    }
   },
@@ -47,6 +49,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": "[a b+c]"
    }
   },
@@ -66,6 +70,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "[€]"
    }
   },
@@ -85,6 +91,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": "[ lead]"
    }
   },
@@ -104,6 +112,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "42"
    }
   },
@@ -123,6 +133,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "-7"
    }
   },
@@ -142,6 +154,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "7"
    }
   },
@@ -161,6 +175,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "7"
    }
   },
@@ -180,6 +196,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "31"
    }
   },
@@ -199,6 +217,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "16"
    }
   },
@@ -218,6 +238,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "42"
    }
   },
@@ -237,6 +259,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 10,
     "body": "2147483647"
    }
   },
@@ -253,7 +277,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:05.756Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"2147483648\\\"\",\"path\":\"/bind/path/int/2147483648\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:25.970Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"2147483648\\\"\",\"path\":\"/bind/path/int/2147483648\"}"
    }
   },
   {
@@ -269,7 +294,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:05.759Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"abc\\\"\",\"path\":\"/bind/path/int/abc\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:25.971Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"abc\\\"\",\"path\":\"/bind/path/int/abc\"}"
    }
   },
   {
@@ -288,7 +314,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:05.761Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"1.5\\\"\",\"path\":\"/bind/path/int/1.5\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:25.972Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"1.5\\\"\",\"path\":\"/bind/path/int/1.5\"}"
    }
   },
   {
@@ -304,7 +331,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:05.791Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"1e3\\\"\",\"path\":\"/bind/path/int/1e3\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:25.978Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"1e3\\\"\",\"path\":\"/bind/path/int/1e3\"}"
    }
   },
   {
@@ -320,7 +348,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:05.810Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"1_000\\\"\",\"path\":\"/bind/path/int/1_000\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:25.979Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"1_000\\\"\",\"path\":\"/bind/path/int/1_000\"}"
    }
   },
   {
@@ -336,7 +365,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:05.831Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource bind/path/int.\",\"path\":\"/bind/path/int/\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:25.982Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource bind/path/int.\",\"path\":\"/bind/path/int/\"}"
    }
   },
   {
@@ -355,6 +385,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 19,
     "body": "9223372036854775807"
    }
   },
@@ -371,7 +403,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:05.846Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'long'; For input string: \\\"9223372036854775808\\\"\",\"path\":\"/bind/path/long/9223372036854775808\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:25.985Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'long'; For input string: \\\"9223372036854775808\\\"\",\"path\":\"/bind/path/long/9223372036854775808\"}"
    }
   },
   {
@@ -387,7 +420,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:05.850Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'long'; For input string: \\\"12L\\\"\",\"path\":\"/bind/path/long/12L\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:25.986Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'long'; For input string: \\\"12L\\\"\",\"path\":\"/bind/path/long/12L\"}"
    }
   },
   {
@@ -406,6 +440,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "0"
    }
   },
@@ -425,6 +461,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "5"
    }
   },
@@ -441,7 +479,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:05.858Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.lang.Integer'; For input string: \\\"x\\\"\",\"path\":\"/bind/path/integer/x\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:25.989Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.lang.Integer'; For input string: \\\"x\\\"\",\"path\":\"/bind/path/integer/x\"}"
    }
   },
   {
@@ -460,6 +499,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "32767"
    }
   },
@@ -476,7 +517,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:05.865Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'short'; Value out of range. Value:\\\"32768\\\" Radix:10\",\"path\":\"/bind/path/short/32768\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:25.991Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'short'; Value out of range. Value:\\\"32768\\\" Radix:10\",\"path\":\"/bind/path/short/32768\"}"
    }
   },
   {
@@ -495,6 +537,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "true"
    }
   },
@@ -514,6 +558,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "true"
    }
   },
@@ -533,6 +579,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "true"
    }
   },
@@ -552,6 +600,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "true"
    }
   },
@@ -571,6 +621,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "true"
    }
   },
@@ -590,6 +642,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "false"
    }
   },
@@ -609,6 +663,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "false"
    }
   },
@@ -628,6 +684,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "false"
    }
   },
@@ -647,6 +705,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "false"
    }
   },
@@ -663,7 +723,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:05.890Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'boolean'; Invalid boolean value [maybe]\",\"path\":\"/bind/path/bool/maybe\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.012Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'boolean'; Invalid boolean value [maybe]\",\"path\":\"/bind/path/bool/maybe\"}"
    }
   },
   {
@@ -679,7 +740,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:05.910Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'boolean'; Invalid boolean value [2]\",\"path\":\"/bind/path/bool/2\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.013Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'boolean'; Invalid boolean value [2]\",\"path\":\"/bind/path/bool/2\"}"
    }
   },
   {
@@ -698,6 +760,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "true"
    }
   },
@@ -720,6 +784,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "1.5"
    }
   },
@@ -739,6 +805,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "1.0"
    }
   },
@@ -758,6 +826,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 6,
     "body": "1000.0"
    }
   },
@@ -780,6 +850,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "-0.0"
    }
   },
@@ -799,6 +871,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "NaN"
    }
   },
@@ -818,6 +892,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 8,
     "body": "Infinity"
    }
   },
@@ -840,6 +916,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 6,
     "body": "1.0E-5"
    }
   },
@@ -862,6 +940,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 15,
     "body": "1.23456789123E8"
    }
   },
@@ -884,6 +964,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "0.1"
    }
   },
@@ -900,7 +982,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:05.999Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'double'; For input string: \\\"1,5\\\"\",\"path\":\"/bind/path/double/1,5\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.020Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'double'; For input string: \\\"1,5\\\"\",\"path\":\"/bind/path/double/1,5\"}"
    }
   },
   {
@@ -916,7 +999,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:06.003Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'double'; For input string: \\\"abc\\\"\",\"path\":\"/bind/path/double/abc\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.022Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'double'; For input string: \\\"abc\\\"\",\"path\":\"/bind/path/double/abc\"}"
    }
   },
   {
@@ -938,6 +1022,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 6,
     "body": "1.50/2"
    }
   },
@@ -957,6 +1043,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": "1E+3/-3"
    }
   },
@@ -979,6 +1067,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": "0.000/3"
    }
   },
@@ -995,7 +1085,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:06.019Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.math.BigDecimal'; Character a is neither a decimal digit number, decimal point, nor \\\"e\\\" notation exponential mark.\",\"path\":\"/bind/path/decimal/abc\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.033Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.math.BigDecimal'; Character a is neither a decimal digit number, decimal point, nor \\\"e\\\" notation exponential mark.\",\"path\":\"/bind/path/decimal/abc\"}"
    }
   },
   {
@@ -1014,6 +1105,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 36,
     "body": "123e4567-e89b-12d3-a456-426614174000"
    }
   },
@@ -1033,6 +1126,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 36,
     "body": "123e4567-e89b-12d3-a456-426614174000"
    }
   },
@@ -1052,6 +1147,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 36,
     "body": "00000001-0002-0003-0004-000000000005"
    }
   },
@@ -1068,7 +1165,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:06.035Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.util.UUID'; Invalid UUID string: not-a-uuid\",\"path\":\"/bind/path/uuid/not-a-uuid\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.037Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.util.UUID'; Invalid UUID string: not-a-uuid\",\"path\":\"/bind/path/uuid/not-a-uuid\"}"
    }
   },
   {
@@ -1084,7 +1182,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:06.085Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.util.UUID'; Invalid UUID string: 123e4567e89b12d3a456426614174000\",\"path\":\"/bind/path/uuid/123e4567e89b12d3a456426614174000\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.038Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.util.UUID'; Invalid UUID string: 123e4567e89b12d3a456426614174000\",\"path\":\"/bind/path/uuid/123e4567e89b12d3a456426614174000\"}"
    }
   },
   {
@@ -1103,6 +1202,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "RED"
    }
   },
@@ -1119,7 +1220,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:06.091Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'recorder.web.Color'; Failed to convert from type [java.lang.String] to type [@org.springframework.web.bind.annotation.PathVariable recorder.web.Color] for value [red]\",\"path\":\"/bind/path/enum/red\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.040Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'recorder.web.Color'; Failed to convert from type [java.lang.String] to type [@org.springframework.web.bind.annotation.PathVariable recorder.web.Color] for value [red]\",\"path\":\"/bind/path/enum/red\"}"
    }
   },
   {
@@ -1135,7 +1237,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:06.093Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'recorder.web.Color'; Failed to convert from type [java.lang.String] to type [@org.springframework.web.bind.annotation.PathVariable recorder.web.Color] for value [PURPLE]\",\"path\":\"/bind/path/enum/PURPLE\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.040Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'recorder.web.Color'; Failed to convert from type [java.lang.String] to type [@org.springframework.web.bind.annotation.PathVariable recorder.web.Color] for value [PURPLE]\",\"path\":\"/bind/path/enum/PURPLE\"}"
    }
   },
   {
@@ -1154,6 +1257,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "GREEN"
    }
   },
@@ -1173,6 +1278,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 10,
     "body": "2024-02-29"
    }
   },
@@ -1189,7 +1296,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:06.098Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.time.LocalDate'; Failed to convert from type [java.lang.String] to type [@org.springframework.web.bind.annotation.PathVariable @org.springframework.format.annotation.DateTimeFormat java.time.LocalDate] for value [2023-02-29]\",\"path\":\"/bind/path/date/2023-02-29\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.043Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.time.LocalDate'; Failed to convert from type [java.lang.String] to type [@org.springframework.web.bind.annotation.PathVariable @org.springframework.format.annotation.DateTimeFormat java.time.LocalDate] for value [2023-02-29]\",\"path\":\"/bind/path/date/2023-02-29\"}"
    }
   },
   {
@@ -1205,7 +1313,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:06.100Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.time.LocalDate'; Failed to convert from type [java.lang.String] to type [@org.springframework.web.bind.annotation.PathVariable @org.springframework.format.annotation.DateTimeFormat java.time.LocalDate] for value [2024-2-9]\",\"path\":\"/bind/path/date/2024-2-9\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.044Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.time.LocalDate'; Failed to convert from type [java.lang.String] to type [@org.springframework.web.bind.annotation.PathVariable @org.springframework.format.annotation.DateTimeFormat java.time.LocalDate] for value [2024-2-9]\",\"path\":\"/bind/path/date/2024-2-9\"}"
    }
   },
   {
@@ -1221,7 +1330,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:06.102Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.time.LocalDate'; Failed to convert from type [java.lang.String] to type [@org.springframework.web.bind.annotation.PathVariable @org.springframework.format.annotation.DateTimeFormat java.time.LocalDate] for value [20240229]\",\"path\":\"/bind/path/date/20240229\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.045Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.time.LocalDate'; Failed to convert from type [java.lang.String] to type [@org.springframework.web.bind.annotation.PathVariable @org.springframework.format.annotation.DateTimeFormat java.time.LocalDate] for value [20240229]\",\"path\":\"/bind/path/date/20240229\"}"
    }
   },
   {
@@ -1237,7 +1347,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:06.104Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.time.LocalDate'; Failed to convert from type [java.lang.String] to type [@org.springframework.web.bind.annotation.PathVariable @org.springframework.format.annotation.DateTimeFormat java.time.LocalDate] for value [tomorrow]\",\"path\":\"/bind/path/date/tomorrow\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.046Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.time.LocalDate'; Failed to convert from type [java.lang.String] to type [@org.springframework.web.bind.annotation.PathVariable @org.springframework.format.annotation.DateTimeFormat java.time.LocalDate] for value [tomorrow]\",\"path\":\"/bind/path/date/tomorrow\"}"
    }
   },
   {
@@ -1256,6 +1367,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "77"
    }
   },
@@ -1272,7 +1385,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:06.110Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'item-id': Failed to convert value of type 'java.lang.String' to required type 'long'; For input string: \\\"x\\\"\",\"path\":\"/bind/path/named/x\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.048Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'item-id': Failed to convert value of type 'java.lang.String' to required type 'long'; For input string: \\\"x\\\"\",\"path\":\"/bind/path/named/x\"}"
    }
   },
   {
@@ -1291,6 +1405,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "null"
    }
   },
@@ -1310,6 +1426,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "3"
    }
   },
@@ -1326,7 +1444,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:06.116Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.lang.Integer'; For input string: \\\"x\\\"\",\"path\":\"/bind/path/optional/x\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.050Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'v': Failed to convert value of type 'java.lang.String' to required type 'java.lang.Integer'; For input string: \\\"x\\\"\",\"path\":\"/bind/path/optional/x\"}"
    }
   },
   {
@@ -1342,7 +1461,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:45:06.118Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"org.springframework.web.bind.MissingPathVariableException\",\"message\":\"Required path variable 'nope' is not present.\",\"path\":\"/bind/path/missing\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:26.051Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"org.springframework.web.bind.MissingPathVariableException\",\"message\":\"Required path variable 'nope' is not present.\",\"path\":\"/bind/path/missing\"}"
    }
   }
  ]

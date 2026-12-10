@@ -28,6 +28,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "hello"
    }
   },
@@ -47,6 +49,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 18,
     "body": "héllo 世界 😀"
    }
   },
@@ -63,6 +67,7 @@
       "application/json;charset=ISO-8859-1"
      ]
     },
+    "framing": "chunked",
     "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
    }
   },
@@ -85,7 +90,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:02:22.524Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/nosuch\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:19:41.329Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/nosuch\"}"
    }
   },
   {
@@ -111,6 +117,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": "caféx1"
    }
   },
@@ -137,6 +145,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 9,
     "body": "cafÃ©x1"
    }
   }

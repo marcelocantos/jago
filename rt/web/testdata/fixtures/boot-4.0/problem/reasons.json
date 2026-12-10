@@ -25,6 +25,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/rse\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
@@ -41,6 +42,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/rse\",\"status\":401,\"title\":\"Unauthorized\"}"
    }
   },
@@ -57,6 +59,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/rse\",\"status\":404,\"title\":\"Not Found\"}"
    }
   },
@@ -73,6 +76,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/rse\",\"status\":405,\"title\":\"Method Not Allowed\"}"
    }
   },
@@ -89,6 +93,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/rse\",\"status\":406,\"title\":\"Not Acceptable\"}"
    }
   },
@@ -105,6 +110,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/rse\",\"status\":409,\"title\":\"Conflict\"}"
    }
   },
@@ -121,6 +127,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/rse\",\"status\":410,\"title\":\"Gone\"}"
    }
   },
@@ -137,6 +144,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/rse\",\"status\":413,\"title\":\"Content Too Large\"}"
    }
   },
@@ -153,6 +161,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/rse\",\"status\":414,\"title\":\"URI Too Long\"}"
    }
   },
@@ -169,6 +178,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/rse\",\"status\":415,\"title\":\"Unsupported Media Type\"}"
    }
   },
@@ -185,6 +195,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/rse\",\"status\":416,\"title\":\"Requested range not satisfiable\"}"
    }
   },
@@ -201,6 +212,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/rse\",\"status\":417,\"title\":\"Expectation Failed\"}"
    }
   },
@@ -217,6 +229,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/rse\",\"status\":418,\"title\":\"I'm a teapot\"}"
    }
   },
@@ -233,6 +246,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/rse\",\"status\":421,\"title\":\"Misdirected Request\"}"
    }
   },
@@ -249,6 +263,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/rse\",\"status\":422,\"title\":\"Unprocessable Content\"}"
    }
   },
@@ -265,6 +280,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/rse\",\"status\":423,\"title\":\"Locked\"}"
    }
   },
@@ -281,6 +297,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/rse\",\"status\":424,\"title\":\"Failed Dependency\"}"
    }
   },
@@ -297,6 +314,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/rse\",\"status\":425,\"title\":\"Too Early\"}"
    }
   },
@@ -313,6 +331,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/rse\",\"status\":426,\"title\":\"Upgrade Required\"}"
    }
   },
@@ -329,6 +348,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/rse\",\"status\":428,\"title\":\"Precondition Required\"}"
    }
   },
@@ -345,6 +365,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/rse\",\"status\":429,\"title\":\"Too Many Requests\"}"
    }
   },
@@ -361,6 +382,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/rse\",\"status\":431,\"title\":\"Request Header Fields Too Large\"}"
    }
   },
@@ -377,6 +399,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/rse\",\"status\":451,\"title\":\"Unavailable For Legal Reasons\"}"
    }
   },
@@ -393,6 +416,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/rse\",\"status\":500,\"title\":\"Internal Server Error\"}"
    }
   },
@@ -409,6 +433,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/rse\",\"status\":501,\"title\":\"Not Implemented\"}"
    }
   },
@@ -425,6 +450,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/rse\",\"status\":502,\"title\":\"Bad Gateway\"}"
    }
   },
@@ -441,6 +467,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/rse\",\"status\":503,\"title\":\"Service Unavailable\"}"
    }
   },
@@ -457,6 +484,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/rse\",\"status\":504,\"title\":\"Gateway Timeout\"}"
    }
   },
@@ -473,6 +501,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/rse\",\"status\":505,\"title\":\"HTTP Version not supported\"}"
    }
   },
@@ -489,6 +518,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/rse\",\"status\":507,\"title\":\"Insufficient Storage\"}"
    }
   },
@@ -505,6 +535,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/rse\",\"status\":508,\"title\":\"Loop Detected\"}"
    }
   },
@@ -521,6 +552,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/rse\",\"status\":510,\"title\":\"Not Extended\"}"
    }
   },
@@ -537,6 +569,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/rse\",\"status\":511,\"title\":\"Network Authentication Required\"}"
    }
   },
@@ -553,7 +586,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:21:21.491Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:19:45.741Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -569,7 +603,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:21:21.788Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:19:45.742Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -585,7 +620,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:21:21.813Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:19:45.744Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -601,6 +637,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"nope\",\"instance\":\"/err/rse\",\"status\":422,\"title\":\"Unprocessable Content\"}"
    }
   },
@@ -617,6 +654,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"nope\",\"instance\":\"/err/rse\",\"status\":413,\"title\":\"Content Too Large\"}"
    }
   }

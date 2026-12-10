@@ -149,7 +149,7 @@ func (r *ServletRequest) GetHeader(name string) string {
 		}
 		return NullString
 	}
-	return strings.ToValidUTF8(vs[0], "�")
+	return latin1String(vs[0])
 }
 
 func (r *ServletRequest) GetParameter(name string) string {
@@ -272,6 +272,14 @@ type ServletResponse struct {
 	// base is scheme://host[:port] of the request, for redirects.
 	base      string
 	committed bool
+	// flushed is set when the body was written by the Jackson converter,
+	// which flushes after writing: the response is committed before its
+	// length is known.
+	flushed bool
+	// explicitLength is set when a converter that knows its output's length
+	// (String, byte[]) wrote the body: its Content-Length is sent whatever
+	// the size.
+	explicitLength bool
 	// aborted is set when the container drops the connection after
 	// sending the body: the chunked response is left unfinished.
 	aborted bool

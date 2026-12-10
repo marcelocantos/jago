@@ -418,8 +418,12 @@ func TestConvertersAreChecked(t *testing.T) {
 			t.Errorf("%s: %v", f, err)
 		}
 	}
-	if listed < 10 {
-		t.Errorf("only %d recorded dumps list the message converters", listed)
+	if listed != len(files) {
+		t.Errorf("%d of %d recorded dumps list the message converters", listed, len(files))
+	}
+	// A dump with no inventory is refused: absence of evidence is not evidence.
+	if err := (&web.MVCDump{}).ConverterRefusal(); err == nil || !strings.Contains(err.Error(), "does not list") {
+		t.Errorf("a dump without the inventory should be refused: %v", err)
 	}
 	for _, class := range []string{
 		"org.springframework.http.converter.xml.MappingJackson2XmlHttpMessageConverter",

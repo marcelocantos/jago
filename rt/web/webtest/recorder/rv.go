@@ -62,6 +62,35 @@ func rvMethods() map[string]webtest.Method {
 		"star":         func(_ *c, a []any) any { return cat("star:", a[0]) },
 		"dollar":       func(_ *c, a []any) any { return cat("dollar:", a[0]) },
 	})
+	const lastModified = "Wed, 01 Jan 2020 00:00:00 GMT"
+	add("CondController", map[string]m{
+		"strong": func(*c, []any) any {
+			return web.EntityStatus(200).ETag("\"rev,7\"").Header("Last-Modified", lastModified).Header("X-Other", "kept").Body("edition")
+		},
+		"weak": func(*c, []any) any {
+			return web.EntityStatus(200).ETag("W/\"rev,7\"").Header("Last-Modified", lastModified).Body("edition")
+		},
+		"etag": func(*c, []any) any { return web.EntityStatus(200).ETag("\"v1\"").Body("edition") },
+		"lm": func(*c, []any) any {
+			return web.EntityStatus(200).Header("Last-Modified", lastModified).Body("edition")
+		},
+		"none": func(*c, []any) any { return web.EntityStatus(200).Body("edition") },
+		"bare": func(*c, []any) any {
+			return web.EntityStatus(200).ETag("bare").Header("Last-Modified", lastModified).Body("edition")
+		},
+		"badlm": func(*c, []any) any {
+			return web.EntityStatus(200).ETag("\"v1\"").Header("Last-Modified", "garbage").Body("edition")
+		},
+		"obsolete": func(*c, []any) any {
+			return web.EntityStatus(200).ETag("\"v1\"").Header("Last-Modified", "Wednesday, 01-Jan-20 00:00:00 GMT").Body("edition")
+		},
+		"empty": func(*c, []any) any {
+			return web.EntityStatus(200).ETag("\"v1\"").Header("Last-Modified", lastModified).Build()
+		},
+		"created": func(*c, []any) any {
+			return web.EntityStatus(201).ETag("\"v1\"").Header("Last-Modified", lastModified).Body("edition")
+		},
+	})
 	add("XmlRouteController", map[string]m{
 		"consJson":        text("json"),
 		"consXml":         text("xml"),

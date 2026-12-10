@@ -661,7 +661,16 @@ func advisedHandlers(state func(by string) webtest.Handler) map[string]webtest.H
 		},
 		advised + "FirstAdvice.onMismatch": func(_ *c, ex any) any {
 			e := ex.(*web.MethodArgumentTypeMismatchException)
-			return web.EntityStatus(400).Body(handled("FirstAdvice.onMismatch", "name", e.Name, "value", e.Value,
+			value := e.Value
+			if arr, ok := value.([]string); ok {
+				// A String[] is written by Jackson as a JSON array.
+				elems := make([]any, len(arr))
+				for i, s := range arr {
+					elems[i] = s
+				}
+				value = jt.List(elems...)
+			}
+			return web.EntityStatus(400).Body(handled("FirstAdvice.onMismatch", "name", e.Name, "value", value,
 				"required", simpleName(e.RequiredType), "message", e.GetMessage()))
 		},
 		advised + "FirstAdvice.onNumberFormat": func(_ *c, ex any) any {

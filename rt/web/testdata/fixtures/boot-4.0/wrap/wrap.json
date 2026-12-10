@@ -31,6 +31,8 @@
       "set|w"
      ]
     },
+    "framing": "length",
+    "contentLength": 96,
     "body": "request=Request response=LifecycleHttpServletResponse header=null bound=null attr=yes method=GET"
    }
   },
@@ -59,6 +61,8 @@
       "set|w"
      ]
     },
+    "framing": "length",
+    "contentLength": 112,
     "body": "request=Request response=LifecycleHttpServletResponse header=wrapped(abc) bound=wrapped(abc) attr=yes method=GET"
    }
   },
@@ -91,6 +95,8 @@
       "set|w"
      ]
     },
+    "framing": "length",
+    "contentLength": 112,
     "body": "request=Request response=LifecycleHttpServletResponse header=wrapped(abc) bound=wrapped(abc) attr=yes method=GET"
    }
   },
@@ -119,6 +125,8 @@
       "set|w"
      ]
     },
+    "framing": "length",
+    "contentLength": 106,
     "body": "request=Request response=LifecycleHttpServletResponse header=wrapped() bound=wrapped() attr=yes method=GET"
    }
   },
@@ -159,7 +167,8 @@
       "405"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T13:30:15.285Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"message\":\"wrapped:Method 'POST' is not supported.\",\"path\":\"/rv/wrap/echo\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:20:43.883Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"message\":\"wrapped:Method 'POST' is not supported.\",\"path\":\"/rv/wrap/echo\"}"
    }
   },
   {
@@ -184,6 +193,8 @@
       "200"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "e"
    }
   },
@@ -206,6 +217,8 @@
       "201"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "c"
    }
   },
@@ -225,6 +238,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "post"
    }
   },
@@ -250,6 +265,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "put"
    }
   },
@@ -290,7 +307,8 @@
       "405"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T13:30:15.331Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"message\":\"wrapped:Method 'DELETE' is not supported.\",\"path\":\"/rv/wrap/m\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:20:43.897Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"message\":\"wrapped:Method 'DELETE' is not supported.\",\"path\":\"/rv/wrap/m\"}"
    }
   },
   {
@@ -330,7 +348,8 @@
       "405"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T13:30:15.336Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"message\":\"wrapped:Method 'GET' is not supported.\",\"path\":\"/rv/wrap/m\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:20:43.900Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"message\":\"wrapped:Method 'GET' is not supported.\",\"path\":\"/rv/wrap/m\"}"
    }
   },
   {
@@ -355,6 +374,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "put"
    }
   },
@@ -386,7 +407,8 @@
       "410"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T13:30:15.342Z\",\"status\":410,\"error\":\"Gone\",\"message\":\"wrapped:wrap-missing\",\"path\":\"/rv/wrap/missing\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:20:43.903Z\",\"status\":410,\"error\":\"Gone\",\"message\":\"wrapped:wrap-missing\",\"path\":\"/rv/wrap/missing\"}"
    }
   },
   {
@@ -423,7 +445,8 @@
       "410"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T13:30:15.345Z\",\"status\":410,\"error\":\"Gone\",\"message\":\"wrapped:wrap-missing\",\"path\":\"/rv/wrap/missing\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:20:43.905Z\",\"status\":410,\"error\":\"Gone\",\"message\":\"wrapped:wrap-missing\",\"path\":\"/rv/wrap/missing\"}"
    }
   },
   {
@@ -466,7 +489,9 @@
       "410"
      ]
     },
-    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 13:30:15 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Gone, status=410).\u003c/div\u003e\u003cdiv\u003ewrapped:wrap-missing\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+    "framing": "length",
+    "contentLength": 301,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:20:43 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Gone, status=410).\u003c/div\u003e\u003cdiv\u003ewrapped:wrap-missing\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   },
   {
@@ -503,6 +528,7 @@
       "410"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -534,7 +560,8 @@
       "418"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T13:30:15.360Z\",\"status\":418,\"error\":\"I'm a teapot\",\"message\":\"wrapped:wrap-teapot\",\"path\":\"/rv/wrap/teapot\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:20:43.915Z\",\"status\":418,\"error\":\"I'm a teapot\",\"message\":\"wrapped:wrap-teapot\",\"path\":\"/rv/wrap/teapot\"}"
    }
   },
   {
@@ -577,7 +604,9 @@
       "418"
      ]
     },
-    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 13:30:15 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=I\u0026#39;m a teapot, status=418).\u003c/div\u003e\u003cdiv\u003ewrapped:wrap-teapot\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+    "framing": "length",
+    "contentLength": 312,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:20:43 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=I\u0026#39;m a teapot, status=418).\u003c/div\u003e\u003cdiv\u003ewrapped:wrap-teapot\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   },
   {
@@ -608,7 +637,8 @@
       "409"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T13:30:15.366Z\",\"status\":409,\"error\":\"Conflict\",\"message\":\"wrapped:wrap-post-fail\",\"path\":\"/rv/wrap/post-fail\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:20:43.926Z\",\"status\":409,\"error\":\"Conflict\",\"message\":\"wrapped:wrap-post-fail\",\"path\":\"/rv/wrap/post-fail\"}"
    }
   },
   {
@@ -651,7 +681,9 @@
       "409"
      ]
     },
-    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 13:30:15 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Conflict, status=409).\u003c/div\u003e\u003cdiv\u003ewrapped:wrap-post-fail\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+    "framing": "length",
+    "contentLength": 307,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:20:43 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Conflict, status=409).\u003c/div\u003e\u003cdiv\u003ewrapped:wrap-post-fail\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   },
   {
@@ -689,7 +721,8 @@
       "409"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T13:30:15.371Z\",\"status\":409,\"error\":\"Conflict\",\"message\":\"wrapped:wrap-post-fail\",\"path\":\"/rv/wrap/post-fail\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:20:43.931Z\",\"status\":409,\"error\":\"Conflict\",\"message\":\"wrapped:wrap-post-fail\",\"path\":\"/rv/wrap/post-fail\"}"
    }
   },
   {
@@ -720,7 +753,8 @@
       "410"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T13:30:15.378Z\",\"status\":410,\"error\":\"Gone\",\"message\":\"wrapped:No static resource rv/wrap/nothing.\",\"path\":\"/rv/wrap/nothing\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:20:43.934Z\",\"status\":410,\"error\":\"Gone\",\"message\":\"wrapped:No static resource rv/wrap/nothing.\",\"path\":\"/rv/wrap/nothing\"}"
    }
   },
   {
@@ -751,7 +785,8 @@
       "410"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T13:30:15.382Z\",\"status\":410,\"error\":\"Gone\",\"message\":\"wrapped:No static resource rv/wrap/nothing.\",\"path\":\"/rv/wrap/nothing\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:20:43.935Z\",\"status\":410,\"error\":\"Gone\",\"message\":\"wrapped:No static resource rv/wrap/nothing.\",\"path\":\"/rv/wrap/nothing\"}"
    }
   },
   {
@@ -789,7 +824,8 @@
       "410"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T13:30:15.385Z\",\"status\":410,\"error\":\"Gone\",\"message\":\"wrapped:No static resource rv/wrap/nothing.\",\"path\":\"/rv/wrap/nothing\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:20:43.937Z\",\"status\":410,\"error\":\"Gone\",\"message\":\"wrapped:No static resource rv/wrap/nothing.\",\"path\":\"/rv/wrap/nothing\"}"
    }
   },
   {
@@ -823,7 +859,8 @@
       "405"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T13:30:15.391Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"message\":\"wrapped:Method 'DELETE' is not supported.\",\"path\":\"/rv/wrap/echo\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:20:43.941Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"message\":\"wrapped:Method 'DELETE' is not supported.\",\"path\":\"/rv/wrap/echo\"}"
    }
   },
   {
@@ -845,6 +882,8 @@
       "set|w"
      ]
     },
+    "framing": "length",
+    "contentLength": 97,
     "body": ""
    }
   },
@@ -876,6 +915,7 @@
       "410"
      ]
     },
+    "framing": "close",
     "body": ""
    }
   },
@@ -898,6 +938,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   }

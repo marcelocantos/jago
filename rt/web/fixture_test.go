@@ -614,7 +614,8 @@ var refusedProfiles = map[string]string{
 // replayedElsewhere are the recorded profiles another test replays
 // (they need a filter, which this one does not install).
 var replayedElsewhere = map[string]string{
-	"wrap": "rt/web/webjava TestFilterWrappers",
+	"wrap":     "rt/web/webjava TestFilterWrappers",
+	"dispatch": "rt/web/webjava TestFilterDispatch",
 }
 
 // TestFixtures replays every recorded exchange of every recorded profile.
@@ -704,6 +705,11 @@ func TestFixtures(t *testing.T) {
 						diffs = append(diffs, fmt.Sprintf("aborted: want %v, got %v", e.Response.Aborted, got.Aborted))
 					}
 					diffs = append(diffs, compareHeaders(e.Response.Headers, got.Headers)...)
+					if want := e.Response.Framing; want != "" {
+						if got.Framing != want || got.Framing == "length" && got.ContentLength != e.Response.ContentLength {
+							diffs = append(diffs, fmt.Sprintf("framing: want %s %d, got %s %d", want, e.Response.ContentLength, got.Framing, got.ContentLength))
+						}
+					}
 					if d := compareBodies(e, got, strings.HasPrefix(a.boot, "4.")); d != "" {
 						diffs = append(diffs, d)
 					}

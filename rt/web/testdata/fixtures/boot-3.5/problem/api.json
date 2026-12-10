@@ -40,6 +40,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"id\":11,\"parts\":[]}"
    }
   },
@@ -75,6 +76,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"id\":12,\"parts\":[]}"
    }
   },
@@ -110,6 +112,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"id\":13,\"parts\":[]}"
    }
   },
@@ -140,6 +143,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Not Acceptable\",\"status\":406,\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/api/things\"}"
    }
   },
@@ -175,6 +179,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"id\":14,\"parts\":[]}"
    }
   },
@@ -206,6 +211,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"firstName\":\"Zoë\",\"lastName\":\"O'Brien-Smith\",\"address\":\"1 Main St\",\"city\":\"Köln\",\"telephone\":\"0123456789\",\"id\":15,\"parts\":[]}"
    }
   },
@@ -237,6 +243,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin.\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"id\":16,\"parts\":[]}"
    }
   },
@@ -268,6 +275,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Invalid request content.\",\"instance\":\"/api/things\"}"
    }
   },
@@ -299,6 +307,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Invalid request content.\",\"instance\":\"/api/things\"}"
    }
   },
@@ -327,6 +336,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Invalid request content.\",\"instance\":\"/api/things\"}"
    }
   },
@@ -358,6 +368,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Invalid request content.\",\"instance\":\"/api/things\"}"
    }
   },
@@ -389,6 +400,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Invalid request content.\",\"instance\":\"/api/things\"}"
    }
   },
@@ -417,6 +429,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Invalid request content.\",\"instance\":\"/api/things\"}"
    }
   },
@@ -445,6 +458,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Invalid request content.\",\"instance\":\"/api/things\"}"
    }
   },
@@ -473,6 +487,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to read request\",\"instance\":\"/api/things\"}"
    }
   },
@@ -501,6 +516,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to read request\",\"instance\":\"/api/things\"}"
    }
   },
@@ -528,6 +544,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to read request\",\"instance\":\"/api/things\"}"
    }
   },
@@ -554,6 +571,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Unsupported Media Type\",\"status\":415,\"detail\":\"Content-Type 'text/plain' is not supported.\",\"instance\":\"/api/things\"}"
    }
   },
@@ -574,6 +592,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Unsupported Media Type\",\"status\":415,\"detail\":\"Content-Type 'null' is not supported.\",\"instance\":\"/api/things\"}"
    }
   },
@@ -595,6 +614,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "[{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"id\":1,\"parts\":[{\"name\":\"Leo\",\"birthDate\":\"2010-09-07\",\"id\":1,\"thingId\":1,\"notes\":[]}]},{\"firstName\":\"George\",\"lastName\":\"Davis\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"id\":2,\"parts\":[{\"name\":\"Leo\",\"birthDate\":\"2010-09-07\",\"id\":1,\"thingId\":2,\"notes\":[]}]}]"
    }
   },
@@ -622,6 +642,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "[{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"id\":1,\"parts\":[{\"name\":\"Leo\",\"birthDate\":\"2010-09-07\",\"id\":1,\"thingId\":1,\"notes\":[]}]},{\"firstName\":\"George\",\"lastName\":\"Davis\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"id\":2,\"parts\":[{\"name\":\"Leo\",\"birthDate\":\"2010-09-07\",\"id\":1,\"thingId\":2,\"notes\":[]}]}]"
    }
   },
@@ -647,6 +668,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Not Acceptable\",\"status\":406,\"detail\":\"Acceptable representations: [application/json].\",\"instance\":\"/api/things\"}"
    }
   },
@@ -668,6 +690,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "[{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"id\":1,\"parts\":[{\"name\":\"Leo\",\"birthDate\":\"2010-09-07\",\"id\":1,\"thingId\":1,\"notes\":[]}]}]"
    }
   },
@@ -689,6 +712,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -710,6 +734,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"id\":1,\"parts\":[{\"name\":\"Leo\",\"birthDate\":\"2010-09-07\",\"id\":1,\"thingId\":1,\"notes\":[]}]}"
    }
   },
@@ -731,6 +756,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -752,7 +778,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:52:26.490+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/-1\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:32.637+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/-1\"}"
    }
   },
   {
@@ -773,6 +800,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to convert 'thingId' with value: 'abc'\",\"instance\":\"/api/things/abc\"}"
    }
   },
@@ -794,6 +822,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "close",
     "body": ""
    }
   },
@@ -825,6 +854,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"date\":\"2024-01-15\",\"description\":\"rabies shot\",\"id\":17,\"partId\":5}"
    }
   },
@@ -853,7 +883,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:52:26.604+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/1/parts/999/notes\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:32.672+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/1/parts/999/notes\"}"
    }
   },
   {
@@ -881,7 +912,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:52:26.608+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/-1/parts/5/notes\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:32.676+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/-1/parts/5/notes\"}"
    }
   },
   {
@@ -912,7 +944,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:52:26.613+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/-1/parts/-5/notes\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:32.679+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/-1/parts/-5/notes\"}"
    }
   },
   {
@@ -940,6 +973,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Invalid request content.\",\"instance\":\"/api/things/-1/parts/5/notes\"}"
    }
   },
@@ -971,6 +1005,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Invalid request content.\",\"instance\":\"/api/things/1/parts/5/notes\"}"
    }
   },
@@ -999,6 +1034,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to read request\",\"instance\":\"/api/things/1/parts/5/notes\"}"
    }
   },
@@ -1027,6 +1063,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to read request\",\"instance\":\"/api/things/1/parts/5/notes\"}"
    }
   },
@@ -1058,6 +1095,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Invalid request content.\",\"instance\":\"/api/things/1/parts/5/notes\"}"
    }
   },
@@ -1089,6 +1127,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"name\":\"Leo\",\"birthDate\":\"2010-09-07\",\"id\":18,\"thingId\":1,\"notes\":[]}"
    }
   },
@@ -1117,6 +1156,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Invalid request content.\",\"instance\":\"/api/things/1/parts\"}"
    }
   },
@@ -1145,6 +1185,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Invalid request content.\",\"instance\":\"/api/things/1/parts\"}"
    }
   },
@@ -1173,6 +1214,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Invalid request content.\",\"instance\":\"/api/things/1/parts\"}"
    }
   },
@@ -1204,6 +1246,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Invalid request content.\",\"instance\":\"/api/things/1/parts\"}"
    }
   },
@@ -1235,6 +1278,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Invalid request content.\",\"instance\":\"/api/things/1/parts\"}"
    }
   },
@@ -1263,6 +1307,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Invalid request content.\",\"instance\":\"/api/things/1/parts\"}"
    }
   },
@@ -1284,6 +1329,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -1310,6 +1356,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Method Not Allowed\",\"status\":405,\"detail\":\"Method 'PUT' is not supported.\",\"instance\":\"/api/things\"}"
    }
   },
@@ -1331,6 +1378,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"No static resource api/nothing.\",\"instance\":\"/api/nothing\"}"
    }
   },
@@ -1352,6 +1400,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"No static resource api/things.\",\"instance\":\"/api/things/\"}"
    }
   },
@@ -1374,6 +1423,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -1407,6 +1457,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "[{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"id\":1,\"parts\":[{\"name\":\"Leo\",\"birthDate\":\"2010-09-07\",\"id\":1,\"thingId\":1,\"notes\":[]}]},{\"firstName\":\"George\",\"lastName\":\"Davis\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"id\":2,\"parts\":[{\"name\":\"Leo\",\"birthDate\":\"2010-09-07\",\"id\":1,\"thingId\":2,\"notes\":[]}]}]"
    }
   },
@@ -1434,6 +1485,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "[{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"id\":1,\"parts\":[{\"name\":\"Leo\",\"birthDate\":\"2010-09-07\",\"id\":1,\"thingId\":1,\"notes\":[]}]},{\"firstName\":\"George\",\"lastName\":\"Davis\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"id\":2,\"parts\":[{\"name\":\"Leo\",\"birthDate\":\"2010-09-07\",\"id\":1,\"thingId\":2,\"notes\":[]}]}]"
    }
   },
@@ -1467,6 +1519,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -1508,6 +1561,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"id\":19,\"parts\":[]}"
    }
   },
@@ -1549,6 +1603,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Invalid request content.\",\"instance\":\"/api/things\"}"
    }
   },
@@ -1587,7 +1642,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:52:26.829+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/1/parts/999/notes\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:32.773+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/1/parts/999/notes\"}"
    }
   },
   {
@@ -1614,6 +1670,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"No static resource api/nothing.\",\"instance\":\"/api/nothing\"}"
    }
   },
@@ -1647,6 +1704,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -1677,6 +1735,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Method Not Allowed\",\"status\":405,\"detail\":\"Method 'PUT' is not supported.\",\"instance\":\"/api/things\"}"
    }
   },
@@ -1723,6 +1782,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -1776,6 +1836,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -1822,6 +1883,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -1850,6 +1912,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "Invalid CORS request"
    }
   },
@@ -1878,6 +1941,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "Invalid CORS request"
    }
   },
@@ -1924,6 +1988,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -1952,6 +2017,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -1980,6 +2046,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "Invalid CORS request"
    }
   },
@@ -2026,6 +2093,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -2059,6 +2127,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "[{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"id\":1,\"parts\":[{\"name\":\"Leo\",\"birthDate\":\"2010-09-07\",\"id\":1,\"thingId\":1,\"notes\":[]}]},{\"firstName\":\"George\",\"lastName\":\"Davis\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"id\":2,\"parts\":[{\"name\":\"Leo\",\"birthDate\":\"2010-09-07\",\"id\":1,\"thingId\":2,\"notes\":[]}]}]"
    }
   }

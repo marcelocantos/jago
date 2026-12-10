@@ -163,17 +163,17 @@ var propertyRules = []propRule{
 	{match: "server.tomcat.remoteip.", class: classRefused, why: "the remote address, scheme and port a proxy's headers would set are not implemented"},
 	{match: "server.tomcat.max-part-", class: classHarmless, why: "limits of multipart parsing; multipart requests are refused (answered 501 or proxied)"},
 	{match: "server.tomcat.accesslog.", class: classHarmless, why: "writes an access log; no response changes"},
-	{match: "server.tomcat.threads.", class: classHarmless, why: "thread pool sizing of the container"},
+	{match: "server.tomcat.threads.", class: classRefused, why: "thread pool sizing: how many requests the container serves at once, and how many threads it creates at start (recorded: min-spare=100000 stops Spring with an OutOfMemoryError that depends on the machine); Go's server has no such pool"},
 	{match: "server.tomcat.mbeanregistry.", class: classHarmless, why: "JMX registration of the container"},
 	{match: "server.tomcat.resource.", class: classHarmless, why: "cache of Tomcat's static resource lookups; static resources are not served"},
-	{match: "server.tomcat.accept-count", class: classHarmless, why: "length of the connection backlog"},
-	{match: "server.tomcat.max-connections", class: classHarmless, why: "how many connections the container accepts at once"},
+	{match: "server.tomcat.accept-count", class: classRefused, why: "length of the connection backlog: what a client sees when the container is full (recorded with the threads and connections settings)"},
+	{match: "server.tomcat.max-connections", class: classRefused, why: "how many connections the container accepts at once: recorded, max-connections=1 left a second connection unanswered while the first sat idle on keep-alive"},
 	{match: "server.tomcat.connection-timeout", class: classRefused, why: "Tomcat drops a connection that is silent while a request is read; the generated server's connections have no such timeout, and the proxy forwards a stalled service's silence as it comes"},
 	{match: "server.tomcat.keep-alive-timeout", class: classRefused, why: "Tomcat drops an idle keep-alive connection after this; the generated server's connections have no such timeout"},
 	{match: "server.tomcat.max-keep-alive-requests", class: classRefused, why: "Tomcat ends a connection after this many requests (Connection: close on the last); the generated server's connections have no such limit"},
 	{match: "server.tomcat.processor-cache", class: classHarmless, why: "reuse of request processors"},
 	{match: "server.tomcat.background-processor-delay", class: classHarmless, why: "the container's housekeeping interval"},
-	{match: "server.tomcat.use-apr", class: classHarmless, why: "native connector selection; the same protocol"},
+	{match: "server.tomcat.use-apr", class: classRefused, why: "native connector selection: \"always\" stops Spring when the APR library is not installed (recorded: harmless-3-r1), so only the values that start anywhere (never, when-available) are accepted"},
 	{match: "server.tomcat.basedir", class: classHarmless, why: "the container's scratch directory"},
 	{match: "server.tomcat.additional-tld-skip-patterns", class: classHarmless, why: "JSP tag library scanning"},
 	{match: "server.tomcat.", class: classRefused, why: "a Tomcat setting this pack does not reproduce"},
@@ -210,6 +210,8 @@ var propertyRules = []propRule{
 	{match: "spring.mvc.converters.preferred-json-mapper", class: classRefused, why: "only Jackson is implemented"},
 	{match: "spring.http.converters.preferred-json-mapper", class: classRefused, why: "only Jackson is implemented"},
 	{match: "spring.http.converters.string-encoding-charset", class: classRefused, why: "String bodies are written as UTF-8"},
+	{match: "spring.http.client.factory", class: classRefused, why: "selects the HTTP client library; Spring stops at startup when the library is not on the class path (recorded: HTTP_COMPONENTS, JETTY, REACTOR), which only the application's own class path decides, so only the JDK's own clients (simple, jdk) are accepted"},
+	{match: "spring.http.reactiveclient.connector", class: classRefused, why: "selects the reactive client library; Spring stops at startup when it is not on the class path (recorded: REACTOR, JETTY, HTTP_COMPONENTS), so only jdk is accepted"},
 	{match: "spring.http.client.", class: classHarmless, why: "configures outgoing HTTP clients, which no converted operation can create without a model entry"},
 	{match: "spring.http.reactiveclient.", class: classHarmless, why: "configures outgoing reactive HTTP clients"},
 	{match: "spring.http.codecs.", class: classHarmless, why: "configures the reactive codecs; a Spring MVC application does not use them"},
@@ -250,7 +252,7 @@ var propertyRules = []propRule{
 	{match: "spring.resources.", class: classHarmless, why: "removed (deprecation level error): Boot's binder ignores it"},
 	{match: "spring.servlet.multipart.", class: classHarmless, why: "multipart requests are refused (a multipart request to a converted handler is answered 501 or proxied), whatever the limits"},
 	{match: "spring.validation.", class: classRefused, why: "adapting constraint violations of Spring MVC's built-in method validation, which is refused"},
-	{match: "spring.mandatory-file-encoding", class: classHarmless, why: "the file encoding the JVM must run with; a Go process has none"},
+	{match: "spring.mandatory-file-encoding", class: classRefused, why: "Spring stops at startup unless the JVM's default charset is the one named (recorded: US-ASCII, ISO-8859-1, UTF-16 stop it on a UTF-8 JVM); a Go process has no file.encoding to check, so only UTF-8 is accepted"},
 }
 
 // stillRead are properties whose metadata says deprecation level error
@@ -418,6 +420,19 @@ func refusedAtValue(name, value string) bool {
 	switch name {
 	case "server.servlet.path", "spring.mvc.servlet.path":
 		return value == "/"
+	case "spring.http.client.factory":
+		v := strings.ToLower(strings.TrimSpace(value))
+		return v == "simple" || v == "jdk"
+	case "spring.http.reactiveclient.connector":
+		return strings.EqualFold(strings.TrimSpace(value), "jdk")
+	case "server.tomcat.use-apr":
+		v := strings.ToLower(strings.TrimSpace(value))
+		return v == "never" || v == "when-available" || v == "when_available"
+	case "spring.mandatory-file-encoding":
+		switch strings.ToLower(strings.TrimSpace(value)) {
+		case "utf-8", "utf8", "unicode-1-1-utf-8":
+			return true
+		}
 	case "server.forward-headers-strategy":
 		return strings.EqualFold(value, "none")
 	case "spring.jackson.find-and-add-modules":

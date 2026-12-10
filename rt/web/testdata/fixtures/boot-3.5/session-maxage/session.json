@@ -28,9 +28,11 @@
       "text/plain;charset=UTF-8"
      ],
      "Set-Cookie": [
-      "JSESSIONID=6253830DB411B0BA01A1EC6A230BDEF5; Max-Age=3600; Expires=Thu, 10 Dec 2026 14:53:04 GMT; Path=/; HttpOnly"
+      "JSESSIONID=C957F00F17C9ABC82C92DC2A66693646; Max-Age=3600; Expires=Thu, 10 Dec 2026 20:31:58 GMT; Path=/; HttpOnly"
      ]
     },
+    "framing": "length",
+    "contentLength": 17,
     "body": "new=true max=1800"
    }
   },
@@ -56,9 +58,11 @@
       "text/plain;charset=UTF-8"
      ],
      "Set-Cookie": [
-      "JSESSIONID=08CCCF510DB4688F39BEF860098843CC; Max-Age=3600; Expires=Thu, 10 Dec 2026 14:53:04 GMT; Path=/; HttpOnly"
+      "JSESSIONID=213CCFFFB0EB41BEDAA6F2DB7550DABF; Max-Age=3600; Expires=Thu, 10 Dec 2026 20:31:58 GMT; Path=/; HttpOnly"
      ]
     },
+    "framing": "length",
+    "contentLength": 17,
     "body": "new=true max=1800"
    }
   },
@@ -84,9 +88,11 @@
       "text/plain;charset=UTF-8"
      ],
      "Set-Cookie": [
-      "JSESSIONID=A3E44222216A08B110E9C4205A8430A1; Max-Age=3600; Expires=Thu, 10 Dec 2026 14:53:04 GMT; Path=/; HttpOnly"
+      "JSESSIONID=B0511FDCD0E3574D32DCED1D9FADC9F5; Max-Age=3600; Expires=Thu, 10 Dec 2026 20:31:58 GMT; Path=/; HttpOnly"
      ]
     },
+    "framing": "length",
+    "contentLength": 17,
     "body": "new=true max=1800"
    }
   },
@@ -106,6 +112,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "none"
    }
   },
@@ -131,6 +139,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "none"
    }
   },
@@ -150,9 +160,11 @@
       "text/plain;charset=UTF-8"
      ],
      "Set-Cookie": [
-      "JSESSIONID=22ECAF548754B006C96CC66ACC435C60; Max-Age=3600; Expires=Thu, 10 Dec 2026 14:53:04 GMT; Path=/; HttpOnly"
+      "JSESSIONID=3469C8C915F123627EC96B88E463939D; Max-Age=3600; Expires=Thu, 10 Dec 2026 20:31:58 GMT; Path=/; HttpOnly"
      ]
     },
+    "framing": "length",
+    "contentLength": 25,
     "body": "id-length=32 secure=false"
    }
   },
@@ -178,9 +190,11 @@
       "text/plain;charset=UTF-8"
      ],
      "Set-Cookie": [
-      "JSESSIONID=A636D48386409CDBF9B1C0397C0526B3; Max-Age=3600; Expires=Thu, 10 Dec 2026 14:53:04 GMT; Path=/; HttpOnly"
+      "JSESSIONID=55FBD43CB23C32198F09A55B4F19B541; Max-Age=3600; Expires=Thu, 10 Dec 2026 20:31:58 GMT; Path=/; HttpOnly"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "set"
    }
   },
@@ -200,6 +214,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "none"
    }
   },
@@ -219,9 +235,11 @@
       "text/plain;charset=UTF-8"
      ],
      "Set-Cookie": [
-      "JSESSIONID=67B4F78DB68B2E29855AB904D546278D; Max-Age=3600; Expires=Thu, 10 Dec 2026 14:53:04 GMT; Path=/; HttpOnly"
+      "JSESSIONID=F71DD52194E115F018BDDA9CB731ACA9; Max-Age=3600; Expires=Thu, 10 Dec 2026 20:31:58 GMT; Path=/; HttpOnly"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": "changed"
    }
   },
@@ -241,6 +259,7 @@
       "http://recorder.test/a"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -260,6 +279,7 @@
       "http://recorder.test/a/b?x=1"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -279,6 +299,7 @@
       "http://recorder.test/rv/session/b"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -298,6 +319,7 @@
       "http://recorder.test/rv/session/c"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -317,6 +339,7 @@
       "http://recorder.test/rv/d"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -336,6 +359,7 @@
       "http://recorder.test/e"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -355,6 +379,7 @@
       "http://recorder.test/rv/session/"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -374,6 +399,7 @@
       "http://recorder.test/rv/session/?q=1"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -393,6 +419,7 @@
       "http://recorder.test/rv/session/#frag"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -412,6 +439,7 @@
       "http://other.test/x"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -431,6 +459,7 @@
       "https://other.test:8443/x"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -450,6 +479,7 @@
       "http://other.test/x"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -469,6 +499,7 @@
       "http://recorder.test/a b"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -488,6 +519,7 @@
       "http://recorder.test/rv/session/a b"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -507,6 +539,7 @@
       "http://recorder.test/a b c"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -526,6 +559,7 @@
       "http://recorder.test/a/c"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -545,6 +579,7 @@
       "http://"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -564,6 +599,7 @@
       "http://recorder.test/"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -583,6 +619,7 @@
       "http://recorder.test/rv/session/"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -602,6 +639,7 @@
       "http://recorder.test/rv/session/"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -621,6 +659,7 @@
       "mailto:a@b"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -640,6 +679,7 @@
       "http://recorder.test/a;jsessionid=1"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -659,6 +699,7 @@
       "http://recorder.test/a?b"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -675,6 +716,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -691,6 +733,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -707,6 +750,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -726,6 +770,7 @@
       "http://recorder.test/"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -745,6 +790,7 @@
       "http://recorder.test/a/"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -764,6 +810,7 @@
       "http://recorder.test/a/"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -783,6 +830,7 @@
       "http://recorder.test/"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -802,6 +850,7 @@
       "http://recorder.test/y"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -824,6 +873,7 @@
       "http://recorder.test/a"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -846,6 +896,7 @@
       "http://recorder.test/rv/session/b"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   }

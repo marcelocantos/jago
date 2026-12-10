@@ -37,6 +37,8 @@
       "text/html;charset=utf-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 431,
     "body": "\u003c!doctype html\u003e\u003chtml lang=\"en\"\u003e\u003chead\u003e\u003ctitle\u003eHTTP Status 404 – Not Found\u003c/title\u003e\u003cstyle type=\"text/css\"\u003ebody {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}\u003c/style\u003e\u003c/head\u003e\u003cbody\u003e\u003ch1\u003eHTTP Status 404 – Not Found\u003c/h1\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   },
@@ -53,7 +55,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:01:50.388Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/nosuch\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:20:42.364Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/nosuch\"}"
    }
   },
   {
@@ -81,6 +84,8 @@
       "text/html;charset=utf-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 455,
     "body": "\u003c!doctype html\u003e\u003chtml lang=\"en\"\u003e\u003chead\u003e\u003ctitle\u003eHTTP Status 500 – Internal Server Error\u003c/title\u003e\u003cstyle type=\"text/css\"\u003ebody {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}\u003c/style\u003e\u003c/head\u003e\u003cbody\u003e\u003ch1\u003eHTTP Status 500 – Internal Server Error\u003c/h1\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   },
@@ -103,7 +108,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:01:50.740Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/runtime\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:20:42.376Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/err/runtime\"}"
    }
   },
   {
@@ -131,6 +137,8 @@
       "text/html;charset=utf-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 431,
     "body": "\u003c!doctype html\u003e\u003chtml lang=\"en\"\u003e\u003chead\u003e\u003ctitle\u003eHTTP Status 404 – Not Found\u003c/title\u003e\u003cstyle type=\"text/css\"\u003ebody {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}\u003c/style\u003e\u003c/head\u003e\u003cbody\u003e\u003ch1\u003eHTTP Status 404 – Not Found\u003c/h1\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   }

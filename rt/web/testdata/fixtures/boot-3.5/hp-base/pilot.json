@@ -37,7 +37,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.483+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.330+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
    }
   },
   {
@@ -69,7 +70,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.484+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.332+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
    }
   },
   {
@@ -101,7 +103,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.485+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.336+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
    }
   },
   {
@@ -139,7 +142,9 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 14:54:32 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Found, status=404).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+    "framing": "length",
+    "contentLength": 275,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 19:28:07 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Found, status=404).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   },
   {
@@ -171,7 +176,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.488+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.340+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
    }
   },
   {
@@ -199,7 +205,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.489+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.346+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
    }
   },
   {
@@ -227,7 +234,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.490+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.349+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
    }
   },
   {
@@ -258,7 +266,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.491+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.350+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
    }
   },
   {
@@ -289,7 +298,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.492+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.352+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
    }
   },
   {
@@ -317,7 +327,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.493+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.354+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
    }
   },
   {
@@ -348,7 +359,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.494+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.357+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
    }
   },
   {
@@ -379,7 +391,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.495+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.359+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
    }
   },
   {
@@ -407,7 +420,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.496+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.361+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
    }
   },
   {
@@ -435,7 +449,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.497+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.362+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
    }
   },
   {
@@ -463,7 +478,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.498+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.363+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
    }
   },
   {
@@ -491,7 +507,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.499+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.365+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
    }
   },
   {
@@ -518,7 +535,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.500+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.366+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
    }
   },
   {
@@ -546,7 +564,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.501+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.368+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
    }
   },
   {
@@ -568,7 +587,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.502+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.371+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
    }
   },
   {
@@ -589,7 +609,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.503+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.373+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
    }
   },
   {
@@ -616,7 +637,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.504+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.375+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
    }
   },
   {
@@ -643,6 +665,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -664,7 +687,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.506+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.378+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
    }
   },
   {
@@ -685,7 +709,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.507+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.379+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
    }
   },
   {
@@ -706,7 +731,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.508+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.380+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1\"}"
    }
   },
   {
@@ -727,7 +753,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.509+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/101\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.381+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/101\"}"
    }
   },
   {
@@ -748,7 +775,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.511+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/-1\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.383+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/-1\"}"
    }
   },
   {
@@ -769,7 +797,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.512+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/abc\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.386+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/abc\"}"
    }
   },
   {
@@ -790,6 +819,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "close",
     "body": ""
    }
   },
@@ -818,7 +848,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.514+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts/5/notes\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.392+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts/5/notes\"}"
    }
   },
   {
@@ -846,7 +877,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.515+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts/999/notes\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.397+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts/999/notes\"}"
    }
   },
   {
@@ -874,7 +906,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.516+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/-1/parts/5/notes\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.401+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/-1/parts/5/notes\"}"
    }
   },
   {
@@ -905,7 +938,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.517+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/-1/parts/-5/notes\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.403+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/-1/parts/-5/notes\"}"
    }
   },
   {
@@ -933,7 +967,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.518+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/-1/parts/5/notes\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.405+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/-1/parts/5/notes\"}"
    }
   },
   {
@@ -964,7 +999,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.519+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts/5/notes\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.407+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts/5/notes\"}"
    }
   },
   {
@@ -992,7 +1028,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.520+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts/5/notes\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.409+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts/5/notes\"}"
    }
   },
   {
@@ -1020,7 +1057,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.521+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts/5/notes\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.410+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts/5/notes\"}"
    }
   },
   {
@@ -1051,7 +1089,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.522+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts/5/notes\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.411+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts/5/notes\"}"
    }
   },
   {
@@ -1079,7 +1118,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.523+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.413+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts\"}"
    }
   },
   {
@@ -1107,7 +1147,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.524+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.414+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts\"}"
    }
   },
   {
@@ -1135,7 +1176,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.524+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.415+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts\"}"
    }
   },
   {
@@ -1163,7 +1205,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.526+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.417+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts\"}"
    }
   },
   {
@@ -1194,7 +1237,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.526+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.418+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts\"}"
    }
   },
   {
@@ -1225,7 +1269,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.527+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.419+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts\"}"
    }
   },
   {
@@ -1253,7 +1298,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.528+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.420+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts\"}"
    }
   },
   {
@@ -1274,7 +1320,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.529+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.422+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1\"}"
    }
   },
   {
@@ -1302,7 +1349,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.530+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.423+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
    }
   },
   {
@@ -1323,7 +1371,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.531+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/nothing\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.425+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/nothing\"}"
    }
   },
   {
@@ -1344,7 +1393,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.532+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.427+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/\"}"
    }
   },
   {
@@ -1365,7 +1415,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.533+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.431+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
    }
   },
   {
@@ -1392,7 +1443,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.537+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.441+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
    }
   },
   {
@@ -1419,7 +1471,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.538+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.443+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
    }
   },
   {
@@ -1446,7 +1499,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.539+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/101\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.446+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/101\"}"
    }
   },
   {
@@ -1478,7 +1532,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.539+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.448+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
    }
   },
   {
@@ -1513,7 +1568,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.540+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.450+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
    }
   },
   {
@@ -1545,7 +1601,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.541+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts/999/notes\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.452+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts/999/notes\"}"
    }
   },
   {
@@ -1572,7 +1629,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.542+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/nothing\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.454+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/nothing\"}"
    }
   },
   {
@@ -1599,7 +1657,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.542+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.455+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1\"}"
    }
   },
   {
@@ -1631,7 +1690,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.543+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.457+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
    }
   },
   {
@@ -1659,6 +1719,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "Invalid CORS request"
    }
   },
@@ -1691,6 +1752,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "Invalid CORS request"
    }
   },
@@ -1719,6 +1781,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "Invalid CORS request"
    }
   },
@@ -1747,6 +1810,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "Invalid CORS request"
    }
   },
@@ -1775,6 +1839,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "Invalid CORS request"
    }
   },
@@ -1803,6 +1868,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "Invalid CORS request"
    }
   },
@@ -1830,7 +1896,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.548+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.463+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
    }
   },
   {
@@ -1858,6 +1925,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "Invalid CORS request"
    }
   },
@@ -1886,6 +1954,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "Invalid CORS request"
    }
   },
@@ -1913,7 +1982,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.551+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.469+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
    }
   },
   {
@@ -1934,7 +2004,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.552+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.470+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/\"}"
    }
   },
   {
@@ -1955,7 +2026,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.553+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.471+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic\"}"
    }
   },
   {
@@ -1976,7 +2048,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.554+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.473+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/\"}"
    }
   },
   {
@@ -1997,6 +2070,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "[{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"id\":1,\"parts\":[{\"name\":\"Leo\",\"birthDate\":\"2010-09-07\",\"id\":1,\"thingId\":1,\"notes\":[]}]},{\"firstName\":\"George\",\"lastName\":\"Davis\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"id\":2,\"parts\":[{\"name\":\"Leo\",\"birthDate\":\"2010-09-07\",\"id\":1,\"thingId\":2,\"notes\":[]}]}]"
    }
   },
@@ -2018,7 +2092,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.583+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinicx/api/things\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.518+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinicx/api/things\"}"
    }
   },
   {
@@ -2039,7 +2114,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.585+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/error\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.521+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/error\"}"
    }
   },
   {
@@ -2060,7 +2136,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:54:32.586+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/PETCLINIC/api/things\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:07.525+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/PETCLINIC/api/things\"}"
    }
   },
   {
@@ -2079,6 +2156,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -2101,6 +2179,8 @@
       "text/html;charset=utf-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 435,
     "body": "\u003c!doctype html\u003e\u003chtml lang=\"en\"\u003e\u003chead\u003e\u003ctitle\u003eHTTP Status 400 – Bad Request\u003c/title\u003e\u003cstyle type=\"text/css\"\u003ebody {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}\u003c/style\u003e\u003c/head\u003e\u003cbody\u003e\u003ch1\u003eHTTP Status 400 – Bad Request\u003c/h1\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   }

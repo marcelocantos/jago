@@ -89,9 +89,27 @@ func headerValues(in any, name string, orig []string) []string {
 // headers is the request's values for a header as the dispatcher
 // reads them: through the wrapper when a filter passed one on.
 func (c *Ctx) headers(name string) []string {
-	vs := c.Request.Header.Values(name)
+	vs := latin1Values(c.Request.Header.Values(name))
 	if c.in != nil {
 		return headerValues(c.in, name, vs)
+	}
+	return vs
+}
+
+// latin1Values are header values as Tomcat reads them: each byte a
+// character (see latin1String).
+func latin1Values(vs []string) []string {
+	var out []string
+	for i, v := range vs {
+		if l := latin1String(v); l != v {
+			if out == nil {
+				out = append([]string{}, vs...)
+			}
+			out[i] = l
+		}
+	}
+	if out != nil {
+		return out
 	}
 	return vs
 }

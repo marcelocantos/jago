@@ -28,6 +28,8 @@
       "text/plain;charset=ISO-8859-1"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "hello"
    }
   },
@@ -47,6 +49,8 @@
       "text/plain;charset=ISO-8859-1"
      ]
     },
+    "framing": "length",
+    "contentLength": 10,
     "bodyBase64": "aOlsbG8gPz8gPw=="
    }
   },
@@ -63,6 +67,7 @@
       "application/json;charset=ISO-8859-1"
      ]
     },
+    "framing": "chunked",
     "body": "{\"id\":7,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}"
    }
   },
@@ -90,7 +95,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T06:02:26.059+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/nosuch\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:11.550+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/nosuch\"}"
    }
   },
   {
@@ -116,6 +122,8 @@
       "text/plain;charset=ISO-8859-1"
      ]
     },
+    "framing": "length",
+    "contentLength": 6,
     "bodyBase64": "Y2Fm6Xgx"
    }
   },
@@ -142,6 +150,8 @@
       "text/plain;charset=ISO-8859-1"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": "caféx1"
    }
   }

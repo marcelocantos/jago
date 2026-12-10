@@ -34,6 +34,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "[abc]"
    }
   },
@@ -59,6 +61,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": "[lower]"
    }
   },
@@ -75,7 +79,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:44:24.821Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/header/required\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:19.283Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/header/required\"}"
    }
   },
   {
@@ -100,6 +105,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "[]"
    }
   },
@@ -129,6 +136,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "[a,b]"
    }
   },
@@ -148,6 +157,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "null"
    }
   },
@@ -173,6 +184,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "t"
    }
   },
@@ -192,6 +205,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "3"
    }
   },
@@ -217,6 +232,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "9"
    }
   },
@@ -239,7 +256,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:44:25.127Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/header/default\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:19.289Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/header/default\"}"
    }
   },
   {
@@ -264,6 +282,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "12"
    }
   },
@@ -286,7 +306,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:44:25.130Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/header/int\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:19.292Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/header/int\"}"
    }
   },
   {
@@ -302,7 +323,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:44:25.131Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/header/int\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:19.293Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/header/int\"}"
    }
   },
   {
@@ -327,6 +349,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": "3:a|b|c"
    }
   },
@@ -356,6 +380,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "2:a|b"
    }
   },
@@ -381,6 +407,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 10,
     "body": "text/plain"
    }
   },
@@ -397,7 +425,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:44:25.146Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/header/implicit-name\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:19.297Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/header/implicit-name\"}"
    }
   },
   {
@@ -416,6 +445,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 6,
     "body": "null/7"
    }
   },
@@ -441,6 +472,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "abc/3"
    }
   },
@@ -463,7 +496,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:44:25.155Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/cookie\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:19.300Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/cookie\"}"
    }
   },
   {
@@ -479,7 +513,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:44:25.158Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/cookie/required\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:19.301Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/cookie/required\"}"
    }
   },
   {
@@ -504,6 +539,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "s1"
    }
   }

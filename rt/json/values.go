@@ -414,7 +414,9 @@ func javaDigit(r rune) int {
 	if r >= '0' && r <= '9' {
 		return int(r - '0')
 	}
-	if r < 0x80 || !unicode.IsDigit(r) {
+	// Java reads a String as UTF-16 units: a digit outside the Basic
+	// Multilingual Plane is two surrogates, and neither is a digit.
+	if r < 0x80 || r > 0xFFFF || !unicode.IsDigit(r) {
 		return -1
 	}
 	// The Nd characters come in runs of ten, zero first.

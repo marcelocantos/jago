@@ -65,19 +65,15 @@ func (c *Ctx) Entity(e *ResponseEntity, t *json.Type) {
 	// written (ServletServerHttpResponse.writeHeaders): a failure to
 	// write it (406, no converter) leaves them behind.
 	saved := c.res.header.Clone()
+	// What isResourceNotModified leaves on the response: the validators,
+	// set again by checkNotModified, survive a failure to write the body.
+	var validators http.Header
 	defer func() {
 		if r := recover(); r != nil {
 			if _, notAcceptable := r.(*HttpMediaTypeNotAcceptableException); notAcceptable {
 				c.res.header = saved
-				// isResourceNotModified has set the validators on the response
-				// by now (ServletWebRequest.checkNotModified), before it was
-				// known that no converter can write the body.
-				if e.Status == http.StatusOK && (c.orig.Method == http.MethodGet || c.orig.Method == http.MethodHead) {
-					for _, name := range []string{"ETag", "Last-Modified"} {
-						if v := e.Headers.GetFirst(name); v != "" && v != NullString {
-							c.res.header.Set(name, v)
-						}
-					}
+				for name, values := range validators {
+					c.res.header[name] = values
 				}
 			}
 			panic(r)
@@ -96,9 +92,24 @@ func (c *Ctx) Entity(e *ResponseEntity, t *json.Type) {
 		c.res.header[key] = append([]string{}, values...)
 	})
 	c.setStatus(e.Status)
-	if e.Status == http.StatusOK && (c.Request.Method == http.MethodGet || c.Request.Method == http.MethodHead) && c.notModified() {
-		c.setStatus(http.StatusNotModified)
-		return
+	if e.Status == http.StatusOK && (c.Request.Method == http.MethodGet || c.Request.Method == http.MethodHead) {
+		// HttpEntityMethodProcessor.isResourceNotModified: the entity's
+		// validators leave its headers, and checkNotModified puts them back
+		// (formatted, and for GET and HEAD) after it has judged the request.
+		etag := c.res.header.Get("ETag")
+		lastModified := lastModifiedOf(c.res.header.Get("Last-Modified"))
+		c.res.header.Del("ETag")
+		c.res.header.Del("Last-Modified")
+		notModified := c.checkNotModified(etag, lastModified)
+		validators = http.Header{}
+		for _, name := range []string{"Etag", "Last-Modified"} {
+			if v := c.res.header.Values(name); len(v) > 0 {
+				validators[name] = v
+			}
+		}
+		if notModified {
+			return
+		}
 	}
 	if e.Body == nil || c.app.cfg.JSON.IsNull(e.Body) {
 		return
@@ -111,34 +122,6 @@ func (c *Ctx) Entity(e *ResponseEntity, t *json.Type) {
 		t = json.ObjectType
 	}
 	c.write(e.Body, t)
-}
-
-// notModified is ServletWebRequest.checkNotModified for the ETag and
-// Last-Modified the handler set.
-func (c *Ctx) notModified() bool {
-	if inm := c.Request.Header.Values("If-None-Match"); len(inm) > 0 {
-		etag := c.res.header.Get("Etag")
-		if etag == "" {
-			return false
-		}
-		weak := func(s string) string { return strings.TrimPrefix(strings.TrimSpace(s), "W/") }
-		for _, line := range inm {
-			for _, candidate := range strings.Split(line, ",") {
-				if strings.TrimSpace(candidate) == "*" || weak(candidate) == weak(etag) {
-					return true
-				}
-			}
-		}
-		return false
-	}
-	ims := c.Request.Header.Get("If-Modified-Since")
-	lm := c.res.header.Get("Last-Modified")
-	if ims == "" || lm == "" {
-		return false
-	}
-	t1, err1 := http.ParseTime(ims)
-	t2, err2 := http.ParseTime(lm)
-	return err1 == nil && err2 == nil && !t2.After(t1)
 }
 
 // ---- writeWithMessageConverters
@@ -261,6 +244,7 @@ func (c *Ctx) write(v any, t *json.Type) {
 			body = latin1(x)
 		}
 		c.commit(m, body)
+		c.res.explicitLength = true
 	case []int8:
 		// ByteArrayHttpMessageConverter writes for any media type.
 		m := c.selectMediaType(bytesProducible, nil)
@@ -269,6 +253,7 @@ func (c *Ctx) write(v any, t *json.Type) {
 			raw[i] = byte(b)
 		}
 		c.commit(m, raw)
+		c.res.explicitLength = true
 	default:
 		m := c.selectMediaType(jsonProducible, nil)
 		if !jsonCompatible(m) {
@@ -315,6 +300,7 @@ func (c *Ctx) writeJSON(m MediaType, v any, t *json.Type) {
 				// already sent (200), its body what was written, closed, and the
 				// exception can no longer change either.
 				c.commit(m, we.Partial)
+				c.res.flushed = true
 				if we.Class == json.ClassDefinition {
 					// An HttpMessageConversionException is no handler's: it
 					// reaches the container, whose error page (Boot's) writes
@@ -338,6 +324,7 @@ func (c *Ctx) writeJSON(m MediaType, v any, t *json.Type) {
 		panic(newNotWritable(err.Error(), err))
 	}
 	c.commit(m, body)
+	c.res.flushed = true
 }
 
 // commit sets the content type and body, with the Content-Disposition
@@ -643,6 +630,7 @@ func (a *App) renderError(c *Ctx) {
 		}
 	}
 	c.commit(selected, body)
+	c.res.flushed = true
 }
 
 // locale is the response locale as a language tag.

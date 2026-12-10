@@ -1,0 +1,591 @@
+{
+ "recorded": {
+  "boot": "4.0.2",
+  "jackson": "3.0.4",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "dispatch",
+  "profiles": "dispatch",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.0.3",
+  "timezone": "UTC",
+  "validator": "9.0.1.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "dispatch.txt:4",
+    "method": "GET",
+    "path": "/rv/dispatch/ok",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "X-Dispatch": [
+      "reg-no-types=REQUEST",
+      "reg-request-error=REQUEST",
+      "once-reg=REQUEST",
+      "delegating-proxy=REQUEST",
+      "plain-bean=REQUEST",
+      "once-bean=REQUEST",
+      "once-error-again=REQUEST"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 2,
+    "body": "ok"
+   }
+  },
+  {
+   "request": {
+    "id": "dispatch.txt:7",
+    "method": "HEAD",
+    "path": "/rv/dispatch/ok",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "X-Dispatch": [
+      "reg-no-types=REQUEST",
+      "reg-request-error=REQUEST",
+      "once-reg=REQUEST",
+      "delegating-proxy=REQUEST",
+      "plain-bean=REQUEST",
+      "once-bean=REQUEST",
+      "once-error-again=REQUEST"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 2,
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "dispatch.txt:10",
+    "method": "GET",
+    "path": "/rv/dispatch/send-error",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 418,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "X-Dispatch": [
+      "reg-no-types=REQUEST",
+      "reg-request-error=REQUEST",
+      "once-reg=REQUEST",
+      "delegating-proxy=REQUEST",
+      "plain-bean=REQUEST",
+      "once-bean=REQUEST",
+      "once-error-again=REQUEST",
+      "reg-request-error=ERROR",
+      "reg-patterns=ERROR",
+      "once-error-again=ERROR"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:22.094Z\",\"status\":418,\"error\":\"I'm a teapot\",\"path\":\"/rv/dispatch/send-error\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "dispatch.txt:13",
+    "method": "HEAD",
+    "path": "/rv/dispatch/send-error",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 418,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "X-Dispatch": [
+      "reg-no-types=REQUEST",
+      "reg-request-error=REQUEST",
+      "once-reg=REQUEST",
+      "delegating-proxy=REQUEST",
+      "plain-bean=REQUEST",
+      "once-bean=REQUEST",
+      "once-error-again=REQUEST",
+      "reg-request-error=ERROR",
+      "reg-patterns=ERROR",
+      "once-error-again=ERROR"
+     ]
+    },
+    "framing": "close",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "dispatch.txt:16",
+    "method": "GET",
+    "path": "/rv/dispatch/throw",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "X-Dispatch": [
+      "reg-no-types=REQUEST",
+      "reg-request-error=REQUEST",
+      "once-reg=REQUEST",
+      "delegating-proxy=REQUEST",
+      "reg-patterns=REQUEST",
+      "plain-bean=REQUEST",
+      "once-bean=REQUEST",
+      "once-error-again=REQUEST",
+      "reg-request-error=ERROR",
+      "reg-patterns=ERROR",
+      "once-error-again=ERROR"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:22.105Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/dispatch/throw\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "dispatch.txt:19",
+    "method": "HEAD",
+    "path": "/rv/dispatch/throw",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "X-Dispatch": [
+      "reg-no-types=REQUEST",
+      "reg-request-error=REQUEST",
+      "once-reg=REQUEST",
+      "delegating-proxy=REQUEST",
+      "reg-patterns=REQUEST",
+      "plain-bean=REQUEST",
+      "once-bean=REQUEST",
+      "once-error-again=REQUEST",
+      "reg-request-error=ERROR",
+      "reg-patterns=ERROR",
+      "once-error-again=ERROR"
+     ]
+    },
+    "framing": "close",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "dispatch.txt:22",
+    "method": "GET",
+    "path": "/rv/dispatch/missing",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "X-Dispatch": [
+      "reg-no-types=REQUEST",
+      "reg-request-error=REQUEST",
+      "once-reg=REQUEST",
+      "delegating-proxy=REQUEST",
+      "plain-bean=REQUEST",
+      "once-bean=REQUEST",
+      "once-error-again=REQUEST",
+      "reg-request-error=ERROR",
+      "reg-patterns=ERROR",
+      "once-error-again=ERROR"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:22.117Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/dispatch/missing\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "dispatch.txt:25",
+    "method": "HEAD",
+    "path": "/rv/dispatch/missing",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "X-Dispatch": [
+      "reg-no-types=REQUEST",
+      "reg-request-error=REQUEST",
+      "once-reg=REQUEST",
+      "delegating-proxy=REQUEST",
+      "plain-bean=REQUEST",
+      "once-bean=REQUEST",
+      "once-error-again=REQUEST",
+      "reg-request-error=ERROR",
+      "reg-patterns=ERROR",
+      "once-error-again=ERROR"
+     ]
+    },
+    "framing": "close",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "dispatch.txt:28",
+    "method": "GET",
+    "path": "/error",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "X-Dispatch": [
+      "reg-no-types=REQUEST",
+      "reg-request-error=REQUEST",
+      "once-reg=REQUEST",
+      "delegating-proxy=REQUEST",
+      "reg-patterns=REQUEST",
+      "plain-bean=REQUEST",
+      "once-bean=REQUEST",
+      "once-error-again=REQUEST"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:22.120Z\",\"status\":999,\"error\":\"None\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "dispatch.txt:31",
+    "method": "HEAD",
+    "path": "/error",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "X-Dispatch": [
+      "reg-no-types=REQUEST",
+      "reg-request-error=REQUEST",
+      "once-reg=REQUEST",
+      "delegating-proxy=REQUEST",
+      "reg-patterns=REQUEST",
+      "plain-bean=REQUEST",
+      "once-bean=REQUEST",
+      "once-error-again=REQUEST"
+     ]
+    },
+    "framing": "close",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "dispatch.txt:34",
+    "method": "GET",
+    "path": "/elsewhere",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "X-Dispatch": [
+      "reg-no-types=REQUEST",
+      "reg-request-error=REQUEST",
+      "once-reg=REQUEST",
+      "delegating-proxy=REQUEST",
+      "plain-bean=REQUEST",
+      "once-bean=REQUEST",
+      "once-error-again=REQUEST",
+      "reg-request-error=ERROR",
+      "reg-patterns=ERROR",
+      "once-error-again=ERROR"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:22.123Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/elsewhere\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "dispatch.txt:37",
+    "method": "HEAD",
+    "path": "/elsewhere",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "X-Dispatch": [
+      "reg-no-types=REQUEST",
+      "reg-request-error=REQUEST",
+      "once-reg=REQUEST",
+      "delegating-proxy=REQUEST",
+      "plain-bean=REQUEST",
+      "once-bean=REQUEST",
+      "once-error-again=REQUEST",
+      "reg-request-error=ERROR",
+      "reg-patterns=ERROR",
+      "once-error-again=ERROR"
+     ]
+    },
+    "framing": "close",
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "dispatch.txt:40",
+    "method": "POST",
+    "path": "/rv/dispatch/ok",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 405,
+    "headers": {
+     "Allow": [
+      "GET"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "X-Dispatch": [
+      "reg-no-types=REQUEST",
+      "reg-request-error=REQUEST",
+      "once-reg=REQUEST",
+      "delegating-proxy=REQUEST",
+      "plain-bean=REQUEST",
+      "once-bean=REQUEST",
+      "once-error-again=REQUEST",
+      "reg-request-error=ERROR",
+      "reg-patterns=ERROR",
+      "once-error-again=ERROR"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:22.128Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/rv/dispatch/ok\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "dispatch.txt:43",
+    "method": "DELETE",
+    "path": "/rv/dispatch/throw",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 405,
+    "headers": {
+     "Allow": [
+      "GET"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "X-Dispatch": [
+      "reg-no-types=REQUEST",
+      "reg-request-error=REQUEST",
+      "once-reg=REQUEST",
+      "delegating-proxy=REQUEST",
+      "reg-patterns=REQUEST",
+      "plain-bean=REQUEST",
+      "once-bean=REQUEST",
+      "once-error-again=REQUEST",
+      "reg-request-error=ERROR",
+      "reg-patterns=ERROR",
+      "once-error-again=ERROR"
+     ]
+    },
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T20:17:22.129Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/rv/dispatch/throw\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "dispatch.txt:46",
+    "method": "GET",
+    "path": "/rv/dispatch/ok;x=1",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "2"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "X-Dispatch": [
+      "reg-no-types=REQUEST",
+      "reg-request-error=REQUEST",
+      "once-reg=REQUEST",
+      "delegating-proxy=REQUEST",
+      "plain-bean=REQUEST",
+      "once-bean=REQUEST",
+      "once-error-again=REQUEST"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 2,
+    "body": "ok"
+   }
+  },
+  {
+   "request": {
+    "id": "dispatch.txt:49",
+    "method": "GET",
+    "path": "/rv/dispatch/send-error",
+    "headers": [
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 418,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "282"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ],
+     "X-Dispatch": [
+      "reg-no-types=REQUEST",
+      "reg-request-error=REQUEST",
+      "once-reg=REQUEST",
+      "delegating-proxy=REQUEST",
+      "plain-bean=REQUEST",
+      "once-bean=REQUEST",
+      "once-error-again=REQUEST",
+      "reg-request-error=ERROR",
+      "reg-patterns=ERROR",
+      "once-error-again=ERROR"
+     ]
+    },
+    "framing": "length",
+    "contentLength": 282,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:17:22 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=I\u0026#39;m a teapot, status=418).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  }
+ ]
+}

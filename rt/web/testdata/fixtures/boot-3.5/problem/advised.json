@@ -25,6 +25,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"FirstAdvice.onDomain\",\"code\":\"D1\",\"message\":\"domain failure\"}"
    }
   },
@@ -41,6 +42,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"FirstAdvice.onSubDomain\",\"message\":\"sub failure\"}"
    }
   },
@@ -57,6 +59,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"SecondAdvice.onIllegalArgument\",\"message\":\"bad argument\"}"
    }
   },
@@ -73,6 +76,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"AdvisedController\",\"message\":\"bad state\"}"
    }
   },
@@ -89,6 +93,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"SecondAdvice.onRuntime\",\"type\":\"RuntimeException\",\"message\":\"plain runtime\"}"
    }
   },
@@ -105,7 +110,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:52:24.842+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/adv/checked\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:31.674+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/adv/checked\"}"
    }
   },
   {
@@ -121,6 +127,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"FirstAdvice.onDomain\",\"code\":\"D2\",\"message\":\"inner domain\"}"
    }
   },
@@ -137,6 +144,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"AdvisedController\",\"message\":\"inner state\"}"
    }
   },
@@ -153,6 +161,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"SecondAdvice.onRuntime\",\"type\":\"ItemNotFoundException\",\"message\":\"annotated but advised\"}"
    }
   },
@@ -169,7 +178,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:52:24.860+00:00\",\"status\":418,\"error\":\"I'm a teapot\",\"path\":\"/adv/teapot\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:31.726+00:00\",\"status\":418,\"error\":\"I'm a teapot\",\"path\":\"/adv/teapot\"}"
    }
   },
   {
@@ -185,6 +195,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Not Acceptable\",\"status\":406,\"detail\":\"rse in advised\",\"instance\":\"/adv/rse\"}"
    }
   },
@@ -201,6 +212,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Not a number\",\"status\":400,\"detail\":\"For input string: \\\"x1\\\"\",\"instance\":\"/adv/number-format\"}"
    }
   },
@@ -217,7 +229,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:52:24.935+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/adv/handler-throws\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:31.751+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/adv/handler-throws\"}"
    }
   },
   {
@@ -233,6 +246,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -252,6 +266,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 9,
     "body": "cast:cast"
    }
   },
@@ -277,6 +293,8 @@
       "application/json"
      ]
     },
+    "framing": "length",
+    "contentLength": 9,
     "body": "cast:cast"
    }
   },
@@ -299,6 +317,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -321,6 +340,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -340,6 +360,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "5x2"
    }
   },
@@ -356,6 +378,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to convert 'id' with value: 'x'\",\"instance\":\"/adv/item/x\"}"
    }
   },
@@ -372,6 +395,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Required parameter 'qty' is not present.\",\"instance\":\"/adv/item/5\"}"
    }
   },
@@ -388,6 +412,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to convert 'qty' with value: ''\",\"instance\":\"/adv/item/5\"}"
    }
   },
@@ -404,6 +429,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to convert 'qty' with value: 'many'\",\"instance\":\"/adv/item/5\"}"
    }
   },
@@ -423,6 +449,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Method Not Allowed\",\"status\":405,\"detail\":\"Method 'POST' is not supported.\",\"instance\":\"/adv/item/5\"}"
    }
   },
@@ -444,6 +471,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"No static resource adv/nope.\",\"instance\":\"/adv/nope\"}"
    }
   },
@@ -467,6 +495,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"id\":null,\"name\":\"ok\",\"age\":0,\"active\":null,\"balance\":null,\"born\":null,\"favourite\":null,\"address\":null,\"tags\":null}"
    }
   },
@@ -490,6 +519,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to read request\",\"instance\":\"/adv/person\"}"
    }
   },
@@ -513,6 +543,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to read request\",\"instance\":\"/adv/person\"}"
    }
   },
@@ -535,6 +566,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to read request\",\"instance\":\"/adv/person\"}"
    }
   },
@@ -561,6 +593,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Unsupported Media Type\",\"status\":415,\"detail\":\"Content-Type 'text/plain;charset=UTF-8' is not supported.\",\"instance\":\"/adv/person\"}"
    }
   },
@@ -584,6 +617,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to read request\",\"instance\":\"/adv/person\"}"
    }
   },
@@ -607,6 +641,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to read request\",\"instance\":\"/adv/person\"}"
    }
   },
@@ -630,6 +665,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to read request\",\"instance\":\"/adv/person\"}"
    }
   },
@@ -653,6 +689,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to read request\",\"instance\":\"/adv/person\"}"
    }
   },
@@ -676,6 +713,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to read request\",\"instance\":\"/adv/person\"}"
    }
   },
@@ -699,6 +737,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"id\":null,\"name\":\"x\",\"age\":0,\"active\":null,\"balance\":null,\"born\":null,\"favourite\":null,\"address\":null,\"tags\":null}"
    }
   },
@@ -722,6 +761,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to read request\",\"instance\":\"/adv/person\"}"
    }
   },
@@ -745,6 +785,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to read request\",\"instance\":\"/adv/person\"}"
    }
   },
@@ -768,6 +809,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to read request\",\"instance\":\"/adv/person\"}"
    }
   },
@@ -794,6 +836,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Invalid request content.\",\"instance\":\"/adv/order\"}"
    }
   },
@@ -820,6 +863,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"customer\":\"c\",\"email\":\"a@b.co\",\"code\":null,\"reference\":null,\"quantity\":1,\"priority\":1,\"discount\":0,\"total\":1.00,\"tags\":[\"t\"],\"first\":{\"sku\":\"s\",\"count\":1},\"lines\":null,\"accepted\":true,\"note\":\"ok\"}"
    }
   },
@@ -846,6 +890,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Invalid request content.\",\"instance\":\"/adv/order\"}"
    }
   }

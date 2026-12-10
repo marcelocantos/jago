@@ -34,6 +34,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "[abc]"
    }
   },
@@ -59,6 +61,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": "[lower]"
    }
   },
@@ -75,6 +79,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Required header 'X-Token' is not present.\",\"instance\":\"/bind/header/required\"}"
    }
   },
@@ -100,6 +105,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "[]"
    }
   },
@@ -129,6 +136,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "[a,b]"
    }
   },
@@ -148,6 +157,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "null"
    }
   },
@@ -173,6 +184,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "t"
    }
   },
@@ -192,6 +205,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "3"
    }
   },
@@ -217,6 +232,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "9"
    }
   },
@@ -239,6 +256,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to convert 'X-Level' with value: 'high'\",\"instance\":\"/bind/header/default\"}"
    }
   },
@@ -264,6 +282,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "12"
    }
   },
@@ -286,6 +306,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to convert 'X-Count' with value: 'twelve'\",\"instance\":\"/bind/header/int\"}"
    }
   },
@@ -302,6 +323,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Required header 'X-Count' is not present.\",\"instance\":\"/bind/header/int\"}"
    }
   },
@@ -327,6 +349,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": "3:a|b|c"
    }
   },
@@ -356,6 +380,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "2:a|b"
    }
   },
@@ -381,6 +407,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 10,
     "body": "text/plain"
    }
   },
@@ -397,6 +425,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Required header 'accept' is not present.\",\"instance\":\"/bind/header/implicit-name\"}"
    }
   },
@@ -416,6 +445,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 6,
     "body": "null/7"
    }
   },
@@ -441,6 +472,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "abc/3"
    }
   },
@@ -463,6 +496,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to convert 'n' with value: 'x'\",\"instance\":\"/bind/cookie\"}"
    }
   },
@@ -479,6 +513,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Required cookie 'sid' is not present.\",\"instance\":\"/bind/cookie/required\"}"
    }
   },
@@ -504,6 +539,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "s1"
    }
   }

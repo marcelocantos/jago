@@ -37,6 +37,7 @@
       "accept-encoding"
      ]
     },
+    "framing": "chunked",
     "bodyBase64": "H4sIAAAAAAAA/xSOwQrCMBBEf0Xm3EpTqUpvHooX7UGP4mGbxBLQRJJtQUr/3c1t3g5v2AXOoD0U8PSxaHEyhAI0St7tJWh2s2SOky0w0Ju8FlT1tqmEQ/TiqKNqSlWXqhL1RXOYouM8dr51XZ/njIk2JbQLEkdrOUubKzm/ubP02vFPTpfgTfDC35BYB5MneoW1ANMo9gP5twHP9Q8AAP//AwAxrcWNtgAAAA=="
    }
   },
@@ -56,6 +57,7 @@
       "accept-encoding"
      ]
     },
+    "framing": "chunked",
     "body": "{\"id\":7,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}"
    }
   },
@@ -81,6 +83,7 @@
       "accept-encoding"
      ]
     },
+    "framing": "chunked",
     "body": "{\"id\":7,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}"
    }
   },
@@ -106,6 +109,7 @@
       "accept-encoding"
      ]
     },
+    "framing": "chunked",
     "body": "{\"id\":7,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}"
    }
   },
@@ -131,6 +135,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "hello"
    }
   },
@@ -159,6 +165,7 @@
       "accept-encoding"
      ]
     },
+    "framing": "chunked",
     "bodyBase64": "H4sIAAAAAAAA/0yOsQ6CMBRFf8W8uRqKQQ2bA3FRBx0JQ6GVNMHWtA8TQ/h3Xy2o27mvubenHEBLyLcMjLgryGEvBTAQLfF6Q9CgfhKj6xWDWnTCNBR5usoSytYZ6vAdz5Y8XfKEqjfxtL3TGMYOl6I4hzkpnfIe8gE8OqUwlBYnoc3iivTeaHzR6WiNtIbyw3psrAwTZw4jAxQttUsIbjVUI4vapu+62TzyRzz5ecfr13uKH+3If7rTwuwaY/w58Fi9AQAA//8DAGb8gDgtAQAA"
    }
   },
@@ -191,7 +198,8 @@
       "origin,access-control-request-method,access-control-request-headers,accept-encoding"
      ]
     },
-    "bodyBase64": "H4sIAAAAAAAA/6pWKsnMTS0uScwtULJSMjIwMtM1NNI1NAgxMLUyNgciPRNTM20DAysDAyUdJaC6ktJiJSsTAxMdpdSiovwioCa//BIFt/zSvBSggoLEkgygkH5efnFpcoZSLQAAAP//AwBv7mNQXwAAAA=="
+    "framing": "chunked",
+    "bodyBase64": "H4sIAAAAAAAA/wzLPQ6AIAxA4auYrv6VBkjsARydvABREhwQA2Uy3l3Wl++9IFf0RVx8gIGQ7KhoVLirhckw2clq0yMyIgzQnNQCrFEP4HNOuU1bkm5N9T4beJyEluY7lXoE+H4AAAD//wMAHjTlvl8AAAA="
    }
   },
   {
@@ -216,7 +224,8 @@
       "origin,access-control-request-method,access-control-request-headers,accept-encoding"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T05:37:37.464+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/nosuch\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:25:26.713+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/nosuch\"}"
    }
   },
   {
@@ -241,6 +250,8 @@
       "application/octet-stream"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "bodyBase64": "AAEC/0E="
    }
   }

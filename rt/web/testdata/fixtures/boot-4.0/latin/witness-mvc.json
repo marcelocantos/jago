@@ -5686,5 +5686,24 @@
     "org.springframework.web.method.annotation.MethodArgumentTypeMismatchException" : [ "org.springframework.beans.TypeMismatchException", "org.springframework.beans.PropertyAccessException", "org.springframework.beans.BeansException", "org.springframework.core.NestedRuntimeException", "java.lang.RuntimeException", "java.lang.Exception", "java.lang.Throwable" ],
     "recorder.web.advised.DomainException" : [ "java.lang.RuntimeException", "java.lang.Exception", "java.lang.Throwable" ],
     "recorder.web.advised.SubDomainException" : [ "recorder.web.advised.DomainException", "java.lang.RuntimeException", "java.lang.Exception", "java.lang.Throwable" ]
-  }
+  },
+  "messageConverters" : [ {
+    "class" : "org.springframework.http.converter.ByteArrayHttpMessageConverter",
+    "mediaTypes" : [ "application/octet-stream", "*/*" ]
+  }, {
+    "class" : "org.springframework.http.converter.StringHttpMessageConverter",
+    "mediaTypes" : [ "text/plain", "*/*" ]
+  }, {
+    "class" : "org.springframework.http.converter.ResourceHttpMessageConverter",
+    "mediaTypes" : [ "*/*" ]
+  }, {
+    "class" : "org.springframework.http.converter.ResourceRegionHttpMessageConverter",
+    "mediaTypes" : [ "*/*" ]
+  }, {
+    "class" : "org.springframework.http.converter.support.AllEncompassingFormHttpMessageConverter",
+    "mediaTypes" : [ "application/x-www-form-urlencoded", "multipart/form-data", "multipart/mixed", "multipart/related" ]
+  }, {
+    "class" : "org.springframework.http.converter.json.JacksonJsonHttpMessageConverter",
+    "mediaTypes" : [ "application/json", "application/*+json" ]
+  } ]
 }

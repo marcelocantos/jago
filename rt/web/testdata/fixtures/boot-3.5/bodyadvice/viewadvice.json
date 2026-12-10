@@ -28,6 +28,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "ok"
    }
   },
@@ -47,6 +49,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 14,
     "body": "annotated:boom"
    }
   },
@@ -72,6 +76,8 @@
       "application/json"
      ]
     },
+    "framing": "length",
+    "contentLength": 14,
     "body": "annotated:boom"
    }
   },
@@ -91,6 +97,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 8,
     "body": "rest:div"
    }
   },
@@ -107,6 +115,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"Rest.onIllegal\",\"message\":\"arg\"}"
    }
   },
@@ -128,7 +137,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T05:33:16.079+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/va/nosuch\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:25:10.908+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/va/nosuch\"}"
    }
   },
   {
@@ -147,7 +157,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T05:33:16.901+00:00\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/rv/va/ok\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:25:10.929+00:00\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/rv/va/ok\"}"
    }
   }
  ]

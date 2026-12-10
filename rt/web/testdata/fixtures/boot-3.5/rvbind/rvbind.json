@@ -28,6 +28,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 10,
     "body": "hyphen:abc"
    }
   },
@@ -47,6 +49,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 10,
     "body": "hyphen:a b"
    }
   },
@@ -68,7 +72,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T05:44:03.981+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/bind/hyphen/\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:50.959+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/bind/hyphen/\"}"
    }
   },
   {
@@ -87,6 +92,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 12,
     "body": "underscore:x"
    }
   },
@@ -106,6 +113,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": "camel:x"
    }
   },
@@ -125,6 +134,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": "upper:x"
    }
   },
@@ -144,6 +155,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 9,
     "body": "unicode:x"
    }
   },
@@ -160,6 +173,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "42"
    }
   },
@@ -181,7 +195,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T05:44:04.149+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/bind/regex/abc\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:51.002+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/bind/regex/abc\"}"
    }
   },
   {
@@ -200,6 +215,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 12,
     "body": "ada lovelace"
    }
   },
@@ -216,7 +233,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T05:44:04.232+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/bind/mismatch/x\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:51.012+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/bind/mismatch/x\"}"
    }
   },
   {
@@ -232,7 +250,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T05:44:04.237+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/bind/mismatch-name/x\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:30:51.014+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/bind/mismatch-name/x\"}"
    }
   },
   {
@@ -251,6 +270,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 11,
     "body": "star:/a/b/c"
    }
   },
@@ -270,6 +291,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 8,
     "body": "dollar:x"
    }
   }

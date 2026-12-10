@@ -25,7 +25,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:52:49.261+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"message\":\"boom\",\"path\":\"/err/runtime\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:18.636+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"message\":\"boom\",\"path\":\"/err/runtime\"}"
    }
   },
   {
@@ -47,7 +48,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:52:49.275+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"message\":\"boom\",\"path\":\"/err/runtime\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:18.651+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"message\":\"boom\",\"path\":\"/err/runtime\"}"
    }
   },
   {
@@ -69,6 +71,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -97,7 +100,9 @@
       "text/html;charset=UTF-8"
      ]
     },
-    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 14:52:49 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Internal Server Error, status=500).\u003c/div\u003e\u003cdiv\u003eboom\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+    "framing": "length",
+    "contentLength": 302,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 19:28:18 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Internal Server Error, status=500).\u003c/div\u003e\u003cdiv\u003eboom\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   },
   {
@@ -125,7 +130,9 @@
       "text/html;charset=UTF-8"
      ]
     },
-    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 14:52:49 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Internal Server Error, status=500).\u003c/div\u003e\u003cdiv\u003eboom\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+    "framing": "length",
+    "contentLength": 302,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 19:28:18 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Internal Server Error, status=500).\u003c/div\u003e\u003cdiv\u003eboom\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   },
   {
@@ -147,6 +154,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -169,7 +177,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:52:49.295+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"message\":\"boom\",\"path\":\"/err/runtime\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:18.673+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"message\":\"boom\",\"path\":\"/err/runtime\"}"
    }
   },
   {
@@ -185,7 +194,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:52:49.297+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"message\":\"boom\",\"path\":\"/err/runtime\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:18.677+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"message\":\"boom\",\"path\":\"/err/runtime\"}"
    }
   },
   {
@@ -201,7 +211,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:52:49.299+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"message\":\"No message available\",\"path\":\"/err/runtime-no-message\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:18.680+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"message\":\"No message available\",\"path\":\"/err/runtime-no-message\"}"
    }
   },
   {
@@ -217,7 +228,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:52:49.301+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"message\":\"checked\",\"path\":\"/err/checked\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:18.682+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"message\":\"checked\",\"path\":\"/err/checked\"}"
    }
   },
   {
@@ -233,7 +245,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:52:49.316+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"message\":\"Cannot invoke \\\"String.length()\\\" because \\\"s\\\" is null\",\"path\":\"/err/npe\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:18.686+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"message\":\"Cannot invoke \\\"String.length()\\\" because \\\"s\\\" is null\",\"path\":\"/err/npe\"}"
    }
   },
   {
@@ -249,7 +262,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:52:49.321+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"message\":\"/ by zero\",\"path\":\"/err/arith\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:18.693+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"message\":\"/ by zero\",\"path\":\"/err/arith\"}"
    }
   },
   {
@@ -268,6 +282,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "3"
    }
   },
@@ -284,7 +300,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:52:49.326+00:00\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"Method parameter 'd': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"x\\\"\",\"path\":\"/err/arith\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:18.698+00:00\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"Method parameter 'd': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"x\\\"\",\"path\":\"/err/arith\"}"
    }
   },
   {
@@ -300,6 +317,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"ErrorsController\",\"message\":\"bad state\"}"
    }
   },
@@ -316,7 +334,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:52:49.330+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"message\":\"not yet\",\"path\":\"/err/unsupported\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:18.703+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"message\":\"not yet\",\"path\":\"/err/unsupported\"}"
    }
   },
   {
@@ -332,7 +351,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:52:49.333+00:00\",\"status\":404,\"error\":\"Not Found\",\"message\":\"item 5 not found\",\"path\":\"/err/not-found\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:18.705+00:00\",\"status\":404,\"error\":\"Not Found\",\"message\":\"item 5 not found\",\"path\":\"/err/not-found\"}"
    }
   },
   {
@@ -348,7 +368,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:52:49.335+00:00\",\"status\":409,\"error\":\"Conflict\",\"message\":\"Already exists\",\"path\":\"/err/duplicate\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:18.706+00:00\",\"status\":409,\"error\":\"Conflict\",\"message\":\"Already exists\",\"path\":\"/err/duplicate\"}"
    }
   },
   {
@@ -364,7 +385,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:52:49.337+00:00\",\"status\":404,\"error\":\"Not Found\",\"message\":\"wrapper\",\"path\":\"/err/wrapped-not-found\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:18.710+00:00\",\"status\":404,\"error\":\"Not Found\",\"message\":\"wrapper\",\"path\":\"/err/wrapped-not-found\"}"
    }
   },
   {
@@ -380,7 +402,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:52:49.342+00:00\",\"status\":404,\"error\":\"Not Found\",\"message\":\"404 NOT_FOUND\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:18.729+00:00\",\"status\":404,\"error\":\"Not Found\",\"message\":\"404 NOT_FOUND\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -396,7 +419,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:52:49.344+00:00\",\"status\":404,\"error\":\"Not Found\",\"message\":\"gone away\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:18.731+00:00\",\"status\":404,\"error\":\"Not Found\",\"message\":\"gone away\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -412,7 +436,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:52:49.346+00:00\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"400 BAD_REQUEST \\\"\\\"\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:18.732+00:00\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"400 BAD_REQUEST \\\"\\\"\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -428,7 +453,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:52:49.348+00:00\",\"status\":418,\"error\":\"I'm a teapot\",\"message\":\"tea \\\"time\\\"\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:18.734+00:00\",\"status\":418,\"error\":\"I'm a teapot\",\"message\":\"tea \\\"time\\\"\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -444,7 +470,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:52:49.349+00:00\",\"status\":503,\"error\":\"Service Unavailable\",\"message\":\"down\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:18.736+00:00\",\"status\":503,\"error\":\"Service Unavailable\",\"message\":\"down\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -460,7 +487,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:52:49.351+00:00\",\"status\":200,\"error\":\"OK\",\"message\":\"fine\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:18.738+00:00\",\"status\":200,\"error\":\"OK\",\"message\":\"fine\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -472,6 +500,7 @@
    "response": {
     "status": 204,
     "headers": {},
+    "framing": "length",
     "body": ""
    }
   },
@@ -488,7 +517,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:52:49.354+00:00\",\"status\":302,\"error\":\"Found\",\"message\":\"moved\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:18.743+00:00\",\"status\":302,\"error\":\"Found\",\"message\":\"moved\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -504,7 +534,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:52:49.356+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"message\":\"No matching constant for [999]\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:18.746+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"message\":\"No matching constant for [999]\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -520,7 +551,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:52:49.358+00:00\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"Required parameter 'code' is not present.\",\"path\":\"/err/rse\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:18.749+00:00\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"Required parameter 'code' is not present.\",\"path\":\"/err/rse\"}"
    }
   },
   {
@@ -536,7 +568,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:52:49.360+00:00\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"403 FORBIDDEN\",\"path\":\"/err/rse-plain\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:18.751+00:00\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"403 FORBIDDEN\",\"path\":\"/err/rse-plain\"}"
    }
   },
   {
@@ -552,6 +585,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"ErrorsController\",\"message\":\"io\"}"
    }
   },
@@ -568,7 +602,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:52:49.380+00:00\",\"status\":402,\"error\":\"Payment Required\",\"message\":\"pay first\",\"path\":\"/err/error-response\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:18.757+00:00\",\"status\":402,\"error\":\"Payment Required\",\"message\":\"pay first\",\"path\":\"/err/error-response\"}"
    }
   },
   {
@@ -584,6 +619,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"version clash\",\"instance\":\"/err/problem-return\",\"expected\":4}"
    }
   },
@@ -606,6 +642,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"version clash\",\"instance\":\"/err/problem-return\",\"expected\":4}"
    }
   },
@@ -628,6 +665,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"version clash\",\"instance\":\"/err/problem-return\",\"expected\":4}"
    }
   },
@@ -650,6 +688,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Conflict\",\"status\":409,\"detail\":\"version clash\",\"instance\":\"/err/problem-return\",\"expected\":4}"
    }
   },
@@ -666,6 +705,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Gone\",\"status\":410,\"instance\":\"/err/problem-entity\"}"
    }
   },
@@ -687,7 +727,8 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:52:49.411+00:00\",\"status\":404,\"error\":\"Not Found\",\"message\":\"No static resource err/nothing-here.\",\"path\":\"/err/nothing-here\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:18.801+00:00\",\"status\":404,\"error\":\"Not Found\",\"message\":\"No static resource err/nothing-here.\",\"path\":\"/err/nothing-here\"}"
    }
   },
   {
@@ -706,7 +747,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:52:49.417+00:00\",\"status\":405,\"error\":\"Method Not Allowed\",\"message\":\"Method 'POST' is not supported.\",\"path\":\"/err/runtime\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:28:18.804+00:00\",\"status\":405,\"error\":\"Method Not Allowed\",\"message\":\"Method 'POST' is not supported.\",\"path\":\"/err/runtime\"}"
    }
   },
   {
@@ -734,7 +776,9 @@
       "text/html;charset=UTF-8"
      ]
     },
-    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 14:52:49 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Found, status=404).\u003c/div\u003e\u003cdiv\u003eitem 5 not found\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+    "framing": "length",
+    "contentLength": 302,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 19:28:18 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Found, status=404).\u003c/div\u003e\u003cdiv\u003eitem 5 not found\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   },
   {
@@ -762,7 +806,9 @@
       "text/html;charset=UTF-8"
      ]
     },
-    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 14:52:49 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Found, status=404).\u003c/div\u003e\u003cdiv\u003egone\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+    "framing": "length",
+    "contentLength": 290,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 19:28:18 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Found, status=404).\u003c/div\u003e\u003cdiv\u003egone\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   }
  ]

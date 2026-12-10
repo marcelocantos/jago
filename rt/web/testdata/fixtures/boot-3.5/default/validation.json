@@ -35,6 +35,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"customer\":\"c\",\"email\":\"a@b.co\",\"code\":null,\"reference\":null,\"quantity\":1,\"priority\":1,\"discount\":0,\"total\":1.00,\"tags\":[\"t\"],\"first\":{\"sku\":\"s\",\"count\":1},\"lines\":null,\"accepted\":true,\"note\":\"ok\"}"
    }
   },
@@ -61,7 +62,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:50:48.132+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:25:45.747+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
    }
   },
   {
@@ -87,7 +89,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:50:48.163+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:25:45.750+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
    }
   },
   {
@@ -113,7 +116,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:50:48.182+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:25:45.755+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
    }
   },
   {
@@ -139,7 +143,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:50:48.187+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:25:45.758+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
    }
   },
   {
@@ -165,7 +170,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:50:48.191+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:25:45.760+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
    }
   },
   {
@@ -191,7 +197,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:50:48.194+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:25:45.765+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
    }
   },
   {
@@ -217,7 +224,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:50:48.197+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:25:45.769+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
    }
   },
   {
@@ -243,7 +251,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:50:48.199+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:25:45.771+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
    }
   },
   {
@@ -269,7 +278,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:50:48.204+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:25:45.776+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
    }
   },
   {
@@ -295,7 +305,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:50:48.207+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:25:45.779+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
    }
   },
   {
@@ -321,7 +332,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:50:48.211+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:25:45.781+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
    }
   },
   {
@@ -347,7 +359,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:50:48.213+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:25:45.784+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
    }
   },
   {
@@ -373,7 +386,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:50:48.219+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:25:45.786+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
    }
   },
   {
@@ -396,7 +410,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:50:48.222+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:25:45.788+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
    }
   },
   {
@@ -418,7 +433,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:50:48.223+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:25:45.790+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
    }
   },
   {
@@ -444,7 +460,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:50:48.226+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order-validated\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:25:45.791+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order-validated\"}"
    }
   },
   {
@@ -467,6 +484,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"customer\":\"\",\"email\":null,\"code\":null,\"reference\":null,\"quantity\":0,\"priority\":null,\"discount\":0,\"total\":null,\"tags\":null,\"first\":null,\"lines\":null,\"accepted\":false,\"note\":\"ok\"}"
    }
   },
@@ -493,7 +511,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:50:48.229+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/line\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:25:45.795+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/line\"}"
    }
   },
   {
@@ -516,6 +535,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"sku\":\"a\",\"count\":1}"
    }
   },
@@ -542,7 +562,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:50:48.250+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/misc\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:25:45.800+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/misc\"}"
    }
   },
   {
@@ -571,6 +592,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "valid"
    }
   },
@@ -597,7 +620,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:50:48.268+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/misc\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:25:45.833+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/misc\"}"
    }
   },
   {
@@ -623,7 +647,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:50:48.273+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/misc\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:25:45.837+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/misc\"}"
    }
   }
  ]

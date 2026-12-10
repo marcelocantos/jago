@@ -1,0 +1,51 @@
+# Filters registered every way Boot knows (recorder.rv.DispatchFilters): which run for the request dispatch and which for the error dispatch.
+@@ profiles=dispatch
+
+GET /rv/dispatch/ok
+Accept: application/json
+
+HEAD /rv/dispatch/ok
+Accept: application/json
+
+GET /rv/dispatch/send-error
+Accept: application/json
+
+HEAD /rv/dispatch/send-error
+Accept: application/json
+
+GET /rv/dispatch/throw
+Accept: application/json
+
+HEAD /rv/dispatch/throw
+Accept: application/json
+
+GET /rv/dispatch/missing
+Accept: application/json
+
+HEAD /rv/dispatch/missing
+Accept: application/json
+
+GET /error
+Accept: application/json
+
+HEAD /error
+Accept: application/json
+
+GET /elsewhere
+Accept: application/json
+
+HEAD /elsewhere
+Accept: application/json
+
+POST /rv/dispatch/ok
+Accept: application/json
+
+DELETE /rv/dispatch/throw
+Accept: application/json
+
+GET /rv/dispatch/ok;x=1
+Accept: application/json
+
+GET /rv/dispatch/send-error
+Accept: text/html
+

@@ -375,7 +375,7 @@
    },
    "write": {
     "ok": true,
-    "text": "{\"url\":null,\"enabled\":false,\"verified\":null,\"x-coord\":null,\"count\":0,\"public-field\":\"pf\",\"not-boolean\":true,\"ter\":\"not-a-getter\"}"
+    "text": "{\"url\":null,\"enabled\":false,\"verified\":null,\"x-coord\":null,\"count\":0,\"public-field\":\"pf\",\"ter\":\"not-a-getter\",\"not-boolean\":true}"
    }
   },
   {
@@ -387,7 +387,7 @@
    },
    "write": {
     "ok": true,
-    "text": "{\"url\":\"u\",\"enabled\":true,\"verified\":false,\"x-coord\":null,\"count\":3,\"public-field\":\"pf\",\"not-boolean\":true,\"ter\":\"not-a-getter\"}"
+    "text": "{\"url\":\"u\",\"enabled\":true,\"verified\":false,\"x-coord\":null,\"count\":3,\"public-field\":\"pf\",\"ter\":\"not-a-getter\",\"not-boolean\":true}"
    }
   },
   {
@@ -399,7 +399,7 @@
    },
    "write": {
     "ok": true,
-    "text": "{\"url\":null,\"enabled\":false,\"verified\":null,\"x-coord\":null,\"count\":0,\"public-field\":\"pf\",\"not-boolean\":true,\"ter\":\"not-a-getter\"}"
+    "text": "{\"url\":null,\"enabled\":false,\"verified\":null,\"x-coord\":null,\"count\":0,\"public-field\":\"pf\",\"ter\":\"not-a-getter\",\"not-boolean\":true}"
    }
   },
   {
@@ -411,7 +411,7 @@
    },
    "write": {
     "ok": true,
-    "text": "{\"url\":null,\"enabled\":false,\"verified\":null,\"x-coord\":null,\"count\":0,\"public-field\":\"pf\",\"not-boolean\":true,\"ter\":\"not-a-getter\"}"
+    "text": "{\"url\":null,\"enabled\":false,\"verified\":null,\"x-coord\":null,\"count\":0,\"public-field\":\"pf\",\"ter\":\"not-a-getter\",\"not-boolean\":true}"
    }
   },
   {

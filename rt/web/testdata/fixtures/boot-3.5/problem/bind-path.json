@@ -28,6 +28,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "[abc]"
    }
   },
@@ -47,6 +49,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": "[a b+c]"
    }
   },
@@ -66,6 +70,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "[€]"
    }
   },
@@ -85,6 +91,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": "[ lead]"
    }
   },
@@ -104,6 +112,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "42"
    }
   },
@@ -123,6 +133,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "-7"
    }
   },
@@ -142,6 +154,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "7"
    }
   },
@@ -161,6 +175,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "7"
    }
   },
@@ -180,6 +196,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "31"
    }
   },
@@ -199,6 +217,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "16"
    }
   },
@@ -218,6 +238,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "42"
    }
   },
@@ -237,6 +259,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 10,
     "body": "2147483647"
    }
   },
@@ -253,6 +277,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to convert 'v' with value: '2147483648'\",\"instance\":\"/bind/path/int/2147483648\"}"
    }
   },
@@ -269,6 +294,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to convert 'v' with value: 'abc'\",\"instance\":\"/bind/path/int/abc\"}"
    }
   },
@@ -288,6 +314,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to convert 'v' with value: '1.5'\",\"instance\":\"/bind/path/int/1.5\"}"
    }
   },
@@ -304,6 +331,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to convert 'v' with value: '1e3'\",\"instance\":\"/bind/path/int/1e3\"}"
    }
   },
@@ -320,6 +348,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to convert 'v' with value: '1_000'\",\"instance\":\"/bind/path/int/1_000\"}"
    }
   },
@@ -341,6 +370,7 @@
       "Access-Control-Request-Headers"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Not Found\",\"status\":404,\"detail\":\"No static resource bind/path/int.\",\"instance\":\"/bind/path/int/\"}"
    }
   },
@@ -360,6 +390,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 19,
     "body": "9223372036854775807"
    }
   },
@@ -376,6 +408,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to convert 'v' with value: '9223372036854775808'\",\"instance\":\"/bind/path/long/9223372036854775808\"}"
    }
   },
@@ -392,6 +425,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to convert 'v' with value: '12L'\",\"instance\":\"/bind/path/long/12L\"}"
    }
   },
@@ -411,6 +445,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "0"
    }
   },
@@ -430,6 +466,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "5"
    }
   },
@@ -446,6 +484,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to convert 'v' with value: 'x'\",\"instance\":\"/bind/path/integer/x\"}"
    }
   },
@@ -465,6 +504,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "32767"
    }
   },
@@ -481,6 +522,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to convert 'v' with value: '32768'\",\"instance\":\"/bind/path/short/32768\"}"
    }
   },
@@ -500,6 +542,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "true"
    }
   },
@@ -519,6 +563,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "true"
    }
   },
@@ -538,6 +584,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "true"
    }
   },
@@ -557,6 +605,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "true"
    }
   },
@@ -576,6 +626,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "true"
    }
   },
@@ -595,6 +647,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "false"
    }
   },
@@ -614,6 +668,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "false"
    }
   },
@@ -633,6 +689,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "false"
    }
   },
@@ -652,6 +710,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "false"
    }
   },
@@ -668,6 +728,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to convert 'v' with value: 'maybe'\",\"instance\":\"/bind/path/bool/maybe\"}"
    }
   },
@@ -684,6 +745,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to convert 'v' with value: '2'\",\"instance\":\"/bind/path/bool/2\"}"
    }
   },
@@ -703,6 +765,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "true"
    }
   },
@@ -725,6 +789,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "1.5"
    }
   },
@@ -744,6 +810,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "1.0"
    }
   },
@@ -763,6 +831,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 6,
     "body": "1000.0"
    }
   },
@@ -785,6 +855,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "-0.0"
    }
   },
@@ -804,6 +876,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "NaN"
    }
   },
@@ -823,6 +897,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 8,
     "body": "Infinity"
    }
   },
@@ -845,6 +921,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 6,
     "body": "1.0E-5"
    }
   },
@@ -867,6 +945,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 15,
     "body": "1.23456789123E8"
    }
   },
@@ -889,6 +969,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "0.1"
    }
   },
@@ -905,6 +987,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to convert 'v' with value: '1,5'\",\"instance\":\"/bind/path/double/1,5\"}"
    }
   },
@@ -921,6 +1004,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to convert 'v' with value: 'abc'\",\"instance\":\"/bind/path/double/abc\"}"
    }
   },
@@ -943,6 +1027,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 6,
     "body": "1.50/2"
    }
   },
@@ -962,6 +1048,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": "1E+3/-3"
    }
   },
@@ -984,6 +1072,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": "0.000/3"
    }
   },
@@ -1000,6 +1090,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to convert 'v' with value: 'abc'\",\"instance\":\"/bind/path/decimal/abc\"}"
    }
   },
@@ -1019,6 +1110,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 36,
     "body": "123e4567-e89b-12d3-a456-426614174000"
    }
   },
@@ -1038,6 +1131,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 36,
     "body": "123e4567-e89b-12d3-a456-426614174000"
    }
   },
@@ -1057,6 +1152,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 36,
     "body": "00000001-0002-0003-0004-000000000005"
    }
   },
@@ -1073,6 +1170,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to convert 'v' with value: 'not-a-uuid'\",\"instance\":\"/bind/path/uuid/not-a-uuid\"}"
    }
   },
@@ -1089,6 +1187,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to convert 'v' with value: '123e4567e89b12d3a456426614174000'\",\"instance\":\"/bind/path/uuid/123e4567e89b12d3a456426614174000\"}"
    }
   },
@@ -1108,6 +1207,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 3,
     "body": "RED"
    }
   },
@@ -1124,6 +1225,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to convert 'v' with value: 'red'\",\"instance\":\"/bind/path/enum/red\"}"
    }
   },
@@ -1140,6 +1242,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to convert 'v' with value: 'PURPLE'\",\"instance\":\"/bind/path/enum/PURPLE\"}"
    }
   },
@@ -1159,6 +1262,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "GREEN"
    }
   },
@@ -1178,6 +1283,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 10,
     "body": "2024-02-29"
    }
   },
@@ -1194,6 +1301,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to convert 'v' with value: '2023-02-29'\",\"instance\":\"/bind/path/date/2023-02-29\"}"
    }
   },
@@ -1210,6 +1318,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to convert 'v' with value: '2024-2-9'\",\"instance\":\"/bind/path/date/2024-2-9\"}"
    }
   },
@@ -1226,6 +1335,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to convert 'v' with value: '20240229'\",\"instance\":\"/bind/path/date/20240229\"}"
    }
   },
@@ -1242,6 +1352,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to convert 'v' with value: 'tomorrow'\",\"instance\":\"/bind/path/date/tomorrow\"}"
    }
   },
@@ -1261,6 +1372,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 2,
     "body": "77"
    }
   },
@@ -1277,6 +1390,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to convert 'item-id' with value: 'x'\",\"instance\":\"/bind/path/named/x\"}"
    }
   },
@@ -1296,6 +1410,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "null"
    }
   },
@@ -1315,6 +1431,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "3"
    }
   },
@@ -1331,6 +1449,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Bad Request\",\"status\":400,\"detail\":\"Failed to convert 'v' with value: 'x'\",\"instance\":\"/bind/path/optional/x\"}"
    }
   },
@@ -1347,6 +1466,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"type\":\"about:blank\",\"title\":\"Internal Server Error\",\"status\":500,\"detail\":\"Required path variable 'nope' is not present.\",\"instance\":\"/bind/path/missing\"}"
    }
   }

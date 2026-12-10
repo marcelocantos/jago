@@ -17,16 +17,22 @@ import (
 // container (Boot's FilterRegistrationBean): the dispatcher types it
 // runs for, its order among the filters, the URL patterns it is mapped
 // to. A nil Registration is a filter registered with Boot's defaults:
-// every dispatcher type, order 0 (the filters keep the order they are
-// given in), "/*".
+// order 0 (the filters keep the order they are given in), "/*", and the
+// dispatcher types of AbstractFilterRegistrationBean when none is
+// selected: REQUEST for a filter, every type for a filter that extends
+// OncePerRequestFilter (which then decides for itself, by
+// shouldNotFilterErrorDispatch and shouldNotFilterAsyncDispatch, whether
+// to run on an error or an async dispatch).
 type Registration struct {
 	// Order is FilterRegistrationBean.getOrder: lower runs first, and
 	// equal orders keep the order the filters were given in.
 	Order int32
 	// DispatcherTypes are the dispatcher types the filter is mapped
 	// for ("REQUEST", "ERROR", "FORWARD", "INCLUDE", "ASYNC"); empty
-	// means all, as Boot's registration of springSecurityFilterChain
-	// and of an application's Filter bean with no explicit selection.
+	// means what Boot does when none is selected: REQUEST, or every type
+	// for a filter that extends OncePerRequestFilter
+	// (AbstractFilterRegistrationBean.configure). Boot's registration of
+	// springSecurityFilterChain names its types (RegistrationOf).
 	DispatcherTypes []string
 	// URLPatterns are servlet URL patterns (Servlet 6 section 12.2):
 	// "/*", "/a/b/*", "*.ext", "/exact", "/" and "" (the root); empty
@@ -50,6 +56,13 @@ type Registered struct {
 	Registration *Registration
 }
 
+// oncePerRequest is a filter that extends OncePerRequestFilter in the
+// application (the embedded security.OncePerRequestFilter gives it the
+// cast).
+type oncePerRequest interface {
+	As_OncePerRequestFilter() *security.OncePerRequestFilter
+}
+
 // HookRegistered runs servlet filters in front of rt/web's dispatcher
 // as the container would: in registration order, each for the
 // dispatcher types and URL patterns it is registered for. A
@@ -67,9 +80,14 @@ func HookRegistered(regs ...Registered) (web.FilterHook, error) {
 	entries := make([]entry, len(regs))
 	for i, r := range regs {
 		e := entry{filter: r.Filter}
+		if _, once := r.Filter.(oncePerRequest); !once {
+			// Boot's default for a filter with no dispatcher types selected.
+			e.types = map[string]bool{web.DispatchRequest: true}
+		}
 		if reg := r.Registration; reg != nil {
 			e.order = reg.Order
 			if len(reg.DispatcherTypes) > 0 {
+				// Selected: exactly these, whatever the filter's class.
 				e.types = map[string]bool{}
 				for _, t := range reg.DispatcherTypes {
 					name := strings.ToUpper(strings.ReplaceAll(t, "-", "_"))

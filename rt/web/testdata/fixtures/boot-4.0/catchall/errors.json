@@ -25,6 +25,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"java.lang.RuntimeException\",\"message\":\"boom\"}"
    }
   },
@@ -47,6 +48,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"java.lang.RuntimeException\",\"message\":\"boom\"}"
    }
   },
@@ -69,6 +71,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -97,7 +100,9 @@
       "text/html;charset=UTF-8"
      ]
     },
-    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 00:43:40 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Internal Server Error, status=500).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+    "framing": "length",
+    "contentLength": 287,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:17:02 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Internal Server Error, status=500).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   },
   {
@@ -119,6 +124,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"java.lang.RuntimeException\",\"message\":\"boom\"}"
    }
   },
@@ -141,6 +147,7 @@
       "0"
      ]
     },
+    "framing": "length",
     "body": ""
    }
   },
@@ -163,6 +170,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"java.lang.RuntimeException\",\"message\":\"boom\"}"
    }
   },
@@ -179,6 +187,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"java.lang.RuntimeException\",\"message\":\"boom\"}"
    }
   },
@@ -195,6 +204,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"java.lang.RuntimeException\",\"message\":null}"
    }
   },
@@ -211,6 +221,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"java.lang.Exception\",\"message\":\"checked\"}"
    }
   },
@@ -227,6 +238,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"java.lang.NullPointerException\",\"message\":\"Cannot invoke \\\"String.length()\\\" because \\\"s\\\" is null\"}"
    }
   },
@@ -243,6 +255,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"java.lang.ArithmeticException\",\"message\":\"/ by zero\"}"
    }
   },
@@ -262,6 +275,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "3"
    }
   },
@@ -278,6 +293,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'd': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"x\\\"\"}"
    }
   },
@@ -294,6 +310,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"ErrorsController\",\"message\":\"bad state\"}"
    }
   },
@@ -310,6 +327,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"java.lang.UnsupportedOperationException\",\"message\":\"not yet\"}"
    }
   },
@@ -326,6 +344,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"recorder.web.ItemNotFoundException\",\"message\":\"item 5 not found\"}"
    }
   },
@@ -342,6 +361,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"recorder.web.DuplicateItemException\",\"message\":\"item 5 exists\"}"
    }
   },
@@ -358,6 +378,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"java.lang.RuntimeException\",\"message\":\"wrapper\"}"
    }
   },
@@ -374,6 +395,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"org.springframework.web.server.ResponseStatusException\",\"message\":\"404 NOT_FOUND\"}"
    }
   },
@@ -390,6 +412,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"org.springframework.web.server.ResponseStatusException\",\"message\":\"404 NOT_FOUND \\\"gone away\\\"\"}"
    }
   },
@@ -406,6 +429,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"org.springframework.web.server.ResponseStatusException\",\"message\":\"400 BAD_REQUEST \\\"\\\"\"}"
    }
   },
@@ -422,6 +446,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"org.springframework.web.server.ResponseStatusException\",\"message\":\"418 I_AM_A_TEAPOT \\\"tea \\\"time\\\"\\\"\"}"
    }
   },
@@ -438,6 +463,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"org.springframework.web.server.ResponseStatusException\",\"message\":\"503 SERVICE_UNAVAILABLE \\\"down\\\"\"}"
    }
   },
@@ -454,6 +480,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"org.springframework.web.server.ResponseStatusException\",\"message\":\"200 OK \\\"fine\\\"\"}"
    }
   },
@@ -470,6 +497,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"org.springframework.web.server.ResponseStatusException\",\"message\":\"204 NO_CONTENT\"}"
    }
   },
@@ -486,6 +514,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"org.springframework.web.server.ResponseStatusException\",\"message\":\"302 FOUND \\\"moved\\\"\"}"
    }
   },
@@ -502,6 +531,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"java.lang.IllegalArgumentException\",\"message\":\"No matching constant for [999]\"}"
    }
   },
@@ -518,6 +548,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"org.springframework.web.bind.MissingServletRequestParameterException\",\"message\":\"Required request parameter 'code' for method parameter type int is not present\"}"
    }
   },
@@ -534,6 +565,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"org.springframework.web.server.ResponseStatusException\",\"message\":\"403 FORBIDDEN\"}"
    }
   },
@@ -550,6 +582,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"ErrorsController\",\"message\":\"io\"}"
    }
   },
@@ -566,6 +599,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"org.springframework.web.ErrorResponseException\",\"message\":\"402 PAYMENT_REQUIRED, ProblemDetail[type='null', title='Payment needed', status=402, detail='pay first', instance='null', properties='{balance=3}']\"}"
    }
   },
@@ -582,6 +616,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"version clash\",\"instance\":\"/err/problem-return\",\"status\":409,\"title\":\"Conflict\",\"expected\":4}"
    }
   },
@@ -604,6 +639,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"version clash\",\"instance\":\"/err/problem-return\",\"status\":409,\"title\":\"Conflict\",\"expected\":4}"
    }
   },
@@ -626,6 +662,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"version clash\",\"instance\":\"/err/problem-return\",\"status\":409,\"title\":\"Conflict\",\"expected\":4}"
    }
   },
@@ -648,6 +685,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"detail\":\"version clash\",\"instance\":\"/err/problem-return\",\"status\":409,\"title\":\"Conflict\",\"expected\":4}"
    }
   },
@@ -664,6 +702,7 @@
       "application/problem+json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"instance\":\"/err/problem-entity\",\"status\":410,\"title\":\"Gone\"}"
    }
   },
@@ -680,6 +719,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"CatchAllAdvice.onNoResource\",\"message\":\"No static resource err/nothing-here for request '/err/nothing-here'.\"}"
    }
   },
@@ -696,6 +736,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"handledBy\":\"CatchAllAdvice.onAny\",\"type\":\"org.springframework.web.HttpRequestMethodNotSupportedException\",\"message\":\"Request method 'POST' is not supported\"}"
    }
   },
@@ -724,7 +765,9 @@
       "text/html;charset=UTF-8"
      ]
     },
-    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 00:43:40 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Found, status=404).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+    "framing": "length",
+    "contentLength": 275,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:17:02 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Found, status=404).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   },
   {
@@ -752,7 +795,9 @@
       "text/html;charset=UTF-8"
      ]
     },
-    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 00:43:40 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Found, status=404).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+    "framing": "length",
+    "contentLength": 275,
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 20:17:02 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Found, status=404).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   }
  ]

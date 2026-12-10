@@ -56,6 +56,12 @@ type Error struct {
 	// JsonMappingException a reference chain wraps it in. Empty when
 	// the exception is its own root, or when Cause is.
 	RootClass, RootMessage string
+	// Raw is set when the failure is a Java exception that no Jackson
+	// code wraps (a DateTimeException read as the root value): Spring does
+	// not turn it into an HttpMessageNotReadableException, it propagates
+	// as RootClass with message RootMessage. A property or element that
+	// holds it wraps it (the path then starts), and Raw is cleared.
+	Raw bool
 
 	// offsets is set for input read as Jackson 3 reads it: a location is
 	// then a byte offset, found from the line and column.
@@ -170,6 +176,7 @@ func (e *Error) wrap(r Ref) *Error {
 		e.Class = ClassMapping
 	}
 	e.Path = append([]Ref{r}, e.Path...)
+	e.Raw = false
 	return e
 }
 

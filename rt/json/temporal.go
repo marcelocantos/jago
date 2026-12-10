@@ -595,7 +595,7 @@ func (r *reader) intAccessor() (int32, *Error) {
 // javaTime is a DateTimeException raised outside a formatter (LocalDate.of
 // in an array form): it propagates as is and gains only a path.
 func javaTime(e *DateTimeError) *Error {
-	return &Error{Class: ClassMapping, Original: e.Message, RootClass: e.Class(), RootMessage: e.Message}
+	return &Error{Class: ClassMapping, Original: e.Message, RootClass: e.Class(), RootMessage: e.Message, Raw: true}
 }
 
 func (r *reader) readTemporal(t *Type, f *Format) (any, *Error) {

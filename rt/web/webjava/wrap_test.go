@@ -90,6 +90,10 @@ func (r wrappedResponse) SendError(sc int32, message string) {
 	r.HttpServletResponse.SendError(sc, message)
 }
 
+// wrapIncludeMessage is the include-message property wrapApp sets: the wrap
+// profile records the message, the dispatch profile does not.
+var wrapIncludeMessage = "always"
+
 type wrapFilter struct{}
 
 func (wrapFilter) DoFilter(th *java.Thread, req security.HttpServletRequest, res security.HttpServletResponse, chain security.FilterChain) {
@@ -132,8 +136,8 @@ func wrapApp(t *testing.T, line string, filters ...webjava.Registered) *web.App 
 		t.Fatal(err)
 	}
 	cfg, err := web.ConfigFromProperties(line, func(key string) (string, bool) {
-		if key == "server.error.include-message" || key == "spring.web.error.include-message" {
-			return "always", true
+		if wrapIncludeMessage != "" && (key == "server.error.include-message" || key == "spring.web.error.include-message") {
+			return wrapIncludeMessage, true
 		}
 		return "", false
 	})
@@ -142,7 +146,9 @@ func wrapApp(t *testing.T, line string, filters ...webjava.Registered) *web.App 
 	}
 	cfg.JSON, cfg.Java = mapper, webjava.Java()
 	if len(filters) == 0 {
-		filters = []webjava.Registered{{Filter: wrapFilter{}}}
+		// recorder.rv.WrapFilter: order 1, "/*", REQUEST and ERROR selected.
+		filters = []webjava.Registered{{Filter: wrapFilter{}, Registration: &webjava.Registration{
+			Order: 1, DispatcherTypes: []string{"REQUEST", "ERROR"}, URLPatterns: []string{"/*"}}}}
 	}
 	cfg.Filter, err = webjava.HookRegistered(filters...)
 	if err != nil {
@@ -228,6 +234,9 @@ func compareExchange(want *fixture.Exchange, got *fixture.Response) []string {
 		if w != g {
 			diffs = append(diffs, fmt.Sprintf("header %s: want %q, got %q", k, w, g))
 		}
+	}
+	if f := want.Response.Framing; f != "" && (got.Framing != f || f == "length" && got.ContentLength != want.Response.ContentLength) {
+		diffs = append(diffs, fmt.Sprintf("framing: want %s %d, got %s %d", f, want.Response.ContentLength, got.Framing, got.ContentLength))
 	}
 	mask := func(b []byte) string {
 		// The clock goes; the form of the timestamp (Jackson 2's +00:00,
@@ -330,9 +339,12 @@ func TestFilterRegistration(t *testing.T) {
 	if got := send("POST", "/rv/wrap/m"); got != "first:REQUEST api:REQUEST exact:REQUEST request-only:REQUEST late:REQUEST" {
 		t.Errorf("an exact URL pattern ran %s", got)
 	}
-	// An error: the error dispatch runs the filters mapped to it, for the
-	// path /error, which "api"'s pattern does not map.
-	if got := send("GET", "/rv/wrap/missing"); got != "first:REQUEST api:REQUEST request-only:REQUEST late:REQUEST first:ERROR error-only:ERROR late:ERROR" {
+	// An error: the error dispatch runs the filters mapped to it. A
+	// registration with no dispatcher types runs for REQUEST only (Boot's
+	// default), so "first" and "late" do not run again; "error-only" selected
+	// ERROR. The path of the error dispatch is /error, which "api"'s pattern
+	// does not map.
+	if got := send("GET", "/rv/wrap/missing"); got != "first:REQUEST api:REQUEST request-only:REQUEST late:REQUEST error-only:ERROR" {
 		t.Errorf("an error ran %s", got)
 	}
 	// An extension pattern.

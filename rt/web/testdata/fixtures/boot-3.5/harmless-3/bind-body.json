@@ -32,6 +32,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"id\":1,\"name\":\"Ada\",\"age\":36,\"active\":true,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"tags\":[\"a\",\"b\"]}"
    }
   },
@@ -55,6 +56,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"id\":null,\"name\":null,\"age\":0,\"active\":null,\"balance\":null,\"born\":null,\"favourite\":null,\"address\":null,\"tags\":null}"
    }
   },
@@ -78,6 +80,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"id\":null,\"name\":null,\"age\":0,\"active\":null,\"balance\":null,\"born\":null,\"favourite\":null,\"address\":{\"street\":null,\"city\":null,\"postcode\":null},\"tags\":[]}"
    }
   },
@@ -101,6 +104,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"id\":null,\"name\":\"x\",\"age\":0,\"active\":null,\"balance\":null,\"born\":null,\"favourite\":null,\"address\":null,\"tags\":null}"
    }
   },
@@ -124,6 +128,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"id\":null,\"name\":\"Zoë\",\"age\":0,\"active\":null,\"balance\":null,\"born\":null,\"favourite\":null,\"address\":null,\"tags\":null}"
    }
   },
@@ -147,6 +152,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"id\":null,\"name\":\"spaced\",\"age\":0,\"active\":null,\"balance\":null,\"born\":null,\"favourite\":null,\"address\":null,\"tags\":null}"
    }
   },
@@ -170,6 +176,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"id\":null,\"name\":\"vendor\",\"age\":0,\"active\":null,\"balance\":null,\"born\":null,\"favourite\":null,\"address\":null,\"tags\":null}"
    }
   },
@@ -193,7 +200,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:30.993+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.732+00:00\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -216,6 +224,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"id\":null,\"name\":\"upper\",\"age\":0,\"active\":null,\"balance\":null,\"born\":null,\"favourite\":null,\"address\":null,\"tags\":null}"
    }
   },
@@ -238,7 +247,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:30.996+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.735+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -254,7 +264,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:30.997+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.741+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -277,7 +288,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:30.999+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.746+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -300,7 +312,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.000+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.747+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -323,7 +336,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.001+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.751+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -349,7 +363,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.003+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.768+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -375,7 +390,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.005+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.780+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -401,7 +417,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.006+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.786+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -421,7 +438,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.007+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.788+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -447,7 +465,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.008+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.797+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -470,7 +489,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.010+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.809+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -493,7 +513,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.011+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.818+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -516,7 +537,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.012+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.820+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -539,7 +561,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.014+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.821+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -562,6 +585,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"id\":null,\"name\":\"x\",\"age\":0,\"active\":null,\"balance\":null,\"born\":null,\"favourite\":null,\"address\":null,\"tags\":null}"
    }
   },
@@ -585,6 +609,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"id\":null,\"name\":\"x\",\"age\":0,\"active\":null,\"balance\":null,\"born\":null,\"favourite\":null,\"address\":null,\"tags\":null}"
    }
   },
@@ -608,7 +633,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.019+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.833+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -631,7 +657,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.020+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.835+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -654,7 +681,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.022+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.836+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -677,7 +705,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.023+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.838+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -700,7 +729,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.024+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.840+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -723,6 +753,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"id\":null,\"name\":null,\"age\":12,\"active\":null,\"balance\":null,\"born\":null,\"favourite\":null,\"address\":null,\"tags\":null}"
    }
   },
@@ -746,6 +777,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"id\":null,\"name\":null,\"age\":1,\"active\":null,\"balance\":null,\"born\":null,\"favourite\":null,\"address\":null,\"tags\":null}"
    }
   },
@@ -769,6 +801,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"id\":null,\"name\":null,\"age\":0,\"active\":null,\"balance\":null,\"born\":null,\"favourite\":null,\"address\":null,\"tags\":null}"
    }
   },
@@ -792,7 +825,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.028+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.844+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -815,6 +849,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"id\":7,\"name\":null,\"age\":0,\"active\":true,\"balance\":3.10,\"born\":null,\"favourite\":null,\"address\":null,\"tags\":null}"
    }
   },
@@ -838,6 +873,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"id\":null,\"name\":null,\"age\":0,\"active\":true,\"balance\":null,\"born\":null,\"favourite\":null,\"address\":null,\"tags\":null}"
    }
   },
@@ -861,7 +897,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.031+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.848+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -884,7 +921,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.032+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.850+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -907,7 +945,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.034+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.851+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -930,6 +969,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"id\":null,\"name\":null,\"age\":0,\"active\":null,\"balance\":null,\"born\":\"1815-12-10\",\"favourite\":null,\"address\":null,\"tags\":null}"
    }
   },
@@ -953,6 +993,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"id\":null,\"name\":null,\"age\":0,\"active\":null,\"balance\":null,\"born\":\"2024-10-04\",\"favourite\":null,\"address\":null,\"tags\":null}"
    }
   },
@@ -976,7 +1017,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.038+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.855+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -999,6 +1041,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"id\":null,\"name\":null,\"age\":0,\"active\":null,\"balance\":null,\"born\":null,\"favourite\":\"GREEN\",\"address\":null,\"tags\":null}"
    }
   },
@@ -1022,7 +1065,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.040+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.860+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -1045,7 +1089,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.041+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.864+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -1068,7 +1113,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.043+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.866+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -1091,7 +1137,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.044+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.869+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -1114,7 +1161,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.046+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.874+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -1137,6 +1185,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"id\":null,\"name\":null,\"age\":0,\"active\":null,\"balance\":null,\"born\":null,\"favourite\":null,\"address\":null,\"tags\":[\"1\",\"true\",null,\"s\"]}"
    }
   },
@@ -1160,7 +1209,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.049+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.887+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -1183,7 +1233,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.050+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.895+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -1206,7 +1257,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.051+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.908+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -1229,7 +1281,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.052+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.915+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -1252,6 +1305,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"id\":null,\"name\":\"123\",\"age\":0,\"active\":null,\"balance\":1E+3,\"born\":null,\"favourite\":null,\"address\":null,\"tags\":null}"
    }
   },
@@ -1275,7 +1329,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.054+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.920+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -1298,7 +1353,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.055+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.923+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -1321,7 +1377,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.056+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.925+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -1344,6 +1401,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"id\":null,\"name\":\"\\uD83D\\uDE00 é\",\"age\":0,\"active\":null,\"balance\":null,\"born\":null,\"favourite\":null,\"address\":null,\"tags\":null}"
    }
   },
@@ -1367,6 +1425,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"id\":null,\"name\":\"bom\",\"age\":0,\"active\":null,\"balance\":null,\"born\":null,\"favourite\":null,\"address\":null,\"tags\":null}"
    }
   },
@@ -1390,7 +1449,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.063+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.930+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person\"}"
    }
   },
   {
@@ -1413,6 +1473,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"id\":5,\"name\":\"put\",\"age\":0,\"active\":null,\"balance\":null,\"born\":null,\"favourite\":null,\"address\":null,\"tags\":null}"
    }
   },
@@ -1436,7 +1497,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.071+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person/x\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.952+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person/x\"}"
    }
   },
   {
@@ -1459,7 +1521,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.073+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person/5\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.954+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/person/5\"}"
    }
   },
   {
@@ -1482,6 +1545,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "[{\"id\":null,\"name\":\"a\",\"age\":0,\"active\":null,\"balance\":null,\"born\":null,\"favourite\":null,\"address\":null,\"tags\":null},{\"id\":null,\"name\":\"b\",\"age\":2,\"active\":null,\"balance\":null,\"born\":null,\"favourite\":null,\"address\":null,\"tags\":null}]"
    }
   },
@@ -1505,6 +1569,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "[]"
    }
   },
@@ -1528,6 +1593,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "[null]"
    }
   },
@@ -1551,7 +1617,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.080+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/list\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.968+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/list\"}"
    }
   },
   {
@@ -1574,7 +1641,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.081+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/list\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:32.970+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/list\"}"
    }
   },
   {
@@ -1597,6 +1665,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"s\":\"x\",\"i\":1,\"l\":5000000000,\"d\":1.5,\"e\":100.0,\"b\":true,\"n\":null,\"a\":[1,[2],{\"k\":\"v\"}],\"o\":{\"z\":1,\"a\":2},\"big\":123456789012345678901234567890,\"dec\":0.1}"
    }
   },
@@ -1620,6 +1689,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"dup\":2}"
    }
   },
@@ -1643,7 +1713,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.089+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/map\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:33.000+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/map\"}"
    }
   },
   {
@@ -1666,6 +1737,7 @@
       "application/json"
      ]
     },
+    "framing": "chunked",
     "body": "{\"\":\"empty key\",\"a b\":\"space\",\"é\":\"accent\"}"
    }
   },
@@ -1692,6 +1764,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 13,
     "body": "10:plain text"
    }
   },
@@ -1718,6 +1792,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 21,
     "body": "18:{\"kept\":\"as text\"}"
    }
   },
@@ -1744,6 +1820,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": "4:café"
    }
   },
@@ -1764,6 +1842,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 18,
     "body": "15:no content type"
    }
   },
@@ -1780,7 +1860,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.096+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/string\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:33.014+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/string\"}"
    }
   },
   {
@@ -1803,7 +1884,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.097+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/string\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:33.016+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/string\"}"
    }
   },
   {
@@ -1822,6 +1904,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "none"
    }
   },
@@ -1847,6 +1931,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "none"
    }
   },
@@ -1873,6 +1959,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 7,
     "body": "present"
    }
   },
@@ -1899,6 +1987,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "none"
    }
   },
@@ -1925,7 +2015,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.102+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/bind/body/optional\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:33.026+00:00\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/bind/body/optional\"}"
    }
   },
   {
@@ -1944,6 +2035,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 4,
     "body": "none"
    }
   },
@@ -1970,6 +2063,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 8,
     "body": "some:opt"
    }
   },
@@ -1996,6 +2091,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "5"
    }
   },
@@ -2022,6 +2119,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "5"
    }
   },
@@ -2045,7 +2144,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.107+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/int\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:33.038+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/int\"}"
    }
   },
   {
@@ -2071,6 +2171,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "5"
    }
   },
@@ -2097,6 +2199,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 1,
     "body": "5"
    }
   },
@@ -2123,6 +2227,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 18,
     "body": "[a, 1, null, true]"
    }
   },
@@ -2146,7 +2252,8 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T14:56:31.112+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/strings\"}"
+    "framing": "chunked",
+    "body": "{\"timestamp\":\"2026-12-10T19:27:33.068+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/body/strings\"}"
    }
   }
  ]

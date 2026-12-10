@@ -50,6 +50,12 @@ type Response struct {
 	// body was complete (a chunked body without its last chunk): Body is
 	// what arrived.
 	Aborted bool `json:"aborted,omitempty"`
+	// Framing says how the body was delimited on the wire: "chunked",
+	// "length" (a Content-Length, whose value is ContentLength), or "close"
+	// (the end of the connection). Recordings made before it was kept have
+	// none.
+	Framing       string `json:"framing,omitempty"`
+	ContentLength int64  `json:"contentLength,omitempty"`
 }
 
 // Exchange is a recorded request and response.
@@ -322,6 +328,14 @@ func readResponse(conn net.Conn, r *Request) (*Response, error) {
 		aborted = true
 	}
 	out := &Response{Status: resp.StatusCode, Headers: map[string][]string{}, Body: body, Aborted: aborted}
+	switch {
+	case len(resp.TransferEncoding) > 0 && resp.TransferEncoding[0] == "chunked":
+		out.Framing = "chunked"
+	case resp.ContentLength >= 0:
+		out.Framing, out.ContentLength = "length", resp.ContentLength
+	default:
+		out.Framing = "close"
+	}
 	for k, v := range resp.Header {
 		if volatile[k] {
 			continue

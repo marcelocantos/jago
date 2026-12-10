@@ -516,6 +516,13 @@ func start(a *args, profile string) (*app, error) {
 	}
 	ap := &app{cmd: cmd, addr: "127.0.0.1:" + strconv.Itoa(port), log: logFile}
 	ap.base = ap.addr + contextPath(a, profile)
+	// A recorder that exits during its start is a start that failed: do
+	// not wait for it.
+	exited := make(chan struct{})
+	go func() {
+		_ = cmd.Wait()
+		close(exited)
+	}()
 	// A busy machine starts a JVM slowly: Boot has taken well over a minute.
 	deadline := time.Now().Add(5 * time.Minute)
 	for {
@@ -525,6 +532,12 @@ func start(a *args, profile string) (*app, error) {
 			if resp.StatusCode == 200 {
 				return ap, nil
 			}
+		}
+		select {
+		case <-exited:
+			ap.log.Close()
+			return nil, fmt.Errorf("the recorder exited during its start; see %s", logFile.Name())
+		default:
 		}
 		if time.Now().After(deadline) {
 			ap.stop()
@@ -536,7 +549,6 @@ func start(a *args, profile string) (*app, error) {
 
 func (a *app) stop() {
 	_ = a.cmd.Process.Kill()
-	_, _ = a.cmd.Process.Wait()
 	a.log.Close()
 }
 

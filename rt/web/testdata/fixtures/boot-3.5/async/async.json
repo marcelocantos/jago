@@ -28,6 +28,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 8,
     "body": "callable"
    }
   },
@@ -47,6 +49,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 8,
     "body": "deferred"
    }
   },
@@ -66,6 +70,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 6,
     "body": "future"
    }
   },
@@ -78,6 +84,7 @@
    "response": {
     "status": 200,
     "headers": {},
+    "framing": "chunked",
     "body": "stream"
    }
   },
@@ -94,6 +101,7 @@
       "text/event-stream"
      ]
     },
+    "framing": "chunked",
     "body": "data:one\n\n"
    }
   },
@@ -113,6 +121,8 @@
       "text/plain;charset=UTF-8"
      ]
     },
+    "framing": "length",
+    "contentLength": 5,
     "body": "plain"
    }
   }

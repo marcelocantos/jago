@@ -411,7 +411,11 @@ func (tr *translator) emitMethod(m *methodInfo) string {
 	case m.tree == nil || m.tree.Child("body") == nil:
 		body = stubBody(m, "the method has no body in the source (native)")
 		tr.failed[key] = true
-		tr.diag(Diagnostic{File: c.javaPath(), Class: c.name, Method: key, Kind: "unsupported-construct", Message: "native method"})
+		line := c.tree.Line
+		if m.tree != nil {
+			line = m.tree.Line
+		}
+		tr.diag(Diagnostic{File: c.javaPath(), Line: line, Class: c.name, Method: key, Kind: "unsupported-construct", Message: "native method"})
 	case !tr.wanted(m):
 		body = stubBody(m, "outside the converted closure")
 		tr.failed[key] = true

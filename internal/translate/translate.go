@@ -179,7 +179,23 @@ type translator struct {
 }
 
 // diag records a diagnostic.
-func (tr *translator) diag(d Diagnostic) { tr.diags = append(tr.diags, d) }
+// diag records a diagnostic. Every diagnostic names a real line: one
+// raised without a node takes the line of its method, or of its class.
+func (tr *translator) diag(d Diagnostic) {
+	if d.Line == 0 {
+		if c := tr.classes[d.Class]; c != nil {
+			if c.tree != nil {
+				d.Line = c.tree.Line
+			}
+			for _, m := range c.methods {
+				if m.tree != nil && m.key() == d.Method {
+					d.Line = m.tree.Line
+				}
+			}
+		}
+	}
+	tr.diags = append(tr.diags, d)
+}
 
 // useImports is a hook for import tracking; imports are resolved from
 // the generated source, so it returns its argument.

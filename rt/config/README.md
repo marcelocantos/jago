@@ -225,6 +225,8 @@ rm -rf "$work"
 Run it from the repository root. With no case names it regenerates every
 `expected.json` and `command.txt`; `-fixtures DIR` records a copy instead. To
 add a case, write `fixtures/<case>/case.json` and its files, then record it.
+A full re-record of all 689 cases into a copy (2026-12-10, Spring Boot 4.2.0,
+Temurin 21) reproduced every `expected.json` and `command.txt` byte for byte.
 
 ## Round 2's findings
 

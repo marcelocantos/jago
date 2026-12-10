@@ -1,0 +1,158 @@
+{
+  "scenario": "jdbc/review-resultset-extra",
+  "steps": [
+    {
+      "name": "negative-scale-bd",
+      "value": {
+        "type": "java.math.BigDecimal",
+        "value": "1000"
+      }
+    },
+    {
+      "name": "float-specials",
+      "value": {
+        "type": "list",
+        "class": "java.util.Arrays$ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Double",
+            "value": "7ff8000000000000",
+            "text": "NaN"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "7ff0000000000000",
+            "text": "Infinity"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "fff0000000000000",
+            "text": "-Infinity"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "7ff8000000000000",
+            "text": "NaN"
+          },
+          {
+            "type": "java.lang.Double",
+            "value": "7ff8000000000000",
+            "text": "NaN"
+          }
+        ]
+      }
+    },
+    {
+      "name": "char-padding",
+      "value": {
+        "type": "java.lang.String",
+        "value": "[ab   ]|5|2"
+      }
+    },
+    {
+      "name": "get-bytes-on-text",
+      "value": {
+        "type": "byte[]",
+        "value": "746578742076616c7565"
+      }
+    },
+    {
+      "name": "money",
+      "value": {
+        "type": "java.lang.Double",
+        "value": "4028ae147ae147ae",
+        "text": "12.34"
+      }
+    },
+    {
+      "name": "interval",
+      "value": {
+        "type": "org.postgresql.util.PGobject",
+        "value": "interval:1 days 2 hours"
+      }
+    },
+    {
+      "name": "get-object-money-and-interval",
+      "value": {
+        "type": "java.lang.String",
+        "value": "done"
+      }
+    }
+  ],
+  "tables": {
+    "account": [
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":100.00,\"active\":true,\"note\":null}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"second\"}",
+      "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"closed\"}"
+    ],
+    "audit": [],
+    "deferred_ref": [],
+    "entry": [
+      "{\"id\":1,\"account_id\":1,\"amount\":10.00,\"memo\":\"open\",\"created_at\":\"2024-03-01T09:30:00\"}",
+      "{\"id\":2,\"account_id\":1,\"amount\":-2.50,\"memo\":null,\"created_at\":\"2024-03-02T10:00:00\"}",
+      "{\"id\":3,\"account_id\":2,\"amount\":50.50,\"memo\":\"open\",\"created_at\":\"2024-03-03T11:15:30.123456\"}"
+    ],
+    "person": [
+      "{\"id\":1,\"name\":\"ann\",\"mood\":\"happy\",\"tags\":[\"a\",\"b\"]}",
+      "{\"id\":2,\"name\":\"ben\",\"mood\":null,\"tags\":null}"
+    ],
+    "typed": [
+      "{\"id\":1,\"c_bool\":true,\"c_int2\":7,\"c_int4\":42,\"c_int8\":9000000000,\"c_float4\":1.5,\"c_float8\":2.25,\"c_numeric\":1234.560000,\"c_text\":\"text value\",\"c_varchar\":\"varchar value\",\"c_char\":\"ab   \",\"c_date\":\"2024-02-29\",\"c_time\":\"13:45:10\",\"c_ts\":\"2024-02-29T13:45:10.5\",\"c_tstz\":\"2024-02-29T13:45:10.5+00:00\",\"c_uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"c_bytea\":\"\\\\x00017f80ff\",\"c_jsonb\":{\"k\": [1, 2]},\"c_ints\":[1,2,3]}",
+      "{\"id\":2,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}"
+    ]
+  },
+  "transcript": {
+    "entries": [
+      {
+        "conn": 1,
+        "sql": "SELECT 1000::numeric",
+        "raw": "execute \u003cunnamed\u003e: SELECT 1000::numeric"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 'NaN'::float8, 'Infinity'::float8, '-Infinity'::float8, 'NaN'::numeric",
+        "raw": "execute \u003cunnamed\u003e: SELECT 'NaN'::float8, 'Infinity'::float8, '-Infinity'::float8, 'NaN'::numeric"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT c_char, length(c_char) FROM typed WHERE id = 1",
+        "raw": "execute \u003cunnamed\u003e: SELECT c_char, length(c_char) FROM typed WHERE id = 1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT c_text FROM typed WHERE id = 1",
+        "raw": "execute \u003cunnamed\u003e: SELECT c_text FROM typed WHERE id = 1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 12.34::money",
+        "raw": "execute \u003cunnamed\u003e: SELECT 12.34::money"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT interval '1 day 2 hours'",
+        "raw": "execute \u003cunnamed\u003e: SELECT interval '1 day 2 hours'"
+      }
+    ],
+    "housekeeping": [
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'jago-peer'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'jago-peer'"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT n.nspname = ANY(current_schemas(true)), n.nspname, t.typname FROM pg_catalog.pg_type t JOIN pg_catalog.pg_namespace n ON t.typnamespace = n.oid WHERE t.oid = $1",
+        "parameters": "$1 = '1186'",
+        "raw": "execute \u003cunnamed\u003e: SELECT n.nspname = ANY(current_schemas(true)), n.nspname, t.typname FROM pg_catalog.pg_type t JOIN pg_catalog.pg_namespace n ON t.typnamespace = n.oid WHERE t.oid = $1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT typinput='pg_catalog.array_in'::regproc as is_array, typtype, typname, pg_type.oid   FROM pg_catalog.pg_type   LEFT JOIN (select ns.oid as nspoid, ns.nspname, r.r           from pg_namespace as ns           join ( select s.r, (current_schemas(false))[s.r] as nspname                    from generate_series(1, array_upper(current_schemas(false), 1)) as s(r) ) as r          using ( nspname )        ) as sp     ON sp.nspoid = typnamespace  WHERE pg_type.oid = $1  ORDER BY sp.r, pg_type.oid DESC",
+        "parameters": "$1 = '1186'",
+        "raw": "execute \u003cunnamed\u003e: SELECT typinput='pg_catalog.array_in'::regproc as is_array, typtype, typname, pg_type.oid   FROM pg_catalog.pg_type   LEFT JOIN (select ns.oid as nspoid, ns.nspname, r.r           from pg_namespace as ns           join ( select s.r, (current_schemas(false))[s.r] as nspname                    from generate_series(1, array_upper(current_schemas(false), 1)) as s(r) ) as r          using ( nspname )        ) as sp     ON sp.nspoid = typnamespace  WHERE pg_type.oid = $1  ORDER BY sp.r, pg_type.oid DESC"
+      }
+    ]
+  }
+}

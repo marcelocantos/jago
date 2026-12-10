@@ -1,0 +1,177 @@
+{
+  "scenario": "jdbc/review-client-edge-cases",
+  "steps": [
+    {
+      "name": "indexed-gap",
+      "value": {
+        "type": "java.lang.String",
+        "value": "a|n2|c"
+      }
+    },
+    {
+      "name": "positional-iterable",
+      "exception": {
+        "class": "java.lang.IllegalArgumentException",
+        "message": "Invalid positional parameter value of type Iterable (ArrayList): Parameter expansion is only supported with named parameters."
+      }
+    },
+    {
+      "name": "params-list-with-iterable",
+      "exception": {
+        "class": "org.springframework.jdbc.BadSqlGrammarException",
+        "message": "PreparedStatementCallback; bad SQL grammar [SELECT ?]",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "Can't infer the SQL type to use for an instance of java.util.ArrayList. Use setObject() with an explicit Types value to specify the type to use.",
+          "sql_state": "07006"
+        }
+      }
+    },
+    {
+      "name": "opt-val-0",
+      "value": {
+        "type": "java.util.Optional"
+      }
+    },
+    {
+      "name": "opt-val-null",
+      "value": {
+        "type": "java.util.Optional"
+      }
+    },
+    {
+      "name": "opt-val-1",
+      "value": {
+        "type": "java.util.Optional",
+        "items": [
+          {
+            "type": "java.lang.String",
+            "value": "alice"
+          }
+        ]
+      }
+    },
+    {
+      "name": "opt-val-2",
+      "exception": {
+        "class": "org.springframework.dao.IncorrectResultSizeDataAccessException",
+        "message": "Incorrect result size: expected 1, actual 3"
+      }
+    },
+    {
+      "name": "enum-valid",
+      "value": {
+        "type": "jago.recorder.TypeScenarios$Colour",
+        "value": "RED"
+      }
+    },
+    {
+      "name": "enum-empty-str",
+      "value": {
+        "type": "java.util.Optional"
+      }
+    },
+    {
+      "name": "enum-invalid",
+      "exception": {
+        "class": "org.springframework.core.convert.ConversionFailedException",
+        "message": "Failed to convert from type [java.lang.String] to type [jago.recorder.TypeScenarios$Colour] for value [BLUE]",
+        "cause": {
+          "class": "java.lang.IllegalArgumentException",
+          "message": "No enum constant jago.recorder.TypeScenarios.Colour.BLUE"
+        }
+      }
+    },
+    {
+      "name": "simple-prop-underscore",
+      "value": {
+        "type": "jago.recorder.ReviewScenarios$OwnerSummary",
+        "value": "OwnerSummary(2,bob,50.50)"
+      }
+    },
+    {
+      "name": "template-simple-prop",
+      "value": {
+        "type": "jago.recorder.ReviewScenarios$OwnerSummary",
+        "value": "OwnerSummary(1,alice,100.00)"
+      }
+    }
+  ],
+  "tables": {
+    "account": [
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":100.00,\"active\":true,\"note\":null}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"second\"}",
+      "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"closed\"}"
+    ],
+    "audit": [],
+    "deferred_ref": [],
+    "entry": [
+      "{\"id\":1,\"account_id\":1,\"amount\":10.00,\"memo\":\"open\",\"created_at\":\"2024-03-01T09:30:00\"}",
+      "{\"id\":2,\"account_id\":1,\"amount\":-2.50,\"memo\":null,\"created_at\":\"2024-03-02T10:00:00\"}",
+      "{\"id\":3,\"account_id\":2,\"amount\":50.50,\"memo\":\"open\",\"created_at\":\"2024-03-03T11:15:30.123456\"}"
+    ],
+    "person": [
+      "{\"id\":1,\"name\":\"ann\",\"mood\":\"happy\",\"tags\":[\"a\",\"b\"]}",
+      "{\"id\":2,\"name\":\"ben\",\"mood\":null,\"tags\":null}"
+    ],
+    "typed": [
+      "{\"id\":1,\"c_bool\":true,\"c_int2\":7,\"c_int4\":42,\"c_int8\":9000000000,\"c_float4\":1.5,\"c_float8\":2.25,\"c_numeric\":1234.560000,\"c_text\":\"text value\",\"c_varchar\":\"varchar value\",\"c_char\":\"ab   \",\"c_date\":\"2024-02-29\",\"c_time\":\"13:45:10\",\"c_ts\":\"2024-02-29T13:45:10.5\",\"c_tstz\":\"2024-02-29T13:45:10.5+00:00\",\"c_uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"c_bytea\":\"\\\\x00017f80ff\",\"c_jsonb\":{\"k\": [1, 2]},\"c_ints\":[1,2,3]}",
+      "{\"id\":2,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}"
+    ]
+  },
+  "transcript": {
+    "entries": [
+      {
+        "conn": 1,
+        "sql": "SELECT coalesce($1, 'n1') || '|' || coalesce($2, 'n2') || '|' || coalesce($3, 'n3')",
+        "parameters": "$1 = 'a', $2 = NULL, $3 = 'c'",
+        "raw": "execute \u003cunnamed\u003e: SELECT coalesce($1, 'n1') || '|' || coalesce($2, 'n2') || '|' || coalesce($3, 'n3')"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT note FROM account WHERE id = 999",
+        "raw": "execute \u003cunnamed\u003e: SELECT note FROM account WHERE id = 999"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT note FROM account WHERE id = 1",
+        "raw": "execute \u003cunnamed\u003e: SELECT note FROM account WHERE id = 1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT owner FROM account WHERE id = 1",
+        "raw": "execute \u003cunnamed\u003e: SELECT owner FROM account WHERE id = 1"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT owner FROM account ORDER BY id",
+        "raw": "execute \u003cunnamed\u003e: SELECT owner FROM account ORDER BY id"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 'RED'::text",
+        "raw": "execute \u003cunnamed\u003e: SELECT 'RED'::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT ''::text",
+        "raw": "execute \u003cunnamed\u003e: SELECT ''::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 'BLUE'::text",
+        "raw": "execute \u003cunnamed\u003e: SELECT 'BLUE'::text"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT id AS account_id, owner AS owner_name, balance AS total_balance, note AS ignored_col FROM account WHERE id = 2",
+        "raw": "execute \u003cunnamed\u003e: SELECT id AS account_id, owner AS owner_name, balance AS total_balance, note AS ignored_col FROM account WHERE id = 2"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT id AS account_id, owner AS OWNER_NAME, balance AS total_balance FROM account WHERE id = 1",
+        "raw": "execute \u003cunnamed\u003e: SELECT id AS account_id, owner AS OWNER_NAME, balance AS total_balance FROM account WHERE id = 1"
+      }
+    ]
+  }
+}

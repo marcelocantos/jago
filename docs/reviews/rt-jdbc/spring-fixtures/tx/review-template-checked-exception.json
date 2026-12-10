@@ -1,0 +1,122 @@
+{
+  "scenario": "tx/review-template-checked-exception",
+  "steps": [
+    {
+      "name": "execute-checked",
+      "exception": {
+        "class": "java.lang.reflect.UndeclaredThrowableException",
+        "message": "TransactionCallback threw undeclared checked exception",
+        "cause": {
+          "class": "jago.recorder.TxService$CheckedProblem",
+          "message": "sneaky-checked"
+        }
+      }
+    },
+    {
+      "name": "execute-without-result-checked",
+      "exception": {
+        "class": "java.lang.reflect.UndeclaredThrowableException",
+        "message": "TransactionCallback threw undeclared checked exception",
+        "cause": {
+          "class": "jago.recorder.TxService$CheckedProblem",
+          "message": "sneaky-void"
+        }
+      }
+    },
+    {
+      "name": "execute-error",
+      "exception": {
+        "class": "jago.recorder.TxService$AppError",
+        "message": "tt-err"
+      }
+    },
+    {
+      "name": "peer-end"
+    }
+  ],
+  "tables": {
+    "account": [
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":100.00,\"active\":true,\"note\":null}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"second\"}",
+      "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"closed\"}"
+    ],
+    "audit": [],
+    "deferred_ref": [],
+    "entry": [
+      "{\"id\":1,\"account_id\":1,\"amount\":10.00,\"memo\":\"open\",\"created_at\":\"2024-03-01T09:30:00\"}",
+      "{\"id\":2,\"account_id\":1,\"amount\":-2.50,\"memo\":null,\"created_at\":\"2024-03-02T10:00:00\"}",
+      "{\"id\":3,\"account_id\":2,\"amount\":50.50,\"memo\":\"open\",\"created_at\":\"2024-03-03T11:15:30.123456\"}"
+    ],
+    "person": [
+      "{\"id\":1,\"name\":\"ann\",\"mood\":\"happy\",\"tags\":[\"a\",\"b\"]}",
+      "{\"id\":2,\"name\":\"ben\",\"mood\":null,\"tags\":null}"
+    ],
+    "typed": [
+      "{\"id\":1,\"c_bool\":true,\"c_int2\":7,\"c_int4\":42,\"c_int8\":9000000000,\"c_float4\":1.5,\"c_float8\":2.25,\"c_numeric\":1234.560000,\"c_text\":\"text value\",\"c_varchar\":\"varchar value\",\"c_char\":\"ab   \",\"c_date\":\"2024-02-29\",\"c_time\":\"13:45:10\",\"c_ts\":\"2024-02-29T13:45:10.5\",\"c_tstz\":\"2024-02-29T13:45:10.5+00:00\",\"c_uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"c_bytea\":\"\\\\x00017f80ff\",\"c_jsonb\":{\"k\": [1, 2]},\"c_ints\":[1,2,3]}",
+      "{\"id\":2,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}"
+    ]
+  },
+  "transcript": {
+    "entries": [
+      {
+        "conn": 1,
+        "sql": "BEGIN",
+        "simple": true,
+        "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (what) VALUES ($1)",
+        "parameters": "$1 = 'tt-checked'",
+        "raw": "execute S_2: INSERT INTO audit (what) VALUES ($1)"
+      },
+      {
+        "conn": 1,
+        "sql": "ROLLBACK",
+        "raw": "execute S_3: ROLLBACK"
+      },
+      {
+        "conn": 1,
+        "sql": "BEGIN",
+        "simple": true,
+        "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (what) VALUES ($1)",
+        "parameters": "$1 = 'tt-void-checked'",
+        "raw": "execute S_2: INSERT INTO audit (what) VALUES ($1)"
+      },
+      {
+        "conn": 1,
+        "sql": "ROLLBACK",
+        "raw": "execute S_3: ROLLBACK"
+      },
+      {
+        "conn": 1,
+        "sql": "BEGIN",
+        "simple": true,
+        "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO audit (what) VALUES ($1)",
+        "parameters": "$1 = 'tt-error'",
+        "raw": "execute S_2: INSERT INTO audit (what) VALUES ($1)"
+      },
+      {
+        "conn": 1,
+        "sql": "ROLLBACK",
+        "raw": "execute S_3: ROLLBACK"
+      }
+    ],
+    "housekeeping": [
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'jago-peer'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'jago-peer'"
+      }
+    ]
+  }
+}

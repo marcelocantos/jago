@@ -1,0 +1,378 @@
+{
+  "scenario": "jdbc/review-real-exceptions",
+  "steps": [
+    {
+      "name": "real-serialization-failure",
+      "exception": {
+        "class": "org.springframework.dao.CannotAcquireLockException",
+        "message": "StatementCallback; SQL [UPDATE account SET balance = balance + 1 WHERE id = 1]; ERROR: could not serialize access due to concurrent update",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: could not serialize access due to concurrent update",
+          "sql_state": "40001"
+        }
+      }
+    },
+    {
+      "name": "real-deadlock",
+      "exception": {
+        "class": "org.springframework.dao.PessimisticLockingFailureException",
+        "message": "StatementCallback; SQL [UPDATE account SET note = 'd1b' WHERE id = 2]; ERROR: deadlock detected\n  Detail: Process 72 waits for ShareLock on transaction 872; blocked by process 71.\nProcess 71 waits for ShareLock on transaction 871; blocked by process 72.\n  Hint: See server log for query details.\n  Where: while updating tuple (0,2) in relation \"account\"",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: deadlock detected\n  Detail: Process 72 waits for ShareLock on transaction 872; blocked by process 71.\nProcess 71 waits for ShareLock on transaction 871; blocked by process 72.\n  Hint: See server log for query details.\n  Where: while updating tuple (0,2) in relation \"account\"",
+          "sql_state": "40P01"
+        }
+      }
+    },
+    {
+      "name": "real-lock-timeout",
+      "exception": {
+        "class": "org.springframework.jdbc.UncategorizedSQLException",
+        "message": "StatementCallback; uncategorized SQLException for SQL [UPDATE account SET note = 'waiter' WHERE id = 3]; SQL state [55P03]; error code [0]; ERROR: canceling statement due to lock timeout\n  Where: while updating tuple (0,3) in relation \"account\"",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: canceling statement due to lock timeout\n  Where: while updating tuple (0,3) in relation \"account\"",
+          "sql_state": "55P03"
+        }
+      }
+    },
+    {
+      "name": "real-for-update-nowait",
+      "exception": {
+        "class": "org.springframework.jdbc.UncategorizedSQLException",
+        "message": "StatementCallback; uncategorized SQLException for SQL [SELECT id FROM account WHERE id = 3 FOR UPDATE NOWAIT]; SQL state [55P03]; error code [0]; ERROR: could not obtain lock on row in relation \"account\"",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: could not obtain lock on row in relation \"account\"",
+          "sql_state": "55P03"
+        }
+      }
+    },
+    {
+      "name": "real-statement-timeout",
+      "exception": {
+        "class": "org.springframework.dao.QueryTimeoutException",
+        "message": "StatementCallback; SQL [SELECT 1 FROM pg_sleep(1)]; ERROR: canceling statement due to statement timeout",
+        "cause": {
+          "class": "org.postgresql.util.PSQLException",
+          "message": "ERROR: canceling statement due to statement timeout",
+          "sql_state": "57014"
+        }
+      }
+    },
+    {
+      "name": "real-connection-terminated",
+      "exception": {
+        "class": "org.springframework.transaction.TransactionSystemException",
+        "message": "JDBC rollback failed",
+        "cause": {
+          "class": "java.sql.SQLException",
+          "message": "Connection is closed"
+        }
+      }
+    }
+  ],
+  "tables": {
+    "account": [
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":102.00,\"active\":true,\"note\":\"d2b\"}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"d2\"}",
+      "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"held2\"}"
+    ],
+    "audit": [],
+    "deferred_ref": [],
+    "entry": [
+      "{\"id\":1,\"account_id\":1,\"amount\":10.00,\"memo\":\"open\",\"created_at\":\"2024-03-01T09:30:00\"}",
+      "{\"id\":2,\"account_id\":1,\"amount\":-2.50,\"memo\":null,\"created_at\":\"2024-03-02T10:00:00\"}",
+      "{\"id\":3,\"account_id\":2,\"amount\":50.50,\"memo\":\"open\",\"created_at\":\"2024-03-03T11:15:30.123456\"}"
+    ],
+    "person": [
+      "{\"id\":1,\"name\":\"ann\",\"mood\":\"happy\",\"tags\":[\"a\",\"b\"]}",
+      "{\"id\":2,\"name\":\"ben\",\"mood\":null,\"tags\":null}"
+    ],
+    "typed": [
+      "{\"id\":1,\"c_bool\":true,\"c_int2\":7,\"c_int4\":42,\"c_int8\":9000000000,\"c_float4\":1.5,\"c_float8\":2.25,\"c_numeric\":1234.560000,\"c_text\":\"text value\",\"c_varchar\":\"varchar value\",\"c_char\":\"ab   \",\"c_date\":\"2024-02-29\",\"c_time\":\"13:45:10\",\"c_ts\":\"2024-02-29T13:45:10.5\",\"c_tstz\":\"2024-02-29T13:45:10.5+00:00\",\"c_uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"c_bytea\":\"\\\\x00017f80ff\",\"c_jsonb\":{\"k\": [1, 2]},\"c_ints\":[1,2,3]}",
+      "{\"id\":2,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}"
+    ]
+  },
+  "transcript": {
+    "entries": [
+      {
+        "conn": 1,
+        "sql": "SHOW TRANSACTION ISOLATION LEVEL",
+        "raw": "execute \u003cunnamed\u003e: SHOW TRANSACTION ISOLATION LEVEL"
+      },
+      {
+        "conn": 1,
+        "sql": "SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL SERIALIZABLE",
+        "raw": "execute \u003cunnamed\u003e: SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL SERIALIZABLE"
+      },
+      {
+        "conn": 2,
+        "sql": "SHOW TRANSACTION ISOLATION LEVEL",
+        "raw": "execute \u003cunnamed\u003e: SHOW TRANSACTION ISOLATION LEVEL"
+      },
+      {
+        "conn": 1,
+        "sql": "BEGIN",
+        "simple": true,
+        "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 2,
+        "sql": "SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL SERIALIZABLE",
+        "raw": "execute \u003cunnamed\u003e: SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL SERIALIZABLE"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT balance FROM account WHERE id = 1",
+        "raw": "execute \u003cunnamed\u003e: SELECT balance FROM account WHERE id = 1"
+      },
+      {
+        "conn": 2,
+        "sql": "BEGIN",
+        "simple": true,
+        "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 2,
+        "sql": "SELECT balance FROM account WHERE id = 1",
+        "raw": "execute \u003cunnamed\u003e: SELECT balance FROM account WHERE id = 1"
+      },
+      {
+        "conn": 1,
+        "sql": "UPDATE account SET balance = balance + 2 WHERE id = 1",
+        "raw": "execute \u003cunnamed\u003e: UPDATE account SET balance = balance + 2 WHERE id = 1"
+      },
+      {
+        "conn": 1,
+        "sql": "COMMIT",
+        "raw": "execute S_16: COMMIT"
+      },
+      {
+        "conn": 1,
+        "sql": "SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL READ COMMITTED",
+        "raw": "execute \u003cunnamed\u003e: SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL READ COMMITTED"
+      },
+      {
+        "conn": 2,
+        "sql": "UPDATE account SET balance = balance + 1 WHERE id = 1",
+        "raw": "execute \u003cunnamed\u003e: UPDATE account SET balance = balance + 1 WHERE id = 1"
+      },
+      {
+        "conn": 2,
+        "error": "could not serialize access due to concurrent update",
+        "sql_state": "40001",
+        "raw": "could not serialize access due to concurrent update"
+      },
+      {
+        "conn": 2,
+        "sql": "ROLLBACK",
+        "raw": "execute S_1: ROLLBACK"
+      },
+      {
+        "conn": 2,
+        "sql": "SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL READ COMMITTED",
+        "raw": "execute \u003cunnamed\u003e: SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL READ COMMITTED"
+      },
+      {
+        "conn": 2,
+        "sql": "BEGIN",
+        "simple": true,
+        "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 1,
+        "sql": "BEGIN",
+        "simple": true,
+        "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 1,
+        "sql": "UPDATE account SET note = 'd1' WHERE id = 1",
+        "raw": "execute \u003cunnamed\u003e: UPDATE account SET note = 'd1' WHERE id = 1"
+      },
+      {
+        "conn": 2,
+        "sql": "UPDATE account SET note = 'd2' WHERE id = 2",
+        "raw": "execute \u003cunnamed\u003e: UPDATE account SET note = 'd2' WHERE id = 2"
+      },
+      {
+        "conn": 1,
+        "sql": "UPDATE account SET note = 'd1b' WHERE id = 2",
+        "raw": "execute \u003cunnamed\u003e: UPDATE account SET note = 'd1b' WHERE id = 2"
+      },
+      {
+        "conn": 2,
+        "sql": "UPDATE account SET note = 'd2b' WHERE id = 1",
+        "raw": "execute \u003cunnamed\u003e: UPDATE account SET note = 'd2b' WHERE id = 1"
+      },
+      {
+        "conn": 1,
+        "error": "deadlock detected",
+        "sql_state": "40P01",
+        "raw": "deadlock detected"
+      },
+      {
+        "conn": 1,
+        "sql": "ROLLBACK",
+        "raw": "execute S_12: ROLLBACK"
+      },
+      {
+        "conn": 2,
+        "sql": "COMMIT",
+        "raw": "execute S_2: COMMIT"
+      },
+      {
+        "conn": 2,
+        "sql": "BEGIN",
+        "simple": true,
+        "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 2,
+        "sql": "UPDATE account SET note = 'held' WHERE id = 3",
+        "raw": "execute \u003cunnamed\u003e: UPDATE account SET note = 'held' WHERE id = 3"
+      },
+      {
+        "conn": 1,
+        "sql": "BEGIN",
+        "simple": true,
+        "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 1,
+        "sql": "SET LOCAL lock_timeout = '100ms'",
+        "raw": "execute \u003cunnamed\u003e: SET LOCAL lock_timeout = '100ms'"
+      },
+      {
+        "conn": 1,
+        "sql": "UPDATE account SET note = 'waiter' WHERE id = 3",
+        "raw": "execute \u003cunnamed\u003e: UPDATE account SET note = 'waiter' WHERE id = 3"
+      },
+      {
+        "conn": 1,
+        "error": "canceling statement due to lock timeout",
+        "sql_state": "55P03",
+        "raw": "canceling statement due to lock timeout"
+      },
+      {
+        "conn": 1,
+        "sql": "ROLLBACK",
+        "raw": "execute S_12: ROLLBACK"
+      },
+      {
+        "conn": 2,
+        "sql": "COMMIT",
+        "raw": "execute S_2: COMMIT"
+      },
+      {
+        "conn": 2,
+        "sql": "BEGIN",
+        "simple": true,
+        "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 2,
+        "sql": "UPDATE account SET note = 'held2' WHERE id = 3",
+        "raw": "execute \u003cunnamed\u003e: UPDATE account SET note = 'held2' WHERE id = 3"
+      },
+      {
+        "conn": 1,
+        "sql": "BEGIN",
+        "simple": true,
+        "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT id FROM account WHERE id = 3 FOR UPDATE NOWAIT",
+        "raw": "execute \u003cunnamed\u003e: SELECT id FROM account WHERE id = 3 FOR UPDATE NOWAIT"
+      },
+      {
+        "conn": 1,
+        "error": "could not obtain lock on row in relation \"account\"",
+        "sql_state": "55P03",
+        "raw": "could not obtain lock on row in relation \"account\""
+      },
+      {
+        "conn": 1,
+        "sql": "ROLLBACK",
+        "raw": "execute S_12: ROLLBACK"
+      },
+      {
+        "conn": 2,
+        "sql": "COMMIT",
+        "raw": "execute S_2: COMMIT"
+      },
+      {
+        "conn": 1,
+        "sql": "BEGIN",
+        "simple": true,
+        "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 1,
+        "sql": "SET LOCAL statement_timeout = '100ms'",
+        "raw": "execute \u003cunnamed\u003e: SET LOCAL statement_timeout = '100ms'"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT 1 FROM pg_sleep(1)",
+        "raw": "execute \u003cunnamed\u003e: SELECT 1 FROM pg_sleep(1)"
+      },
+      {
+        "conn": 1,
+        "error": "canceling statement due to statement timeout",
+        "sql_state": "57014",
+        "raw": "canceling statement due to statement timeout"
+      },
+      {
+        "conn": 1,
+        "sql": "ROLLBACK",
+        "raw": "execute S_12: ROLLBACK"
+      },
+      {
+        "conn": 1,
+        "sql": "BEGIN",
+        "simple": true,
+        "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT pg_backend_pid()",
+        "raw": "execute \u003cunnamed\u003e: SELECT pg_backend_pid()"
+      },
+      {
+        "conn": 2,
+        "sql": "SELECT pg_terminate_backend($1)",
+        "parameters": "$1 = '72'",
+        "raw": "execute \u003cunnamed\u003e: SELECT pg_terminate_backend($1)"
+      },
+      {
+        "conn": 1,
+        "error": "terminating connection due to administrator command",
+        "sql_state": "57P01",
+        "raw": "terminating connection due to administrator command"
+      }
+    ],
+    "housekeeping": [
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'jago-peer'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'jago-peer'"
+      },
+      {
+        "conn": 2,
+        "simple": true,
+        "raw": "statement: "
+      },
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'PostgreSQL JDBC Driver'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'PostgreSQL JDBC Driver'"
+      }
+    ]
+  }
+}

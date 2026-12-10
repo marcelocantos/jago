@@ -1,0 +1,433 @@
+{
+  "scenario": "jdbc/review-batch-failure-tx-and-autocommit",
+  "steps": [
+    {
+      "name": "autocommit-3rd-fails",
+      "exception": {
+        "class": "org.springframework.dao.DuplicateKeyException",
+        "message": "PreparedStatementCallback; SQL [INSERT INTO account (id, owner, balance, note) VALUES (?, ?, ?, ?)]; ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists.",
+        "cause": {
+          "class": "java.sql.BatchUpdateException",
+          "message": "Batch entry 2 INSERT INTO account (id, owner, balance, note) VALUES (('1'::int4), ('dup-3rd'), ('3.00'::numeric), ('boom')) was aborted: ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists.  Call getNextException to see other errors in the batch.",
+          "sql_state": "23505",
+          "update_counts": {
+            "type": "int[]",
+            "items": [
+              {
+                "type": "java.lang.Integer",
+                "value": "-3"
+              },
+              {
+                "type": "java.lang.Integer",
+                "value": "-3"
+              },
+              {
+                "type": "java.lang.Integer",
+                "value": "-3"
+              },
+              {
+                "type": "java.lang.Integer",
+                "value": "-3"
+              },
+              {
+                "type": "java.lang.Integer",
+                "value": "-3"
+              }
+            ]
+          },
+          "cause": {
+            "class": "org.postgresql.util.PSQLException",
+            "message": "ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists.",
+            "sql_state": "23505"
+          }
+        }
+      }
+    },
+    {
+      "name": "ids-after-autocommit",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList"
+      }
+    },
+    {
+      "name": "in-tx-3rd-fails-uncaught",
+      "exception": {
+        "class": "org.springframework.dao.DuplicateKeyException",
+        "message": "PreparedStatementCallback; SQL [INSERT INTO account (id, owner, balance, note) VALUES (?, ?, ?, ?)]; ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists.",
+        "cause": {
+          "class": "java.sql.BatchUpdateException",
+          "message": "Batch entry 2 INSERT INTO account (id, owner, balance, note) VALUES (('1'::int4), ('dup-3rd'), ('3.00'::numeric), ('boom')) was aborted: ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists.  Call getNextException to see other errors in the batch.",
+          "sql_state": "23505",
+          "update_counts": {
+            "type": "int[]",
+            "items": [
+              {
+                "type": "java.lang.Integer",
+                "value": "-3"
+              },
+              {
+                "type": "java.lang.Integer",
+                "value": "-3"
+              },
+              {
+                "type": "java.lang.Integer",
+                "value": "-3"
+              },
+              {
+                "type": "java.lang.Integer",
+                "value": "-3"
+              },
+              {
+                "type": "java.lang.Integer",
+                "value": "-3"
+              }
+            ]
+          },
+          "cause": {
+            "class": "org.postgresql.util.PSQLException",
+            "message": "ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists.",
+            "sql_state": "23505"
+          }
+        }
+      }
+    },
+    {
+      "name": "ids-after-tx",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList"
+      }
+    },
+    {
+      "name": "named-3rd-fails",
+      "exception": {
+        "class": "org.springframework.dao.DuplicateKeyException",
+        "message": "PreparedStatementCallback; SQL [INSERT INTO account (id, owner, balance) VALUES (?, ?, ?)]; ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists.",
+        "cause": {
+          "class": "java.sql.BatchUpdateException",
+          "message": "Batch entry 2 INSERT INTO account (id, owner, balance) VALUES (('1'::int4), ('n3'), ('1'::numeric)) was aborted: ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists.  Call getNextException to see other errors in the batch.",
+          "sql_state": "23505",
+          "update_counts": {
+            "type": "int[]",
+            "items": [
+              {
+                "type": "java.lang.Integer",
+                "value": "-3"
+              },
+              {
+                "type": "java.lang.Integer",
+                "value": "-3"
+              },
+              {
+                "type": "java.lang.Integer",
+                "value": "-3"
+              },
+              {
+                "type": "java.lang.Integer",
+                "value": "-3"
+              },
+              {
+                "type": "java.lang.Integer",
+                "value": "-3"
+              }
+            ]
+          },
+          "cause": {
+            "class": "org.postgresql.util.PSQLException",
+            "message": "ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists.",
+            "sql_state": "23505"
+          }
+        }
+      }
+    },
+    {
+      "name": "param-batch-size2-autocommit",
+      "exception": {
+        "class": "org.springframework.dao.DuplicateKeyException",
+        "message": "PreparedStatementCallback; SQL [INSERT INTO account (id, owner, balance) VALUES (?, ?, ?)]; ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists.",
+        "cause": {
+          "class": "org.springframework.jdbc.core.AggregatedBatchUpdateException",
+          "message": "Batch entry 0 INSERT INTO account (id, owner, balance) VALUES (('1'::int4), ('p1'), ('1'::numeric)) was aborted: ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists.  Call getNextException to see other errors in the batch.",
+          "sql_state": "23505",
+          "update_counts": {
+            "type": "int[]",
+            "items": [
+              {
+                "type": "java.lang.Integer",
+                "value": "-3"
+              },
+              {
+                "type": "java.lang.Integer",
+                "value": "-3"
+              }
+            ]
+          },
+          "cause": {
+            "class": "org.postgresql.util.PSQLException",
+            "message": "ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists.",
+            "sql_state": "23505"
+          }
+        }
+      }
+    },
+    {
+      "name": "ids-after-batch-size2-autocommit",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList",
+        "items": [
+          {
+            "type": "java.lang.Integer",
+            "value": "121"
+          },
+          {
+            "type": "java.lang.Integer",
+            "value": "122"
+          }
+        ]
+      }
+    },
+    {
+      "name": "param-batch-size2-in-tx",
+      "exception": {
+        "class": "org.springframework.dao.DuplicateKeyException",
+        "message": "PreparedStatementCallback; SQL [INSERT INTO account (id, owner, balance) VALUES (?, ?, ?)]; ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists.",
+        "cause": {
+          "class": "org.springframework.jdbc.core.AggregatedBatchUpdateException",
+          "message": "Batch entry 0 INSERT INTO account (id, owner, balance) VALUES (('1'::int4), ('p1'), ('1'::numeric)) was aborted: ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists.  Call getNextException to see other errors in the batch.",
+          "sql_state": "23505",
+          "update_counts": {
+            "type": "int[]",
+            "items": [
+              {
+                "type": "java.lang.Integer",
+                "value": "-3"
+              },
+              {
+                "type": "java.lang.Integer",
+                "value": "-3"
+              }
+            ]
+          },
+          "cause": {
+            "class": "org.postgresql.util.PSQLException",
+            "message": "ERROR: duplicate key value violates unique constraint \"account_pkey\"\n  Detail: Key (id)=(1) already exists.",
+            "sql_state": "23505"
+          }
+        }
+      }
+    },
+    {
+      "name": "ids-after-batch-size2-tx",
+      "value": {
+        "type": "list",
+        "class": "java.util.ArrayList"
+      }
+    }
+  ],
+  "tables": {
+    "account": [
+      "{\"id\":1,\"owner\":\"alice\",\"balance\":100.00,\"active\":true,\"note\":null}",
+      "{\"id\":2,\"owner\":\"bob\",\"balance\":50.50,\"active\":true,\"note\":\"second\"}",
+      "{\"id\":3,\"owner\":\"carol\",\"balance\":0.00,\"active\":false,\"note\":\"closed\"}",
+      "{\"id\":121,\"owner\":\"p121\",\"balance\":1.00,\"active\":true,\"note\":null}",
+      "{\"id\":122,\"owner\":\"p122\",\"balance\":1.00,\"active\":true,\"note\":null}"
+    ],
+    "audit": [],
+    "deferred_ref": [],
+    "entry": [
+      "{\"id\":1,\"account_id\":1,\"amount\":10.00,\"memo\":\"open\",\"created_at\":\"2024-03-01T09:30:00\"}",
+      "{\"id\":2,\"account_id\":1,\"amount\":-2.50,\"memo\":null,\"created_at\":\"2024-03-02T10:00:00\"}",
+      "{\"id\":3,\"account_id\":2,\"amount\":50.50,\"memo\":\"open\",\"created_at\":\"2024-03-03T11:15:30.123456\"}"
+    ],
+    "person": [
+      "{\"id\":1,\"name\":\"ann\",\"mood\":\"happy\",\"tags\":[\"a\",\"b\"]}",
+      "{\"id\":2,\"name\":\"ben\",\"mood\":null,\"tags\":null}"
+    ],
+    "typed": [
+      "{\"id\":1,\"c_bool\":true,\"c_int2\":7,\"c_int4\":42,\"c_int8\":9000000000,\"c_float4\":1.5,\"c_float8\":2.25,\"c_numeric\":1234.560000,\"c_text\":\"text value\",\"c_varchar\":\"varchar value\",\"c_char\":\"ab   \",\"c_date\":\"2024-02-29\",\"c_time\":\"13:45:10\",\"c_ts\":\"2024-02-29T13:45:10.5\",\"c_tstz\":\"2024-02-29T13:45:10.5+00:00\",\"c_uuid\":\"123e4567-e89b-12d3-a456-426614174000\",\"c_bytea\":\"\\\\x00017f80ff\",\"c_jsonb\":{\"k\": [1, 2]},\"c_ints\":[1,2,3]}",
+      "{\"id\":2,\"c_bool\":null,\"c_int2\":null,\"c_int4\":null,\"c_int8\":null,\"c_float4\":null,\"c_float8\":null,\"c_numeric\":null,\"c_text\":null,\"c_varchar\":null,\"c_char\":null,\"c_date\":null,\"c_time\":null,\"c_ts\":null,\"c_tstz\":null,\"c_uuid\":null,\"c_bytea\":null,\"c_jsonb\":null,\"c_ints\":null}"
+    ]
+  },
+  "transcript": {
+    "entries": [
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)",
+        "parameters": "$1 = '101', $2 = 'o''reilly', $3 = '1.00', $4 = NULL",
+        "raw": "execute S_8: INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)",
+        "parameters": "$1 = '102', $2 = 'b102', $3 = '2.00', $4 = 'ok'",
+        "raw": "execute S_9: INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)",
+        "parameters": "$1 = '1', $2 = 'dup-3rd', $3 = '3.00', $4 = 'boom'",
+        "raw": "execute S_9: INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)"
+      },
+      {
+        "conn": 1,
+        "error": "duplicate key value violates unique constraint \"account_pkey\"",
+        "sql_state": "23505",
+        "raw": "duplicate key value violates unique constraint \"account_pkey\""
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT id FROM account WHERE id \u003e= 100 ORDER BY id",
+        "raw": "execute \u003cunnamed\u003e: SELECT id FROM account WHERE id \u003e= 100 ORDER BY id"
+      },
+      {
+        "conn": 1,
+        "sql": "BEGIN",
+        "simple": true,
+        "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)",
+        "parameters": "$1 = '100', $2 = 'pre-tx', $3 = '1', $4 = 'pre'",
+        "raw": "execute S_9: INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)",
+        "parameters": "$1 = '101', $2 = 'o''reilly', $3 = '1.00', $4 = NULL",
+        "raw": "execute S_10: INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)",
+        "parameters": "$1 = '102', $2 = 'b102', $3 = '2.00', $4 = 'ok'",
+        "raw": "execute S_11: INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)",
+        "parameters": "$1 = '1', $2 = 'dup-3rd', $3 = '3.00', $4 = 'boom'",
+        "raw": "execute S_11: INSERT INTO account (id, owner, balance, note) VALUES ($1, $2, $3, $4)"
+      },
+      {
+        "conn": 1,
+        "error": "duplicate key value violates unique constraint \"account_pkey\"",
+        "sql_state": "23505",
+        "raw": "duplicate key value violates unique constraint \"account_pkey\""
+      },
+      {
+        "conn": 1,
+        "sql": "ROLLBACK",
+        "raw": "execute S_12: ROLLBACK"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT id FROM account WHERE id \u003e= 100 ORDER BY id",
+        "raw": "execute \u003cunnamed\u003e: SELECT id FROM account WHERE id \u003e= 100 ORDER BY id"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)",
+        "parameters": "$1 = '111', $2 = 'n1', $3 = '1'",
+        "raw": "execute S_13: INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)",
+        "parameters": "$1 = '112', $2 = 'n2', $3 = '1'",
+        "raw": "execute S_13: INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)",
+        "parameters": "$1 = '1', $2 = 'n3', $3 = '1'",
+        "raw": "execute S_13: INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)"
+      },
+      {
+        "conn": 1,
+        "error": "duplicate key value violates unique constraint \"account_pkey\"",
+        "sql_state": "23505",
+        "raw": "duplicate key value violates unique constraint \"account_pkey\""
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)",
+        "parameters": "$1 = '121', $2 = 'p121', $3 = '1'",
+        "raw": "execute S_13: INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)",
+        "parameters": "$1 = '122', $2 = 'p122', $3 = '1'",
+        "raw": "execute S_13: INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)",
+        "parameters": "$1 = '1', $2 = 'p1', $3 = '1'",
+        "raw": "execute S_13: INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)"
+      },
+      {
+        "conn": 1,
+        "error": "duplicate key value violates unique constraint \"account_pkey\"",
+        "sql_state": "23505",
+        "raw": "duplicate key value violates unique constraint \"account_pkey\""
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT id FROM account WHERE id \u003e= 120 ORDER BY id",
+        "raw": "execute \u003cunnamed\u003e: SELECT id FROM account WHERE id \u003e= 120 ORDER BY id"
+      },
+      {
+        "conn": 1,
+        "sql": "BEGIN",
+        "simple": true,
+        "raw": "statement: BEGIN"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)",
+        "parameters": "$1 = '131', $2 = 'p131', $3 = '1'",
+        "raw": "execute S_13: INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)",
+        "parameters": "$1 = '132', $2 = 'p132', $3 = '1'",
+        "raw": "execute S_13: INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)"
+      },
+      {
+        "conn": 1,
+        "sql": "INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)",
+        "parameters": "$1 = '1', $2 = 'p1', $3 = '1'",
+        "raw": "execute S_13: INSERT INTO account (id, owner, balance) VALUES ($1, $2, $3)"
+      },
+      {
+        "conn": 1,
+        "error": "duplicate key value violates unique constraint \"account_pkey\"",
+        "sql_state": "23505",
+        "raw": "duplicate key value violates unique constraint \"account_pkey\""
+      },
+      {
+        "conn": 1,
+        "sql": "ROLLBACK",
+        "raw": "execute S_12: ROLLBACK"
+      },
+      {
+        "conn": 1,
+        "sql": "SELECT id FROM account WHERE id \u003e= 130 ORDER BY id",
+        "raw": "execute \u003cunnamed\u003e: SELECT id FROM account WHERE id \u003e= 130 ORDER BY id"
+      }
+    ],
+    "housekeeping": [
+      {
+        "conn": 0,
+        "sql": "SET application_name = 'jago-peer'",
+        "simple": true,
+        "raw": "statement: SET application_name = 'jago-peer'"
+      }
+    ]
+  }
+}

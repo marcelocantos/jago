@@ -56,6 +56,36 @@ func (c *RequestAuthorizationContext) GetVariables() java.Map {
 	return nil
 }
 
+// AuthorizationResult is org.springframework.security.authorization.AuthorizationResult.
+type AuthorizationResult interface {
+	IsGranted() bool
+}
+
+// AuthorizeFunc adapts a translated lambda for AuthorizationManager
+// under Spring Security 7, whose functional method is
+// authorize(Supplier<Authentication>, T): the supplier and the object
+// arrive erased, as the translator emits them.
+type AuthorizeFunc func(th *java.Thread, authentication java.Supplier, object any) AuthorizationResult
+
+func (f AuthorizeFunc) Check(th *java.Thread, authentication func() Authentication, object any) *AuthorizationDecision {
+	result := f(th, func() any { return authenticationValue(authentication()) }, object)
+	if result == nil {
+		return nil
+	}
+	if d, ok := result.(*AuthorizationDecision); ok {
+		return d
+	}
+	return NewAuthorizationDecision(result.IsGranted())
+}
+
+// CheckFunc is the same for Spring Security 6, whose functional method
+// is check(Supplier<Authentication>, T).
+type CheckFunc func(th *java.Thread, authentication java.Supplier, object any) *AuthorizationDecision
+
+func (f CheckFunc) Check(th *java.Thread, authentication func() Authentication, object any) *AuthorizationDecision {
+	return f(th, func() any { return authenticationValue(authentication()) }, object)
+}
+
 func decisionManager(test func(a Authentication) bool) AuthorizationManager {
 	return AuthorizationManagerFunc(func(th *java.Thread, authentication func() Authentication, object any) *AuthorizationDecision {
 		return NewAuthorizationDecision(test(authentication()))

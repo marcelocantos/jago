@@ -53,6 +53,12 @@ type orderedFilter struct {
 	name   string
 }
 
+// Customizer is org.springframework.security.config.Customizer: a
+// function over a configurer. The DSL's methods take the plain func
+// type; a translated lambda arrives as this named type, which is
+// assignable to it.
+type Customizer[T any] func(T)
+
 // WithDefaults is Customizer.withDefaults().
 func WithDefaults[T any]() func(T) { return func(T) {} }
 
@@ -1032,4 +1038,10 @@ func BootDefaultSecurityFilterChain(http *HttpSecurity) (chain *DefaultSecurityF
 	http.FormLogin(func(*FormLoginConfigurer) {})
 	http.HttpBasic(func(*HttpBasicConfigurer) {})
 	return http.Build(), nil
+}
+
+// AbstractHttpConfigurer is what the configurers have in common for a
+// method reference: http.csrf(AbstractHttpConfigurer::disable).
+type AbstractHttpConfigurer interface {
+	Disable() *HttpSecurity
 }

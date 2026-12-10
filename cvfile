@@ -30,6 +30,15 @@ GOWORK = off
 !oracle-selftest-single:
     make oracle-selftest-single
 
+# The gate series as one job (one notice): two concurrent self-tests,
+# the same beside a deliberate load, two more concurrent self-tests, then
+# the full self-test. Stops at the first failure.
+!oracle-gate-series:
+    make oracle-selftest-concurrent
+    make oracle-selftest-concurrent-loaded
+    make oracle-selftest-concurrent
+    make oracle-selftest-full
+
 # Web and JSON packs (rt/web, rt/json). web-record rebuilds the recorder
 # (a real Spring Boot application) and re-records every fixture from it;
 # pass bootVersion=<version> to record another Boot line.

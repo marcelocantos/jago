@@ -324,12 +324,17 @@ func newNotWritable(message string, cause any) *HttpMessageNotWritableException 
 	return e
 }
 
-func newNoResource(method, path string) *NoResourceFoundException {
+// newNoResource is the exception the resource handler raises. Spring 7
+// names the request path in the message as well; the detail stays.
+func newNoResource(method, path, requestPath string, spring7 bool) *NoResourceFoundException {
 	e := &NoResourceFoundException{ResourcePath: path}
 	e.class = springWeb + "servlet.resource.NoResourceFoundException"
 	e.status = http.StatusNotFound
 	e.message = "No static resource " + path + "."
 	e.detail = e.message
+	if spring7 {
+		e.message = "No static resource " + path + " for request '" + requestPath + "'."
+	}
 	return e
 }
 
@@ -548,6 +553,8 @@ func problem(e ErrorResponse) *ProblemDetail {
 
 // ---- the class hierarchy of the exceptions above
 
+const invalidParameter = "org.apache.tomcat.util.http.InvalidParameterException"
+
 const (
 	servletException  = "jakarta.servlet.ServletException"
 	bindingException  = springWeb + "bind.ServletRequestBindingException"
@@ -593,6 +600,8 @@ var superclass = map[string]string{
 	nestedRuntime:    javaRuntime,
 	"jakarta.validation.ConstraintViolationException": "jakarta.validation.ValidationException",
 	"jakarta.validation.ValidationException":          javaRuntime,
+	// Tomcat 11's refusal of a parameter it cannot decode.
+	invalidParameter: "java.lang.IllegalStateException",
 	// The JDK exceptions this package raises itself (JavaException).
 	"java.lang.IllegalStateException":    javaRuntime,
 	"java.lang.IllegalArgumentException": javaRuntime,

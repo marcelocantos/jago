@@ -523,7 +523,7 @@ func (a *App) renderError(c *Ctx) {
 		jdk.Put(m, "message", message)
 	}
 	if showErrors {
-		jdk.Put(m, "errors", result.errorAttributes(jdk))
+		jdk.Put(m, "errors", result.errorAttributes(jdk, a.boot4))
 	}
 	if showPath && !direct {
 		jdk.Put(m, "path", c.uri)

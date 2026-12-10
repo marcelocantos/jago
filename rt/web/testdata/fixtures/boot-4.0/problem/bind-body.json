@@ -193,7 +193,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:34:42.102Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/bind/body/person\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:49:29.327Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/bind/body/person\"}"
    }
   },
   {

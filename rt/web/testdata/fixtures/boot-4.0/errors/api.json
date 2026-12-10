@@ -140,13 +140,13 @@
       "en-US"
      ],
      "Content-Length": [
-      "280"
+      "338"
      ],
      "Content-Type": [
       "text/html;charset=UTF-8"
      ]
     },
-    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 00:30:58 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 00:45:02 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003cdiv\u003eAcceptable representations: [application/json].\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   },
   {
@@ -274,7 +274,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:59.059Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:02.291Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='thingFieldsDto'. Error count: 5\",\"errors\":[{\"objectName\":\"thingFieldsDto\",\"field\":\"lastName\",\"rejectedValue\":null,\"codes\":[\"NotNull.thingFieldsDto.lastName\",\"NotNull.lastName\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"lastName\",\"codes\":[\"thingFieldsDto.lastName\",\"lastName\"],\"defaultMessage\":\"lastName\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"},{\"objectName\":\"thingFieldsDto\",\"field\":\"telephone\",\"rejectedValue\":null,\"codes\":[\"NotNull.thingFieldsDto.telephone\",\"NotNull.telephone\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"telephone\",\"codes\":[\"thingFieldsDto.telephone\",\"telephone\"],\"defaultMessage\":\"telephone\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"},{\"objectName\":\"thingFieldsDto\",\"field\":\"firstName\",\"rejectedValue\":null,\"codes\":[\"NotNull.thingFieldsDto.firstName\",\"NotNull.firstName\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"firstName\",\"codes\":[\"thingFieldsDto.firstName\",\"firstName\"],\"defaultMessage\":\"firstName\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"},{\"objectName\":\"thingFieldsDto\",\"field\":\"city\",\"rejectedValue\":null,\"codes\":[\"NotNull.thingFieldsDto.city\",\"NotNull.city\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"city\",\"codes\":[\"thingFieldsDto.city\",\"city\"],\"defaultMessage\":\"city\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"},{\"objectName\":\"thingFieldsDto\",\"field\":\"address\",\"rejectedValue\":null,\"codes\":[\"NotNull.thingFieldsDto.address\",\"NotNull.address\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"address\",\"codes\":[\"thingFieldsDto.address\",\"address\"],\"defaultMessage\":\"address\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"}],\"path\":\"/api/things\"}"
    }
   },
   {
@@ -305,7 +305,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:59.117Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:02.301Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='thingFieldsDto'. Error count: 2\",\"errors\":[{\"objectName\":\"thingFieldsDto\",\"field\":\"firstName\",\"rejectedValue\":\"\",\"codes\":[\"Pattern.thingFieldsDto.firstName\",\"Pattern.firstName\",\"Pattern.java.lang.String\",\"Pattern\"],\"arguments\":[{\"arguments\":null,\"code\":\"firstName\",\"codes\":[\"thingFieldsDto.firstName\",\"firstName\"],\"defaultMessage\":\"firstName\"},[],{\"arguments\":null,\"codes\":[\"^[\\\\p{L}]+([ '-][\\\\p{L}]+){0,2}$\"],\"defaultMessage\":\"^[\\\\p{L}]+([ '-][\\\\p{L}]+){0,2}$\"}],\"bindingFailure\":false,\"code\":\"Pattern\",\"defaultMessage\":\"must match \\\"^[\\\\p{L}]+([ '-][\\\\p{L}]+){0,2}$\\\"\"},{\"objectName\":\"thingFieldsDto\",\"field\":\"firstName\",\"rejectedValue\":\"\",\"codes\":[\"Size.thingFieldsDto.firstName\",\"Size.firstName\",\"Size.java.lang.String\",\"Size\"],\"arguments\":[{\"arguments\":null,\"code\":\"firstName\",\"codes\":[\"thingFieldsDto.firstName\",\"firstName\"],\"defaultMessage\":\"firstName\"},30,1],\"bindingFailure\":false,\"code\":\"Size\",\"defaultMessage\":\"size must be between 1 and 30\"}],\"path\":\"/api/things\"}"
    }
   },
   {
@@ -333,7 +333,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:59.136Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:02.306Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='thingFieldsDto'. Error count: 1\",\"errors\":[{\"objectName\":\"thingFieldsDto\",\"field\":\"firstName\",\"rejectedValue\":\"G3orge\",\"codes\":[\"Pattern.thingFieldsDto.firstName\",\"Pattern.firstName\",\"Pattern.java.lang.String\",\"Pattern\"],\"arguments\":[{\"arguments\":null,\"code\":\"firstName\",\"codes\":[\"thingFieldsDto.firstName\",\"firstName\"],\"defaultMessage\":\"firstName\"},[],{\"arguments\":null,\"codes\":[\"^[\\\\p{L}]+([ '-][\\\\p{L}]+){0,2}$\"],\"defaultMessage\":\"^[\\\\p{L}]+([ '-][\\\\p{L}]+){0,2}$\"}],\"bindingFailure\":false,\"code\":\"Pattern\",\"defaultMessage\":\"must match \\\"^[\\\\p{L}]+([ '-][\\\\p{L}]+){0,2}$\\\"\"}],\"path\":\"/api/things\"}"
    }
   },
   {
@@ -364,7 +364,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:59.149Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:02.333Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='thingFieldsDto'. Error count: 2\",\"errors\":[{\"objectName\":\"thingFieldsDto\",\"field\":\"telephone\",\"rejectedValue\":\"123\",\"codes\":[\"Pattern.thingFieldsDto.telephone\",\"Pattern.telephone\",\"Pattern.java.lang.String\",\"Pattern\"],\"arguments\":[{\"arguments\":null,\"code\":\"telephone\",\"codes\":[\"thingFieldsDto.telephone\",\"telephone\"],\"defaultMessage\":\"telephone\"},[],{\"arguments\":null,\"codes\":[\"^[0-9]{10}$\"],\"defaultMessage\":\"^[0-9]{10}$\"}],\"bindingFailure\":false,\"code\":\"Pattern\",\"defaultMessage\":\"must match \\\"^[0-9]{10}$\\\"\"},{\"objectName\":\"thingFieldsDto\",\"field\":\"telephone\",\"rejectedValue\":\"123\",\"codes\":[\"Size.thingFieldsDto.telephone\",\"Size.telephone\",\"Size.java.lang.String\",\"Size\"],\"arguments\":[{\"arguments\":null,\"code\":\"telephone\",\"codes\":[\"thingFieldsDto.telephone\",\"telephone\"],\"defaultMessage\":\"telephone\"},10,10],\"bindingFailure\":false,\"code\":\"Size\",\"defaultMessage\":\"size must be between 10 and 10\"}],\"path\":\"/api/things\"}"
    }
   },
   {
@@ -395,7 +395,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:59.156Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:02.444Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='thingFieldsDto'. Error count: 2\",\"errors\":[{\"objectName\":\"thingFieldsDto\",\"field\":\"city\",\"rejectedValue\":\"Madison Madison Madison Madison Madison Madison Madison Madison Madison Madison Madison\",\"codes\":[\"Size.thingFieldsDto.city\",\"Size.city\",\"Size.java.lang.String\",\"Size\"],\"arguments\":[{\"arguments\":null,\"code\":\"city\",\"codes\":[\"thingFieldsDto.city\",\"city\"],\"defaultMessage\":\"city\"},80,1],\"bindingFailure\":false,\"code\":\"Size\",\"defaultMessage\":\"size must be between 1 and 80\"},{\"objectName\":\"thingFieldsDto\",\"field\":\"address\",\"rejectedValue\":\"   \",\"codes\":[\"Pattern.thingFieldsDto.address\",\"Pattern.address\",\"Pattern.java.lang.String\",\"Pattern\"],\"arguments\":[{\"arguments\":null,\"code\":\"address\",\"codes\":[\"thingFieldsDto.address\",\"address\"],\"defaultMessage\":\"address\"},[],{\"arguments\":null,\"codes\":[\"[\\\\s\\\\S]*\\\\S[\\\\s\\\\S]*\"],\"defaultMessage\":\"[\\\\s\\\\S]*\\\\S[\\\\s\\\\S]*\"}],\"bindingFailure\":false,\"code\":\"Pattern\",\"defaultMessage\":\"must match \\\"[\\\\s\\\\S]*\\\\S[\\\\s\\\\S]*\\\"\"}],\"path\":\"/api/things\"}"
    }
   },
   {
@@ -423,7 +423,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:59.159Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:02.472Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='thingFieldsDto'. Error count: 1\",\"errors\":[{\"objectName\":\"thingFieldsDto\",\"field\":\"firstName\",\"rejectedValue\":null,\"codes\":[\"NotNull.thingFieldsDto.firstName\",\"NotNull.firstName\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"firstName\",\"codes\":[\"thingFieldsDto.firstName\",\"firstName\"],\"defaultMessage\":\"firstName\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"}],\"path\":\"/api/things\"}"
    }
   },
   {
@@ -451,7 +451,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:59.167Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:02.483Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='thingFieldsDto'. Error count: 1\",\"errors\":[{\"objectName\":\"thingFieldsDto\",\"field\":\"firstName\",\"rejectedValue\":\"Anne Marie de la Tour\",\"codes\":[\"Pattern.thingFieldsDto.firstName\",\"Pattern.firstName\",\"Pattern.java.lang.String\",\"Pattern\"],\"arguments\":[{\"arguments\":null,\"code\":\"firstName\",\"codes\":[\"thingFieldsDto.firstName\",\"firstName\"],\"defaultMessage\":\"firstName\"},[],{\"arguments\":null,\"codes\":[\"^[\\\\p{L}]+([ '-][\\\\p{L}]+){0,2}$\"],\"defaultMessage\":\"^[\\\\p{L}]+([ '-][\\\\p{L}]+){0,2}$\"}],\"bindingFailure\":false,\"code\":\"Pattern\",\"defaultMessage\":\"must match \\\"^[\\\\p{L}]+([ '-][\\\\p{L}]+){0,2}$\\\"\"}],\"path\":\"/api/things\"}"
    }
   },
   {
@@ -479,7 +479,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:59.171Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:02.523Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Unexpected end-of-input within/between Object entries\",\"path\":\"/api/things\"}"
    }
   },
   {
@@ -507,7 +507,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:59.175Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:02.581Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.lang.String` from Object value (token `JsonToken.START_OBJECT`)\",\"path\":\"/api/things\"}"
    }
   },
   {
@@ -534,7 +534,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:59.181Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:02.602Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"Required request body is missing: public org.springframework.http.ResponseEntity\u003crecorder.pilot.ThingDto\u003e recorder.pilot.ThingController.addThing(recorder.pilot.ThingFieldsDto)\",\"path\":\"/api/things\"}"
    }
   },
   {
@@ -560,7 +560,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:59.185Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/api/things\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:02.605Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'text/plain' is not supported.\",\"path\":\"/api/things\"}"
    }
   },
   {
@@ -580,7 +580,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:59.188Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/api/things\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:02.618Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"exception\":\"org.springframework.web.HttpMediaTypeNotSupportedException\",\"message\":\"Content-Type 'null' is not supported.\",\"path\":\"/api/things\"}"
    }
   },
   {
@@ -758,7 +758,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:59.603Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/-1\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:02.975Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"jakarta.validation.ConstraintViolationException\",\"message\":\"getThing.thingId: must be greater than or equal to 0\",\"path\":\"/api/things/-1\"}"
    }
   },
   {
@@ -779,7 +779,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:59.606Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/abc\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:02.980Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.method.annotation.MethodArgumentTypeMismatchException\",\"message\":\"Method parameter 'thingId': Failed to convert value of type 'java.lang.String' to required type 'java.lang.Integer'; For input string: \\\"abc\\\"\",\"path\":\"/api/things/abc\"}"
    }
   },
   {
@@ -859,7 +859,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:59.620Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/1/parts/999/notes\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:03.063Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"org.springframework.dao.DataIntegrityViolationException\",\"message\":\"PreparedStatementCallback; SQL [insert into notes (part_id) values (?)]; insert or update on table \\\"notes\\\" violates foreign key constraint \\\"fk_notes_parts\\\"\",\"path\":\"/api/things/1/parts/999/notes\"}"
    }
   },
   {
@@ -887,7 +887,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:59.623Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/-1/parts/5/notes\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:03.071Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"jakarta.validation.ConstraintViolationException\",\"message\":\"addNote.thingId: must be greater than or equal to 0\",\"path\":\"/api/things/-1/parts/5/notes\"}"
    }
   },
   {
@@ -918,7 +918,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:59.627Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/-1/parts/-5/notes\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:03.076Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"jakarta.validation.ConstraintViolationException\",\"message\":\"addNote.thingId: must be greater than or equal to 0, addNote.partId: must be greater than or equal to 0\",\"path\":\"/api/things/-1/parts/-5/notes\"}"
    }
   },
   {
@@ -946,7 +946,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:59.631Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/-1/parts/5/notes\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:03.079Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='noteFieldsDto'. Error count: 2\",\"errors\":[{\"objectName\":\"noteFieldsDto\",\"field\":\"description\",\"rejectedValue\":null,\"codes\":[\"NotNull.noteFieldsDto.description\",\"NotNull.description\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"description\",\"codes\":[\"noteFieldsDto.description\",\"description\"],\"defaultMessage\":\"description\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"},{\"objectName\":\"noteFieldsDto\",\"field\":\"date\",\"rejectedValue\":null,\"codes\":[\"NotNull.noteFieldsDto.date\",\"NotNull.date\",\"NotNull.java.time.LocalDate\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"date\",\"codes\":[\"noteFieldsDto.date\",\"date\"],\"defaultMessage\":\"date\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"}],\"path\":\"/api/things/-1/parts/5/notes\"}"
    }
   },
   {
@@ -977,7 +977,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:59.633Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts/5/notes\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:03.083Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='noteFieldsDto'. Error count: 2\",\"errors\":[{\"objectName\":\"noteFieldsDto\",\"field\":\"description\",\"rejectedValue\":null,\"codes\":[\"NotNull.noteFieldsDto.description\",\"NotNull.description\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"description\",\"codes\":[\"noteFieldsDto.description\",\"description\"],\"defaultMessage\":\"description\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"},{\"objectName\":\"noteFieldsDto\",\"field\":\"date\",\"rejectedValue\":null,\"codes\":[\"NotNull.noteFieldsDto.date\",\"NotNull.date\",\"NotNull.java.time.LocalDate\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"date\",\"codes\":[\"noteFieldsDto.date\",\"date\"],\"defaultMessage\":\"date\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"}],\"path\":\"/api/things/1/parts/5/notes\"}"
    }
   },
   {
@@ -1005,7 +1005,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:59.769Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts/5/notes\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:03.283Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.time.LocalDate` from String \\\"2024-13-01\\\": Failed to deserialize `java.time.LocalDate` (with format 'Value(Year,4,10,EXCEEDS_PAD)'-'Value(MonthOfYear,2)'-'Value(DayOfMonth,2)'): (java.time.format.DateTimeParseException) Text '2024-13-01' could not be parsed: Invalid value for MonthOfYear (valid values 1 - 12): 13\",\"path\":\"/api/things/1/parts/5/notes\"}"
    }
   },
   {
@@ -1033,7 +1033,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:59.842Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts/5/notes\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:03.288Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.http.converter.HttpMessageNotReadableException\",\"message\":\"JSON parse error: Cannot deserialize value of type `java.time.LocalDate` from String \\\"15/01/2024\\\": Failed to deserialize `java.time.LocalDate` (with format 'Value(Year,4,10,EXCEEDS_PAD)'-'Value(MonthOfYear,2)'-'Value(DayOfMonth,2)'): (java.time.format.DateTimeParseException) Text '15/01/2024' could not be parsed at index 0\",\"path\":\"/api/things/1/parts/5/notes\"}"
    }
   },
   {
@@ -1064,7 +1064,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:59.891Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts/5/notes\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:03.294Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='noteFieldsDto'. Error count: 1\",\"errors\":[{\"objectName\":\"noteFieldsDto\",\"field\":\"description\",\"rejectedValue\":\" \",\"codes\":[\"Pattern.noteFieldsDto.description\",\"Pattern.description\",\"Pattern.java.lang.String\",\"Pattern\"],\"arguments\":[{\"arguments\":null,\"code\":\"description\",\"codes\":[\"noteFieldsDto.description\",\"description\"],\"defaultMessage\":\"description\"},[],{\"arguments\":null,\"codes\":[\"[\\\\s\\\\S]*\\\\S[\\\\s\\\\S]*\"],\"defaultMessage\":\"[\\\\s\\\\S]*\\\\S[\\\\s\\\\S]*\"}],\"bindingFailure\":false,\"code\":\"Pattern\",\"defaultMessage\":\"must match \\\"[\\\\s\\\\S]*\\\\S[\\\\s\\\\S]*\\\"\"}],\"path\":\"/api/things/1/parts/5/notes\"}"
    }
   },
   {
@@ -1123,7 +1123,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:59.939Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:03.325Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='partDto'. Error count: 1\",\"errors\":[{\"objectName\":\"partDto\",\"field\":\"birthDate\",\"rejectedValue\":\"2999-01-01\",\"codes\":[\"AgeValidation.partDto.birthDate\",\"AgeValidation.birthDate\",\"AgeValidation.java.time.LocalDate\",\"AgeValidation\"],\"arguments\":[{\"arguments\":null,\"code\":\"birthDate\",\"codes\":[\"partDto.birthDate\",\"birthDate\"],\"defaultMessage\":\"birthDate\"}],\"bindingFailure\":false,\"code\":\"AgeValidation\",\"defaultMessage\":\"Birth date cannot be in the future\"}],\"path\":\"/api/things/1/parts\"}"
    }
   },
   {
@@ -1151,7 +1151,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:59.941Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:03.386Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='partDto'. Error count: 1\",\"errors\":[{\"objectName\":\"partDto\",\"field\":\"birthDate\",\"rejectedValue\":\"1900-01-01\",\"codes\":[\"AgeValidation.partDto.birthDate\",\"AgeValidation.birthDate\",\"AgeValidation.java.time.LocalDate\",\"AgeValidation\"],\"arguments\":[{\"arguments\":null,\"code\":\"birthDate\",\"codes\":[\"partDto.birthDate\",\"birthDate\"],\"defaultMessage\":\"birthDate\"}],\"bindingFailure\":false,\"code\":\"AgeValidation\",\"defaultMessage\":\"Birth date cannot be older than 50 years\"}],\"path\":\"/api/things/1/parts\"}"
    }
   },
   {
@@ -1179,7 +1179,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:59.944Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:03.394Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='partDto'. Error count: 1\",\"errors\":[{\"objectName\":\"partDto\",\"field\":\"birthDate\",\"rejectedValue\":\"2000-06-01\",\"codes\":[\"AgeValidation.partDto.birthDate\",\"AgeValidation.birthDate\",\"AgeValidation.java.time.LocalDate\",\"AgeValidation\"],\"arguments\":[{\"arguments\":null,\"code\":\"birthDate\",\"codes\":[\"partDto.birthDate\",\"birthDate\"],\"defaultMessage\":\"birthDate\"}],\"bindingFailure\":false,\"code\":\"AgeValidation\",\"defaultMessage\":\"Birth date must not be in the future or older than 50 years\"}],\"path\":\"/api/things/1/parts\"}"
    }
   },
   {
@@ -1210,7 +1210,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:59.948Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:03.400Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='partDto'. Error count: 1\",\"errors\":[{\"objectName\":\"partDto\",\"field\":\"birthDate\",\"rejectedValue\":null,\"codes\":[\"NotNull.partDto.birthDate\",\"NotNull.birthDate\",\"NotNull.java.time.LocalDate\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"birthDate\",\"codes\":[\"partDto.birthDate\",\"birthDate\"],\"defaultMessage\":\"birthDate\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"}],\"path\":\"/api/things/1/parts\"}"
    }
   },
   {
@@ -1241,7 +1241,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:59.953Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:03.424Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='partDto'. Error count: 6\",\"errors\":[{\"objectName\":\"partDto\",\"field\":\"notes[1].description\",\"rejectedValue\":\"\",\"codes\":[\"Size.partDto.notes[1].description\",\"Size.partDto.notes.description\",\"Size.notes[1].description\",\"Size.notes.description\",\"Size.description\",\"Size.java.lang.String\",\"Size\"],\"arguments\":[{\"arguments\":null,\"code\":\"notes[1].description\",\"codes\":[\"partDto.notes[1].description\",\"notes[1].description\"],\"defaultMessage\":\"notes[1].description\"},255,1],\"bindingFailure\":false,\"code\":\"Size\",\"defaultMessage\":\"size must be between 1 and 255\"},{\"objectName\":\"partDto\",\"field\":\"notes[1].partId\",\"rejectedValue\":null,\"codes\":[\"NotNull.partDto.notes[1].partId\",\"NotNull.partDto.notes.partId\",\"NotNull.notes[1].partId\",\"NotNull.notes.partId\",\"NotNull.partId\",\"NotNull.java.lang.Integer\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"notes[1].partId\",\"codes\":[\"partDto.notes[1].partId\",\"notes[1].partId\"],\"defaultMessage\":\"notes[1].partId\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"},{\"objectName\":\"partDto\",\"field\":\"notes[1].date\",\"rejectedValue\":null,\"codes\":[\"NotNull.partDto.notes[1].date\",\"NotNull.partDto.notes.date\",\"NotNull.notes[1].date\",\"NotNull.notes.date\",\"NotNull.date\",\"NotNull.java.time.LocalDate\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"notes[1].date\",\"codes\":[\"partDto.notes[1].date\",\"notes[1].date\"],\"defaultMessage\":\"notes[1].date\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"},{\"objectName\":\"partDto\",\"field\":\"notes[0].partId\",\"rejectedValue\":null,\"codes\":[\"NotNull.partDto.notes[0].partId\",\"NotNull.partDto.notes.partId\",\"NotNull.notes[0].partId\",\"NotNull.notes.partId\",\"NotNull.partId\",\"NotNull.java.lang.Integer\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"notes[0].partId\",\"codes\":[\"partDto.notes[0].partId\",\"notes[0].partId\"],\"defaultMessage\":\"notes[0].partId\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"},{\"objectName\":\"partDto\",\"field\":\"notes[1].description\",\"rejectedValue\":\"\",\"codes\":[\"Pattern.partDto.notes[1].description\",\"Pattern.partDto.notes.description\",\"Pattern.notes[1].description\",\"Pattern.notes.description\",\"Pattern.description\",\"Pattern.java.lang.String\",\"Pattern\"],\"arguments\":[{\"arguments\":null,\"code\":\"notes[1].description\",\"codes\":[\"partDto.notes[1].description\",\"notes[1].description\"],\"defaultMessage\":\"notes[1].description\"},[],{\"arguments\":null,\"codes\":[\"[\\\\s\\\\S]*\\\\S[\\\\s\\\\S]*\"],\"defaultMessage\":\"[\\\\s\\\\S]*\\\\S[\\\\s\\\\S]*\"}],\"bindingFailure\":false,\"code\":\"Pattern\",\"defaultMessage\":\"must match \\\"[\\\\s\\\\S]*\\\\S[\\\\s\\\\S]*\\\"\"},{\"objectName\":\"partDto\",\"field\":\"notes[1].id\",\"rejectedValue\":-4,\"codes\":[\"Min.partDto.notes[1].id\",\"Min.partDto.notes.id\",\"Min.notes[1].id\",\"Min.notes.id\",\"Min.id\",\"Min.java.lang.Integer\",\"Min\"],\"arguments\":[{\"arguments\":null,\"code\":\"notes[1].id\",\"codes\":[\"partDto.notes[1].id\",\"notes[1].id\"],\"defaultMessage\":\"notes[1].id\"},0],\"bindingFailure\":false,\"code\":\"Min\",\"defaultMessage\":\"must be greater than or equal to 0\"}],\"path\":\"/api/things/1/parts\"}"
    }
   },
   {
@@ -1269,7 +1269,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:59.957Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things/1/parts\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:03.524Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='partDto'. Error count: 1\",\"errors\":[{\"objectName\":\"partDto\",\"field\":\"notes\",\"rejectedValue\":null,\"codes\":[\"NotNull.partDto.notes\",\"NotNull.notes\",\"NotNull.java.util.List\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"notes\",\"codes\":[\"partDto.notes\",\"notes\"],\"defaultMessage\":\"notes\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"}],\"path\":\"/api/things/1/parts\"}"
    }
   },
   {
@@ -1316,7 +1316,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:59.963Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/api/things\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:03.532Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"exception\":\"org.springframework.web.HttpRequestMethodNotSupportedException\",\"message\":\"Method 'PUT' is not supported.\",\"path\":\"/api/things\"}"
    }
   },
   {
@@ -1332,7 +1332,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:59.966Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/api/nothing\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:03.534Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource api/nothing.\",\"path\":\"/api/nothing\"}"
    }
   },
   {
@@ -1348,7 +1348,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:59.968Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/api/things/\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:03.537Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource api/things.\",\"path\":\"/api/things/\"}"
    }
   },
   {
@@ -1545,7 +1545,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:31:00.288Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api/things\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:03.555Z\",\"status\":400,\"error\":\"Bad Request\",\"exception\":\"org.springframework.web.bind.MethodArgumentNotValidException\",\"message\":\"Validation failed for object='thingFieldsDto'. Error count: 5\",\"errors\":[{\"objectName\":\"thingFieldsDto\",\"field\":\"lastName\",\"rejectedValue\":null,\"codes\":[\"NotNull.thingFieldsDto.lastName\",\"NotNull.lastName\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"lastName\",\"codes\":[\"thingFieldsDto.lastName\",\"lastName\"],\"defaultMessage\":\"lastName\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"},{\"objectName\":\"thingFieldsDto\",\"field\":\"telephone\",\"rejectedValue\":null,\"codes\":[\"NotNull.thingFieldsDto.telephone\",\"NotNull.telephone\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"telephone\",\"codes\":[\"thingFieldsDto.telephone\",\"telephone\"],\"defaultMessage\":\"telephone\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"},{\"objectName\":\"thingFieldsDto\",\"field\":\"firstName\",\"rejectedValue\":null,\"codes\":[\"NotNull.thingFieldsDto.firstName\",\"NotNull.firstName\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"firstName\",\"codes\":[\"thingFieldsDto.firstName\",\"firstName\"],\"defaultMessage\":\"firstName\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"},{\"objectName\":\"thingFieldsDto\",\"field\":\"address\",\"rejectedValue\":null,\"codes\":[\"NotNull.thingFieldsDto.address\",\"NotNull.address\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"address\",\"codes\":[\"thingFieldsDto.address\",\"address\"],\"defaultMessage\":\"address\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"},{\"objectName\":\"thingFieldsDto\",\"field\":\"city\",\"rejectedValue\":null,\"codes\":[\"NotNull.thingFieldsDto.city\",\"NotNull.city\",\"NotNull.java.lang.String\",\"NotNull\"],\"arguments\":[{\"arguments\":null,\"code\":\"city\",\"codes\":[\"thingFieldsDto.city\",\"city\"],\"defaultMessage\":\"city\"}],\"bindingFailure\":false,\"code\":\"NotNull\",\"defaultMessage\":\"must not be null\"}],\"path\":\"/api/things\"}"
    }
   },
   {
@@ -1583,7 +1583,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:31:00.291Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/api/things/1/parts/999/notes\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:03.559Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"org.springframework.dao.DataIntegrityViolationException\",\"message\":\"PreparedStatementCallback; SQL [insert into notes (part_id) values (?)]; insert or update on table \\\"notes\\\" violates foreign key constraint \\\"fk_notes_parts\\\"\",\"path\":\"/api/things/1/parts/999/notes\"}"
    }
   },
   {
@@ -1605,7 +1605,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:31:00.295Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/api/nothing\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:03.562Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource api/nothing.\",\"path\":\"/api/nothing\"}"
    }
   },
   {
@@ -1668,7 +1668,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:31:00.300Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/api/things\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:45:03.567Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"exception\":\"org.springframework.web.HttpRequestMethodNotSupportedException\",\"message\":\"Method 'PUT' is not supported.\",\"path\":\"/api/things\"}"
    }
   },
   {

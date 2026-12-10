@@ -171,7 +171,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:34:42.619Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/required\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:49:33.075Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/required\"}"
    }
   },
   {
@@ -762,7 +762,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:34:42.767Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/bind/param/primitive-optional\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:49:33.818Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/bind/param/primitive-optional\"}"
    }
   },
   {
@@ -2001,7 +2001,7 @@
       "application/problem+json"
      ]
     },
-    "body": "{\"detail\":\"Failed to convert 'id' with value: '[Ljava.lang.String;@6d61d175'\",\"instance\":\"/bind/param/intarray\",\"status\":400,\"title\":\"Bad Request\"}"
+    "body": "{\"detail\":\"Failed to convert 'id' with value: '[Ljava.lang.String;@2cb22cff'\",\"instance\":\"/bind/param/intarray\",\"status\":400,\"title\":\"Bad Request\"}"
    }
   },
   {

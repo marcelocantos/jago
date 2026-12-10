@@ -117,15 +117,21 @@ func newNotValid(c *Ctx, b *BodyArg, result *BindingResult) *MethodArgumentNotVa
 
 // argument is a constraint attribute as SpringValidatorAdapter passes
 // it on: a String becomes a resolvable message, the rest stay values.
-func argument(jdk *json.JDK, a any) any {
+func argument(jdk *json.JDK, a any, jackson3 bool) any {
 	switch x := a.(type) {
 	case string:
 		m := jdk.NewMap("java.util.LinkedHashMap")
-		jdk.Put(m, "defaultMessage", x)
 		codes := jdk.NewCollection("java.util.ArrayList")
 		jdk.Add(codes, x)
-		jdk.Put(m, "codes", codes)
-		jdk.Put(m, "arguments", nil)
+		if jackson3 {
+			jdk.Put(m, "arguments", nil)
+			jdk.Put(m, "codes", codes)
+			jdk.Put(m, "defaultMessage", x)
+		} else {
+			jdk.Put(m, "defaultMessage", x)
+			jdk.Put(m, "codes", codes)
+			jdk.Put(m, "arguments", nil)
+		}
 		return m
 	case float64:
 		if x == float64(int64(x)) {
@@ -145,7 +151,7 @@ func argument(jdk *json.JDK, a any) any {
 				jdk.Add(l, s)
 				continue
 			}
-			jdk.Add(l, argument(jdk, e))
+			jdk.Add(l, argument(jdk, e, jackson3))
 		}
 		return l
 	}
@@ -170,7 +176,7 @@ func rejected(jdk *json.JDK, v any) any {
 }
 
 // errorAttributes is the "errors" member of Boot's error body.
-func (r *BindingResult) errorAttributes(jdk *json.JDK) any {
+func (r *BindingResult) errorAttributes(jdk *json.JDK, jackson3 bool) any {
 	list := jdk.NewCollection("java.util.ArrayList")
 	strs := func(items []string) any {
 		l := jdk.NewCollection("java.util.ArrayList")
@@ -187,19 +193,35 @@ func (r *BindingResult) errorAttributes(jdk *json.JDK) any {
 		jdk.Put(m, "codes", strs(fe.Codes))
 		args := jdk.NewCollection("java.util.ArrayList")
 		res := jdk.NewMap("java.util.LinkedHashMap")
-		jdk.Put(res, "codes", strs([]string{fe.ObjectName + "." + fe.Field, fe.Field}))
-		jdk.Put(res, "arguments", nil)
-		jdk.Put(res, "defaultMessage", fe.Field)
-		jdk.Put(res, "code", fe.Field)
+		codes := strs([]string{fe.ObjectName + "." + fe.Field, fe.Field})
+		// Jackson 2 writes a bean's properties as it finds them, Jackson
+		// 3 by name: the members of an error come in a different order.
+		if jackson3 {
+			jdk.Put(res, "arguments", nil)
+			jdk.Put(res, "code", fe.Field)
+			jdk.Put(res, "codes", codes)
+			jdk.Put(res, "defaultMessage", fe.Field)
+		} else {
+			jdk.Put(res, "codes", codes)
+			jdk.Put(res, "arguments", nil)
+			jdk.Put(res, "defaultMessage", fe.Field)
+			jdk.Put(res, "code", fe.Field)
+		}
 		jdk.Add(args, res)
 		for _, a := range fe.Arguments {
-			jdk.Add(args, argument(jdk, a))
+			jdk.Add(args, argument(jdk, a, jackson3))
 		}
 		jdk.Put(m, "arguments", args)
-		jdk.Put(m, "defaultMessage", fe.DefaultMessage)
 		f := false
-		jdk.Put(m, "bindingFailure", &f)
-		jdk.Put(m, "code", fe.Code)
+		if jackson3 {
+			jdk.Put(m, "bindingFailure", &f)
+			jdk.Put(m, "code", fe.Code)
+			jdk.Put(m, "defaultMessage", fe.DefaultMessage)
+		} else {
+			jdk.Put(m, "defaultMessage", fe.DefaultMessage)
+			jdk.Put(m, "bindingFailure", &f)
+			jdk.Put(m, "code", fe.Code)
+		}
 		jdk.Add(list, m)
 	}
 	return list

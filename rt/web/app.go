@@ -359,6 +359,9 @@ type Ctx struct {
 	req       *ServletRequest
 	res       *ServletResponse
 	exception any
+	// badParam is Tomcat 11's exception for a parameter that does not
+	// decode, raised when a handler reads the parameters.
+	badParam any
 	// resolving is set once exception resolution has begun.
 	resolving bool
 	// out is the response the filter chain passed on, when it is a
@@ -405,7 +408,7 @@ func splitTarget(target string) (path, query string) {
 
 // parseQuery decodes a query string or form body as Tomcat does: a
 // pair that does not decode is dropped.
-func parseQuery(raw string, add func(name, value string)) {
+func parseQuery(raw string, add func(name, value string)) (badName, badValue string, bad bool) {
 	for raw != "" {
 		var pair string
 		pair, raw, _ = strings.Cut(raw, "&")
@@ -416,10 +419,14 @@ func parseQuery(raw string, add func(name, value string)) {
 		name, err1 := url.QueryUnescape(k)
 		value, err2 := url.QueryUnescape(v)
 		if err1 != nil || err2 != nil {
+			if !bad {
+				badName, badValue, bad = k, v, true
+			}
 			continue
 		}
 		add(name, value)
 	}
+	return badName, badValue, bad
 }
 
 func (c *Ctx) addParam(name, value string) {
@@ -439,7 +446,7 @@ func (c *Ctx) loadForm() {
 	if r.Method != http.MethodPost || c.q.contentType == nil || !c.q.contentType.EqualsTypeAndSubtype(MediaForm) {
 		return
 	}
-	parseQuery(string(c.readBody()), c.addParam)
+	_, _, _ = parseQuery(string(c.readBody()), c.addParam)
 }
 
 func (c *Ctx) readBody() []byte {
@@ -453,6 +460,10 @@ func (c *Ctx) readBody() []byte {
 }
 
 func (c *Ctx) param(name string) ([]string, bool) {
+	if c.badParam != nil && c.route != nil {
+		// Read by a handler's argument: the container's exception.
+		panic(c.badParam)
+	}
 	c.loadForm()
 	v, ok := c.params[name]
 	return v, ok
@@ -511,7 +522,13 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	q := &request{method: r.Method, rawPath: path, header: r.Header, params: c.param}
 	c.q = q
-	parseQuery(query, c.addParam)
+	if name, value, bad := parseQuery(query, c.addParam); bad && a.boot4 {
+		// Tomcat 10 ignores a parameter it cannot decode; Tomcat 11
+		// refuses the request when its parameters are first read.
+		c.badParam = a.javaException(invalidParameter, "Character decoding failed. Parameter ["+name+"] with value ["+value+
+			"] has been ignored. Note that the name and value quoted here may be corrupted due to the failed decoding. "+
+			"Use debug level logging to see the original, non-corrupted values.")
+	}
 	if ct := r.Header.Get("Content-Type"); ct != "" {
 		if m, err := ParseMediaType(ct); err == nil {
 			q.contentType = &m
@@ -601,7 +618,12 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		thrown := a.filtered(c, func() { a.dispatch(c, lk) })
 		if thrown != nil && !c.res.committed {
 			c.exception = thrown
-			c.res.SendError(http.StatusInternalServerError, NullString)
+			status := http.StatusInternalServerError
+			if class, _, _, _ := a.describe(thrown); class == invalidParameter {
+				// The exception carries its own status.
+				status = http.StatusBadRequest
+			}
+			c.res.SendError(int32(status), NullString)
 		}
 	}
 	if c.res.error {
@@ -756,7 +778,7 @@ func (a *App) doDispatch(c *Ctx, lk *lookup) {
 		} else if !c.processCors(nil) {
 			return
 		}
-		panic(newNoResource(q.method, resourcePath(q.rawPath)))
+		panic(newNoResource(q.method, resourcePath(q.rawPath), q.rawPath, a.boot4))
 	}
 }
 

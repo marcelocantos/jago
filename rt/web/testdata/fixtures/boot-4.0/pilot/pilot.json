@@ -265,7 +265,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"detail\":\"The request contains invalid or missing parameters\",\"instance\":\"/petclinic/api/things\",\"status\":400,\"title\":\"MethodArgumentNotValidException\",\"type\":\"http://recorder.test/petclinic/api/things\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[{\"message\":\"Field 'firstName' must not be null (rejected value: null)\",\"field\":\"firstName\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'telephone' must not be null (rejected value: null)\",\"field\":\"telephone\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'address' must not be null (rejected value: null)\",\"field\":\"address\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'lastName' must not be null (rejected value: null)\",\"field\":\"lastName\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'city' must not be null (rejected value: null)\",\"field\":\"city\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"}]}"
+    "body": "{\"detail\":\"The request contains invalid or missing parameters\",\"instance\":\"/petclinic/api/things\",\"status\":400,\"title\":\"MethodArgumentNotValidException\",\"type\":\"http://recorder.test/petclinic/api/things\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[{\"message\":\"Field 'firstName' must not be null (rejected value: null)\",\"field\":\"firstName\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'lastName' must not be null (rejected value: null)\",\"field\":\"lastName\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'address' must not be null (rejected value: null)\",\"field\":\"address\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'city' must not be null (rejected value: null)\",\"field\":\"city\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'telephone' must not be null (rejected value: null)\",\"field\":\"telephone\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"}]}"
    }
   },
   {
@@ -355,7 +355,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"detail\":\"The request contains invalid or missing parameters\",\"instance\":\"/petclinic/api/things\",\"status\":400,\"title\":\"MethodArgumentNotValidException\",\"type\":\"http://recorder.test/petclinic/api/things\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[{\"message\":\"Field 'telephone' size must be between 10 and 10 (rejected value: 123)\",\"field\":\"telephone\",\"defaultMessage\":\"size must be between 10 and 10\",\"rejectedValue\":\"123\"},{\"message\":\"Field 'telephone' must match \\\"^[0-9]{10}$\\\" (rejected value: 123)\",\"field\":\"telephone\",\"defaultMessage\":\"must match \\\"^[0-9]{10}$\\\"\",\"rejectedValue\":\"123\"}]}"
+    "body": "{\"detail\":\"The request contains invalid or missing parameters\",\"instance\":\"/petclinic/api/things\",\"status\":400,\"title\":\"MethodArgumentNotValidException\",\"type\":\"http://recorder.test/petclinic/api/things\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[{\"message\":\"Field 'telephone' must match \\\"^[0-9]{10}$\\\" (rejected value: 123)\",\"field\":\"telephone\",\"defaultMessage\":\"must match \\\"^[0-9]{10}$\\\"\",\"rejectedValue\":\"123\"},{\"message\":\"Field 'telephone' size must be between 10 and 10 (rejected value: 123)\",\"field\":\"telephone\",\"defaultMessage\":\"size must be between 10 and 10\",\"rejectedValue\":\"123\"}]}"
    }
   },
   {
@@ -928,7 +928,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"detail\":\"The request contains invalid or missing parameters\",\"instance\":\"/petclinic/api/things/-1/parts/5/notes\",\"status\":400,\"title\":\"MethodArgumentNotValidException\",\"type\":\"http://recorder.test/petclinic/api/things/-1/parts/5/notes\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[{\"message\":\"Field 'date' must not be null (rejected value: null)\",\"field\":\"date\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'description' must not be null (rejected value: null)\",\"field\":\"description\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"}]}"
+    "body": "{\"detail\":\"The request contains invalid or missing parameters\",\"instance\":\"/petclinic/api/things/-1/parts/5/notes\",\"status\":400,\"title\":\"MethodArgumentNotValidException\",\"type\":\"http://recorder.test/petclinic/api/things/-1/parts/5/notes\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[{\"message\":\"Field 'description' must not be null (rejected value: null)\",\"field\":\"description\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'date' must not be null (rejected value: null)\",\"field\":\"date\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"}]}"
    }
   },
   {
@@ -1223,7 +1223,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"detail\":\"The request contains invalid or missing parameters\",\"instance\":\"/petclinic/api/things/1/parts\",\"status\":400,\"title\":\"MethodArgumentNotValidException\",\"type\":\"http://recorder.test/petclinic/api/things/1/parts\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[{\"message\":\"Field 'notes[1].id' must be greater than or equal to 0 (rejected value: -4)\",\"field\":\"notes[1].id\",\"defaultMessage\":\"must be greater than or equal to 0\",\"rejectedValue\":\"-4\"},{\"message\":\"Field 'notes[0].partId' must not be null (rejected value: null)\",\"field\":\"notes[0].partId\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'notes[1].description' size must be between 1 and 255 (rejected value: )\",\"field\":\"notes[1].description\",\"defaultMessage\":\"size must be between 1 and 255\",\"rejectedValue\":\"\"},{\"message\":\"Field 'notes[1].partId' must not be null (rejected value: null)\",\"field\":\"notes[1].partId\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'notes[1].description' must match \\\"[\\\\s\\\\S]*\\\\S[\\\\s\\\\S]*\\\" (rejected value: )\",\"field\":\"notes[1].description\",\"defaultMessage\":\"must match \\\"[\\\\s\\\\S]*\\\\S[\\\\s\\\\S]*\\\"\",\"rejectedValue\":\"\"},{\"message\":\"Field 'notes[1].date' must not be null (rejected value: null)\",\"field\":\"notes[1].date\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"}]}"
+    "body": "{\"detail\":\"The request contains invalid or missing parameters\",\"instance\":\"/petclinic/api/things/1/parts\",\"status\":400,\"title\":\"MethodArgumentNotValidException\",\"type\":\"http://recorder.test/petclinic/api/things/1/parts\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[{\"message\":\"Field 'notes[1].date' must not be null (rejected value: null)\",\"field\":\"notes[1].date\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'notes[0].partId' must not be null (rejected value: null)\",\"field\":\"notes[0].partId\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'notes[1].id' must be greater than or equal to 0 (rejected value: -4)\",\"field\":\"notes[1].id\",\"defaultMessage\":\"must be greater than or equal to 0\",\"rejectedValue\":\"-4\"},{\"message\":\"Field 'notes[1].description' must match \\\"[\\\\s\\\\S]*\\\\S[\\\\s\\\\S]*\\\" (rejected value: )\",\"field\":\"notes[1].description\",\"defaultMessage\":\"must match \\\"[\\\\s\\\\S]*\\\\S[\\\\s\\\\S]*\\\"\",\"rejectedValue\":\"\"},{\"message\":\"Field 'notes[1].partId' must not be null (rejected value: null)\",\"field\":\"notes[1].partId\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'notes[1].description' size must be between 1 and 255 (rejected value: )\",\"field\":\"notes[1].description\",\"defaultMessage\":\"size must be between 1 and 255\",\"rejectedValue\":\"\"}]}"
    }
   },
   {
@@ -1524,7 +1524,7 @@
       "Access-Control-Request-Headers"
      ]
     },
-    "body": "{\"detail\":\"The request contains invalid or missing parameters\",\"instance\":\"/petclinic/api/things\",\"status\":400,\"title\":\"MethodArgumentNotValidException\",\"type\":\"http://recorder.test/petclinic/api/things\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[{\"message\":\"Field 'firstName' must not be null (rejected value: null)\",\"field\":\"firstName\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'telephone' must not be null (rejected value: null)\",\"field\":\"telephone\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'address' must not be null (rejected value: null)\",\"field\":\"address\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'lastName' must not be null (rejected value: null)\",\"field\":\"lastName\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'city' must not be null (rejected value: null)\",\"field\":\"city\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"}]}"
+    "body": "{\"detail\":\"The request contains invalid or missing parameters\",\"instance\":\"/petclinic/api/things\",\"status\":400,\"title\":\"MethodArgumentNotValidException\",\"type\":\"http://recorder.test/petclinic/api/things\",\"timestamp\":\"2024-11-23T13:59:21.382040700Z\",\"schemaValidationErrors\":[{\"message\":\"Field 'lastName' must not be null (rejected value: null)\",\"field\":\"lastName\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'city' must not be null (rejected value: null)\",\"field\":\"city\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'address' must not be null (rejected value: null)\",\"field\":\"address\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'firstName' must not be null (rejected value: null)\",\"field\":\"firstName\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"},{\"message\":\"Field 'telephone' must not be null (rejected value: null)\",\"field\":\"telephone\",\"defaultMessage\":\"must not be null\",\"rejectedValue\":\"null\"}]}"
    }
   },
   {
@@ -2143,7 +2143,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:34:15.162Z\",\"status\":999,\"error\":\"None\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:48:27.309Z\",\"status\":999,\"error\":\"None\"}"
    }
   },
   {
@@ -2184,7 +2184,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:34:15.223Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/petclinic/api/things\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:48:27.358Z\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/petclinic/api/things\"}"
    }
   },
   {

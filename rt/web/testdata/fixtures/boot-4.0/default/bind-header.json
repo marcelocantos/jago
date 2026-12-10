@@ -75,7 +75,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:34.062Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/header/required\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:44:24.821Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/header/required\"}"
    }
   },
   {
@@ -239,7 +239,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:34.114Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/header/default\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:44:25.127Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/header/default\"}"
    }
   },
   {
@@ -286,7 +286,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:34.266Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/header/int\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:44:25.130Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/header/int\"}"
    }
   },
   {
@@ -302,7 +302,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:34.268Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/header/int\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:44:25.131Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/header/int\"}"
    }
   },
   {
@@ -397,7 +397,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:34.277Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/header/implicit-name\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:44:25.146Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/header/implicit-name\"}"
    }
   },
   {
@@ -463,7 +463,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:34.285Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/cookie\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:44:25.155Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/cookie\"}"
    }
   },
   {
@@ -479,7 +479,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T00:30:34.287Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/cookie/required\"}"
+    "body": "{\"timestamp\":\"2026-12-10T00:44:25.158Z\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/cookie/required\"}"
    }
   },
   {

@@ -714,3 +714,80 @@ func TestT9UnmodelledParticipantIsAQuestion(t *testing.T) {
 		t.Error("the witness's stampFilter is not a presence candidate of the wiring")
 	}
 }
+
+// beansOf runs a built binary's --jago.beans and parses it.
+func beansOf(t *testing.T, bin string, args ...string) ([]BeanRow, string) {
+	t.Helper()
+	cmd := exec.Command(bin, append(args, "--jago.beans")...)
+	cmd.Dir = t.TempDir()
+	var stderr strings.Builder
+	cmd.Stderr = &stderr
+	out, err := cmd.Output()
+	if err != nil {
+		return nil, strings.TrimSpace(stderr.String())
+	}
+	var rows []BeanRow
+	for _, line := range strings.Split(strings.TrimRight(string(out), "\n"), "\n") {
+		p := strings.Split(line, "\t")
+		if len(p) != 3 {
+			t.Fatalf("--jago.beans line %q is not name, type and factory", line)
+		}
+		rows = append(rows, BeanRow{Name: p[0], Type: p[1], Factory: p[2]})
+	}
+	return rows, ""
+}
+
+// T8's wiring check on the built binary (findings
+// F-wiringcheck-intersection, F-security-off-not-refused): the binary
+// answers --jago.beans with name, type and factory after its startup
+// region check; the comparison takes every application bean Spring
+// registered, not the intersection with the wiring's candidates; a
+// configuration outside the region is refused, not compared; and
+// --jago.identity names the build.
+func TestT8WiringCheckOnTheBinary(t *testing.T) {
+	seedApp(t)
+	fingerprints(t)
+	m, _ := manifest(t, seed.jar, decisionsFile(""))
+	res, err := Build(m, &Options{Version: "test", Provisional: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	id, err := exec.Command(res.Binary, "--jago.identity").Output()
+	if err != nil || strings.TrimSpace(string(id)) != res.Identity {
+		t.Errorf("--jago.identity said %q, want %s (%v)", id, res.Identity, err)
+	}
+	data, _ := os.ReadFile(filepath.Join(seed.facts, "default.json"))
+	f := &witness.Facts{}
+	if err := json.Unmarshal(data, f); err != nil {
+		t.Fatal(err)
+	}
+	rows, refused := beansOf(t, res.Binary)
+	if refused != "" {
+		t.Fatalf("the reference configuration was refused: %s", refused)
+	}
+	c := &WiringCase{}
+	CompareBeans(c, res.State.Analysis.Ix, res.State.Model, res.Wiring, f, rows)
+	why := map[string]string{}
+	for _, d := range c.Differences {
+		why[d.Name] = d.Why
+	}
+	// The operation left on Java needs a controller the Go wiring does
+	// not build: a difference the old check, which intersected with the
+	// wiring's names, could not see.
+	if !strings.Contains(why["environmentController"], "not in the Go wiring") {
+		t.Errorf("environmentController: %q (differences %v)", why["environmentController"], why)
+	}
+	for _, name := range []string{"greetingController", "greetingService", "exclaim"} {
+		if _, differs := why[name]; differs {
+			t.Errorf("%s differs: %s", name, why[name])
+		}
+	}
+	if c.Equal == 0 || c.Spring <= c.Equal {
+		t.Errorf("counts: %+v", c)
+	}
+	// The condition's derived key outside the values the assertion holds
+	// for: refused, naming the key (finding F-g15-without-keys).
+	if _, refused := beansOf(t, res.Binary, "--seed.quiet=true"); !strings.Contains(refused, "seed.quiet") || !strings.Contains(refused, "allowed: (unset)") {
+		t.Errorf("--seed.quiet=true: %q", refused)
+	}
+}

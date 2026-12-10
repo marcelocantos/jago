@@ -566,3 +566,45 @@ operations close, convert and compile; a pattern that matches nothing
 fails the build.
 
 **Reversal cost.** Low.
+
+## G26. The wiring check compares what T8 says
+
+**Question.** The first check compared bean names in the intersection
+of Spring's beans with the wiring's candidates, answered condition
+classes from the witness, ran no region check, and counted a refusal as
+success (F-wiringcheck-intersection, F-security-off-not-refused).
+
+**Choice** (`internal/build/wiringcheck.go`, `jago wiringcheck`):
+
+- **The form that counts runs the built binary**: `-bin` runs its
+  `--jago.beans`, which applies the startup region check first and
+  prints each registered bean's name, declared type and factory
+  (`class#method` for a bean method, empty for a constructor),
+  tab-separated. `--jago.identity` must equal the manifest's build
+  identity, so the binary compared is this build's. Without `-bin` the
+  wiring is evaluated in-process as the binary would (conditions
+  answered by Go implementations and honoured assertions only, the
+  constrained keys, the inactive beans and the needed beans checked),
+  and the report says it is the convenience form.
+- **Complete sets**: Spring's side is every bean the witness recorded
+  that is an application bean (its type or its factory's class is the
+  application's) or a framework bean a pack models (its type, or the
+  wiring candidate's declared type, has a pack bean); the Go side is
+  every bean the wiring registered. Names on either side are compared
+  over the union.
+- **Identity by name, type and factory**: the same name with a type
+  Spring's is not assignable to, or another factory (CGLIB suffixes
+  stripped), is a difference.
+- **A configuration outside the region is refused**, reported as
+  refused with the binary's message, and not compared.
+- **The report lists every difference by bean and configuration**,
+  saying for a Spring-only bean whether the Go wiring has no candidate
+  for it (no converted operation needs it), has one its guards did not
+  register, or no static candidate exists at all.
+
+**Measured.** `TestT8WiringCheckOnTheBinary` on the seeded application:
+the reference configuration differs only by `environmentController`
+(its operation stays on Java, so the Go wiring does not build it);
+`--seed.quiet=true` is refused, naming the key and its allowed values.
+
+**Reversal cost.** Low.

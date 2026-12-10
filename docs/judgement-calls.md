@@ -988,3 +988,56 @@ holds between requests. That is a finding for the review of this
 pass, beside the census verdict.
 
 **Reversal cost.** None: nothing was changed to fit.
+
+## J29. The translator after its second rejection: change the method of proof
+
+**What was measured.** Round 1 (Gemini, 68 new programs): 8 differed
+from the JVM and 1 did not compile. The rework fixed every one of
+those. Round 2 (Grok, 69 new programs aimed at the same areas): 13
+differ, none of them a round 1 defect. Twelve of the thirteen are in
+the hand-written Go version of the JDK library (`rt/java`:
+collections' views, `Formatter`, date patterns, class literals, case
+mapping) and one is in the translator proper (which interfaces a
+class's initialisation initialises).
+
+**Reading.** The translator's own rules are converging. The Go
+re-implementation of the JDK library is not: each reviewer who writes
+sixty hard programs finds about a dozen new differences, because the
+library's behaviour is enormous and the evidence so far is cases
+somebody thought of. A third round of the same kind would find a
+dozen more.
+
+**Choice for the third round.**
+
+- The repair goes one tier up, to Opus (the piece has failed its
+  check twice), after the Java 22 to 25 work now in the same packages
+  lands.
+- The proof changes from hand-written cases to generated ones. For
+  each library family the runtime re-implements (lists, maps, sets
+  and every view of them; `Formatter`; `java.time` formatting and
+  parsing; `BigDecimal`; `String` and `Character`; `Math`; the
+  concurrent collections in single-threaded use) a generator with
+  committed seeds produces operation sequences or argument
+  combinations, runs them on the JVM to record a trace, and the Go
+  runtime replays the trace. A member stays modelled only while its
+  family's generator covers it and agrees; otherwise its model entry
+  is removed and its use becomes a diagnostic.
+- Every difference on the known-differences list that the reviewer
+  judged a silent difference on a constant or on a constructor
+  argument becomes a fix or a diagnostic.
+
+**An alternative I did not take, for the owner.** The JDK's library is
+itself Java source (OpenJDK's `java.base`). The faithful lane could
+translate `java.util`, `java.text` and `java.time` from that source
+instead of re-implementing them by hand, which would make agreement
+follow from the same algorithm rather than from testing. Two things
+stop me taking it unasked. It makes the shipped runtime a derivative
+of OpenJDK under GPLv2 with the Classpath exception, which is a
+licensing decision about what a converted service links against. And
+it is a different architecture for the bottom of the lane ladder,
+with its own costs (the translator would have to handle the JDK's own
+use of `Unsafe`, intrinsics and native methods). It is the most
+important design question this pass has raised about the faithful
+lane, and it is the owner's.
+
+**Reversal cost.** None for the choice taken.

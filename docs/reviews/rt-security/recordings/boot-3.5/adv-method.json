@@ -1,0 +1,1695 @@
+{
+ "recorded": {
+  "configuration": "adv-method",
+  "spring-boot": "3.5.16",
+  "spring-security-config": "6.5.11",
+  "spring-security-crypto": "6.5.11",
+  "spring-security-web": "6.5.11",
+  "spring-webmvc": "6.2.19",
+  "tomcat-embed-core": "10.1.55"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "adv-method.txt:7",
+    "method": "GET",
+    "path": "/method/preHasRoleAdmin"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/method/preHasRoleAdmin\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:9",
+    "method": "GET",
+    "path": "/method/preHasRoleAdmin",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:admin:adminpw}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "18"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "ok:preHasRoleAdmin"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:12",
+    "method": "GET",
+    "path": "/method/preHasRoleAdmin",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:bareadmin:barepw}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/method/preHasRoleAdmin\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:15",
+    "method": "GET",
+    "path": "/method/preHasRoleAdmin",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/method/preHasRoleAdmin\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:18",
+    "method": "GET",
+    "path": "/method/preHasRolePrefixed"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/method/preHasRolePrefixed\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:20",
+    "method": "GET",
+    "path": "/method/preHasRolePrefixed",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:admin:adminpw}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "21"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "ok:preHasRolePrefixed"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:23",
+    "method": "GET",
+    "path": "/method/preHasRolePrefixed",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:bareadmin:barepw}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/method/preHasRolePrefixed\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:27",
+    "method": "GET",
+    "path": "/method/preHasAuthBare",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:bareadmin:barepw}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "17"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "ok:preHasAuthBare"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:30",
+    "method": "GET",
+    "path": "/method/preHasAuthBare",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:admin:adminpw}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/method/preHasAuthBare\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:33",
+    "method": "GET",
+    "path": "/method/preHasAuthPrefixed",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:admin:adminpw}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "21"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "ok:preHasAuthPrefixed"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:36",
+    "method": "GET",
+    "path": "/method/preHasAuthPrefixed",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:bareadmin:barepw}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/method/preHasAuthPrefixed\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:40",
+    "method": "GET",
+    "path": "/method/preUserNotAdmin",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "18"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "ok:preUserNotAdmin"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:43",
+    "method": "GET",
+    "path": "/method/preUserNotAdmin",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:admin:adminpw}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/method/preUserNotAdmin\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:46",
+    "method": "GET",
+    "path": "/method/preUserNotAdmin"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/method/preUserNotAdmin\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:48",
+    "method": "GET",
+    "path": "/method/preAdminOrReadNotAnon",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:admin:adminpw}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "24"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "ok:preAdminOrReadNotAnon"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:51",
+    "method": "GET",
+    "path": "/method/preAdminOrReadNotAnon",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:reader:readpw}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "24"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "ok:preAdminOrReadNotAnon"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:54",
+    "method": "GET",
+    "path": "/method/preAdminOrReadNotAnon",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/method/preAdminOrReadNotAnon\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:57",
+    "method": "GET",
+    "path": "/method/preAdminOrReadNotAnon"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/method/preAdminOrReadNotAnon\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:60",
+    "method": "GET",
+    "path": "/method/preArgOwner?owner=user",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "19"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "ok:preArgOwner:user"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:63",
+    "method": "GET",
+    "path": "/method/preArgOwner?owner=admin",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/method/preArgOwner\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:66",
+    "method": "GET",
+    "path": "/method/preArgOwner?owner=anonymousUser"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "28"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "ok:preArgOwner:anonymousUser"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:68",
+    "method": "GET",
+    "path": "/method/preNestedProp?owner=user&level=5",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "23"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "ok:preNestedProp:user:5"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:71",
+    "method": "GET",
+    "path": "/method/preNestedProp?owner=user&level=4",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/method/preNestedProp\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:74",
+    "method": "GET",
+    "path": "/method/preNestedProp?owner=admin&level=9",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/method/preNestedProp\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:78",
+    "method": "GET",
+    "path": "/method/preBeanRolePrefixed",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:admin:adminpw}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "22"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "ok:preBeanRolePrefixed"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:81",
+    "method": "GET",
+    "path": "/method/preBeanRolePrefixed",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:bareadmin:barepw}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/method/preBeanRolePrefixed\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:84",
+    "method": "GET",
+    "path": "/method/preBeanRoleBare",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:admin:adminpw}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "18"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "ok:preBeanRoleBare"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:87",
+    "method": "GET",
+    "path": "/method/preBeanRoleBare",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:bareadmin:barepw}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/method/preBeanRoleBare\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:90",
+    "method": "GET",
+    "path": "/method/preBeanRoleUser",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "18"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "ok:preBeanRoleUser"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:94",
+    "method": "GET",
+    "path": "/method/postOwner?owner=user",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "user"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:97",
+    "method": "GET",
+    "path": "/method/postOwner?owner=other",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/method/postOwner\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:101",
+    "method": "GET",
+    "path": "/method/jsrRolesAllowedBare",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:admin:adminpw}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "22"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "ok:jsrRolesAllowedBare"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:104",
+    "method": "GET",
+    "path": "/method/jsrRolesAllowedBare",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:bareadmin:barepw}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/method/jsrRolesAllowedBare\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:107",
+    "method": "GET",
+    "path": "/method/jsrRolesAllowedPrefixed",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:admin:adminpw}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/method/jsrRolesAllowedPrefixed\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:110",
+    "method": "GET",
+    "path": "/method/jsrRolesAllowedPrefixed",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:bareadmin:barepw}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/method/jsrRolesAllowedPrefixed\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:113",
+    "method": "GET",
+    "path": "/method/securedBare",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:bareadmin:barepw}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "14"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "ok:securedBare"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:116",
+    "method": "GET",
+    "path": "/method/securedBare",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:admin:adminpw}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/method/securedBare\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:119",
+    "method": "GET",
+    "path": "/method/securedPrefixed",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:admin:adminpw}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "18"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "ok:securedPrefixed"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:122",
+    "method": "GET",
+    "path": "/method/jsrPermit"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "12"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "ok:jsrPermit"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:124",
+    "method": "GET",
+    "path": "/method/jsrDeny",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:admin:adminpw}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/method/jsrDeny\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-method.txt:128",
+    "method": "GET",
+    "path": "/guarded/item",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/guarded/item\"}"
+   }
+  }
+ ]
+}

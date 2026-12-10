@@ -50,6 +50,8 @@ public class AdvConfigs {
                     .requestMatchers("/slash/star/*").permitAll()
                     .requestMatchers("/slash/prefix*").permitAll()
                     .requestMatchers("/slash/q?").permitAll()
+                    .requestMatchers("/slash/protect/q?").hasRole("ADMIN")
+                    .requestMatchers("/slash/protect/**").permitAll()
                     .requestMatchers("/slash/var/{id}").permitAll()
                     .requestMatchers("/slash/num/{id:\\d+}").permitAll()
                     .requestMatchers("/slash/MixedCase").hasRole("ADMIN")

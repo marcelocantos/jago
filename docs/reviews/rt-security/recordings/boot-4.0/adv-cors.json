@@ -1,0 +1,1570 @@
+{
+ "recorded": {
+  "configuration": "adv-cors",
+  "spring-boot": "4.0.2",
+  "spring-security-config": "7.0.2",
+  "spring-security-crypto": "7.0.2",
+  "spring-security-web": "7.0.2",
+  "spring-webmvc": "7.0.3",
+  "tomcat-embed-core": "11.0.15"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "adv-cors.txt:6",
+    "method": "GET",
+    "path": "/cors/open/item",
+    "headers": [
+     [
+      "Origin",
+      "https://good.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Credentials": [
+      "true"
+     ],
+     "Access-Control-Allow-Origin": [
+      "https://good.example"
+     ],
+     "Access-Control-Expose-Headers": [
+      "X-Exposed"
+     ],
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "137"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /cors/open/item name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-cors.txt:9",
+    "method": "GET",
+    "path": "/cors/open/item",
+    "headers": [
+     [
+      "Origin",
+      "https://good.example/"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Credentials": [
+      "true"
+     ],
+     "Access-Control-Allow-Origin": [
+      "https://good.example/"
+     ],
+     "Access-Control-Expose-Headers": [
+      "X-Exposed"
+     ],
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "137"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /cors/open/item name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-cors.txt:12",
+    "method": "GET",
+    "path": "/cors/open/item",
+    "headers": [
+     [
+      "Origin",
+      "HTTPS://GOOD.EXAMPLE"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Credentials": [
+      "true"
+     ],
+     "Access-Control-Allow-Origin": [
+      "HTTPS://GOOD.EXAMPLE"
+     ],
+     "Access-Control-Expose-Headers": [
+      "X-Exposed"
+     ],
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "137"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /cors/open/item name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-cors.txt:15",
+    "method": "GET",
+    "path": "/cors/open/item",
+    "headers": [
+     [
+      "Origin",
+      "https://evil.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-cors.txt:18",
+    "method": "GET",
+    "path": "/cors/open/item",
+    "headers": [
+     [
+      "Origin",
+      "null"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-cors.txt:21",
+    "method": "GET",
+    "path": "/cors/open/item",
+    "headers": [
+     [
+      "Origin",
+      "http://recorder.test"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "137"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /cors/open/item name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-cors.txt:25",
+    "method": "GET",
+    "path": "/cors/strict/item",
+    "headers": [
+     [
+      "Origin",
+      "https://good.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Access-Control-Allow-Credentials": [
+      "true"
+     ],
+     "Access-Control-Allow-Origin": [
+      "https://good.example"
+     ],
+     "Access-Control-Expose-Headers": [
+      "X-Exposed"
+     ],
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/cors/strict/item\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-cors.txt:28",
+    "method": "GET",
+    "path": "/cors/strict/item",
+    "headers": [
+     [
+      "Origin",
+      "https://good.example"
+     ],
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Credentials": [
+      "true"
+     ],
+     "Access-Control-Allow-Origin": [
+      "https://good.example"
+     ],
+     "Access-Control-Expose-Headers": [
+      "X-Exposed"
+     ],
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "147"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /cors/strict/item name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-cors.txt:32",
+    "method": "GET",
+    "path": "/cors/strict/item",
+    "headers": [
+     [
+      "Origin",
+      "https://evil.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-cors.txt:35",
+    "method": "GET",
+    "path": "/cors/strict/item",
+    "headers": [
+     [
+      "Origin",
+      "https://evil.example"
+     ],
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-cors.txt:39",
+    "method": "POST",
+    "path": "/cors/strict/item",
+    "headers": [
+     [
+      "Origin",
+      "https://evil.example"
+     ],
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-cors.txt:43",
+    "method": "DELETE",
+    "path": "/cors/strict/item",
+    "headers": [
+     [
+      "Origin",
+      "https://good.example"
+     ],
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-cors.txt:48",
+    "method": "OPTIONS",
+    "path": "/cors/strict/item",
+    "headers": [
+     [
+      "Origin",
+      "https://good.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "POST"
+     ],
+     [
+      "Access-Control-Request-Headers",
+      "X-Allowed, Authorization"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Credentials": [
+      "true"
+     ],
+     "Access-Control-Allow-Headers": [
+      "X-Allowed, Authorization"
+     ],
+     "Access-Control-Allow-Methods": [
+      "GET,POST"
+     ],
+     "Access-Control-Allow-Origin": [
+      "https://good.example"
+     ],
+     "Access-Control-Expose-Headers": [
+      "X-Exposed"
+     ],
+     "Access-Control-Max-Age": [
+      "300"
+     ],
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "adv-cors.txt:53",
+    "method": "OPTIONS",
+    "path": "/cors/strict/item",
+    "headers": [
+     [
+      "Origin",
+      "https://good.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "DELETE"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-cors.txt:57",
+    "method": "OPTIONS",
+    "path": "/cors/strict/item",
+    "headers": [
+     [
+      "Origin",
+      "https://good.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "POST"
+     ],
+     [
+      "Access-Control-Request-Headers",
+      "X-Forbidden"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-cors.txt:63",
+    "method": "OPTIONS",
+    "path": "/cors/strict/item",
+    "headers": [
+     [
+      "Origin",
+      "https://good.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "POST"
+     ],
+     [
+      "Access-Control-Request-Headers",
+      "X-Allowed, X-Forbidden"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Credentials": [
+      "true"
+     ],
+     "Access-Control-Allow-Headers": [
+      "X-Allowed"
+     ],
+     "Access-Control-Allow-Methods": [
+      "GET,POST"
+     ],
+     "Access-Control-Allow-Origin": [
+      "https://good.example"
+     ],
+     "Access-Control-Expose-Headers": [
+      "X-Exposed"
+     ],
+     "Access-Control-Max-Age": [
+      "300"
+     ],
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "adv-cors.txt:68",
+    "method": "OPTIONS",
+    "path": "/cors/strict/item",
+    "headers": [
+     [
+      "Origin",
+      "https://evil.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-cors.txt:72",
+    "method": "OPTIONS",
+    "path": "/cors/strict/item",
+    "headers": [
+     [
+      "Origin",
+      "null"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-cors.txt:77",
+    "method": "OPTIONS",
+    "path": "/cors/open/item",
+    "headers": [
+     [
+      "Origin",
+      "https://good.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Credentials": [
+      "true"
+     ],
+     "Access-Control-Allow-Methods": [
+      "GET,POST"
+     ],
+     "Access-Control-Allow-Origin": [
+      "https://good.example"
+     ],
+     "Access-Control-Expose-Headers": [
+      "X-Exposed"
+     ],
+     "Access-Control-Max-Age": [
+      "300"
+     ],
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "adv-cors.txt:81",
+    "method": "OPTIONS",
+    "path": "/cors/open/item",
+    "headers": [
+     [
+      "Origin",
+      "https://evil.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-cors.txt:86",
+    "method": "GET",
+    "path": "/cors/pattern/item",
+    "headers": [
+     [
+      "Origin",
+      "https://sub.app.example:8443"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Credentials": [
+      "true"
+     ],
+     "Access-Control-Allow-Origin": [
+      "https://sub.app.example:8443"
+     ],
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "140"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /cors/pattern/item name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-cors.txt:89",
+    "method": "GET",
+    "path": "/cors/pattern/item",
+    "headers": [
+     [
+      "Origin",
+      "https://sub.app.example:9443"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Credentials": [
+      "true"
+     ],
+     "Access-Control-Allow-Origin": [
+      "https://sub.app.example:9443"
+     ],
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "140"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /cors/pattern/item name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-cors.txt:92",
+    "method": "GET",
+    "path": "/cors/pattern/item",
+    "headers": [
+     [
+      "Origin",
+      "https://sub.app.example:7777"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-cors.txt:95",
+    "method": "GET",
+    "path": "/cors/pattern/item",
+    "headers": [
+     [
+      "Origin",
+      "HTTPS://SUB.APP.EXAMPLE:8443"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-cors.txt:98",
+    "method": "OPTIONS",
+    "path": "/cors/pattern/item",
+    "headers": [
+     [
+      "Origin",
+      "HTTPS://SUB.APP.EXAMPLE:8443"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "PUT"
+     ],
+     [
+      "Access-Control-Request-Headers",
+      "X-One"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-cors.txt:104",
+    "method": "GET",
+    "path": "/cors/null/item",
+    "headers": [
+     [
+      "Origin",
+      "null"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Access-Control-Allow-Origin": [
+      "null"
+     ],
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "137"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /cors/null/item name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-cors.txt:107",
+    "method": "GET",
+    "path": "/cors/null/item",
+    "headers": [
+     [
+      "Origin",
+      "https://good.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-cors.txt:111",
+    "method": "OPTIONS",
+    "path": "/cors/none/item",
+    "headers": [
+     [
+      "Origin",
+      "https://evil.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "adv-cors.txt:115",
+    "method": "OPTIONS",
+    "path": "/cors/none-open/item",
+    "headers": [
+     [
+      "Origin",
+      "https://evil.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "adv-cors.txt:119",
+    "method": "GET",
+    "path": "/cors/none-open/item",
+    "headers": [
+     [
+      "Origin",
+      "https://evil.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "142"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /cors/none-open/item name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-cors.txt:122",
+    "method": "GET",
+    "path": "/cors/none/item",
+    "headers": [
+     [
+      "Origin",
+      "https://evil.example"
+     ],
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "145"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /cors/none/item name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  }
+ ]
+}

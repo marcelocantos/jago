@@ -1,0 +1,780 @@
+{
+ "recorded": {
+  "configuration": "adv-context",
+  "spring-boot": "3.5.16",
+  "spring-security-config": "6.5.11",
+  "spring-security-crypto": "6.5.11",
+  "spring-security-web": "6.5.11",
+  "spring-webmvc": "6.2.19",
+  "tomcat-embed-core": "10.1.55"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "adv-context.txt:3",
+    "method": "GET",
+    "path": "/appctx"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Location": [
+      "http://recorder.test/appctx/"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "adv-context.txt:5",
+    "method": "GET",
+    "path": "/appctx/"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/appctx; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/appctx/\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-context.txt:7",
+    "method": "GET",
+    "path": "/other"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Language": [
+      "en"
+     ],
+     "Content-Length": [
+      "431"
+     ],
+     "Content-Type": [
+      "text/html;charset=utf-8"
+     ]
+    },
+    "body": "\u003c!doctype html\u003e\u003chtml lang=\"en\"\u003e\u003chead\u003e\u003ctitle\u003eHTTP Status 404 – Not Found\u003c/title\u003e\u003cstyle type=\"text/css\"\u003ebody {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}\u003c/style\u003e\u003c/head\u003e\u003cbody\u003e\u003ch1\u003eHTTP Status 404 – Not Found\u003c/h1\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-context.txt:9",
+    "method": "GET",
+    "path": "/appctx/public/open"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "141"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /appctx/public/open name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-context.txt:11",
+    "method": "GET",
+    "path": "/appctx/admin/exact"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/appctx; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/appctx/admin/exact\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-context.txt:13",
+    "method": "GET",
+    "path": "/appctx/admin/exact",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/appctx/admin/exact\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-context.txt:16",
+    "method": "GET",
+    "path": "/appctx/admin/exact",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:admin:adminpw}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "145"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /appctx/admin/exact name=admin type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[ROLE_ADMIN, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-context.txt:19",
+    "method": "GET",
+    "path": "/appctx/admin/exact/"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/appctx; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/appctx/admin/exact/\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-context.txt:21",
+    "method": "GET",
+    "path": "/appctx/admin/exact/",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:admin:adminpw}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "146"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /appctx/admin/exact/ name=admin type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[ROLE_ADMIN, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-context.txt:24",
+    "method": "GET",
+    "path": "/appctx/admin/dir"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/appctx; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/appctx/admin/dir\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-context.txt:26",
+    "method": "GET",
+    "path": "/appctx/admin/dir/"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/appctx; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/appctx/admin/dir/\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-context.txt:28",
+    "method": "GET",
+    "path": "/appctx/admin/dir/",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:admin:adminpw}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "144"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /appctx/admin/dir/ name=admin type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[ROLE_ADMIN, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-context.txt:31",
+    "method": "GET",
+    "path": "/appctx/private/x"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/appctx; HttpOnly"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/appctx/private/x\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-context.txt:33",
+    "method": "GET",
+    "path": "/appctx/private/x",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Www-Authenticate": [
+      "Basic realm=\"Realm\""
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/appctx/private/x\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-context.txt:36",
+    "method": "GET",
+    "path": "/appctx/private/x",
+    "headers": [
+     [
+      "Authorization",
+      "${basic:user:password}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "130"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /appctx/private/x name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-context.txt:40",
+    "method": "GET",
+    "path": "/appctx//public/open"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"No message available\",\"path\":\"/appctx//public/open\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-context.txt:42",
+    "method": "GET",
+    "path": "/appctx/./public/open"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"No message available\",\"path\":\"/appctx/./public/open\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-context.txt:44",
+    "method": "GET",
+    "path": "/appctx/admin/exact;a=1"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"No message available\",\"path\":\"/appctx/admin/exact;a=1\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-context.txt:46",
+    "method": "GET",
+    "path": "/appctx/admin/%2e%2e/public/open"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003ctimestamp\u003e\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"No message available\",\"path\":\"/appctx/admin/%2e%2e/public/open\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-context.txt:49",
+    "method": "GET",
+    "path": "/appctx/signout",
+    "headers": [
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Location": [
+      "http://recorder.test/appctx/public/bye"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "adv-context.txt:52",
+    "method": "GET",
+    "path": "/appctx/signout",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 204,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "adv-context.txt:55",
+    "method": "GET",
+    "path": "/appctx/public/bye"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "140"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /appctx/public/bye name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-context.txt:57",
+    "method": "FOO",
+    "path": "/appctx/public/open"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  }
+ ]
+}

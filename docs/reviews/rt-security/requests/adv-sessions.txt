@@ -95,8 +95,8 @@ Authorization: ${basic:user:password}
 
 GET /pol-stateless/secured
 
-# --- 5. Invalid / unknown session IDs ---
-== invalid-sid
+# --- 5. Invalid / unknown session IDs (standalone, no flow cookies) ---
+==
 GET /pol-ifreq/secured
 Cookie: JSESSIONID=DEADBEEF000000000000000000000000
 
@@ -111,4 +111,3 @@ Cookie: JSESSIONID=DEADBEEF000000000000000000000000
 
 GET /pol-stateless/open/x
 Cookie: JSESSIONID=DEADBEEF000000000000000000000000
-==

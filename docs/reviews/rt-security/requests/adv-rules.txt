@@ -93,6 +93,13 @@ GET /slash/qab
 
 GET /slash/q%C3%A9
 
+# Narrower ? restriction BEFORE broader permitAll: multi-byte UTF-8 bypass check!
+GET /slash/protect/qa
+
+GET /slash/protect/q%C3%A9
+
+GET /slash/protect/other
+
 # Path variables {id} and regex {id:\d+}
 GET /slash/var/abc
 

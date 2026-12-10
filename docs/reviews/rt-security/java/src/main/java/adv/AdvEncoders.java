@@ -172,8 +172,10 @@ public class AdvEncoders {
                     String pw = new String(java.util.HexFormat.of().parseHex(parts[1]), StandardCharsets.UTF_8);
                     String hash = parts[2];
                     PasswordEncoder enc = encoders.get(name);
+                    String w = pw.isEmpty() ? "!" : ("!" + pw.substring(1));
+                    final String wrong = w.equals(pw) ? ("X" + pw.substring(1)) : w;
                     emit(out, "spring-matches-go", name, pw, hash, attempt(() -> String.valueOf(enc.matches(pw, hash))));
-                    emit(out, "spring-matches-go-wrong", name, pw + "!", hash, attempt(() -> String.valueOf(enc.matches(pw + "!", hash))));
+                    emit(out, "spring-matches-go-wrong", name, wrong, hash, attempt(() -> String.valueOf(enc.matches(wrong, hash))));
                 }
             }
         }

@@ -1,11 +1,11 @@
 # CSRF with CookieCsrfTokenRepository (XOR handler + plain handler) & HTTP Basic.
 
 # --- 1. XOR handler (/xor/**) ---
-== xor-flow
 POST /xor/open/item
 
 POST /xor/hook/webhook
 
+== xor-flow
 GET /xor/csrf
 @ capture rawCookie=cookie:XSRF-TOKEN
 @ capture maskedTok=json:token
@@ -44,9 +44,10 @@ Authorization: ${basic:user:password}
 X-XSRF-TOKEN: ${maskedTok}
 
 # --- 2. Plain CsrfTokenRequestAttributeHandler (/plain/**) ---
-== plain-flow
+==
 POST /plain/open/item
 
+== plain-flow
 GET /plain/csrf
 @ capture plainCookie=cookie:XSRF-TOKEN
 @ capture plainTok=json:token

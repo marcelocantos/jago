@@ -616,3 +616,49 @@ undisclosed variants are to be re-run against the repaired oracle
 before 🎯T6 is judged, and both sets of results published.
 
 **Reversal cost.** None; stricter defaults can be relaxed per suite.
+
+## J20. The re-frozen corpus changed the pilot to a service the packs were not aimed at
+
+**What happened.** The clerk rebuilt the pool of JDBC-write candidates
+as the corpus review required and re-froze the corpus (`1592750`).
+Three families now qualify. By the rule's hash order the pilot is
+**reitti** (`dedicatedcode/reitti`, Boot 4.1, JDK 25, PostGIS and
+Redis, form login with CSRF and sessions, server-rendered HTML
+fragments), not spring-petclinic-rest; the held-out family for 🎯T1
+is **alf.io**. The held-out split of the other families moved too:
+piggymetrics and xxl-job are now held out, ruoyi and nacos are not.
+
+**Consequences, stated plainly.**
+
+- The pack and translator delegates had been sent
+  spring-petclinic-rest's details after the first freeze. That work
+  stands as work on a corpus service. reitti is new to every maker as
+  of the re-freeze.
+- reitti's three operations (chosen by the clerk) are a form POST that
+  returns an HTML fragment, a form POST that rolls back, and an
+  unauthenticated API request. The first two depend on a login session
+  held in the JVM and on server-side templates. No pack built in this
+  pass covers form login, CSRF-protected form posts, Tomcat sessions
+  shared with a JVM, or Thymeleaf, and the security pack refuses
+  Security 7.1, which Boot 4.1 ships. Whether those two operations can
+  close in this pass is doubtful; that will be measured, not assumed.
+- Contamination: under the first freeze the census tool cloned, built
+  and measured piggymetrics and xxl-job (they were not held out
+  then), and those measurements were committed. The orchestrator did
+  not read them beyond file names; they have been deleted and the
+  services' checkouts removed. Neither is the 🎯T1 service.
+
+**Choice.** Keep the rule's outcome: reitti is the pilot for 🎯T10 and
+🎯T11. Measure what stands between its three operations and
+conversion, build what is feasible, and report the rest as residue.
+Separately, carry the three operations of spring-petclinic-rest
+through the pipeline and the oracle as a demonstration on a corpus
+service, labelled as such and not counted as 🎯T10.
+
+**Alternatives.** Challenge the pilot again (the orchestrator already
+did once, J16; a second challenge would be a maker shopping for an
+easier test). Declare spring-petclinic-rest the pilot because work
+had started (the maker choosing its case).
+
+**Reversal cost.** None to the record. The owner may prefer to fix
+the pilot by hand; the rule and the hashes are in `corpus/DECISIONS.md`.

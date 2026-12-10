@@ -189,9 +189,6 @@ func ItemStep(item any) int {
 		return -1
 	}
 	s, _ := m["step"].(string)
-	if s == "" {
-		s, _ = m[HiddenStep].(string)
-	}
 	head, _, _ := strings.Cut(s, ":")
 	n, err := strconv.Atoi(head)
 	if err != nil {

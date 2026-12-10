@@ -723,3 +723,27 @@ func TestSelfCheckNoticesADroppedOnlyRequest(t *testing.T) {
 		t.Fatalf("want an error that still names the missing exchange: %+v", rep)
 	}
 }
+
+// TestRecordTimestampProducedBeforeItsSighting: a broker record produced
+// late in step 0 and first seen during step 1 is bounded below by the
+// service's start, not by the step it was seen in. Anchored to that step
+// (as briefly on 11 December), a record produced earlier within step 0
+// than in any reference run failed: a false difference on a loaded
+// machine (D23).
+func TestRecordTimestampProducedBeforeItsSighting(t *testing.T) {
+	mk := func(ts string, produced time.Duration) *model.Case {
+		c := fixture(id1, ts)
+		at, _ := time.Parse(time.RFC3339Nano, ts)
+		c.Messages[0].Timestamp = at.Add(produced).UTC().Format(time.RFC3339Nano)
+		c.Messages[0].Seen = at.Add(120 * time.Millisecond).UTC().Format(time.RFC3339Nano) // step 1 began at +100ms
+		return c
+	}
+	n, errs := DeriveNoise(mk(us1, 95*time.Millisecond), []*model.Case{mk(us2, 97*time.Millisecond), mk(us3, 96*time.Millisecond)}, opts)
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	rep := CompareCase(mk(us1, 95*time.Millisecond), mk(us4, 60*time.Millisecond), n, opts)
+	if rep.Result != model.ResultPass {
+		t.Fatalf("a record produced earlier in step 0 and seen in step 1 must pass: %+v", rep.Differences)
+	}
+}

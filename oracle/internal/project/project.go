@@ -314,10 +314,6 @@ func messageView(c *model.Case) []any {
 			hs = append(hs, []any{h.Key, h.Value})
 		}
 		items = append(items, map[string]any{
-			// The step running when the record first appeared in the log:
-			// not compared (the step a record belongs to depends on when
-			// the producer delivered it), only used to anchor its instants.
-			HiddenStep:  seenStep(c, m.Seen),
 			"topic":     m.Topic,
 			"partition": json.Number(fmt.Sprint(m.Partition)),
 			"key":       key,
@@ -344,27 +340,6 @@ func messageView(c *model.Case) []any {
 		})
 	}
 	return items
-}
-
-// HiddenStep carries, for an item that has no step of its own, the step
-// that was running when the oracle first saw it.
-const HiddenStep = "~step"
-
-// seenStep names the last step that had begun when t was seen.
-func seenStep(c *model.Case, seen string) string {
-	t, err := time.Parse(time.RFC3339Nano, seen)
-	if err != nil {
-		return ""
-	}
-	name := ""
-	for i, st := range c.Steps {
-		s, err := time.Parse(time.RFC3339Nano, st.Start)
-		if err != nil || s.After(t) {
-			break
-		}
-		name = c.StepName(i)
-	}
-	return name
 }
 
 func outboundView(c *model.Case, o Options) []any {

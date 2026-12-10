@@ -35,3 +35,22 @@ Measured on JDK 21. Seven of the fifteen harder programs matched and eight produ
 The JVM accepts a region beginning inside a surrogate pair. Zero-width replacement advances to a UTF-16 position the Go matcher skips. Embedded regex flags affect the flags query. The URI programs distinguish percent-escape hex case, NFC composition before ASCII encoding, and the hash of an escaped URI with a port. A caller using a URI as a map key can observe equality as well as a different serialized value.
 
 Matches were regex_appendtail, regex_hitend, regex_quote, regex_reset, regex_result_group, regex_start_named and uri_norm.
+
+## Held-out Java 21 results and determinism
+
+Measured against the JVM, 37 matched, one was refused and four differed. All 42 generated identical file bytes and diagnostics on their two translations. Every generated package built. The refusal in finally_throw identifies the removed zero-argument IllegalStateException constructor at Main.java line 12. The old harness initially labels a reached diagnostic stub as a mismatch. The recorded diagnostic and panic identify the same called method.
+
+| Program | JVM | Translated Go | Observable difference |
+| --- | --- | --- | --- |
+| init_static_qualifier | `q3`, then `4` | `3`, then `4` | `q().x++` loses evaluation of the qualifier. The field increment itself succeeds. The missing call could have any application side effect. |
+| service_sorted | `0:3` | `0:0` | A zero downstream limit preserves the sum but skips all three calls to an upstream peek before sorted(). A service counter or thrown callback can distinguish the paths. |
+| service_literal | `55296` | `65533` | Reading charAt(1) from the request constant returns U+FFFD in place of its lone high surrogate. A UTF-16 validator would classify the value differently. |
+| regex_surrogate | `0`, then `1` | `0` | A zero-width lookahead on one supplementary character skips the second UTF-16 position. |
+
+**MATCH** anonymous_capture, boxed_conditional, concat_null, default_static, enum_body, eval_array_bounds, eval_array_null, eval_compound_byte, eval_compound_char, eval_shift_long, eval_unbox_arg, finally_break, finally_return, float_nancast, float_signedzero, generic_bridge, generic_pollution, init_ctor_dispatch, init_diamond, init_forward, inner_capture, int_min_div, label_continue, latch_handoff, record_accessor, record_nested, regex_region, regex_split, regex_unicode, resource_suppressed, sealed_guard, service_money, service_time, switch_collision, switch_null, sync_reentrant, varargs_box.
+
+**REFUSED** finally_throw.
+
+**MISMATCH** init_static_qualifier, regex_surrogate, service_literal, service_sorted.
+
+[Per-case stdout, diagnostics and determinism](translator-round3/held21-results.json) · [Java sources](translator-round3/held21).

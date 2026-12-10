@@ -1,0 +1,10 @@
+{
+ "defaults": {
+  "spring.config.import": "optional:extra.properties"
+ },
+ "description": "spring.config.import in the SpringApplication default properties",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

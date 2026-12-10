@@ -1,0 +1,7 @@
+{
+ "description": "a document that applies only on kubernetes declares an import",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

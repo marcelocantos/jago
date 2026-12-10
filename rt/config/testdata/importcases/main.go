@@ -708,6 +708,8 @@ func init() {
 		args: dev,
 		work: files("application.yml", "spring:\n  config:\n    import: optional:a.yml\n---\nspring:\n  config:\n    import: optional:b.yml\n",
 			"a.yml", "k: a\nfile: a\n", "a-dev.yml", "k: a-dev\nfile: a-dev\n", "b.yml", "k: b\nfile: b\n", "b-dev.yml", "k: b-dev\nfile: b-dev\n")})
+	add(scenario{name: "imp-k29-unicode-name-from-yaml", desc: "a file name with a non-ASCII letter, declared in a YAML file (a properties file is read as ISO-8859-1, so imp-k04 does not name the file it means to)",
+		work: files("application.yml", "k: base\nspring:\n  config:\n    import: optional:caf\u00e9.yml\n", "caf\u00e9.yml", "k: unicode\nfile: unicode\n")})
 	add(scenario{name: "imp-k28-variant-of-argument-import", desc: "an argument import has dev variants",
 		args: []string{"--spring.config.import=optional:extra.properties", "--spring.profiles.active=dev"},
 		work: files("extra.properties", kfile("extra"), "extra-dev.properties", kfile("extra-dev"))})

@@ -1,0 +1,7 @@
+{
+ "description": "application imports a, which imports b, which imports c",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

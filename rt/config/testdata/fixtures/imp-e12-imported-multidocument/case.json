@@ -1,0 +1,10 @@
+{
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "description": "an imported YAML file with a document for dev and one for prod",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

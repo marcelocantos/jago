@@ -1,0 +1,7 @@
+{
+ "description": "an imported file imports a mandatory file that is missing",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "description": "resource: with a directory",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

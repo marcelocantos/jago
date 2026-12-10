@@ -1,0 +1,7 @@
+{
+ "description": "application.properties and application.yml both declare an import",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

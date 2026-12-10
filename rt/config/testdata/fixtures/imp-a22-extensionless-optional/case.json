@@ -1,0 +1,7 @@
+{
+ "description": "optional extensionless file with no hint",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

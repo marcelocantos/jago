@@ -1,0 +1,7 @@
+{
+ "description": "./ relative location with no prefix",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "description": "the imported file against the file that declares it",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

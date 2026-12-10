@@ -1,0 +1,7 @@
+{
+ "description": "optional file that exists, then a mandatory one that is missing",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "description": "SPRING_PROFILES_ACTIVE=dev with an import and its variant",
+ "environ": [
+  "SPRING_PROFILES_ACTIVE=dev"
+ ],
+ "queries": [
+  "k",
+  "file"
+ ]
+}

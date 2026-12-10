@@ -1,0 +1,7 @@
+{
+ "description": "optional directory location without the trailing slash",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

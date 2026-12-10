@@ -1,0 +1,7 @@
+{
+ "description": "the same missing file, mandatory then optional",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

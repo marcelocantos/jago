@@ -1,0 +1,7 @@
+# working directory: <fixture>/work (empty if there is no work/)
+# classpath:         <fixture>/classpath (empty if there is no classpath/)
+# process environment is exactly the environ list in case.json
+# JVM flags added for speed only: -XX:TieredStopAtLevel=1 -XX:+UseSerialGC
+env -i 'SPRING_APPLICATION_JSON={"spring":{"config":{"import":"optional:file:./x.properties"}}}' java -cp '<fixture>/classpath:<BOOT-INF/lib>/*' rt/config/testdata/recorder/Recorder.java <input.txt> <output.json>
+# input.txt, one directive per line:
+query	k

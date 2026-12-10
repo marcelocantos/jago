@@ -1,0 +1,10 @@
+{
+ "args": [
+  "--spring.profiles.active=prod"
+ ],
+ "description": "the same file with profile prod",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

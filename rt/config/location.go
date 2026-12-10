@@ -73,10 +73,23 @@ type cdResource struct {
 	loader   string // "properties" or "yaml"
 	encoding string // a FileHint encoding, canonical name; "" for none
 
+	// optional is ConfigDataResource.isOptional: the location the resource
+	// came from (for a standard resource, the part of a ";" group) has the
+	// "optional:" prefix.
+	optional bool
+
 	ref       *stdReference
 	classpath bool
 	path      string // class path resource path, or the file's path as java.io.File prints it
 	emptyDir  bool
+}
+
+// isOptional is ConfigDataResource.isOptional.
+func (r *cdResource) isOptional() bool {
+	if r.env {
+		return r.optional
+	}
+	return r.ref != nil && r.ref.loc.optional
 }
 
 func (r *cdResource) String() string {
@@ -169,8 +182,10 @@ type resolution struct {
 }
 
 // resolve is ConfigDataLocationResolvers.resolve: the location's resources,
-// and with profiles those of each profile after them.
-func (l *loader) resolve(loc cdLocation, profiles []string, hasProfiles bool) ([]resolution, error) {
+// and with profiles those of each profile after them. parent is the
+// resource of the document that declares the location (nil for an initial
+// location): a relative location is resolved against it.
+func (l *loader) resolve(loc cdLocation, parent *cdResource, profiles []string, hasProfiles bool) ([]resolution, error) {
 	var res, specific []*cdResource
 	var err error
 	switch {
@@ -182,12 +197,12 @@ func (l *loader) resolve(loc cdLocation, profiles []string, hasProfiles bool) ([
 			return nil, err
 		}
 	default:
-		res, err = l.resolveStandard(loc, "", false)
+		res, err = l.resolveStandard(loc, parent, "", false)
 		if err != nil {
 			return nil, err
 		}
 		if hasProfiles {
-			specific, err = l.resolveStandardProfiles(loc, profiles)
+			specific, err = l.resolveStandardProfiles(loc, parent, profiles)
 			if err != nil {
 				return nil, err
 			}
@@ -222,7 +237,7 @@ func (l *loader) resolveEnv(loc cdLocation) ([]*cdResource, error) {
 		return nil, err
 	}
 	if _, ok := l.environ[variable]; ok {
-		return []*cdResource{{env: true, variable: variable, loader: loader, encoding: encoding}}, nil
+		return []*cdResource{{env: true, variable: variable, loader: loader, encoding: encoding, optional: loc.optional}}, nil
 	}
 	if loc.optional {
 		return nil, nil
@@ -342,19 +357,36 @@ func (h fileHint) charset() (string, error) {
 
 // --- the standard resolver ---
 
-// resourceLocation is getResourceLocation for a location with no parent
-// resource (this package refuses imports, so every location is initial).
-func resourceLocationOf(loc cdLocation) string {
-	return strings.TrimPrefix(loc.value, "resource:")
+// urlPrefix is StandardConfigDataLocationResolver.URL_PREFIX; a location
+// that starts with a "/" or matches it is a fixed path.
+var urlPrefix = regexp.MustCompile(`^([a-zA-Z][a-zA-Z0-9*]*?:)(.*$)`)
+
+// resourceLocationOf is StandardConfigDataLocationResolver.getResourceLocation:
+// a location that is neither absolute nor has a scheme is relative to the
+// directory of the parent's resource location (the reference's location, so
+// "classpath:/application.properties" for a packaged file and
+// "file:./config/application.properties" for one in ./config); with no
+// parent, or a parent that is not a standard resource, it is used as
+// written.
+func resourceLocationOf(loc cdLocation, parent *cdResource) string {
+	v := strings.TrimPrefix(loc.value, "resource:")
+	if strings.HasPrefix(v, "/") || urlPrefix.MatchString(v) {
+		return v
+	}
+	if parent != nil && parent.ref != nil {
+		pl := parent.ref.resourceLocation
+		return pl[:strings.LastIndex(pl, "/")+1] + v
+	}
+	return v
 }
 
 func isDirectoryLocation(s string) bool { return strings.HasSuffix(s, "/") }
 
-func (l *loader) resolveStandard(loc cdLocation, profile string, hasProfile bool) ([]*cdResource, error) {
+func (l *loader) resolveStandard(loc cdLocation, parent *cdResource, profile string, hasProfile bool) ([]*cdResource, error) {
 	var refs []*stdReference
 	seen := map[string]bool{}
 	for _, part := range loc.split() {
-		rl := resourceLocationOf(part)
+		rl := resourceLocationOf(part, parent)
 		var partRefs []*stdReference
 		var err error
 		if isDirectoryLocation(rl) {
@@ -375,13 +407,13 @@ func (l *loader) resolveStandard(loc cdLocation, profile string, hasProfile bool
 	return l.resolveReferences(refs)
 }
 
-func (l *loader) resolveStandardProfiles(loc cdLocation, profiles []string) ([]*cdResource, error) {
+func (l *loader) resolveStandardProfiles(loc cdLocation, parent *cdResource, profiles []string) ([]*cdResource, error) {
 	var refs []*stdReference
 	seen := map[string]bool{}
 	parts := loc.split()
 	for _, p := range profiles {
 		for _, part := range parts {
-			rl := resourceLocationOf(part)
+			rl := resourceLocationOf(part, parent)
 			var partRefs []*stdReference
 			var err error
 			if isDirectoryLocation(rl) {

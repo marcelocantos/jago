@@ -1,0 +1,11 @@
+{
+ "args": [
+  "--spring.config.import=optional:${imp.name}.properties",
+  "--imp.name=extra"
+ ],
+ "description": "a placeholder in an imported value from an argument",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "description": "an env: location as an import",
+ "environ": [
+  "EXTRA_PROPS=k=from-env-var\nfile=env"
+ ],
+ "queries": [
+  "k",
+  "file"
+ ]
+}

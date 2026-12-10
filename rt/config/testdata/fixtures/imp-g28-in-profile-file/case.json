@@ -1,0 +1,11 @@
+{
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "description": "a refused kind in application-dev.properties",
+ "queries": [
+  "k",
+  "file"
+ ],
+ "unsupported": "spring.config.import"
+}

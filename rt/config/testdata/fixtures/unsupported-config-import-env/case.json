@@ -1,6 +1,5 @@
 {
- "description": "SPRING_CONFIG_IMPORT in the environment.",
- "unsupported": "spring.config.import",
+ "description": "SPRING_CONFIG_IMPORT in the environment. (Recorded as a refusal until spring.config.import was implemented; now an ordinary case.)",
  "environ": [
   "SPRING_CONFIG_IMPORT=optional:file:./x.properties"
  ],

@@ -1,0 +1,7 @@
+{
+ "description": "import declared as spring.config.import[0] and [1]",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

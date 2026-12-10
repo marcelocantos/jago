@@ -1,0 +1,7 @@
+{
+ "description": "a imports b and b imports a",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

@@ -1,0 +1,48 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "k": {
+   "found": true,
+   "value": "base"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.config.import": {
+   "found": true,
+   "value": "optional:/jago-none/x.properties"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "file": {
+   "found": false
+  },
+  "k": {
+   "found": true,
+   "value": "base"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'": [
+   "k",
+   "spring.config.import"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {}
+}

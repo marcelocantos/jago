@@ -1,0 +1,10 @@
+{
+ "args": [
+  "--spring.config.import=optional:sub/a.properties"
+ ],
+ "description": "an argument import of sub/a.properties, which imports b.properties",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "args": [
+  "--spring.config.import=optional:extra.properties",
+  "--spring.profiles.active=dev"
+ ],
+ "description": "an argument import has dev variants",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

@@ -1,6 +1,5 @@
 {
- "description": "SPRING_CONFIG_IMPORT as a comma list of two.",
- "unsupported": "spring.config.import",
+ "description": "SPRING_CONFIG_IMPORT as a comma list of two. (Recorded as a refusal until spring.config.import was implemented; now an ordinary case.)",
  "environ": [
   "SPRING_CONFIG_IMPORT=optional:file:./x.properties,optional:file:./y.properties"
  ],

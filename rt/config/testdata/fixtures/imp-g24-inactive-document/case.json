@@ -1,0 +1,7 @@
+{
+ "description": "a refused kind in a document that does not apply is accepted, as Boot accepts it",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

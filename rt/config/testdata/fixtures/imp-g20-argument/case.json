@@ -1,0 +1,11 @@
+{
+ "args": [
+  "--spring.config.import=optional:sm://my-secret"
+ ],
+ "description": "a refused kind in --spring.config.import",
+ "queries": [
+  "k",
+  "file"
+ ],
+ "unsupported": "spring.config.import"
+}

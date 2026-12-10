@@ -56,6 +56,7 @@ type exprAnswer struct {
 // Boot answered. The recorder writes it; nothing here edits it.
 type expected struct {
 	Error         string                `json:"error"`
+	RootError     string                `json:"root_error"`
 	ActiveProfile []string              `json:"active_profiles"`
 	Sources       []string              `json:"property_sources"`
 	Properties    map[string]answer     `json:"properties"`
@@ -97,6 +98,19 @@ func fixtureArgs(t *testing.T, dir string, c *fixtureCase) *Args {
 	return a
 }
 
+// expectedFiles are a case's recordings: expected.json (Spring Boot 4.2.0, the
+// reference line) and expected-<line>.json for each other Boot line the case
+// was recorded on. Each is compared with the same Load.
+func expectedFiles(t *testing.T, dir string) []string {
+	t.Helper()
+	files, err := filepath.Glob(filepath.Join(dir, "expected-*.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	sort.Strings(files)
+	return append([]string{filepath.Join(dir, "expected.json")}, files...)
+}
+
 func TestFixtures(t *testing.T) {
 	dirs, err := filepath.Glob("testdata/fixtures/*")
 	if err != nil || len(dirs) == 0 {
@@ -136,17 +150,69 @@ func TestFixtures(t *testing.T) {
 				}
 				return
 			}
-			if x.Error != "" {
-				if err == nil {
-					t.Fatalf("Spring stops with %s; Load succeeded", x.Error)
+			for _, file := range expectedFiles(t, dir) {
+				x := loadExpected(t, file)
+				if x.Error != "" {
+					if err == nil {
+						t.Fatalf("%s: Spring stops with %s; Load succeeded", filepath.Base(file), x.Error)
+					}
+					checkErrorMessage(t, filepath.Base(file), x, err)
+					continue
 				}
-				return
+				if err != nil {
+					t.Fatalf("%s: Load: %v", filepath.Base(file), err)
+				}
+				t.Run(strings.TrimSuffix(filepath.Base(file), ".json"), func(t *testing.T) { compareEnvironment(t, env, c, x) })
 			}
-			if err != nil {
-				t.Fatalf("Load: %v", err)
-			}
-			compareEnvironment(t, env, c, x)
 		})
+	}
+}
+
+func loadExpected(t *testing.T, file string) *expected {
+	t.Helper()
+	var x expected
+	data, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(data, &x); err != nil {
+		t.Fatalf("%s: %v", file, err)
+	}
+	return &x
+}
+
+// importErrorClasses are the exceptions of Boot's config data machinery whose
+// message names the location or resource, and which this package words as
+// Boot does: when Spring stops with one, Load's error must carry the same
+// message.
+var importErrorClasses = []string{
+	"org.springframework.boot.context.config.ConfigDataLocationNotFoundException",
+	"org.springframework.boot.context.config.ConfigDataResourceNotFoundException",
+	"org.springframework.boot.context.config.InvalidConfigDataPropertyException",
+	"org.springframework.boot.context.config.InactiveConfigDataAccessException",
+}
+
+func checkErrorMessage(t *testing.T, file string, x *expected, err error) {
+	t.Helper()
+	for _, class := range importErrorClasses {
+		if msg, ok := strings.CutPrefix(x.Error, class+": "); ok {
+			// Boot appends where the property was read from; this package does
+			// not track origins.
+			if i := strings.Index(msg, " [origin: "); i >= 0 {
+				msg = msg[:i]
+			}
+			if strings.Contains(err.Error(), msg) {
+				continue
+			}
+			t.Errorf("%s: Spring stops with %s: %s\n Load's error: %v", file, class[strings.LastIndex(class, ".")+1:], msg, err)
+		}
+	}
+	// "Unable to load config data from 'x'" wraps the reason, which is what
+	// says what is wrong with the location.
+	if strings.HasPrefix(x.Error, "java.lang.IllegalStateException: Unable to load config data from ") {
+		if _, reason, ok := strings.Cut(x.RootError, ": "); ok && !strings.Contains(err.Error(), reason) {
+			t.Errorf("%s: Spring stops with %s\n Load's error: %v", file, x.RootError, err)
+		}
 	}
 }
 

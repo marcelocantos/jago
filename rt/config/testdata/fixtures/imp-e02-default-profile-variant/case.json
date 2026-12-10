@@ -1,0 +1,7 @@
+{
+ "description": "extra-default.properties with no profile active",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

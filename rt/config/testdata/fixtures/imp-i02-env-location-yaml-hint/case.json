@@ -1,0 +1,10 @@
+{
+ "description": "an env: location with a [.yaml] hint",
+ "environ": [
+  "EXTRA_YAML=k: from-env-yaml\nfile: env-yaml"
+ ],
+ "queries": [
+  "k",
+  "file"
+ ]
+}

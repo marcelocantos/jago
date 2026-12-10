@@ -1,0 +1,10 @@
+{
+ "args": [
+  "--spring.config.import=optional:a.properties"
+ ],
+ "description": "an import from an argument and another from application.properties",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

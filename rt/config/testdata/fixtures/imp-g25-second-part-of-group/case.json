@@ -1,0 +1,8 @@
+{
+ "description": "a refused kind as the second part of a ; group",
+ "queries": [
+  "k",
+  "file"
+ ],
+ "unsupported": "spring.config.import"
+}

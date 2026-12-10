@@ -1,0 +1,10 @@
+{
+ "args": [
+  "--spring.profiles.active=a,b"
+ ],
+ "description": "profiles a and b: extra-a then extra-b",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

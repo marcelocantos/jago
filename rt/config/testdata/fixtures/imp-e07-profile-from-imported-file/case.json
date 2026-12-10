@@ -1,0 +1,7 @@
+{
+ "description": "an imported file activates a profile that has an application file",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

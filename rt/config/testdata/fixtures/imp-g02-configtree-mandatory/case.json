@@ -1,0 +1,8 @@
+{
+ "description": "import of configtree:./tree/ is refused by name",
+ "queries": [
+  "k",
+  "file"
+ ],
+ "unsupported": "config trees"
+}

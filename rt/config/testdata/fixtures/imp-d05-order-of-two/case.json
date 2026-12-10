@@ -1,0 +1,7 @@
+{
+ "description": "two imports that set the same key",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

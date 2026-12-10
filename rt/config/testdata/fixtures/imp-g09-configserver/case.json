@@ -1,0 +1,8 @@
+{
+ "description": "import of optional:configserver:http://localhost:8888 is refused by name",
+ "queries": [
+  "k",
+  "file"
+ ],
+ "unsupported": "spring.config.import"
+}

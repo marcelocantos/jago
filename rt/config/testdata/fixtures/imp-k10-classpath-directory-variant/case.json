@@ -1,0 +1,10 @@
+{
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "description": "a class path directory import with a profile variant",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

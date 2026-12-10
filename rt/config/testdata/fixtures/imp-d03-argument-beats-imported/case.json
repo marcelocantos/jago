@@ -1,0 +1,10 @@
+{
+ "args": [
+  "--k=cli"
+ ],
+ "description": "a command line argument against an imported file",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

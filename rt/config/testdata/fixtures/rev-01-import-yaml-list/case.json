@@ -1,8 +1,7 @@
 {
- "description": "spring.config.import written as a YAML sequence (flattens to spring.config.import[0]).",
+ "description": "spring.config.import written as a YAML sequence (flattens to spring.config.import[0]). (Recorded as a refusal until spring.config.import was implemented; now an ordinary case.)",
  "queries": [
   "imported",
   "base"
- ],
- "unsupported": "spring.config.import"
+ ]
 }

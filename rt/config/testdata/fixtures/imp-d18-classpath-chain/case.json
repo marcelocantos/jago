@@ -1,0 +1,7 @@
+{
+ "description": "a class path file in sub/ imports b.properties",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

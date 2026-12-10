@@ -1,0 +1,7 @@
+{
+ "description": "mandatory file: directory that exists and holds no config file",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

@@ -1,0 +1,8 @@
+{
+ "description": "import of sm://my-secret is refused by name",
+ "queries": [
+  "k",
+  "file"
+ ],
+ "unsupported": "spring.config.import"
+}

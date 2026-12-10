@@ -1,0 +1,7 @@
+{
+ "description": "classpath*: is an error in Boot too",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

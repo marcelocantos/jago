@@ -1,10 +1,9 @@
 {
- "description": "spring.config.import as a JSON array in SPRING_APPLICATION_JSON.",
+ "description": "spring.config.import as a JSON array in SPRING_APPLICATION_JSON. (Recorded as a refusal until spring.config.import was implemented; now an ordinary case.)",
  "environ": [
   "SPRING_APPLICATION_JSON={\"spring\":{\"config\":{\"import\":[\"optional:file:./extra.properties\"]}}}"
  ],
  "queries": [
   "imported"
- ],
- "unsupported": "spring.config.import"
+ ]
 }

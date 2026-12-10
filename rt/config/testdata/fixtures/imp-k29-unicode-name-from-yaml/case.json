@@ -1,0 +1,7 @@
+{
+ "description": "a file name with a non-ASCII letter, declared in a YAML file (a properties file is read as ISO-8859-1, so imp-k04 does not name the file it means to)",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

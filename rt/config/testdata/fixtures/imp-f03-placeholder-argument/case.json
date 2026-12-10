@@ -1,0 +1,10 @@
+{
+ "args": [
+  "--imp.name=extra"
+ ],
+ "description": "a placeholder resolved from an argument",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

@@ -1,6 +1,5 @@
 {
- "description": "spring.config.import in a document whose on-profile matches.",
- "unsupported": "spring.config.import",
+ "description": "spring.config.import in a document whose on-profile matches. (Recorded as a refusal until spring.config.import was implemented; now an ordinary case.)",
  "args": [
   "--spring.profiles.active=dev"
  ],

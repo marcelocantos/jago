@@ -1,0 +1,7 @@
+{
+ "description": "optional: relative properties file beside the declaring application.properties",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

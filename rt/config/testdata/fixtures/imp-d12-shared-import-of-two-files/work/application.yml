@@ -1,0 +1,4 @@
+yml: 1
+spring:
+  config:
+    import: optional:c.properties

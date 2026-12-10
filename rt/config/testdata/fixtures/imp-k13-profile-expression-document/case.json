@@ -1,0 +1,10 @@
+{
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "description": "a document for 'dev \u0026 !prod' declares the import",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

@@ -1,0 +1,14 @@
+k: extra
+file: extra
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+k: extra-dev-doc
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+k: extra-prod-doc

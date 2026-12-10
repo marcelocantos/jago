@@ -1,0 +1,10 @@
+{
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "description": "a placeholder defined only in a profile file, which is not read yet",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

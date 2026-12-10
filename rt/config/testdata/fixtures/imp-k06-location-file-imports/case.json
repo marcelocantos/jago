@@ -1,0 +1,10 @@
+{
+ "args": [
+  "--spring.config.location=file:./custom.properties"
+ ],
+ "description": "spring.config.location names one file, which imports a sibling",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

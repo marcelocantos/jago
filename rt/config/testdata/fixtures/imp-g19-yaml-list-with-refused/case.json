@@ -1,0 +1,8 @@
+{
+ "description": "a refused kind inside a YAML list after a good import",
+ "queries": [
+  "k",
+  "file"
+ ],
+ "unsupported": "spring.config.import"
+}

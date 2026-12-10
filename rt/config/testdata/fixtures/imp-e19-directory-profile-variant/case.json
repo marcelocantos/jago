@@ -1,0 +1,10 @@
+{
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "description": "a directory import with a profile: extras/application-dev.properties",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

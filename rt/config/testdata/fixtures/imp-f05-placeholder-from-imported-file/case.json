@@ -1,0 +1,7 @@
+{
+ "description": "a placeholder defined only in a file the same line imports",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

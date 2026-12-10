@@ -1,0 +1,10 @@
+{
+ "args": [
+  "--spring.config.on-not-found=ignore"
+ ],
+ "description": "on-not-found=ignore skips a missing mandatory file and loads the next",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "description": "spring.config.import with an empty value",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

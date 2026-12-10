@@ -1,6 +1,5 @@
 {
- "description": "spring.config.import[0] in default properties.",
- "unsupported": "spring.config.import",
+ "description": "spring.config.import[0] in default properties. (Recorded as a refusal until spring.config.import was implemented; now an ordinary case.)",
  "defaults": {
   "spring.config.import[0]": "optional:file:./x.properties"
  },

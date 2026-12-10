@@ -1,0 +1,68 @@
+{
+ "active_profiles": [
+  "dev"
+ ],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "file": {
+   "found": true,
+   "value": "extra-dev"
+  },
+  "k": {
+   "found": true,
+   "value": "extra-dev"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.config.import": {
+   "found": true,
+   "value": "optional:extra-dev.properties"
+  },
+  "spring.profiles.active": {
+   "found": true,
+   "value": "dev"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'file [extra-dev.properties]' via location 'optional:extra-dev.properties'",
+  "Config resource 'file [application.properties]' via location 'optional:file:./'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "file": {
+   "found": true,
+   "value": "extra-dev"
+  },
+  "k": {
+   "found": true,
+   "value": "extra-dev"
+  }
+ },
+ "source_keys": {
+  "Config resource 'file [application.properties]' via location 'optional:file:./'": [
+   "k",
+   "spring.config.import"
+  ],
+  "Config resource 'file [extra-dev.properties]' via location 'optional:extra-dev.properties'": [
+   "file",
+   "k"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.profiles.active"
+  ]
+ },
+ "subs": {}
+}

@@ -1,0 +1,10 @@
+{
+ "args": [
+  "--spring.config.name=app"
+ ],
+ "description": "a directory import with spring.config.name=app",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

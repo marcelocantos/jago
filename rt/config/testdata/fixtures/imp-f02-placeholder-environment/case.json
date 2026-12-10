@@ -1,0 +1,10 @@
+{
+ "description": "a placeholder resolved from an environment variable",
+ "environ": [
+  "IMP_NAME=extra"
+ ],
+ "queries": [
+  "k",
+  "file"
+ ]
+}

@@ -1,0 +1,53 @@
+{
+ "active_profiles": [
+  "prod"
+ ],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "k": {
+   "found": true,
+   "value": "base"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.profiles.active": {
+   "found": true,
+   "value": "prod"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'file [application.yml]' via location 'optional:file:./' (document #0)",
+  "applicationInfo"
+ ],
+ "queries": {
+  "file": {
+   "found": false
+  },
+  "k": {
+   "found": true,
+   "value": "base"
+  }
+ },
+ "source_keys": {
+  "Config resource 'file [application.yml]' via location 'optional:file:./' (document #0)": [
+   "k"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.profiles.active"
+  ]
+ },
+ "subs": {}
+}

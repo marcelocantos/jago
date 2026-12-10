@@ -1,0 +1,4 @@
+{
+ "error": "org.springframework.boot.context.properties.bind.BindException: Failed to bind properties under 'spring.config.import' to java.util.List\u003corg.springframework.boot.context.config.ConfigDataLocation\u003e",
+ "root_error": "org.springframework.boot.context.config.InactiveConfigDataAccessException: Inactive property source 'Config resource 'file [application.yml]' via location 'optional:file:./'' imported from location 'file [application.yml]' cannot contain property 'imp.name' [origin: URL [file:application.yml] - 7:9]"
+}

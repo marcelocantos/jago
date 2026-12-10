@@ -1,0 +1,10 @@
+{
+ "args": [
+  "--spring.config.additional-location=file:./add/"
+ ],
+ "description": "a file in spring.config.additional-location imports a sibling",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

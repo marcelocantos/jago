@@ -1,0 +1,4 @@
+k: base
+spring:
+  config:
+    import: optional:café.yml

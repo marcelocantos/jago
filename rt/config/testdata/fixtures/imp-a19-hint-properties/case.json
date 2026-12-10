@@ -1,0 +1,7 @@
+{
+ "description": "extensionless file with the [.properties] hint",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

@@ -1,0 +1,8 @@
+{
+ "description": "an XML properties file is refused by name",
+ "queries": [
+  "k",
+  "file"
+ ],
+ "unsupported": "XML properties files"
+}

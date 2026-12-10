@@ -1,0 +1,7 @@
+{
+ "description": "a file that imports itself",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

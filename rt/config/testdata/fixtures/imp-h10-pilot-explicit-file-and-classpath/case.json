@@ -1,0 +1,12 @@
+{
+ "classpath_jar": true,
+ "description": "the pilot declaring file:./ and the class path import both",
+ "queries": [
+  "k",
+  "file",
+  "oidc.client-id",
+  "oidc.issuer",
+  "server.port",
+  "spring.application.name"
+ ]
+}

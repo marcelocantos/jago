@@ -1,0 +1,7 @@
+{
+ "description": "import declared in application.yml as a scalar",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

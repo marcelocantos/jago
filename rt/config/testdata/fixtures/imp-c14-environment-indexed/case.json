@@ -1,0 +1,11 @@
+{
+ "description": "SPRING_CONFIG_IMPORT_0 and _1",
+ "environ": [
+  "SPRING_CONFIG_IMPORT_0=optional:a.properties",
+  "SPRING_CONFIG_IMPORT_1=optional:b.properties"
+ ],
+ "queries": [
+  "k",
+  "file"
+ ]
+}

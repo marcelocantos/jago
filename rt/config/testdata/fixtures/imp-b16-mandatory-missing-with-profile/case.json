@@ -1,0 +1,10 @@
+{
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "description": "mandatory file missing with a profile active",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

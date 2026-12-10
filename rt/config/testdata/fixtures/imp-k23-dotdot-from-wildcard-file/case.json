@@ -1,0 +1,7 @@
+{
+ "description": "a file found through ./config/*/ imports ../shared.properties",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

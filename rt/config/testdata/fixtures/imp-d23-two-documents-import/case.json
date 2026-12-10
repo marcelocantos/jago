@@ -1,0 +1,7 @@
+{
+ "description": "two YAML documents, each importing a file",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

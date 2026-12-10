@@ -1,0 +1,7 @@
+{
+ "description": "mandatory directory that does not exist",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

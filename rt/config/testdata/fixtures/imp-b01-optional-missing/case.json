@@ -1,0 +1,7 @@
+{
+ "description": "optional file that does not exist",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

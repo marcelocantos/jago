@@ -1,0 +1,12 @@
+{
+ "classpath_jar": true,
+ "description": "the pilot: oidc.properties in the jar's own directory",
+ "queries": [
+  "k",
+  "file",
+  "oidc.client-id",
+  "oidc.issuer",
+  "server.port",
+  "spring.application.name"
+ ]
+}

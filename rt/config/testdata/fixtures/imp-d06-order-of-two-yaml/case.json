@@ -1,0 +1,7 @@
+{
+ "description": "two YAML imports that set the same key",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

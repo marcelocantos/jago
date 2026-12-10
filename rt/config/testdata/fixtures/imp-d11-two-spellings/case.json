@@ -1,0 +1,7 @@
+{
+ "description": "the same file as a.properties and ./a.properties",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

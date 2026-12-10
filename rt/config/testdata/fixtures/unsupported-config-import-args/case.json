@@ -1,6 +1,5 @@
 {
- "description": "spring.config.import on the command line.",
- "unsupported": "spring.config.import",
+ "description": "spring.config.import on the command line. (Recorded as a refusal until spring.config.import was implemented; now an ordinary case.)",
  "args": [
   "--spring.config.import=optional:file:./extra.properties"
  ],

@@ -1,0 +1,7 @@
+{
+ "description": "resource: prefix",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

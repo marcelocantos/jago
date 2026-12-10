@@ -1,0 +1,10 @@
+{
+ "defaults": {
+  "imp.name": "extra"
+ },
+ "description": "a placeholder resolved from default properties",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "description": "mandatory absolute file location that does not exist",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

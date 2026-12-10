@@ -1,0 +1,10 @@
+{
+ "args": [
+  "--spring.config.location=file:./custom/"
+ ],
+ "description": "an import in a file read through spring.config.location",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

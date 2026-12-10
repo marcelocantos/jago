@@ -1,0 +1,7 @@
+{
+ "description": "mandatory classpath: directory with no config file",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

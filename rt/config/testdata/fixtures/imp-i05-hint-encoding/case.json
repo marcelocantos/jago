@@ -1,0 +1,7 @@
+{
+ "description": "an import with an [encoding=ISO-8859-1] hint",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

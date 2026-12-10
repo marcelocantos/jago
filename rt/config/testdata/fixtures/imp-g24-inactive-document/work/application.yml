@@ -1,0 +1,7 @@
+k: base
+---
+spring:
+  config:
+    activate:
+      on-profile: never
+    import: optional:vault://secret/app

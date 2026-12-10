@@ -1,0 +1,7 @@
+{
+ "description": "a null import in one YAML document and an import in the next",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

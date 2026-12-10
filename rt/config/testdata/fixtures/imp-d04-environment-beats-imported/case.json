@@ -1,0 +1,10 @@
+{
+ "description": "an environment variable against an imported file",
+ "environ": [
+  "K=env"
+ ],
+ "queries": [
+  "k",
+  "file"
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "classpath_jar": true,
+ "description": "the pilot: oidc.properties under ./config/",
+ "queries": [
+  "k",
+  "file",
+  "oidc.client-id",
+  "oidc.issuer",
+  "server.port",
+  "spring.application.name"
+ ]
+}

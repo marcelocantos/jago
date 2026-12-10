@@ -1,0 +1,4 @@
+{
+ "error": "org.springframework.boot.context.config.InvalidConfigDataPropertyException: Property 'spring.profiles' imported from location 'file [extra.properties]' is invalid and should be replaced with 'spring.config.activate.on-profile' [origin: URL [file:extra.properties] - 3:17]",
+ "root_error": "org.springframework.boot.context.config.InvalidConfigDataPropertyException: Property 'spring.profiles' imported from location 'file [extra.properties]' is invalid and should be replaced with 'spring.config.activate.on-profile' [origin: URL [file:extra.properties] - 3:17]"
+}

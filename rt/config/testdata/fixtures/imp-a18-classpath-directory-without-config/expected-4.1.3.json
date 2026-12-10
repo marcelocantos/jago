@@ -1,0 +1,4 @@
+{
+ "error": "org.springframework.boot.context.config.ConfigDataLocationNotFoundException: Config data location 'classpath:/extras/' cannot be found",
+ "root_error": "org.springframework.boot.context.config.ConfigDataLocationNotFoundException: Config data location 'classpath:/extras/' cannot be found"
+}

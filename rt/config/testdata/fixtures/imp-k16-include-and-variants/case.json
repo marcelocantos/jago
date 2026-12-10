@@ -1,0 +1,7 @@
+{
+ "description": "spring.profiles.include in the declaring file with variants of the import",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

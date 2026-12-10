@@ -1,0 +1,10 @@
+{
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "description": "only the profile variant exists; the mandatory base file does not",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

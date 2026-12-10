@@ -1,0 +1,7 @@
+{
+ "description": "on-not-found=ignore in the file that declares the import is not read in time",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "description": "a class path file imports an absolute path that does not exist",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

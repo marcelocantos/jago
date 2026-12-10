@@ -1,0 +1,15 @@
+{
+ "args": [
+  "--spring.config.import=optional:oidc.properties"
+ ],
+ "classpath_jar": true,
+ "description": "the pilot with --spring.config.import=optional:oidc.properties added: relative to the working directory",
+ "queries": [
+  "k",
+  "file",
+  "oidc.client-id",
+  "oidc.issuer",
+  "server.port",
+  "spring.application.name"
+ ]
+}

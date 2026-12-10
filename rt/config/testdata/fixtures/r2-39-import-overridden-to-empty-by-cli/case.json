@@ -1,6 +1,5 @@
 {
- "description": "application.properties sets spring.config.import while CLI sets --spring.config.import= (empty).",
- "unsupported": "spring.config.import",
+ "description": "application.properties sets spring.config.import while CLI sets --spring.config.import= (empty). (Recorded as a refusal until spring.config.import was implemented; now an ordinary case.)",
  "args": [
   "--spring.config.import="
  ],

@@ -1,0 +1,10 @@
+{
+ "args": [
+  "--spring.config.location=optional:file:./one/;optional:file:./two/"
+ ],
+ "description": "two config locations, each file importing extra.properties beside itself",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

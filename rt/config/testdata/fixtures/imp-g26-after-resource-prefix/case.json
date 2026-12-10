@@ -1,0 +1,8 @@
+{
+ "description": "a refused kind behind the resource: prefix",
+ "queries": [
+  "k",
+  "file"
+ ],
+ "unsupported": "spring.config.import"
+}

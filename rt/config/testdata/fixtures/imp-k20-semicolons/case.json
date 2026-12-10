@@ -1,0 +1,7 @@
+{
+ "description": "empty parts and a trailing ; in an import",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

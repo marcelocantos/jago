@@ -1,0 +1,8 @@
+{
+ "description": "import of optional:vault://secret/app is refused by name",
+ "queries": [
+  "k",
+  "file"
+ ],
+ "unsupported": "spring.config.import"
+}

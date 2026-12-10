@@ -1,0 +1,8 @@
+{
+ "description": "import of optional:https://localhost:1/extra.yml is refused by name",
+ "queries": [
+  "k",
+  "file"
+ ],
+ "unsupported": "URL config locations"
+}

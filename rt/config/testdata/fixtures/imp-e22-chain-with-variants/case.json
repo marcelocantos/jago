@@ -1,0 +1,10 @@
+{
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "description": "a imports b; application, a and b all have dev variants",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

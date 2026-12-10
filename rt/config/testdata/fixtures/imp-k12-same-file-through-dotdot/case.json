@@ -1,0 +1,7 @@
+{
+ "description": "config/../a.properties and a.properties are one file",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

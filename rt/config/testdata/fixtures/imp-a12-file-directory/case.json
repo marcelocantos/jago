@@ -1,0 +1,7 @@
+{
+ "description": "file: directory import reads application.properties in it",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

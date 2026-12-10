@@ -1,0 +1,7 @@
+{
+ "description": "classpath: location without a slash, declared in a file in the working directory",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

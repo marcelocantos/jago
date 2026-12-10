@@ -1,0 +1,7 @@
+{
+ "description": "import declared in a class path application.properties resolves against the class path",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

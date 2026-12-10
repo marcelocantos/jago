@@ -1,0 +1,7 @@
+spring:
+  config:
+    import: optional:extra.yml
+k: first
+---
+k: second
+file: second

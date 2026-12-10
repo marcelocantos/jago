@@ -1,0 +1,7 @@
+{
+ "description": "a file in sub/ imports b.properties: sub/b.properties, not ./b.properties",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

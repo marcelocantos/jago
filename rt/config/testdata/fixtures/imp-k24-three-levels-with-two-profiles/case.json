@@ -1,0 +1,10 @@
+{
+ "args": [
+  "--spring.profiles.active=x,y"
+ ],
+ "description": "application imports a, which imports b; profiles x,y; every file has both variants",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

@@ -4,6 +4,7 @@
 package config
 
 import (
+	"regexp"
 	"strings"
 	"unicode/utf16"
 )
@@ -313,20 +314,61 @@ func (d *configData) processImports(ctx *activationContext) error {
 			next.kind = kindBoundImport
 			continue
 		}
-		if next.kind == kindBoundImport || next.fromImportProperty {
-			where := "an argument, the environment, JSON or default properties"
-			if next.src != nil {
-				where = next.src.name
-			}
-			return unsupported(propImport, "imports "+strings.Join(next.imports(), ",")+" from "+where)
-		}
-		children, err := d.resolveAndLoad(ctx, next.imports())
+		// A location in spring.config.location and additional-location
+		// keeps the behaviour recorded before imports were implemented; an
+		// import (a document's, or the spring.config.import property's) has
+		// its kinds checked.
+		isImport := next.kind != kindInitialImport || next.fromImportProperty
+		children, err := d.resolveAndLoad(ctx, next.resource, next.imports(), isImport)
 		if err != nil {
 			return err
 		}
 		next.children[phase] = children
 		next.hasChildren[phase] = true
+		if phase == afterProfiles {
+			next.moveProfileSpecific()
+		}
 	}
+}
+
+// moveProfileSpecific is ConfigDataEnvironmentContributor.moveProfileSpecific,
+// run when the contributor has just received its children for the phase
+// after profile activation: the profile-specific resources that its
+// before-activation children (the documents it imported) found for their
+// own imports move up to this contributor, in front of the children it
+// just got, and lose the option. So a profile variant of an imported file
+// takes precedence over the profile variants of the file that imported it.
+func (c *contributor) moveProfileSpecific() {
+	before := c.children[beforeProfiles]
+	any := false
+	for _, b := range before {
+		for _, ph := range []importPhase{beforeProfiles, afterProfiles} {
+			for _, ch := range b.children[ph] {
+				any = any || ch.profileSpecific
+			}
+		}
+	}
+	if !any {
+		return
+	}
+	var moved []*contributor
+	for _, b := range before {
+		for _, ph := range []importPhase{beforeProfiles, afterProfiles} {
+			var kept []*contributor
+			for _, ch := range b.children[ph] {
+				if ch.profileSpecific {
+					ch.profileSpecific = false
+					moved = append(moved, ch)
+				} else {
+					kept = append(kept, ch)
+				}
+			}
+			b.children[ph] = kept
+		}
+		// withChildren for the after phase runs the same step on b.
+		b.moveProfileSpecific()
+	}
+	c.children[afterProfiles] = append(moved, c.children[afterProfiles]...)
 }
 
 // boundProperties is withBoundProperties: the document's spring.config.*
@@ -481,8 +523,10 @@ func (d *configData) createActivationContext() (*activationContext, error) {
 }
 
 // resolveAndLoad is ConfigDataImporter.resolveAndLoad followed by
-// asContributors.
-func (d *configData) resolveAndLoad(ctx *activationContext, imports []string) ([]*contributor, error) {
+// asContributors. parent is the resource of the document that declares the
+// imports; isImport is false for the locations of spring.config.location
+// and additional-location.
+func (d *configData) resolveAndLoad(ctx *activationContext, parent *cdResource, imports []string, isImport bool) ([]*contributor, error) {
 	var profiles []string
 	hasProfiles := ctx != nil && ctx.profiles != nil
 	if hasProfiles {
@@ -491,7 +535,12 @@ func (d *configData) resolveAndLoad(ctx *activationContext, imports []string) ([
 	var candidates []resolution
 	for _, s := range imports {
 		loc := locationOf(s)
-		rs, err := d.l.resolve(loc, profiles, hasProfiles)
+		if isImport {
+			if err := refuseLocationKind(loc); err != nil {
+				return nil, err
+			}
+		}
+		rs, err := d.l.resolve(loc, parent, profiles, hasProfiles)
 		if nf, ok := err.(*notFoundError); ok {
 			if err := d.handleNotFound(loc, nil, nf); err != nil {
 				return nil, err
@@ -507,6 +556,9 @@ func (d *configData) resolveAndLoad(ctx *activationContext, imports []string) ([
 	for i := len(candidates) - 1; i >= 0; i-- {
 		c := candidates[i]
 		key := c.res.key(d.l.dir)
+		if c.res.isOptional() {
+			d.optionalLocations[c.loc.value] = true
+		}
 		if d.loaded[key] {
 			d.loadedLocations[c.loc.value] = true
 			continue
@@ -540,8 +592,38 @@ func (d *configData) resolveAndLoad(ctx *activationContext, imports []string) ([
 	return out, nil
 }
 
+// importScheme is the prefix a location resolver of a library recognises
+// ("aws-parameterstore:", "sm://", "vault:"). It is wider than Boot's
+// URL_PREFIX, which has no "-": Boot's standard resolver would read
+// "aws-parameterstore:/x" as a relative path, which is not what a service
+// that imports it means.
+var importScheme = regexp.MustCompile(`^([a-zA-Z][a-zA-Z0-9+.*_-]*):`)
+
+// resolvedSchemes are the schemes of an import this package resolves, or
+// refuses with a name of its own further on (config trees, URL locations,
+// wildcard class path locations). Any other scheme names a kind of
+// location whose resolver comes from a library (a secret store, a
+// configuration server, ...): Boot with that library resolves it, Boot
+// without it treats the text as a file name. Neither is reproduced.
+var resolvedSchemes = map[string]bool{
+	"classpath": true, "classpath*": true, "file": true, "env": true, "configtree": true,
+	"http": true, "https": true, "ftp": true, "jar": true, "jrt": true, "jmod": true, "mailto": true,
+}
+
+// refuseLocationKind refuses an import of a kind this package does not
+// implement, by name.
+func refuseLocationKind(loc cdLocation) error {
+	for _, part := range loc.split() {
+		v := strings.TrimPrefix(part.value, "resource:")
+		if m := importScheme.FindStringSubmatch(v); m != nil && !resolvedSchemes[strings.ToLower(m[1])] {
+			return unsupported(propImport, "the location "+part.String()+": a resolver for "+m[1]+": comes from a library (only plain, file:, classpath: and env: locations are imported)")
+		}
+	}
+	return nil
+}
+
 func (d *configData) handleNotFound(loc cdLocation, res *cdResource, err *notFoundError) error {
-	if loc.optional || d.ignoreNotFound {
+	if loc.optional || d.ignoreNotFound || (res != nil && res.isOptional()) {
 		return nil
 	}
 	if res != nil {
@@ -755,6 +837,15 @@ func expandProfiles(profiles []string, groups *orderedMulti) []string {
 	return out
 }
 
+// invalidProperty is the start of InvalidConfigDataPropertyException's
+// message: the location is named only when the property came from a resource.
+func invalidProperty(name, resource string) string {
+	if resource == "" {
+		return "Property '" + name + "'"
+	}
+	return "Property '" + name + "' imported from location '" + resource + "'"
+}
+
 // apply is applyToEnvironment: the checks, then the documents that apply
 // as property sources in contributor order.
 func (d *configData) apply(ctx *activationContext) ([]*source, *bootProfiles, error) {
@@ -767,13 +858,13 @@ func (d *configData) apply(ctx *activationContext) ([]*source, *bootProfiles, er
 		}
 		for _, n := range invalid {
 			if _, ok := c.cp.property(mustName(n)); ok {
-				return nil, nil, errorf("Property '%s' imported from location '%s' is invalid and should be replaced with 'spring.config.activate.on-profile'", n, resourceName(c))
+				return nil, nil, errorf("%s is invalid and should be replaced with 'spring.config.activate.on-profile'", invalidProperty(n, resourceName(c)))
 			}
 		}
 		if c.fromProfileSpecificImport {
 			for _, n := range specific {
 				if _, ok := c.cp.property(mustName(n)); ok {
-					return nil, nil, errorf("Property '%s' imported from location '%s' is invalid in a profile specific resource", n, resourceName(c))
+					return nil, nil, errorf("%s is invalid in a profile specific resource", invalidProperty(n, resourceName(c)))
 				}
 			}
 		}

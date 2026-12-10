@@ -1,0 +1,7 @@
+{
+ "description": "a directory import's file imports file:./inner/, which is fixed to the working directory",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

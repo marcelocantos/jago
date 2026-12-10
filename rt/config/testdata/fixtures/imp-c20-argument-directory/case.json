@@ -1,0 +1,10 @@
+{
+ "args": [
+  "--spring.config.import=optional:file:./extras/"
+ ],
+ "description": "--spring.config.import with a directory",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

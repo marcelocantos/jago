@@ -23,6 +23,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync"
 )
 
 // Case is the input half of a fixture (fixtures/<case>/case.json). The
@@ -66,18 +67,24 @@ func main() {
 	work := flag.String("work", "", "scratch directory (required; removed by the caller)")
 	lib := flag.String("lib", "", "a directory of Spring jars to use instead of the application jar's BOOT-INF/lib (another Boot line); needs -line")
 	line := flag.String("line", "", "name of the Boot line recorded with -lib (for example 4.1.3): writes expected-<line>.json and records no witness cases")
+	parallel := flag.Int("parallel", 1, "cases recorded at the same time")
+	jvm := flag.String("jvm", "", "extra JVM flags for the direct recorder (performance only, for example -XX:TieredStopAtLevel=1); noted in command.txt")
 	flag.Parse()
+	jvmFlags = strings.Fields(*jvm)
 	if (*jar == "" && *lib == "") || *work == "" || (*lib != "") != (*line != "") {
 		fmt.Fprintln(os.Stderr, "usage: recorder (-jar APP.jar | -lib JARS -line NAME) -work DIR [-jago bin/jago] [-fixtures DIR] [case ...]")
 		os.Exit(2)
 	}
-	if err := run(*fixtures, *jar, *jago, *java, *work, *lib, *line, flag.Args()); err != nil {
+	if err := run(*fixtures, *jar, *jago, *java, *work, *lib, *line, *parallel, flag.Args()); err != nil {
 		fmt.Fprintln(os.Stderr, "recorder:", err)
 		os.Exit(1)
 	}
 }
 
-func run(fixtures, jar, jago, java, work, libDir, line string, only []string) error {
+// jvmFlags are extra JVM flags for the direct recorder.
+var jvmFlags []string
+
+func run(fixtures, jar, jago, java, work, libDir, line string, parallel int, only []string) error {
 	fixtures, _ = filepath.Abs(fixtures)
 	jar, _ = filepath.Abs(jar)
 	jago, _ = filepath.Abs(jago)
@@ -99,10 +106,7 @@ func run(fixtures, jar, jago, java, work, libDir, line string, only []string) er
 	if err != nil {
 		return err
 	}
-	for _, e := range entries {
-		if !e.IsDir() || (len(only) > 0 && !contains(only, e.Name())) {
-			continue
-		}
+	one := func(e os.DirEntry) error {
 		dir := filepath.Join(fixtures, e.Name())
 		var c Case
 		data, err := os.ReadFile(filepath.Join(dir, "case.json"))
@@ -116,10 +120,10 @@ func run(fixtures, jar, jago, java, work, libDir, line string, only []string) er
 		var cmdline string
 		switch c.Kind {
 		case "", "direct":
-			expected, cmdline, err = recordDirect(&c, dir, lib, java, work)
+			expected, cmdline, err = recordDirect(&c, dir, lib, java, work, e.Name())
 		case "witness":
 			if line != "" {
-				continue // the witness boots the petclinic jar, which is one Boot line
+				return nil // the witness boots the petclinic jar, which is one Boot line
 			}
 			expected, cmdline, err = recordWitness(&c, dir, jar, jago, work)
 		default:
@@ -157,7 +161,10 @@ func run(fixtures, jar, jago, java, work, libDir, line string, only []string) er
 				// Spring stops on these inputs (with no resolver for the kind of
 				// location on its class path, for example) and rt/config must
 				// still refuse them, by name, rather than fail some other way.
-				expected = map[string]any{"spring_accepted": false, "error": expected["error"], "root_error": expected["root_error"]}
+				// Only the exception class is kept: the message can hold a path
+				// of the machine that recorded it.
+				class, _, _ := strings.Cut(fmt.Sprint(expected["error"]), ": ")
+				expected = map[string]any{"spring_accepted": false, "error_class": class}
 			} else {
 				expected = map[string]any{"spring_accepted": true}
 			}
@@ -173,11 +180,45 @@ func run(fixtures, jar, jago, java, work, libDir, line string, only []string) er
 			return err
 		}
 		fmt.Println("recorded", e.Name())
+		return nil
 	}
-	return nil
+	var todo []os.DirEntry
+	for _, e := range entries {
+		if e.IsDir() && (len(only) == 0 || contains(only, e.Name())) {
+			todo = append(todo, e)
+		}
+	}
+	if parallel < 1 {
+		parallel = 1
+	}
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+	var first error
+	jobs := make(chan os.DirEntry)
+	for i := 0; i < parallel; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for e := range jobs {
+				if err := one(e); err != nil {
+					mu.Lock()
+					if first == nil {
+						first = err
+					}
+					mu.Unlock()
+				}
+			}
+		}()
+	}
+	for _, e := range todo {
+		jobs <- e
+	}
+	close(jobs)
+	wg.Wait()
+	return first
 }
 
-func recordDirect(c *Case, dir, lib, java, work string) (map[string]any, string, error) {
+func recordDirect(c *Case, dir, lib, java, work, name string) (map[string]any, string, error) {
 	var in strings.Builder
 	line := func(f ...string) error {
 		for _, s := range f {
@@ -218,7 +259,7 @@ func recordDirect(c *Case, dir, lib, java, work string) (map[string]any, string,
 			return nil, "", err
 		}
 	}
-	scratch := filepath.Join(work, "direct")
+	scratch := filepath.Join(work, "direct-"+name)
 	os.RemoveAll(scratch)
 	if err := os.MkdirAll(scratch, 0o755); err != nil {
 		return nil, "", err
@@ -257,7 +298,7 @@ func recordDirect(c *Case, dir, lib, java, work string) (map[string]any, string,
 		cp = packed
 	}
 	recorderJava, _ := filepath.Abs("rt/config/testdata/recorder/Recorder.java")
-	args := []string{"-cp", cp + string(os.PathListSeparator) + filepath.Join(lib, "*"), recorderJava, inFile, outFile}
+	args := append(append([]string{}, jvmFlags...), "-cp", cp+string(os.PathListSeparator)+filepath.Join(lib, "*"), recorderJava, inFile, outFile)
 	cmd := exec.Command(java, args...)
 	cmd.Dir = cwd
 	cmd.Env = append([]string{}, c.Environ...)
@@ -284,6 +325,9 @@ func recordDirect(c *Case, dir, lib, java, work string) (map[string]any, string,
 	}
 	fmt.Fprintf(&cmdline, "\n")
 	fmt.Fprintf(&cmdline, "# process environment is exactly the environ list in case.json\n")
+	if len(jvmFlags) > 0 {
+		fmt.Fprintf(&cmdline, "# JVM flags added for speed only: %s\n", strings.Join(jvmFlags, " "))
+	}
 	fmt.Fprintf(&cmdline, "env -i %s java -cp '<fixture>/classpath:<BOOT-INF/lib>/*' rt/config/testdata/recorder/Recorder.java <input.txt> <output.json>\n", shellList(c.Environ))
 	fmt.Fprintf(&cmdline, "# input.txt, one directive per line:\n%s", in.String())
 	return expected, cmdline.String(), nil

@@ -1,0 +1,4 @@
+{
+ "error": "java.lang.IllegalStateException: Location 'classpath*:extra.properties' cannot use classpath wildcards",
+ "root_error": "java.lang.IllegalStateException: Location 'classpath*:extra.properties' cannot use classpath wildcards"
+}

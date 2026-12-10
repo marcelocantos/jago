@@ -1,0 +1,7 @@
+{
+ "description": "directory import with application.properties and application.yml",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

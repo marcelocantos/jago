@@ -1,0 +1,8 @@
+k: base
+spring:
+  config:
+    import:
+---
+spring:
+  config:
+    import: optional:a.yml

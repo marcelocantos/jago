@@ -1,0 +1,7 @@
+{
+ "description": "an import in a document that is inactive until an imported file activates a profile",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

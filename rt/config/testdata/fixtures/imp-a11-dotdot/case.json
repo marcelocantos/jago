@@ -1,0 +1,7 @@
+{
+ "description": "relative location above the working directory",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

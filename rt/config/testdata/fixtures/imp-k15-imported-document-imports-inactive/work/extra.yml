@@ -1,0 +1,8 @@
+k: extra
+file: extra
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+    import: optional:more.yml

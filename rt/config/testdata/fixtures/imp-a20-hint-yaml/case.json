@@ -1,0 +1,7 @@
+{
+ "description": "extensionless file with the [.yaml] hint",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

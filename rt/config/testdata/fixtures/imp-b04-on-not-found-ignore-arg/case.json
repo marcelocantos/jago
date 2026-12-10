@@ -1,0 +1,10 @@
+{
+ "args": [
+  "--spring.config.on-not-found=ignore"
+ ],
+ "description": "--spring.config.on-not-found=ignore with a mandatory import that is missing",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

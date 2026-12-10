@@ -1,0 +1,4 @@
+{
+ "error": "org.springframework.boot.context.config.ConfigDataResourceNotFoundException: Config data resource 'class path resource [extra.properties]' via location 'classpath:extra.properties' cannot be found",
+ "root_error": "org.springframework.boot.context.config.ConfigDataResourceNotFoundException: Config data resource 'class path resource [extra.properties]' via location 'classpath:extra.properties' cannot be found"
+}

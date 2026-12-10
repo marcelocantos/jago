@@ -1,0 +1,7 @@
+{
+ "description": "c.properties imported by a.properties and by application.yml",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

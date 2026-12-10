@@ -1,0 +1,7 @@
+{
+ "description": "a class path import that imports a file: location",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

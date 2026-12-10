@@ -1,0 +1,7 @@
+{
+ "description": "a file name with a non-ASCII letter",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

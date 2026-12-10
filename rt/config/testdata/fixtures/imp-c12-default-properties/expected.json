@@ -1,0 +1,57 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "file": {
+   "found": true,
+   "value": "extra"
+  },
+  "k": {
+   "found": true,
+   "value": "extra"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.config.import": {
+   "found": true,
+   "value": "optional:extra.properties"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'file [extra.properties]' via location 'optional:extra.properties'",
+  "applicationInfo",
+  "defaultProperties"
+ ],
+ "queries": {
+  "file": {
+   "found": true,
+   "value": "extra"
+  },
+  "k": {
+   "found": true,
+   "value": "extra"
+  }
+ },
+ "source_keys": {
+  "Config resource 'file [extra.properties]' via location 'optional:extra.properties'": [
+   "file",
+   "k"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "defaultProperties": [
+   "spring.config.import"
+  ]
+ },
+ "subs": {}
+}

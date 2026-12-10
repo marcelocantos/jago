@@ -1,0 +1,7 @@
+{
+ "description": "import declared in classpath:/config/application.properties",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

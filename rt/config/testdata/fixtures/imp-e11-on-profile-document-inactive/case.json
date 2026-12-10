@@ -1,0 +1,10 @@
+{
+ "args": [
+  "--spring.profiles.active=prod"
+ ],
+ "description": "the same layout with profile prod: the import is not made",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

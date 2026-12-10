@@ -1,0 +1,10 @@
+{
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "description": "a class path config/application-dev.properties imports extra.properties",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

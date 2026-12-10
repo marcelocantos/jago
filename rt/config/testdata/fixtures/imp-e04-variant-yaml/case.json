@@ -1,0 +1,10 @@
+{
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "description": "extra-dev.yml beside extra.yml",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

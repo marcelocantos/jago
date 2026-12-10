@@ -1,0 +1,10 @@
+{
+ "args": [
+  "--spring.config.import=optional:classpath:extra.properties"
+ ],
+ "description": "--spring.config.import with a classpath: location",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

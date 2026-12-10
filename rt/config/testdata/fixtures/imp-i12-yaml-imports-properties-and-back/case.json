@@ -1,0 +1,7 @@
+{
+ "description": "a YAML file imports a properties file that imports a YAML file",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

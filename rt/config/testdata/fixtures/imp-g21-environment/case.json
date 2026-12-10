@@ -1,0 +1,11 @@
+{
+ "description": "a refused kind in SPRING_CONFIG_IMPORT",
+ "environ": [
+  "SPRING_CONFIG_IMPORT=optional:vault://secret/app"
+ ],
+ "queries": [
+  "k",
+  "file"
+ ],
+ "unsupported": "spring.config.import"
+}

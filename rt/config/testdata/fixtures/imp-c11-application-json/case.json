@@ -1,0 +1,10 @@
+{
+ "description": "spring.config.import in SPRING_APPLICATION_JSON",
+ "environ": [
+  "SPRING_APPLICATION_JSON={\"spring.config.import\":\"optional:extra.properties\"}"
+ ],
+ "queries": [
+  "k",
+  "file"
+ ]
+}

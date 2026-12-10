@@ -1,0 +1,12 @@
+{
+ "classpath_jar": true,
+ "description": "the pilot with the import mandatory and the file in the jar",
+ "queries": [
+  "k",
+  "file",
+  "oidc.client-id",
+  "oidc.issuer",
+  "server.port",
+  "spring.application.name"
+ ]
+}

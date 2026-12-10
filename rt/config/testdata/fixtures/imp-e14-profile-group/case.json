@@ -1,0 +1,11 @@
+{
+ "args": [
+  "--spring.profiles.active=a",
+  "--spring.profiles.group.a=b"
+ ],
+ "description": "a profile group: variants of both members of the group are read",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

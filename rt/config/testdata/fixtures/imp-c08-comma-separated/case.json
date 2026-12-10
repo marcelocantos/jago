@@ -1,0 +1,7 @@
+{
+ "description": "two imports separated by a comma",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

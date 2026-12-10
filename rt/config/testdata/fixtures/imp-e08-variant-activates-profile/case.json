@@ -1,0 +1,10 @@
+{
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "description": "a profile variant that sets spring.profiles.active is invalid",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

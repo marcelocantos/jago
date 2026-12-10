@@ -1,0 +1,7 @@
+{
+ "description": "a file found through ./config/*/ declares a relative import",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

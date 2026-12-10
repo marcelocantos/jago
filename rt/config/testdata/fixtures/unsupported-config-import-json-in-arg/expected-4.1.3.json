@@ -1,0 +1,56 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "k": {
+   "found": true,
+   "value": "imported"
+  },
+  "spring.application.json": {
+   "found": true,
+   "value": "{\"spring\":{\"config\":{\"import\":[\"optional:file:./x.properties\"]}}}"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.config.import[0]": {
+   "found": true,
+   "value": "optional:file:./x.properties"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "spring.application.json",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'file [x.properties]' via location 'optional:file:./x.properties'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "k": {
+   "found": true,
+   "value": "imported"
+  }
+ },
+ "source_keys": {
+  "Config resource 'file [x.properties]' via location 'optional:file:./x.properties'": [
+   "k"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.application.json"
+  ],
+  "spring.application.json": [
+   "spring.config.import[0]"
+  ]
+ },
+ "subs": {}
+}

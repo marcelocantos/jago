@@ -1,0 +1,67 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "file": {
+   "found": true,
+   "value": "b"
+  },
+  "k": {
+   "found": true,
+   "value": "b"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.config.import[0]": {
+   "found": true,
+   "value": "optional:a.properties"
+  },
+  "spring.config.import[1]": {
+   "found": true,
+   "value": "optional:b.properties"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'file [b.properties]' via location 'optional:b.properties'",
+  "Config resource 'file [a.properties]' via location 'optional:a.properties'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "file": {
+   "found": true,
+   "value": "b"
+  },
+  "k": {
+   "found": true,
+   "value": "b"
+  }
+ },
+ "source_keys": {
+  "Config resource 'file [a.properties]' via location 'optional:a.properties'": [
+   "file",
+   "k"
+  ],
+  "Config resource 'file [b.properties]' via location 'optional:b.properties'": [
+   "file",
+   "k"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.config.import[0]",
+   "spring.config.import[1]"
+  ]
+ },
+ "subs": {}
+}

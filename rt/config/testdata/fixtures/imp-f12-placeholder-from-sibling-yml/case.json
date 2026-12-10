@@ -1,0 +1,7 @@
+{
+ "description": "a placeholder defined in application.yml, imported by application.properties",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

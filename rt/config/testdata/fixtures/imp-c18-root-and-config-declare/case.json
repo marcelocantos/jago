@@ -1,0 +1,7 @@
+{
+ "description": "./application.properties and ./config/application.properties both import a.properties",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

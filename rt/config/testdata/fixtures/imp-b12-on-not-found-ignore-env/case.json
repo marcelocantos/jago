@@ -1,0 +1,10 @@
+{
+ "description": "SPRING_CONFIG_ON_NOT_FOUND=ignore",
+ "environ": [
+  "SPRING_CONFIG_ON_NOT_FOUND=ignore"
+ ],
+ "queries": [
+  "k",
+  "file"
+ ]
+}

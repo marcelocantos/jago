@@ -1,0 +1,7 @@
+{
+ "description": "file wildcard */ in an import",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

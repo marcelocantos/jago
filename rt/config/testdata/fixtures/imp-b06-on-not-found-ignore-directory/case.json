@@ -1,0 +1,10 @@
+{
+ "args": [
+  "--spring.config.on-not-found=ignore"
+ ],
+ "description": "on-not-found=ignore with a mandatory missing directory",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

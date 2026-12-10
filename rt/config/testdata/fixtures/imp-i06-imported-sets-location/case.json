@@ -1,0 +1,7 @@
+{
+ "description": "an imported file that sets spring.config.location and additional-location (read at start only)",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

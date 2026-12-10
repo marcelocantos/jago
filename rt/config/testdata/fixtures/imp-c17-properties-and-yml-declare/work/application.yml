@@ -1,0 +1,4 @@
+k: yml
+spring:
+  config:
+    import: optional:b.properties

@@ -1,6 +1,5 @@
 {
- "description": "spring.config.Import (a relaxed spelling) in a properties file.",
- "unsupported": "spring.config.import",
+ "description": "spring.config.Import (a relaxed spelling) in a properties file. (Recorded as a refusal until spring.config.import was implemented; now an ordinary case.)",
  "queries": [
   "k"
  ]

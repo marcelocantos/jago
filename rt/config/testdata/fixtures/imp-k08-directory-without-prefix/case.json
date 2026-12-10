@@ -1,0 +1,7 @@
+{
+ "description": "a relative directory import with no prefix",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

@@ -1,0 +1,15 @@
+{
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "classpath_jar": true,
+ "description": "the pilot with profile dev and oidc-dev.properties in the jar",
+ "queries": [
+  "k",
+  "file",
+  "oidc.client-id",
+  "oidc.issuer",
+  "server.port",
+  "spring.application.name"
+ ]
+}

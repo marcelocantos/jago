@@ -1,0 +1,7 @@
+{
+ "description": "the same existing file, optional then mandatory",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

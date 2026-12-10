@@ -1,0 +1,8 @@
+{
+ "description": "import of optional:http://localhost:1/extra.properties is refused by name",
+ "queries": [
+  "k",
+  "file"
+ ],
+ "unsupported": "URL config locations"
+}

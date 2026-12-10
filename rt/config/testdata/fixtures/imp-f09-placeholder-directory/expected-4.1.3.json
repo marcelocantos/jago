@@ -1,0 +1,63 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "dir.name": {
+   "found": true,
+   "value": "extras"
+  },
+  "file": {
+   "found": true,
+   "value": "extras"
+  },
+  "k": {
+   "found": true,
+   "value": "extras"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.config.import": {
+   "found": true,
+   "value": "optional:file:./extras/"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'file [extras/application.properties]' via location 'optional:file:./extras/'",
+  "Config resource 'file [application.properties]' via location 'optional:file:./'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "file": {
+   "found": true,
+   "value": "extras"
+  },
+  "k": {
+   "found": true,
+   "value": "extras"
+  }
+ },
+ "source_keys": {
+  "Config resource 'file [application.properties]' via location 'optional:file:./'": [
+   "dir.name",
+   "k",
+   "spring.config.import"
+  ],
+  "Config resource 'file [extras/application.properties]' via location 'optional:file:./extras/'": [
+   "file",
+   "k"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {}
+}

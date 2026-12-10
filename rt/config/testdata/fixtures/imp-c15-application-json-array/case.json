@@ -1,0 +1,10 @@
+{
+ "description": "spring.config.import as a JSON array",
+ "environ": [
+  "SPRING_APPLICATION_JSON={\"spring\":{\"config\":{\"import\":[\"optional:a.properties\",\"optional:b.properties\"]}}}"
+ ],
+ "queries": [
+  "k",
+  "file"
+ ]
+}

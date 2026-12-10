@@ -1,0 +1,7 @@
+spring:
+  config:
+    import: optional:a.yml
+---
+spring:
+  config:
+    import: optional:b.yml

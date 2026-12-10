@@ -1,0 +1,10 @@
+{
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "description": "an imported properties file with #--- documents, the second for dev",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

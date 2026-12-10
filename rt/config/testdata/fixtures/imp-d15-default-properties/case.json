@@ -1,0 +1,11 @@
+{
+ "defaults": {
+  "k": "default",
+  "only.default": "1"
+ },
+ "description": "an imported file against default properties",
+ "queries": [
+  "k",
+  "file"
+ ]
+}

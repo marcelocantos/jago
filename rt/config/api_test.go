@@ -80,7 +80,7 @@ func TestSubAndAcceptsProfilesPanic(t *testing.T) {
 
 func TestUnsupportedFeaturesNameThemselves(t *testing.T) {
 	for feature, args := range map[string]*Args{
-		"spring.config.import": {Args: []string{"--spring.config.import=optional:file:./x"}},
+		"spring.config.import": {Args: []string{"--spring.config.import=optional:vault://secret/app"}},
 		"${random.*}":          {Defaults: map[string]string{"v": "${random.int}"}},
 		"config trees":         {Args: []string{"--spring.config.location=configtree:./t/"}},
 	} {

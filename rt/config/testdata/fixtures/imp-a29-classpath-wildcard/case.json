@@ -1,0 +1,8 @@
+{
+ "description": "classpath: wildcard is refused by name",
+ "queries": [
+  "k",
+  "file"
+ ],
+ "unsupported": "wildcard class path locations"
+}

@@ -438,7 +438,7 @@ cases:
           sql: "SELECT last_name, telephone FROM owners WHERE telephone IN ('6085551023', '6085551118') ORDER BY id"
 
   - name: owner-create-trailing-slash
-    operation: POST /petclinic/api/owners
+    operation: POST /petclinic/api/owners/
     note: The write with a trailing slash. Boot does not treat it as the collection.
     steps:
       - request:

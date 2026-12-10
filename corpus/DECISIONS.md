@@ -202,3 +202,15 @@ Two facts a reader should not have to infer:
 - `qiurunze123/miaosha` was not cloned. The README is a notes index.
 - Zipkin, dataease, thingsboard, fineract, and gravitee-api-management stay excluded. The reasons are in `corpus.yaml`.
 - This file does not mark target T3 achieved.
+
+## The trailing-slash case names the path it sends (11 December 2026)
+
+Question: `owner-create-trailing-slash` in `suites/spring-petclinic-rest/suite.yaml` was labelled `POST /petclinic/api/owners` and sends `POST /petclinic/api/owners/`. The oracle's coverage check (D27) treats a trailing slash as its own segment, so the label matched none of the case's requests.
+
+Choice: the label is `POST /petclinic/api/owners/`.
+
+The create-owner mapping does not have that slash. `OwnerRestControllerV1` is `@RequestMapping("/api")` and implements `OwnersApi.addOwner`, whose mapping is `POST` `PATH_ADD_OWNER` (`"/owners"`), at pin `476026ae8bc519b197bc70d55f936b3c6449972d`. The context path is `/petclinic/`. The application is Spring Boot 4.2.0, so Spring Framework 7.1.0. Trailing-slash matching was removed in Framework 7.0: a mapping matches a trailing slash only when the mapping has it, and this application registers no `UrlHandlerFilter`. The reference recording of this case is 500 `NoResourceFoundException`, so no handler answered it. No other mapping in the generated API ends with a slash. The suite format has no value for "no operation". D27 requires the label to be the route the case sent, and the matcher reads the final slash as an empty segment.
+
+Every other case in `suites/spring-petclinic-rest/suite.yaml` sends at least one request whose method and path (query removed) match its declared operation. That is the only suite under `corpus/suites/`.
+
+The reference recording made before this change still carries `POST /petclinic/api/owners` on this case. It must be recorded again before the next replay. The oracle's coverage check found the mismatch (D27).

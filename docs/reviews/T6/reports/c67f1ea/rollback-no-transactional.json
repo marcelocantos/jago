@@ -1,0 +1,703 @@
+{
+  "tool": "jago-oracle 0.1.0",
+  "suite": "ledger",
+  "reference": "ledger-jvm (/Volumes/Storage/worktrees/jago-seed-89recm/ref)",
+  "candidate": "ledger-seed-rollback-no-transactional (/Volumes/Storage/worktrees/jago-seed-89recm/reports/rollback-no-transactional.json.recording)",
+  "result": "fail",
+  "passed": 11,
+  "failed": 13,
+  "errors": 0,
+  "cases": [
+    {
+      "case": "list-accounts",
+      "operation": "GET /accounts",
+      "result": "pass"
+    },
+    {
+      "case": "get-account",
+      "operation": "GET /accounts/{id}",
+      "result": "pass"
+    },
+    {
+      "case": "missing-tenant",
+      "operation": "GET /accounts",
+      "result": "pass"
+    },
+    {
+      "case": "unauthenticated",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "admin-forbidden",
+      "operation": "GET /admin/accounts",
+      "result": "pass"
+    },
+    {
+      "case": "admin-list",
+      "operation": "GET /admin/accounts",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-ok",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "sql",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/tx",
+          "expected": "tx1",
+          "actual": "tx1 (autocommit)",
+          "more": 5
+        },
+        {
+          "channel": "tx",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/implicit",
+          "expected": false,
+          "actual": true,
+          "more": 10
+        },
+        {
+          "channel": "peer",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/fired",
+          "expected": true,
+          "actual": false,
+          "more": 9
+        }
+      ]
+    },
+    {
+      "case": "transfer-decimal",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "sql",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/tx",
+          "expected": "tx1",
+          "actual": "tx1 (autocommit)",
+          "more": 5
+        },
+        {
+          "channel": "tx",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/implicit",
+          "expected": false,
+          "actual": true,
+          "more": 10
+        },
+        {
+          "channel": "message",
+          "index": 0,
+          "path": "",
+          "expected": {
+            "headers": [
+              [
+                "event-type",
+                "transfer.completed"
+              ],
+              [
+                "tenant",
+                "t1"
+              ]
+            ],
+            "key": "a2",
+            "partition": 0,
+            "topic": "ledger.transfers",
+            "value": {
+              "kind": "json",
+              "value": {
+                "amount": 12.50,
+                "createdAt": "2026-12-09T23:26:34.204164Z",
+                "from": "a2",
+                "tenant": "t1",
+                "to": "a1",
+                "transferId": "b1c6cbc5-81f7-40cc-9329-b4f737c457ba"
+              }
+            }
+          },
+          "actual": null,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "transfer-insufficient-funds",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "2:balance",
+          "index": 1,
+          "path": "/body/value/balance",
+          "expected": 5.00,
+          "actual": -5.00,
+          "more": 1
+        },
+        {
+          "channel": "sql",
+          "step": "0:overdraw",
+          "index": 0,
+          "path": "/tx",
+          "expected": "tx1",
+          "actual": "tx1 (autocommit)",
+          "more": 5
+        },
+        {
+          "channel": "tx",
+          "step": "0:overdraw",
+          "index": 0,
+          "path": "/outcome",
+          "expected": "rollback",
+          "actual": "commit",
+          "more": 11
+        },
+        {
+          "channel": "state",
+          "step": "table accounts",
+          "index": 1,
+          "path": "/row/balance",
+          "expected": "num:100",
+          "actual": "num:-5",
+          "more": 20
+        },
+        {
+          "channel": "peer",
+          "step": "0:overdraw",
+          "index": 0,
+          "path": "/fired",
+          "expected": true,
+          "actual": false,
+          "more": 7
+        }
+      ]
+    },
+    {
+      "case": "transfer-exact-balance",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "sql",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/tx",
+          "expected": "tx1",
+          "actual": "tx1 (autocommit)",
+          "more": 5
+        },
+        {
+          "channel": "tx",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/implicit",
+          "expected": false,
+          "actual": true,
+          "more": 10
+        },
+        {
+          "channel": "message",
+          "index": 0,
+          "path": "",
+          "expected": {
+            "headers": [
+              [
+                "event-type",
+                "transfer.completed"
+              ],
+              [
+                "tenant",
+                "t1"
+              ]
+            ],
+            "key": "a3",
+            "partition": 0,
+            "topic": "ledger.transfers",
+            "value": {
+              "kind": "json",
+              "value": {
+                "amount": 5.00,
+                "createdAt": "2026-12-09T23:26:49.372947Z",
+                "from": "a3",
+                "tenant": "t1",
+                "to": "a1",
+                "transferId": "5e6f5e58-a0a7-421d-950d-b12f2848cf09"
+              }
+            }
+          },
+          "actual": null,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "transfer-cross-tenant",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "sql",
+          "step": "0:to-other-tenant",
+          "index": 0,
+          "path": "/tx",
+          "expected": "tx1",
+          "actual": "tx1 (autocommit)",
+          "more": 7
+        },
+        {
+          "channel": "tx",
+          "step": "0:to-other-tenant",
+          "index": 0,
+          "path": "/outcome",
+          "expected": "rollback",
+          "actual": "commit",
+          "more": 14
+        },
+        {
+          "channel": "message",
+          "index": 0,
+          "path": "",
+          "expected": {
+            "headers": [
+              [
+                "event-type",
+                "transfer.completed"
+              ],
+              [
+                "tenant",
+                "t2"
+              ]
+            ],
+            "key": "b1",
+            "partition": 2,
+            "topic": "ledger.transfers",
+            "value": {
+              "kind": "json",
+              "value": {
+                "amount": 10.00,
+                "createdAt": "2026-12-09T23:26:55.924340Z",
+                "from": "b1",
+                "tenant": "t2",
+                "to": "b2",
+                "transferId": "f31d7b5b-3ac4-4c25-9d94-26279b903a6c"
+              }
+            }
+          },
+          "actual": null,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "transfer-unknown-account",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "sql",
+          "step": "0:unknown-to",
+          "index": 0,
+          "path": "/tx",
+          "expected": "tx1",
+          "actual": "tx1 (autocommit)"
+        },
+        {
+          "channel": "tx",
+          "step": "0:unknown-to",
+          "index": 0,
+          "path": "/outcome",
+          "expected": "rollback",
+          "actual": "commit",
+          "more": 1
+        }
+      ]
+    },
+    {
+      "case": "transfer-invalid",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-risk-rejected",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-risk-error",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-risk-unreachable",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "sql",
+          "step": "1:after-recovery",
+          "index": 1,
+          "path": "/tx",
+          "expected": "tx1",
+          "actual": "tx1 (autocommit)",
+          "more": 5
+        },
+        {
+          "channel": "tx",
+          "step": "1:after-recovery",
+          "index": 0,
+          "path": "/implicit",
+          "expected": false,
+          "actual": true,
+          "more": 18
+        }
+      ]
+    },
+    {
+      "case": "transfer-not-found",
+      "operation": "GET /transfers/{id}",
+      "result": "pass"
+    },
+    {
+      "case": "stale-read",
+      "operation": "GET /accounts/{id}",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "sql",
+          "step": "2:transfer",
+          "index": 2,
+          "path": "/tx",
+          "expected": "tx1",
+          "actual": "tx1 (autocommit)",
+          "more": 5
+        },
+        {
+          "channel": "tx",
+          "step": "2:transfer",
+          "index": 0,
+          "path": "/implicit",
+          "expected": false,
+          "actual": true,
+          "more": 10
+        }
+      ]
+    },
+    {
+      "case": "cache-tenant-isolation",
+      "operation": "GET /accounts/{id}",
+      "result": "pass"
+    },
+    {
+      "case": "commit-dropped",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/status",
+          "expected": 503,
+          "actual": 201,
+          "more": 11
+        },
+        {
+          "channel": "sql",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/tx",
+          "expected": "tx1",
+          "actual": "tx1 (autocommit)",
+          "more": 5
+        },
+        {
+          "channel": "tx",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/outcome",
+          "expected": "disconnected",
+          "actual": "commit",
+          "more": 18
+        },
+        {
+          "channel": "message",
+          "index": 0,
+          "path": "",
+          "expected": null,
+          "actual": {
+            "headers": [
+              [
+                "event-type",
+                "transfer.completed"
+              ],
+              [
+                "tenant",
+                "t1"
+              ]
+            ],
+            "key": "a1",
+            "partition": 2,
+            "topic": "ledger.transfers",
+            "value": {
+              "kind": "json",
+              "value": {
+                "amount": 30.00,
+                "createdAt": "2026-12-10T01:10:11.487748Z",
+                "from": "a1",
+                "tenant": "t1",
+                "to": "a2",
+                "transferId": "71574730-ec30-434a-8f79-47f8a633ebde"
+              }
+            }
+          },
+          "note": "not in the reference"
+        },
+        {
+          "channel": "state",
+          "step": "table accounts",
+          "index": 1,
+          "path": "/row/balance",
+          "expected": "num:100",
+          "actual": "num:130",
+          "more": 27
+        }
+      ]
+    },
+    {
+      "case": "commit-ack-lost",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "1:transfer",
+          "index": 1,
+          "path": "/status",
+          "expected": 503,
+          "actual": 201,
+          "more": 11
+        },
+        {
+          "channel": "sql",
+          "step": "1:transfer",
+          "index": 1,
+          "path": "/tx",
+          "expected": "tx1",
+          "actual": "tx1 (autocommit)",
+          "more": 6
+        },
+        {
+          "channel": "tx",
+          "step": "1:transfer",
+          "index": 0,
+          "path": "/implicit",
+          "expected": false,
+          "actual": true,
+          "more": 17
+        },
+        {
+          "channel": "message",
+          "index": 0,
+          "path": "",
+          "expected": null,
+          "actual": {
+            "headers": [
+              [
+                "event-type",
+                "transfer.completed"
+              ],
+              [
+                "tenant",
+                "t1"
+              ]
+            ],
+            "key": "a1",
+            "partition": 2,
+            "topic": "ledger.transfers",
+            "value": {
+              "kind": "json",
+              "value": {
+                "amount": 30.00,
+                "createdAt": "2026-12-10T01:10:33.379162Z",
+                "from": "a1",
+                "tenant": "t1",
+                "to": "a2",
+                "transferId": "8d5ad7dc-0dd1-4167-9a99-74a8f653d870"
+              }
+            }
+          },
+          "note": "not in the reference"
+        }
+      ]
+    },
+    {
+      "case": "broker-down",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "sql",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/tx",
+          "expected": "tx1",
+          "actual": "tx1 (autocommit)",
+          "more": 11
+        },
+        {
+          "channel": "tx",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/implicit",
+          "expected": false,
+          "actual": true,
+          "more": 30
+        }
+      ]
+    },
+    {
+      "case": "concurrent-parallel",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "sql",
+          "step": "0:trio",
+          "index": 0,
+          "path": "/sql",
+          "expected": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id IN ($2, $3) ORDER BY id FOR UPDATE",
+          "actual": "INSERT INTO entries (tenant, transfer_id, account_id, delta, created_at) VALUES ($1, $2, $3, $4, $5)",
+          "more": 50
+        },
+        {
+          "channel": "tx",
+          "step": "0:trio",
+          "index": 0,
+          "path": "/implicit",
+          "expected": false,
+          "actual": true,
+          "more": 11
+        },
+        {
+          "channel": "message",
+          "index": 0,
+          "path": "",
+          "expected": {
+            "headers": [
+              [
+                "event-type",
+                "transfer.completed"
+              ],
+              [
+                "tenant",
+                "t1"
+              ]
+            ],
+            "key": "a1",
+            "partition": 2,
+            "topic": "ledger.transfers",
+            "value": {
+              "kind": "json",
+              "value": {
+                "amount": 30.00,
+                "createdAt": "2026-12-09T23:28:55.344057Z",
+                "from": "a1",
+                "tenant": "t1",
+                "to": "a2",
+                "transferId": "4a206b76-a299-4ebb-857b-cdefc5cdcb9b"
+              }
+            }
+          },
+          "actual": null,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "concurrent-held",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:interleaved",
+          "index": 1,
+          "path": "/status",
+          "expected": 409,
+          "actual": 201,
+          "more": 9
+        },
+        {
+          "channel": "sql",
+          "step": "0:interleaved",
+          "index": 0,
+          "path": "/tx",
+          "expected": "tx1",
+          "actual": "tx1 (autocommit)",
+          "more": 81
+        },
+        {
+          "channel": "tx",
+          "step": "0:interleaved",
+          "index": 0,
+          "path": "/implicit",
+          "expected": false,
+          "actual": true,
+          "more": 29
+        },
+        {
+          "channel": "message",
+          "index": 0,
+          "path": "",
+          "expected": {
+            "headers": [
+              [
+                "event-type",
+                "transfer.completed"
+              ],
+              [
+                "tenant",
+                "t1"
+              ]
+            ],
+            "key": "a1",
+            "partition": 2,
+            "topic": "ledger.transfers",
+            "value": {
+              "kind": "json",
+              "value": {
+                "amount": 60.00,
+                "createdAt": "2026-12-09T23:29:03.443748Z",
+                "from": "a1",
+                "tenant": "t1",
+                "to": "a2",
+                "transferId": "81a79dbd-4b1d-46d6-9d04-a11ad7c9b010"
+              }
+            }
+          },
+          "actual": null,
+          "note": "missing in the candidate"
+        },
+        {
+          "channel": "state",
+          "step": "table entries",
+          "index": 6,
+          "path": "/rows",
+          "expected": 2,
+          "actual": 4,
+          "more": 22
+        }
+      ]
+    }
+  ]
+}

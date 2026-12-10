@@ -1,0 +1,232 @@
+{
+  "tool": "jago-oracle 0.1.0",
+  "suite": "ledger",
+  "reference": "ledger-jvm (/Volumes/Storage/worktrees/jago-seed-89recm/ref)",
+  "candidate": "ledger-seed-http-drop-location-header (/Volumes/Storage/worktrees/jago-seed-89recm/reports/http-drop-location-header.json.recording)",
+  "result": "fail",
+  "passed": 15,
+  "failed": 9,
+  "errors": 0,
+  "cases": [
+    {
+      "case": "list-accounts",
+      "operation": "GET /accounts",
+      "result": "pass"
+    },
+    {
+      "case": "get-account",
+      "operation": "GET /accounts/{id}",
+      "result": "pass"
+    },
+    {
+      "case": "missing-tenant",
+      "operation": "GET /accounts",
+      "result": "pass"
+    },
+    {
+      "case": "unauthenticated",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "admin-forbidden",
+      "operation": "GET /admin/accounts",
+      "result": "pass"
+    },
+    {
+      "case": "admin-list",
+      "operation": "GET /admin/accounts",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-ok",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/headers/Location",
+          "expected": "/transfers/f63dca07-9a84-4510-a87d-f8d43652c4fc",
+          "actual": null,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "transfer-decimal",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/headers/Location",
+          "expected": "/transfers/b1c6cbc5-81f7-40cc-9329-b4f737c457ba",
+          "actual": null,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "transfer-insufficient-funds",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-exact-balance",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/headers/Location",
+          "expected": "/transfers/5e6f5e58-a0a7-421d-950d-b12f2848cf09",
+          "actual": null,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "transfer-cross-tenant",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "2:own-tenant-t2",
+          "index": 2,
+          "path": "/headers/Location",
+          "expected": "/transfers/f31d7b5b-3ac4-4c25-9d94-26279b903a6c",
+          "actual": null,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "transfer-unknown-account",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-invalid",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-risk-rejected",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-risk-error",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-risk-unreachable",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "1:after-recovery",
+          "index": 1,
+          "path": "/headers/Location",
+          "expected": "/transfers/151428d9-3249-407e-b654-85b3fa15a262",
+          "actual": null,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "transfer-not-found",
+      "operation": "GET /transfers/{id}",
+      "result": "pass"
+    },
+    {
+      "case": "stale-read",
+      "operation": "GET /accounts/{id}",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "2:transfer",
+          "index": 2,
+          "path": "/headers/Location",
+          "expected": "/transfers/3c2101cb-f015-4a72-9042-335df11dded2",
+          "actual": null,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "cache-tenant-isolation",
+      "operation": "GET /accounts/{id}",
+      "result": "pass"
+    },
+    {
+      "case": "commit-dropped",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "commit-ack-lost",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "broker-down",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/headers/Location",
+          "expected": "/transfers/c531a597-f945-4e50-b3cc-42c06470e10b",
+          "actual": null,
+          "more": 1,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "concurrent-parallel",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:trio",
+          "index": 0,
+          "path": "/headers/Location",
+          "expected": "/transfers/4a206b76-a299-4ebb-857b-cdefc5cdcb9b",
+          "actual": null,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "concurrent-held",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:interleaved",
+          "index": 0,
+          "path": "/headers/Location",
+          "expected": "/transfers/81a79dbd-4b1d-46d6-9d04-a11ad7c9b010",
+          "actual": null,
+          "note": "missing in the candidate"
+        }
+      ]
+    }
+  ]
+}

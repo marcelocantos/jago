@@ -1,0 +1,413 @@
+{
+  "tool": "jago-oracle 0.1.0",
+  "suite": "ledger",
+  "reference": "ledger-jvm (/Volumes/Storage/worktrees/jago-seed-89recm/ref)",
+  "candidate": "ledger-seed-http-drop-x-frame-options (/Volumes/Storage/worktrees/jago-seed-89recm/reports/http-drop-x-frame-options.json.recording)",
+  "result": "fail",
+  "passed": 0,
+  "failed": 24,
+  "errors": 0,
+  "cases": [
+    {
+      "case": "list-accounts",
+      "operation": "GET /accounts",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:list",
+          "index": 0,
+          "path": "/headers/X-Frame-Options",
+          "expected": "DENY",
+          "actual": null,
+          "more": 1,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "get-account",
+      "operation": "GET /accounts/{id}",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:own",
+          "index": 0,
+          "path": "/headers/X-Frame-Options",
+          "expected": "DENY",
+          "actual": null,
+          "more": 2,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "missing-tenant",
+      "operation": "GET /accounts",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:none",
+          "index": 0,
+          "path": "/headers/X-Frame-Options",
+          "expected": "DENY",
+          "actual": null,
+          "more": 1,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "unauthenticated",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:anonymous",
+          "index": 0,
+          "path": "/headers/X-Frame-Options",
+          "expected": "DENY",
+          "actual": null,
+          "more": 1,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "admin-forbidden",
+      "operation": "GET /admin/accounts",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:as-user",
+          "index": 0,
+          "path": "/headers/X-Frame-Options",
+          "expected": "DENY",
+          "actual": null,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "admin-list",
+      "operation": "GET /admin/accounts",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:as-admin",
+          "index": 0,
+          "path": "/headers/X-Frame-Options",
+          "expected": "DENY",
+          "actual": null,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "transfer-ok",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/headers/X-Frame-Options",
+          "expected": "DENY",
+          "actual": null,
+          "more": 4,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "transfer-decimal",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/headers/X-Frame-Options",
+          "expected": "DENY",
+          "actual": null,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "transfer-insufficient-funds",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:overdraw",
+          "index": 0,
+          "path": "/headers/X-Frame-Options",
+          "expected": "DENY",
+          "actual": null,
+          "more": 1,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "transfer-exact-balance",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/headers/X-Frame-Options",
+          "expected": "DENY",
+          "actual": null,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "transfer-cross-tenant",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:to-other-tenant",
+          "index": 0,
+          "path": "/headers/X-Frame-Options",
+          "expected": "DENY",
+          "actual": null,
+          "more": 2,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "transfer-unknown-account",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:unknown-to",
+          "index": 0,
+          "path": "/headers/X-Frame-Options",
+          "expected": "DENY",
+          "actual": null,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "transfer-invalid",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:negative",
+          "index": 0,
+          "path": "/headers/X-Frame-Options",
+          "expected": "DENY",
+          "actual": null,
+          "more": 5,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "transfer-risk-rejected",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/headers/X-Frame-Options",
+          "expected": "DENY",
+          "actual": null,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "transfer-risk-error",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/headers/X-Frame-Options",
+          "expected": "DENY",
+          "actual": null,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "transfer-risk-unreachable",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:while-down",
+          "index": 0,
+          "path": "/headers/X-Frame-Options",
+          "expected": "DENY",
+          "actual": null,
+          "more": 1,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "transfer-not-found",
+      "operation": "GET /transfers/{id}",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:unknown-uuid",
+          "index": 0,
+          "path": "/headers/X-Frame-Options",
+          "expected": "DENY",
+          "actual": null,
+          "more": 1,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "stale-read",
+      "operation": "GET /accounts/{id}",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:before",
+          "index": 0,
+          "path": "/headers/X-Frame-Options",
+          "expected": "DENY",
+          "actual": null,
+          "more": 4,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "cache-tenant-isolation",
+      "operation": "GET /accounts/{id}",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:t1-fills-cache",
+          "index": 0,
+          "path": "/headers/X-Frame-Options",
+          "expected": "DENY",
+          "actual": null,
+          "more": 1,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "commit-dropped",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/headers/X-Frame-Options",
+          "expected": "DENY",
+          "actual": null,
+          "more": 1,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "commit-ack-lost",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:warm-cache",
+          "index": 0,
+          "path": "/headers/X-Frame-Options",
+          "expected": "DENY",
+          "actual": null,
+          "more": 3,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "broker-down",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/headers/X-Frame-Options",
+          "expected": "DENY",
+          "actual": null,
+          "more": 1,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "concurrent-parallel",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:trio",
+          "index": 0,
+          "path": "/headers/X-Frame-Options",
+          "expected": "DENY",
+          "actual": null,
+          "more": 3,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "concurrent-held",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:interleaved",
+          "index": 0,
+          "path": "/headers/X-Frame-Options",
+          "expected": "DENY",
+          "actual": null,
+          "more": 1,
+          "note": "missing in the candidate"
+        }
+      ]
+    }
+  ]
+}

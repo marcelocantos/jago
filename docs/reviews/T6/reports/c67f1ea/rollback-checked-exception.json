@@ -1,0 +1,197 @@
+{
+  "tool": "jago-oracle 0.1.0",
+  "suite": "ledger",
+  "reference": "ledger-jvm (/Volumes/Storage/worktrees/jago-seed-89recm/ref)",
+  "candidate": "ledger-seed-rollback-checked-exception (/Volumes/Storage/worktrees/jago-seed-89recm/reports/rollback-checked-exception.json.recording)",
+  "result": "fail",
+  "passed": 22,
+  "failed": 2,
+  "errors": 0,
+  "cases": [
+    {
+      "case": "list-accounts",
+      "operation": "GET /accounts",
+      "result": "pass"
+    },
+    {
+      "case": "get-account",
+      "operation": "GET /accounts/{id}",
+      "result": "pass"
+    },
+    {
+      "case": "missing-tenant",
+      "operation": "GET /accounts",
+      "result": "pass"
+    },
+    {
+      "case": "unauthenticated",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "admin-forbidden",
+      "operation": "GET /admin/accounts",
+      "result": "pass"
+    },
+    {
+      "case": "admin-list",
+      "operation": "GET /admin/accounts",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-ok",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-decimal",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-insufficient-funds",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "2:balance",
+          "index": 1,
+          "path": "/body/value/balance",
+          "expected": 5.00,
+          "actual": -5.00,
+          "more": 1
+        },
+        {
+          "channel": "tx",
+          "step": "0:overdraw",
+          "index": 0,
+          "path": "/outcome",
+          "expected": "rollback",
+          "actual": "commit"
+        },
+        {
+          "channel": "state",
+          "step": "table accounts",
+          "index": 1,
+          "path": "/row/balance",
+          "expected": "num:100",
+          "actual": "num:-5",
+          "more": 20
+        },
+        {
+          "channel": "peer",
+          "step": "0:overdraw",
+          "index": 0,
+          "path": "/outcome",
+          "expected": "rollback",
+          "actual": "commit",
+          "more": 5
+        }
+      ]
+    },
+    {
+      "case": "transfer-exact-balance",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-cross-tenant",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-unknown-account",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-invalid",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-risk-rejected",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-risk-error",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-risk-unreachable",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-not-found",
+      "operation": "GET /transfers/{id}",
+      "result": "pass"
+    },
+    {
+      "case": "stale-read",
+      "operation": "GET /accounts/{id}",
+      "result": "pass"
+    },
+    {
+      "case": "cache-tenant-isolation",
+      "operation": "GET /accounts/{id}",
+      "result": "pass"
+    },
+    {
+      "case": "commit-dropped",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "commit-ack-lost",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "broker-down",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "concurrent-parallel",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "concurrent-held",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "tx",
+          "step": "0:interleaved",
+          "index": 1,
+          "path": "/outcome",
+          "expected": "rollback",
+          "actual": "commit"
+        },
+        {
+          "channel": "state",
+          "step": "table accounts",
+          "index": 1,
+          "path": "/row/balance",
+          "expected": "num:160",
+          "actual": "num:-10",
+          "more": 29
+        },
+        {
+          "channel": "peer",
+          "step": "1:final",
+          "index": 0,
+          "path": "/rows/0/1",
+          "expected": "num:40",
+          "actual": "num:-10",
+          "more": 1
+        }
+      ]
+    }
+  ]
+}

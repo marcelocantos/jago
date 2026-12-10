@@ -1,0 +1,529 @@
+{
+  "tool": "jago-oracle 0.1.0",
+  "suite": "ledger",
+  "reference": "ledger-jvm (/Volumes/Storage/worktrees/jago-seed-89recm/ref)",
+  "candidate": "ledger-seed-conc-missing-for-update (/Volumes/Storage/worktrees/jago-seed-89recm/reports/conc-missing-for-update.json.recording)",
+  "result": "fail",
+  "passed": 11,
+  "failed": 13,
+  "errors": 0,
+  "cases": [
+    {
+      "case": "list-accounts",
+      "operation": "GET /accounts",
+      "result": "pass"
+    },
+    {
+      "case": "get-account",
+      "operation": "GET /accounts/{id}",
+      "result": "pass"
+    },
+    {
+      "case": "missing-tenant",
+      "operation": "GET /accounts",
+      "result": "pass"
+    },
+    {
+      "case": "unauthenticated",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "admin-forbidden",
+      "operation": "GET /admin/accounts",
+      "result": "pass"
+    },
+    {
+      "case": "admin-list",
+      "operation": "GET /admin/accounts",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-ok",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "sql",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/sql",
+          "expected": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id IN ($2, $3) ORDER BY id FOR UPDATE",
+          "actual": "INSERT INTO transfers (id, tenant, from_account, to_account, amount, status, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)",
+          "more": 41
+        },
+        {
+          "channel": "tx",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/effects/0",
+          "expected": "LOCK accounts",
+          "actual": "INSERT transfers",
+          "more": 3
+        },
+        {
+          "channel": "message",
+          "index": 0,
+          "path": "",
+          "expected": {
+            "headers": [
+              [
+                "event-type",
+                "transfer.completed"
+              ],
+              [
+                "tenant",
+                "t1"
+              ]
+            ],
+            "key": "a1",
+            "partition": 2,
+            "topic": "ledger.transfers",
+            "value": {
+              "kind": "json",
+              "value": {
+                "amount": 30.00,
+                "createdAt": "2026-12-09T23:26:27.662534Z",
+                "from": "a1",
+                "tenant": "t1",
+                "to": "a2",
+                "transferId": "f63dca07-9a84-4510-a87d-f8d43652c4fc"
+              }
+            }
+          },
+          "actual": null,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "transfer-decimal",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "sql",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/sql",
+          "expected": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id IN ($2, $3) ORDER BY id FOR UPDATE",
+          "actual": "INSERT INTO transfers (id, tenant, from_account, to_account, amount, status, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)",
+          "more": 36
+        },
+        {
+          "channel": "tx",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/effects/0",
+          "expected": "LOCK accounts",
+          "actual": "INSERT transfers",
+          "more": 3
+        },
+        {
+          "channel": "message",
+          "index": 0,
+          "path": "",
+          "expected": {
+            "headers": [
+              [
+                "event-type",
+                "transfer.completed"
+              ],
+              [
+                "tenant",
+                "t1"
+              ]
+            ],
+            "key": "a2",
+            "partition": 0,
+            "topic": "ledger.transfers",
+            "value": {
+              "kind": "json",
+              "value": {
+                "amount": 12.50,
+                "createdAt": "2026-12-09T23:26:34.204164Z",
+                "from": "a2",
+                "tenant": "t1",
+                "to": "a1",
+                "transferId": "b1c6cbc5-81f7-40cc-9329-b4f737c457ba"
+              }
+            }
+          },
+          "actual": null,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "transfer-insufficient-funds",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "sql",
+          "step": "0:overdraw",
+          "index": 0,
+          "path": "/sql",
+          "expected": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id IN ($2, $3) ORDER BY id FOR UPDATE",
+          "actual": "INSERT INTO transfers (id, tenant, from_account, to_account, amount, status, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)",
+          "more": 39
+        },
+        {
+          "channel": "tx",
+          "step": "0:overdraw",
+          "index": 0,
+          "path": "/effects/0",
+          "expected": "LOCK accounts",
+          "actual": "INSERT transfers",
+          "more": 3
+        }
+      ]
+    },
+    {
+      "case": "transfer-exact-balance",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "sql",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/sql",
+          "expected": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id IN ($2, $3) ORDER BY id FOR UPDATE",
+          "actual": "INSERT INTO transfers (id, tenant, from_account, to_account, amount, status, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)",
+          "more": 36
+        },
+        {
+          "channel": "tx",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/effects/0",
+          "expected": "LOCK accounts",
+          "actual": "INSERT transfers",
+          "more": 3
+        }
+      ]
+    },
+    {
+      "case": "transfer-cross-tenant",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "sql",
+          "step": "0:to-other-tenant",
+          "index": 0,
+          "path": "/sql",
+          "expected": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id IN ($2, $3) ORDER BY id FOR UPDATE",
+          "actual": null,
+          "more": 55,
+          "note": "missing in the candidate"
+        },
+        {
+          "channel": "tx",
+          "step": "0:to-other-tenant",
+          "index": 0,
+          "path": "/outcome",
+          "expected": "rollback",
+          "actual": "commit",
+          "more": 8
+        }
+      ]
+    },
+    {
+      "case": "transfer-unknown-account",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "sql",
+          "step": "0:unknown-to",
+          "index": 0,
+          "path": "/sql",
+          "expected": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id IN ($2, $3) ORDER BY id FOR UPDATE",
+          "actual": null,
+          "more": 6,
+          "note": "missing in the candidate"
+        },
+        {
+          "channel": "tx",
+          "step": "0:unknown-to",
+          "index": 0,
+          "path": "",
+          "expected": {
+            "effects": [
+              "LOCK accounts"
+            ],
+            "implicit": false,
+            "isolation": "read committed",
+            "outcome": "rollback",
+            "readOnly": false,
+            "step": "0:unknown-to"
+          },
+          "actual": null,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "transfer-invalid",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-risk-rejected",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-risk-error",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-risk-unreachable",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "sql",
+          "step": "1:after-recovery",
+          "index": 1,
+          "path": "/sql",
+          "expected": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id IN ($2, $3) ORDER BY id FOR UPDATE",
+          "actual": "INSERT INTO transfers (id, tenant, from_account, to_account, amount, status, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)",
+          "more": 36
+        },
+        {
+          "channel": "tx",
+          "step": "1:after-recovery",
+          "index": 0,
+          "path": "/effects/0",
+          "expected": "LOCK accounts",
+          "actual": "INSERT transfers",
+          "more": 3
+        }
+      ]
+    },
+    {
+      "case": "transfer-not-found",
+      "operation": "GET /transfers/{id}",
+      "result": "pass"
+    },
+    {
+      "case": "stale-read",
+      "operation": "GET /accounts/{id}",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "sql",
+          "step": "2:transfer",
+          "index": 2,
+          "path": "/sql",
+          "expected": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id IN ($2, $3) ORDER BY id FOR UPDATE",
+          "actual": "INSERT INTO transfers (id, tenant, from_account, to_account, amount, status, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)",
+          "more": 39
+        },
+        {
+          "channel": "tx",
+          "step": "2:transfer",
+          "index": 0,
+          "path": "/effects/0",
+          "expected": "LOCK accounts",
+          "actual": "INSERT transfers",
+          "more": 3
+        }
+      ]
+    },
+    {
+      "case": "cache-tenant-isolation",
+      "operation": "GET /accounts/{id}",
+      "result": "pass"
+    },
+    {
+      "case": "commit-dropped",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "sql",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/sql",
+          "expected": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id IN ($2, $3) ORDER BY id FOR UPDATE",
+          "actual": "INSERT INTO transfers (id, tenant, from_account, to_account, amount, status, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)",
+          "more": 38
+        },
+        {
+          "channel": "tx",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/effects/0",
+          "expected": "LOCK accounts",
+          "actual": "INSERT transfers",
+          "more": 3
+        }
+      ]
+    },
+    {
+      "case": "commit-ack-lost",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "sql",
+          "step": "1:transfer",
+          "index": 1,
+          "path": "/sql",
+          "expected": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id IN ($2, $3) ORDER BY id FOR UPDATE",
+          "actual": "INSERT INTO transfers (id, tenant, from_account, to_account, amount, status, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)",
+          "more": 39
+        },
+        {
+          "channel": "tx",
+          "step": "1:transfer",
+          "index": 0,
+          "path": "/effects/0",
+          "expected": "LOCK accounts",
+          "actual": "INSERT transfers",
+          "more": 3
+        }
+      ]
+    },
+    {
+      "case": "broker-down",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "sql",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/sql",
+          "expected": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id IN ($2, $3) ORDER BY id FOR UPDATE",
+          "actual": "INSERT INTO transfers (id, tenant, from_account, to_account, amount, status, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)",
+          "more": 79
+        },
+        {
+          "channel": "tx",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/effects/0",
+          "expected": "LOCK accounts",
+          "actual": "INSERT transfers",
+          "more": 7
+        }
+      ]
+    },
+    {
+      "case": "concurrent-parallel",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "sql",
+          "step": "0:trio",
+          "index": 0,
+          "path": "/sql",
+          "expected": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id IN ($2, $3) ORDER BY id FOR UPDATE",
+          "actual": "INSERT INTO transfers (id, tenant, from_account, to_account, amount, status, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)",
+          "more": 37
+        },
+        {
+          "channel": "tx",
+          "step": "0:trio",
+          "index": 0,
+          "path": "/effects/0",
+          "expected": "LOCK accounts",
+          "actual": "INSERT transfers",
+          "more": 3
+        }
+      ]
+    },
+    {
+      "case": "concurrent-held",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:interleaved",
+          "index": 1,
+          "path": "/status",
+          "expected": 409,
+          "actual": 201,
+          "more": 9
+        },
+        {
+          "channel": "sql",
+          "step": "0:interleaved",
+          "index": 0,
+          "path": "/sql",
+          "expected": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id IN ($2, $3) ORDER BY id FOR UPDATE",
+          "actual": "INSERT INTO transfers (id, tenant, from_account, to_account, amount, status, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7)",
+          "more": 82
+        },
+        {
+          "channel": "tx",
+          "step": "0:interleaved",
+          "index": 0,
+          "path": "/effects/0",
+          "expected": "LOCK accounts",
+          "actual": "INSERT transfers",
+          "more": 8
+        },
+        {
+          "channel": "message",
+          "index": 1,
+          "path": "",
+          "expected": null,
+          "actual": {
+            "headers": [
+              [
+                "event-type",
+                "transfer.completed"
+              ],
+              [
+                "tenant",
+                "t1"
+              ]
+            ],
+            "key": "a1",
+            "partition": 2,
+            "topic": "ledger.transfers",
+            "value": {
+              "kind": "json",
+              "value": {
+                "amount": 50.00,
+                "createdAt": "2026-12-10T00:54:45.758535Z",
+                "from": "a1",
+                "tenant": "t1",
+                "to": "a2",
+                "transferId": "586d1160-25c8-4876-bb63-9ced00512b5a"
+              }
+            }
+          },
+          "note": "not in the reference"
+        },
+        {
+          "channel": "state",
+          "step": "table accounts",
+          "index": 1,
+          "path": "/row/balance",
+          "expected": "num:160",
+          "actual": "num:150",
+          "more": 33
+        },
+        {
+          "channel": "peer",
+          "step": "1:final",
+          "index": 0,
+          "path": "/rows/0/1",
+          "expected": "num:40",
+          "actual": "num:50",
+          "more": 1
+        }
+      ]
+    }
+  ]
+}

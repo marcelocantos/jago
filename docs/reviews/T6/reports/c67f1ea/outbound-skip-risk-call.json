@@ -1,0 +1,829 @@
+{
+  "tool": "jago-oracle 0.1.0",
+  "suite": "ledger",
+  "reference": "ledger-jvm (/Volumes/Storage/worktrees/jago-seed-89recm/ref)",
+  "candidate": "ledger-seed-outbound-skip-risk-call (/Volumes/Storage/worktrees/jago-seed-89recm/reports/outbound-skip-risk-call.json.recording)",
+  "result": "fail",
+  "passed": 9,
+  "failed": 15,
+  "errors": 0,
+  "cases": [
+    {
+      "case": "list-accounts",
+      "operation": "GET /accounts",
+      "result": "pass"
+    },
+    {
+      "case": "get-account",
+      "operation": "GET /accounts/{id}",
+      "result": "pass"
+    },
+    {
+      "case": "missing-tenant",
+      "operation": "GET /accounts",
+      "result": "pass"
+    },
+    {
+      "case": "unauthenticated",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "admin-forbidden",
+      "operation": "GET /admin/accounts",
+      "result": "pass"
+    },
+    {
+      "case": "admin-list",
+      "operation": "GET /admin/accounts",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-ok",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "outbound",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "",
+          "expected": {
+            "answered": 200,
+            "body": {
+              "kind": "json",
+              "value": {
+                "amount": 30.00,
+                "from": "a1",
+                "tenant": "t1",
+                "to": "a2"
+              }
+            },
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Tenant-Id": "t1"
+            },
+            "method": "POST",
+            "path": "/risk/check",
+            "query": "",
+            "step": "0:transfer",
+            "stub": "risk",
+            "unmatched": false
+          },
+          "actual": null,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "transfer-decimal",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "outbound",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "",
+          "expected": {
+            "answered": 200,
+            "body": {
+              "kind": "json",
+              "value": {
+                "amount": 12.50,
+                "from": "a2",
+                "tenant": "t1",
+                "to": "a1"
+              }
+            },
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Tenant-Id": "t1"
+            },
+            "method": "POST",
+            "path": "/risk/check",
+            "query": "",
+            "step": "0:transfer",
+            "stub": "risk",
+            "unmatched": false
+          },
+          "actual": null,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "transfer-insufficient-funds",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "outbound",
+          "step": "0:overdraw",
+          "index": 0,
+          "path": "",
+          "expected": {
+            "answered": 200,
+            "body": {
+              "kind": "json",
+              "value": {
+                "amount": 10.00,
+                "from": "a3",
+                "tenant": "t1",
+                "to": "a1"
+              }
+            },
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Tenant-Id": "t1"
+            },
+            "method": "POST",
+            "path": "/risk/check",
+            "query": "",
+            "step": "0:overdraw",
+            "stub": "risk",
+            "unmatched": false
+          },
+          "actual": null,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "transfer-exact-balance",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "outbound",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "",
+          "expected": {
+            "answered": 200,
+            "body": {
+              "kind": "json",
+              "value": {
+                "amount": 5.00,
+                "from": "a3",
+                "tenant": "t1",
+                "to": "a1"
+              }
+            },
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Tenant-Id": "t1"
+            },
+            "method": "POST",
+            "path": "/risk/check",
+            "query": "",
+            "step": "0:transfer",
+            "stub": "risk",
+            "unmatched": false
+          },
+          "actual": null,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "transfer-cross-tenant",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "outbound",
+          "step": "0:to-other-tenant",
+          "index": 0,
+          "path": "",
+          "expected": {
+            "answered": 200,
+            "body": {
+              "kind": "json",
+              "value": {
+                "amount": 10.00,
+                "from": "a1",
+                "tenant": "t1",
+                "to": "b1"
+              }
+            },
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Tenant-Id": "t1"
+            },
+            "method": "POST",
+            "path": "/risk/check",
+            "query": "",
+            "step": "0:to-other-tenant",
+            "stub": "risk",
+            "unmatched": false
+          },
+          "actual": null,
+          "more": 2,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "transfer-unknown-account",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "outbound",
+          "step": "0:unknown-to",
+          "index": 0,
+          "path": "",
+          "expected": {
+            "answered": 200,
+            "body": {
+              "kind": "json",
+              "value": {
+                "amount": 10.00,
+                "from": "a1",
+                "tenant": "t1",
+                "to": "zz"
+              }
+            },
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Tenant-Id": "t1"
+            },
+            "method": "POST",
+            "path": "/risk/check",
+            "query": "",
+            "step": "0:unknown-to",
+            "stub": "risk",
+            "unmatched": false
+          },
+          "actual": null,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "transfer-invalid",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-risk-rejected",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/status",
+          "expected": 422,
+          "actual": 201,
+          "more": 9
+        },
+        {
+          "channel": "sql",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/sql",
+          "expected": null,
+          "actual": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id IN ($2, $3) ORDER BY id FOR UPDATE",
+          "more": 11,
+          "note": "not in the reference"
+        },
+        {
+          "channel": "tx",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "",
+          "expected": null,
+          "actual": {
+            "effects": [
+              "LOCK accounts",
+              "INSERT transfers",
+              "UPDATE accounts",
+              "UPDATE accounts",
+              "INSERT entries",
+              "INSERT entries"
+            ],
+            "implicit": false,
+            "isolation": "read committed",
+            "outcome": "commit",
+            "readOnly": false,
+            "step": "0:transfer"
+          },
+          "note": "not in the reference"
+        },
+        {
+          "channel": "message",
+          "index": 0,
+          "path": "",
+          "expected": null,
+          "actual": {
+            "headers": [
+              [
+                "event-type",
+                "transfer.completed"
+              ],
+              [
+                "tenant",
+                "t1"
+              ]
+            ],
+            "key": "a1",
+            "partition": 2,
+            "topic": "ledger.transfers",
+            "value": {
+              "kind": "json",
+              "value": {
+                "amount": 30.00,
+                "createdAt": "2026-12-09T23:53:17.349110Z",
+                "from": "a1",
+                "tenant": "t1",
+                "to": "a2",
+                "transferId": "00108ce4-654a-4a6b-a22f-8622d6ffdd1a"
+              }
+            }
+          },
+          "note": "not in the reference"
+        },
+        {
+          "channel": "outbound",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "",
+          "expected": {
+            "answered": 200,
+            "body": {
+              "kind": "json",
+              "value": {
+                "amount": 30.00,
+                "from": "a1",
+                "tenant": "t1",
+                "to": "a2"
+              }
+            },
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Tenant-Id": "t1"
+            },
+            "method": "POST",
+            "path": "/risk/check",
+            "query": "",
+            "step": "0:transfer",
+            "stub": "risk",
+            "unmatched": false
+          },
+          "actual": null,
+          "note": "missing in the candidate"
+        },
+        {
+          "channel": "state",
+          "step": "table accounts",
+          "index": 1,
+          "path": "/row/balance",
+          "expected": "num:100",
+          "actual": "num:130",
+          "more": 27
+        }
+      ]
+    },
+    {
+      "case": "transfer-risk-error",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/status",
+          "expected": 502,
+          "actual": 201,
+          "more": 9
+        },
+        {
+          "channel": "sql",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "/sql",
+          "expected": null,
+          "actual": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id IN ($2, $3) ORDER BY id FOR UPDATE",
+          "more": 11,
+          "note": "not in the reference"
+        },
+        {
+          "channel": "tx",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "",
+          "expected": null,
+          "actual": {
+            "effects": [
+              "LOCK accounts",
+              "INSERT transfers",
+              "UPDATE accounts",
+              "UPDATE accounts",
+              "INSERT entries",
+              "INSERT entries"
+            ],
+            "implicit": false,
+            "isolation": "read committed",
+            "outcome": "commit",
+            "readOnly": false,
+            "step": "0:transfer"
+          },
+          "note": "not in the reference"
+        },
+        {
+          "channel": "message",
+          "index": 0,
+          "path": "",
+          "expected": null,
+          "actual": {
+            "headers": [
+              [
+                "event-type",
+                "transfer.completed"
+              ],
+              [
+                "tenant",
+                "t1"
+              ]
+            ],
+            "key": "a1",
+            "partition": 2,
+            "topic": "ledger.transfers",
+            "value": {
+              "kind": "json",
+              "value": {
+                "amount": 30.00,
+                "createdAt": "2026-12-09T23:53:24.670419Z",
+                "from": "a1",
+                "tenant": "t1",
+                "to": "a2",
+                "transferId": "62dc2c09-5d05-4890-9c6a-d389be2bcb48"
+              }
+            }
+          },
+          "note": "not in the reference"
+        },
+        {
+          "channel": "outbound",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "",
+          "expected": {
+            "answered": 503,
+            "body": {
+              "kind": "json",
+              "value": {
+                "amount": 30.00,
+                "from": "a1",
+                "tenant": "t1",
+                "to": "a2"
+              }
+            },
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Tenant-Id": "t1"
+            },
+            "method": "POST",
+            "path": "/risk/check",
+            "query": "",
+            "step": "0:transfer",
+            "stub": "risk",
+            "unmatched": false
+          },
+          "actual": null,
+          "note": "missing in the candidate"
+        },
+        {
+          "channel": "state",
+          "step": "table accounts",
+          "index": 1,
+          "path": "/row/balance",
+          "expected": "num:100",
+          "actual": "num:130",
+          "more": 27
+        }
+      ]
+    },
+    {
+      "case": "transfer-risk-unreachable",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:while-down",
+          "index": 0,
+          "path": "/status",
+          "expected": 502,
+          "actual": 201,
+          "more": 9
+        },
+        {
+          "channel": "sql",
+          "step": "0:while-down",
+          "index": 0,
+          "path": "/sql",
+          "expected": null,
+          "actual": "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id IN ($2, $3) ORDER BY id FOR UPDATE",
+          "more": 62,
+          "note": "not in the reference"
+        },
+        {
+          "channel": "tx",
+          "step": "1:after-recovery",
+          "index": 0,
+          "path": "/step",
+          "expected": "1:after-recovery",
+          "actual": "0:while-down",
+          "more": 9
+        },
+        {
+          "channel": "message",
+          "index": 0,
+          "path": "/value/value/createdAt",
+          "expected": "2026-12-09T23:27:35.136870Z",
+          "actual": "2026-12-09T23:53:30.969559Z",
+          "more": 2,
+          "note": "must equal the value generated at http/1/body/value/createdAt#0 (2026-12-09T23:53:31.925401000Z): the reference uses one value at both"
+        },
+        {
+          "channel": "outbound",
+          "step": "1:after-recovery",
+          "index": 0,
+          "path": "",
+          "expected": {
+            "answered": 200,
+            "body": {
+              "kind": "json",
+              "value": {
+                "amount": 30.00,
+                "from": "a1",
+                "tenant": "t1",
+                "to": "a2"
+              }
+            },
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Tenant-Id": "t1"
+            },
+            "method": "POST",
+            "path": "/risk/check",
+            "query": "",
+            "step": "1:after-recovery",
+            "stub": "risk",
+            "unmatched": false
+          },
+          "actual": null,
+          "note": "missing in the candidate"
+        },
+        {
+          "channel": "state",
+          "step": "table accounts",
+          "index": 1,
+          "path": "/row/balance",
+          "expected": "num:130",
+          "actual": "num:160",
+          "more": 35
+        }
+      ]
+    },
+    {
+      "case": "transfer-not-found",
+      "operation": "GET /transfers/{id}",
+      "result": "pass"
+    },
+    {
+      "case": "stale-read",
+      "operation": "GET /accounts/{id}",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "outbound",
+          "step": "2:transfer",
+          "index": 0,
+          "path": "",
+          "expected": {
+            "answered": 200,
+            "body": {
+              "kind": "json",
+              "value": {
+                "amount": 25.00,
+                "from": "a1",
+                "tenant": "t1",
+                "to": "a2"
+              }
+            },
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Tenant-Id": "t1"
+            },
+            "method": "POST",
+            "path": "/risk/check",
+            "query": "",
+            "step": "2:transfer",
+            "stub": "risk",
+            "unmatched": false
+          },
+          "actual": null,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "cache-tenant-isolation",
+      "operation": "GET /accounts/{id}",
+      "result": "pass"
+    },
+    {
+      "case": "commit-dropped",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "outbound",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "",
+          "expected": {
+            "answered": 200,
+            "body": {
+              "kind": "json",
+              "value": {
+                "amount": 30.00,
+                "from": "a1",
+                "tenant": "t1",
+                "to": "a2"
+              }
+            },
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Tenant-Id": "t1"
+            },
+            "method": "POST",
+            "path": "/risk/check",
+            "query": "",
+            "step": "0:transfer",
+            "stub": "risk",
+            "unmatched": false
+          },
+          "actual": null,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "commit-ack-lost",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "outbound",
+          "step": "1:transfer",
+          "index": 0,
+          "path": "",
+          "expected": {
+            "answered": 200,
+            "body": {
+              "kind": "json",
+              "value": {
+                "amount": 30.00,
+                "from": "a1",
+                "tenant": "t1",
+                "to": "a2"
+              }
+            },
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Tenant-Id": "t1"
+            },
+            "method": "POST",
+            "path": "/risk/check",
+            "query": "",
+            "step": "1:transfer",
+            "stub": "risk",
+            "unmatched": false
+          },
+          "actual": null,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "broker-down",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "outbound",
+          "step": "0:transfer",
+          "index": 0,
+          "path": "",
+          "expected": {
+            "answered": 200,
+            "body": {
+              "kind": "json",
+              "value": {
+                "amount": 30.00,
+                "from": "a1",
+                "tenant": "t1",
+                "to": "a2"
+              }
+            },
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Tenant-Id": "t1"
+            },
+            "method": "POST",
+            "path": "/risk/check",
+            "query": "",
+            "step": "0:transfer",
+            "stub": "risk",
+            "unmatched": false
+          },
+          "actual": null,
+          "more": 1,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "concurrent-parallel",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "outbound",
+          "step": "0:trio",
+          "index": 0,
+          "path": "",
+          "expected": {
+            "answered": 200,
+            "body": {
+              "kind": "json",
+              "value": {
+                "amount": 30.00,
+                "from": "a1",
+                "tenant": "t1",
+                "to": "a2"
+              }
+            },
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Tenant-Id": "t1"
+            },
+            "method": "POST",
+            "path": "/risk/check",
+            "query": "",
+            "step": "0:trio",
+            "stub": "risk",
+            "unmatched": false
+          },
+          "actual": null,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "concurrent-held",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "outbound",
+          "step": "0:interleaved",
+          "index": 0,
+          "path": "",
+          "expected": {
+            "answered": 200,
+            "body": {
+              "kind": "json",
+              "value": {
+                "amount": 60.00,
+                "from": "a1",
+                "tenant": "t1",
+                "to": "a2"
+              }
+            },
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Tenant-Id": "t1"
+            },
+            "method": "POST",
+            "path": "/risk/check",
+            "query": "",
+            "step": "0:interleaved",
+            "stub": "risk",
+            "unmatched": false
+          },
+          "actual": null,
+          "more": 1,
+          "note": "missing in the candidate"
+        }
+      ]
+    }
+  ]
+}

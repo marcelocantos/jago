@@ -1,0 +1,280 @@
+{
+  "tool": "jago-oracle 0.1.0",
+  "suite": "ledger",
+  "reference": "ledger-jvm (/Volumes/Storage/worktrees/jago-seed-89recm/ref)",
+  "candidate": "ledger-seed-stale-evict-before-commit (/Volumes/Storage/worktrees/jago-seed-89recm/reports/stale-evict-before-commit.json.recording)",
+  "result": "fail",
+  "passed": 21,
+  "failed": 3,
+  "errors": 0,
+  "cases": [
+    {
+      "case": "list-accounts",
+      "operation": "GET /accounts",
+      "result": "pass"
+    },
+    {
+      "case": "get-account",
+      "operation": "GET /accounts/{id}",
+      "result": "pass"
+    },
+    {
+      "case": "missing-tenant",
+      "operation": "GET /accounts",
+      "result": "pass"
+    },
+    {
+      "case": "unauthenticated",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "admin-forbidden",
+      "operation": "GET /admin/accounts",
+      "result": "pass"
+    },
+    {
+      "case": "admin-list",
+      "operation": "GET /admin/accounts",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-ok",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-decimal",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "message",
+          "index": 0,
+          "path": "",
+          "expected": {
+            "headers": [
+              [
+                "event-type",
+                "transfer.completed"
+              ],
+              [
+                "tenant",
+                "t1"
+              ]
+            ],
+            "key": "a2",
+            "partition": 0,
+            "topic": "ledger.transfers",
+            "value": {
+              "kind": "json",
+              "value": {
+                "amount": 12.50,
+                "createdAt": "2026-12-09T23:26:34.204164Z",
+                "from": "a2",
+                "tenant": "t1",
+                "to": "a1",
+                "transferId": "b1c6cbc5-81f7-40cc-9329-b4f737c457ba"
+              }
+            }
+          },
+          "actual": null,
+          "note": "missing in the candidate"
+        }
+      ]
+    },
+    {
+      "case": "transfer-insufficient-funds",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-exact-balance",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-cross-tenant",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-unknown-account",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-invalid",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-risk-rejected",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-risk-error",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-risk-unreachable",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-not-found",
+      "operation": "GET /transfers/{id}",
+      "result": "pass"
+    },
+    {
+      "case": "stale-read",
+      "operation": "GET /accounts/{id}",
+      "result": "pass"
+    },
+    {
+      "case": "cache-tenant-isolation",
+      "operation": "GET /accounts/{id}",
+      "result": "pass"
+    },
+    {
+      "case": "commit-dropped",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "commit-ack-lost",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "2:balance-cached",
+          "index": 2,
+          "path": "/body/value/balance",
+          "expected": 100.00,
+          "actual": 70.00,
+          "more": 1
+        },
+        {
+          "channel": "sql",
+          "step": "2:balance-cached",
+          "index": 8,
+          "path": "/reads",
+          "expected": 0,
+          "actual": 1,
+          "detail": {
+            "actualReads": [
+              "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id = $2"
+            ],
+            "expectedReads": null
+          }
+        }
+      ]
+    },
+    {
+      "case": "broker-down",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "concurrent-parallel",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "concurrent-held",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "http",
+          "step": "0:interleaved",
+          "index": 0,
+          "path": "/status",
+          "expected": 201,
+          "actual": 409,
+          "more": 19
+        },
+        {
+          "channel": "sql",
+          "step": "0:interleaved",
+          "index": 1,
+          "path": "/params/4",
+          "expected": "num:60",
+          "actual": "num:50",
+          "more": 7
+        },
+        {
+          "channel": "tx",
+          "step": "0:interleaved",
+          "index": 2,
+          "path": "/fired",
+          "expected": true,
+          "actual": false
+        },
+        {
+          "channel": "message",
+          "index": 0,
+          "path": "",
+          "expected": {
+            "headers": [
+              [
+                "event-type",
+                "transfer.completed"
+              ],
+              [
+                "tenant",
+                "t1"
+              ]
+            ],
+            "key": "a1",
+            "partition": 2,
+            "topic": "ledger.transfers",
+            "value": {
+              "kind": "json",
+              "value": {
+                "amount": 60.00,
+                "createdAt": "2026-12-09T23:29:03.443748Z",
+                "from": "a1",
+                "tenant": "t1",
+                "to": "a2",
+                "transferId": "81a79dbd-4b1d-46d6-9d04-a11ad7c9b010"
+              }
+            }
+          },
+          "actual": null,
+          "note": "missing in the candidate"
+        },
+        {
+          "channel": "outbound",
+          "step": "0:interleaved",
+          "index": 0,
+          "path": "/body/value/amount",
+          "expected": 60.00,
+          "actual": 50.00,
+          "more": 1
+        },
+        {
+          "channel": "state",
+          "step": "table accounts",
+          "index": 1,
+          "path": "/row/balance",
+          "expected": "num:160",
+          "actual": "num:150",
+          "more": 11
+        },
+        {
+          "channel": "peer",
+          "step": "1:final",
+          "index": 0,
+          "path": "/rows/0/1",
+          "expected": "num:40",
+          "actual": "num:50",
+          "more": 1
+        }
+      ]
+    }
+  ]
+}

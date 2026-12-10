@@ -1,0 +1,362 @@
+{
+  "tool": "jago-oracle 0.1.0",
+  "suite": "ledger",
+  "reference": "ledger-jvm (/Volumes/Storage/worktrees/jago-seed-89recm/ref)",
+  "candidate": "ledger-seed-sql-extra-read-query (/Volumes/Storage/worktrees/jago-seed-89recm/reports/sql-extra-read-query.json.recording)",
+  "result": "fail",
+  "passed": 12,
+  "failed": 12,
+  "errors": 0,
+  "cases": [
+    {
+      "case": "list-accounts",
+      "operation": "GET /accounts",
+      "result": "pass"
+    },
+    {
+      "case": "get-account",
+      "operation": "GET /accounts/{id}",
+      "result": "pass"
+    },
+    {
+      "case": "missing-tenant",
+      "operation": "GET /accounts",
+      "result": "pass"
+    },
+    {
+      "case": "unauthenticated",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "admin-forbidden",
+      "operation": "GET /admin/accounts",
+      "result": "pass"
+    },
+    {
+      "case": "admin-list",
+      "operation": "GET /admin/accounts",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-ok",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "sql",
+          "step": "0:transfer",
+          "index": 6,
+          "path": "/reads",
+          "expected": 0,
+          "actual": 1,
+          "detail": {
+            "actualReads": [
+              "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id = $2"
+            ],
+            "expectedReads": null
+          }
+        }
+      ]
+    },
+    {
+      "case": "transfer-decimal",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "sql",
+          "step": "0:transfer",
+          "index": 6,
+          "path": "/reads",
+          "expected": 0,
+          "actual": 1,
+          "detail": {
+            "actualReads": [
+              "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id = $2"
+            ],
+            "expectedReads": null
+          }
+        }
+      ]
+    },
+    {
+      "case": "transfer-insufficient-funds",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "sql",
+          "step": "0:overdraw",
+          "index": 6,
+          "path": "/reads",
+          "expected": 0,
+          "actual": 1,
+          "detail": {
+            "actualReads": [
+              "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id = $2"
+            ],
+            "expectedReads": null
+          }
+        }
+      ]
+    },
+    {
+      "case": "transfer-exact-balance",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "sql",
+          "step": "0:transfer",
+          "index": 6,
+          "path": "/reads",
+          "expected": 0,
+          "actual": 1,
+          "detail": {
+            "actualReads": [
+              "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id = $2"
+            ],
+            "expectedReads": null
+          }
+        }
+      ]
+    },
+    {
+      "case": "transfer-cross-tenant",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "sql",
+          "step": "2:own-tenant-t2",
+          "index": 10,
+          "path": "/reads",
+          "expected": 0,
+          "actual": 1,
+          "detail": {
+            "actualReads": [
+              "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id = $2"
+            ],
+            "expectedReads": null
+          }
+        }
+      ]
+    },
+    {
+      "case": "transfer-unknown-account",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-invalid",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-risk-rejected",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-risk-error",
+      "operation": "POST /transfers",
+      "result": "pass"
+    },
+    {
+      "case": "transfer-risk-unreachable",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "sql",
+          "step": "1:after-recovery",
+          "index": 7,
+          "path": "/reads",
+          "expected": 0,
+          "actual": 1,
+          "detail": {
+            "actualReads": [
+              "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id = $2"
+            ],
+            "expectedReads": null
+          }
+        }
+      ]
+    },
+    {
+      "case": "transfer-not-found",
+      "operation": "GET /transfers/{id}",
+      "result": "pass"
+    },
+    {
+      "case": "stale-read",
+      "operation": "GET /accounts/{id}",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "sql",
+          "step": "2:transfer",
+          "index": 8,
+          "path": "/reads",
+          "expected": 0,
+          "actual": 1,
+          "detail": {
+            "actualReads": [
+              "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id = $2"
+            ],
+            "expectedReads": null
+          }
+        }
+      ]
+    },
+    {
+      "case": "cache-tenant-isolation",
+      "operation": "GET /accounts/{id}",
+      "result": "pass"
+    },
+    {
+      "case": "commit-dropped",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "sql",
+          "step": "0:transfer",
+          "index": 6,
+          "path": "/reads",
+          "expected": 0,
+          "actual": 1,
+          "detail": {
+            "actualReads": [
+              "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id = $2"
+            ],
+            "expectedReads": null
+          }
+        }
+      ]
+    },
+    {
+      "case": "commit-ack-lost",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "sql",
+          "step": "1:transfer",
+          "index": 7,
+          "path": "/reads",
+          "expected": 0,
+          "actual": 1,
+          "detail": {
+            "actualReads": [
+              "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id = $2"
+            ],
+            "expectedReads": null
+          }
+        }
+      ]
+    },
+    {
+      "case": "broker-down",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "sql",
+          "step": "0:transfer",
+          "index": 6,
+          "path": "/reads",
+          "expected": 0,
+          "actual": 1,
+          "more": 1,
+          "detail": {
+            "actualReads": [
+              "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id = $2"
+            ],
+            "expectedReads": null
+          }
+        }
+      ]
+    },
+    {
+      "case": "concurrent-parallel",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "sql",
+          "step": "0:trio",
+          "index": 6,
+          "path": "/reads",
+          "expected": 1,
+          "actual": 2,
+          "detail": {
+            "actualReads": [
+              "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id = $2",
+              "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id = $2"
+            ],
+            "expectedReads": [
+              "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id = $2"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "concurrent-held",
+      "operation": "POST /transfers",
+      "result": "fail",
+      "differences": [
+        {
+          "channel": "sql",
+          "step": "0:interleaved",
+          "index": 12,
+          "path": "/reads",
+          "expected": 0,
+          "actual": 2,
+          "detail": {
+            "actualReads": [
+              "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id = $2",
+              "SELECT id, tenant, owner, balance, updated_at FROM accounts WHERE tenant = $1 AND id = $2"
+            ],
+            "expectedReads": null
+          }
+        },
+        {
+          "channel": "message",
+          "index": 0,
+          "path": "",
+          "expected": {
+            "headers": [
+              [
+                "event-type",
+                "transfer.completed"
+              ],
+              [
+                "tenant",
+                "t1"
+              ]
+            ],
+            "key": "a1",
+            "partition": 2,
+            "topic": "ledger.transfers",
+            "value": {
+              "kind": "json",
+              "value": {
+                "amount": 60.00,
+                "createdAt": "2026-12-09T23:29:03.443748Z",
+                "from": "a1",
+                "tenant": "t1",
+                "to": "a2",
+                "transferId": "81a79dbd-4b1d-46d6-9d04-a11ad7c9b010"
+              }
+            }
+          },
+          "actual": null,
+          "note": "missing in the candidate"
+        }
+      ]
+    }
+  ]
+}

@@ -31,3 +31,23 @@ javap -c -cp "$(scratch-root)/jago-review-security-rec/boot-4.0/install/adv-reco
 
 # 6. Run rt/web seam test
 GOWORK=off go test -v ./rt/web/webjava -run TestSecuritySeam
+
+# --- Addendum: Reitti pilot fitness & Spring Boot 4.1.2 (Spring Security 7.1.2) ---
+
+# Clone reitti read-only at pinned revision (corpus/corpus.yaml) under scratch-root
+git clone --depth 1 https://github.com/dedicatedcode/reitti "$(scratch-root)/jago-review-security-reitti"
+git -C "$(scratch-root)/jago-review-security-reitti" fetch --depth 1 origin c34a69913b2e7567ae0e74980b986c40a59503a1
+git -C "$(scratch-root)/jago-review-security-reitti" checkout --detach c34a69913b2e7567ae0e74980b986c40a59503a1
+
+# Record 20 non-JDBC maker recorder configurations on Spring Boot 4.1.2 (Spring Security 7.1.2) into scratch
+SCRATCH="$(scratch-root)/jago-review-security-boot41"
+GRADLE_USER_HOME="$SCRATCH/gradle-home" GOWORK=off go run ./rt/security/testdata/recorder/driver \
+  -boot 4.1.2 -dir "$SCRATCH/testdata" -scratch "$SCRATCH/work" \
+  -profiles anonymous,basic,basic-noerror,chains,chains-default,cors,csrf-cookie,csrf-session,default,default-user,extra,handlers,headers,method,no-entry-point,options,sessions,stateless,token,userdetails
+
+# Record reitti-shaped configuration (adv-reitti, 52 exchanges) + adv-encoders (848 cases) on Boot 4.0.2, 4.1.2, 4.2.0
+GRADLE_USER_HOME="$(scratch-root)/jago-review-security-rec/gradle-home" GOWORK=off go run ./docs/reviews/rt-security/go/record -boot 4.0.2 -profiles adv-reitti -skip-encoders
+GRADLE_USER_HOME="$(scratch-root)/jago-review-security-rec/gradle-home" GOWORK=off go run ./docs/reviews/rt-security/go/record -boot 4.1.2 -profiles adv-reitti
+GRADLE_USER_HOME="$(scratch-root)/jago-review-security-rec/gradle-home" GOWORK=off go run ./docs/reviews/rt-security/go/record -boot 4.2.0 -profiles adv-reitti
+GRADLE_USER_HOME="$(scratch-root)/jago-review-security-rec/gradle-home" GOWORK=off go run ./docs/reviews/rt-security/go/record -boot 4.1.2 -profiles adv-encoders
+GRADLE_USER_HOME="$(scratch-root)/jago-review-security-rec/gradle-home" GOWORK=off go run ./docs/reviews/rt-security/go/record -boot 4.2.0 -profiles adv-encoders

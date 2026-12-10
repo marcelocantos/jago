@@ -1,0 +1,2256 @@
+{
+ "recorded": {
+  "configuration": "adv-reitti",
+  "spring-boot": "4.1.2",
+  "spring-security-config": "7.1.2",
+  "spring-security-crypto": "7.1.2",
+  "spring-security-web": "7.1.2",
+  "spring-webmvc": "7.0.10",
+  "tomcat-embed-core": "11.0.27"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "adv-reitti.txt:7",
+    "method": "GET",
+    "path": "/"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Location": [
+      "http://recorder.test/setup"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/",
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:9",
+    "method": "GET",
+    "path": "/api/v1/visits"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Location": [
+      "http://recorder.test/setup"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/",
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:11",
+    "method": "GET",
+    "path": "/login"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Location": [
+      "http://recorder.test/setup"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/",
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:13",
+    "method": "GET",
+    "path": "/css/app.css"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Disposition": [
+      "inline;filename=f.txt"
+     ],
+     "Content-Length": [
+      "134"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/",
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /css/app.css name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:15",
+    "method": "GET",
+    "path": "/actuator/health"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "138"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/",
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /actuator/health name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:18",
+    "flow": "setup-flow",
+    "method": "GET",
+    "path": "/setup",
+    "captures": [
+     {
+      "name": "xsrf",
+      "source": "cookie:XSRF-TOKEN"
+     }
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "128"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/",
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /setup name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:22",
+    "flow": "setup-flow",
+    "method": "POST",
+    "path": "/setup/complete"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Location": [
+      "http://recorder.test/setup"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:25",
+    "flow": "setup-flow",
+    "method": "POST",
+    "path": "/setup/complete",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body": "_csrf=${xsrf}",
+    "hasBody": true
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "15"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "setup-completed"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:31",
+    "method": "GET",
+    "path": "/"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Location": [
+      "http://recorder.test/login"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/",
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/",
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly; SameSite=Lax"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:33",
+    "method": "GET",
+    "path": "/settings/users",
+    "headers": [
+     [
+      "HX-Request",
+      "true"
+     ]
+    ]
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Hx-Redirect": [
+      "/login"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/",
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/",
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly; SameSite=Lax"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:36",
+    "method": "GET",
+    "path": "/api/v1/visits"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/",
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/",
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly; SameSite=Lax"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/api/v1/visits\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:38",
+    "method": "GET",
+    "path": "/api/v1/tiles/1"
+   },
+   "response": {
+    "status": 401,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/",
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/",
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly; SameSite=Lax"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/api/v1/tiles/1\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:41",
+    "method": "POST",
+    "path": "/api/v1/reitti-integration/notify/ping"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "161"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/",
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "POST /api/v1/reitti-integration/notify/ping name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:45",
+    "flow": "admin-form-flow",
+    "method": "GET",
+    "path": "/login",
+    "captures": [
+     {
+      "name": "xsrf1",
+      "source": "cookie:XSRF-TOKEN"
+     }
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "128"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/",
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /login name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:49",
+    "flow": "admin-form-flow",
+    "method": "POST",
+    "path": "/login",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body": "username=admin&password=adminpw",
+    "hasBody": true
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/login\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:54",
+    "flow": "admin-form-flow",
+    "method": "POST",
+    "path": "/login",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body": "username=admin&password=wrong&_csrf=${xsrf1}",
+    "hasBody": true
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Location": [
+      "http://recorder.test/login?error"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly; SameSite=Lax"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:59",
+    "flow": "admin-form-flow",
+    "method": "POST",
+    "path": "/login",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body": "username=admin&password=adminpw&_csrf=${xsrf1}",
+    "hasBody": true
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Location": [
+      "http://recorder.test/"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly; SameSite=Lax",
+      "XSRF-TOKEN=; Expires=Thu, 01 Jan 1970 00:00:10 GMT; Path=/"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:64",
+    "flow": "admin-form-flow",
+    "method": "GET",
+    "path": "/",
+    "captures": [
+     {
+      "name": "xsrf2",
+      "source": "cookie:XSRF-TOKEN"
+     }
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "133"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/",
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET / name=admin type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[FACTOR_PASSWORD, ROLE_ADMIN]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:67",
+    "flow": "admin-form-flow",
+    "method": "GET",
+    "path": "/settings/logging/level"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "155"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /settings/logging/level name=admin type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[FACTOR_PASSWORD, ROLE_ADMIN]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:69",
+    "flow": "admin-form-flow",
+    "method": "GET",
+    "path": "/settings/users"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "147"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /settings/users name=admin type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[FACTOR_PASSWORD, ROLE_ADMIN]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:72",
+    "flow": "admin-form-flow",
+    "method": "POST",
+    "path": "/settings/users"
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/settings/users\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:75",
+    "flow": "admin-form-flow",
+    "method": "POST",
+    "path": "/settings/users",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body": "_csrf=${xsrf2}&name=test",
+    "hasBody": true
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "148"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "POST /settings/users name=admin type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[FACTOR_PASSWORD, ROLE_ADMIN]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:80",
+    "flow": "admin-form-flow",
+    "method": "POST",
+    "path": "/settings/users",
+    "headers": [
+     [
+      "X-XSRF-TOKEN",
+      "${xsrf2}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "148"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "POST /settings/users name=admin type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[FACTOR_PASSWORD, ROLE_ADMIN]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:84",
+    "flow": "admin-form-flow",
+    "method": "POST",
+    "path": "/logout"
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/logout\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:87",
+    "flow": "admin-form-flow",
+    "method": "POST",
+    "path": "/logout",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body": "_csrf=${xsrf2}",
+    "hasBody": true
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Location": [
+      "http://recorder.test/login?logout"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "JSESSIONID=; Expires=Thu, 01 Jan 1970 00:00:10 GMT; Path=/; SameSite=Lax",
+      "remember-me=; Expires=Thu, 01 Jan 1970 00:00:10 GMT; Path=/",
+      "XSRF-TOKEN=; Expires=Thu, 01 Jan 1970 00:00:10 GMT; Path=/",
+      "XSRF-TOKEN=; Expires=Thu, 01 Jan 1970 00:00:10 GMT; Path=/"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:92",
+    "flow": "admin-form-flow",
+    "method": "GET",
+    "path": "/"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Location": [
+      "http://recorder.test/login"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/",
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/",
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly; SameSite=Lax"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:97",
+    "flow": "user-form-flow",
+    "method": "GET",
+    "path": "/login",
+    "captures": [
+     {
+      "name": "uxsrf",
+      "source": "cookie:XSRF-TOKEN"
+     }
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "128"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/",
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /login name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:100",
+    "flow": "user-form-flow",
+    "method": "POST",
+    "path": "/login",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body": "username=user&password=userpw&_csrf=${uxsrf}",
+    "hasBody": true
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Location": [
+      "http://recorder.test/"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=; Expires=Thu, 01 Jan 1970 00:00:10 GMT; Path=/",
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly; SameSite=Lax"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:104",
+    "flow": "user-form-flow",
+    "method": "GET",
+    "path": "/",
+    "captures": [
+     {
+      "name": "uxsrf2",
+      "source": "cookie:XSRF-TOKEN"
+     }
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "131"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/",
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET / name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:107",
+    "flow": "user-form-flow",
+    "method": "GET",
+    "path": "/settings/users"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "145"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /settings/users name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:109",
+    "flow": "user-form-flow",
+    "method": "GET",
+    "path": "/settings/logging/level"
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/settings/logging/level\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:111",
+    "flow": "user-form-flow",
+    "method": "GET",
+    "path": "/api/v1/visits/today"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "150"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /api/v1/visits/today name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:113",
+    "flow": "user-form-flow",
+    "method": "POST",
+    "path": "/memories/42",
+    "headers": [
+     [
+      "X-XSRF-TOKEN",
+      "${uxsrf2}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "143"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "POST /memories/42 name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:116",
+    "flow": "user-form-flow",
+    "method": "DELETE",
+    "path": "/memories/42",
+    "headers": [
+     [
+      "X-XSRF-TOKEN",
+      "${uxsrf2}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "145"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "DELETE /memories/42 name=user type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[FACTOR_PASSWORD, ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:122",
+    "flow": "live-flow",
+    "method": "GET",
+    "path": "/login",
+    "captures": [
+     {
+      "name": "lxsrf",
+      "source": "cookie:XSRF-TOKEN"
+     }
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "128"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/",
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /login name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:125",
+    "flow": "live-flow",
+    "method": "POST",
+    "path": "/login",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body": "username=live&password=livepw&_csrf=${lxsrf}",
+    "hasBody": true
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Location": [
+      "http://recorder.test/"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=; Expires=Thu, 01 Jan 1970 00:00:10 GMT; Path=/",
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly; SameSite=Lax"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:129",
+    "flow": "live-flow",
+    "method": "GET",
+    "path": "/"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "136"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/",
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET / name=live type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[FACTOR_PASSWORD, ROLE_ONLY_LIVE]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:131",
+    "flow": "live-flow",
+    "method": "GET",
+    "path": "/api/v1/visits/today"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "155"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /api/v1/visits/today name=live type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[FACTOR_PASSWORD, ROLE_ONLY_LIVE]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:133",
+    "flow": "live-flow",
+    "method": "GET",
+    "path": "/settings/users"
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/settings/users\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:135",
+    "flow": "live-flow",
+    "method": "GET",
+    "path": "/memories/42"
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/memories/42\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:139",
+    "flow": "memview-flow",
+    "method": "GET",
+    "path": "/login",
+    "captures": [
+     {
+      "name": "mxsrf",
+      "source": "cookie:XSRF-TOKEN"
+     }
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "128"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/",
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /login name=anonymousUser type=AnonymousAuthenticationToken authenticated=true principal=String authorities=[ROLE_ANONYMOUS]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:142",
+    "flow": "memview-flow",
+    "method": "POST",
+    "path": "/login",
+    "headers": [
+     [
+      "Content-Type",
+      "application/x-www-form-urlencoded"
+     ]
+    ],
+    "body": "username=memview&password=mempw&_csrf=${mxsrf}",
+    "hasBody": true
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Location": [
+      "http://recorder.test/"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=; Expires=Thu, 01 Jan 1970 00:00:10 GMT; Path=/",
+      "JSESSIONID=\u003csession-id\u003e; Path=/; HttpOnly; SameSite=Lax"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:146",
+    "flow": "memview-flow",
+    "method": "GET",
+    "path": "/",
+    "captures": [
+     {
+      "name": "mxsrf2",
+      "source": "cookie:XSRF-TOKEN"
+     }
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/",
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:149",
+    "flow": "memview-flow",
+    "method": "GET",
+    "path": "/memories/42"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "157"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /memories/42 name=memview type=UsernamePasswordAuthenticationToken authenticated=true principal=User authorities=[FACTOR_PASSWORD, ROLE_MEMORY_VIEW_ONLY]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:151",
+    "flow": "memview-flow",
+    "method": "POST",
+    "path": "/memories/42",
+    "headers": [
+     [
+      "X-XSRF-TOKEN",
+      "${mxsrf2}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/memories/42\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:154",
+    "flow": "memview-flow",
+    "method": "DELETE",
+    "path": "/memories/42",
+    "headers": [
+     [
+      "X-XSRF-TOKEN",
+      "${mxsrf2}"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/memories/42\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:159",
+    "method": "GET",
+    "path": "/api/v1/visits/today",
+    "headers": [
+     [
+      "X-API-Token",
+      "valid-api-token"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "140"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/",
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "GET /api/v1/visits/today name=tokenuser type=UsernamePasswordAuthenticationToken authenticated=true principal=String authorities=[ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:162",
+    "method": "POST",
+    "path": "/api/v1/tiles/1",
+    "headers": [
+     [
+      "X-API-Token",
+      "valid-api-token"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "136"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/",
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "POST /api/v1/tiles/1 name=tokenuser type=UsernamePasswordAuthenticationToken authenticated=true principal=String authorities=[ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:165",
+    "method": "POST",
+    "path": "/api/v1/tiles/1",
+    "headers": [
+     [
+      "Authorization",
+      "Bearer valid-bearer-token"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "136"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/",
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "POST /api/v1/tiles/1 name=tokenuser type=UsernamePasswordAuthenticationToken authenticated=true principal=String authorities=[ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:168",
+    "method": "POST",
+    "path": "/api/v1/tiles/1?token=valid-url-token"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "134"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/",
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "POST /api/v1/tiles/1 name=urluser type=UsernamePasswordAuthenticationToken authenticated=true principal=String authorities=[ROLE_USER]"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:171",
+    "method": "POST",
+    "path": "/settings/users?token=valid-url-token"
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/settings/users\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "adv-reitti.txt:174",
+    "method": "OPTIONS",
+    "path": "/api/v1/visits/today",
+    "headers": [
+     [
+      "X-API-Token",
+      "valid-api-token"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Allow": [
+      "GET,HEAD,POST,PUT,PATCH,DELETE,OPTIONS"
+     ],
+     "Cache-Control": [
+      "no-cache, no-store, max-age=0, must-revalidate"
+     ],
+     "Content-Length": [
+      "0"
+     ],
+     "Expires": [
+      "0"
+     ],
+     "Pragma": [
+      "no-cache"
+     ],
+     "Set-Cookie": [
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/",
+      "XSRF-TOKEN=\u003cuuid\u003e; Path=/"
+     ],
+     "X-Content-Type-Options": [
+      "nosniff"
+     ],
+     "X-Frame-Options": [
+      "DENY"
+     ],
+     "X-Xss-Protection": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  }
+ ]
+}

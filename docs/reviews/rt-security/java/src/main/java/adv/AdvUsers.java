@@ -7,7 +7,7 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 
 @Configuration
-@Profile("!adv-jdbc")
+@Profile("!adv-jdbc & !adv-reitti")
 public class AdvUsers {
     @Bean
     public InMemoryUserDetailsManager userDetailsService() {

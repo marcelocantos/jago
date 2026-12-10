@@ -76,9 +76,8 @@ def run(name):
         try:
             stage = "clone"
             with log.open("wb") as output:
-                command(["git", "clone", "--quiet", "--no-checkout", service["repo"], str(src)],
+                command(["git", "clone", "--quiet", "--filter=blob:none", "--revision", pin, service["repo"], str(src)],
                         stdout=output, stderr=sp.STDOUT, timeout=900)
-                command(["git", "-C", src, "checkout", "--quiet", "--detach", pin], stdout=output, stderr=sp.STDOUT)
                 assert command(["git","-C",src,"rev-parse","HEAD"],capture_output=True,text=True).stdout.strip()==pin
             stages[stage] = "PASS"
             cwd = src / recipe["subdir"]
@@ -87,6 +86,7 @@ def run(name):
             for port in desired:
                 port_for(port)
             stage = "build"
+            print("Pinned clone verified. Starting cold build.", flush=True)
             with log.open("wb") as output:
                 command(["/bin/bash", "-e", "-c", shell_script(recipe["build"])], cwd=cwd,
                         stdout=output, stderr=sp.STDOUT, timeout=3600)
@@ -167,8 +167,8 @@ def run(name):
                 stage="ready"
             stages[stage]="FAIL"
             lines = log.read_text(errors="replace").splitlines() if log.exists() else []
-            errors = [l for l in lines if re.search(r'\[ERROR\]|fatal:|error during connect|Error response from daemon|Exception in thread|Caused by:|^ERROR|^FAILURE:|Could not|not found|timed out|failed to',l,re.I)]
-            error = (errors[0] if errors else str(exc))[:500].replace(str(task),"<scratch>")
+            errors = [l for l in lines if not l.startswith(("[INFO]", "Downloading", "Downloaded")) and re.search(r'\[ERROR\]|fatal:|error during connect|Error response from daemon|Exception in thread|Caused by:|^ERROR|^FAILURE:|Could not|not found|timed out|failed to',l,re.I)]
+            error = (errors[0] if errors else (lines[-1] if lines and stage in ("build","clone") else str(exc)))[:500].replace(str(task),"<scratch>")
             if service["held_out"]:
                 # Keep the operation, runtime logs, credentials, and paths sealed.
                 error = re.sub(r'https?://\S+', '<dependency URL>',error)

@@ -81,6 +81,8 @@ var methodCases = map[string]security.MethodRuleArgs{
 	"falseLiteral":          {PreAuthorize: "false"},
 	"beanOwns":              {PreAuthorize: "@guard.owns(authentication, #name)"},
 	"beanLong":              {PreAuthorize: "isAuthenticated() and @guard.longName(#name)"},
+	"strLt":                 {PreAuthorize: "authentication.name < 'm'"},
+	"strGe":                 {PreAuthorize: "#name >= authentication.name"},
 	"secured":               {Secured: []string{"ROLE_ADMIN"}},
 	"securedAny":            {Secured: []string{"ROLE_STAFF", "ROLE_ADMIN"}},
 	"postOwner":             {PostAuthorize: "returnObject.owner == authentication.name"},

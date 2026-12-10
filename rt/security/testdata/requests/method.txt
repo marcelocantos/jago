@@ -681,3 +681,21 @@ Authorization: ${basic:user:wrong}
 
 GET /m/permit
 Authorization: ${basic:user:wrong}
+
+# Comparisons of strings.
+GET /m/strLt
+
+GET /m/strLt
+Authorization: ${basic:user:password}
+
+GET /m/strLt
+Authorization: ${basic:admin:admin}
+
+GET /m/strGe?a=staff
+Authorization: ${basic:user:password}
+
+GET /m/strGe?a=zed
+Authorization: ${basic:user:password}
+
+GET /m/strGe?a=user
+Authorization: ${basic:user:password}

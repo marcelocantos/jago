@@ -95,6 +95,13 @@ func (a *api) handle(th *java.Thread, request security.HttpServletRequest, respo
 	case get && (path == "/public/cached" || oneSegment(path, "/cached")):
 		response.SetHeader("Cache-Control", "max-age=60")
 		text("cached")
+	case get && (path == "/public/principal" || oneSegment(path, "/principal")):
+		// @AuthenticationPrincipal UserDetails user
+		name := "none"
+		if user, ok := security.AuthenticationPrincipal(th).(security.UserDetails); ok {
+			name = user.GetUsername()
+		}
+		text("principal " + name)
 	case get && path == "/public/throw/denied":
 		panic(java.New1((*security.AccessDeniedException).InitM, "denied by the application"))
 	case get && path == "/public/throw/auth":

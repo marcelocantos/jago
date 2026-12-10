@@ -51,6 +51,8 @@ public class SecuredService {
     @PreAuthorize("false") public String falseLiteral() { return "ok"; }
     @PreAuthorize("@guard.owns(authentication, #name)") public String beanOwns(String name) { return "ok"; }
     @PreAuthorize("isAuthenticated() and @guard.longName(#name)") public String beanLong(String name) { return "ok"; }
+    @PreAuthorize("authentication.name < 'm'") public String strLt() { return "ok"; }
+    @PreAuthorize("#name >= authentication.name") public String strGe(String name) { return "ok"; }
     @Secured("ROLE_ADMIN") public String secured() { return "ok"; }
     @Secured({ "ROLE_STAFF", "ROLE_ADMIN" }) public String securedAny() { return "ok"; }
     @PostAuthorize("returnObject.owner == authentication.name") public Doc postOwner(String owner) { return new Doc(owner, 1); }

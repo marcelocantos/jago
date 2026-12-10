@@ -88,6 +88,12 @@ public class Api {
         return ResponseEntity.ok().cacheControl(CacheControl.maxAge(java.time.Duration.ofSeconds(60))).body("cached");
     }
 
+    /** A handler parameter resolved from the security context. */
+    @GetMapping({ "/public/principal", "/{p}/principal" })
+    public String principal(@org.springframework.security.core.annotation.AuthenticationPrincipal org.springframework.security.core.userdetails.UserDetails user) {
+        return "principal " + (user == null ? "none" : user.getUsername());
+    }
+
     @GetMapping("/public/throw/denied")
     public String throwDenied() {
         throw new AccessDeniedException("denied by the application");
@@ -149,6 +155,8 @@ public class Api {
         case "falseLiteral": return secured.falseLiteral();
         case "beanOwns": return secured.beanOwns(a);
         case "beanLong": return secured.beanLong(a);
+        case "strLt": return secured.strLt();
+        case "strGe": return secured.strGe(a);
         case "secured": return secured.secured();
         case "securedAny": return secured.securedAny();
         case "postOwner": return secured.postOwner(a).getOwner();

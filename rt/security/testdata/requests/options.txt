@@ -1,0 +1,144 @@
+# Options the other configurations did not reach.
+
+# /a: the chain is chosen by a lambda; CSRF only when the application's matcher says so.
+GET /a/x
+
+GET /a/x
+Authorization: ${basic:user:password}
+
+POST /a/open/x
+
+POST /a/open/x
+X-Protect: 1
+
+GET /a/open/x
+X-Protect: 1
+
+== a-token
+GET /a/csrf
+@ capture masked=json:token
+
+POST /a/open/x
+X-Protect: 1
+X-TOK: ${masked}
+
+POST /a/open/x?tok=${masked}
+X-Protect: 1
+
+POST /a/open/x
+X-Protect: 1
+X-XSRF-TOKEN: ${masked}
+==
+
+GET /a/x
+X-Tea: 1
+
+GET /a/x
+X-Tea: 1
+Authorization: ${basic:user:wrong}
+
+GET /a/open/x
+X-Forwarded-Proto: https
+
+GET /a/principal
+Authorization: ${basic:user:password}
+
+GET /a/open/principal
+
+# /b: logout by matcher, with a handler, keeping session and authentication; the chain's own users.
+GET /b/x
+Authorization: ${basic:local:pw}
+
+GET /b/x
+Authorization: ${basic:user:password}
+
+GET /b/bye
+
+POST /b/bye
+Authorization: ${basic:local:pw}
+
+GET /b/sub/b/bye
+Authorization: ${basic:local:pw}
+
+GET /b/logout
+Authorization: ${basic:local:pw}
+
+== b-session-kept
+GET /b/session/create
+Authorization: ${basic:local:pw}
+
+GET /b/bye
+
+GET /b/session/create
+Authorization: ${basic:local:pw}
+==
+
+# /c: the session token repository under other names.
+POST /c/x
+
+== c-token
+GET /c/csrf
+@ capture masked=json:token
+
+POST /c/x
+X-C: ${masked}
+
+POST /c/x?c=${masked}
+
+POST /c/x
+X-CSRF-TOKEN: ${masked}
+
+POST /c/x?_csrf=${masked}
+==
+
+# /d: a manager of the chain's own that does not hide an unknown user.
+GET /d/x
+
+GET /d/x
+Authorization: ${basic:user:password}
+
+GET /d/x
+Authorization: ${basic:nobody:x}
+
+GET /d/x
+Authorization: ${basic:user:wrong}
+
+GET /d/x
+Authorization: ${basic:local:pw}
+
+# /e: a provider of the chain's own in front of the global manager.
+GET /e/x
+Authorization: ${basic:local:pw}
+
+GET /e/x
+Authorization: ${basic:user:password}
+
+GET /e/x
+Authorization: ${basic:nobody:x}
+
+GET /e/x
+Authorization: ${basic:local:wrong}
+
+GET /e/x
+Authorization: ${basic:locked:locked}
+
+# /f: ignored paths get no filters at all.
+GET /f/x
+
+GET /f/ignored/x
+
+GET /f/ignored/x
+Authorization: ${basic:user:wrong}
+
+GET /f/ignored
+
+GET /f/ignoredx
+
+GET /f/ignored//x
+
+# A header value the firewall refuses when it is read.
+GET /f/x
+Authorization: Basic 
+
+GET /f/ignored/x
+Authorization: Basic 

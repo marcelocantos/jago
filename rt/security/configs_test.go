@@ -41,6 +41,8 @@ type configuration struct {
 	// noMessage is server.error.include-message=never.
 	noMessage      bool
 	forwardHeaders bool
+	// ignoring are the patterns of the WebSecurityCustomizer's web.ignoring().
+	ignoring []string
 }
 
 func csrfOff(c *security.CsrfConfigurer)          { c.Disable() }
@@ -294,6 +296,92 @@ var configurations = map[string]configuration{
 			AuthorizeHttpRequests(func(auth *az) { auth.AnyRequest().Authenticated() }).
 			HttpBasic(basicDefaults)
 		return []sfc{a.Build(), b.Build(), c.Build(), d.Build(), e.Build()}
+	}},
+	"options": {forwardHeaders: false, ignoring: []string{"/f/ignored/**"}, chains: func(w *world) []sfc {
+		local := func() *security.InMemoryUserDetailsManager {
+			return security.NewInMemoryUserDetailsManager([]security.UserDetails{
+				security.UserWithUsername("local").Password("{noop}pw").Roles([]string{"LOCAL"}).Build(),
+			})
+		}
+		hasHeader := func(name string) security.RequestMatcher {
+			return security.RequestMatcherFunc(func(r security.HttpServletRequest) bool { return r.GetHeader(name) != java.NullString })
+		}
+		tokens := security.NewCookieCsrfTokenRepository()
+		tokens.SetCookieName("TOK")
+		tokens.SetHeaderName("X-TOK")
+		tokens.SetParameterName("tok")
+		tokens.SetCookiePath("/a")
+		a := w.config.HttpSecurity()
+		a.SecurityMatcherOf(security.RequestMatcherFunc(func(r security.HttpServletRequest) bool {
+			return java.StringStartsWith(r.GetRequestURI(), "/a/")
+		})).
+			Csrf(func(c *security.CsrfConfigurer) {
+				c.CsrfTokenRepository(tokens).RequireCsrfProtectionMatcher(hasHeader("X-Protect"))
+			}).
+			ExceptionHandling(func(ex *security.ExceptionHandlingConfigurer) {
+				ex.DefaultAuthenticationEntryPointFor(security.NewHttpStatusEntryPoint(int32(418)), hasHeader("X-Tea"))
+			}).
+			Headers(func(h *security.HeadersConfigurer) {
+				h.HttpStrictTransportSecurity(func(s *security.HstsConfig) { s.Preload(true) }).
+					CrossOriginOpenerPolicy(func(p *security.CrossOriginPolicyConfig) { p.Policy("SAME_ORIGIN") }).
+					CrossOriginEmbedderPolicy(func(p *security.CrossOriginPolicyConfig) { p.Policy("REQUIRE_CORP") }).
+					CrossOriginResourcePolicy(func(p *security.CrossOriginPolicyConfig) { p.Policy("SAME_SITE") })
+			}).
+			Anonymous(func(an *security.AnonymousConfigurer) { an.Key("a-key") }).
+			AuthorizeHttpRequests(func(auth *az) {
+				auth.RequestMatchers([]string{"/a/open/**", "/a/csrf"}).PermitAll().AnyRequest().Authenticated()
+			}).
+			HttpBasic(basicDefaults)
+		b := w.config.HttpSecurity()
+		b.SecurityMatcher([]string{"/b/**"}).
+			Csrf(csrfOff).
+			UserDetailsService(local()).
+			Logout(func(l *security.LogoutConfigurer) {
+				l.LogoutRequestMatcher(security.RequestMatcherFunc(func(r security.HttpServletRequest) bool {
+					return java.StringEndsWith(r.GetRequestURI(), "/b/bye")
+				})).
+					AddLogoutHandler(security.LogoutHandlerFunc(func(th *java.Thread, request security.HttpServletRequest, response security.HttpServletResponse, authentication security.Authentication) {
+						name := "nobody"
+						if authentication != nil {
+							name = authentication.GetName()
+						}
+						response.AddHeader("X-Logout", name)
+					})).
+					InvalidateHttpSession(false).
+					ClearAuthentication(false)
+			}).
+			AuthorizeHttpRequests(func(auth *az) {
+				auth.RequestMatchers([]string{"/b/open/**"}).PermitAll().AnyRequest().Authenticated()
+			}).
+			HttpBasic(basicDefaults)
+		sessionTokens := security.NewHttpSessionCsrfTokenRepository()
+		sessionTokens.SetHeaderName("X-C")
+		sessionTokens.SetParameterName("c")
+		sessionTokens.SetSessionAttributeName("CTOK")
+		c := w.config.HttpSecurity()
+		c.SecurityMatcher([]string{"/c/**"}).
+			Csrf(func(cs *security.CsrfConfigurer) { cs.CsrfTokenRepository(sessionTokens) }).
+			AuthorizeHttpRequests(func(auth *az) { auth.AnyRequest().PermitAll() })
+		provider := security.NewDaoAuthenticationProvider(w.users)
+		provider.SetHideUserNotFoundExceptions(false)
+		d := w.config.HttpSecurity()
+		d.SecurityMatcher([]string{"/d/**"}).
+			Csrf(csrfOff).
+			AuthenticationManager(security.NewProviderManager([]security.AuthenticationProvider{provider}, nil)).
+			AuthorizeHttpRequests(func(auth *az) { auth.AnyRequest().Authenticated() }).
+			HttpBasic(func(basic *security.HttpBasicConfigurer) { basic.AuthenticationEntryPoint(&jsonEntryPoint{label: "d"}) })
+		e := w.config.HttpSecurity()
+		e.SecurityMatcher([]string{"/e/**"}).
+			Csrf(csrfOff).
+			AuthenticationProvider(security.NewDaoAuthenticationProvider(local())).
+			AuthorizeHttpRequests(func(auth *az) { auth.AnyRequest().Authenticated() }).
+			HttpBasic(func(basic *security.HttpBasicConfigurer) { basic.AuthenticationEntryPoint(&jsonEntryPoint{label: "e"}) })
+		f := w.config.HttpSecurity()
+		f.SecurityMatcher([]string{"/f/**"}).
+			Csrf(csrfOff).
+			AuthorizeHttpRequests(func(auth *az) { auth.AnyRequest().Authenticated() }).
+			HttpBasic(basicDefaults)
+		return []sfc{a.Build(), b.Build(), c.Build(), d.Build(), e.Build(), f.Build()}
 	}},
 	"chains":         {chains: func(w *world) []sfc { return chainsConfig(w, false) }},
 	"chains-default": {chains: func(w *world) []sfc { return chainsConfig(w, true) }},
@@ -586,7 +674,15 @@ func buildChains(name string, line bootLine) (container *sectest.Container, chai
 		return nil, nil, err
 	}
 	chains = c.chains(w)
-	proxy, err := security.NewFilterChainProxy(&security.FilterChainProxyArgs{Chains: chains})
+	var ignoring []security.RequestMatcher
+	for _, pattern := range c.ignoring {
+		m, err := security.NewPathPatternMatcher("", pattern)
+		if err != nil {
+			return nil, nil, err
+		}
+		ignoring = append(ignoring, m)
+	}
+	proxy, err := security.NewFilterChainProxy(&security.FilterChainProxyArgs{Chains: chains, Ignoring: ignoring})
 	if err != nil {
 		return nil, nil, err
 	}

@@ -20,9 +20,12 @@ type Statement struct {
 	java.Object
 	con *Connection
 	st  *pgwire.Statement
-	// results of the last execute.
-	results []*pgwire.Result
-	closed  bool
+	// results of the last execution; current is the first as a result
+	// set, updateCount the first as an update count (-1 for none).
+	results     []*pgwire.Result
+	current     *ResultSet
+	updateCount int32
+	closed      bool
 	// open are result sets reading through a cursor.
 	open []*ResultSet
 }
@@ -95,42 +98,65 @@ func (s *Statement) resultSet(r *pgwire.Result) *ResultSet {
 // ExecuteUpdate is executeUpdate(sql).
 func (s *Statement) ExecuteUpdate(sql string) int32 {
 	requireNoEscapes(sql)
+	s.closeForNextExecution()
 	n, err := s.st.ExecuteUpdate(s.con.ctx, sql)
 	check(err)
+	s.updateCount = int32(n)
 	return int32(n)
+}
+
+// closeForNextExecution is PgStatement.closeForNextExecution: what
+// getResultSet and getUpdateCount report belongs to one execution, and
+// is gone when the next starts, whether or not it succeeds.
+func (s *Statement) closeForNextExecution() {
+	s.results, s.current, s.updateCount = nil, nil, -1
 }
 
 // ExecuteQuery is executeQuery(sql).
 func (s *Statement) ExecuteQuery(sql string) *ResultSet {
 	requireNoEscapes(sql)
+	s.closeForNextExecution()
 	r, err := s.st.ExecuteQuery(s.con.ctx, sql)
 	check(err)
-	return s.resultSet(r)
+	s.current = s.resultSet(r)
+	return s.current
 }
 
 // Execute is execute(sql): whether the first result is a row set.
 func (s *Statement) Execute(sql string) bool {
 	requireNoEscapes(sql)
+	s.closeForNextExecution()
 	results, err := s.st.Execute(s.con.ctx, sql)
 	check(err)
+	s.setResults(results)
+	return s.current != nil
+}
+
+// setResults keeps an execution's results for getResultSet and
+// getUpdateCount: the first, as a result set or an update count.
+func (s *Statement) setResults(results []*pgwire.Result) {
 	s.results = results
-	return len(results) > 0 && results[0].HasRows()
-}
-
-// GetResultSet is getResultSet after Execute.
-func (s *Statement) GetResultSet() *ResultSet {
-	if len(s.results) == 0 || !s.results[0].HasRows() {
-		return nil
+	if len(results) == 0 {
+		return
 	}
-	return s.resultSet(s.results[0])
+	if results[0].HasRows() {
+		s.current = s.resultSet(results[0])
+	} else {
+		s.updateCount = int32(results[0].Count)
+	}
 }
 
-// GetUpdateCount is getUpdateCount after Execute.
+// GetResultSet is getResultSet: the current result as a result set,
+// the same object each time, or null.
+func (s *Statement) GetResultSet() *ResultSet { return s.current }
+
+// GetUpdateCount is getUpdateCount: the current result's update count,
+// or -1 when it is a result set or there is none.
 func (s *Statement) GetUpdateCount() int32 {
-	if len(s.results) == 0 || s.results[0].HasRows() {
+	if s.current != nil {
 		return -1
 	}
-	return int32(s.results[0].Count)
+	return s.updateCount
 }
 
 // AddBatch is addBatch(sql).
@@ -141,6 +167,7 @@ func (s *Statement) AddBatch(sql string) {
 
 // ExecuteBatch is executeBatch.
 func (s *Statement) ExecuteBatch() []int32 {
+	s.closeForNextExecution()
 	counts, err := s.st.ExecuteBatch(s.con.ctx)
 	check(err)
 	return counts
@@ -833,24 +860,29 @@ func (p *PreparedStatement) SetObjectType(index int32, x any, sqlType int32) {
 
 // ExecuteUpdate is executeUpdate().
 func (p *PreparedStatement) ExecuteUpdate() int32 {
+	p.closeForNextExecution()
 	n, err := p.st.ExecuteUpdate(p.con.ctx, "")
 	check(err)
+	p.updateCount = int32(n)
 	return int32(n)
 }
 
 // ExecuteQuery is executeQuery().
 func (p *PreparedStatement) ExecuteQuery() *ResultSet {
+	p.closeForNextExecution()
 	r, err := p.st.ExecuteQuery(p.con.ctx, "")
 	check(err)
-	return p.resultSet(r)
+	p.current = p.resultSet(r)
+	return p.current
 }
 
 // Execute is execute().
 func (p *PreparedStatement) Execute() bool {
+	p.closeForNextExecution()
 	results, err := p.st.Execute(p.con.ctx, "")
 	check(err)
-	p.results = results
-	return len(results) > 0 && results[0].HasRows()
+	p.setResults(results)
+	return p.current != nil
 }
 
 // AddBatch is addBatch().

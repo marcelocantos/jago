@@ -48,9 +48,11 @@ type Session interface {
 // Statement is a java.sql.Statement or PreparedStatement on pgjdbc:
 // the parsed text, the parameters set so far and the batch.
 type Statement struct {
-	session  Session
-	natives  []Native
-	prepared bool
+	// SuppressBegin: see SetSuppressBegin.
+	SuppressBegin bool
+	session       Session
+	natives       []Native
+	prepared      bool
 	// sql is the original text, for messages.
 	sql    string
 	params []Param
@@ -210,7 +212,19 @@ func (st *Statement) bind(params []Param) []Bound {
 	return out
 }
 
+// SuppressBegin is QUERY_SUPPRESS_BEGIN for every execution of this
+// statement: no BEGIN is sent even outside auto-commit
+// (PgConnection.execSQLQuery's statements).
+func (st *Statement) SetSuppressBegin(on bool) { st.SuppressBegin = on }
+
+// closeForNextExecution is PgStatement.closeForNextExecution, which
+// every execution (executeInternal, executeBatch) calls before anything
+// that can return early: the previous execution's generated keys are
+// gone even if this one fails or has nothing to send.
+func (st *Statement) closeForNextExecution() { st.keys = nil }
+
 func (st *Statement) run(ctx context.Context, sql string, flags ExecFlags) ([]*Result, *SQLError) {
+	st.closeForNextExecution()
 	var queries []Bound
 	var query *CachedQuery
 	if st.prepared {
@@ -233,7 +247,7 @@ func (st *Statement) run(ctx context.Context, sql string, flags ExecFlags) ([]*R
 	st.limits(queries)
 	var results []*Result
 	var failure *SQLError
-	ex := &Exec{Queries: queries, SuppressBegin: st.session.AutoCommit(), Query: query, Flags: flags}
+	ex := &Exec{Queries: queries, SuppressBegin: st.session.AutoCommit() || st.SuppressBegin, Query: query, Flags: flags}
 	st.timed(func() { results, failure = st.session.Execute(ctx, ex) })
 	return results, failure
 }
@@ -246,7 +260,6 @@ func (st *Statement) ExecuteUpdate(ctx context.Context, sql string) (int64, *SQL
 	if err != nil {
 		return 0, err
 	}
-	st.keys = nil
 	if st.wantKeys {
 		// Rows from the appended RETURNING are the generated keys.
 		for _, r := range results {
@@ -286,9 +299,19 @@ func (st *Statement) ExecuteQuery(ctx context.Context, sql string) (*Result, *SQ
 	return results[0], nil
 }
 
-// Execute is execute: every result, in order.
+// Execute is execute: every result, in order. For a statement that
+// returns generated keys the first result is the keys
+// (PgStatement.executeInternal: generatedKeys = currentResult, result =
+// its next), and the rest are returned.
 func (st *Statement) Execute(ctx context.Context, sql string) ([]*Result, *SQLError) {
-	return st.run(ctx, sql, ExecFlags{})
+	results, err := st.run(ctx, sql, ExecFlags{})
+	if err != nil || !st.wantKeys {
+		return results, err
+	}
+	if len(results) > 0 {
+		st.keys, results = results[0], results[1:]
+	}
+	return results, nil
 }
 
 // GeneratedKeys is getGeneratedKeys after ExecuteUpdate.
@@ -352,6 +375,9 @@ func literal(natives []Native, params []Param) string {
 // entry that changed a row (GeneratedKeys); a batch that does not
 // asks for no rows, so an entry that returns rows counts 0.
 func (st *Statement) ExecuteBatch(ctx context.Context) ([]int32, *SQLError) {
+	// Before the empty-batch return (jdbc/audit-key-reuse: an empty
+	// batch after a keyed one has no keys).
+	st.closeForNextExecution()
 	b := &BatchExec{SuppressBegin: st.session.AutoCommit()}
 	var literals []string
 	if st.prepared {

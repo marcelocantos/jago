@@ -442,6 +442,24 @@ var interruptedExceptionClass = jdkClass("java.lang.InterruptedException", KindC
 func (e *InterruptedException) As_InterruptedException() *InterruptedException { return e }
 func (e *InterruptedException) Class_() *Class                                 { return interruptedExceptionClass }
 
+type IllegalMonitorStateException struct{ RuntimeException }
+
+var illegalMonitorStateExceptionClass = jdkClass("java.lang.IllegalMonitorStateException", KindClass)
+
+func (e *IllegalMonitorStateException) As_IllegalMonitorStateException() *IllegalMonitorStateException {
+	return e
+}
+func (e *IllegalMonitorStateException) Class_() *Class { return illegalMonitorStateExceptionClass }
+
+type IllegalThreadStateException struct{ IllegalArgumentException }
+
+var illegalThreadStateExceptionClass = jdkClass("java.lang.IllegalThreadStateException", KindClass)
+
+func (e *IllegalThreadStateException) As_IllegalThreadStateException() *IllegalThreadStateException {
+	return e
+}
+func (e *IllegalThreadStateException) Class_() *Class { return illegalThreadStateExceptionClass }
+
 type CloneNotSupportedException struct{ Exception }
 
 var cloneNotSupportedExceptionClass = jdkClass("java.lang.CloneNotSupportedException", KindClass)
@@ -721,22 +739,29 @@ func Close(closeFn func()) {
 // does: an uncaught throwable is reported on standard error and the
 // process exits with status 1.
 func RunMain(main func()) {
-	defer Flush()
-	defer func() {
-		r := recover()
-		if r == nil {
-			return
-		}
-		t := Caught(r)
-		if t == nil {
+	status := func() (status int) {
+		defer func() {
+			r := recover()
+			if r == nil {
+				return
+			}
+			t := Caught(r)
 			Flush()
-			panic(r)
-		}
-		Flush()
-		w := bufio.NewWriter(os.Stderr)
-		writeTrace(w, t, "Exception in thread \"main\" ")
-		w.Flush()
-		os.Exit(1)
+			if t == nil {
+				panic(r)
+			}
+			w := bufio.NewWriter(os.Stderr)
+			writeTrace(w, t, "Exception in thread \"main\" ")
+			w.Flush()
+			status = 1
+		}()
+		main()
+		return 0
 	}()
-	main()
+	// The JVM ends when the last thread that is not a daemon has.
+	liveWait()
+	Flush()
+	if status != 0 {
+		os.Exit(status)
+	}
 }

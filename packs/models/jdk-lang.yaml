@@ -31,6 +31,10 @@ types:
       "equals(Ljava/lang/Object;)Z": {go: "java.Equals($recv, $0)"}
       "hashCode()I": {go: "java.HashCode($recv)"}
       "getClass()Ljava/lang/Class;": {go: "java.GetClass($recv)"}
+      "wait()V": {go: "java.Wait($th, $recv)", thread: true}
+      "wait(J)V": {go: "java.WaitMillis($th, $recv, $0)", thread: true}
+      "notify()V": {go: "java.Notify($th, $recv)", thread: true}
+      "notifyAll()V": {go: "java.NotifyAll($th, $recv)", thread: true}
 
   java/lang/Record:
     go: any
@@ -542,7 +546,22 @@ types:
 
   java/lang/Thread:
     go: "*java.Thread"
+    embed: java.Thread
     members:
+      "<init>()V": {go: Init0}
+      "<init>(Ljava/lang/Runnable;)V": {go: InitR}
+      "<init>(Ljava/lang/Runnable;Ljava/lang/String;)V": {go: InitRN}
+      "<init>(Ljava/lang/String;)V": {go: InitN}
+      "start()V": {go: Start}
+      "run()V": {go: Run}
+      "join()V": {go: "$recv.Join($th)", thread: true}
+      "join(J)V": {go: "$recv.JoinMillis($th, $0)", thread: true}
+      "isAlive()Z": {go: IsAlive}
+      "setDaemon(Z)V": {go: SetDaemon}
+      "isDaemon()Z": {go: IsDaemon}
+      "yield()V": {go: "java.ThreadYield()"}
+      "onSpinWait()V": {go: "java.ThreadOnSpinWait()"}
+      "holdsLock(Ljava/lang/Object;)Z": {go: "java.HoldsLock($th, $0)", thread: true}
       "currentThread()Ljava/lang/Thread;": {go: "$th", thread: true}
       "interrupted()Z": {go: "$th.Interrupted()", thread: true}
       "sleep(J)V": {go: "java.ThreadSleep($th, $0)", thread: true}
@@ -598,6 +617,8 @@ types:
   java/lang/ArrayStoreException: {go: java.Throwable, embed: java.ArrayStoreException, supers: [java/lang/RuntimeException], members: *throwable_msg}
   java/lang/NumberFormatException: {go: java.Throwable, embed: java.NumberFormatException, supers: [java/lang/IllegalArgumentException], members: *throwable_msg}
   java/lang/InterruptedException: {go: java.Throwable, embed: java.InterruptedException, supers: [java/lang/Exception], members: *throwable_msg}
+  java/lang/IllegalMonitorStateException: {go: java.Throwable, embed: java.IllegalMonitorStateException, supers: [java/lang/RuntimeException], members: *throwable_msg}
+  java/lang/IllegalThreadStateException: {go: java.Throwable, embed: java.IllegalThreadStateException, supers: [java/lang/IllegalArgumentException], members: *throwable_msg}
   java/lang/CloneNotSupportedException: {go: java.Throwable, embed: java.CloneNotSupportedException, supers: [java/lang/Exception], members: *throwable_msg}
   java/lang/StackOverflowError: {go: java.Throwable, embed: java.StackOverflowError, supers: [java/lang/Error], members: *throwable_msg}
   java/lang/LinkageError:

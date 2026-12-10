@@ -341,6 +341,16 @@ func (f *fn) staticRef(fi *fieldInfo) string {
 func (f *fn) fieldRef(n *frontend.Node, qual *frontend.Node) (string, *jtype) {
 	tr := f.tr
 	s := n.Sym
+	// An assignment target is wanted as a Go lvalue; any other use of
+	// a volatile field is a read through java.VGet.
+	raw := f.rawField
+	f.rawField = false
+	volatile := func(fi *fieldInfo, code string) string {
+		if fi.volatile && !raw {
+			return "java.VGet(&" + code + ")"
+		}
+		return code
+	}
 	owner := tr.classes[s.Owner]
 	if owner == nil {
 		return f.modelField(n, qual)
@@ -363,7 +373,7 @@ func (f *fn) fieldRef(n *frontend.Node, qual *frontend.Node) (string, *jtype) {
 	}
 	if fi.static {
 		f.callees[methodKey(owner.name, "<clinit>", "()V")] = true
-		return f.staticRef(fi), fi.typ
+		return volatile(fi, f.staticRef(fi)), fi.typ
 	}
 	var recv string
 	switch {
@@ -381,7 +391,7 @@ func (f *fn) fieldRef(n *frontend.Node, qual *frontend.Node) (string, *jtype) {
 		}
 		recv = f.nonNull(code, ownerT, qual, `Cannot read field "`+s.Name+`"`)
 	}
-	return recv + "." + fi.goName, fi.typ
+	return volatile(fi, recv+"."+fi.goName), fi.typ
 }
 
 func isSuperName(n *frontend.Node) bool {
@@ -781,6 +791,43 @@ type lvalue struct {
 	// evaluated once, and how to build the Go lvalue from them.
 	parts []lvPart
 	build func(names []string) string
+	// vol marks a volatile field: loads and stores go through
+	// java.VGet and java.VSet.
+	vol bool
+}
+
+// load reads the Go lvalue target of lv.
+func (lv lvalue) load(target string) string {
+	if lv.vol {
+		return "java.VGet(&" + target + ")"
+	}
+	return target
+}
+
+// store writes value to the Go lvalue target of lv.
+func (lv lvalue) store(target, value string) string {
+	if lv.vol {
+		return "java.VSet(&" + target + ", " + value + ")"
+	}
+	return target + " = " + value
+}
+
+// rawFieldRef is fieldRef for an assignment target.
+func (f *fn) rawFieldRef(n, qual *frontend.Node) (string, *jtype, bool) {
+	f.rawField = true
+	code, t := f.fieldRef(n, qual)
+	f.rawField = false
+	vol := false
+	if s := n.Sym; s != nil {
+		if owner := f.tr.classes[s.Owner]; owner != nil {
+			for _, x := range owner.fields {
+				if x.name == s.Name && x.volatile {
+					vol = true
+				}
+			}
+		}
+	}
+	return code, t, vol
 }
 
 type lvPart struct {
@@ -802,8 +849,8 @@ func (f *fn) lvalueOf(n *frontend.Node, store bool) lvalue {
 			code, t := f.localRef(n)
 			return lvalue{typ: t, simple: true, code: code}
 		}
-		code, t := f.fieldRef(n, nil)
-		return lvalue{typ: t, simple: true, code: code}
+		code, t, vol := f.rawFieldRef(n, nil)
+		return lvalue{typ: t, simple: true, code: code, vol: vol}
 	case "MEMBER_SELECT":
 		s := n.Sym
 		qual := n.Child("expression")
@@ -816,8 +863,8 @@ func (f *fn) lvalueOf(n *frontend.Node, store bool) lvalue {
 			return lvalue{typ: f.nodeType(n), simple: true, code: "_"}
 		}
 		if s.Static || isThisName(qual) || isSuperName(qual) || (qual.Kind == "MEMBER_SELECT" && qual.Str("identifier") == "this") {
-			code, t := f.fieldRef(n, qual)
-			return lvalue{typ: t, simple: true, code: code}
+			code, t, vol := f.rawFieldRef(n, qual)
+			return lvalue{typ: t, simple: true, code: code, vol: vol}
 		}
 		var fi *fieldInfo
 		for _, x := range owner.fields {
@@ -842,7 +889,7 @@ func (f *fn) lvalueOf(n *frontend.Node, store bool) lvalue {
 			msg += " because " + cause + " is null"
 		}
 		never := f.neverNull(qual)
-		return lvalue{typ: fi.typ, parts: []lvPart{{code, qual}}, build: func(names []string) string {
+		return lvalue{typ: fi.typ, vol: fi.volatile, parts: []lvPart{{code, qual}}, build: func(names []string) string {
 			if never {
 				return names[0] + "." + fi.goName
 			}
@@ -939,13 +986,13 @@ func (f *fn) assignStmt(n *frontend.Node) string {
 	lv := f.lvalueOf(v, true)
 	rhs := f.exprAs(e, lv.typ)
 	if lv.simple || f.effectFree(e) {
-		return lv.direct() + " = " + rhs
+		return lv.store(lv.direct(), rhs)
 	}
 	// The target's parts are evaluated before the right-hand side, and
 	// the null and bounds checks happen after it.
 	pre, target := f.bind(lv)
 	x := f.temp("v")
-	return "{ " + pre + x + " := " + rhs + "; " + target + " = " + x + " }"
+	return "{ " + pre + x + " := " + rhs + "; " + lv.store(target, x) + " }"
 }
 
 // assignExpr is an assignment whose value is used.
@@ -956,7 +1003,7 @@ func (f *fn) assignExpr(n *frontend.Node) string {
 	g := f.goT(lv.typ, n)
 	pre, target := f.bind(lv)
 	x := f.temp("v")
-	return "func() " + g + " { " + pre + x + " := " + rhs + "; " + target + " = " + x + "; return " + x + " }()"
+	return "func() " + g + " { " + pre + x + " := " + rhs + "; " + lv.store(target, x) + "; return " + x + " }()"
 }
 
 var compoundOps = map[string]string{
@@ -1060,16 +1107,16 @@ func (f *fn) compoundAssign(n *frontend.Node, value bool) string {
 	v, e := n.Child("variable"), n.Child("expression")
 	lv := f.lvalueOf(v, false)
 	g := f.goT(lv.typ, n)
-	if lv.simple && f.effectFree(e) && !value {
+	if lv.simple && f.effectFree(e) && !value && !lv.vol {
 		return lv.code + " = " + f.applyOp(n, kind, lv.code, lv.typ, e)
 	}
 	pre, target := f.bind(lv)
-	old := f.temp("o")
-	body := pre + old + " := " + target + "; " + target + " = " + f.applyOp(n, kind, old, lv.typ, e)
+	old, res := f.temp("o"), f.temp("v")
+	body := pre + old + " := " + lv.load(target) + "; " + res + " := " + f.applyOp(n, kind, old, lv.typ, e) + "; " + lv.store(target, res)
 	if !value {
 		return "{ " + body + " }"
 	}
-	return "func() " + g + " { " + body + "; return " + target + " }()"
+	return "func() " + g + " { " + body + "; return " + res + " }()"
 }
 
 // incDec translates ++ and --. value says whether the result is used.
@@ -1086,7 +1133,7 @@ func (f *fn) incDec(n *frontend.Node, value bool) string {
 		f.unsupported(n, "expression", "++/-- on "+lv.typ.String())
 		return "nil"
 	}
-	if lv.typ.isPrim() && !value {
+	if lv.typ.isPrim() && !value && !lv.vol {
 		return lv.direct() + op + op
 	}
 	step := func(cur string) string {
@@ -1095,14 +1142,14 @@ func (f *fn) incDec(n *frontend.Node, value bool) string {
 		return f.conv("("+f.conv(cur, lv.typ, prim(p), false, n)+" "+op+" "+one+")", prim(p), lv.typ, false, n)
 	}
 	pre, target := f.bind(lv)
-	old := f.temp("o")
-	body := pre + old + " := " + target + "; " + target + " = " + step(old)
+	old, res := f.temp("o"), f.temp("v")
+	body := pre + old + " := " + lv.load(target) + "; " + res + " := " + step(old) + "; " + lv.store(target, res)
 	if !value {
 		return "{ " + body + " }"
 	}
 	g := f.goT(lv.typ, n)
 	if prefix {
-		return "func() " + g + " { " + body + "; return " + target + " }()"
+		return "func() " + g + " { " + body + "; return " + res + " }()"
 	}
 	return "func() " + g + " { " + body + "; return " + old + " }()"
 }

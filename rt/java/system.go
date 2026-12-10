@@ -201,7 +201,9 @@ func SystemGetPropertyDefault(name, def string) string {
 // Thread is the logical-thread token (docs/design/encoding.md): what
 // Java binds to the current thread. Translated code that can observe
 // thread-bound state takes one as its first parameter. A token belongs
-// to one goroutine at a time.
+// to one goroutine at a time. It is also java.lang.Thread: a thread
+// the program starts is a goroutine running with its own token
+// (thread.go).
 type Thread struct {
 	Object
 	ctx         context.Context
@@ -209,6 +211,17 @@ type Thread struct {
 	interrupted atomic.Bool
 	name        string
 	id          int64
+
+	// running marks a token made for a goroutine that already runs
+	// (main, a request): such a thread is alive without being started.
+	running bool
+	// For threads the program creates.
+	target  Runnable
+	daemon  bool
+	imu     sync.Mutex // guards started, done and wake
+	started bool
+	done    chan struct{} // closed when run() has returned
+	wake    chan struct{} // closed by interrupt()
 }
 
 var threadSeq atomic.Int64
@@ -216,12 +229,17 @@ var threadSeq atomic.Int64
 // NewThread creates the token for a new logical thread. ctx carries
 // request cancellation, which is separate from thread identity.
 func NewThread(ctx context.Context, name string) *Thread {
+	t := &Thread{running: true}
+	t.SetSelf(t)
+	t.init(ctx, name)
+	return t
+}
+
+func (t *Thread) init(ctx context.Context, name string) {
 	if ctx == nil {
 		ctx = context.Background()
 	}
-	t := &Thread{ctx: ctx, slots: map[any]any{}, name: name, id: threadSeq.Add(1)}
-	t.SetSelf(t)
-	return t
+	t.ctx, t.slots, t.name, t.id = ctx, map[any]any{}, name, threadSeq.Add(1)
 }
 
 // Context returns the request's context.
@@ -251,13 +269,10 @@ func (t *Thread) Remove(key any) { delete(t.slots, key) }
 func (t *Thread) GetName() string { return t.name }
 
 // SetName is Thread.setName.
-func (t *Thread) SetName(name string) { t.name = name }
+func (t *Thread) SetName(name string) { t.name = argString(name) }
 
 // GetId is Thread.getId.
 func (t *Thread) GetId() int64 { return t.id }
-
-// Interrupt is Thread.interrupt.
-func (t *Thread) Interrupt() { t.interrupted.Store(true) }
 
 // IsInterrupted is Thread.isInterrupted.
 func (t *Thread) IsInterrupted() bool { return t.interrupted.Load() }
@@ -279,6 +294,9 @@ func ThreadSleep(t *Thread, millis int64) {
 	defer timer.Stop()
 	select {
 	case <-timer.C:
+	case <-t.wakeCh():
+		t.interrupted.Store(false)
+		panic(New1((*InterruptedException).InitM, "sleep interrupted"))
 	case <-t.ctx.Done():
 		panic(New1((*InterruptedException).InitM, "sleep interrupted"))
 	}

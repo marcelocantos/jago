@@ -61,6 +61,9 @@ func (tr *translator) scanUse(roots ...*frontend.Node) *bodyUse {
 				visit(s)
 			case "NEW_CLASS", "MEMBER_REFERENCE":
 				visit(n.Sym)
+			case "SYNCHRONIZED":
+				// Entering a monitor is by thread identity.
+				u.modelThread = true
 			case "LAMBDA_EXPRESSION":
 				// A lambda for an application functional interface is a
 				// call site of that interface's method as far as the
@@ -155,6 +158,9 @@ func (tr *translator) threads() {
 				}
 			}
 			uses[m] = tr.scanUse(roots...)
+			if flagsOf(m.tree)["synchronized"] {
+				uses[m].modelThread = true
+			}
 			methods = append(methods, m)
 		}
 	}

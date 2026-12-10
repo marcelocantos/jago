@@ -21,6 +21,7 @@ package java
 import (
 	"reflect"
 	"sync/atomic"
+	"unsafe"
 )
 
 // Object is embedded, by value, at the root of every class. It holds
@@ -29,6 +30,9 @@ import (
 type Object struct {
 	self any
 	hash int32
+	// mon is the object's monitor (*Monitor), created when the object
+	// is first synchronized on. It is read and set atomically.
+	mon unsafe.Pointer
 }
 
 // SetSelf records the most-derived object. Constructors call it once,
@@ -565,3 +569,14 @@ func RequireNonNullMsg(x any, message string) any {
 type NotTranslated struct{ What string }
 
 func (n *NotTranslated) Error() string { return "jago: not translated: " + n.What }
+
+// AsPtr applies as to a non-null x: the view of an object as an
+// embeddable runtime class it extends (java.lang.Thread), null staying
+// null.
+func AsPtr[I comparable, T any](x I, as func(I) *T) *T {
+	var zero I
+	if x == zero {
+		return nil
+	}
+	return as(x)
+}

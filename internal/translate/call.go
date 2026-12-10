@@ -1168,7 +1168,10 @@ func (f *fn) newModel(c *call) (string, *jtype) {
 		init := "(*" + mt.Embed + ")." + mm.Go
 		code := "java.New" + strconv.Itoa(len(args)) + "(" + strings.Join(append([]string{init}, args...), ", ") + ")"
 		ownerT := &jtype{k: 'L', name: s.Owner, args: t.args}
-		return tr.goType(ownerT) + "(" + code + ")", ownerT
+		if g := tr.goType(ownerT); g != "*"+mt.Embed {
+			code = g + "(" + code + ")"
+		}
+		return code, ownerT
 	}
 	ownerT := &jtype{k: 'L', name: s.Owner, args: t.args}
 	return f.expand(mm.Go, mm.Thread, "", args, c, ownerT), ownerT
@@ -1361,9 +1364,17 @@ func (f *fn) lambda(n *frontend.Node) (string, *jtype) {
 	f.pushScope()
 	defer f.popScope()
 	var ps []string
-	if sig.thread {
+	// A lambda whose functional interface does not pass the token runs
+	// with the token of whichever thread calls it: the one bound to
+	// the goroutine, or failing that its creator's.
+	curTh := ""
+	switch {
+	case sig.thread:
 		ps = append(ps, "th *java.Thread")
 		f.th = "th"
+	case f.th != "":
+		curTh = f.temp("th")
+		f.th = curTh
 	}
 	var prologue strings.Builder
 	params := n.Children("parameters")
@@ -1397,6 +1408,9 @@ func (f *fn) lambda(n *frontend.Node) (string, *jtype) {
 	}
 	f.frames = f.frames[:len(f.frames)-1]
 	f.th = savedTh
+	if curTh != "" && usesName(body, curTh) {
+		prologue.WriteString(curTh + " := java.Cur(" + savedTh + ")\n")
+	}
 	head := "func(" + strings.Join(ps, ", ") + ") " + tr.goType(sig.result) + " {\n"
 	return sig.wrap(head + f.frameDecls(fr) + prologue.String() + body + "}"), t
 }
@@ -1420,6 +1434,9 @@ func (f *fn) memberRef(n *frontend.Node) (string, *jtype) {
 	if sig.thread {
 		ps = append(ps, "th *java.Thread")
 		f.th = "th"
+	} else if f.th != "" {
+		// As for a lambda: the running thread's token.
+		f.th = "java.Cur(" + savedTh + ")"
 	}
 	args := make([]arg, len(sig.params))
 	for i, p := range sig.params {
@@ -1531,4 +1548,19 @@ func (f *fn) memberRef(n *frontend.Node) (string, *jtype) {
 func (f *fn) resultStatic(s *frontend.Symbol) *jtype {
 	_, r := descTypes(s.Desc)
 	return r
+}
+
+// usesName reports whether code mentions the identifier name.
+func usesName(code, name string) bool {
+	for i := 0; ; {
+		j := strings.Index(code[i:], name)
+		if j < 0 {
+			return false
+		}
+		end := i + j + len(name)
+		if end >= len(code) || !(code[end] == '_' || code[end] >= '0' && code[end] <= '9' || code[end] >= 'a' && code[end] <= 'z' || code[end] >= 'A' && code[end] <= 'Z') {
+			return true
+		}
+		i = end
+	}
 }

@@ -358,7 +358,9 @@ func (tr *translator) methodFn(m *methodInfo) *fn {
 	case m.thread() || (m.isCtor && c.capTh):
 		f.th = "th"
 	case c.capTh && !m.static:
-		f.th = "this.th_"
+		// The token the object was created with, or the running
+		// thread's when the object has been handed to another.
+		f.th = "java.Cur(this.th_)"
 	}
 	return f
 }
@@ -437,9 +439,9 @@ func (tr *translator) emitMethod(m *methodInfo) string {
 	}
 	if m.forward != "" && (!m.virtual || m.root) {
 		if m.thread() {
-			tr.diag(Diagnostic{File: c.javaPath(), Line: lineOf(m), Class: c.name, Method: key, Kind: "thread-token",
-				Message: m.name + m.desc + " overrides a runtime method that is called without the thread token, but its body needs one"})
-			tr.failed[key] = true
+			// The runtime calls this without a token: the method runs
+			// with the one bound to the goroutine.
+			b.WriteString(recv + m.forward + "(" + strings.Join(decl[1:], ", ") + ")" + tr.resultGo(m) + " {\n" + ret + "this." + m.goName + "(" + strings.Join(append([]string{"java.CurrentThread()"}, names[1:]...), ", ") + ")\n}\n\n")
 		} else {
 			b.WriteString(recv + m.forward + sig + " {\n" + ret + "this." + m.goName + call + "\n}\n\n")
 		}
@@ -478,11 +480,18 @@ func (tr *translator) translateBody(f *fn, m *methodInfo) string {
 	fr := &frame{result: m.result}
 	f.frames = []*frame{fr}
 	f.mutated = mutatedLocals(body)
-	fl := flagsOf(m.tree)
-	if fl["synchronized"] {
-		f.unsupported(m.tree, "synchronized", "a synchronized method (monitors are not implemented)")
-	}
 	var pre strings.Builder
+	if flagsOf(m.tree)["synchronized"] {
+		// The method holds the monitor of this, or of the class object
+		// when it is static, for the whole body.
+		lock := "this"
+		if m.static {
+			lock = m.class.goName + "_class"
+		}
+		th := f.thArg(m.tree)
+		mon := f.temp("mon")
+		pre.WriteString(mon + " := java.MonitorEnter(" + th + ", " + lock + ", \"\")\ndefer " + mon + ".Exit(" + th + ")\n")
+	}
 	for _, p := range m.tree.Children("parameters") {
 		if l := f.locals[p.Sym.ID]; l != nil {
 			f.goT(l.typ, p)

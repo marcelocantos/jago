@@ -179,8 +179,7 @@ func (f *fn) stmt(n *frontend.Node) string {
 		// the condition nor the detail is evaluated.
 		return ""
 	case "SYNCHRONIZED":
-		f.unsupported(n, "synchronized", "a synchronized block (monitors are not implemented)")
-		return ""
+		return f.synchronized(n)
 	}
 	f.unsupported(n, "statement", n.Kind)
 	return ""
@@ -924,12 +923,42 @@ func (f *fn) try(n *frontend.Node) string {
 	f.popScope()
 	b.WriteString("return 0\n}()")
 	f.popTarget()
-	if len(t.order) == 0 {
-		return b.String() + "\n"
+	return f.reissue(t, b.String())
+}
+
+// synchronized translates a synchronized block: the monitor is
+// entered before the block and left by a deferred call, so every way
+// out of the block (a jump, an exception) releases it.
+func (f *fn) synchronized(n *frontend.Node) string {
+	e := n.Child("expression")
+	for e.Kind == "PARENTHESIZED" {
+		e = e.Child("expression")
 	}
-	// Re-issue the jumps that left the closure.
+	lock := f.exprAs(e, tObject)
+	msg := "Cannot enter synchronized block"
+	if cause := f.nullCause(e); cause != "" {
+		msg += " because " + cause + " is null"
+	}
+	th := f.thArg(n)
+	mon := f.temp("mon")
+	t := f.pushTarget("try")
+	t.named = f.temp("fl")
+	var b strings.Builder
+	b.WriteString("func() (" + t.named + " int) {\ndefer " + mon + ".Exit(" + th + ")\n")
+	b.WriteString(f.blockBody(n.Child("block")))
+	b.WriteString("return 0\n}()")
+	f.popTarget()
+	return f.hoist(e) + mon + " := java.MonitorEnter(" + th + ", " + lock + ", " + lit(msg) + ")\n" + f.reissue(t, b.String())
+}
+
+// reissue follows a closure that stands for a block (a try, a
+// synchronized block) with the jumps that left it.
+func (f *fn) reissue(t *target, closure string) string {
+	if len(t.order) == 0 {
+		return closure + "\n"
+	}
 	fl := f.temp("flow")
-	out := fl + " := " + b.String() + "\n"
+	out := fl + " := " + closure + "\n"
 	for _, code := range t.order {
 		fo := t.flows[code]
 		value := ""

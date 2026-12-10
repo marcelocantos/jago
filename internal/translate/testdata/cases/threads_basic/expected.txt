@@ -1,0 +1,12 @@
+main true false true
+false worker-0
+20000 49990000 false
+already started: null
+lambda-thread anon-thread/true main
+42 21 true
+after failing: false
+interrupted: sleep interrupted false
+true true false
+main interrupted: sleep interrupted
+main done
+late thread done

@@ -65,6 +65,9 @@ type fieldInfo struct {
 	final  bool
 	tree   *frontend.Node
 	konst  bool // a compile-time constant
+	// volatile fields are read and written through java.VGet and
+	// java.VSet, which order the accesses of different goroutines.
+	volatile bool
 }
 
 // methodInfo is one method or constructor.
@@ -575,7 +578,7 @@ func (tr *translator) newMethod(c *classInfo, n *frontend.Node) *methodInfo {
 
 func (tr *translator) newField(c *classInfo, n *frontend.Node) *fieldInfo {
 	s := n.Sym
-	f := &fieldInfo{class: c, name: s.Name, tree: n, static: s.Static, final: s.Final}
+	f := &fieldInfo{class: c, name: s.Name, tree: n, static: s.Static, final: s.Final, volatile: flagsOf(n)["volatile"]}
 	f.typ = parseType(s.Desc)
 	f.konst = len(s.Const) > 0
 	return f

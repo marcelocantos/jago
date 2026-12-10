@@ -124,6 +124,10 @@ func (f *fn) castFromAny(code string, to *jtype, n *frontend.Node) string {
 		return "java.CastTo[" + g + "](" + code + ", " + strconv.Quote(arrayClassName(to)) + ")"
 	case rPtr, rNamed, rFunc:
 		assert, pred := f.instanceTest(to)
+		if base, ok := tr.embedPtr(to); ok {
+			// The object may be of a subclass: the embedded struct.
+			return "java.AsPtr(java.CastTo[" + assert + "](" + code + ", " + strconv.Quote(dotted(to.name)) + "), " + assert + ".As_" + base + ")"
+		}
 		if pred != "" {
 			return "java.CastTo[" + g + "](java.CastIf(" + code + ", " + pred + ", " + strconv.Quote(dotted(to.name)) + "), " + strconv.Quote(dotted(to.name)) + ")"
 		}
@@ -154,7 +158,7 @@ func (f *fn) toAny(code string, from *jtype) string {
 	case rPrim:
 		return boxFn[from.k] + "(" + code + ")"
 	case rBox, rPtr:
-		return "java.Ref(" + code + ")"
+		return tr.ptrAny(code, from)
 	case rStr:
 		return "java.SAny(" + code + ")"
 	case rClass:
@@ -316,6 +320,13 @@ func (f *fn) conv(code string, from, to *jtype, cast bool, n *frontend.Node) str
 			return f.castFromAny("java.Up("+code+")", to, n)
 		case rFunc:
 			return f.samValue(code, from, to, n)
+		case rPtr:
+			// A subclass of an embeddable runtime class (Thread) seen
+			// as that class: the embedded struct.
+			if base, ok := tr.embedPtr(to); ok && tr.subtype(from, to) {
+				return "java.AsPtr(" + code + ", (*" + cf.goName + ").As_" + base + ")"
+			}
+			return f.castFromAny("java.Up("+code+")", to, n)
 		}
 	case rIface:
 		switch rt {
@@ -358,19 +369,19 @@ func (f *fn) conv(code string, from, to *jtype, cast bool, n *frontend.Node) str
 			if gf == gt {
 				return code
 			}
-			return f.castFromAny("java.Ref("+code+")", to, n)
+			return f.castFromAny(tr.ptrAny(code, from), to, n)
 		case rAny:
 			if cast && !tr.subtype(from, to) {
-				return f.castFromAny("java.Ref("+code+")", to, n)
+				return f.castFromAny(tr.ptrAny(code, from), to, n)
 			}
-			return "java.Ref(" + code + ")"
+			return tr.ptrAny(code, from)
 		case rNamed:
 			if tr.subtype(from, to) {
 				return "java.RefTo[" + gt + "](" + code + ")"
 			}
-			return f.castFromAny("java.Ref("+code+")", to, n)
+			return f.castFromAny(tr.ptrAny(code, from), to, n)
 		case rIface, rClass:
-			return f.castFromAny("java.Ref("+code+")", to, n)
+			return f.castFromAny(tr.ptrAny(code, from), to, n)
 		}
 	case rFunc:
 		switch rt {
@@ -462,7 +473,8 @@ func (f *fn) samValue(code string, from, to *jtype, n *frontend.Node) string {
 			ps = append(ps, "th *java.Thread")
 		}
 		if m.thread() {
-			as = append(as, f.thArg(n))
+			// The func may run on another thread than this one.
+			as = append(as, "java.Cur("+f.thArg(n)+")")
 		}
 		for i, p := range params {
 			ps = append(ps, "a"+strconv.Itoa(i)+" "+tr.goType(p))
@@ -491,4 +503,28 @@ func (tr *translator) ifaceMethod(c *classInfo, id string) *methodInfo {
 		}
 	}
 	return nil
+}
+
+// embedPtr reports whether t is a runtime class that application
+// classes can extend and whose Go type is the pointer to its struct
+// (java.lang.Thread): base is the struct's name. A value of such a
+// type may be the embedded part of an application object, so it goes
+// to `any` as its self pointer and comes back through As_<base>.
+func (tr *translator) embedPtr(t *jtype) (base string, ok bool) {
+	if t == nil || t.k != 'L' {
+		return "", false
+	}
+	mt, known := tr.packs.Types[t.name]
+	if !known || mt.Embed == "" || mt.Go != "*"+mt.Embed {
+		return "", false
+	}
+	return mt.Embed[strings.LastIndexByte(mt.Embed, '.')+1:], true
+}
+
+// ptrAny converts a runtime pointer to an interface value.
+func (tr *translator) ptrAny(code string, from *jtype) string {
+	if _, ok := tr.embedPtr(from); ok {
+		return "java.Up(" + code + ")"
+	}
+	return "java.Ref(" + code + ")"
 }

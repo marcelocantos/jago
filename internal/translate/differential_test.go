@@ -306,15 +306,16 @@ func emitCase(t testing.TB, m *model.Model, pm *packs.Model, root, name string) 
 	if !ok {
 		t.Fatalf("%s: no %s among the emitted methods", name, mainKey)
 	}
-	mainArgs := "[]string{}"
-	if sym.Thread {
-		mainArgs = `java.NewThread(nil, "main"), ` + mainArgs
-	}
 	// Java names are kept, so the translated main is not exported from
 	// the app package: the entry point is a file in that package, as
-	// the generators' glue is.
+	// the generators' glue is. The main thread's token is bound to the
+	// goroutine whether or not main takes it.
+	call := sym.GoName + "([]string{})"
+	if sym.Thread {
+		call = sym.GoName + "(th, []string{})"
+	}
 	entry := "package app\n\nimport \"" + testModule + "/rt/java\"\n\n" +
-		"// JagoMain runs the translated main method as the java launcher would.\nfunc JagoMain() {\n\tjava.RunMain(func() { " + sym.GoName + "(" + mainArgs + ") })\n}\n"
+		"// JagoMain runs the translated main method as the java launcher would.\nfunc JagoMain() {\n\tjava.RunMainThread(func(th *java.Thread) { " + call + " })\n}\n"
 	if err := os.WriteFile(filepath.Join(dir, "app", "zz_entry.go"), []byte(entry), 0o644); err != nil {
 		t.Fatal(err)
 	}

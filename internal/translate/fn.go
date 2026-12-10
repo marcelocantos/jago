@@ -38,7 +38,9 @@ type fn struct {
 	diags          []Diagnostic
 	callees        map[string]bool
 	allowArrayCopy bool
-	mutated        map[int]bool // locals assigned after their declaration
+	// rawField asks the next fieldRef for a Go lvalue (see fieldRef).
+	rawField bool
+	mutated  map[int]bool // locals assigned after their declaration
 }
 
 type local struct {

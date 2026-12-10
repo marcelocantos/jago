@@ -1,0 +1,14 @@
+8007 16014 12000 8000 4 true
+inside monitor
+probe 8007
+164
+false
+true
+true
+false
+5050
+Cannot enter synchronized block because "none" is null
+notify: current thread is not owner
+wait: current thread is not owner
+timed wait returned
+true

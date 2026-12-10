@@ -1,0 +1,968 @@
+{
+  "3.5": {
+    "bindable": 320,
+    "counts": {
+      "harmless": 133,
+      "honoured": 24,
+      "refused": 163
+    },
+    "harmless15": [
+      "server.address",
+      "server.jetty.accesslog.log-latency",
+      "server.servlet.jsp.class-name",
+      "server.tomcat.accesslog.condition-unless",
+      "server.tomcat.accesslog.prefix",
+      "server.tomcat.max-connections",
+      "server.tomcat.resource.cache-ttl",
+      "spring.http.client.redirects",
+      "spring.http.encoding.mapping",
+      "spring.mvc.converters.preferred-json-mapper",
+      "spring.mvc.log-request-details",
+      "spring.resources.cache.cachecontrol.cache-public",
+      "spring.resources.cache.period",
+      "spring.resources.chain.strategy.fixed.enabled",
+      "spring.servlet.multipart.strict-servlet-compliance"
+    ],
+    "honoured15": [
+      "server.error.include-binding-errors",
+      "server.error.include-exception",
+      "server.error.include-path",
+      "server.error.path",
+      "server.servlet.context-path",
+      "spring.jackson.datatype.enum",
+      "spring.jackson.datatype.json-node",
+      "spring.jackson.default-leniency",
+      "spring.jackson.deserialization",
+      "spring.jackson.generator",
+      "spring.jackson.locale",
+      "spring.jackson.parser",
+      "spring.jackson.property-naming-strategy",
+      "spring.jackson.time-zone",
+      "spring.mvc.problemdetails.enabled"
+    ],
+    "refused15": [
+      "server.compression.enabled",
+      "server.jetty.accesslog.ignore-paths",
+      "server.jetty.threads.selectors",
+      "server.reactive.session.cookie.name",
+      "server.servlet.encoding.force-request",
+      "server.servlet.session.cookie.secure",
+      "server.ssl.key-alias",
+      "server.ssl.trust-store-provider",
+      "server.tomcat.remoteip.port-header",
+      "server.undertow.accesslog.suffix",
+      "server.undertow.max-parameters",
+      "spring.mvc.contentnegotiation.parameter-name",
+      "spring.web.locale",
+      "spring.web.resources.cache.cachecontrol.stale-if-error",
+      "spring.web.resources.static-locations"
+    ],
+    "sample60": [
+      {
+        "class": "harmless",
+        "default": "",
+        "deprecated": "",
+        "name": "server.address",
+        "why": "which address the generated server listens on (read by the generated main)"
+      },
+      {
+        "class": "harmless",
+        "default": "",
+        "deprecated": "error",
+        "name": "server.connection-timeout",
+        "why": "removed on this Boot line (deprecation level error): its binder ignores it"
+      },
+      {
+        "class": "refused",
+        "default": "never",
+        "deprecated": "",
+        "name": "server.error.include-stacktrace",
+        "why": "a stack trace in Boot's error body is not implemented"
+      },
+      {
+        "class": "refused",
+        "default": "",
+        "deprecated": "",
+        "name": "server.jetty.accesslog.custom-format",
+        "why": "configures Jetty; this pack reproduces Tomcat"
+      },
+      {
+        "class": "refused",
+        "default": "",
+        "deprecated": "",
+        "name": "server.jetty.accesslog.filename",
+        "why": "configures Jetty; this pack reproduces Tomcat"
+      },
+      {
+        "class": "harmless",
+        "default": "",
+        "deprecated": "error",
+        "name": "server.jetty.accesslog.log-server",
+        "why": "removed on this Boot line (deprecation level error): its binder ignores it"
+      },
+      {
+        "class": "refused",
+        "default": "1000",
+        "deprecated": "",
+        "name": "server.jetty.max-form-keys",
+        "why": "configures Jetty; this pack reproduces Tomcat"
+      },
+      {
+        "class": "refused",
+        "default": "60000ms",
+        "deprecated": "",
+        "name": "server.jetty.threads.idle-timeout",
+        "why": "configures Jetty; this pack reproduces Tomcat"
+      },
+      {
+        "class": "harmless",
+        "default": "0",
+        "deprecated": "error",
+        "name": "server.max-http-post-size",
+        "why": "removed on this Boot line (deprecation level error): its binder ignores it"
+      },
+      {
+        "class": "refused",
+        "default": "128B",
+        "deprecated": "",
+        "name": "server.netty.initial-buffer-size",
+        "why": "configures Netty, the reactive server; this pack reproduces Tomcat"
+      },
+      {
+        "class": "refused",
+        "default": "",
+        "deprecated": "",
+        "name": "server.reactive.session.cookie.domain",
+        "why": "configures the reactive web stack; this pack reproduces Spring MVC"
+      },
+      {
+        "class": "refused",
+        "default": "",
+        "deprecated": "",
+        "name": "server.reactive.session.cookie.path",
+        "why": "configures the reactive web stack; this pack reproduces Spring MVC"
+      },
+      {
+        "class": "refused",
+        "default": "",
+        "deprecated": "",
+        "name": "server.server-header",
+        "why": "the Server response header is not written"
+      },
+      {
+        "class": "refused",
+        "default": "",
+        "deprecated": "",
+        "name": "server.servlet.encoding.force",
+        "why": "a response and request character encoding other than UTF-8, or forcing it (recorded in the latin profile), is not implemented"
+      },
+      {
+        "class": "harmless",
+        "default": "",
+        "deprecated": "",
+        "name": "server.servlet.jsp.init-parameters",
+        "why": "configures the JSP servlet; view resolution, which JSPs need, is refused"
+      },
+      {
+        "class": "refused",
+        "default": "",
+        "deprecated": "",
+        "name": "server.servlet.session.cookie.http-only",
+        "why": "session timeout, cookie attributes and persistence are reproduced only at their defaults"
+      },
+      {
+        "class": "refused",
+        "default": "",
+        "deprecated": "",
+        "name": "server.servlet.session.cookie.same-site",
+        "why": "session timeout, cookie attributes and persistence are reproduced only at their defaults"
+      },
+      {
+        "class": "refused",
+        "default": "",
+        "deprecated": "",
+        "name": "server.servlet.session.tracking-modes",
+        "why": "session timeout, cookie attributes and persistence are reproduced only at their defaults"
+      },
+      {
+        "class": "refused",
+        "default": "",
+        "deprecated": "",
+        "name": "server.ssl.client-auth",
+        "why": "TLS is not terminated by the generated server"
+      },
+      {
+        "class": "refused",
+        "default": "",
+        "deprecated": "",
+        "name": "server.ssl.key-store",
+        "why": "TLS is not terminated by the generated server"
+      },
+      {
+        "class": "refused",
+        "default": "",
+        "deprecated": "",
+        "name": "server.ssl.trust-certificate",
+        "why": "TLS is not terminated by the generated server"
+      },
+      {
+        "class": "refused",
+        "default": "",
+        "deprecated": "",
+        "name": "server.ssl.trust-store-type",
+        "why": "TLS is not terminated by the generated server"
+      },
+      {
+        "class": "harmless",
+        "default": "",
+        "deprecated": "",
+        "name": "server.tomcat.accesslog.condition-unless",
+        "why": "writes an access log; no response changes"
+      },
+      {
+        "class": "harmless",
+        "default": "",
+        "deprecated": "",
+        "name": "server.tomcat.accesslog.locale",
+        "why": "writes an access log; no response changes"
+      },
+      {
+        "class": "harmless",
+        "default": "false",
+        "deprecated": "",
+        "name": "server.tomcat.accesslog.request-attributes-enabled",
+        "why": "writes an access log; no response changes"
+      },
+      {
+        "class": "harmless",
+        "default": "",
+        "deprecated": "",
+        "name": "server.tomcat.connection-timeout",
+        "why": "when an idle connection is dropped"
+      },
+      {
+        "class": "refused",
+        "default": "8KB",
+        "deprecated": "",
+        "name": "server.tomcat.max-http-response-header-size",
+        "why": "Tomcat's limit on response headers is reproduced only at its default"
+      },
+      {
+        "class": "refused",
+        "default": "2MB",
+        "deprecated": "",
+        "name": "server.tomcat.max-swallow-size",
+        "why": "Tomcat's limit on a body a handler leaves unread is reproduced only at its default"
+      },
+      {
+        "class": "refused",
+        "default": "",
+        "deprecated": "",
+        "name": "server.tomcat.relaxed-query-chars",
+        "why": "Tomcat's rules for which characters a request target may carry are reproduced only at their default"
+      },
+      {
+        "class": "refused",
+        "default": "https",
+        "deprecated": "",
+        "name": "server.tomcat.remoteip.protocol-header-https-value",
+        "why": "the remote address, scheme and port a proxy's headers would set are not implemented"
+      },
+      {
+        "class": "harmless",
+        "default": "2147483647",
+        "deprecated": "",
+        "name": "server.tomcat.threads.max-queue-capacity",
+        "why": "thread pool sizing of the container"
+      },
+      {
+        "class": "refused",
+        "default": "",
+        "deprecated": "",
+        "name": "server.undertow.accesslog.dir",
+        "why": "configures Undertow; this pack reproduces Tomcat"
+      },
+      {
+        "class": "refused",
+        "default": "false",
+        "deprecated": "warning",
+        "name": "server.undertow.allow-encoded-slash",
+        "why": "configures Undertow; this pack reproduces Tomcat"
+      },
+      {
+        "class": "refused",
+        "default": "true",
+        "deprecated": "",
+        "name": "server.undertow.decode-url",
+        "why": "configures Undertow; this pack reproduces Tomcat"
+      },
+      {
+        "class": "refused",
+        "default": "2MB",
+        "deprecated": "",
+        "name": "server.undertow.max-http-post-size",
+        "why": "configures Undertow; this pack reproduces Tomcat"
+      },
+      {
+        "class": "refused",
+        "default": "",
+        "deprecated": "",
+        "name": "server.undertow.threads.io",
+        "why": "configures Undertow; this pack reproduces Tomcat"
+      },
+      {
+        "class": "harmless",
+        "default": "",
+        "deprecated": "",
+        "name": "spring.http.client.factory",
+        "why": "configures outgoing HTTP clients, which no converted operation can create without a model entry"
+      },
+      {
+        "class": "refused",
+        "default": "jackson",
+        "deprecated": "",
+        "name": "spring.http.converters.preferred-json-mapper",
+        "why": "only Jackson is implemented"
+      },
+      {
+        "class": "harmless",
+        "default": "false",
+        "deprecated": "error",
+        "name": "spring.http.encoding.force-response",
+        "why": "removed on this Boot line (deprecation level error): its binder ignores it"
+      },
+      {
+        "class": "harmless",
+        "default": "",
+        "deprecated": "",
+        "name": "spring.http.reactiveclient.read-timeout",
+        "why": "configures outgoing reactive HTTP clients"
+      },
+      {
+        "class": "honoured",
+        "default": "",
+        "deprecated": "",
+        "name": "spring.jackson.date-format",
+        "why": "read through the witness from the application's own ObjectMapper; rt/json refuses an unimplemented setting"
+      },
+      {
+        "class": "honoured",
+        "default": "",
+        "deprecated": "error",
+        "name": "spring.jackson.joda-date-time-format",
+        "why": "read through the witness from the application's own ObjectMapper; rt/json refuses an unimplemented setting"
+      },
+      {
+        "class": "honoured",
+        "default": "",
+        "deprecated": "",
+        "name": "spring.jackson.time-zone",
+        "why": "read through the witness from the application's own ObjectMapper; rt/json refuses an unimplemented setting"
+      },
+      {
+        "class": "refused",
+        "default": "false",
+        "deprecated": "",
+        "name": "spring.mvc.contentnegotiation.favor-parameter",
+        "why": "content negotiation by parameter, default types and media type mappings are not implemented"
+      },
+      {
+        "class": "refused",
+        "default": "true",
+        "deprecated": "",
+        "name": "spring.mvc.dispatch-options-request",
+        "why": "OPTIONS is dispatched to the handlers, as Spring does by default"
+      },
+      {
+        "class": "refused",
+        "default": "true",
+        "deprecated": "",
+        "name": "spring.mvc.formcontent.filter.enabled",
+        "why": "the form content filter (parameters of PUT, PATCH and DELETE bodies) is reproduced only as on by default"
+      },
+      {
+        "class": "harmless",
+        "default": "",
+        "deprecated": "error",
+        "name": "spring.mvc.locale-resolver",
+        "why": "removed on this Boot line (deprecation level error): its binder ignores it"
+      },
+      {
+        "class": "harmless",
+        "default": "true",
+        "deprecated": "",
+        "name": "spring.mvc.publish-request-handled-events",
+        "why": "publishes an application event after a request; the response is the same"
+      },
+      {
+        "class": "harmless",
+        "default": "",
+        "deprecated": "",
+        "name": "spring.mvc.view.prefix",
+        "why": "prefix and suffix of view names; views are refused (a handler that returns one stays on Java)"
+      },
+      {
+        "class": "harmless",
+        "default": "",
+        "deprecated": "error",
+        "name": "spring.resources.cache.cachecontrol.cache-public",
+        "why": "removed on this Boot line (deprecation level error): its binder ignores it"
+      },
+      {
+        "class": "harmless",
+        "default": "",
+        "deprecated": "error",
+        "name": "spring.resources.cache.cachecontrol.proxy-revalidate",
+        "why": "removed on this Boot line (deprecation level error): its binder ignores it"
+      },
+      {
+        "class": "harmless",
+        "default": "",
+        "deprecated": "error",
+        "name": "spring.resources.cache.use-last-modified",
+        "why": "removed on this Boot line (deprecation level error): its binder ignores it"
+      },
+      {
+        "class": "harmless",
+        "default": "",
+        "deprecated": "error",
+        "name": "spring.resources.chain.strategy.content.enabled",
+        "why": "removed on this Boot line (deprecation level error): its binder ignores it"
+      },
+      {
+        "class": "harmless",
+        "default": "",
+        "deprecated": "error",
+        "name": "spring.resources.static-locations",
+        "why": "removed on this Boot line (deprecation level error): its binder ignores it"
+      },
+      {
+        "class": "harmless",
+        "default": "10MB",
+        "deprecated": "",
+        "name": "spring.servlet.multipart.max-request-size",
+        "why": "multipart requests are refused (a multipart request to a converted handler is answered 501 or proxied), whatever the limits"
+      },
+      {
+        "class": "refused",
+        "default": "true",
+        "deprecated": "",
+        "name": "spring.web.resources.add-mappings",
+        "why": "static resources are not served (every unmapped path is a 404)"
+      },
+      {
+        "class": "refused",
+        "default": "",
+        "deprecated": "",
+        "name": "spring.web.resources.cache.cachecontrol.no-cache",
+        "why": "static resources are not served (every unmapped path is a 404)"
+      },
+      {
+        "class": "refused",
+        "default": "",
+        "deprecated": "",
+        "name": "spring.web.resources.cache.cachecontrol.stale-while-revalidate",
+        "why": "static resources are not served (every unmapped path is a 404)"
+      },
+      {
+        "class": "refused",
+        "default": "",
+        "deprecated": "",
+        "name": "spring.web.resources.chain.enabled",
+        "why": "static resources are not served (every unmapped path is a 404)"
+      },
+      {
+        "class": "refused",
+        "default": "[\"classpath:/META-INF/resources/\",\"classpath:/resources/\",\"classpath:/static/\",\"classpath:/public/\"]",
+        "deprecated": "",
+        "name": "spring.web.resources.static-locations",
+        "why": "static resources are not served (every unmapped path is a 404)"
+      }
+    ],
+    "shadowed": null,
+    "unclassified": null
+  },
+  "4.0": {
+    "bindable": 280,
+    "counts": {
+      "harmless": 123,
+      "honoured": 35,
+      "refused": 122
+    },
+    "harmless15": [
+      "server.address",
+      "server.error.include-path",
+      "server.servlet.encoding.enabled",
+      "server.shutdown",
+      "server.tomcat.accesslog.encoding",
+      "server.tomcat.accesslog.rotate",
+      "server.tomcat.max-keep-alive-requests",
+      "server.tomcat.threads.max",
+      "spring.http.encoding.force-request",
+      "spring.mvc.format.date-time",
+      "spring.mvc.servlet.load-on-startup",
+      "spring.resources.cache.cachecontrol.must-revalidate",
+      "spring.resources.cache.use-last-modified",
+      "spring.resources.chain.strategy.fixed.paths",
+      "spring.servlet.multipart.strict-servlet-compliance"
+    ],
+    "honoured15": [
+      "server.max-http-request-header-size",
+      "spring.jackson.cbor.read",
+      "spring.jackson.constructor-detector",
+      "spring.jackson.datatype.json-node",
+      "spring.jackson.default-leniency",
+      "spring.jackson.find-and-add-modules",
+      "spring.jackson.joda-date-time-format",
+      "spring.jackson.locale",
+      "spring.jackson.parser",
+      "spring.jackson.read",
+      "spring.jackson.use-jackson2-defaults",
+      "spring.jackson.write",
+      "spring.mvc.problemdetails.enabled",
+      "spring.web.error.include-exception",
+      "spring.web.error.path"
+    ],
+    "refused15": [
+      "server.compression.enabled",
+      "server.reactive.session.cookie.path",
+      "server.servlet.session.cookie.domain",
+      "server.servlet.session.persistent",
+      "server.ssl.enabled",
+      "server.ssl.server-name-bundles",
+      "server.tomcat.max-http-response-header-size",
+      "server.tomcat.remoteip.protocol-header",
+      "spring.mvc.apiversion.detect-supported",
+      "spring.mvc.contentnegotiation.favor-parameter",
+      "spring.mvc.servlet.path",
+      "spring.web.error.include-stacktrace",
+      "spring.web.resources.cache.cachecontrol.must-revalidate",
+      "spring.web.resources.cache.use-last-modified",
+      "spring.web.resources.static-locations"
+    ],
+    "sample60": [
+      {
+        "class": "harmless",
+        "default": "",
+        "deprecated": "",
+        "name": "server.address",
+        "why": "which address the generated server listens on (read by the generated main)"
+      },
+      {
+        "class": "harmless",
+        "default": "2KB",
+        "deprecated": "",
+        "name": "server.compression.min-response-size",
+        "why": "inert while server.compression.enabled, which is refused, is false"
+      },
+      {
+        "class": "harmless",
+        "default": "always",
+        "deprecated": "error",
+        "name": "server.error.include-path",
+        "why": "removed on this Boot line (deprecation level error): its binder ignores it"
+      },
+      {
+        "class": "refused",
+        "default": "false",
+        "deprecated": "",
+        "name": "server.http2.enabled",
+        "why": "HTTP/2 is not negotiated by the generated server"
+      },
+      {
+        "class": "harmless",
+        "default": "8080",
+        "deprecated": "",
+        "name": "server.port",
+        "why": "which port the generated server listens on (read by the generated main)"
+      },
+      {
+        "class": "refused",
+        "default": "",
+        "deprecated": "",
+        "name": "server.reactive.session.cookie.partitioned",
+        "why": "configures the reactive web stack; this pack reproduces Spring MVC"
+      },
+      {
+        "class": "refused",
+        "default": "30m",
+        "deprecated": "",
+        "name": "server.reactive.session.timeout",
+        "why": "configures the reactive web stack; this pack reproduces Spring MVC"
+      },
+      {
+        "class": "harmless",
+        "default": "",
+        "deprecated": "error",
+        "name": "server.servlet.encoding.charset",
+        "why": "removed on this Boot line (deprecation level error): its binder ignores it"
+      },
+      {
+        "class": "harmless",
+        "default": "false",
+        "deprecated": "error",
+        "name": "server.servlet.encoding.force-response",
+        "why": "removed on this Boot line (deprecation level error): its binder ignores it"
+      },
+      {
+        "class": "harmless",
+        "default": "/",
+        "deprecated": "error",
+        "name": "server.servlet.path",
+        "why": "removed on this Boot line (deprecation level error): its binder ignores it"
+      },
+      {
+        "class": "refused",
+        "default": "",
+        "deprecated": "",
+        "name": "server.servlet.session.cookie.max-age",
+        "why": "session timeout, cookie attributes and persistence are reproduced only at their defaults"
+      },
+      {
+        "class": "refused",
+        "default": "",
+        "deprecated": "",
+        "name": "server.servlet.session.cookie.secure",
+        "why": "session timeout, cookie attributes and persistence are reproduced only at their defaults"
+      },
+      {
+        "class": "refused",
+        "default": "",
+        "deprecated": "",
+        "name": "server.servlet.session.tracking-modes",
+        "why": "session timeout, cookie attributes and persistence are reproduced only at their defaults"
+      },
+      {
+        "class": "refused",
+        "default": "",
+        "deprecated": "",
+        "name": "server.ssl.ciphers",
+        "why": "TLS is not terminated by the generated server"
+      },
+      {
+        "class": "refused",
+        "default": "",
+        "deprecated": "",
+        "name": "server.ssl.key-password",
+        "why": "TLS is not terminated by the generated server"
+      },
+      {
+        "class": "refused",
+        "default": "",
+        "deprecated": "",
+        "name": "server.ssl.key-store-type",
+        "why": "TLS is not terminated by the generated server"
+      },
+      {
+        "class": "refused",
+        "default": "",
+        "deprecated": "",
+        "name": "server.ssl.trust-store",
+        "why": "TLS is not terminated by the generated server"
+      },
+      {
+        "class": "harmless",
+        "default": "true",
+        "deprecated": "",
+        "name": "server.tomcat.accesslog.buffered",
+        "why": "writes an access log; no response changes"
+      },
+      {
+        "class": "harmless",
+        "default": "false",
+        "deprecated": "",
+        "name": "server.tomcat.accesslog.enabled",
+        "why": "writes an access log; no response changes"
+      },
+      {
+        "class": "harmless",
+        "default": "",
+        "deprecated": "",
+        "name": "server.tomcat.accesslog.locale",
+        "why": "writes an access log; no response changes"
+      },
+      {
+        "class": "harmless",
+        "default": "false",
+        "deprecated": "",
+        "name": "server.tomcat.accesslog.request-attributes-enabled",
+        "why": "writes an access log; no response changes"
+      },
+      {
+        "class": "harmless",
+        "default": "",
+        "deprecated": "",
+        "name": "server.tomcat.basedir",
+        "why": "the container's scratch directory"
+      },
+      {
+        "class": "harmless",
+        "default": "",
+        "deprecated": "error",
+        "name": "server.tomcat.max-http-post-size",
+        "why": "removed on this Boot line (deprecation level error): its binder ignores it"
+      },
+      {
+        "class": "harmless",
+        "default": "10",
+        "deprecated": "",
+        "name": "server.tomcat.max-part-count",
+        "why": "limits of multipart parsing; multipart requests are refused (answered 501 or proxied)"
+      },
+      {
+        "class": "refused",
+        "default": "true",
+        "deprecated": "",
+        "name": "server.tomcat.redirect-context-root",
+        "why": "the redirect of the bare context path is reproduced only when it is on"
+      },
+      {
+        "class": "refused",
+        "default": "192.168.0.0/16, 172.16.0.0/12, 169.254.0.0/16, fc00::/7, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, fe80::/10, ::1/128",
+        "deprecated": "",
+        "name": "server.tomcat.remoteip.internal-proxies",
+        "why": "the remote address, scheme and port a proxy's headers would set are not implemented"
+      },
+      {
+        "class": "refused",
+        "default": "",
+        "deprecated": "",
+        "name": "server.tomcat.remoteip.remote-ip-header",
+        "why": "the remote address, scheme and port a proxy's headers would set are not implemented"
+      },
+      {
+        "class": "harmless",
+        "default": "200",
+        "deprecated": "",
+        "name": "server.tomcat.threads.max",
+        "why": "thread pool sizing of the container"
+      },
+      {
+        "class": "refused",
+        "default": "false",
+        "deprecated": "",
+        "name": "server.tomcat.use-relative-redirects",
+        "why": "redirects are made absolute, as Tomcat does by default"
+      },
+      {
+        "class": "harmless",
+        "default": "true",
+        "deprecated": "error",
+        "name": "spring.http.encoding.enabled",
+        "why": "removed on this Boot line (deprecation level error): its binder ignores it"
+      },
+      {
+        "class": "harmless",
+        "default": "",
+        "deprecated": "error",
+        "name": "spring.http.encoding.mapping",
+        "why": "removed on this Boot line (deprecation level error): its binder ignores it"
+      },
+      {
+        "class": "honoured",
+        "default": "",
+        "deprecated": "",
+        "name": "spring.jackson.datatype.datetime",
+        "why": "read through the witness from the application's own ObjectMapper; rt/json refuses an unimplemented setting"
+      },
+      {
+        "class": "honoured",
+        "default": "",
+        "deprecated": "",
+        "name": "spring.jackson.default-property-inclusion",
+        "why": "read through the witness from the application's own ObjectMapper; rt/json refuses an unimplemented setting"
+      },
+      {
+        "class": "honoured",
+        "default": "",
+        "deprecated": "",
+        "name": "spring.jackson.json.read",
+        "why": "read through the witness from the application's own ObjectMapper; rt/json refuses an unimplemented setting"
+      },
+      {
+        "class": "honoured",
+        "default": "",
+        "deprecated": "error",
+        "name": "spring.jackson.parser",
+        "why": "read through the witness from the application's own ObjectMapper; rt/json refuses an unimplemented setting"
+      },
+      {
+        "class": "honoured",
+        "default": "false",
+        "deprecated": "",
+        "name": "spring.jackson.use-jackson2-defaults",
+        "why": "read through the witness from the application's own ObjectMapper; rt/json refuses an unimplemented setting"
+      },
+      {
+        "class": "harmless",
+        "default": "",
+        "deprecated": "",
+        "name": "spring.mandatory-file-encoding",
+        "why": "the file encoding the JVM must run with; a Go process has none"
+      },
+      {
+        "class": "refused",
+        "default": "",
+        "deprecated": "",
+        "name": "spring.mvc.apiversion.supported",
+        "why": "API versioning is not implemented"
+      },
+      {
+        "class": "harmless",
+        "default": "",
+        "deprecated": "",
+        "name": "spring.mvc.async.request-timeout",
+        "why": "applies to asynchronous handler results, which are refused by name (DeferredResult, Callable, ...)"
+      },
+      {
+        "class": "harmless",
+        "default": "",
+        "deprecated": "error",
+        "name": "spring.mvc.date-format",
+        "why": "removed on this Boot line (deprecation level error): its binder ignores it"
+      },
+      {
+        "class": "harmless",
+        "default": "",
+        "deprecated": "",
+        "name": "spring.mvc.format.date-time",
+        "why": "default date and time formats of parameters without @DateTimeFormat, which are refused by name (java.time parameter without @DateTimeFormat)"
+      },
+      {
+        "class": "refused",
+        "default": "false",
+        "deprecated": "",
+        "name": "spring.mvc.hiddenmethod.filter.enabled",
+        "why": "the hidden HTTP method filter is not implemented"
+      },
+      {
+        "class": "harmless",
+        "default": "false",
+        "deprecated": "",
+        "name": "spring.mvc.log-resolved-exception",
+        "why": "logs a resolved exception; the response is the same"
+      },
+      {
+        "class": "harmless",
+        "default": "-1",
+        "deprecated": "",
+        "name": "spring.mvc.servlet.load-on-startup",
+        "why": "when the dispatcher servlet is initialised"
+      },
+      {
+        "class": "harmless",
+        "default": "",
+        "deprecated": "",
+        "name": "spring.mvc.view.suffix",
+        "why": "prefix and suffix of view names; views are refused (a handler that returns one stays on Java)"
+      },
+      {
+        "class": "harmless",
+        "default": "",
+        "deprecated": "error",
+        "name": "spring.resources.cache.cachecontrol.cache-public",
+        "why": "removed on this Boot line (deprecation level error): its binder ignores it"
+      },
+      {
+        "class": "harmless",
+        "default": "",
+        "deprecated": "error",
+        "name": "spring.resources.cache.cachecontrol.no-transform",
+        "why": "removed on this Boot line (deprecation level error): its binder ignores it"
+      },
+      {
+        "class": "harmless",
+        "default": "",
+        "deprecated": "error",
+        "name": "spring.resources.cache.period",
+        "why": "removed on this Boot line (deprecation level error): its binder ignores it"
+      },
+      {
+        "class": "harmless",
+        "default": "",
+        "deprecated": "error",
+        "name": "spring.resources.chain.enabled",
+        "why": "removed on this Boot line (deprecation level error): its binder ignores it"
+      },
+      {
+        "class": "harmless",
+        "default": "",
+        "deprecated": "error",
+        "name": "spring.resources.chain.strategy.fixed.enabled",
+        "why": "removed on this Boot line (deprecation level error): its binder ignores it"
+      },
+      {
+        "class": "refused",
+        "default": "true",
+        "deprecated": "",
+        "name": "spring.servlet.encoding.enabled",
+        "why": "a response and request character encoding other than UTF-8, or forcing it, is not implemented"
+      },
+      {
+        "class": "harmless",
+        "default": "0B",
+        "deprecated": "",
+        "name": "spring.servlet.multipart.file-size-threshold",
+        "why": "multipart requests are refused (a multipart request to a converted handler is answered 501 or proxied), whatever the limits"
+      },
+      {
+        "class": "harmless",
+        "default": "false",
+        "deprecated": "",
+        "name": "spring.servlet.multipart.resolve-lazily",
+        "why": "multipart requests are refused (a multipart request to a converted handler is answered 501 or proxied), whatever the limits"
+      },
+      {
+        "class": "honoured",
+        "default": "never",
+        "deprecated": "",
+        "name": "spring.web.error.include-message",
+        "why": "Boot's error body"
+      },
+      {
+        "class": "refused",
+        "default": "",
+        "deprecated": "",
+        "name": "spring.web.locale",
+        "why": "locale resolution beyond Accept-Language is not implemented"
+      },
+      {
+        "class": "refused",
+        "default": "",
+        "deprecated": "",
+        "name": "spring.web.resources.cache.cachecontrol.max-age",
+        "why": "static resources are not served (every unmapped path is a 404)"
+      },
+      {
+        "class": "refused",
+        "default": "",
+        "deprecated": "",
+        "name": "spring.web.resources.cache.cachecontrol.no-transform",
+        "why": "static resources are not served (every unmapped path is a 404)"
+      },
+      {
+        "class": "refused",
+        "default": "",
+        "deprecated": "",
+        "name": "spring.web.resources.cache.period",
+        "why": "static resources are not served (every unmapped path is a 404)"
+      },
+      {
+        "class": "refused",
+        "default": "false",
+        "deprecated": "",
+        "name": "spring.web.resources.chain.strategy.content.enabled",
+        "why": "static resources are not served (every unmapped path is a 404)"
+      },
+      {
+        "class": "refused",
+        "default": "[\"classpath:/META-INF/resources/\",\"classpath:/resources/\",\"classpath:/static/\",\"classpath:/public/\"]",
+        "deprecated": "",
+        "name": "spring.web.resources.static-locations",
+        "why": "static resources are not served (every unmapped path is a 404)"
+      }
+    ],
+    "shadowed": null,
+    "unclassified": null
+  }
+}

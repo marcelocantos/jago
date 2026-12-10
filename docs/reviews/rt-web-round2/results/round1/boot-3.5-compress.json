@@ -1,0 +1,16 @@
+{
+  "profile": "boot-3.5/compress",
+  "boot": "3.5",
+  "total": 0,
+  "buildError": "ConfigFromProperties: web: not implemented: server.compression.enabled=true: response compression (Tomcat gzips a response and adds Vary: accept-encoding; recorded in the compress profile) is not implemented",
+  "refused": [
+    {
+      "id": "build",
+      "method": "compress",
+      "path": "",
+      "status": 0,
+      "reason": "ConfigFromProperties: web: not implemented: server.compression.enabled=true: response compression (Tomcat gzips a response and adds Vary: accept-encoding; recorded in the compress profile) is not implemented",
+      "body": ""
+    }
+  ]
+}

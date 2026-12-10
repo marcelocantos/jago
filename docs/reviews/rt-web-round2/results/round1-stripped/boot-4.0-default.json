@@ -1,0 +1,1859 @@
+{
+  "profile": "boot-4.0/default",
+  "boot": "4.0",
+  "total": 750,
+  "buildNotes": [
+    "web: not implemented: validation groups (jakarta.validation.constraints.NotNull on review.dto.Item)",
+    "web: not implemented: class-level constraints on review.dto.Pair",
+    "dropped advice: web: not implemented: view resolution: public java.lang.String review.advice.HighAdvice.onState(java.lang.IllegalStateException) returns java.lang.String without @ResponseBody, which Spring resolves as a view name or a model attribute",
+    "dropped advice: web: not implemented: view resolution: public java.lang.String review.advice.AnnAdvice.onAnn(review.ex.AnnException) returns java.lang.String without @ResponseBody, which Spring resolves as a view name or a model attribute",
+    "dropped advice: web: not implemented: view resolution: public java.lang.String review.advice.TypeAdvice.onType(review.ex.TypeException) returns java.lang.String without @ResponseBody, which Spring resolves as a view name or a model attribute",
+    "dropped advice: web: not implemented: view resolution: public java.lang.String review.advice.PkgAdvice.onPkg(review.ex.PkgException) returns java.lang.String without @ResponseBody, which Spring resolves as a view name or a model attribute",
+    "dropped advice: web: not implemented: view resolution: public java.lang.String review.advice.LowAdvice.onState(java.lang.IllegalStateException) returns java.lang.String without @ResponseBody, which Spring resolves as a view name or a model attribute",
+    "dropped advice: web: not implemented: view resolution: public java.lang.String review.advice.BroadAdvice.onAny(java.lang.Exception) returns java.lang.String without @ResponseBody, which Spring resolves as a view name or a model attribute"
+  ],
+  "refused": [
+    {
+      "id": "register:review.broad.BroadController.form",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.BindController.pathChar",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: not implemented: conversion of a request value to char",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.BindController.pathOdt",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: not implemented: conversion of a request value to java.time.OffsetDateTime",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.BindController.pathPlain",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: not implemented: a java.time parameter without @DateTimeFormat (Spring then parses in a locale's short style)",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.BindController.pathStyle",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: not implemented: @DateTimeFormat by style",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.BodyController.cycle",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "json: not implemented for review.json.Node: no accessor for the default constructor",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.BodyController.form",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.BodyController.loose",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.BodyController.opt",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.GroupController.create",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "json: not implemented for review.dto.Item: no accessor for the default constructor",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.ModelController.model",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: not implemented: a parameter of type review.dto.Item without a binding annotation",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.RouteController.consXml",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: not implemented: XML (application/xml public java.lang.String review.web.RouteController.consXml()): no XML message converter is implemented",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.ValidController.checked",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.ValidController.form",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.ValidController.pair",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "json: not implemented for review.dto.Pair: no accessor for the default constructor",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.ValidController.raw",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": ""
+    },
+    {
+      "id": "bind.txt:74",
+      "method": "GET",
+      "path": "/rv/bind/path/char/A",
+      "status": 501,
+      "reason": "web: not implemented: conversion of a request value to char",
+      "body": "jago: public java.lang.String review.web.BindController.pathChar(char) is not converted and no upstream is configured"
+    },
+    {
+      "id": "bind.txt:76",
+      "method": "GET",
+      "path": "/rv/bind/path/char/AB",
+      "status": 501,
+      "reason": "web: not implemented: conversion of a request value to char",
+      "body": "jago: public java.lang.String review.web.BindController.pathChar(char) is not converted and no upstream is configured"
+    },
+    {
+      "id": "bind.txt:122",
+      "method": "GET",
+      "path": "/rv/bind/path/style/2020-01-02",
+      "status": 501,
+      "reason": "web: not implemented: @DateTimeFormat by style",
+      "body": "jago: public java.lang.String review.web.BindController.pathStyle(java.time.LocalDate) is not converted and no upstream is configured"
+    },
+    {
+      "id": "bind.txt:124",
+      "method": "GET",
+      "path": "/rv/bind/path/odt/2020-01-02T03:04:05Z",
+      "status": 501,
+      "reason": "web: not implemented: conversion of a request value to java.time.OffsetDateTime",
+      "body": "jago: public java.lang.String review.web.BindController.pathOdt(java.time.OffsetDateTime) is not converted and no upstream is configured"
+    },
+    {
+      "id": "bind.txt:126",
+      "method": "GET",
+      "path": "/rv/bind/path/plain/2020-01-02",
+      "status": 501,
+      "reason": "web: not implemented: a java.time parameter without @DateTimeFormat (Spring then parses in a locale's short style)",
+      "body": "jago: public java.lang.String review.web.BindController.pathPlain(java.time.LocalDate) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:4",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:8",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:12",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:16",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:19",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:21",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:25",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:29",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:33",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:57",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:61",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:65",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:69",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:73",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:77",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:81",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:85",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:89",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:94",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:98",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:102",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:106",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:110",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:114",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:118",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:122",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:126",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:130",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:134",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:138",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:142",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:146",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:150",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:154",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:158",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:162",
+      "method": "POST",
+      "path": "/rv/body/opt",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public java.util.Optional\u003creview.dto.Form\u003e review.web.BodyController.opt(java.util.Optional\u003creview.dto.Form\u003e) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:166",
+      "method": "POST",
+      "path": "/rv/body/opt",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public java.util.Optional\u003creview.dto.Form\u003e review.web.BodyController.opt(java.util.Optional\u003creview.dto.Form\u003e) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:170",
+      "method": "POST",
+      "path": "/rv/body/opt",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public java.util.Optional\u003creview.dto.Form\u003e review.web.BodyController.opt(java.util.Optional\u003creview.dto.Form\u003e) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:172",
+      "method": "POST",
+      "path": "/rv/body/loose",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.loose(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:176",
+      "method": "POST",
+      "path": "/rv/body/loose",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.loose(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:178",
+      "method": "POST",
+      "path": "/rv/body/loose",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.loose(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:202",
+      "method": "POST",
+      "path": "/rv/body/cycle",
+      "status": 501,
+      "reason": "json: not implemented for review.json.Node: no accessor for the default constructor",
+      "body": "jago: public review.json.Node review.web.BodyController.cycle(review.json.Node) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:206",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "body.txt:210",
+      "method": "POST",
+      "path": "/rv/body/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.BodyController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "errors.txt:139",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:4",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:8",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:12",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:16",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:20",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:24",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:28",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:32",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:36",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:40",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:44",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:48",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:52",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:56",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:60",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:64",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:68",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:72",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:76",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:80",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:84",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:88",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:92",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:96",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:100",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:104",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:108",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:112",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:116",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:120",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:124",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:128",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:132",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:136",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:140",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:144",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:148",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:152",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:156",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:160",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:164",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:168",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:172",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:176",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:180",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:184",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:188",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:192",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:196",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:200",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:204",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:208",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:212",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:216",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:220",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:224",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:228",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:232",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:236",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:240",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:244",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:248",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:252",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:256",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:260",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:264",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:268",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:272",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:276",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:280",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:284",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:288",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:292",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:296",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:300",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:304",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:308",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:312",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:316",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:320",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:324",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:328",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:332",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:336",
+      "method": "POST",
+      "path": "/rv/val/checked",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.checked(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:340",
+      "method": "POST",
+      "path": "/rv/val/raw",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.raw(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:344",
+      "method": "POST",
+      "path": "/rv/val/raw",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.raw(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:348",
+      "method": "POST",
+      "path": "/rv/val/pair",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Pair: no accessor for the default constructor",
+      "body": "jago: public review.dto.Pair review.web.ValidController.pair(review.dto.Pair) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:352",
+      "method": "POST",
+      "path": "/rv/val/pair",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Pair: no accessor for the default constructor",
+      "body": "jago: public review.dto.Pair review.web.ValidController.pair(review.dto.Pair) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:356",
+      "method": "POST",
+      "path": "/rv/group",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Item: no accessor for the default constructor",
+      "body": "jago: public java.lang.String review.web.GroupController.create(review.dto.Item) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:360",
+      "method": "POST",
+      "path": "/rv/group",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Item: no accessor for the default constructor",
+      "body": "jago: public java.lang.String review.web.GroupController.create(review.dto.Item) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:364",
+      "method": "POST",
+      "path": "/rv/group",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Item: no accessor for the default constructor",
+      "body": "jago: public java.lang.String review.web.GroupController.create(review.dto.Item) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:368",
+      "method": "POST",
+      "path": "/rv/broad/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.broad.BroadController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:372",
+      "method": "POST",
+      "path": "/rv/broad/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.broad.BroadController.form(review.dto.Form) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:402",
+      "method": "GET",
+      "path": "/rv/model?name=Ada",
+      "status": 501,
+      "reason": "web: not implemented: a parameter of type review.dto.Item without a binding annotation",
+      "body": "jago: public java.lang.String review.web.ModelController.model(review.dto.Item) is not converted and no upstream is configured"
+    },
+    {
+      "id": "validation.txt:404",
+      "method": "GET",
+      "path": "/rv/model",
+      "status": 501,
+      "reason": "web: not implemented: a parameter of type review.dto.Item without a binding annotation",
+      "body": "jago: public java.lang.String review.web.ModelController.model(review.dto.Item) is not converted and no upstream is configured"
+    }
+  ],
+  "disagree": [
+    {
+      "id": "bind.txt:238",
+      "method": "GET",
+      "path": "/rv/bind/param/prim-opt",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 500,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "118"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:39:57.876Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/bind/param/prim-opt\"}",
+      "goBody": "{\"timestamp\":\"2026-12-10T08:04:25.678Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/bind/param/prim-opt\"}",
+      "diffs": [
+        "status: want 404, got 500",
+        "header Content-Language: want [\"en-US\"], got []",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:16",
+      "method": "GET",
+      "path": "/rv/err/state",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 500,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "108"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:39:58.979Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/err/state\"}",
+      "goBody": "{\"timestamp\":\"2026-12-10T08:04:29.087Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/err/state\"}",
+      "diffs": [
+        "status: want 404, got 500",
+        "header Content-Language: want [\"en-US\"], got []",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:18",
+      "method": "GET",
+      "path": "/rv/err/state?message",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 500,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "108"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:39:58.984Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/err/state\"}",
+      "goBody": "{\"timestamp\":\"2026-12-10T08:04:29.088Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/err/state\"}",
+      "diffs": [
+        "status: want 404, got 500",
+        "header Content-Language: want [\"en-US\"], got []",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:20",
+      "method": "GET",
+      "path": "/rv/err/state?message=false",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 500,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "108"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:39:58.988Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/err/state\"}",
+      "goBody": "{\"timestamp\":\"2026-12-10T08:04:29.088Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/err/state\"}",
+      "diffs": [
+        "status: want 404, got 500",
+        "header Content-Language: want [\"en-US\"], got []",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:94",
+      "method": "GET",
+      "path": "/rv/err/pkg",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 500,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "106"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:39:59.118Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/err/pkg\"}",
+      "goBody": "{\"timestamp\":\"2026-12-10T08:04:30.980Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/err/pkg\"}",
+      "diffs": [
+        "status: want 404, got 500",
+        "header Content-Language: want [\"en-US\"], got []",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:96",
+      "method": "GET",
+      "path": "/rv/err/pkg?message",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 500,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "106"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:39:59.123Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/err/pkg\"}",
+      "goBody": "{\"timestamp\":\"2026-12-10T08:04:30.986Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/err/pkg\"}",
+      "diffs": [
+        "status: want 404, got 500",
+        "header Content-Language: want [\"en-US\"], got []",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:98",
+      "method": "GET",
+      "path": "/rv/err/pkg?message=false",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 500,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "106"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:39:59.126Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/err/pkg\"}",
+      "goBody": "{\"timestamp\":\"2026-12-10T08:04:30.989Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/err/pkg\"}",
+      "diffs": [
+        "status: want 404, got 500",
+        "header Content-Language: want [\"en-US\"], got []",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:118",
+      "method": "GET",
+      "path": "/rv/marked/ann",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 500,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "109"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:39:59.229Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/marked/ann\"}",
+      "goBody": "{\"timestamp\":\"2026-12-10T08:04:31.229Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/marked/ann\"}",
+      "diffs": [
+        "status: want 404, got 500",
+        "header Content-Language: want [\"en-US\"], got []",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:120",
+      "method": "GET",
+      "path": "/rv/marked/type",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 500,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "110"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:39:59.235Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/marked/type\"}",
+      "goBody": "{\"timestamp\":\"2026-12-10T08:04:31.234Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/marked/type\"}",
+      "diffs": [
+        "status: want 404, got 500",
+        "header Content-Language: want [\"en-US\"], got []",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:124",
+      "method": "GET",
+      "path": "/rv/broad/state",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 500,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "110"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:39:59.244Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/broad/state\"}",
+      "goBody": "{\"timestamp\":\"2026-12-10T08:04:31.606Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/broad/state\"}",
+      "diffs": [
+        "status: want 404, got 500",
+        "header Content-Language: want [\"en-US\"], got []",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:126",
+      "method": "GET",
+      "path": "/rv/broad/runtime",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 500,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "112"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:39:59.253Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/broad/runtime\"}",
+      "goBody": "{\"timestamp\":\"2026-12-10T08:04:31.718Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/broad/runtime\"}",
+      "diffs": [
+        "status: want 404, got 500",
+        "header Content-Language: want [\"en-US\"], got []",
+        "body"
+      ]
+    },
+    {
+      "id": "routing.txt:124",
+      "method": "GET",
+      "path": "/rv/route/n/12",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 500,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "109"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:40:00.451Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/route/n/12\"}",
+      "goBody": "{\"timestamp\":\"2026-12-10T08:04:37.281Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/route/n/12\"}",
+      "diffs": [
+        "status: want 404, got 500",
+        "header Content-Language: want [\"en-US\"], got []",
+        "body"
+      ]
+    },
+    {
+      "id": "routing.txt:250",
+      "method": "POST",
+      "path": "/rv/route/c",
+      "requestHeaders": [
+        [
+          "Content-Type",
+          "application/xml"
+        ]
+      ],
+      "severity": "status",
+      "springStatus": 200,
+      "goStatus": 415,
+      "springHeaders": {
+        "Content-Length": [
+          "3"
+        ],
+        "Content-Type": [
+          "text/plain;charset=UTF-8"
+        ]
+      },
+      "goHeaders": {
+        "Accept": [
+          "application/json, text/plain"
+        ],
+        "Content-Length": [
+          "107"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "springBody": "xml",
+      "goBody": "{\"timestamp\":\"2026-12-10T08:04:38.219Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c\"}",
+      "diffs": [
+        "status: want 200, got 415",
+        "header Accept: want [], got [\"application/json, text/plain\"]",
+        "header Content-Type: want [\"text/plain;charset=UTF-8\"], got [\"application/json\"]",
+        "body"
+      ]
+    },
+    {
+      "id": "routing.txt:448",
+      "method": "GET",
+      "path": "/rv/route/ambiguous/x",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 500,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "116"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:40:01.156Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/rv/route/ambiguous/x\"}",
+      "goBody": "{\"timestamp\":\"2026-12-10T08:04:40.073Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/rv/route/ambiguous/x\"}",
+      "diffs": [
+        "status: want 404, got 500",
+        "header Content-Language: want [\"en-US\"], got []",
+        "body"
+      ]
+    },
+    {
+      "id": "routing.txt:262",
+      "method": "POST",
+      "path": "/rv/route/c",
+      "requestHeaders": [
+        [
+          "Content-Type",
+          "text/csv"
+        ]
+      ],
+      "severity": "header",
+      "springStatus": 415,
+      "goStatus": 415,
+      "springHeaders": {
+        "Accept": [
+          "application/json, application/xml, text/plain"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "goHeaders": {
+        "Accept": [
+          "application/json, text/plain"
+        ],
+        "Content-Length": [
+          "107"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:40:00.876Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c\"}",
+      "goBody": "{\"timestamp\":\"2026-12-10T08:04:38.304Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c\"}",
+      "diffs": [
+        "header Accept: want [\"application/json, application/xml, text/plain\"], got [\"application/json, text/plain\"]"
+      ]
+    },
+    {
+      "id": "routing.txt:310",
+      "method": "POST",
+      "path": "/rv/route/c",
+      "severity": "header",
+      "springStatus": 415,
+      "goStatus": 415,
+      "springHeaders": {
+        "Accept": [
+          "application/json, application/xml, text/plain"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "goHeaders": {
+        "Accept": [
+          "application/json, text/plain"
+        ],
+        "Content-Length": [
+          "107"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:40:00.987Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c\"}",
+      "goBody": "{\"timestamp\":\"2026-12-10T08:04:38.709Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c\"}",
+      "diffs": [
+        "header Accept: want [\"application/json, application/xml, text/plain\"], got [\"application/json, text/plain\"]"
+      ]
+    },
+    {
+      "id": "routing.txt:321",
+      "method": "POST",
+      "path": "/rv/route/c",
+      "severity": "header",
+      "springStatus": 415,
+      "goStatus": 415,
+      "springHeaders": {
+        "Accept": [
+          "application/json, application/xml, text/plain"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "goHeaders": {
+        "Accept": [
+          "application/json, text/plain"
+        ],
+        "Content-Length": [
+          "107"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:40:01.004Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c\"}",
+      "goBody": "{\"timestamp\":\"2026-12-10T08:04:38.730Z\",\"status\":415,\"error\":\"Unsupported Media Type\",\"path\":\"/rv/route/c\"}",
+      "diffs": [
+        "header Accept: want [\"application/json, application/xml, text/plain\"], got [\"application/json, text/plain\"]"
+      ]
+    }
+  ],
+  "sendErrors": [
+    "bind.txt:128 GET /rv/bind/path/named/abc: bind.txt:128: GET /rv/bind/path/named/abc: unexpected EOF"
+  ],
+  "skipped": [
+    "response.txt:452 cycle (run separately)"
+  ]
+}

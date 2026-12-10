@@ -1,0 +1,16 @@
+{
+  "profile": "boot-3.5/jackson-zone",
+  "boot": "3.5",
+  "total": 0,
+  "buildError": "json.NewMapper: json: not implemented: SerializationFeature.WRITE_DATES_WITH_ZONE_ID",
+  "refused": [
+    {
+      "id": "build",
+      "method": "jackson-zone",
+      "path": "",
+      "status": 0,
+      "reason": "json.NewMapper: json: not implemented: SerializationFeature.WRITE_DATES_WITH_ZONE_ID",
+      "body": ""
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "profile": "boot-3.5/latin",
+  "boot": "3.5",
+  "total": 0,
+  "buildError": "ConfigFromProperties: web: not implemented: server.servlet.encoding.charset=ISO-8859-1: a response and request character encoding other than UTF-8, or forcing it (recorded in the latin profile), is not implemented",
+  "refused": [
+    {
+      "id": "build",
+      "method": "latin",
+      "path": "",
+      "status": 0,
+      "reason": "ConfigFromProperties: web: not implemented: server.servlet.encoding.charset=ISO-8859-1: a response and request character encoding other than UTF-8, or forcing it (recorded in the latin profile), is not implemented",
+      "body": ""
+    }
+  ]
+}

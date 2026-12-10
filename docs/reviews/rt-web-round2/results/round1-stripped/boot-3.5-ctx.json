@@ -1,0 +1,145 @@
+{
+  "profile": "boot-3.5/ctx",
+  "boot": "3.5",
+  "total": 7,
+  "buildNotes": [
+    "web: not implemented: validation groups (jakarta.validation.constraints.NotNull on review.dto.Item)",
+    "web: not implemented: class-level constraints on review.dto.Pair",
+    "dropped advice: web: not implemented: view resolution: public java.lang.String review.advice.HighAdvice.onState(java.lang.IllegalStateException) returns java.lang.String without @ResponseBody, which Spring resolves as a view name or a model attribute",
+    "dropped advice: web: not implemented: view resolution: public java.lang.String review.advice.AnnAdvice.onAnn(review.ex.AnnException) returns java.lang.String without @ResponseBody, which Spring resolves as a view name or a model attribute",
+    "dropped advice: web: not implemented: view resolution: public java.lang.String review.advice.TypeAdvice.onType(review.ex.TypeException) returns java.lang.String without @ResponseBody, which Spring resolves as a view name or a model attribute",
+    "dropped advice: web: not implemented: view resolution: public java.lang.String review.advice.PkgAdvice.onPkg(review.ex.PkgException) returns java.lang.String without @ResponseBody, which Spring resolves as a view name or a model attribute",
+    "dropped advice: web: not implemented: view resolution: public java.lang.String review.advice.LowAdvice.onState(java.lang.IllegalStateException) returns java.lang.String without @ResponseBody, which Spring resolves as a view name or a model attribute",
+    "dropped advice: web: not implemented: view resolution: public java.lang.String review.advice.BroadAdvice.onAny(java.lang.Exception) returns java.lang.String without @ResponseBody, which Spring resolves as a view name or a model attribute"
+  ],
+  "refused": [
+    {
+      "id": "register:review.broad.BroadController.form",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.BindController.pathChar",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: not implemented: conversion of a request value to char",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.BindController.pathOdt",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: not implemented: conversion of a request value to java.time.OffsetDateTime",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.BindController.pathPlain",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: not implemented: a java.time parameter without @DateTimeFormat (Spring then parses in a locale's short style)",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.BindController.pathStyle",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: not implemented: @DateTimeFormat by style",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.BodyController.cycle",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "json: not implemented for review.json.Node: no accessor for the default constructor",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.BodyController.form",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.BodyController.loose",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.BodyController.opt",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.GroupController.create",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "json: not implemented for review.dto.Item: no accessor for the default constructor",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.ModelController.model",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: not implemented: a parameter of type review.dto.Item without a binding annotation",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.RouteController.consXml",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: not implemented: XML (application/xml public java.lang.String review.web.RouteController.consXml()): no XML message converter is implemented",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.ValidController.checked",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.ValidController.form",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.ValidController.pair",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "json: not implemented for review.dto.Pair: no accessor for the default constructor",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.ValidController.raw",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": ""
+    }
+  ]
+}

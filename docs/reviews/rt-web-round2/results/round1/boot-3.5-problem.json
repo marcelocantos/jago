@@ -1,0 +1,16 @@
+{
+  "profile": "boot-3.5/problem",
+  "boot": "3.5",
+  "total": 0,
+  "buildError": "Advice: advice review.advice.HighAdvice: web: not implemented: view resolution: public java.lang.String review.advice.HighAdvice.onState(java.lang.IllegalStateException) returns java.lang.String without @ResponseBody, which Spring resolves as a view name or a model attribute",
+  "refused": [
+    {
+      "id": "build",
+      "method": "problem",
+      "path": "",
+      "status": 0,
+      "reason": "Advice: advice review.advice.HighAdvice: web: not implemented: view resolution: public java.lang.String review.advice.HighAdvice.onState(java.lang.IllegalStateException) returns java.lang.String without @ResponseBody, which Spring resolves as a view name or a model attribute",
+      "body": ""
+    }
+  ]
+}

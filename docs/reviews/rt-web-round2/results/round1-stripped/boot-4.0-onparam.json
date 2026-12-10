@@ -1,0 +1,465 @@
+{
+  "profile": "boot-4.0/onparam",
+  "boot": "4.0",
+  "total": 67,
+  "buildNotes": [
+    "web: not implemented: validation groups (jakarta.validation.constraints.NotNull on review.dto.Item)",
+    "web: not implemented: class-level constraints on review.dto.Pair",
+    "dropped advice: web: not implemented: view resolution: public java.lang.String review.advice.HighAdvice.onState(java.lang.IllegalStateException) returns java.lang.String without @ResponseBody, which Spring resolves as a view name or a model attribute",
+    "dropped advice: web: not implemented: view resolution: public java.lang.String review.advice.AnnAdvice.onAnn(review.ex.AnnException) returns java.lang.String without @ResponseBody, which Spring resolves as a view name or a model attribute",
+    "dropped advice: web: not implemented: view resolution: public java.lang.String review.advice.TypeAdvice.onType(review.ex.TypeException) returns java.lang.String without @ResponseBody, which Spring resolves as a view name or a model attribute",
+    "dropped advice: web: not implemented: view resolution: public java.lang.String review.advice.PkgAdvice.onPkg(review.ex.PkgException) returns java.lang.String without @ResponseBody, which Spring resolves as a view name or a model attribute",
+    "dropped advice: web: not implemented: view resolution: public java.lang.String review.advice.LowAdvice.onState(java.lang.IllegalStateException) returns java.lang.String without @ResponseBody, which Spring resolves as a view name or a model attribute",
+    "dropped advice: web: not implemented: view resolution: public java.lang.String review.advice.BroadAdvice.onAny(java.lang.Exception) returns java.lang.String without @ResponseBody, which Spring resolves as a view name or a model attribute"
+  ],
+  "refused": [
+    {
+      "id": "register:review.broad.BroadController.form",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.BindController.pathChar",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: not implemented: conversion of a request value to char",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.BindController.pathOdt",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: not implemented: conversion of a request value to java.time.OffsetDateTime",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.BindController.pathPlain",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: not implemented: a java.time parameter without @DateTimeFormat (Spring then parses in a locale's short style)",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.BindController.pathStyle",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: not implemented: @DateTimeFormat by style",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.BodyController.cycle",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "json: not implemented for review.json.Node: no accessor for the default constructor",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.BodyController.form",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.BodyController.loose",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.BodyController.opt",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.GroupController.create",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "json: not implemented for review.dto.Item: no accessor for the default constructor",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.ModelController.model",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: not implemented: a parameter of type review.dto.Item without a binding annotation",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.RouteController.consXml",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "web: not implemented: XML (application/xml public java.lang.String review.web.RouteController.consXml()): no XML message converter is implemented",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.ValidController.checked",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.ValidController.form",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.ValidController.pair",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "json: not implemented for review.dto.Pair: no accessor for the default constructor",
+      "body": ""
+    },
+    {
+      "id": "register:review.web.ValidController.raw",
+      "method": "",
+      "path": "",
+      "status": 0,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": ""
+    },
+    {
+      "id": "errors.txt:139",
+      "method": "POST",
+      "path": "/rv/val/form",
+      "status": 501,
+      "reason": "json: not implemented for review.dto.Form: no accessor for the default constructor",
+      "body": "jago: public review.dto.Form review.web.ValidController.form(review.dto.Form) is not converted and no upstream is configured"
+    }
+  ],
+  "disagree": [
+    {
+      "id": "errors.txt:16",
+      "method": "GET",
+      "path": "/rv/err/state",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 500,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "131"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:43:24.959Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\"}",
+      "goBody": "{\"timestamp\":\"2026-12-10T08:04:55.742Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.IllegalStateException\"}",
+      "diffs": [
+        "status: want 404, got 500",
+        "header Content-Language: want [\"en-US\"], got []",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:18",
+      "method": "GET",
+      "path": "/rv/err/state?message",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 500,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "148"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:43:25.024Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource rv/err/high:boom.\"}",
+      "goBody": "{\"timestamp\":\"2026-12-10T08:04:56.003Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.IllegalStateException\",\"message\":\"boom\"}",
+      "diffs": [
+        "status: want 404, got 500",
+        "header Content-Language: want [\"en-US\"], got []",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:20",
+      "method": "GET",
+      "path": "/rv/err/state?message=false",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 500,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "131"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:43:25.035Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\"}",
+      "goBody": "{\"timestamp\":\"2026-12-10T08:04:56.080Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.IllegalStateException\"}",
+      "diffs": [
+        "status: want 404, got 500",
+        "header Content-Language: want [\"en-US\"], got []",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:94",
+      "method": "GET",
+      "path": "/rv/err/pkg",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 500,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "122"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:43:25.603Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\"}",
+      "goBody": "{\"timestamp\":\"2026-12-10T08:04:57.897Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"review.ex.PkgException\"}",
+      "diffs": [
+        "status: want 404, got 500",
+        "header Content-Language: want [\"en-US\"], got []",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:96",
+      "method": "GET",
+      "path": "/rv/err/pkg?message",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 500,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "138"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:43:25.606Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\",\"message\":\"No static resource rv/err/pkg:pkg.\"}",
+      "goBody": "{\"timestamp\":\"2026-12-10T08:04:57.898Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"review.ex.PkgException\",\"message\":\"pkg\"}",
+      "diffs": [
+        "status: want 404, got 500",
+        "header Content-Language: want [\"en-US\"], got []",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:98",
+      "method": "GET",
+      "path": "/rv/err/pkg?message=false",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 500,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "122"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:43:25.611Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\"}",
+      "goBody": "{\"timestamp\":\"2026-12-10T08:04:57.917Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"review.ex.PkgException\"}",
+      "diffs": [
+        "status: want 404, got 500",
+        "header Content-Language: want [\"en-US\"], got []",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:118",
+      "method": "GET",
+      "path": "/rv/marked/ann",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 500,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "122"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:43:25.945Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\"}",
+      "goBody": "{\"timestamp\":\"2026-12-10T08:04:58.887Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"review.ex.AnnException\"}",
+      "diffs": [
+        "status: want 404, got 500",
+        "header Content-Language: want [\"en-US\"], got []",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:120",
+      "method": "GET",
+      "path": "/rv/marked/type",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 500,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "123"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:43:25.949Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\"}",
+      "goBody": "{\"timestamp\":\"2026-12-10T08:04:58.891Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"review.ex.TypeException\"}",
+      "diffs": [
+        "status: want 404, got 500",
+        "header Content-Language: want [\"en-US\"], got []",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:124",
+      "method": "GET",
+      "path": "/rv/broad/state",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 500,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "131"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:43:25.954Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\"}",
+      "goBody": "{\"timestamp\":\"2026-12-10T08:04:59.028Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.IllegalStateException\"}",
+      "diffs": [
+        "status: want 404, got 500",
+        "header Content-Language: want [\"en-US\"], got []",
+        "body"
+      ]
+    },
+    {
+      "id": "errors.txt:126",
+      "method": "GET",
+      "path": "/rv/broad/runtime",
+      "severity": "status",
+      "springStatus": 404,
+      "goStatus": 500,
+      "springHeaders": {
+        "Content-Language": [
+          "en-US"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "goHeaders": {
+        "Content-Length": [
+          "134"
+        ],
+        "Content-Type": [
+          "application/json"
+        ]
+      },
+      "springBody": "{\"timestamp\":\"2026-12-10T04:43:26.046Z\",\"status\":404,\"error\":\"Not Found\",\"exception\":\"org.springframework.web.servlet.resource.NoResourceFoundException\"}",
+      "goBody": "{\"timestamp\":\"2026-12-10T08:04:59.057Z\",\"status\":500,\"error\":\"Internal Server Error\",\"exception\":\"java.lang.IllegalArgumentException\"}",
+      "diffs": [
+        "status: want 404, got 500",
+        "header Content-Language: want [\"en-US\"], got []",
+        "body"
+      ]
+    }
+  ]
+}

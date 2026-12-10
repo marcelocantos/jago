@@ -1,0 +1,632 @@
+[
+  {
+    "form": "args",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "server.compression.enabled",
+    "note": "web: not implemented: server.compression.enabled=jago-review-value: response compression (Tomcat gzips a response and adds Vary: accept-encoding; recorded in the compress profile) is not implemented"
+  },
+  {
+    "form": "env",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "server.compression.enabled",
+    "note": "web: not implemented: server.compression.enabled=jago-review-value: response compression (Tomcat gzips a response and adds Vary: accept-encoding; recorded in the compress profile) is not implemented"
+  },
+  {
+    "form": "yaml",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "server.compression.enabled",
+    "note": "web: not implemented: server.compression.enabled=jago-review-value: response compression (Tomcat gzips a response and adds Vary: accept-encoding; recorded in the compress profile) is not implemented"
+  },
+  {
+    "form": "args",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "server.jetty.accesslog.ignore-paths",
+    "note": "web: not implemented: server.jetty.accesslog.ignore-paths=jago-review-value: configures Jetty; this pack reproduces Tomcat"
+  },
+  {
+    "form": "env",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "server.jetty.accesslog.ignore-paths",
+    "note": "web: not implemented: server.jetty.accesslog.ignore-paths=jago-review-value: configures Jetty; this pack reproduces Tomcat"
+  },
+  {
+    "form": "yaml",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "server.jetty.accesslog.ignore-paths",
+    "note": "web: not implemented: server.jetty.accesslog.ignore-paths=jago-review-value: configures Jetty; this pack reproduces Tomcat"
+  },
+  {
+    "form": "args",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "server.jetty.threads.selectors",
+    "note": "web: not implemented: server.jetty.threads.selectors=jago-review-value: configures Jetty; this pack reproduces Tomcat"
+  },
+  {
+    "form": "env",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "server.jetty.threads.selectors",
+    "note": "web: not implemented: server.jetty.threads.selectors=jago-review-value: configures Jetty; this pack reproduces Tomcat"
+  },
+  {
+    "form": "yaml",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "server.jetty.threads.selectors",
+    "note": "web: not implemented: server.jetty.threads.selectors=jago-review-value: configures Jetty; this pack reproduces Tomcat"
+  },
+  {
+    "form": "args",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "server.reactive.session.cookie.name",
+    "note": "web: not implemented: server.reactive.session.cookie.name=jago-review-value: configures the reactive web stack; this pack reproduces Spring MVC"
+  },
+  {
+    "form": "env",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "server.reactive.session.cookie.name",
+    "note": "web: not implemented: server.reactive.session.cookie.name=jago-review-value: configures the reactive web stack; this pack reproduces Spring MVC"
+  },
+  {
+    "form": "yaml",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "server.reactive.session.cookie.name",
+    "note": "web: not implemented: server.reactive.session.cookie.name=jago-review-value: configures the reactive web stack; this pack reproduces Spring MVC"
+  },
+  {
+    "form": "args",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "server.servlet.encoding.force-request",
+    "note": "web: not implemented: server.servlet.encoding.force-request=jago-review-value: a response and request character encoding other than UTF-8, or forcing it (recorded in the latin profile), is not implemented"
+  },
+  {
+    "form": "env",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "server.servlet.encoding.force-request",
+    "note": "web: not implemented: server.servlet.encoding.force-request=jago-review-value: a response and request character encoding other than UTF-8, or forcing it (recorded in the latin profile), is not implemented"
+  },
+  {
+    "form": "yaml",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "server.servlet.encoding.force-request",
+    "note": "web: not implemented: server.servlet.encoding.force-request=jago-review-value: a response and request character encoding other than UTF-8, or forcing it (recorded in the latin profile), is not implemented"
+  },
+  {
+    "form": "args",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "server.servlet.session.cookie.secure",
+    "note": "web: not implemented: server.servlet.session.cookie.secure=jago-review-value: session timeout, cookie attributes and persistence are reproduced only at their defaults"
+  },
+  {
+    "form": "env",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "server.servlet.session.cookie.secure",
+    "note": "web: not implemented: server.servlet.session.cookie.secure=jago-review-value: session timeout, cookie attributes and persistence are reproduced only at their defaults"
+  },
+  {
+    "form": "yaml",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "server.servlet.session.cookie.secure",
+    "note": "web: not implemented: server.servlet.session.cookie.secure=jago-review-value: session timeout, cookie attributes and persistence are reproduced only at their defaults"
+  },
+  {
+    "form": "args",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "server.ssl.key-alias",
+    "note": "web: not implemented: server.ssl.key-alias=jago-review-value: TLS is not terminated by the generated server"
+  },
+  {
+    "form": "env",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "server.ssl.key-alias",
+    "note": "web: not implemented: server.ssl.key-alias=jago-review-value: TLS is not terminated by the generated server"
+  },
+  {
+    "form": "yaml",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "server.ssl.key-alias",
+    "note": "web: not implemented: server.ssl.key-alias=jago-review-value: TLS is not terminated by the generated server"
+  },
+  {
+    "form": "args",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "server.ssl.trust-store-provider",
+    "note": "web: not implemented: server.ssl.trust-store-provider=jago-review-value: TLS is not terminated by the generated server"
+  },
+  {
+    "form": "env",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "server.ssl.trust-store-provider",
+    "note": "web: not implemented: server.ssl.trust-store-provider=jago-review-value: TLS is not terminated by the generated server"
+  },
+  {
+    "form": "yaml",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "server.ssl.trust-store-provider",
+    "note": "web: not implemented: server.ssl.trust-store-provider=jago-review-value: TLS is not terminated by the generated server"
+  },
+  {
+    "form": "args",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "server.tomcat.remoteip.port-header",
+    "note": "web: not implemented: server.tomcat.remoteip.port-header=jago-review-value: the remote address, scheme and port a proxy's headers would set are not implemented"
+  },
+  {
+    "form": "env",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "server.tomcat.remoteip.port-header",
+    "note": "web: not implemented: server.tomcat.remoteip.port-header=jago-review-value: the remote address, scheme and port a proxy's headers would set are not implemented"
+  },
+  {
+    "form": "yaml",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "server.tomcat.remoteip.port-header",
+    "note": "web: not implemented: server.tomcat.remoteip.port-header=jago-review-value: the remote address, scheme and port a proxy's headers would set are not implemented"
+  },
+  {
+    "form": "args",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "server.undertow.accesslog.suffix",
+    "note": "web: not implemented: server.undertow.accesslog.suffix=jago-review-value: configures Undertow; this pack reproduces Tomcat"
+  },
+  {
+    "form": "env",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "server.undertow.accesslog.suffix",
+    "note": "web: not implemented: server.undertow.accesslog.suffix=jago-review-value: configures Undertow; this pack reproduces Tomcat"
+  },
+  {
+    "form": "yaml",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "server.undertow.accesslog.suffix",
+    "note": "web: not implemented: server.undertow.accesslog.suffix=jago-review-value: configures Undertow; this pack reproduces Tomcat"
+  },
+  {
+    "form": "args",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "server.undertow.max-parameters",
+    "note": "web: not implemented: server.undertow.max-parameters=jago-review-value: configures Undertow; this pack reproduces Tomcat"
+  },
+  {
+    "form": "env",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "server.undertow.max-parameters",
+    "note": "web: not implemented: server.undertow.max-parameters=jago-review-value: configures Undertow; this pack reproduces Tomcat"
+  },
+  {
+    "form": "yaml",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "server.undertow.max-parameters",
+    "note": "web: not implemented: server.undertow.max-parameters=jago-review-value: configures Undertow; this pack reproduces Tomcat"
+  },
+  {
+    "form": "args",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "spring.mvc.contentnegotiation.parameter-name",
+    "note": "web: not implemented: spring.mvc.contentnegotiation.parameter-name=jago-review-value: content negotiation by parameter, default types and media type mappings are not implemented"
+  },
+  {
+    "form": "env",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "spring.mvc.contentnegotiation.parameter-name",
+    "note": "web: not implemented: spring.mvc.contentnegotiation.parameter-name=jago-review-value: content negotiation by parameter, default types and media type mappings are not implemented"
+  },
+  {
+    "form": "yaml",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "spring.mvc.contentnegotiation.parameter-name",
+    "note": "web: not implemented: spring.mvc.contentnegotiation.parameter-name=jago-review-value: content negotiation by parameter, default types and media type mappings are not implemented"
+  },
+  {
+    "form": "args",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "spring.web.locale",
+    "note": "web: not implemented: spring.web.locale=jago-review-value: locale resolution beyond Accept-Language is not implemented"
+  },
+  {
+    "form": "env",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "spring.web.locale",
+    "note": "web: not implemented: spring.web.locale=jago-review-value: locale resolution beyond Accept-Language is not implemented"
+  },
+  {
+    "form": "yaml",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "spring.web.locale",
+    "note": "web: not implemented: spring.web.locale=jago-review-value: locale resolution beyond Accept-Language is not implemented"
+  },
+  {
+    "form": "args",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "spring.web.resources.cache.cachecontrol.stale-if-error",
+    "note": "web: not implemented: spring.web.resources.cache.cachecontrol.stale-if-error=jago-review-value: static resources are not served (every unmapped path is a 404)"
+  },
+  {
+    "form": "env",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "spring.web.resources.cache.cachecontrol.stale-if-error",
+    "note": "web: not implemented: spring.web.resources.cache.cachecontrol.stale-if-error=jago-review-value: static resources are not served (every unmapped path is a 404)"
+  },
+  {
+    "form": "yaml",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "spring.web.resources.cache.cachecontrol.stale-if-error",
+    "note": "web: not implemented: spring.web.resources.cache.cachecontrol.stale-if-error=jago-review-value: static resources are not served (every unmapped path is a 404)"
+  },
+  {
+    "form": "args",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "spring.web.resources.static-locations",
+    "note": "web: not implemented: spring.web.resources.static-locations=jago-review-value: static resources are not served (every unmapped path is a 404)"
+  },
+  {
+    "form": "env",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "spring.web.resources.static-locations",
+    "note": "web: not implemented: spring.web.resources.static-locations=jago-review-value: static resources are not served (every unmapped path is a 404)"
+  },
+  {
+    "form": "yaml",
+    "kind": "refused",
+    "line": "3.5",
+    "name": "spring.web.resources.static-locations",
+    "note": "web: not implemented: spring.web.resources.static-locations=jago-review-value: static resources are not served (every unmapped path is a 404)"
+  },
+  {
+    "form": "args",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "server.compression.enabled",
+    "note": "web: not implemented: server.compression.enabled=jago-review-value: response compression (Tomcat gzips a response and adds Vary: accept-encoding; recorded in the compress profile) is not implemented"
+  },
+  {
+    "form": "env",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "server.compression.enabled",
+    "note": "web: not implemented: server.compression.enabled=jago-review-value: response compression (Tomcat gzips a response and adds Vary: accept-encoding; recorded in the compress profile) is not implemented"
+  },
+  {
+    "form": "yaml",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "server.compression.enabled",
+    "note": "web: not implemented: server.compression.enabled=jago-review-value: response compression (Tomcat gzips a response and adds Vary: accept-encoding; recorded in the compress profile) is not implemented"
+  },
+  {
+    "form": "args",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "server.reactive.session.cookie.path",
+    "note": "web: not implemented: server.reactive.session.cookie.path=jago-review-value: configures the reactive web stack; this pack reproduces Spring MVC"
+  },
+  {
+    "form": "env",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "server.reactive.session.cookie.path",
+    "note": "web: not implemented: server.reactive.session.cookie.path=jago-review-value: configures the reactive web stack; this pack reproduces Spring MVC"
+  },
+  {
+    "form": "yaml",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "server.reactive.session.cookie.path",
+    "note": "web: not implemented: server.reactive.session.cookie.path=jago-review-value: configures the reactive web stack; this pack reproduces Spring MVC"
+  },
+  {
+    "form": "args",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "server.servlet.session.cookie.domain",
+    "note": "web: not implemented: server.servlet.session.cookie.domain=jago-review-value: session timeout, cookie attributes and persistence are reproduced only at their defaults"
+  },
+  {
+    "form": "env",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "server.servlet.session.cookie.domain",
+    "note": "web: not implemented: server.servlet.session.cookie.domain=jago-review-value: session timeout, cookie attributes and persistence are reproduced only at their defaults"
+  },
+  {
+    "form": "yaml",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "server.servlet.session.cookie.domain",
+    "note": "web: not implemented: server.servlet.session.cookie.domain=jago-review-value: session timeout, cookie attributes and persistence are reproduced only at their defaults"
+  },
+  {
+    "form": "args",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "server.servlet.session.persistent",
+    "note": "web: not implemented: server.servlet.session.persistent=jago-review-value: session timeout, cookie attributes and persistence are reproduced only at their defaults"
+  },
+  {
+    "form": "env",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "server.servlet.session.persistent",
+    "note": "web: not implemented: server.servlet.session.persistent=jago-review-value: session timeout, cookie attributes and persistence are reproduced only at their defaults"
+  },
+  {
+    "form": "yaml",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "server.servlet.session.persistent",
+    "note": "web: not implemented: server.servlet.session.persistent=jago-review-value: session timeout, cookie attributes and persistence are reproduced only at their defaults"
+  },
+  {
+    "form": "args",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "server.ssl.enabled",
+    "note": "web: not implemented: server.ssl.enabled=jago-review-value: TLS is not terminated by the generated server"
+  },
+  {
+    "form": "env",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "server.ssl.enabled",
+    "note": "web: not implemented: server.ssl.enabled=jago-review-value: TLS is not terminated by the generated server"
+  },
+  {
+    "form": "yaml",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "server.ssl.enabled",
+    "note": "web: not implemented: server.ssl.enabled=jago-review-value: TLS is not terminated by the generated server"
+  },
+  {
+    "form": "args",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "server.ssl.server-name-bundles",
+    "note": "web: not implemented: server.ssl.server-name-bundles=jago-review-value: TLS is not terminated by the generated server"
+  },
+  {
+    "form": "env",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "server.ssl.server-name-bundles",
+    "note": "web: not implemented: server.ssl.server-name-bundles=jago-review-value: TLS is not terminated by the generated server"
+  },
+  {
+    "form": "yaml",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "server.ssl.server-name-bundles",
+    "note": "web: not implemented: server.ssl.server-name-bundles=jago-review-value: TLS is not terminated by the generated server"
+  },
+  {
+    "form": "args",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "server.tomcat.max-http-response-header-size",
+    "note": "web: not implemented: server.tomcat.max-http-response-header-size=jago-review-value: Tomcat's limit on response headers is reproduced only at its default"
+  },
+  {
+    "form": "env",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "server.tomcat.max-http-response-header-size",
+    "note": "web: not implemented: server.tomcat.max-http-response-header-size=jago-review-value: Tomcat's limit on response headers is reproduced only at its default"
+  },
+  {
+    "form": "yaml",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "server.tomcat.max-http-response-header-size",
+    "note": "web: not implemented: server.tomcat.max-http-response-header-size=jago-review-value: Tomcat's limit on response headers is reproduced only at its default"
+  },
+  {
+    "form": "args",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "server.tomcat.remoteip.protocol-header",
+    "note": "web: not implemented: server.tomcat.remoteip.protocol-header=jago-review-value: the remote address, scheme and port a proxy's headers would set are not implemented"
+  },
+  {
+    "form": "env",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "server.tomcat.remoteip.protocol-header",
+    "note": "web: not implemented: server.tomcat.remoteip.protocol-header=jago-review-value: the remote address, scheme and port a proxy's headers would set are not implemented"
+  },
+  {
+    "form": "yaml",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "server.tomcat.remoteip.protocol-header",
+    "note": "web: not implemented: server.tomcat.remoteip.protocol-header=jago-review-value: the remote address, scheme and port a proxy's headers would set are not implemented"
+  },
+  {
+    "form": "args",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "spring.mvc.apiversion.detect-supported",
+    "note": "web: not implemented: spring.mvc.apiversion.detect-supported=jago-review-value: API versioning is not implemented"
+  },
+  {
+    "form": "env",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "spring.mvc.apiversion.detect-supported",
+    "note": "web: not implemented: spring.mvc.apiversion.detect-supported=jago-review-value: API versioning is not implemented"
+  },
+  {
+    "form": "yaml",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "spring.mvc.apiversion.detect-supported",
+    "note": "web: not implemented: spring.mvc.apiversion.detect-supported=jago-review-value: API versioning is not implemented"
+  },
+  {
+    "form": "args",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "spring.mvc.contentnegotiation.favor-parameter",
+    "note": "web: not implemented: spring.mvc.contentnegotiation.favor-parameter=jago-review-value: content negotiation by parameter, default types and media type mappings are not implemented"
+  },
+  {
+    "form": "env",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "spring.mvc.contentnegotiation.favor-parameter",
+    "note": "web: not implemented: spring.mvc.contentnegotiation.favor-parameter=jago-review-value: content negotiation by parameter, default types and media type mappings are not implemented"
+  },
+  {
+    "form": "yaml",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "spring.mvc.contentnegotiation.favor-parameter",
+    "note": "web: not implemented: spring.mvc.contentnegotiation.favor-parameter=jago-review-value: content negotiation by parameter, default types and media type mappings are not implemented"
+  },
+  {
+    "form": "args",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "spring.mvc.servlet.path",
+    "note": "web: not implemented: spring.mvc.servlet.path=jago-review-value: the dispatcher servlet is mapped at /"
+  },
+  {
+    "form": "env",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "spring.mvc.servlet.path",
+    "note": "web: not implemented: spring.mvc.servlet.path=jago-review-value: the dispatcher servlet is mapped at /"
+  },
+  {
+    "form": "yaml",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "spring.mvc.servlet.path",
+    "note": "web: not implemented: spring.mvc.servlet.path=jago-review-value: the dispatcher servlet is mapped at /"
+  },
+  {
+    "form": "args",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "spring.web.error.include-stacktrace",
+    "note": "web: not implemented: spring.web.error.include-stacktrace=jago-review-value: a stack trace in Boot's error body is not implemented"
+  },
+  {
+    "form": "env",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "spring.web.error.include-stacktrace",
+    "note": "web: not implemented: spring.web.error.include-stacktrace=jago-review-value: a stack trace in Boot's error body is not implemented"
+  },
+  {
+    "form": "yaml",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "spring.web.error.include-stacktrace",
+    "note": "web: not implemented: spring.web.error.include-stacktrace=jago-review-value: a stack trace in Boot's error body is not implemented"
+  },
+  {
+    "form": "args",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "spring.web.resources.cache.cachecontrol.must-revalidate",
+    "note": "web: not implemented: spring.web.resources.cache.cachecontrol.must-revalidate=jago-review-value: static resources are not served (every unmapped path is a 404)"
+  },
+  {
+    "form": "env",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "spring.web.resources.cache.cachecontrol.must-revalidate",
+    "note": "web: not implemented: spring.web.resources.cache.cachecontrol.must-revalidate=jago-review-value: static resources are not served (every unmapped path is a 404)"
+  },
+  {
+    "form": "yaml",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "spring.web.resources.cache.cachecontrol.must-revalidate",
+    "note": "web: not implemented: spring.web.resources.cache.cachecontrol.must-revalidate=jago-review-value: static resources are not served (every unmapped path is a 404)"
+  },
+  {
+    "form": "args",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "spring.web.resources.cache.use-last-modified",
+    "note": "web: not implemented: spring.web.resources.cache.use-last-modified=jago-review-value: static resources are not served (every unmapped path is a 404)"
+  },
+  {
+    "form": "env",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "spring.web.resources.cache.use-last-modified",
+    "note": "web: not implemented: spring.web.resources.cache.use-last-modified=jago-review-value: static resources are not served (every unmapped path is a 404)"
+  },
+  {
+    "form": "yaml",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "spring.web.resources.cache.use-last-modified",
+    "note": "web: not implemented: spring.web.resources.cache.use-last-modified=jago-review-value: static resources are not served (every unmapped path is a 404)"
+  },
+  {
+    "form": "args",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "spring.web.resources.static-locations",
+    "note": "web: not implemented: spring.web.resources.static-locations=jago-review-value: static resources are not served (every unmapped path is a 404)"
+  },
+  {
+    "form": "env",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "spring.web.resources.static-locations",
+    "note": "web: not implemented: spring.web.resources.static-locations=jago-review-value: static resources are not served (every unmapped path is a 404)"
+  },
+  {
+    "form": "yaml",
+    "kind": "refused",
+    "line": "4.0",
+    "name": "spring.web.resources.static-locations",
+    "note": "web: not implemented: spring.web.resources.static-locations=jago-review-value: static resources are not served (every unmapped path is a 404)"
+  }
+]

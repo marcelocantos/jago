@@ -132,12 +132,39 @@ are an interface assertion on the self pointer:
 - Instance methods are Go methods with receiver `this`; static methods
   are package functions `C_m`; static fields are `C_f` with lazy,
   re-entrant class initialisation.
-- Java names are kept. Overloads get a suffix from their parameter
-  types only when a class hierarchy really has two methods of one
-  name. Names that collide with Go keywords or predeclared identifiers
-  get a trailing underscore.
+- Java names are kept, except as "Names" below says. Overloads get a
+  suffix from their parameter types only when a class hierarchy really
+  has two methods of one name.
 - Constructors are `New_C(...)` over an `init_C(...)` that runs field
   initialisers and the body, as gouml does.
+
+### Names
+
+Generated names and Java names live in one Go package and on the same
+structs, so they are kept apart by construction (D78):
+
+- A Java method, field, local or parameter name of a *generated shape*
+  (an upper-case first letter, a double underscore, a `$`, a prefix
+  the encoding uses: `j0`, `init_`, `cap_`, `outer_`, `th_`, or the name
+  `th`) or a Go keyword is escaped injectively: `j0` followed by the
+  name with `_` written `_u` and `$` written `_S`. Every other Java
+  name is kept as it is.
+- Names the encoding generates on a struct use a double underscore
+  (the lambda adapter's func field is `__f`), which an escaped Java
+  name cannot contain; captured variables are `cap_<name>` (`_<n>`
+  added when two would meet).
+- Package-level names (types, class objects, static fields and
+  methods, constructors, adapters) are allocated per package, distinct
+  from each other, from the imports, from Go's predeclared names and
+  from `main`, `init` and `JagoMain`; struct fields and promoted
+  methods are allocated distinct along each embedding chain.
+- A file name that Go would ignore or constrain (its last
+  underscore-separated part `test`, a GOOS or a GOARCH) gets `_j`;
+  file names are distinct without regard to case.
+
+`TestNameCollisions` uses every identifier of the emitters' string
+literals as a Java class, field, method, local, parameter and lambda
+parameter in one program, which must build and agree with the JVM.
 
 ## Exceptions
 

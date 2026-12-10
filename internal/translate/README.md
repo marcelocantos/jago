@@ -90,9 +90,9 @@ Java 21 cases and Temurin 25.0.5.1 for the Java 22 to 25 ones:
   (`undefined: warmCache`), another maker's uncommitted edit, not in the
   emitted Go; the previous run's build passed.
 
-### Generators (third round, D58 to D75)
+### Generators (third and fourth rounds, D58 to D85)
 
-Eleven differential generators, one per family of the JDK surface, under
+Thirteen differential generators, one per family of the JDK surface, under
 [testdata/gen](testdata/gen). Each is a Java program (`gen.<family>.Main
 <seed> <ops>`) that draws operations from a seeded random source, runs
 them, and prints each operation with its result or its exception's class
@@ -109,35 +109,44 @@ translate-gen-check` re-runs the JVM and fails if a digest moved.
 
 | Family | Seeds × operations | Decision |
 | --- | --- | --- |
-| `lists` (List, ArrayList, LinkedList, the immutable and unmodifiable lists, views, `Collections`) | 8 × 5,000 | D55 to D59 |
-| `maps` (HashMap, LinkedHashMap, TreeMap, EnumMap, the sets, views, sequenced views) | 8 × 5,000 | D63, D64 |
+| `lists` (List, ArrayList, LinkedList, the immutable and unmodifiable lists, views, `Collections`) | 10 × 5,000 | D55 to D59, D84 |
+| `maps` (HashMap, LinkedHashMap, TreeMap, EnumMap, the sets, views, sequenced views) | 13 × 5,000 | D63, D64, D84 |
 | `concurrent` (ConcurrentHashMap, CopyOnWriteArraySet, LinkedBlockingQueue, single-threaded) | 8 × 5,000 | D65 |
 | `queues` (ArrayDeque, Deque, Queue, reversed deques) | 8 × 5,000 | D66 |
 | `format` (Formatter, `String.format`, `formatted`, `printf`, Formattable) | 8 × 4,000 | D67 |
 | `time` (every modelled java.time type) | 8 × 4,000 | D68 |
 | `bignum` (BigDecimal, BigInteger, MathContext, RoundingMode) | 8 × 4,000 | D69 |
-| `strings` (String, StringBuilder, StringBuffer, Character, CharSequence) | 8 × 4,000 | D70 |
+| `strings` (String, StringBuilder, StringBuffer, Character, CharSequence) | 10 × 4,000 | D70, D84 |
 | `numbers` (Math, StrictMath and the number boxes) | 8 × 4,000 | D72 |
 | `misc` (Optional, Objects, Arrays, UUID, Base64, StringJoiner) | 8 × 4,000 | D73 |
-| `streams` (Stream, the primitive streams, Collectors) | 8 × 4,000 | D74 |
+| `streams` (Stream, the primitive streams, Collectors) | 9 × 4,000 | D74, D84, D85 |
+| `regex` (Pattern, Matcher, MatchResult, String's regex methods; patterns from a grammar of Java's syntax) | 8 × 3,000 | D80 |
+| `uri` (java.net.URI: parsing, components, equals, hashCode, compareTo, normalize, resolve, toASCIIString) | 8 × 3,000 | D81 |
 
-All 88 committed seeds agree with JDK 21, and so did 40 to 60
-exploratory seeds per family (not committed). The regex family (12) was
-not reached; see "Where the work stopped".
+All 112 committed seeds agree with JDK 21. Seeds 101 to 140 and 201 to
+260 of every generator (1,300 runs, recorded on JDK 21 and 25, not
+committed; the eleven seeds that found a defect were then committed)
+agree with JDK 21 (D84). Where JDK 25 differs see "JDK 21 against JDK
+25" under Known differences.
 
-**Default-deny by evidence** (D58, D75). `TestJDKCoverage` classifies
-every member of every `jdk-*.yaml` file and writes the table
-[packs/models/jdk-coverage.tsv](../../packs/models/jdk-coverage.tsv): a
-member stays only when a generator exercised it (a translated method
-that resolved it, or overrides it, ran) and agreed (`gen`), when a
-hand-recorded case uses it and it takes no arguments (`case-noargs`), or
-when a case uses it and no generator family claims its type (`case`),
-when a Java 22 to 25 case uses it (`case25`, the API a JDK 21 generator
-cannot reach); a functional interface's abstract method stays with its
-type (`sam`). Overriding a member counts as using it. The test fails when
-the committed table is stale or when any member has no justification.
-Every other member was removed (293 of 2,418), so its use is an
-`unmodelled-member` diagnostic.
+**Default-deny by evidence, operation by operation** (D58, D75, D82).
+`TestJDKCoverage` classifies every member of every `jdk-*.yaml` file
+and writes the table
+[packs/models/jdk-coverage.tsv](../../packs/models/jdk-coverage.tsv). A
+member stays only when a program that uses it (a case, a Java 22 to 25
+case, or a generator seed) agrees with the JVM as translated and
+**disagrees when that member is withheld or its result perturbed**
+(`JAGO_MUTATE`); the table names the program and the mutation. A use is
+a call, a field read, a constructor (a superclass's too), a super call,
+a lambda or method value the runtime calls through the member's
+functional interface, or an application override the runtime calls
+through the member. Entering the method that contains a use is not
+evidence. The test fails when the committed table is stale or a member
+has no such program. Every other member was removed, so its use is an
+`unmodelled-member` diagnostic; a JDK class's own `toString`, `equals`
+or `hashCode` without evidence is refused on every route, including
+`Object` dispatch, concatenation and collections, at run time
+(`denied_overrides.go`, D83).
 
 The recorded outputs are never edited by hand:
 
@@ -544,13 +553,14 @@ What the runtime reproduces beyond signatures:
   views of `TreeMap` and `TreeSet`, `reversed()`, the keys, values and
   entries of a map, the `Collections.unmodifiable*` wrappers) read and
   write through to what they view (D36).
-- **Regex** is a backtracking engine in Java's flavour written for
-  this runtime: possessive and lazy quantifiers, atomic groups,
-  lookahead and lookbehind, named groups and backreferences, flags
-  (inline too), POSIX and Unicode property classes, class
-  intersection, `Matcher`'s `find`/`matches`/`lookingAt`, regions,
-  `appendReplacement`, replacement group syntax, and
-  `PatternSyntaxException` with the JDK's description and caret.
+- **Regex** is JDK 21's `java.util.regex`, ported (D80): the parser
+  with its messages and cursor, the same node graph, UTF-16 positions,
+  regions, `flags()`, `hitEnd`/`requireEnd`, replacement syntax, and the
+  JDK's Unicode data. Refused by name: `\N{name}`, `\X`, `\b{g}` and
+  `CANON_EQ` (`(?c)`), a `regex` diagnostic for a constant pattern and an
+  `UnsupportedOperationException` from `Pattern.compile` otherwise.
+- **URI** is JDK 21's `java.net.URI`, ported (D81), with
+  `toASCIIString`'s NFC from the JDK's normalisation data.
 - **Double and float to text** is Java's shortest representation
   (`Double.toString`).
 
@@ -621,6 +631,8 @@ starts with the construct, as in the second.
 | `time-zone` | `ZoneId.of` of a constant region id the JDK has and the runtime does not accept: the 13 `SystemV/*` aliases (D46). Fixed offsets and the 591 verified region ids are fine |
 | `fair-lock` | `new ReentrantLock(b)`, `ReentrantReadWriteLock(b)` or `Semaphore(n, b)` where `b` is not the constant `false`: the runtime does not grant in arrival order (D60) |
 | `time-pattern` | `DateTimeFormatter.ofPattern` of a constant pattern with a letter or section the runtime does not implement (D60) |
+| `regex` | `Pattern.compile`, `Pattern.matches` or a `String` regex method with a constant pattern using `\N{name}`, `\X`, `\b{g}` or `CANON_EQ` (D80) |
+| `string-constant` | a string constant holding U+FFFD, which is how the front end gives a lone surrogate (D76) |
 | `pattern` | a switch with two labels that deconstruct the same record class when one of its accessors is not a plain read (javac merges such labels differently in 21 and 25; D41); a record pattern for a type that is not a record the translator has a declaration of |
 | `lambda`, `conversion` | a lambda for, or an object used as, a type the model does not describe as functional |
 | (no prefix) | a class extending a framework class with no `embed`; a native method |
@@ -642,10 +654,15 @@ concurrent collections listed under "Where the work stopped".
 
 This is the one list. Each item is a place where a program can observe
 something else than on the JVM, with the generator or case that shows it.
-Every item is (a): inherent to the JVM (its scheduler, its identity
-hashes, its intrinsics, its heap) or to the input the service is run
-with, and named rather than matched. Where the translator can refuse
-instead, it does (see "Diagnosed" and "Failing loudly" below).
+The items under "Inherent to the JVM" and "Inputs" are (a): inherent to
+the JVM (its scheduler, its identity hashes, its intrinsics, its heap)
+or to the input the service is run with, and named rather than matched.
+The items under "Residue of a repair" are not inherent: the round-3
+review judged four of them (b), needing a fix or a restriction (the
+`ConcurrentHashMap` self-update deadlock, the JDK's internal casts on
+polluted data, `toArray(IntFunction)`'s array type, the scheduled pool's
+class), and they remain open. Where the translator can refuse instead,
+it does (see "Diagnosed" and "Failing loudly" below).
 
 **Inherent to the JVM, named**
 
@@ -666,9 +683,13 @@ instead, it does (see "Diagnosed" and "Failing loudly" below).
   `MathContext.hashCode` (removed from the model, D69), the order of
   keys with equal hashes and no comparable order in a `HashMap` tree bin
   (`tieBreakOrder`, maps generator, D63), the order a `DateTimeParseException`
-  lists unresolved fields in (D68).
+  lists unresolved fields in (D68), the `toString` of an `EnumMap` entry
+  whose mapping was removed (maps generator, D84).
 - **`Set.of` and `Map.of`** iterate in argument order; the JVM's order is
-  salted per run (lists and maps generators print them sorted).
+  salted per run (lists and maps generators print them sorted). The salt
+  also decides whether `Set.of`, `Set.copyOf` or `Map.copyOf` finds an
+  element or key whose hash code changed after it was added, or that
+  broke `hashCode`'s contract (D84).
 - **`ConcurrentHashMap` iteration during modification** is weakly
   consistent on both sides but sees different interleavings (D65, case
   `r2_cc_chm`; the concurrent generator does not modify during
@@ -693,10 +714,10 @@ instead, it does (see "Diagnosed" and "Failing loudly" below).
 
 **Inputs of the service** (configuration, not code)
 
-- **The default locale** (D61) is `JAGO_USER_LANGUAGE` and
-  `JAGO_USER_COUNTRY` (unset: English); formatting and parsing in another
-  language throw `UnsupportedOperationException`, and case mapping in
-  Turkish, Azeri or Lithuanian too.
+- **The default locale** (D61, D79) is `JAGO_USER_LANGUAGE` and
+  `JAGO_USER_COUNTRY` (unset: English). A default language other than
+  English is refused at startup, by name, with exit status 3, before the
+  program runs.
 - **The default time zone** (D68) is `JAGO_USER_TIMEZONE` (unset: the
   region `UTC`); region zones answer from Go's tz database where the
   offsets were shown equal to the JDK's (D46, `TestZoneRulesAgainstJDK`).
@@ -710,21 +731,35 @@ instead, it does (see "Diagnosed" and "Failing loudly" below).
   of an empty immutable list (`List.of`, `List.copyOf`), which JDK 25
   answers with `UnsupportedOperationException` (lists); the order of a
   `ConcurrentHashMap` built from a map or by `putAll` (concurrent, and
-  case `concurrent_hashmap`, D50). The maps, queues, time and streams
-  traces are identical on both.
+  case `concurrent_hashmap`, D50); `Integer.parseUnsignedInt`'s messages
+  (numbers); a `URISyntaxException`'s input, which JDK 25 trims, and the
+  NFC of the scripts Unicode 16 gave compositions (Tulu-Tigalari, Gurung
+  Khema, Kirat Rai and others; uri, D81). Measured again on seeds 101 to
+  140 and 201 to 260 of every generator: no other kind. The maps, queues,
+  time, streams and regex traces are identical on both.
 
 **Front end, not the translator's (reported)**
 
 - **A lone surrogate in a string constant** arrives as U+FFFD: the front
   end (`internal/frontend`) decodes the javac export's JSON strings with
-  `encoding/json`, so the translator cannot see or refuse it (D70).
-  Strings made at run time keep their surrogates.
+  `encoding/json`. The translator refuses every string constant holding
+  U+FFFD (`string-constant`, D76), so a program that writes U+FFFD on
+  purpose is refused too. Strings made at run time keep their surrogates.
 
 **Failing loudly at run time (never a wrong answer)**
 
-- **Locale-dependent behaviour not modelled** (D47, D61): `toLanguageTag`
-  of a locale that is not a plain language and region; case mapping in a
-  `tr`, `az` or `lt` locale; formatting in a non-English default locale.
+- **Locale-dependent behaviour not modelled** (D47, D61, D79):
+  `toLanguageTag` of a locale that is not a plain language and region;
+  case mapping with an explicit Turkish, Azeri or Lithuanian `Locale`.
+  A non-English default locale stops the program at startup.
+- **Regex constructs not modelled** (D80): `\N{name}`, `\X`, `\b{g}`
+  and `CANON_EQ` in a pattern built at run time
+  (`UnsupportedOperationException` from `Pattern.compile`; a constant
+  pattern is refused at translation).
+- **A JDK class's `toString`, `equals` or `hashCode` without evidence**
+  (D83), reached through `Object`, concatenation or a collection:
+  `UnsupportedOperationException` naming the member
+  (`rt/java/denied_overrides.go`).
 - **`toLowerCase` of a string with a capital sigma and a supplementary
   character** (D34): the JDK's word-break iterator decides a final sigma
   there in ways no rule set reproduced.
@@ -739,10 +774,6 @@ instead, it does (see "Diagnosed" and "Failing loudly" below).
 **Residue of a repair (each the smaller of two evils, named in its
 decision)**
 
-- **A primitive stream made from an object stream** (`mapToInt` and the
-  others) runs an upstream `sorted()` barrier at its first element rather
-  than at its terminal operation's start (D74); a `limit(0)` after the
-  conversion would show it. Not generated.
 - **Casts inside the JDK on a heap-polluted collection** (D28): javac's
   casts are reproduced; a cast the JDK's own code makes is reproduced
   only for the joiners, sorts and `toArray` (case `erasure_casts`).
@@ -757,21 +788,19 @@ decision)**
 
 ## Where the work stopped
 
-Third round (D53 to D75): Part A (the round-2 findings) is done; the
-generators of families 1 to 11 are done and agree; **family 12, regex,
-was not reached**. What that leaves:
+Fourth round (D76 to D85, the round-3 review): every finding is fixed or
+refused by name. Regex and URI are the JDK's, ported, each with a
+generator (family 12 and 13); the evidence rule is operation-level
+(D82). What that leaves:
 
-- The regex engine works on code points: a search that resumes inside a
-  surrogate pair after an empty match (`split("")` of text with a
-  supplementary character, which the JDK splits between the halves) and
-  the Unicode classes (`\p{L}`, `(?U)\w`, which read Go's Unicode 17
-  tables where the JDK has Unicode 15) are not the JDK's. The strings
-  generator applies regexes to BMP text only. Under default-deny the
-  `Pattern`, `Matcher` and `MatchResult` members no hand case covers were
-  removed (13); the rest are kept by their cases (`case`, no generator
-  family claims those types).
-- Unicode blocks (`\p{InGreek}`) and scripts beyond the common ones are
-  refused with `PatternSyntaxException`; `CANON_EQ` is not modelled.
+- The four residue items the round-3 review judged (b) (see "Residue of
+  a repair") are not fixed.
+- The review's own generators (`docs/reviews/translator-round3`:
+  time, strings and streams distributions) found refusals the product
+  makes by design (era and other pattern letters, sigma beside a
+  supplementary character) and the unresolved-field order of D68.
+- Members removed for want of operation-level evidence are diagnostics
+  until a case or generator gives them some (`prune.txt` lists them).
 - Concurrency beyond the types above (`CopyOnWriteArrayList`,
   `ConcurrentLinkedQueue`, the other blocking queues,
   `ConcurrentSkipListMap`, `Collections.synchronizedX`, scheduled pools of

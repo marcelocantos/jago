@@ -2027,3 +2027,239 @@ classes on JDK 25.0.5.1: **129 print what JDK 21 printed; two differ.**
 - **Packs.** No member was kept for a pack (`testdata/gen/pack-uses.txt`
   is empty); see the commit's evidence for the pack tests on the pruned
   models.
+
+## D76. A string constant with a lone surrogate is refused (round 3, service_literal)
+
+- **Question.** The front end decodes the javac export's JSON strings
+  with `encoding/json`, which turns a lone surrogate into U+FFFD before
+  the translator sees it (D70). `charAt` of such a constant answered
+  65533 where the JVM answers 55296. Can the translator tell?
+- **Choice.** Not the surrogate itself, but its trace: a string constant
+  (a literal, a constant variable, a folded expression) holding U+FFFD
+  is refused (`unsupported-construct`, `string-constant: ...`), at the method that uses it or, for
+  a constant field, the class. A program that writes U+FFFD on purpose is
+  refused too; that is the price of default-deny until the export
+  escapes surrogates (a front-end change, reported). Strings made at run
+  time keep their surrogates as before.
+- **Evidence.** Refusal program `lone_surrogate`; the round-3 held case
+  `service_literal` is refused at its line.
+
+## D77. The expression a static member is named through is evaluated (round 3, finding 1)
+
+- **Question.** `q().x++` named a static field through an expression and
+  the translator discarded `q()` with its effects (JLS 15.11.1 evaluates
+  and discards the primary; 15.12.4.1 does the same for a static method).
+  Where else was an operand or receiver dropped?
+- **Choice.** Every static member through an expression (field read,
+  assignment, compound assignment, increment, array element of a static
+  field, static call, a JDK static field, a constant variable) evaluates
+  the qualifier first, exceptions included, then discards it
+  (`java.After`); a constant through an expression keeps its folded value
+  but still evaluates the qualifier, and an instance constant through a
+  qualifier null-checks it as javac does. The audit of other places
+  found one more: an array read checked the array for null before
+  evaluating the index (JLS 15.10.4 evaluates both, then fails);
+  `java.IdxNN` checks after both.
+- **Evidence.** Case `static_qualifier` (every form above, effects and
+  exceptions), `adv_eval_args_exceptions` (the array case, found by it),
+  held case `init_static_qualifier` matches.
+
+## D78. Generated names never collide with Java names (round 3, finding 2)
+
+- **Question.** The lambda adapter emitted a field `f` beside the
+  application's method `f` on the same struct and the package failed the
+  Go compiler. Which other generated names could meet a Java name?
+- **Choice.** One rule (docs/design/encoding.md, "Names"): a Java name of
+  a *generated shape* (upper-case first letter, a double underscore, `$`,
+  the prefixes the emitters use: `j0`, `init_`, `cap_`, `outer_`, `th_`,
+  and `th`) or a Go keyword is escaped injectively under `j0` (`_` as
+  `_u`, `$` as `_S`); generated members use `__` (the adapter's func is
+  `__f`), which an escaped Java name cannot contain; package-level names
+  (types, class objects, statics, constructors, adapters) and struct
+  fields are allocated distinct per package; a class whose file name
+  would make Go ignore the file (`_test`, a GOOS or GOARCH suffix) gets
+  `_j`; file names are unique without regard to case.
+- **Evidence.** `TestNameCollisions` takes every identifier from the
+  emitters' string literals (and its suffixed variants) and uses each as
+  a class, field, method, local, parameter and lambda parameter in one
+  program, which must build and agree with the JVM. The round-3 controls
+  (`sam_f`) and the forty removed-member programs now build.
+
+## D79. The default locale is checked at startup (round 3, finding 8; amends D61)
+
+- **Question.** D61 made the default locale an input and refused
+  unmodelled locale behaviour where it was used. Under `tr`, `az` or `lt`
+  a program could run halfway and then throw.
+- **Choice.** `RunMain` refuses a default language other than English
+  before the program runs: it prints the unsupported locale by name and
+  exits with status 3. The case mappings of those languages are not
+  modelled; nothing partial runs.
+- **Evidence.** `TestDefaultLocaleCheckedAtStartup` (rt/java); `r2_case_special` and the
+  round-3 locale variations under `JAGO_USER_LANGUAGE=tr|az|lt` exit 3
+  before their first output.
+
+## D80. java.util.regex is the JDK's, ported (round 3, finding 4)
+
+- **Question.** Five hand cases and one held case showed the code-point
+  engine's positions, region, replacement and flags differing from the
+  JDK's. Fix or restrict?
+- **Choice.** A port of JDK 21's `Pattern`, `Matcher` and
+  `CharPredicates`: the parser with its messages and cursor, the node
+  graph node for node, UTF-16 positions, `flags()` as `flags0`, `hitEnd`
+  and `requireEnd`, Character data from the JDK (regex_data.go, written
+  by rt/java/gen/regexdata/Gen.java). **Refused**, at translation time
+  for a constant pattern and with `UnsupportedOperationException` naming
+  the construct at `Pattern.compile` otherwise: `\N{name}`, `\X`,
+  `\b{g}` and `CANON_EQ` (also as `(?c)`).
+- **Evidence.** Generator `regex` (8 seeds × 3,000 cases: patterns from a
+  grammar of Java's syntax, malformed ones included, random flags, text
+  with supplementary characters and lone surrogates, every modelled
+  member), traces equal on JDK 21 and 25; fresh seeds 101 to 140 and 201
+  to 260 agree. Refusal program `regex_refused`. The reviewer's regex
+  hand cases and held cases match.
+
+## D81. java.net.URI is the JDK's, ported, with the JDK's NFC (round 3, finding 4)
+
+- **Question.** URI equality, ordering, hashing and `toASCIIString`
+  differed (escape hex case, NFC before encoding).
+- **Choice.** A port of JDK 21's `URI`: the parser (its reasons and
+  indexes), raw and decoded components, `equals`, `hashCode` and
+  `compareTo` with escapes compared without regard to hex case,
+  `normalize`, `resolve`, `toASCIIString`. `toASCIIString` normalizes to
+  NFC as the JDK does: nfc.go, with decompositions, combining classes and
+  composition pairs generated from JDK 21's `Normalizer` (Gen.java finds
+  each pair from the normaliser's own behaviour). A lone surrogate gives
+  the JDK's `NullPointerException` (its encoder fails and the JDK reads
+  the null buffer).
+- **Evidence.** Generator `uri` (8 × 3,000 URI strings, text NFC changes
+  included); `TestNFCMatchesJDK` (40,000 committed strings; 2,003,482 in
+  the run that made them: every code point NFC changes, the NFD of every
+  decomposable one, random strings of marks, composites, two-part vowels
+  and jamo) agrees with JDK 21. **JDK 25 differs**: a
+  `URISyntaxException`'s input is trimmed, and NFC composes the scripts
+  Unicode 16 added compositions for (248 of the 2,003,482 strings).
+
+## D82. Evidence is operation-level, by mutation (round 3, ruling on finding 7)
+
+- **Question.** A member counted as covered when a program entered the
+  method that called it, and two functional interfaces counted only as
+  representation. The ruling: evidence is a generator operation or case
+  that calls the member and whose comparison with the JVM would fail if
+  the member's result, exception or callback were wrong.
+- **Choice.** Measured, not inferred. With `Args.Cover` the translator
+  instruments each use of a modelled member (call, field read,
+  constructor including a superclass's, super call, a lambda or method
+  value the runtime calls through a JDK functional interface, an
+  override the runtime calls through a forwarder). A run records the
+  members it used; `JAGO_MUTATE` withholds one member (`skip`: no call,
+  zero result) or changes its result (`perturb`). `TestJDKCoverage`
+  keeps a member when a case or generator seed that uses it agrees with
+  the JVM unmutated and **disagrees mutated**, trying up to twelve such
+  programs in a fixed order (cases, Java 25 cases, generators by name);
+  the table names the program and the mutation that showed it. Members
+  with no such program are removed from the model (`prune.txt`). The
+  categories `sam` and `case-noargs` are gone.
+- **Evidence.** jdk-coverage.tsv: 2,172 members, each with its program
+  and mutation (1,699 kept by a case, 17 by a Java 25 case, 456 by a
+  generator seed; 2,124 shown by withholding the member, 48 only by
+  perturbing its result). Removed for want of evidence when the rule
+  changed: `InputStream.close`, `AutoCloseable.close`,
+  `Class.getClassLoader`, `ClassLoader.getResourceAsStream`,
+  `Thread.onSpinWait` (cases `jdk_additions` and `threads_basic` stopped
+  calling them, their own commit); the explicit overrides of D83 with no
+  evidence went too. The four functional interfaces that had only
+  representation credit (`BooleanSupplier`, `DoubleSupplier`,
+  `LongSupplier`, `ToIntBiFunction`) got a case (`member_evidence`) whose
+  output depends on the callback's result.
+
+## D83. A JDK class's toString, equals and hashCode are pruned on every route (round 3, finding 6)
+
+- **Question.** Removing `URI.toString` (and four others) from the model
+  left it callable: the translator fell back to `Object.toString`, and
+  the runtime answered with its own implementation on routes the
+  translator cannot see.
+- **Choice.** A JDK class's own `toString`, `equals` or `hashCode` is
+  modelled by that class's entry, never by `Object`'s: the translator
+  refuses the fallback for a modelled JDK type. The routes it cannot see
+  (dispatch through `Object` or an interface, string concatenation,
+  `String.valueOf`, a collection's `toString` or `equals`) are guarded at
+  run time: `java.ToString`, `Equals` and `HashCode` check
+  `denied_overrides.go`, the overrides the JDK declares (measured by
+  reflection, `TestObjectOverridesRefusedAtRunTime`) that have no
+  evidence, and throw `UnsupportedOperationException` naming the member.
+  26 are denied (`Thread`, `ReentrantLock`, `CountDownLatch`,
+  `Properties`, `ZoneRules`, `StackTraceElement`, `Clock`,
+  `CompletableFuture` and others).
+- **Evidence.** Case `member_evidence` gives evidence to the overrides
+  whose only uses could not show a wrong answer; the round-3 routes
+  programs are refused at their lines.
+
+## D84. Fresh seeds: round 3's twelve and sixty more per generator (round 3, finding 5)
+
+- **Question.** 40 fresh seeds per generator found twelve divergences
+  (lists 114, maps 101, 105, 106, 109, 112, 128, 136, 140, queues 113,
+  117, 135), one a Go type in a ClassCastException.
+- **Found and fixed.** The reversed deque's `toArray` is the base's
+  reversed (queues); a reversed list's sequenced methods are `List`'s
+  defaults (lists 114); `EnumMap`'s entry-set `toArray` is sized by its
+  size field (maps 101, 105, 106); `TreeSet`'s `removeFirst`/`removeLast`
+  are `NavigableSet`'s (maps 136, 140); every runtime object a program
+  can hold has its JDK class name, measured on JDK 21 (iterators,
+  entries, views, stream stages: `TestRuntimeObjectsHaveJavaClasses`,
+  case `jdk_internal_classes` with 120 names and five
+  `ClassCastException` messages; maps 112 and the reduced TreeSet
+  program). Seeds 201 to 260 of all 13 generators (780 runs, JDK 21 and
+  25) found: `AbstractSet.equals` is `instanceof Set` and catches
+  `ClassCastException` and `NullPointerException` (maps 214, 220, 229,
+  105); `HashSet.addAll` walks its argument's iterator, so adding a set
+  to itself fails fast (maps 216); unmodifiable iterators delegate
+  `forEachRemaining` (lists 206, 223); `Map.copyOf` and `Set.copyOf` ask
+  `isEmpty` first (maps 219); `contains`, `startsWith` and `endsWith`
+  with a lone-surrogate needle (strings 203, 242); a primitive stream's
+  `toArray` runs its pending sorted barrier (streams 220). The seeds that
+  found a defect joined the committed seed lists.
+- **The generator was wrong** (the violated precondition named):
+  maps 109 and 128 used a key whose equal instances hashed apart
+  (`Object.hashCode`'s contract), so `Map.copyOf`'s duplicate check
+  followed the JVM's per-run salt; the key now hashes by its id. Maps
+  218, 243 and 253 reached identity hashes and the salt through map
+  entries (`setValue` changes an entry's hash and entries have no
+  order, so a tree bin orders them by identity hash and `Set.copyOf`
+  probes by its salt; a detached `EnumMap` entry prints as
+  `Object.toString`): the generator keeps entries out of the hashed sets
+  it builds and prints a detached entry's identity hash as a
+  placeholder. Maps traces recorded again on JDK 21 and 25.
+- **JDK 25.** The runtime is JDK 21's; where JDK 25 differs on the fresh
+  seeds it is in the categories README names (format, bignum, numbers,
+  misc, lists, concurrent, strings, uri).
+- **Evidence.** Seeds 101 to 140 (520 runs) and 201 to 260 (780 runs) of
+  every generator agree with JDK 21.
+
+## D85. The sorted barrier reaches primitive streams (amends D74)
+
+- **Question.** D74 left one approximation: a primitive stream made from
+  an object stream ran the upstream `sorted()` barrier at its first
+  element, so `peek().sorted().mapToInt(...).limit(0).sum()` skipped the
+  peeks the JVM runs (held case `service_sorted`).
+- **Choice.** A primitive stream carries the pending barrier of the
+  stream it came from and runs it when its terminal operation starts, as
+  the JDK's sinks do; `toArray` runs it too.
+- **Evidence.** Case `stream_barriers`; `service_sorted` matches; streams
+  seed 220.
+
+## D86. No-argument exception constructors, with evidence; immutable list classes
+
+- **Question.** D75 pruned `new IllegalStateException()` and the other
+  no-argument exception constructors for want of a case; the round-3 held
+  case `finally_throw` was refused for it. rt/jdbc (its D23) reported
+  `List.of`'s class as `ListN` where the JDK has `List12`.
+- **Choice.** The no-argument constructors of 25 modelled exceptions are
+  modelled again, with case `exception_noarg` as their evidence (message,
+  cause and `toString` printed, thrown and caught by supertype, a finally
+  returning over a throw). The list classes were already the JDK's
+  (List12 for one or two elements since D56); case
+  `immutable_list_classes` records them for sizes 0 to 3 from `List.of`,
+  `List.copyOf`, `Stream.toList` (always `ListN`) and
+  `Collectors.toUnmodifiableList`. rt/jdbc's mask of the two names is no
+  longer needed (its maker's call).
+- **Evidence.** Both cases agree with JDK 21; `finally_throw` matches.

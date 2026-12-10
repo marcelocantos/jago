@@ -22,7 +22,11 @@ java/io/PrintStream.println(J)V	case	case adv_eval_compound_array skip
 java/io/PrintStream.println(Ljava/lang/Object;)V	case	case adv_labeled_loops skip
 java/io/PrintStream.println(Ljava/lang/String;)V	case	case adv_anonymous_capture skip
 java/io/PrintStream.println(Z)V	case	case adv_boxing_identity skip
+java/lang/ArithmeticException.<init>()V	case	case exception_noarg skip
 java/lang/ArithmeticException.<init>(Ljava/lang/String;)V	case	case exceptions_finally skip
+java/lang/ArrayIndexOutOfBoundsException.<init>()V	case	case exception_noarg skip
+java/lang/ArrayStoreException.<init>()V	case	case exception_noarg skip
+java/lang/AssertionError.<init>()V	case	case exception_noarg skip
 java/lang/AssertionError.<init>(Ljava/lang/Object;)V	case	case class_init_failure skip
 java/lang/Boolean.FALSE	gen	gen numbers seed 1 skip
 java/lang/Boolean.TRUE	case	case boxing skip
@@ -119,6 +123,7 @@ java/lang/Class.isPrimitive()Z	case	case class_literals skip
 java/lang/Class.isRecord()Z	case	case class_literals skip
 java/lang/Class.toString()Ljava/lang/String;	case	case member_evidence skip
 java/lang/ClassCastException.<init>()V	case	case model_probe_reviewer skip
+java/lang/CloneNotSupportedException.<init>()V	case	case exception_noarg skip
 java/lang/Comparable.compareTo(Ljava/lang/Object;)I	case	case adv_generics_erasure skip
 java/lang/Double.<init>(D)V	gen	gen numbers seed 1 skip
 java/lang/Double.compare(DD)I	case	case adv_integer_arith skip
@@ -154,6 +159,7 @@ java/lang/Enum.hashCode()I	case	case member_evidence skip
 java/lang/Enum.name()Ljava/lang/String;	case	case adv_enum_corners skip
 java/lang/Enum.ordinal()I	case	case adv_enum_corners skip
 java/lang/Enum.toString()Ljava/lang/String;	case	case class_literals skip
+java/lang/Error.<init>()V	case	case exception_noarg skip
 java/lang/Error.<init>(Ljava/lang/String;)V	case	case exceptions_finally skip
 java/lang/Exception.<init>()V	case	case exceptions_more skip
 java/lang/Exception.<init>(Ljava/lang/String;)V	case	case class_init_failure skip
@@ -172,10 +178,15 @@ java/lang/Float.toString()Ljava/lang/String;	gen	gen numbers seed 1 skip
 java/lang/Float.toString(F)Ljava/lang/String;	case	case integer_api skip
 java/lang/Float.valueOf(F)Ljava/lang/Float;	case	case conversions skip
 java/lang/Float.valueOf(Ljava/lang/String;)Ljava/lang/Float;	case	case integer_api skip
+java/lang/IllegalArgumentException.<init>()V	case	case exception_noarg skip
 java/lang/IllegalArgumentException.<init>(Ljava/lang/String;)V	case	case adv_exceptions_finally skip
+java/lang/IllegalMonitorStateException.<init>()V	case	case exception_noarg skip
+java/lang/IllegalStateException.<init>()V	case	case exception_noarg skip
 java/lang/IllegalStateException.<init>(Ljava/lang/String;)V	case	case adv_clinit_exception skip
 java/lang/IllegalStateException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	case	case exceptions_basic skip
 java/lang/IllegalStateException.<init>(Ljava/lang/Throwable;)V	case	case member_evidence skip
+java/lang/IllegalThreadStateException.<init>()V	case	case exception_noarg skip
+java/lang/IndexOutOfBoundsException.<init>()V	case	case exception_noarg skip
 java/lang/Integer.<init>(I)V	case	case boxing skip
 java/lang/Integer.bitCount(I)I	case	case integer_api skip
 java/lang/Integer.byteValue()B	case	case conversions skip
@@ -218,9 +229,11 @@ java/lang/Integer.toUnsignedLong(I)J	case	case integer_api skip
 java/lang/Integer.toUnsignedString(I)Ljava/lang/String;	case	case integer_api skip
 java/lang/Integer.valueOf(I)Ljava/lang/Integer;	case	case adv_boxing_identity skip
 java/lang/Integer.valueOf(Ljava/lang/String;)Ljava/lang/Integer;	case	case boxing skip
+java/lang/InterruptedException.<init>()V	case	case exception_noarg skip
 java/lang/Iterable.forEach(Ljava/util/function/Consumer;)V	case	case iterable_impl skip
 java/lang/Iterable.iterator()Ljava/util/Iterator;	case	case iterable_impl skip
 java/lang/Iterable.lambda:iterator()Ljava/util/Iterator;	case	case iterable_impl skip
+java/lang/LinkageError.<init>()V	case	case exception_noarg skip
 java/lang/Long.<init>(J)V	gen	gen numbers seed 1 skip
 java/lang/Long.bitCount(J)I	case	case algorithms skip
 java/lang/Long.compare(JJ)I	case	case long_math skip
@@ -338,12 +351,16 @@ java/lang/Math.toDegrees(D)D	case	case math_api skip
 java/lang/Math.toIntExact(J)I	case	case long_math skip
 java/lang/Math.toRadians(D)D	case	case math_api skip
 java/lang/Math.ulp(D)D	case	case math_api skip
+java/lang/NegativeArraySizeException.<init>()V	case	case exception_noarg skip
+java/lang/NoClassDefFoundError.<init>()V	case	case exception_noarg skip
+java/lang/NullPointerException.<init>()V	case	case exception_noarg skip
 java/lang/Number.byteValue()B	case	case conversions skip
 java/lang/Number.doubleValue()D	case	case adv_generics_erasure skip
 java/lang/Number.floatValue()F	gen	gen numbers seed 1 skip
 java/lang/Number.intValue()I	case	case boxing skip
 java/lang/Number.longValue()J	gen	gen numbers seed 1 skip
 java/lang/Number.shortValue()S	case	case model_probe_reviewer skip
+java/lang/NumberFormatException.<init>()V	case	case exception_noarg skip
 java/lang/Object.<init>()V	case	case captures skip
 java/lang/Object.clone()Ljava/lang/Object;	case	case object_methods skip
 java/lang/Object.equals(Ljava/lang/Object;)Z	case	case adv_records_equality skip
@@ -385,6 +402,7 @@ java/lang/Short.toString(S)Ljava/lang/String;	gen	gen numbers seed 1 skip
 java/lang/Short.toUnsignedInt(S)I	case	case integer_api skip
 java/lang/Short.toUnsignedLong(S)J	gen	gen numbers seed 1 skip
 java/lang/Short.valueOf(S)Ljava/lang/Short;	case	case conversions skip
+java/lang/StackOverflowError.<init>()V	case	case exception_noarg skip
 java/lang/StrictMath.abs(D)D	gen	gen numbers seed 1 skip
 java/lang/StrictMath.abs(I)I	case	case math_api skip
 java/lang/StrictMath.acos(D)D	gen	gen numbers seed 1 skip
@@ -571,6 +589,7 @@ java/lang/StringBuilder.setLength(I)V	case	case adv_eval_args_exceptions skip
 java/lang/StringBuilder.substring(I)Ljava/lang/String;	case	case string_api skip
 java/lang/StringBuilder.substring(II)Ljava/lang/String;	case	case string_api skip
 java/lang/StringBuilder.toString()Ljava/lang/String;	case	case adv_switch_fallthrough skip
+java/lang/StringIndexOutOfBoundsException.<init>()V	case	case exception_noarg skip
 java/lang/System.arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V	case	case arrays_basic skip
 java/lang/System.identityHashCode(Ljava/lang/Object;)I	case	case member_evidence skip
 java/lang/System.out	case	case adv_anonymous_capture skip
@@ -591,13 +610,15 @@ java/lang/Thread.setDaemon(Z)V	case	case member_evidence skip
 java/lang/Thread.setName(Ljava/lang/String;)V	case	case threads_basic skip
 java/lang/Thread.sleep(J)V	case	case executors_futures skip
 java/lang/Thread.start()V	case	case atomics_locks skip
+java/lang/Throwable.<init>()V	case	case exception_noarg skip
 java/lang/Throwable.addSuppressed(Ljava/lang/Throwable;)V	case	case exceptions_finally skip
 java/lang/Throwable.getCause()Ljava/lang/Throwable;	case	case adv_clinit_exception skip
-java/lang/Throwable.getLocalizedMessage()Ljava/lang/String;	case	case exceptions_more skip
+java/lang/Throwable.getLocalizedMessage()Ljava/lang/String;	case	case exception_noarg skip
 java/lang/Throwable.getMessage()Ljava/lang/String;	case	case adv_clinit_exception skip
 java/lang/Throwable.getSuppressed()[Ljava/lang/Throwable;	case	case adv_exceptions_finally skip
-java/lang/Throwable.initCause(Ljava/lang/Throwable;)Ljava/lang/Throwable;	case	case exceptions_more skip
+java/lang/Throwable.initCause(Ljava/lang/Throwable;)Ljava/lang/Throwable;	case	case exception_noarg skip
 java/lang/Throwable.toString()Ljava/lang/String;	case	case throwable_causes skip
+java/lang/UnsupportedOperationException.<init>()V	case	case exception_noarg skip
 java/lang/UnsupportedOperationException.<init>(Ljava/lang/String;)V	case	case adv_exceptions_finally skip
 java/math/BigDecimal.<init>(D)V	case	case behind_refusals_reviewer skip
 java/math/BigDecimal.<init>(I)V	case	case bigdecimal skip
@@ -1403,6 +1424,7 @@ java/util/Deque.removeFirstOccurrence(Ljava/lang/Object;)Z	case	case deques skip
 java/util/Deque.removeLast()Ljava/lang/Object;	case	case deques skip
 java/util/Deque.removeLastOccurrence(Ljava/lang/Object;)Z	case	case deques skip
 java/util/Deque.reversed()Ljava/util/Deque;	case	case jdk_internal_classes skip
+java/util/EmptyStackException.<init>()V	case	case exception_noarg skip
 java/util/EnumMap.<init>(Ljava/lang/Class;)V	case	case behind_refusals_reviewer skip
 java/util/EnumMap.put(Ljava/lang/Enum;Ljava/lang/Object;)Ljava/lang/Object;	case	case enummap_put skip
 java/util/EnumSet.allOf(Ljava/lang/Class;)Ljava/util/EnumSet;	case	case enum_advanced skip
@@ -1535,8 +1557,8 @@ java/util/Map.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lan
 java/util/Map.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;	case	case sequenced_collections skip
 java/util/Map.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;	gen	gen maps seed 1 skip
 java/util/Map.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;	gen	gen maps seed 1 skip
-java/util/Map.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;	gen	gen maps seed 3 skip
-java/util/Map.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;	gen	gen maps seed 2 skip
+java/util/Map.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;	gen	gen maps seed 105 skip
+java/util/Map.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;	gen	gen maps seed 105 skip
 java/util/Map.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;	gen	gen maps seed 1 skip
 java/util/Map.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;	gen	gen maps seed 1 skip
 java/util/Map.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;	case	case concurrent_hashmap skip
@@ -1565,7 +1587,7 @@ java/util/NavigableMap.higherKey(Ljava/lang/Object;)Ljava/lang/Object;	case	case
 java/util/NavigableMap.lastEntry()Ljava/util/Map$Entry;	case	case maps_ordered skip
 java/util/NavigableMap.lowerEntry(Ljava/lang/Object;)Ljava/util/Map$Entry;	gen	gen maps seed 1 skip
 java/util/NavigableMap.lowerKey(Ljava/lang/Object;)Ljava/lang/Object;	case	case treemap_nav skip
-java/util/NavigableMap.navigableKeySet()Ljava/util/NavigableSet;	gen	gen maps seed 2 skip
+java/util/NavigableMap.navigableKeySet()Ljava/util/NavigableSet;	gen	gen maps seed 105 skip
 java/util/NavigableMap.pollFirstEntry()Ljava/util/Map$Entry;	case	case maps_ordered skip
 java/util/NavigableMap.pollLastEntry()Ljava/util/Map$Entry;	case	case treemap_nav skip
 java/util/NavigableMap.reversed()Ljava/util/NavigableMap;	case	case sequenced_collections skip
@@ -1688,9 +1710,9 @@ java/util/Set.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/ut
 java/util/Set.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Set;	gen	gen maps seed 1 skip
 java/util/Set.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Set;	gen	gen maps seed 1 skip
 java/util/Set.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Set;	gen	gen maps seed 1 skip
-java/util/Set.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Set;	gen	gen maps seed 2 skip
+java/util/Set.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Set;	gen	gen maps seed 105 skip
 java/util/Set.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Set;	gen	gen maps seed 1 skip
-java/util/Set.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Set;	gen	gen maps seed 2 skip
+java/util/Set.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Set;	gen	gen maps seed 105 skip
 java/util/Set.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Set;	gen	gen maps seed 1 skip
 java/util/Set.of([Ljava/lang/Object;)Ljava/util/Set;	gen	gen maps seed 1 skip
 java/util/SortedMap.comparator()Ljava/util/Comparator;	case	case views_writethrough skip
@@ -1748,6 +1770,7 @@ java/util/concurrent/BlockingQueue.put(Ljava/lang/Object;)V	case	case jdk_additi
 java/util/concurrent/BlockingQueue.remainingCapacity()I	case	case jdk_additions perturb
 java/util/concurrent/BlockingQueue.take()Ljava/lang/Object;	case	case jdk_additions skip
 java/util/concurrent/Callable.call()Ljava/lang/Object;	case	case erasure_casts skip
+java/util/concurrent/CancellationException.<init>()V	case	case exception_noarg skip
 java/util/concurrent/CompletableFuture.<init>()V	case	case completable_future skip
 java/util/concurrent/CompletableFuture.allOf([Ljava/util/concurrent/CompletableFuture;)Ljava/util/concurrent/CompletableFuture;	case	case completable_future skip
 java/util/concurrent/CompletableFuture.anyOf([Ljava/util/concurrent/CompletableFuture;)Ljava/util/concurrent/CompletableFuture;	case	case completable_future skip
@@ -1820,6 +1843,7 @@ java/util/concurrent/Future.isDone()Z	case	case executors_futures skip
 java/util/concurrent/LinkedBlockingQueue.<init>()V	case	case jdk_additions skip
 java/util/concurrent/LinkedBlockingQueue.<init>(I)V	case	case jdk_additions skip
 java/util/concurrent/LinkedBlockingQueue.<init>(Ljava/util/Collection;)V	case	case jdk_additions skip
+java/util/concurrent/RejectedExecutionException.<init>()V	case	case exception_noarg skip
 java/util/concurrent/ScheduledExecutorService.schedule(Ljava/lang/Runnable;JLjava/util/concurrent/TimeUnit;)Ljava/util/concurrent/ScheduledFuture;	case	case jdk_additions skip
 java/util/concurrent/ScheduledExecutorService.schedule(Ljava/util/concurrent/Callable;JLjava/util/concurrent/TimeUnit;)Ljava/util/concurrent/ScheduledFuture;	case	case jdk_additions skip
 java/util/concurrent/ScheduledExecutorService.scheduleAtFixedRate(Ljava/lang/Runnable;JJLjava/util/concurrent/TimeUnit;)Ljava/util/concurrent/ScheduledFuture;	case	case jdk_additions skip
@@ -1848,6 +1872,7 @@ java/util/concurrent/TimeUnit.toNanos(J)J	case	case atomics_locks skip
 java/util/concurrent/TimeUnit.toSeconds(J)J	case	case atomics_locks skip
 java/util/concurrent/TimeUnit.valueOf(Ljava/lang/String;)Ljava/util/concurrent/TimeUnit;	case	case atomics_locks skip
 java/util/concurrent/TimeUnit.values()[Ljava/util/concurrent/TimeUnit;	case	case atomics_locks skip
+java/util/concurrent/TimeoutException.<init>()V	case	case exception_noarg skip
 java/util/concurrent/atomic/AtomicBoolean.<init>()V	case	case atomics_locks skip
 java/util/concurrent/atomic/AtomicBoolean.compareAndSet(ZZ)Z	case	case atomics_locks skip
 java/util/concurrent/atomic/AtomicBoolean.get()Z	case	case atomics_locks perturb

@@ -80,6 +80,20 @@ const (
 var refusedProfiles = map[string]string{
 	// spring.jackson.serialization.write-dates-with-zone-id=true
 	"jackson-zone": "SerializationFeature.WRITE_DATES_WITH_ZONE_ID",
+	// The single-property profiles (rt/web properties.go): a setting whose
+	// effect is recorded, and which the mapper's own configuration check
+	// refuses by name where the pack does not implement it.
+	"boot-3.5/jp-parser":   "JsonParser.Feature.ALLOW_SINGLE_QUOTES",
+	"boot-4.0/jp-enum":     "EnumFeature.WRITE_ENUMS_TO_LOWERCASE",
+	"boot-4.0/jp-jackson2": "MapperFeature.DETECT_PARAMETER_NAMES",
+}
+
+// typesRefusedUnder are the profiles under which the pack builds the
+// mapper and refuses, by name, the types the setting changes the meaning
+// of: each case of such a type is answered as refused, with this text.
+var typesRefusedUnder = map[string]string{
+	"jp-leniency":   "@JsonFormat with features or leniency",
+	"jp-visibility": "no accessor field:",
 }
 
 // TestFixtures replays every recorded case under every recorded profile.
@@ -95,7 +109,11 @@ func TestFixtures(t *testing.T) {
 			if err == nil {
 				_, err = json.NewMapper(built.Config)
 			}
-			if want, ok := refusedProfiles[filepath.Base(dir)]; ok {
+			want, ok := refusedProfiles[filepath.Base(dir)]
+			if !ok {
+				want, ok = refusedProfiles[filepath.Base(filepath.Dir(dir))+"/"+filepath.Base(dir)]
+			}
+			if ok {
 				// The mapper configuration is one the pack refuses, by name.
 				if err == nil || !strings.Contains(err.Error(), want) {
 					t.Fatalf("this profile's mapper must be refused naming %q: got %v", want, err)
@@ -111,7 +129,7 @@ func TestFixtures(t *testing.T) {
 			}
 			files, _ := filepath.Glob(filepath.Join(dir, "*.json"))
 			total, refused := 0, 0
-			gaps := &messageGaps{line: filepath.Base(filepath.Dir(dir)), profile: filepath.Base(dir), jackson3: built.Config.Jackson == 3, found: map[string]bool{}}
+			gaps := &messageGaps{refusal: typesRefusedUnder[filepath.Base(dir)], line: filepath.Base(filepath.Dir(dir)), profile: filepath.Base(dir), jackson3: built.Config.Jackson == 3, found: map[string]bool{}}
 			for _, file := range files {
 				if filepath.Base(file) == "witness-json.json" {
 					continue
@@ -157,7 +175,8 @@ func replay(t *testing.T, mapper *json.Mapper, built *witness.Built, c *fixtureC
 		// On Jackson 3 a map keyed by an enum is an EnumMap, which this
 		// pack does not build: such types are refused there.
 		enumMap := gaps.jackson3 && strings.Contains(err.Error(), "EnumMapDeserializer")
-		if !strings.HasPrefix(c.Type, "recorder.json.Unsupported$") && !enumMap {
+		byProfile := gaps.refusal != "" && strings.Contains(err.Error(), gaps.refusal)
+		if !strings.HasPrefix(c.Type, "recorder.json.Unsupported$") && !enumMap && !byProfile {
 			fail("refused: %v", err)
 		}
 		return true
@@ -272,6 +291,9 @@ func jackson2Exception(class string) string {
 // differing, fails the test until the list is changed on purpose
 // (JAGO_UPDATE_WORDING=1 rewrites it).
 type messageGaps struct {
+	// refusal is the text of the refusal by name that a profile's
+	// setting makes of the types it changes the meaning of.
+	refusal       string
 	line, profile string
 	jackson3      bool
 	found         map[string]bool

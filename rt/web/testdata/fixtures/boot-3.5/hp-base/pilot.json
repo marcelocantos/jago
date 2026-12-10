@@ -1,0 +1,2108 @@
+{
+ "recorded": {
+  "boot": "3.5.16",
+  "jackson": "2.21.4",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "hp-base",
+  "profiles": "hp-base",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "6.2.19",
+  "timezone": "UTC",
+  "validator": "8.0.3.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "pilot.txt:8",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.483+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:12",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Accept",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.484+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:17",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Accept",
+      "*/*"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.485+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:22",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Accept",
+      "text/html"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "275"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 14:54:32 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Found, status=404).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:27",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Accept",
+      "application/xml, application/json;q=0.5"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.488+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:32",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json;charset=UTF-8"
+     ]
+    ],
+    "body": "{\"firstName\":\"Zoë\",\"lastName\":\"O'Brien-Smith\",\"address\":\"1 Main St\",\"city\":\"Köln\",\"telephone\":\"0123456789\"}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.489+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:36",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin.\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"unknown\":true}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.490+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:40",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.491+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:45",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"firstName\":\"\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.492+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:50",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":\"G3orge\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.493+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:54",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"123\"}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.494+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:59",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"   \",\"city\":\"Madison Madison Madison Madison Madison Madison Madison Madison Madison Madison Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.495+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:64",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":null,\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.496+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:68",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":\"Anne Marie de la Tour\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.497+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:72",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.498+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:76",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":{\"a\":1}}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.499+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:80",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.500+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:83",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "text/plain"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.501+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:87",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.502+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:90",
+    "method": "GET",
+    "path": "/petclinic/api/things"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.503+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:92",
+    "method": "GET",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.504+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:95",
+    "method": "GET",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:98",
+    "method": "GET",
+    "path": "/petclinic/api/things?lastName=Franklin"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.506+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:100",
+    "method": "GET",
+    "path": "/petclinic/api/things?lastName=Nobody"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.507+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:102",
+    "method": "GET",
+    "path": "/petclinic/api/things/1"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.508+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:104",
+    "method": "GET",
+    "path": "/petclinic/api/things/101"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.509+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/101\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:106",
+    "method": "GET",
+    "path": "/petclinic/api/things/-1"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.511+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/-1\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:108",
+    "method": "GET",
+    "path": "/petclinic/api/things/abc"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.512+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/abc\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:110",
+    "method": "HEAD",
+    "path": "/petclinic/api/things"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:112",
+    "method": "POST",
+    "path": "/petclinic/api/things/1/parts/5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"date\":\"2024-01-15\",\"description\":\"rabies shot\"}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.514+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts/5/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:116",
+    "method": "POST",
+    "path": "/petclinic/api/things/1/parts/999/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"date\":\"2024-01-15\",\"description\":\"rabies shot\"}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.515+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts/999/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:120",
+    "method": "POST",
+    "path": "/petclinic/api/things/-1/parts/5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"date\":\"2024-01-15\",\"description\":\"rabies shot\"}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.516+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/-1/parts/5/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:124",
+    "method": "POST",
+    "path": "/petclinic/api/things/-1/parts/-5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"date\":\"2024-01-15\",\"description\":\"rabies shot\"}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.517+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/-1/parts/-5/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:129",
+    "method": "POST",
+    "path": "/petclinic/api/things/-1/parts/5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.518+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/-1/parts/5/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:133",
+    "method": "POST",
+    "path": "/petclinic/api/things/1/parts/5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.519+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts/5/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:138",
+    "method": "POST",
+    "path": "/petclinic/api/things/1/parts/5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"date\":\"2024-13-01\",\"description\":\"x\"}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.520+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts/5/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:142",
+    "method": "POST",
+    "path": "/petclinic/api/things/1/parts/5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"date\":\"15/01/2024\",\"description\":\"x\"}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.521+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts/5/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:146",
+    "method": "POST",
+    "path": "/petclinic/api/things/1/parts/5/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"date\":\"2024-01-15\",\"description\":\" \"}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.522+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts/5/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:151",
+    "method": "POST",
+    "path": "/petclinic/api/things/1/parts",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Leo\",\"birthDate\":\"2010-09-07\",\"notes\":[]}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.523+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:155",
+    "method": "POST",
+    "path": "/petclinic/api/things/1/parts",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Leo\",\"birthDate\":\"2999-01-01\",\"notes\":[]}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.524+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:159",
+    "method": "POST",
+    "path": "/petclinic/api/things/1/parts",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Leo\",\"birthDate\":\"1900-01-01\",\"notes\":[]}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.524+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:163",
+    "method": "POST",
+    "path": "/petclinic/api/things/1/parts",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Leo\",\"birthDate\":\"2000-06-01\",\"notes\":[]}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.526+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:167",
+    "method": "POST",
+    "path": "/petclinic/api/things/1/parts",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"name\":\"Leo\",\"notes\":[]}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.526+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:172",
+    "method": "POST",
+    "path": "/petclinic/api/things/1/parts",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"name\":\"Leo\",\"birthDate\":\"2010-09-07\",\"notes\":[{\"date\":\"2024-01-15\",\"description\":\"ok\",\"petId\":1},{\"description\":\"\",\"id\":-4}]}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.527+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:177",
+    "method": "POST",
+    "path": "/petclinic/api/things/1/parts",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"Leo\",\"birthDate\":\"2010-09-07\",\"notes\":null}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.528+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:181",
+    "method": "DELETE",
+    "path": "/petclinic/api/things/1"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.529+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:183",
+    "method": "PUT",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.530+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:187",
+    "method": "GET",
+    "path": "/petclinic/api/nothing"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.531+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/nothing\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:189",
+    "method": "GET",
+    "path": "/petclinic/api/things/"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.532+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:191",
+    "method": "OPTIONS",
+    "path": "/petclinic/api/things"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.533+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:194",
+    "method": "GET",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.537+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:197",
+    "method": "GET",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Origin",
+      "http://recorder.test"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.538+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:200",
+    "method": "GET",
+    "path": "/petclinic/api/things/101",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.539+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/101\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:203",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.539+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:208",
+    "method": "POST",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.540+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:214",
+    "method": "POST",
+    "path": "/petclinic/api/things/1/parts/999/notes",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ],
+    "body": "{\"date\":\"2024-01-15\",\"description\":\"rabies shot\"}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.541+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1/parts/999/notes\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:219",
+    "method": "GET",
+    "path": "/petclinic/api/nothing",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.542+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/nothing\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:222",
+    "method": "DELETE",
+    "path": "/petclinic/api/things/1",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.542+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things/1\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:225",
+    "method": "PUT",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ],
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ],
+    "body": "{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\"}"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.543+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:230",
+    "method": "OPTIONS",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "POST"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:234",
+    "method": "OPTIONS",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "POST"
+     ],
+     [
+      "Access-Control-Request-Headers",
+      "content-type, x-custom"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:239",
+    "method": "OPTIONS",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:243",
+    "method": "OPTIONS",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "PUT"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:247",
+    "method": "OPTIONS",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "DELETE"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:251",
+    "method": "OPTIONS",
+    "path": "/petclinic/api/things/1",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "DELETE"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:255",
+    "method": "OPTIONS",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.548+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:258",
+    "method": "OPTIONS",
+    "path": "/petclinic/api/nothing",
+    "headers": [
+     [
+      "Origin",
+      "https://app.example"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "GET"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:262",
+    "method": "OPTIONS",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Origin",
+      "null"
+     ],
+     [
+      "Access-Control-Request-Method",
+      "POST"
+     ]
+    ]
+   },
+   "response": {
+    "status": 403,
+    "headers": {
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "Invalid CORS request"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:266",
+    "method": "GET",
+    "path": "/petclinic/api/things",
+    "headers": [
+     [
+      "Origin",
+      "not a url"
+     ]
+    ]
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.551+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:270",
+    "method": "GET",
+    "path": "/petclinic/"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.552+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:272",
+    "method": "GET",
+    "path": "/petclinic"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.553+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:274",
+    "method": "GET",
+    "path": "/"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.554+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:276",
+    "method": "GET",
+    "path": "/api/things"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "[{\"firstName\":\"George\",\"lastName\":\"Franklin\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"id\":1,\"parts\":[{\"name\":\"Leo\",\"birthDate\":\"2010-09-07\",\"id\":1,\"thingId\":1,\"notes\":[]}]},{\"firstName\":\"George\",\"lastName\":\"Davis\",\"address\":\"110 W. Liberty St.\",\"city\":\"Madison\",\"telephone\":\"6085551023\",\"id\":2,\"parts\":[{\"name\":\"Leo\",\"birthDate\":\"2010-09-07\",\"id\":1,\"thingId\":2,\"notes\":[]}]}]"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:278",
+    "method": "GET",
+    "path": "/petclinicx/api/things"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.583+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinicx/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:280",
+    "method": "GET",
+    "path": "/petclinic/error"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.585+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/petclinic/error\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:282",
+    "method": "GET",
+    "path": "/PETCLINIC/api/things"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Vary": [
+      "Origin",
+      "Access-Control-Request-Method",
+      "Access-Control-Request-Headers"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:54:32.586+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/PETCLINIC/api/things\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:284",
+    "method": "TRACE",
+    "path": "/petclinic/api/things"
+   },
+   "response": {
+    "status": 405,
+    "headers": {
+     "Allow": [
+      "HEAD, DELETE, POST, GET, OPTIONS, PUT"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "pilot.txt:286",
+    "method": "GET",
+    "path": "/petclinic/api/things%2F1"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Language": [
+      "en"
+     ],
+     "Content-Length": [
+      "435"
+     ],
+     "Content-Type": [
+      "text/html;charset=utf-8"
+     ]
+    },
+    "body": "\u003c!doctype html\u003e\u003chtml lang=\"en\"\u003e\u003chead\u003e\u003ctitle\u003eHTTP Status 400 – Bad Request\u003c/title\u003e\u003cstyle type=\"text/css\"\u003ebody {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}\u003c/style\u003e\u003c/head\u003e\u003cbody\u003e\u003ch1\u003eHTTP Status 400 – Bad Request\u003c/h1\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  }
+ ]
+}

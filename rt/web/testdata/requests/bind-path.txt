@@ -1,5 +1,5 @@
 # @PathVariable conversion.
-@@ profiles=default,errors,problem
+@@ profiles=default,errors,problem,harmless-3,harmless-4
 
 GET /bind/path/string/abc
 

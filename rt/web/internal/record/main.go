@@ -38,6 +38,7 @@ type args struct {
 	jsonDir  string // rt/json/testdata
 	profiles string // comma-separated filter, empty for all
 	logDir   string
+	proxy    bool // record the proxy cases instead
 }
 
 func main() {
@@ -47,6 +48,7 @@ func main() {
 	flag.StringVar(&a.jsonDir, "json", "rt/json/testdata", "rt/json testdata directory: cases/, fixtures/")
 	flag.StringVar(&a.profiles, "profiles", "", "record only these profiles (comma-separated)")
 	flag.StringVar(&a.logDir, "log", "", "directory for the application's logs (default: a temporary directory)")
+	flag.BoolVar(&a.proxy, "proxy", false, "record the proxy cases (testdata/proxy/cases.txt) against the echo profile instead of the request lists")
 	flag.Parse()
 	if a.lib == "" {
 		fmt.Fprintln(os.Stderr, "record: -lib is required")
@@ -107,6 +109,19 @@ func (c recordedCase) MarshalJSON() ([]byte, error) {
 }
 
 func run(a *args) error {
+	if a.proxy {
+		ap, err := start(a, "echo")
+		if err != nil {
+			return err
+		}
+		defer ap.stop()
+		var info map[string]string
+		if err := ap.getJSON("/__rec/info", &info); err != nil {
+			return err
+		}
+		version := strings.Split(info["boot"], ".")
+		return recordProxy(a, ap, "boot-"+version[0]+"."+version[1])
+	}
 	lists, err := readLists(filepath.Join(a.webDir, "requests"))
 	if err != nil {
 		return err

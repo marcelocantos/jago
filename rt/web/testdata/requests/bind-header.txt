@@ -1,5 +1,5 @@
 # @RequestHeader and @CookieValue.
-@@ profiles=default,errors,problem
+@@ profiles=default,errors,problem,harmless-3,harmless-4
 
 GET /bind/header/required
 X-Token: abc

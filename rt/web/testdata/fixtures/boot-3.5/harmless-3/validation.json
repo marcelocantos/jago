@@ -1,0 +1,630 @@
+{
+ "recorded": {
+  "boot": "3.5.16",
+  "jackson": "2.21.4",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "harmless-3",
+  "profiles": "harmless-3",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "6.2.19",
+  "timezone": "UTC",
+  "validator": "8.0.3.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "validation.txt:4",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":\"c\",\"email\":\"a@b.co\",\"quantity\":1,\"priority\":1,\"total\":1.00,\"tags\":[\"t\"],\"first\":{\"sku\":\"s\",\"count\":1},\"accepted\":true}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"customer\":\"c\",\"email\":\"a@b.co\",\"code\":null,\"reference\":null,\"quantity\":1,\"priority\":1,\"discount\":0,\"total\":1.00,\"tags\":[\"t\"],\"first\":{\"sku\":\"s\",\"count\":1},\"lines\":null,\"accepted\":true,\"note\":\"ok\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:9",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:56:31.551+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:14",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":\"c\",\"email\":\"a@b.co\",\"quantity\":1,\"priority\":1,\"total\":1.00,\"tags\":[\"t\"],\"first\":{\"sku\":\"s\",\"count\":1},\"accepted\":false}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:56:31.554+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:19",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":\"  \",\"email\":\"a@b.co\",\"quantity\":1,\"priority\":1,\"total\":1.00,\"tags\":[\"t\"],\"first\":{\"sku\":\"s\",\"count\":1},\"accepted\":true}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:56:31.555+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:24",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":\"c\",\"email\":\"bad@\",\"quantity\":1,\"priority\":1,\"total\":1.00,\"tags\":[\"t\"],\"first\":{\"sku\":\"s\",\"count\":1},\"accepted\":true}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:56:31.558+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:29",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":\"c\",\"email\":\"a@b.co\",\"code\":\"x\",\"quantity\":1,\"priority\":1,\"total\":1.00,\"tags\":[\"t\"],\"first\":{\"sku\":\"s\",\"count\":1},\"accepted\":true}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:56:31.560+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:34",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":\"c\",\"email\":\"a@b.co\",\"code\":\"123456789\",\"reference\":\"ab-123\",\"quantity\":1,\"priority\":1,\"total\":1.00,\"tags\":[\"t\"],\"first\":{\"sku\":\"s\",\"count\":1},\"accepted\":true}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:56:31.562+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:39",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":\"c\",\"email\":\"a@b.co\",\"reference\":\"AB-123\",\"quantity\":0,\"priority\":0,\"discount\":-1,\"total\":0.001,\"tags\":[\"t\"],\"first\":{\"sku\":\"s\",\"count\":1},\"accepted\":true}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:56:31.564+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:44",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":\"c\",\"email\":\"a@b.co\",\"quantity\":100,\"priority\":2147483647,\"total\":10000.00,\"tags\":[],\"first\":{\"sku\":\"s\",\"count\":1},\"accepted\":true}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:56:31.566+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:49",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":\"c\",\"email\":\"a@b.co\",\"quantity\":1,\"priority\":1,\"total\":99999,\"tags\":[\"a\",\"\",\"  \",\"d\"],\"first\":{\"sku\":\"s\",\"count\":1},\"accepted\":true}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:56:31.569+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:54",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":\"c\",\"email\":\"a@b.co\",\"quantity\":1,\"priority\":1,\"total\":1.00,\"tags\":[\"t\"],\"first\":{\"sku\":\" \",\"count\":0},\"lines\":[{\"sku\":\"a\",\"count\":1},{\"count\":0},{\"sku\":\"\"}],\"accepted\":true}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:56:31.571+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:59",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":\"c\",\"email\":\"a@b.co\",\"quantity\":1,\"priority\":1,\"total\":1.00,\"tags\":[\"t\"],\"first\":{\"sku\":\"s\",\"count\":1},\"accepted\":true,\"note\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:56:31.573+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:64",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":\"c\",\"email\":\"a@b.co\",\"quantity\":1,\"priority\":1,\"total\":1.00,\"tags\":[\"t\"],\"first\":{\"sku\":\"s\",\"count\":1},\"accepted\":true,\"note\":\"too long a note\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:56:31.576+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:69",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":null,\"email\":\"\",\"quantity\":-5,\"priority\":null,\"total\":null,\"tags\":null,\"first\":null,\"lines\":null}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:56:31.578+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:74",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"quantity\":\"x\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:56:31.580+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:78",
+    "method": "POST",
+    "path": "/val/order",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:56:31.582+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:81",
+    "method": "POST",
+    "path": "/val/order-validated",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"customer\":\"\"}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:56:31.584+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/order-validated\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:86",
+    "method": "POST",
+    "path": "/val/order-unchecked",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"customer\":\"\"}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"customer\":\"\",\"email\":null,\"code\":null,\"reference\":null,\"quantity\":0,\"priority\":null,\"discount\":0,\"total\":null,\"tags\":null,\"first\":null,\"lines\":null,\"accepted\":false,\"note\":\"ok\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:90",
+    "method": "POST",
+    "path": "/val/line",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"sku\":\"\",\"count\":0}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:56:31.588+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/line\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:95",
+    "method": "POST",
+    "path": "/val/line",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"sku\":\"a\",\"count\":1}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"sku\":\"a\",\"count\":1}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:99",
+    "method": "POST",
+    "path": "/val/misc",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:56:31.600+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/misc\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:104",
+    "method": "POST",
+    "path": "/val/misc",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"negative\":-1,\"negativeOrZero\":0,\"past\":\"2000-01-01\",\"pastOrPresent\":\"2000-01-01T00:00:00\",\"future\":\"2999-01-01T00:00:00Z\",\"futureOrPresent\":\"2999-01-01\",\"mustBeFalse\":false,\"attributes\":{\"a\":\"b\"},\"sized\":{\"a\":\"b\"},\"text\":\"t\",\"above\":10.01,\"decimalMin\":5,\"longMax\":5,\"array\":[\"a\",\"b\"]}"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "valid"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:109",
+    "method": "POST",
+    "path": "/val/misc",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"negative\":0,\"negativeOrZero\":0.5,\"past\":\"2999-01-01\",\"pastOrPresent\":\"2999-01-01T00:00:00\",\"future\":\"2000-01-01T00:00:00Z\",\"futureOrPresent\":\"2000-01-01\",\"mustBeFalse\":true,\"mustBeNull\":\"x\",\"attributes\":{},\"sized\":{\"a\":\"1\",\"b\":\"2\",\"c\":\"3\"},\"text\":\"\",\"above\":10,\"decimalMin\":4.99,\"longMax\":6,\"array\":[\"a\"]}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:56:31.607+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/misc\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "validation.txt:114",
+    "method": "POST",
+    "path": "/val/misc",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "options": {
+     "unordered": "errors"
+    },
+    "body": "{\"negative\":1,\"negativeOrZero\":-0.0,\"attributes\":{\"k\":\"v\"},\"sized\":{},\"text\":\" \",\"above\":10.0,\"decimalMin\":5.00,\"longMax\":-9223372036854775808,\"array\":[]}"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:56:31.610+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/val/misc\"}"
+   }
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 # Exceptions with Boot's default handling, and the error body.
-@@ profiles=default,errors,problem,catchall
+@@ profiles=default,errors,problem,catchall,harmless-3,harmless-4,hp-base,hp-error-message,hp-error-binding,hp-error-exception
 
 GET /err/runtime
 

@@ -1,0 +1,1576 @@
+{
+ "recorded": {
+  "boot": "4.0.2",
+  "jackson": "3.0.4",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "harmless-4",
+  "profiles": "harmless-4",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "7.0.3",
+  "timezone": "UTC",
+  "validator": "9.0.1.Final"
+ },
+ "exchanges": [
+  {
+   "request": {
+    "id": "response.txt:4",
+    "method": "GET",
+    "path": "/resp/string"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "hello"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:6",
+    "method": "GET",
+    "path": "/resp/string",
+    "headers": [
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "hello"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:9",
+    "method": "GET",
+    "path": "/resp/string",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "hello"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:12",
+    "method": "GET",
+    "path": "/resp/string",
+    "headers": [
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ]
+    },
+    "body": "hello"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:15",
+    "method": "GET",
+    "path": "/resp/string",
+    "headers": [
+     [
+      "Accept",
+      "application/xml"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/xml;charset=UTF-8"
+     ]
+    },
+    "body": "hello"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:18",
+    "method": "GET",
+    "path": "/resp/string",
+    "headers": [
+     [
+      "Accept",
+      "text/plain;charset=ISO-8859-1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=ISO-8859-1"
+     ]
+    },
+    "body": "hello"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:21",
+    "method": "GET",
+    "path": "/resp/string",
+    "headers": [
+     [
+      "Accept",
+      "image/png"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "image/png;charset=UTF-8"
+     ]
+    },
+    "body": "hello"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:24",
+    "method": "HEAD",
+    "path": "/resp/string"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:26",
+    "method": "OPTIONS",
+    "path": "/resp/string"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Accept-Patch": [
+      ""
+     ],
+     "Allow": [
+      "GET,HEAD,OPTIONS"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:28",
+    "method": "GET",
+    "path": "/resp/string-unicode"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "18"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "héllo 世界 😀"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:30",
+    "method": "GET",
+    "path": "/resp/string-null"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:32",
+    "method": "GET",
+    "path": "/resp/string-empty"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:34",
+    "method": "GET",
+    "path": "/resp/void"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:36",
+    "method": "DELETE",
+    "path": "/resp/void-status"
+   },
+   "response": {
+    "status": 204,
+    "headers": {},
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:38",
+    "method": "POST",
+    "path": "/resp/created",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"new\"}"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":100,\"name\":\"new\",\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:42",
+    "method": "GET",
+    "path": "/resp/status-reason"
+   },
+   "response": {
+    "status": 418,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:56:34.179Z\",\"status\":418,\"error\":\"I'm a teapot\",\"path\":\"/resp/status-reason\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:44",
+    "method": "GET",
+    "path": "/resp/status-accepted"
+   },
+   "response": {
+    "status": 202,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"queued\":true}"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:46",
+    "method": "GET",
+    "path": "/resp/person"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:48",
+    "method": "GET",
+    "path": "/resp/person",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:51",
+    "method": "GET",
+    "path": "/resp/person",
+    "headers": [
+     [
+      "Accept",
+      "application/*"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:54",
+    "method": "GET",
+    "path": "/resp/person",
+    "headers": [
+     [
+      "Accept",
+      "application/*+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:57",
+    "method": "GET",
+    "path": "/resp/person",
+    "headers": [
+     [
+      "Accept",
+      "application/vnd.acme+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/vnd.acme+json"
+     ]
+    },
+    "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:60",
+    "method": "GET",
+    "path": "/resp/person",
+    "headers": [
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/*+json"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:63",
+    "method": "GET",
+    "path": "/resp/person",
+    "headers": [
+     [
+      "Accept",
+      "text/html"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/*+json"
+     ],
+     "Content-Language": [
+      "en-US"
+     ],
+     "Content-Length": [
+      "280"
+     ],
+     "Content-Type": [
+      "text/html;charset=UTF-8"
+     ]
+    },
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eThu Dec 10 14:56:34 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Not Acceptable, status=406).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:66",
+    "method": "GET",
+    "path": "/resp/person",
+    "headers": [
+     [
+      "Accept",
+      "application/xml, application/json;q=0.5"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:69",
+    "method": "GET",
+    "path": "/resp/person",
+    "headers": [
+     [
+      "Accept",
+      "application/json;charset=UTF-8"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json;charset=UTF-8"
+     ]
+    },
+    "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:72",
+    "method": "GET",
+    "path": "/resp/person",
+    "headers": [
+     [
+      "Accept",
+      "*/*;q=0.1"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:75",
+    "method": "GET",
+    "path": "/resp/person",
+    "headers": [
+     [
+      "Accept",
+      "application/json;q=0"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:78",
+    "method": "HEAD",
+    "path": "/resp/person"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:80",
+    "method": "GET",
+    "path": "/resp/person-null"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:82",
+    "method": "GET",
+    "path": "/resp/list"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "[{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]},{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":null,\"name\":null,\"tags\":null}]"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:84",
+    "method": "GET",
+    "path": "/resp/list-empty"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "[]"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:86",
+    "method": "GET",
+    "path": "/resp/map"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"s\":\"text\",\"i\":1,\"l\":5000000000,\"d\":1.5,\"b\":false,\"n\":null,\"dec\":1.10,\"list\":[1,\"two\",null],\"nested\":{\"k\":\"v\"},\"person\":{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]},\"color\":\"BLUE\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:88",
+    "method": "GET",
+    "path": "/resp/int"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "42"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:90",
+    "method": "GET",
+    "path": "/resp/integer-null"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:92",
+    "method": "GET",
+    "path": "/resp/bool"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "true"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:94",
+    "method": "GET",
+    "path": "/resp/double"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "0.1"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:96",
+    "method": "GET",
+    "path": "/resp/decimal"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "1E+3"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:98",
+    "method": "GET",
+    "path": "/resp/enum"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "\"RED\""
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:100",
+    "method": "GET",
+    "path": "/resp/optional-empty"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "null"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:102",
+    "method": "GET",
+    "path": "/resp/optional-present"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:104",
+    "method": "GET",
+    "path": "/resp/bytes"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/octet-stream"
+     ]
+    },
+    "bodyBase64": "AAEC/0E="
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:106",
+    "method": "GET",
+    "path": "/resp/bytes",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "bodyBase64": "AAEC/0E="
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:109",
+    "method": "GET",
+    "path": "/resp/produces-text"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "plain"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:111",
+    "method": "GET",
+    "path": "/resp/produces-text",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "text/plain"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:56:34.197Z\",\"status\":406,\"error\":\"Not Acceptable\",\"path\":\"/resp/produces-text\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:114",
+    "method": "GET",
+    "path": "/resp/produces-json-string"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "12"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"raw\":true}"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:116",
+    "method": "GET",
+    "path": "/resp/produces-json-string",
+    "headers": [
+     [
+      "Accept",
+      "text/plain"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json"
+     ],
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:119",
+    "method": "GET",
+    "path": "/resp/produces-charset"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "4"
+     ],
+     "Content-Type": [
+      "text/plain;charset=ISO-8859-1"
+     ]
+    },
+    "bodyBase64": "Y2Fm6Q=="
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:121",
+    "method": "GET",
+    "path": "/resp/produces-two"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:123",
+    "method": "GET",
+    "path": "/resp/produces-two",
+    "headers": [
+     [
+      "Accept",
+      "application/vnd.acme+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/vnd.acme+json"
+     ]
+    },
+    "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:126",
+    "method": "GET",
+    "path": "/resp/produces-two",
+    "headers": [
+     [
+      "Accept",
+      "application/vnd.other+json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 406,
+    "headers": {
+     "Accept": [
+      "application/json, application/vnd.acme+json"
+     ],
+     "Content-Type": [
+      "application/vnd.other+json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:56:34.201Z\",\"status\":406,\"error\":\"Not Acceptable\",\"path\":\"/resp/produces-two\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:129",
+    "method": "GET",
+    "path": "/resp/entity/ok"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:131",
+    "method": "POST",
+    "path": "/resp/entity/created",
+    "headers": [
+     [
+      "Content-Type",
+      "application/json"
+     ]
+    ],
+    "body": "{\"name\":\"made\"}"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ],
+     "Location": [
+      "/resp/person/8"
+     ]
+    },
+    "body": "{\"active\":null,\"address\":null,\"age\":0,\"balance\":null,\"born\":null,\"favourite\":null,\"id\":8,\"name\":\"made\",\"tags\":null}"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:135",
+    "method": "POST",
+    "path": "/resp/entity/created-builder"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ],
+     "Location": [
+      "http://recorder.test/resp/person/9"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:137",
+    "method": "GET",
+    "path": "/resp/entity/no-content"
+   },
+   "response": {
+    "status": 204,
+    "headers": {},
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:139",
+    "method": "GET",
+    "path": "/resp/entity/not-found"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:141",
+    "method": "GET",
+    "path": "/resp/entity/status?code=201"
+   },
+   "response": {
+    "status": 201,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"code\":201}"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:143",
+    "method": "GET",
+    "path": "/resp/entity/status?code=404"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"code\":404}"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:145",
+    "method": "GET",
+    "path": "/resp/entity/status?code=500"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"code\":500}"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:147",
+    "method": "GET",
+    "path": "/resp/entity/status?code=204"
+   },
+   "response": {
+    "status": 204,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:149",
+    "method": "GET",
+    "path": "/resp/entity/status?code=304"
+   },
+   "response": {
+    "status": 304,
+    "headers": {},
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:151",
+    "method": "GET",
+    "path": "/resp/entity/status?code=999"
+   },
+   "response": {
+    "status": 999,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"code\":999}"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:153",
+    "method": "GET",
+    "path": "/resp/entity/status?code=42"
+   },
+   "response": {
+    "status": 500,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"timestamp\":\"2026-12-10T14:56:34.208Z\",\"status\":500,\"error\":\"Internal Server Error\",\"path\":\"/resp/entity/status\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:155",
+    "method": "GET",
+    "path": "/resp/entity/status-empty?code=404"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:157",
+    "method": "GET",
+    "path": "/resp/entity/status-empty?code=503"
+   },
+   "response": {
+    "status": 503,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:159",
+    "method": "GET",
+    "path": "/resp/entity/headers"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "max-age=60, public"
+     ],
+     "Content-Type": [
+      "application/json"
+     ],
+     "Etag": [
+      "\"abc\""
+     ],
+     "X-Custom": [
+      "one",
+      "two"
+     ],
+     "X-Other": [
+      "z"
+     ]
+    },
+    "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:161",
+    "method": "GET",
+    "path": "/resp/entity/no-cache"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Cache-Control": [
+      "no-store"
+     ],
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "fresh"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:163",
+    "method": "GET",
+    "path": "/resp/entity/content-type"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "9"
+     ],
+     "Content-Type": [
+      "text/html"
+     ]
+    },
+    "body": "\u003cp\u003ehi\u003c/p\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:165",
+    "method": "GET",
+    "path": "/resp/entity/content-type",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "9"
+     ],
+     "Content-Type": [
+      "text/html"
+     ]
+    },
+    "body": "\u003cp\u003ehi\u003c/p\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:168",
+    "method": "GET",
+    "path": "/resp/entity/string"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "9"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "text body"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:170",
+    "method": "GET",
+    "path": "/resp/entity/string",
+    "headers": [
+     [
+      "Accept",
+      "application/json"
+     ]
+    ]
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "9"
+     ],
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "text body"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:173",
+    "method": "GET",
+    "path": "/resp/entity/bad-request"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "bad"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:175",
+    "method": "GET",
+    "path": "/resp/entity/accepted"
+   },
+   "response": {
+    "status": 202,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:177",
+    "method": "GET",
+    "path": "/resp/entity/of-empty"
+   },
+   "response": {
+    "status": 404,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:179",
+    "method": "GET",
+    "path": "/resp/entity/of-present"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:181",
+    "method": "GET",
+    "path": "/resp/entity/constructor"
+   },
+   "response": {
+    "status": 206,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:183",
+    "method": "GET",
+    "path": "/resp/entity/constructor-headers"
+   },
+   "response": {
+    "status": 302,
+    "headers": {
+     "Content-Length": [
+      "5"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ],
+     "Location": [
+      "https://example.com/next"
+     ],
+     "X-Made": [
+      "by-constructor"
+     ]
+    },
+    "body": "moved"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:185",
+    "method": "GET",
+    "path": "/resp/entity/null"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Length": [
+      "0"
+     ]
+    },
+    "body": ""
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:187",
+    "method": "GET",
+    "path": "/resp/entity/wildcard"
+   },
+   "response": {
+    "status": 200,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"active\":true,\"address\":{\"street\":\"1 Main St\",\"city\":\"London\",\"postcode\":\"N1\"},\"age\":36,\"balance\":12.50,\"born\":\"1815-12-10\",\"favourite\":\"GREEN\",\"id\":7,\"name\":\"Ada\",\"tags\":[\"a\",\"b\"]}"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:189",
+    "method": "GET",
+    "path": "/resp/entity/wildcard?fail=true"
+   },
+   "response": {
+    "status": 422,
+    "headers": {
+     "Content-Type": [
+      "application/json"
+     ]
+    },
+    "body": "{\"error\":\"failed\"}"
+   }
+  },
+  {
+   "request": {
+    "id": "response.txt:191",
+    "method": "GET",
+    "path": "/resp/entity/unknown-status"
+   },
+   "response": {
+    "status": 299,
+    "headers": {
+     "Content-Length": [
+      "3"
+     ],
+     "Content-Type": [
+      "text/plain;charset=UTF-8"
+     ]
+    },
+    "body": "odd"
+   }
+  }
+ ]
+}

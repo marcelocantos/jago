@@ -1,5 +1,5 @@
 # Path patterns and best-match ordering.
-@@ profiles=default
+@@ profiles=default,harmless-3,harmless-4
 
 GET /routing
 

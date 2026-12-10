@@ -198,7 +198,7 @@ func ConfigFromSource(boot string, src *PropertySource) (*Config, error) {
 			return nil, fmt.Errorf("web: server.servlet.context-path=%s must start with '/'", v)
 		}
 	}
-	if err := sessionConfig(cfg, get); err != nil {
+	if err := sessionConfig(cfg, get, boot); err != nil {
 		return nil, err
 	}
 	if v, ok := get("server.tomcat.use-relative-redirects"); ok {
@@ -277,7 +277,7 @@ type App struct {
 	routes   []*Route
 	direct   map[string][]*Route
 	advice   []*Advice
-	proxy    http.Handler
+	proxy    *proxy
 	sessions *sessions
 	// conditionHeaders are the header names the mappings' headers
 	// conditions read.
@@ -607,6 +607,16 @@ func isMultipart(r *http.Request) bool {
 	return len(ct) >= len("multipart/") && strings.EqualFold(ct[:len("multipart/")], "multipart/")
 }
 
+// headSize is the size of the request head Tomcat measures against its
+// limit: the bytes that arrived when the server was given web.Listen,
+// else what is rebuilt from what Go parsed.
+func (a *App) headSize(r *http.Request, raw *rawHead) int {
+	if raw != nil {
+		return len(raw.raw)
+	}
+	return requestHeadSize(r)
+}
+
 // requestHeadSize is the size Tomcat measures against its header limit:
 // the request line, every header line and the blank line that ends the
 // head, as the client sent them. Go's server has parsed the head by the
@@ -681,6 +691,14 @@ func readConditions(q *request, r *http.Request) {
 
 // ServeHTTP answers a request, or proxies it to the Java service.
 func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	// The head of the request as it arrived, when the server was given
+	// web.Listen: every request takes its own, in order.
+	rc := rawConnOf(r)
+	var raw *rawHead
+	var rawErr error
+	if rc != nil {
+		raw, rawErr = rc.next(r)
+	}
 	path, query := splitTarget(r.RequestURI)
 	if r.RequestURI == "" {
 		path, query = r.URL.EscapedPath(), r.URL.RawQuery
@@ -715,7 +733,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	var lk *lookup
 	connect := r.Method == http.MethodConnect
 	container := outside || bare || connect || r.Method == http.MethodTrace || rejectedByTomcat(path) || strings.Contains(r.RequestURI, "#") ||
-		requestHeadSize(r) > a.cfg.MaxRequestHeaderSize
+		a.headSize(r, raw) > a.cfg.MaxRequestHeaderSize
 	q.preflight = isPreFlight(r)
 	if !container {
 		q.path, _ = parsePath(path)
@@ -731,7 +749,14 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	multipart := isMultipart(r)
 	converted := lk == nil || lk.match == nil || lk.match.route.Handler != nil
 	if a.proxy != nil && !(lk != nil && lk.match != nil && lk.match.route.Handler != nil && !multipart) {
-		a.proxy.ServeHTTP(w, r)
+		switch {
+		case rc == nil:
+			refuse(w, "the server was not given the listener web.Listen(l) returns, which keeps the request as it arrived")
+		case rawErr != nil:
+			refuse(w, rawErr.Error())
+		default:
+			a.proxy.serve(w, r, rc, raw)
+		}
 		return
 	}
 	if a.cfg.Java.NewThread != nil {
@@ -1216,7 +1241,7 @@ func (a *App) relativeRedirects() bool {
 
 // sessionConfig reads server.servlet.session.*; what it does not
 // implement is refused by name.
-func sessionConfig(cfg *Config, get func(string) (string, bool)) error {
+func sessionConfig(cfg *Config, get func(string) (string, bool), boot string) error {
 	const p = "server.servlet.session."
 	s := &cfg.Session
 	boolean := func(key string) (*bool, error) {
@@ -1260,7 +1285,9 @@ func sessionConfig(cfg *Config, get func(string) (string, bool)) error {
 	if s.Cookie.HTTPOnly, err = boolean(p + "cookie.http-only"); err != nil {
 		return err
 	}
-	if s.Cookie.Partitioned, err = boolean(p + "cookie.partitioned"); err != nil {
+	if s.Cookie.Partitioned, err = boolean(p + "cookie.partitioned"); err != nil && !strings.HasPrefix(boot, "4.0") {
+		// Boot 4.0's Tomcat writes no Partitioned: the property is harmless
+		// there, and not read.
 		return err
 	}
 	if v, ok := get(p + "cookie.max-age"); ok {

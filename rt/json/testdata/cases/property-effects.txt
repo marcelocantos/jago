@@ -1,0 +1,293 @@
+# A compact set of inputs read and written under every single-property profile
+# (jp-*): each profile sets one spring.jackson.* property, and what the
+# witness records of the mapper, and what Jackson does with these, is the
+# property's recorded effect.
+@@ profiles=jp-base,jp-date-format,jp-time-zone,jp-locale,jp-inclusion,jp-naming,jp-serialization,jp-deserialization,jp-mapper,jp-visibility,jp-leniency,jp-ctor,jp-enum,jp-json-node,jp-generator,jp-parser,jp-datetime,jp-json-read,jp-jackson2,jp-modules,jp-other-mappers,jp-removed,jp-removed-3
+
+= recorder.json.Annotated
+{}
+{"alpha":"a","zeta":"z","renamed":"r","aliased":"x","nonNull":"n","always":"y"}
+{"original":"ignored name","renamed":"kept"}
+{"secret":"new secret","dropped":"d","alsoDropped":1}
+{"readOnly":"attempt","writeOnly":"w"}
+{"aka":"one"}
+{"alias":"two"}
+
+= recorder.json.NonNullBean
+{}
+{"a":"x","b":1,"c":["y"],"d":2}
+{"a":null,"b":null,"c":null}
+{"c":[]}
+{"c":[null]}
+
+= recorder.json.Money
+{"amount":12.50,"currency":"AUD","minorUnits":2}
+{"amount":1}
+{"currency":"AUD"}
+{}
+{"amount":null}
+{"amount":"x"}
+{"amount":1,"minorUnits":null}
+
+= recorder.json.Point
+{"x":1,"y":2,"label":"p","z-index":3}
+{"x":1}
+{}
+{"x":"1","y":null}
+{"x":1,"z":5}
+{"label":5}
+{"x":1.5}
+
+= recorder.json.Derived
+{"id":1,"createdBy":"me","extra":"e","flagged":true}
+{}
+{"flagged":"true","id":"5"}
+
+= recorder.json.Base
+{"id":2,"extra":"not here"}
+
+= recorder.json.Naming
+{}
+{"url":"u","enabled":true,"verified":false,"xCoord":"x","count":3,"publicField":"q"}
+{"URL":"u","xcoord":"y","transientField":"x","staticField":"y","packagePrivate":"z"}
+{"notBoolean":false,"string":"x"}
+
+= recorder.json.Node
+{"name":"root","next":{"name":"n1","next":{"name":"n2"}},"children":[{"name":"c1","children":[]},{"name":"c2","children":[{"name":"g"}]}]}
+{"name":"r","next":null,"children":null}
+{"next":{"next":{"next":{"name":5,"children":[{"children":"x"}]}}}}
+{"children":[{"name":"a"},{"next":[]}]}
+>> "{\"name\":\"deep\",\"next\":{\"children\":[{\"next\":{\"name\":\"x\"}},{\"children\":[{\"name\":\"y\",\"next\":{\"next\":tru}}]}]}}"
+
+= recorder.json.Page<recorder.web.Person>
+{"content":[{"name":"a"},{"name":"b","age":3}],"total":2,"first":{"name":"a"}}
+{"content":[],"total":0}
+{"content":[{"age":"x"}]}
+{"first":{"address":{"city":5}}}
+
+= recorder.json.Page<java.lang.String>
+{"content":["a"],"first":"f","total":1}
+
+= recorder.json.Page<java.lang.Integer>
+{"content":[1,"2"],"first":"x"}
+
+= recorder.web.Person
+{"id":1,"name":"Ada","age":36,"active":true,"balance":12.50,"born":"1815-12-10","favourite":"GREEN","address":{"street":"1 Main St","city":"London","postcode":"N1"},"tags":["a","b"]}
+{}
+{"name":"a","name":"b"}
+null
+[]
+[{"name":"in array"}]
+""
+
+= java.util.List<recorder.web.Person>
+[{"name":"a"},null,{}]
+[{"address":{"street":["x"]}}]
+{"name":"a"}
+
+= recorder.json.Scalars
+[]
+[{}]
+""
+
+= recorder.json.Temporals
+{"date":"2024-02-29"}
+{"date":"2023-02-29"}
+{"date":"0001-01-01"}
+{"date":"9999-12-31"}
+{"date":"+10000-01-01"}
+{"date":"10000-01-01"}
+{"date":"-0001-01-01"}
+
+= java.time.LocalDate
+"2024-02-29"
+null
+"x"
+
+= java.time.Instant
+"2024-02-29T10:15:30Z"
+
+= java.util.List<java.time.LocalDate>
+["2024-02-29","2025-01-01",null]
+
+= java.util.Map<java.time.LocalDate,java.lang.String>
+{"2024-02-29":"leap"}
+
+= recorder.json.Enums
+{}
+{"color":"RED","level":5,"status":"in-progress","suit":"H"}
+{"color":"GREEN","colors":["RED",null,"BLUE"],"colorArray":["BLUE"]}
+{"color":"red"}
+{"color":"Red"}
+{"color":" RED "}
+{"color":""}
+
+= recorder.web.Color
+"BLUE"
+"blue"
+1
+null
+
+= recorder.json.Status
+"done"
+"nope"
+
+= recorder.json.Level
+5
+"5"
+7
+
+= java.util.List<recorder.json.Suit>
+["H","S","CLUBS"]
+
+= java.util.Map<recorder.web.Color,java.lang.String>
+{"GREEN":"g","RED":"r"}
+
+= recorder.json.Formats
+{}
+{"slashDate":"29/02/2024"}
+{"slashDate":"2024-02-29"}
+{"slashDate":"1/2/2024"}
+{"slashDate":"31/02/2024"}
+{"slashDate":""}
+{"slashDate":[2024,2,29]}
+
+= recorder.json.Containers
+{}
+{"strings":["a","b"]}
+{"strings":[]}
+{"strings":null}
+{"strings":[null,"x",null]}
+{"strings":"single"}
+{"strings":[1,2.5,true]}
+
+= java.util.List<java.lang.String>
+["a","b"]
+[]
+null
+
+= java.util.List<java.lang.Integer>
+[1,2,null]
+[1,"x",3]
+
+= java.util.Map<java.lang.String,java.lang.Object>
+{"a":1,"b":[true,null],"c":{"d":"e"}}
+{}
+[]
+
+= java.util.Map<java.lang.String,java.util.List<java.lang.Integer>>
+{"a":[1,2],"b":[],"c":null}
+{"a":[1,"x"]}
+
+= java.lang.Object
+{"a":[1,2.0,"s",null,true]}
+[1]
+"s"
+
+= java.util.Optional<java.lang.String>
+"x"
+null
+
+= java.util.Optional<java.lang.Integer>
+5
+"x"
+
+= java.lang.String
+"root string"
+123
+null
+
+= int
+5
+"5"
+null
+
+= java.lang.Integer
+5
+null
+""
+
+= boolean
+true
+"true"
+null
+
+= java.util.Set<java.lang.String>
+["b","a","b"]
+
+= java.util.List<java.util.Map<java.lang.String,java.lang.Integer>>
+[{"a":1},{},null]
+
+= recorder.json.Scalars
+{}
+{"str":"plain"}
+{"str":""}
+{"str":null}
+{"str":"quote \" backslash \\ slash \/ tab \t newline \n return \r feed \f back \b"}
+{"str":"\u0000\u0001\u001f\u007f\u0080\u009f"}
+{"str":"é ü ß 世界 😀 😀"}
+
+= recorder.json.Scalars
+{"doubleVal":0}
+{"doubleVal":-0}
+{"doubleVal":0.0}
+{"doubleVal":-0.0}
+{"doubleVal":1}
+{"doubleVal":1.0}
+{"doubleVal":1.5}
+
+= double
+1.5
+"1.5"
+null
+
+= java.lang.Double
+null
+1e400
+
+= java.math.BigDecimal
+1.500
+"1.500"
+1e1000
+
+= float
+0.1
+
+= java.lang.Float
+3.4028235E38
+
+= recorder.json.Init
+{}
+{"alpha":"x"}
+{"alpha":null,"zeta":null}
+{"renamed":null,"alpha":null}
+{"renamed":"r","count":1,"boxed":2,"flag":false}
+{"count":null}
+{"boxed":null}
+
+= recorder.json.Computed
+{}
+{"name":"Hello World"}
+{"name":null}
+{"size":4}
+{"name":"A B","size":1}
+{"kind":"other"}
+{"log":["x"]}
+
+= recorder.json.Tag
+{}
+{"name":"x"}
+{"name":"x","weight":3,"note":"n"}
+{"name":null,"note":null}
+{"weight":-1}
+{"weight":"7"}
+{"weight":null}
+
+= recorder.json.Holder
+{}
+{"inner":null}
+{"inner":{"alpha":"q"}}
+{"items":[{},{"alpha":"w"}]}
+{"items":null}
+{"computed":{"name":"A B"}}
+{"computed":null}

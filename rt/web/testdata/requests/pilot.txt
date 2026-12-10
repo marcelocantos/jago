@@ -1,5 +1,5 @@
 # The pilot service's shapes under its context path and with its advice (profile pilot).
-@@ profiles=pilot
+@@ profiles=pilot,hp-base
 
 # An API in the shape an OpenAPI generator gives it: mappings, binding annotations and
 # constraints declared on an interface under @Validated, a controller with @CrossOrigin,

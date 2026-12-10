@@ -11,10 +11,8 @@ import (
 	"io"
 	"net"
 	"net/http"
-	"net/http/httputil"
 	"net/textproto"
 	"net/url"
-	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -23,34 +21,34 @@ import (
 // The proxy forwards an unconverted request to the original Java
 // service as the client sent it, so that the service answers what it
 // would have answered without this process in front of it. It does not
-// use httputil.ReverseProxy or http.Transport, which add and drop
-// headers (Accept-Encoding: gzip, User-Agent, Content-Length: 0 on a
-// body-less POST; Connection, Keep-Alive, Trailer, Upgrade and
-// Proxy-Authorization are hop-by-hop to them) and rewrite the status
-// line. It writes the request on a connection of its own:
+// use httputil.ReverseProxy or http.Transport, and it does not rebuild
+// the request from what Go's server parsed (header names are
+// canonicalised, their order is lost, a Content-Length is rewritten, a
+// Trailer on a request with a Content-Length vanishes): it forwards bytes.
 //
-//   - the request line as received (target byte for byte, HTTP version),
-//     Host as received, every header the client sent with its values,
-//     the body framed as the client framed it (Content-Length, or chunked
-//     with its trailers), and nothing else;
-//   - the response as the service wrote it: its status line with its own
-//     reason phrase (Tomcat sends none), its headers without a Date or
-//     Content-Type the service did not send, the body byte for byte
-//     (compressed or not: nothing asks for or removes a content coding),
-//     chunked bodies with their trailers, an upgrade (WebSocket) as a
-//     tunnel in both directions.
+//   - The request is the head exactly as it arrived (rawconn.go keeps it:
+//     the request line, every header with its case, order, spacing and
+//     repeats), then the body framed as the head frames it, byte for byte
+//     (Content-Length bytes, or the chunks with their sizes, extensions
+//     and trailers). Nothing is added and nothing is removed.
+//   - The connection is the client's: the proxy takes it over from the
+//     server, speaks to the service on a connection of its own that lives
+//     as long as the client's does, and gives the client connection back
+//     to the server for the next request, pipelined ones included.
+//   - The response is the service's own bytes: every interim head, the
+//     final head with its reason phrase (Tomcat sends none), the body as
+//     the service framed it (Content-Length, chunked with its trailers,
+//     until the connection closes), an upgrade as a tunnel.
 //
-// What Go's HTTP server decides before this code runs is residue
-// (README.md, "Declared residue"): header names arrive in canonical form
-// ("te" is "Te"), their order is the alphabetical order of the names,
-// and a POST that sent no Content-Length and no body reaches the service
-// without one.
+// A request that reached the proxy by any way that does not give it its
+// bytes (a server that was not given web.Listen(l), HTTP/2) is refused by
+// name; the proxy never forwards a request it rebuilt.
 type proxy struct {
 	scheme, host string
 }
 
 // newProxy returns the handler that forwards to upstream, a base URL.
-func newProxy(upstream string) (http.Handler, error) {
+func newProxy(upstream string) (*proxy, error) {
 	target, err := url.Parse(upstream)
 	if err != nil || target.Scheme == "" || target.Host == "" {
 		return nil, fmt.Errorf("web: upstream %q is not an absolute URL", upstream)
@@ -72,6 +70,10 @@ func newProxy(upstream string) (http.Handler, error) {
 	return &proxy{scheme: target.Scheme, host: host}, nil
 }
 
+// ProxyRefusedHeader marks the 501 a request gets when it cannot be
+// forwarded as received; its value names why.
+const ProxyRefusedHeader = "X-Jago-Not-Converted"
+
 func (p *proxy) dial() (net.Conn, error) {
 	d := &net.Dialer{Timeout: 10 * time.Second}
 	if p.scheme == "https" {
@@ -85,87 +87,179 @@ func notReachable(w http.ResponseWriter, err error) {
 	http.Error(w, "jago: the Java service that owns this operation is not reachable: "+err.Error(), http.StatusBadGateway)
 }
 
-// requestHead is the request as the client framed it.
-func requestHead(in *http.Request) []byte {
-	var b strings.Builder
-	target := in.RequestURI
-	if target == "" {
-		target = in.URL.RequestURI()
+// refuse answers a request the proxy cannot forward as received.
+func refuse(w http.ResponseWriter, why string) {
+	w.Header().Set(ProxyRefusedHeader, "the proxy")
+	http.Error(w, "jago: not implemented: this request cannot be forwarded to the Java service as received: "+why, http.StatusNotImplemented)
+}
+
+// upstream is the connection to the Java service of one client
+// connection.
+type upstream struct {
+	conn net.Conn
+	br   *bufio.Reader
+}
+
+// upstreamFor is the connection to forward the next request on: the
+// one this client connection used before, if the service has not closed
+// it, else a new one.
+func (p *proxy) upstreamFor(rc *rawConn) (*upstream, error) {
+	rc.mu.Lock()
+	up := rc.up
+	rc.up = nil
+	rc.mu.Unlock()
+	if up != nil {
+		// A closed connection reads EOF at once; a live idle one has nothing to say.
+		_ = up.conn.SetReadDeadline(time.Now().Add(time.Millisecond))
+		_, err := up.br.Peek(1)
+		_ = up.conn.SetReadDeadline(time.Time{})
+		if ne, ok := err.(net.Error); ok && ne.Timeout() {
+			return up, nil
+		}
+		up.conn.Close()
 	}
-	fmt.Fprintf(&b, "%s %s %s\r\n", in.Method, target, in.Proto)
-	if in.Host != "" {
-		fmt.Fprintf(&b, "Host: %s\r\n", in.Host)
+	conn, err := p.dial()
+	if err != nil {
+		return nil, err
 	}
-	names := make([]string, 0, len(in.Header))
-	for k := range in.Header {
-		switch k {
-		case "Host", "Content-Length", "Transfer-Encoding", "Trailer":
+	return &upstream{conn: conn, br: bufio.NewReader(conn)}, nil
+}
+
+// serve forwards the request whose head is raw. The ResponseWriter is
+// the server's, taken over.
+func (p *proxy) serve(w http.ResponseWriter, in *http.Request, rc *rawConn, raw *rawHead) {
+	up, err := p.upstreamFor(rc)
+	if err != nil {
+		notReachable(w, err)
+		return
+	}
+	hj, ok := w.(http.Hijacker)
+	if !ok {
+		up.conn.Close()
+		refuse(w, "the connection cannot be taken over (HTTP/2)")
+		return
+	}
+	client, cbuf, err := hj.Hijack()
+	if err != nil {
+		up.conn.Close()
+		refuse(w, "the connection cannot be taken over: "+err.Error())
+		return
+	}
+	srv, _ := in.Context().Value(http.ServerContextKey).(*http.Server)
+	keep := p.exchange(client, cbuf.Reader, up, raw, in.Method == http.MethodHead)
+	if keep && srv != nil {
+		// The connection goes back to the server, with what it has read
+		// ahead (a pipelined request), for its next request.
+		leftover, _ := cbuf.Reader.Peek(cbuf.Reader.Buffered())
+		rc.mu.Lock()
+		rc.up = up
+		rc.mu.Unlock()
+		resume(srv, &resumedConn{rawConn: rc, prefix: append([]byte{}, leftover...)})
+		return
+	}
+	up.conn.Close()
+	client.Close()
+}
+
+// exchange forwards one request and its answer, and reports whether the
+// client connection and the service's can carry another.
+func (p *proxy) exchange(client net.Conn, cr *bufio.Reader, up *upstream, raw *rawHead, head bool) (keep bool) {
+	if _, err := up.conn.Write(raw.raw); err != nil {
+		badGateway(client, err)
+		return false
+	}
+	// bodyLeft is set when the request's body was not (all) forwarded: the
+	// two connections then disagree about where the next request begins.
+	bodyLeft := raw.framing != framingNone
+	var resp *rawResponse
+	if raw.expect100 {
+		// Hold the body until the service says to send it (or a second
+		// has gone by, as a client does).
+		_ = up.conn.SetReadDeadline(time.Now().Add(time.Second))
+		r, err := readRawResponse(up.br)
+		_ = up.conn.SetReadDeadline(time.Time{})
+		switch {
+		case err != nil:
+		case r.status == http.StatusContinue:
+			if _, err := client.Write(r.head); err != nil {
+				return false
+			}
+		default:
+			resp = r
+		}
+	}
+	if resp == nil {
+		// A failure to send is not final: the service may have answered
+		// (and closed) without reading the body.
+		bodyLeft = sendBody(up.conn, cr, raw) != nil
+	}
+	for resp == nil {
+		r, err := readRawResponse(up.br)
+		if err != nil {
+			badGateway(client, err)
+			return false
+		}
+		if r.status >= 100 && r.status < 200 && r.status != http.StatusSwitchingProtocols {
+			// An interim answer goes to the client as it comes.
+			if _, err := client.Write(r.head); err != nil {
+				return false
+			}
 			continue
 		}
-		names = append(names, k)
+		resp = r
 	}
-	sort.Strings(names)
-	for _, k := range names {
-		for _, v := range in.Header[k] {
-			fmt.Fprintf(&b, "%s: %s\r\n", k, v)
+	if _, err := client.Write(resp.head); err != nil {
+		return false
+	}
+	if resp.status == http.StatusSwitchingProtocols {
+		// Not HTTP any more: a tunnel until either side closes.
+		if rc, ok := client.(interface{ stop() }); ok {
+			rc.stop()
+		}
+		tunnel(client, cr, up.conn, up.br)
+		return false
+	}
+	bodyless := head || !statusAllowsBody(resp.status)
+	closed := resp.closes
+	if !bodyless {
+		switch {
+		case resp.chunked:
+			if err := copyChunked(client, up.br); err != nil {
+				return false
+			}
+		case resp.length >= 0:
+			if _, err := io.CopyN(client, up.br, resp.length); err != nil {
+				return false
+			}
+		default:
+			// The service's connection closing ends the body.
+			_, _ = io.Copy(client, up.br)
+			closed = true
 		}
 	}
-	switch {
-	case len(in.TransferEncoding) > 0:
-		b.WriteString("Transfer-Encoding: " + strings.Join(in.TransferEncoding, ", ") + "\r\n")
-	case in.ContentLength > 0 || in.Header.Get("Content-Length") != "":
-		fmt.Fprintf(&b, "Content-Length: %d\r\n", in.ContentLength)
-	}
-	if len(in.Trailer) > 0 {
-		keys := make([]string, 0, len(in.Trailer))
-		for k := range in.Trailer {
-			keys = append(keys, k)
-		}
-		sort.Strings(keys)
-		b.WriteString("Trailer: " + strings.Join(keys, ", ") + "\r\n")
-	}
-	b.WriteString("\r\n")
-	return []byte(b.String())
+	// The client's connection ends with the response when either side
+	// said so, or when the request's body is not all accounted for.
+	return !closed && !raw.closeAfter && !bodyLeft
 }
 
-// sendBody writes the request body framed as the client framed it.
-func sendBody(conn net.Conn, in *http.Request) error {
-	if in.Body == nil || in.Body == http.NoBody {
-		return nil
-	}
-	if len(in.TransferEncoding) > 0 {
-		cw := httputil.NewChunkedWriter(conn)
-		if _, err := io.Copy(cw, in.Body); err != nil {
-			return err
-		}
-		if err := cw.Close(); err != nil {
-			return err
-		}
-		// The trailers the client declared are filled in once the body has been read.
-		return writeTrailers(conn, in.Trailer)
-	}
-	if in.ContentLength > 0 {
-		_, err := io.CopyN(conn, in.Body, in.ContentLength)
+// badGateway answers a client whose request the proxy could not carry,
+// before any of the service's answer was sent.
+func badGateway(client net.Conn, err error) {
+	body := "jago: the Java service that owns this operation is not reachable: " + err.Error()
+	fmt.Fprintf(client, "HTTP/1.1 502 Bad Gateway\r\nContent-Type: text/plain; charset=utf-8\r\nConnection: close\r\nContent-Length: %d\r\n\r\n%s", len(body), body)
+}
+
+// sendBody writes the request body, framed as the head framed it, from
+// the client's connection to the service's.
+func sendBody(dst net.Conn, src *bufio.Reader, raw *rawHead) error {
+	switch raw.framing {
+	case framingLength:
+		_, err := io.CopyN(dst, src, raw.length)
 		return err
+	case framingChunked:
+		return copyChunked(dst, src)
 	}
 	return nil
-}
-
-func writeTrailers(w io.Writer, trailer http.Header) error {
-	var b strings.Builder
-	keys := make([]string, 0, len(trailer))
-	for k := range trailer {
-		keys = append(keys, k)
-	}
-	sort.Strings(keys)
-	for _, k := range keys {
-		for _, v := range trailer[k] {
-			fmt.Fprintf(&b, "%s: %s\r\n", k, v)
-		}
-	}
-	b.WriteString("\r\n")
-	_, err := io.WriteString(w, b.String())
-	return err
 }
 
 func isUpgrade(h http.Header) bool {
@@ -190,6 +284,9 @@ type rawResponse struct {
 	headers http.Header
 	chunked bool
 	length  int64 // -1 when there is no Content-Length
+	// closes is set when the head says the connection ends with this
+	// response (Connection: close, or HTTP/1.0 without keep-alive).
+	closes bool
 }
 
 // readRawResponse reads a response head from br without interpreting it
@@ -198,6 +295,7 @@ func readRawResponse(br *bufio.Reader) (*rawResponse, error) {
 	r := &rawResponse{headers: http.Header{}, length: -1}
 	var head bytes.Buffer
 	first := true
+	proto := ""
 	for {
 		line, err := br.ReadString('\n')
 		head.WriteString(line)
@@ -215,7 +313,7 @@ func readRawResponse(br *bufio.Reader) (*rawResponse, error) {
 			if err != nil {
 				return nil, fmt.Errorf("not an HTTP response: %q", text)
 			}
-			r.status = code
+			r.status, proto = code, fields[0]
 			continue
 		}
 		if text == "" {
@@ -236,7 +334,28 @@ func readRawResponse(br *bufio.Reader) (*rawResponse, error) {
 			r.length = n
 		}
 	}
+	for _, v := range r.headers.Values("Connection") {
+		for _, tok := range strings.Split(v, ",") {
+			if strings.EqualFold(strings.TrimSpace(tok), "close") {
+				r.closes = true
+			}
+		}
+	}
+	if proto == "HTTP/1.0" && !hasToken(r.headers, "Connection", "keep-alive") {
+		r.closes = true
+	}
 	return r, nil
+}
+
+func hasToken(h http.Header, name, token string) bool {
+	for _, v := range h.Values(name) {
+		for _, tok := range strings.Split(v, ",") {
+			if strings.EqualFold(strings.TrimSpace(tok), token) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // copyChunked copies a chunked body, trailers and all, as it was framed.
@@ -250,7 +369,7 @@ func copyChunked(dst io.Writer, br *bufio.Reader) error {
 			return err
 		}
 		size, _, _ := strings.Cut(strings.TrimSpace(line), ";")
-		n, err := strconv.ParseInt(size, 16, 64)
+		n, err := strconv.ParseInt(strings.TrimSpace(size), 16, 64)
 		if err != nil {
 			return fmt.Errorf("bad chunk size %q", size)
 		}
@@ -272,86 +391,6 @@ func copyChunked(dst io.Writer, br *bufio.Reader) error {
 		if _, err := io.CopyN(dst, br, n+2); err != nil {
 			return err
 		}
-	}
-}
-
-func (p *proxy) ServeHTTP(w http.ResponseWriter, in *http.Request) {
-	conn, err := p.dial()
-	if err != nil {
-		notReachable(w, err)
-		return
-	}
-	defer conn.Close()
-	if _, err := conn.Write(requestHead(in)); err != nil {
-		notReachable(w, err)
-		return
-	}
-	br := bufio.NewReader(conn)
-
-	var interim [][]byte
-	var resp *rawResponse
-	if strings.EqualFold(strings.TrimSpace(in.Header.Get("Expect")), "100-continue") {
-		// Hold the body back until the service says to send it (or a
-		// second has gone by, as a client does): the client's own
-		// "100 Continue" is the Go server's, sent when the body is first
-		// read.
-		_ = conn.SetReadDeadline(time.Now().Add(time.Second))
-		if r, err := readRawResponse(br); err == nil && r.status != http.StatusContinue {
-			resp = r
-		}
-		_ = conn.SetReadDeadline(time.Time{})
-	}
-	if resp == nil {
-		// A failure to send is not final: the service may have answered
-		// (and closed) without reading the body.
-		_ = sendBody(conn, in)
-	}
-	for resp == nil {
-		r, err := readRawResponse(br)
-		if err != nil {
-			notReachable(w, err)
-			return
-		}
-		if r.status >= 100 && r.status < 200 && r.status != http.StatusSwitchingProtocols {
-			if r.status != http.StatusContinue {
-				interim = append(interim, r.head)
-			}
-			continue
-		}
-		resp = r
-	}
-
-	bodyless := in.Method == http.MethodHead || !statusAllowsBody(resp.status)
-	hj, ok := w.(http.Hijacker)
-	if !ok {
-		p.copyThroughWriter(w, resp, br, bodyless)
-		return
-	}
-	client, cbuf, err := hj.Hijack()
-	if err != nil {
-		p.copyThroughWriter(w, resp, br, bodyless)
-		return
-	}
-	defer client.Close()
-	for _, h := range interim {
-		_, _ = client.Write(h)
-	}
-	_, _ = client.Write(resp.head)
-	if resp.status == http.StatusSwitchingProtocols && isUpgrade(in.Header) {
-		tunnel(client, cbuf.Reader, conn, br)
-		return
-	}
-	if bodyless {
-		return
-	}
-	switch {
-	case resp.chunked:
-		_ = copyChunked(client, br)
-	case resp.length >= 0:
-		_, _ = io.CopyN(client, br, resp.length)
-	default:
-		// The service's connection closing ends the body.
-		_, _ = io.Copy(client, br)
 	}
 }
 
@@ -378,33 +417,46 @@ func tunnel(client net.Conn, clientBuffered io.Reader, service net.Conn, service
 	<-done
 }
 
-// copyThroughWriter answers through the ResponseWriter when the
-// connection cannot be taken over (HTTP/2, a test recorder): the status
-// line then has Go's reason phrase, and the body is the decoded one.
-func (p *proxy) copyThroughWriter(w http.ResponseWriter, resp *rawResponse, br *bufio.Reader, bodyless bool) {
-	h := w.Header()
-	for k, v := range resp.headers {
-		if k == "Transfer-Encoding" {
-			continue
-		}
-		h[k] = v
+// ---- giving the connection back to the server
+
+// resumedConn is a client connection returned to the server with the
+// bytes already read from it ahead of the request it carried.
+type resumedConn struct {
+	*rawConn
+	prefix []byte
+}
+
+func (c *resumedConn) Read(p []byte) (int, error) {
+	if len(c.prefix) > 0 {
+		n := copy(p, c.prefix)
+		c.prefix = c.prefix[n:]
+		return n, nil
 	}
-	if _, ok := h["Date"]; !ok {
-		h["Date"] = nil
+	return c.rawConn.Read(p)
+}
+
+// oneConn is a listener of one connection.
+type oneConn struct{ conn net.Conn }
+
+func (l *oneConn) Accept() (net.Conn, error) {
+	if c := l.conn; c != nil {
+		l.conn = nil
+		return c, nil
 	}
-	if _, ok := h["Content-Type"]; !ok {
-		h["Content-Type"] = nil
-	}
-	w.WriteHeader(resp.status)
-	if bodyless {
-		return
-	}
-	switch {
-	case resp.chunked:
-		_, _ = io.Copy(w, httputil.NewChunkedReader(br))
-	case resp.length >= 0:
-		_, _ = io.CopyN(w, br, resp.length)
-	default:
-		_, _ = io.Copy(w, br)
-	}
+	return nil, net.ErrClosed
+}
+
+func (l *oneConn) Close() error   { return nil }
+func (l *oneConn) Addr() net.Addr { return rawAddrOf(l) }
+
+func rawAddrOf(*oneConn) net.Addr { return &net.TCPAddr{} }
+
+// resume has the server serve the next requests of a connection it
+// handed over. The server is the one that accepted the connection, with
+// its own handler, timeouts and shutdown.
+func resume(srv *http.Server, conn *resumedConn) {
+	l := &oneConn{conn: conn}
+	// Serve returns when the listener has no second connection to give;
+	// the connection's own goroutine goes on.
+	go func() { _ = srv.Serve(l) }()
 }

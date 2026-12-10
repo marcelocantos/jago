@@ -1,5 +1,5 @@
 # Bean validation of @Valid request bodies with Boot's default error handling.
-@@ profiles=default,errors,problem
+@@ profiles=default,errors,problem,harmless-3,harmless-4,hp-base,hp-error-binding
 
 POST /val/order
 Content-Type: application/json

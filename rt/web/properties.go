@@ -57,10 +57,14 @@ type propRule struct {
 	// for an honoured one, how it is held to Spring.
 	why string
 	// evidence is, for an honoured property, the recorder profile whose
-	// properties file sets it (TestHonouredPropertiesHaveRecordings);
-	// "witness" for what the witness reads off the application's own
-	// mapper, held by the rt/json fixtures.
+	// properties file sets it, and baseline the profile that sets
+	// nothing and answers the same requests: the recorded effect is that
+	// they differ (TestHonouredPropertiesHaveEffect). For a spring.jackson
+	// property the effect is in what the witness records of the
+	// application's own mapper and what Jackson does with the inputs of
+	// rt/json's property-effects.txt.
 	evidence string
+	baseline string
 }
 
 func (r *propRule) appliesTo(line string) bool {
@@ -83,38 +87,65 @@ var (
 
 // propertyRules are tried in order; the first that matches decides.
 var propertyRules = []propRule{
-	// ---- honoured, each with a recording
-	{match: "server.servlet.context-path", class: classHonoured, evidence: "pilot", why: "the context path; the bare path redirects, other paths are Tomcat's 404"},
-	{match: "spring.mvc.problemdetails.enabled", class: classHonoured, evidence: "problem", why: "ProblemDetailsExceptionHandler"},
-	{match: "server.error.include-message", lines: boot3, class: classHonoured, evidence: "errors", why: "Boot's error body"},
-	{match: "server.error.include-binding-errors", lines: boot3, class: classHonoured, evidence: "errors", why: "Boot's error body"},
-	{match: "server.error.include-exception", lines: boot3, class: classHonoured, evidence: "errors", why: "Boot's error body"},
-	{match: "server.error.include-path", lines: boot3, class: classHonoured, evidence: "errcfg", why: "Boot's error body"},
-	{match: "server.error.path", lines: boot3, class: classHonoured, evidence: "errcfg", why: "where the error page is dispatched"},
+	// ---- honoured, each with a recording that shows its effect
+	{match: "server.servlet.context-path", class: classHonoured, evidence: "pilot", baseline: "hp-base", why: "the context path; the bare path redirects, other paths are Tomcat's 404"},
+	{match: "spring.mvc.problemdetails.enabled", class: classHonoured, evidence: "problem", baseline: "default", why: "ProblemDetailsExceptionHandler"},
+	{match: "server.error.include-message", lines: boot3, class: classHonoured, evidence: "hp-error-message", baseline: "hp-base", why: "Boot's error body"},
+	{match: "server.error.include-binding-errors", lines: boot3, class: classHonoured, evidence: "hp-error-binding", baseline: "hp-base", why: "Boot's error body"},
+	{match: "server.error.include-exception", lines: boot3, class: classHonoured, evidence: "hp-error-exception", baseline: "hp-base", why: "Boot's error body"},
+	{match: "server.error.include-path", lines: boot3, class: classHonoured, evidence: "hp-error-include-path", baseline: "hp-base", why: "Boot's error body"},
+	{match: "server.error.path", lines: boot3, class: classHonoured, evidence: "hp-error-path", baseline: "hp-base", why: "where the error page is dispatched"},
 	{match: "server.error.whitelabel.enabled", lines: boot3, class: classRefused, why: "without the whitelabel page an HTML error is the view \"error\", which Spring does not find (404, no body: recorded in the whitelabel profile); view resolution is not implemented"},
-	{match: "spring.web.error.include-message", lines: boot4, class: classHonoured, evidence: "errors", why: "Boot's error body"},
-	{match: "spring.web.error.include-binding-errors", lines: boot4, class: classHonoured, evidence: "errors", why: "Boot's error body"},
-	{match: "spring.web.error.include-exception", lines: boot4, class: classHonoured, evidence: "errors", why: "Boot's error body"},
-	{match: "spring.web.error.include-path", lines: boot4, class: classHonoured, evidence: "errcfg", why: "Boot's error body"},
-	{match: "spring.web.error.path", lines: boot4, class: classHonoured, evidence: "errcfg", why: "where the error page is dispatched"},
+	{match: "spring.web.error.include-message", lines: boot4, class: classHonoured, evidence: "hp-error-message", baseline: "hp-base", why: "Boot's error body"},
+	{match: "spring.web.error.include-binding-errors", lines: boot4, class: classHonoured, evidence: "hp-error-binding", baseline: "hp-base", why: "Boot's error body"},
+	{match: "spring.web.error.include-exception", lines: boot4, class: classHonoured, evidence: "hp-error-exception", baseline: "hp-base", why: "Boot's error body"},
+	{match: "spring.web.error.include-path", lines: boot4, class: classHonoured, evidence: "hp-error-include-path", baseline: "hp-base", why: "Boot's error body"},
+	{match: "spring.web.error.path", lines: boot4, class: classHonoured, evidence: "hp-error-path", baseline: "hp-base", why: "where the error page is dispatched"},
 	{match: "spring.web.error.whitelabel.enabled", lines: boot4, class: classRefused, why: "without the whitelabel page an HTML error is the view \"error\", which Spring does not find (404, no body: recorded in the whitelabel profile); view resolution is not implemented"},
-	{match: "server.max-http-request-header-size", class: classHonoured, evidence: "headerlimit", why: "Tomcat's limit on the request line and headers, 400 past it"},
-	{match: "server.servlet.session.timeout", class: classHonoured, evidence: "session-timeout", why: "getMaxInactiveInterval, and the session's expiry (recorded: the interval; the expiry is Tomcat's StandardSession.isValid, tested with a clock)"},
-	{match: "server.servlet.session.cookie.name", class: classHonoured, evidence: "session-name", why: "the session cookie's name"},
-	{match: "server.servlet.session.cookie.domain", class: classHonoured, evidence: "session-domain", why: "the session cookie's Domain"},
-	{match: "server.servlet.session.cookie.path", class: classHonoured, evidence: "session-path", why: "the session cookie's Path"},
-	{match: "server.servlet.session.cookie.secure", class: classHonoured, evidence: "session-secure", why: "the session cookie's Secure"},
-	{match: "server.servlet.session.cookie.http-only", class: classHonoured, evidence: "session-httponly", why: "the session cookie's HttpOnly"},
-	{match: "server.servlet.session.cookie.max-age", class: classHonoured, evidence: "session-maxage", why: "the session cookie's Max-Age and Expires"},
-	{match: "server.servlet.session.cookie.partitioned", class: classHonoured, evidence: "session-partitioned", why: "Partitioned on Tomcat 10.1; Tomcat 11 writes none (recorded on each line)"},
+	{match: "server.max-http-request-header-size", class: classHonoured, evidence: "headerlimit", baseline: "hp-base", why: "Tomcat's limit on the request line and headers, 400 past it"},
+	{match: "server.servlet.session.timeout", class: classHonoured, evidence: "session-timeout", baseline: "session", why: "getMaxInactiveInterval, and the session's expiry (recorded: the interval; the expiry is Tomcat's StandardSession.isValid, tested with a clock)"},
+	{match: "server.servlet.session.cookie.name", class: classHonoured, evidence: "session-name", baseline: "session", why: "the session cookie's name"},
+	{match: "server.servlet.session.cookie.domain", class: classHonoured, evidence: "session-domain", baseline: "session", why: "the session cookie's Domain"},
+	{match: "server.servlet.session.cookie.path", class: classHonoured, evidence: "session-path", baseline: "session", why: "the session cookie's Path"},
+	{match: "server.servlet.session.cookie.secure", class: classHonoured, evidence: "session-secure", baseline: "session", why: "the session cookie's Secure"},
+	{match: "server.servlet.session.cookie.http-only", class: classHonoured, evidence: "session-httponly", baseline: "session", why: "the session cookie's HttpOnly"},
+	{match: "server.servlet.session.cookie.max-age", class: classHonoured, evidence: "session-maxage", baseline: "session", why: "the session cookie's Max-Age and Expires"},
+	{match: "server.servlet.session.cookie.partitioned", lines: boot3, class: classHonoured, evidence: "session-partitioned", baseline: "session", why: "Partitioned on Tomcat 10.1 (Tomcat 11 of Boot 4.0 writes none; Boot 4.1 and 4.2 write it again: recorded on each line)"},
+	{match: "server.servlet.session.cookie.partitioned", lines: boot4, class: classHarmless, why: "Tomcat 11 of Boot 4.0 writes no Partitioned attribute (recorded: session-partitioned answers as session); the Boot 4.1 and 4.2 lines, which do, are held to their recordings"},
+	{match: "server.tomcat.use-relative-redirects", class: classHonoured, evidence: "session-relative", baseline: "session", why: "sendRedirect leaves its location as given (true) or makes it absolute (false)"},
+
 	// The JSON mapper's own configuration reaches the pack through the
 	// witness, which reads the application's ObjectMapper after startup
 	// and records every feature, the date format, the time zone, the
-	// inclusion and the naming strategy; rt/json refuses by name a
-	// setting it does not implement (rt/json/README.md, "What fails
-	// loudly"). The recorder's jackson-a, -b and -c profiles set sixteen
-	// of the properties and the 7,204 JSON cases are compared under them.
-	{match: "spring.jackson.", class: classHonoured, evidence: "witness", why: "read through the witness from the application's own ObjectMapper; rt/json refuses an unimplemented setting"},
+	// inclusion, the naming strategy and what each type's serializer and
+	// deserializer is; rt/json refuses by name a setting it does not
+	// implement (rt/json/README.md, "What fails loudly"). Each name below
+	// has a recorder profile (jp-*) that sets it alone, beside the
+	// baseline jp-base, over the inputs of rt/json's property-effects.txt.
+	{match: "spring.jackson.date-format", class: classHonoured, evidence: "jp-date-format", baseline: "jp-base", why: "the mapper's date format, read through the witness"},
+	{match: "spring.jackson.time-zone", class: classHonoured, evidence: "jp-time-zone", baseline: "jp-base", why: "the mapper's time zone, read through the witness"},
+	{match: "spring.jackson.locale", class: classHonoured, evidence: "jp-locale", baseline: "jp-base", why: "the mapper's locale, read through the witness"},
+	{match: "spring.jackson.default-property-inclusion", class: classHonoured, evidence: "jp-inclusion", baseline: "jp-base", why: "the default property inclusion, read through the witness"},
+	{match: "spring.jackson.property-naming-strategy", class: classHonoured, evidence: "jp-naming", baseline: "jp-base", why: "the naming strategy, read through the witness"},
+	{match: "spring.jackson.serialization", class: classHonoured, evidence: "jp-serialization", baseline: "jp-base", why: "SerializationFeature settings, read through the witness"},
+	{match: "spring.jackson.deserialization", class: classHonoured, evidence: "jp-deserialization", baseline: "jp-base", why: "DeserializationFeature settings, read through the witness"},
+	{match: "spring.jackson.mapper", class: classHonoured, evidence: "jp-mapper", baseline: "jp-base", why: "MapperFeature settings, read through the witness"},
+	{match: "spring.jackson.visibility", class: classHonoured, evidence: "jp-visibility", baseline: "jp-base", why: "property visibility, read through the witness"},
+	{match: "spring.jackson.default-leniency", class: classHonoured, evidence: "jp-leniency", baseline: "jp-base", why: "the default leniency, read through the witness"},
+	{match: "spring.jackson.constructor-detector", lines: boot3, class: classHonoured, evidence: "jp-ctor", baseline: "jp-base", why: "how a constructor is chosen as a creator, read through the witness"},
+	{match: "spring.jackson.constructor-detector", lines: boot4, class: classRefused, why: "Jackson 3's constructor detection: no effect of the setting was recorded (jp-ctor answers as jp-base)"},
+	{match: "spring.jackson.datatype.enum", class: classHonoured, evidence: "jp-enum", baseline: "jp-base", why: "EnumFeature settings, read through the witness"},
+	{match: "spring.jackson.datatype.json-node", class: classRefused, why: "JsonNodeFeature settings change how a JsonNode is written and read; JsonNode is not implemented, and no effect on the recorded types was seen (jp-json-node answers as jp-base)"},
+	{match: "spring.jackson.generator", lines: boot3, class: classHonoured, evidence: "jp-generator", baseline: "jp-base", why: "JsonGenerator.Feature settings, read through the witness"},
+	{match: "spring.jackson.parser", lines: boot3, class: classHonoured, evidence: "jp-parser", baseline: "jp-base", why: "JsonParser.Feature settings, read through the witness"},
+	{match: "spring.jackson.datatype.datetime", lines: boot4, class: classHonoured, evidence: "jp-datetime", baseline: "jp-base", why: "DateTimeFeature settings, read through the witness"},
+	{match: "spring.jackson.json.read", lines: boot4, class: classRefused, why: "JsonReadFeature settings change what the parser accepts, and the witness does not record them (jp-json-read: the dump is the baseline's)"},
+	{match: "spring.jackson.json.write", lines: boot4, class: classRefused, why: "JsonWriteFeature settings change what is written, and the pack does not model them: a recorded case where Jackson reads what the pack could not"},
+	{match: "spring.jackson.use-jackson2-defaults", lines: boot4, class: classHonoured, evidence: "jp-jackson2", baseline: "jp-base", why: "Jackson 2's defaults for the mapper, read through the witness"},
+	{match: "spring.jackson.find-and-add-modules", lines: boot4, class: classRefused, why: "turning module discovery off is reproduced only if the recorded mapper shows it (jp-modules answers as jp-base on this class path)"},
+	{match: "spring.jackson.xml.", lines: boot4, class: classHarmless, why: "configures the XML mapper, which no converted operation uses (XML is refused); the JSON mapper's witness is unchanged (recorded: jp-other-mappers)"},
+	{match: "spring.jackson.cbor.", lines: boot4, class: classHarmless, why: "configures the CBOR mapper, which no converted operation uses; the JSON mapper's witness is unchanged (recorded: jp-other-mappers)"},
+	{match: "spring.jackson.", class: classRefused, why: "a Jackson setting this pack has no recording of"},
 
 	// ---- refused although they sound harmless: they change an answer
 	{match: "server.compression.enabled", class: classRefused, why: "response compression (Tomcat gzips a response and adds Vary: accept-encoding; recorded in the compress profile) is not implemented"},
@@ -129,7 +160,6 @@ var propertyRules = []propRule{
 	{match: "server.tomcat.uri-encoding", class: classRefused, why: "request paths and queries are decoded as UTF-8"},
 	{match: "server.tomcat.relaxed-", class: classRefused, why: "Tomcat's rules for which characters a request target may carry are reproduced only at their default"},
 	{match: "server.tomcat.redirect-context-root", class: classRefused, why: "the redirect of the bare context path is reproduced only when it is on"},
-	{match: "server.tomcat.use-relative-redirects", class: classHonoured, evidence: "session-relative", why: "sendRedirect leaves its location as given (true) or makes it absolute (false)"},
 	{match: "server.tomcat.remoteip.", class: classRefused, why: "the remote address, scheme and port a proxy's headers would set are not implemented"},
 	{match: "server.tomcat.max-part-", class: classHarmless, why: "limits of multipart parsing; multipart requests are refused (answered 501 or proxied)"},
 	{match: "server.tomcat.accesslog.", class: classHarmless, why: "writes an access log; no response changes"},
@@ -138,9 +168,9 @@ var propertyRules = []propRule{
 	{match: "server.tomcat.resource.", class: classHarmless, why: "cache of Tomcat's static resource lookups; static resources are not served"},
 	{match: "server.tomcat.accept-count", class: classHarmless, why: "length of the connection backlog"},
 	{match: "server.tomcat.max-connections", class: classHarmless, why: "how many connections the container accepts at once"},
-	{match: "server.tomcat.connection-timeout", class: classHarmless, why: "when an idle connection is dropped"},
-	{match: "server.tomcat.keep-alive-timeout", class: classHarmless, why: "when an idle connection is dropped"},
-	{match: "server.tomcat.max-keep-alive-requests", class: classHarmless, why: "how many requests share a connection"},
+	{match: "server.tomcat.connection-timeout", class: classRefused, why: "Tomcat drops a connection that is silent while a request is read; the generated server's connections have no such timeout, and the proxy forwards a stalled service's silence as it comes"},
+	{match: "server.tomcat.keep-alive-timeout", class: classRefused, why: "Tomcat drops an idle keep-alive connection after this; the generated server's connections have no such timeout"},
+	{match: "server.tomcat.max-keep-alive-requests", class: classRefused, why: "Tomcat ends a connection after this many requests (Connection: close on the last); the generated server's connections have no such limit"},
 	{match: "server.tomcat.processor-cache", class: classHarmless, why: "reuse of request processors"},
 	{match: "server.tomcat.background-processor-delay", class: classHarmless, why: "the container's housekeeping interval"},
 	{match: "server.tomcat.use-apr", class: classHarmless, why: "native connector selection; the same protocol"},
@@ -223,29 +253,55 @@ var propertyRules = []propRule{
 	{match: "spring.mandatory-file-encoding", class: classHarmless, why: "the file encoding the JVM must run with; a Go process has none"},
 }
 
-// classify is the class of a property on a Boot line. A property the
-// line's Boot no longer binds (deprecation level error) or never bound
-// is ignored by Spring's binder, and so here: harmless.
+// stillRead are properties whose metadata says deprecation level error
+// and which Boot's code still reads by name (a condition reads the
+// environment directly, not through the binder), found by the harmless
+// profile starting the application with them set (the failure is in
+// the recorder's log). They change what Spring does, so they are
+// refused.
+var stillRead = map[string]string{
+	"spring.mvc.converters.preferred-json-mapper": "Boot's OnPreferredJsonMapperCondition still reads it (the application fails to start with a value that is not a JSON mapper); only Jackson is implemented",
+}
+
+// metaFor is Boot's metadata for a property name: its own entry, or the
+// entry of the nearest property above it (a map's entry, a nested key
+// of a property bound as a map).
+func metaFor(line, name string) (bindableProperty, bool) {
+	for n := name; ; {
+		if m, ok := bindable[line][n]; ok {
+			return m, true
+		}
+		i := strings.LastIndexByte(n, '.')
+		if i < 0 {
+			return bindableProperty{}, false
+		}
+		n = n[:i]
+	}
+}
+
+// classify is the class of a property on a Boot line, from Boot's own
+// metadata and the rules above. Deprecation level error comes first: the
+// property (or the map it is an entry of) is no longer bound, so Boot's
+// binder ignores it whatever a rule says it once did, and setting it
+// changes nothing (the harmless-removed recording shows it). A property
+// the line's Boot never bound is ignored too.
 func classify(line, name string) (propClass, string) {
-	meta, known := bindable[line][name]
+	meta, known := metaFor(line, name)
+	if why, ok := stillRead[name]; ok {
+		return classRefused, why
+	}
+	if known && meta.deprecation == "error" {
+		return classHarmless, "removed on this Boot line (deprecation level error): its binder ignores it"
+	}
 	for i := range propertyRules {
 		r := &propertyRules[i]
 		if !r.appliesTo(line) {
 			continue
 		}
-		if r.match == name || (strings.HasSuffix(r.match, ".") && strings.HasPrefix(name, r.match)) ||
+		if r.match == name || strings.HasPrefix(name, r.match+".") || (strings.HasSuffix(r.match, ".") && strings.HasPrefix(name, r.match)) ||
 			(!strings.HasSuffix(r.match, ".") && strings.HasSuffix(r.match, "-") && strings.HasPrefix(name, r.match)) {
-			if r.class == classHonoured {
-				return classHonoured, r.why
-			}
-			if known && meta.deprecation == "error" {
-				return classHarmless, "removed on this Boot line (deprecation level error): its binder ignores it"
-			}
 			return r.class, r.why
 		}
-	}
-	if known && meta.deprecation == "error" {
-		return classHarmless, "removed on this Boot line (deprecation level error): its binder ignores it"
 	}
 	if known {
 		return classRefused, "unclassified"
@@ -364,6 +420,10 @@ func refusedAtValue(name, value string) bool {
 		return value == "/"
 	case "server.forward-headers-strategy":
 		return strings.EqualFold(value, "none")
+	case "spring.jackson.find-and-add-modules":
+		return strings.EqualFold(strings.TrimSpace(value), "true")
+	case "spring.jackson.constructor-detector":
+		return strings.EqualFold(strings.TrimSpace(value), "default")
 	case "server.servlet.session.tracking-modes":
 		return strings.EqualFold(strings.TrimSpace(value), "cookie")
 	case "server.servlet.session.persistent":

@@ -1,5 +1,5 @@
 # @RequestBody: reading JSON and text, and what happens when it cannot be read.
-@@ profiles=default,errors,problem
+@@ profiles=default,errors,problem,harmless-3,harmless-4
 
 POST /bind/body/person
 Content-Type: application/json

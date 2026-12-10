@@ -641,7 +641,12 @@ func TestFixtures(t *testing.T) {
 					t.Errorf("%s is not converted: %v", key, err)
 				}
 			}
-			server := httptest.NewServer(a.app)
+			// Served behind web.Listen, as a generated service is: the request
+			// heads are kept as they arrive (the header-size limit is measured
+			// from them) and every request takes its head in order.
+			server := httptest.NewUnstartedServer(a.app)
+			server.Listener = web.Listen(server.Listener)
+			server.Start()
 			defer server.Close()
 			addr := strings.TrimPrefix(server.URL, "http://")
 			files, _ := filepath.Glob(filepath.Join(dir, "*.json"))

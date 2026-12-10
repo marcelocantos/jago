@@ -1,5 +1,5 @@
 # server.error.include-path, whitelabel.enabled and path.
-@@ profiles=errcfg
+@@ profiles=errcfg,hp-base,hp-error-include-path,hp-error-path
 
 GET /nosuch
 

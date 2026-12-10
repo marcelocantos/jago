@@ -1,0 +1,188 @@
+# Raw requests sent to the Java service (Tomcat, the recorder's echo profile)
+# directly and through the proxy: what Tomcat received and answered must be the
+# same bytes. A request that Go's own HTTP server refuses before the proxy sees it
+# is a declared residue (the case records both answers).
+
+== get-plain
+>> "GET /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nConnection: close\r\n\r\n"
+
+== header-order-and-case
+>> "GET /rv/echo/x HTTP/1.1\r\nhost: recorder.test\r\nx-lower: 1\r\nX-AAA: 2\r\nte: trailers\r\nX-Zed: 3\r\nX-aaa: 4\r\nConnection: close\r\n\r\n"
+
+== repeated-headers
+>> "GET /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nAccept: a\r\nX-Other: o\r\nAccept: b\r\nX-Multi: 1\r\nX-Multi: 2\r\nConnection: close\r\n\r\n"
+
+== header-whitespace
+>> "GET /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nX-Pad:    padded   \r\nX-Tab:\tvalue\t\r\nX-Empty:\r\nX-NoSpace:v\r\nConnection: close\r\n\r\n"
+
+== header-comma-list
+>> "GET /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nAccept: a, b;q=0.5,c\r\nX-List: 1,2 ,3\r\nConnection: close\r\n\r\n"
+
+== path-and-query-bytes
+>> "GET /rv/echo/a%20b/c;m=1?x=%20&y=%zz&plain&=v&k= HTTP/1.1\r\nHost: recorder.test\r\nConnection: close\r\n\r\n"
+
+== query-only-marks
+>> "GET /rv/echo/x? HTTP/1.1\r\nHost: recorder.test\r\nConnection: close\r\n\r\n"
+
+== absolute-form-target
+>> "GET http://elsewhere.test:8080/rv/echo/abs?q=1 HTTP/1.1\r\nHost: recorder.test\r\nConnection: close\r\n\r\n"
+
+== asterisk-options
+>> "OPTIONS * HTTP/1.1\r\nHost: recorder.test\r\nConnection: close\r\n\r\n"
+
+== host-with-port
+>> "GET /rv/echo/x HTTP/1.1\r\nHost: recorder.test:9090\r\nConnection: close\r\n\r\n"
+
+== host-ipv6
+>> "GET /rv/echo/x HTTP/1.1\r\nHost: [::1]:8080\r\nConnection: close\r\n\r\n"
+
+== host-missing-http11
+>> "GET /rv/echo/x HTTP/1.1\r\nConnection: close\r\n\r\n"
+
+== host-duplicated
+>> "GET /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nHost: other.test\r\nConnection: close\r\n\r\n"
+
+== http10-no-host
+>> "GET /rv/echo/x HTTP/1.0\r\n\r\n"
+
+== http10-with-host
+>> "GET /rv/echo/x HTTP/1.0\r\nHost: recorder.test\r\n\r\n"
+
+== http10-keep-alive
+>> "GET /rv/echo/x HTTP/1.0\r\nHost: recorder.test\r\nConnection: keep-alive\r\n\r\n"
+
+== connection-tokens
+>> "GET /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nConnection: keep-alive, X-Hop, close\r\nX-Hop: 1\r\nKeep-Alive: timeout=5\r\nTE: trailers\r\nProxy-Authorization: Basic eHl6\r\n\r\n"
+
+== upgrade-header-without-connection
+>> "GET /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nUpgrade: websocket\r\nConnection: close\r\n\r\n"
+
+== post-content-length
+>> "POST /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nContent-Type: text/plain\r\nContent-Length: 5\r\nConnection: close\r\n\r\nhello"
+
+== post-content-length-leading-zeros
+>> "POST /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nContent-Length: 0004\r\nConnection: close\r\n\r\nbody"
+
+== post-content-length-plus
+>> "POST /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nContent-Length: +4\r\nConnection: close\r\n\r\nbody"
+
+== post-content-length-spaced
+>> "POST /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nContent-Length:   4  \r\nConnection: close\r\n\r\nbody"
+
+== post-content-length-list-same
+>> "POST /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nContent-Length: 4, 4\r\nConnection: close\r\n\r\nbody"
+
+== post-content-length-repeated-same
+>> "POST /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nContent-Length: 4\r\nContent-Length: 4\r\nConnection: close\r\n\r\nbody"
+
+== post-content-length-repeated-differ
+>> "POST /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nContent-Length: 4\r\nContent-Length: 5\r\nConnection: close\r\n\r\nbody!"
+
+== post-content-length-zero
+>> "POST /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+
+== post-no-length-no-body
+>> "POST /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nConnection: close\r\n\r\n"
+
+== post-trailer-with-content-length
+>> "POST /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nTrailer: X-Trail\r\nContent-Length: 5\r\nConnection: close\r\n\r\nhello"
+
+== post-chunked
+>> "POST /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n5\r\nhello\r\n6\r\n world\r\n0\r\n\r\n"
+
+== post-chunked-extensions-trailers
+>> "POST /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nTransfer-Encoding: chunked\r\nTrailer: X-Trail\r\nConnection: close\r\n\r\n5;ext=1;a=\"b\"\r\nhello\r\n0006\r\n world\r\n0\r\nX-Trail: v\r\nX-More:   spaced \r\n\r\n"
+
+== post-chunked-uppercase-hex
+>> "POST /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\nA\r\n0123456789\r\n0\r\n\r\n"
+
+== post-chunked-mixed-case-token
+>> "POST /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\ntransfer-ENCODING: Chunked\r\nConnection: close\r\n\r\n3\r\nabc\r\n0\r\n\r\n"
+
+== post-chunked-and-length
+>> "POST /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nContent-Length: 4\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n3\r\nabc\r\n0\r\n\r\n"
+
+== post-chunked-identity-list
+>> "POST /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nTransfer-Encoding: identity, chunked\r\nConnection: close\r\n\r\n3\r\nabc\r\n0\r\n\r\n"
+
+== post-gzip-chunked
+>> "POST /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nTransfer-Encoding: gzip, chunked\r\nConnection: close\r\n\r\n3\r\nabc\r\n0\r\n\r\n"
+
+== expect-100-continue
+>> "POST /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nExpect: 100-continue\r\nContent-Length: 4\r\nConnection: close\r\n\r\nbody"
+
+== expect-100-other-case
+>> "POST /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nexpect: 100-Continue\r\nContent-Length: 4\r\nConnection: close\r\n\r\nbody"
+
+== expect-unknown
+>> "POST /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nExpect: something-else\r\nContent-Length: 4\r\nConnection: close\r\n\r\nbody"
+
+== bare-lf-line-endings
+>> "GET /rv/echo/x HTTP/1.1\nHost: recorder.test\n\n"
+
+== obs-fold-continuation
+>> "GET /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nX-Folded: one\r\n two\r\nConnection: close\r\n\r\n"
+
+== header-name-with-space
+>> "GET /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nX Bad: v\r\nConnection: close\r\n\r\n"
+
+== header-value-nul-and-high-bytes
+>> "GET /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nX-High: caf\xe9\r\nConnection: close\r\n\r\n"
+
+== method-lowercase
+>> "get /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nConnection: close\r\n\r\n"
+
+== method-custom
+>> "PURGE /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nConnection: close\r\n\r\n"
+
+== head-request
+>> "HEAD /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nConnection: close\r\n\r\n"
+
+== trace-request
+>> "TRACE /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nConnection: close\r\n\r\n"
+
+== delete-with-body
+>> "DELETE /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nContent-Length: 3\r\nConnection: close\r\n\r\nabc"
+
+== many-headers
+>> "GET /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nX-H0: v0\r\nX-H1: v1\r\nX-H2: v2\r\nX-H3: v3\r\nX-H4: v4\r\nX-H5: v5\r\nX-H6: v6\r\nX-H7: v7\r\nX-H8: v8\r\nX-H9: v9\r\nX-H10: v10\r\nX-H11: v11\r\nX-H12: v12\r\nX-H13: v13\r\nX-H14: v14\r\nX-H15: v15\r\nX-H16: v16\r\nX-H17: v17\r\nX-H18: v18\r\nX-H19: v19\r\nX-H20: v20\r\nX-H21: v21\r\nX-H22: v22\r\nX-H23: v23\r\nX-H24: v24\r\nX-H25: v25\r\nX-H26: v26\r\nX-H27: v27\r\nX-H28: v28\r\nX-H29: v29\r\nX-H30: v30\r\nX-H31: v31\r\nX-H32: v32\r\nX-H33: v33\r\nX-H34: v34\r\nX-H35: v35\r\nX-H36: v36\r\nX-H37: v37\r\nX-H38: v38\r\nX-H39: v39\r\nX-H40: v40\r\nX-H41: v41\r\nX-H42: v42\r\nX-H43: v43\r\nX-H44: v44\r\nX-H45: v45\r\nX-H46: v46\r\nX-H47: v47\r\nX-H48: v48\r\nX-H49: v49\r\nX-H50: v50\r\nX-H51: v51\r\nX-H52: v52\r\nX-H53: v53\r\nX-H54: v54\r\nX-H55: v55\r\nX-H56: v56\r\nX-H57: v57\r\nX-H58: v58\r\nX-H59: v59\r\nConnection: close\r\n\r\n"
+
+== long-header-value
+>> "GET /rv/echo/x HTTP/1.1\r\nHost: recorder.test\r\nX-Long: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\nConnection: close\r\n\r\n"
+
+== pipelined-gets-keep-alive
+>> "GET /rv/echo/one HTTP/1.1\r\nHost: recorder.test\r\n\r\nGET /rv/echo/two HTTP/1.1\r\nHost: recorder.test\r\n\r\nGET /rv/echo/three HTTP/1.1\r\nHost: recorder.test\r\nConnection: close\r\n\r\n"
+
+== pipelined-posts
+>> "POST /rv/echo/a HTTP/1.1\r\nHost: recorder.test\r\nContent-Length: 3\r\n\r\nabcPOST /rv/echo/b HTTP/1.1\r\nHost: recorder.test\r\nTransfer-Encoding: chunked\r\n\r\n2\r\nxy\r\n0\r\n\r\nGET /rv/echo/c HTTP/1.1\r\nHost: recorder.test\r\nConnection: close\r\n\r\n"
+
+== response-chunked
+>> "GET /rv/echo-resp/chunked HTTP/1.1\r\nHost: recorder.test\r\nConnection: close\r\n\r\n"
+
+== response-chunked-http10
+>> "GET /rv/echo-resp/chunked HTTP/1.0\r\nHost: recorder.test\r\n\r\n"
+
+== response-close
+>> "GET /rv/echo-resp/close HTTP/1.1\r\nHost: recorder.test\r\n\r\n"
+
+== response-204
+>> "GET /rv/echo-resp/204 HTTP/1.1\r\nHost: recorder.test\r\nConnection: close\r\n\r\n"
+
+== response-304
+>> "GET /rv/echo-resp/304 HTTP/1.1\r\nHost: recorder.test\r\nConnection: close\r\n\r\n"
+
+== response-big
+>> "GET /rv/echo-resp/big HTTP/1.1\r\nHost: recorder.test\r\nConnection: close\r\n\r\n"
+
+== response-big-head
+>> "HEAD /rv/echo-resp/big HTTP/1.1\r\nHost: recorder.test\r\nConnection: close\r\n\r\n"
+
+== response-trailers
+>> "GET /rv/echo-resp/trailers HTTP/1.1\r\nHost: recorder.test\r\nTE: trailers\r\nConnection: close\r\n\r\n"
+
+== response-reason-and-headers
+>> "GET /rv/echo-resp/reason HTTP/1.1\r\nHost: recorder.test\r\nConnection: close\r\n\r\n"
+
+== response-404-page
+>> "GET /nothing-here HTTP/1.1\r\nHost: recorder.test\r\nConnection: close\r\n\r\n"
+

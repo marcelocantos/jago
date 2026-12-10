@@ -1,5 +1,5 @@
 # @ExceptionHandler resolution: the controller first, then ordered advice.
-@@ profiles=default,errors,problem,catchall
+@@ profiles=default,errors,problem,catchall,harmless-3,harmless-4
 
 GET /adv/domain
 

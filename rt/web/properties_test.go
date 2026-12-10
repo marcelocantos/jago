@@ -8,9 +8,12 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	"testing"
+
+	"github.com/marcelocantos/jago/rt/web/internal/fixture"
 )
 
 var lines = []string{"3.5", "4.0"}
@@ -225,43 +228,158 @@ func profileProperties(t *testing.T, profile string) map[string]string {
 
 // TestHonouredPropertiesHaveRecordings: an honoured property is held to
 // real Spring by a recorder profile that sets it, recorded on the line
-// it applies to. The profile's fixtures are what TestFixtures replays
-// (the JSON mapper's properties, read through the witness, by rt/json's
-// fixtures).
+// it applies to, beside a baseline profile that sets nothing.
 func TestHonouredPropertiesHaveRecordings(t *testing.T) {
 	for i := range propertyRules {
 		r := &propertyRules[i]
 		if r.class != classHonoured {
 			continue
 		}
-		if r.evidence == "" {
-			t.Errorf("%s is honoured with no evidence", r.match)
+		if r.evidence == "" || r.baseline == "" {
+			t.Errorf("%s is honoured with no evidence and baseline", r.match)
 			continue
 		}
-		profile := r.evidence
-		if profile == "witness" {
-			profile = "jackson-a"
-		}
-		props := profileProperties(t, profile)
+		props := profileProperties(t, r.evidence)
 		found := false
 		for k := range props {
-			if k == r.match || (strings.HasSuffix(r.match, ".") && strings.HasPrefix(k, r.match)) {
+			if k == r.match || strings.HasPrefix(k, r.match+".") || (strings.HasSuffix(r.match, ".") && strings.HasPrefix(k, r.match)) {
 				found = true
 			}
 		}
 		if !found {
-			t.Errorf("%s is honoured, and the recorder profile %s does not set it", r.match, profile)
+			t.Errorf("%s is honoured, and the recorder profile %s does not set it", r.match, r.evidence)
 		}
 		for _, line := range lines {
 			if !r.appliesTo(line) {
 				continue
 			}
-			dir := filepath.Join("testdata/fixtures", "boot-"+line, profile)
-			if _, err := os.Stat(dir); err != nil {
-				t.Errorf("%s is honoured on Boot %s, and %s was not recorded there", r.match, line, dir)
+			for _, profile := range []string{r.evidence, r.baseline} {
+				dir := filepath.Join("testdata/fixtures", "boot-"+line, profile)
+				if strings.HasPrefix(r.evidence, "jp-") {
+					dir = filepath.Join("../json/testdata/fixtures", "boot-"+line, profile)
+				}
+				if _, err := os.Stat(dir); err != nil {
+					t.Errorf("%s is honoured on Boot %s, and %s was not recorded there", r.match, line, dir)
+				}
 			}
 		}
 	}
+}
+
+// TestHonouredPropertiesHaveEffect: the effect of an honoured property
+// is recorded. A property of the web layer: real Spring answered some
+// request differently with it set than with the baseline profile, which
+// answered the same requests with nothing set. A spring.jackson property:
+// what the witness recorded of the application's mapper, or what Jackson
+// did with an input of rt/json's property-effects.txt, differs from the
+// baseline's. The profile's own exchanges are replayed by TestFixtures
+// (rt/json's TestFixtures for the mapper's).
+func TestHonouredPropertiesHaveEffect(t *testing.T) {
+	for i := range propertyRules {
+		r := &propertyRules[i]
+		if r.class != classHonoured {
+			continue
+		}
+		for _, line := range lines {
+			if !r.appliesTo(line) {
+				continue
+			}
+			name := fmt.Sprintf("%s/boot-%s", r.match, line)
+			if strings.HasPrefix(r.evidence, "jp-") {
+				if !jacksonEffect(t, line, r.evidence, r.baseline) {
+					t.Errorf("%s: the recording of %s answers as %s does: no effect", name, r.evidence, r.baseline)
+				}
+				continue
+			}
+			if !webEffect(t, line, r.evidence, r.baseline) {
+				t.Errorf("%s: Spring answered every request of %s as it did of %s: no effect", name, r.evidence, r.baseline)
+			}
+		}
+	}
+}
+
+// webEffect reports whether some exchange of a list recorded under both
+// profiles differs in status, headers (the clock and the session id
+// aside) or body.
+func webEffect(t *testing.T, line, profile, baseline string) bool {
+	t.Helper()
+	files, _ := filepath.Glob(filepath.Join("testdata/fixtures", "boot-"+line, profile, "*.json"))
+	clock := regexp.MustCompile(`\d{4}-\d\d-\d\dT[0-9:.]+(?:Z|\+00:00)|=[0-9A-F]{32}|(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d\d \w{3} \d{4} [0-9:]+ GMT|<div id='created'>[^<]*</div>`)
+	render := func(e *fixture.Exchange) string {
+		var b strings.Builder
+		fmt.Fprintf(&b, "%d|", e.Response.Status)
+		for _, k := range fixture.SortedKeys(e.Response.Headers) {
+			if k == "Date" || k == "Content-Length" || k == "Transfer-Encoding" {
+				continue
+			}
+			fmt.Fprintf(&b, "%s=%q|", k, e.Response.Headers[k])
+		}
+		b.Write(e.Response.Body)
+		return clock.ReplaceAllString(b.String(), "<v>")
+	}
+	for _, file := range files {
+		name := filepath.Base(file)
+		if strings.HasPrefix(name, "witness-") {
+			continue
+		}
+		got, err := fixture.Load(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		base, err := fixture.Load(filepath.Join("testdata/fixtures", "boot-"+line, baseline, name))
+		if err != nil {
+			continue // a list the baseline did not answer
+		}
+		for i := range got.Exchange {
+			if i < len(base.Exchange) && render(&got.Exchange[i]) != render(&base.Exchange[i]) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// jacksonEffect reports whether the profile's mapper, as the witness
+// recorded it, or any case of property-effects.txt, differs from the
+// baseline's.
+func jacksonEffect(t *testing.T, line, profile, baseline string) bool {
+	t.Helper()
+	read := func(p string) (mapper string, cases string) {
+		dir := filepath.Join("../json/testdata/fixtures", "boot-"+line, p)
+		data, err := os.ReadFile(filepath.Join(dir, "witness-json.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var d struct {
+			Mapper json.RawMessage `json:"mapper"`
+			Types  json.RawMessage `json:"types"`
+		}
+		if err := json.Unmarshal(data, &d); err != nil {
+			t.Fatal(err)
+		}
+		cdata, err := os.ReadFile(filepath.Join(dir, "property-effects.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var c struct {
+			Cases []struct {
+				ID    string          `json:"id"`
+				Read  json.RawMessage `json:"read"`
+				Write json.RawMessage `json:"write"`
+			} `json:"cases"`
+		}
+		if err := json.Unmarshal(cdata, &c); err != nil {
+			t.Fatal(err)
+		}
+		var b strings.Builder
+		for _, x := range c.Cases {
+			fmt.Fprintf(&b, "%s %s %s\n", x.ID, x.Read, x.Write)
+		}
+		return string(d.Mapper) + string(d.Types), b.String()
+	}
+	pm, pc := read(profile)
+	bm, bc := read(baseline)
+	return pm != bm || pc != bc
 }
 
 // TestRemovedPropertiesAreIgnored: the recorder's "removed" profile

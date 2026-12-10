@@ -56,14 +56,34 @@ compares; it is not evidence about converted code.
 
 ## The wiring check (T8)
 
-`jago wiringcheck -provisional experiment-jpa-tm/jago.yaml <facts>...`,
-in-process (the binary's evaluation; the witness answers condition
-classes, so their outcomes are not independently checked), over the 33
-candidates the experiment's wiring emits: Go and Spring registered the
-same beans under the reference configuration and under
-`spring.threads.virtual.enabled=true`, `spring.jpa.open-in-view=false`,
-`logging.level.root=WARN`, `management.server.port=0`,
-`spring.cache.type=simple` and `petclinic.security.enable=false`.
+Run again after the first review's repair (internal/gen/DECISIONS.md
+G26) by [wiringcheck.sh](wiringcheck.sh) on 11 December 2026: the built
+binary's `--jago.beans` (after its startup region check), every
+application bean and every pack-modelled framework bean Spring
+registered against every bean Go registered, by name, type and factory,
+over the five witness boots of [witness-variants.sh](witness-variants.sh)
+([facts/variants](facts/variants)). Report:
+[reports/t8-wiring.json](reports/t8-wiring.json).
+
+| Configuration | Verdict |
+|---|---|
+| reference | differs: Spring 42 beans in scope, Go 0. Nothing converts, so the Go wiring is empty and every application bean is a difference ("not in the Go wiring") |
+| `spring.jpa.open-in-view=true` | refused at startup: `spring.jpa.open-in-view` is `true`, allowed `false` (G4) |
+| `spring.threads.virtual.enabled=true` | differs: the same 42 |
+| `management.server.port=9090` | differs: the same 42 |
+| `petclinic.security.enable=false` | refused at startup: `petclinic.security.enable` is `false`, allowed `true` |
+
+The first check's "equal" on all of these was the artefact of comparing
+names in the intersection with the wiring's candidates (finding
+F-wiringcheck-intersection). T8 cannot be met here until operations
+convert. The experiment (`experiment-jpa-tm`, `-provisional`) stops at
+six open questions before any comparison: the three condition
+assertions (their conditions' reads are not derivable from their code,
+G15), `key:petclinic.security.enable` (its fingerprint now covers the
+guards that read it, which the experiment's wiring has), and two
+definition-phase participants no pack models
+(`JpaRepositoriesImportSelector`, the `webMvcObservationFilter`
+registration).
 
 ## Commands
 

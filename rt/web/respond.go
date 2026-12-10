@@ -451,7 +451,7 @@ func (a *App) renderError(c *Ctx) {
 	bodyStatus, errorText := status, ""
 	if direct {
 		bodyStatus, errorText = 999, "None"
-	} else if phrase, ok := reasonPhrases[status]; ok {
+	} else if phrase, ok := reasonPhrase(status); ok {
 		errorText = phrase
 	} else {
 		errorText = fmt.Sprintf("Http Status %d", status)

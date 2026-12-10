@@ -532,7 +532,7 @@ func problemTitle(p *ProblemDetail) string {
 	if p.Title != NullString {
 		return p.Title
 	}
-	if phrase, ok := reasonPhrases[p.Status]; ok {
+	if phrase, ok := reasonPhrase(p.Status); ok {
 		return phrase
 	}
 	return NullString

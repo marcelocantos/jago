@@ -261,6 +261,7 @@ func New(cfg *Config) (*App, error) {
 	default:
 		return nil, fmt.Errorf("web: not implemented: Spring Boot %s (fixtures are recorded for Boot 3.5 and 4.0)", a.cfg.Boot)
 	}
+	UseBoot(a.cfg.Boot)
 	e := &a.cfg.Error
 	if e.Path == "" {
 		*e = DefaultErrorProperties()

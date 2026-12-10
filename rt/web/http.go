@@ -7,51 +7,44 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"sync/atomic"
 )
 
-// statusNames are the constants of org.springframework.http.HttpStatus
-// that HttpStatus.valueOf resolves each code to.
-var statusNames = map[int]string{
-	100: "CONTINUE", 101: "SWITCHING_PROTOCOLS", 102: "PROCESSING", 103: "EARLY_HINTS",
-	200: "OK", 201: "CREATED", 202: "ACCEPTED", 203: "NON_AUTHORITATIVE_INFORMATION", 204: "NO_CONTENT", 205: "RESET_CONTENT",
-	206: "PARTIAL_CONTENT", 207: "MULTI_STATUS", 208: "ALREADY_REPORTED", 226: "IM_USED",
-	300: "MULTIPLE_CHOICES", 301: "MOVED_PERMANENTLY", 302: "FOUND", 303: "SEE_OTHER", 304: "NOT_MODIFIED", 305: "USE_PROXY",
-	307: "TEMPORARY_REDIRECT", 308: "PERMANENT_REDIRECT",
-	400: "BAD_REQUEST", 401: "UNAUTHORIZED", 402: "PAYMENT_REQUIRED", 403: "FORBIDDEN", 404: "NOT_FOUND", 405: "METHOD_NOT_ALLOWED",
-	406: "NOT_ACCEPTABLE", 407: "PROXY_AUTHENTICATION_REQUIRED", 408: "REQUEST_TIMEOUT", 409: "CONFLICT", 410: "GONE",
-	411: "LENGTH_REQUIRED", 412: "PRECONDITION_FAILED", 413: "PAYLOAD_TOO_LARGE", 414: "URI_TOO_LONG", 415: "UNSUPPORTED_MEDIA_TYPE",
-	416: "REQUESTED_RANGE_NOT_SATISFIABLE", 417: "EXPECTATION_FAILED", 418: "I_AM_A_TEAPOT", 419: "INSUFFICIENT_SPACE_ON_RESOURCE",
-	420: "METHOD_FAILURE", 421: "DESTINATION_LOCKED", 422: "UNPROCESSABLE_ENTITY", 423: "LOCKED", 424: "FAILED_DEPENDENCY",
-	425: "TOO_EARLY", 426: "UPGRADE_REQUIRED", 428: "PRECONDITION_REQUIRED", 429: "TOO_MANY_REQUESTS",
-	431: "REQUEST_HEADER_FIELDS_TOO_LARGE", 451: "UNAVAILABLE_FOR_LEGAL_REASONS",
-	500: "INTERNAL_SERVER_ERROR", 501: "NOT_IMPLEMENTED", 502: "BAD_GATEWAY", 503: "SERVICE_UNAVAILABLE", 504: "GATEWAY_TIMEOUT",
-	505: "HTTP_VERSION_NOT_SUPPORTED", 506: "VARIANT_ALSO_NEGOTIATES", 507: "INSUFFICIENT_STORAGE", 508: "LOOP_DETECTED",
-	509: "BANDWIDTH_LIMIT_EXCEEDED", 510: "NOT_EXTENDED", 511: "NETWORK_AUTHENTICATION_REQUIRED",
+// The status table is Spring's own, generated (status_table.go,
+// internal/genstatus) from the HttpStatus enum of each Boot line: Spring
+// 7 renamed constants and changed reason phrases (422 is "Unprocessable
+// Content" there). A process runs one Boot line, which web.New (or
+// UseBoot) selects for the members that have no application at hand
+// (HttpStatus.getReasonPhrase, ProblemDetail.getTitle).
+var boot4Line atomic.Bool
+
+// UseBoot selects the Spring Boot line ("3.5", "4.0") whose HttpStatus
+// table the value members consult. New calls it with Config.Boot.
+func UseBoot(line string) { boot4Line.Store(strings.HasPrefix(line, "4.")) }
+
+func statusTable() map[int]statusEntry {
+	if boot4Line.Load() {
+		return statusBoot4
+	}
+	return statusBoot3
 }
 
-// reasonPhrases are HttpStatus.getReasonPhrase().
-var reasonPhrases = map[int]string{
-	100: "Continue", 101: "Switching Protocols", 102: "Processing", 103: "Early Hints",
-	200: "OK", 201: "Created", 202: "Accepted", 203: "Non-Authoritative Information", 204: "No Content", 205: "Reset Content",
-	206: "Partial Content", 207: "Multi-Status", 208: "Already Reported", 226: "IM Used",
-	300: "Multiple Choices", 301: "Moved Permanently", 302: "Found", 303: "See Other", 304: "Not Modified", 305: "Use Proxy",
-	307: "Temporary Redirect", 308: "Permanent Redirect",
-	400: "Bad Request", 401: "Unauthorized", 402: "Payment Required", 403: "Forbidden", 404: "Not Found", 405: "Method Not Allowed",
-	406: "Not Acceptable", 407: "Proxy Authentication Required", 408: "Request Timeout", 409: "Conflict", 410: "Gone",
-	411: "Length Required", 412: "Precondition Failed", 413: "Payload Too Large", 414: "URI Too Long", 415: "Unsupported Media Type",
-	416: "Requested range not satisfiable", 417: "Expectation Failed", 418: "I'm a teapot", 419: "Insufficient Space On Resource",
-	420: "Method Failure", 421: "Destination Locked", 422: "Unprocessable Entity", 423: "Locked", 424: "Failed Dependency",
-	425: "Too Early", 426: "Upgrade Required", 428: "Precondition Required", 429: "Too Many Requests",
-	431: "Request Header Fields Too Large", 451: "Unavailable For Legal Reasons",
-	500: "Internal Server Error", 501: "Not Implemented", 502: "Bad Gateway", 503: "Service Unavailable", 504: "Gateway Timeout",
-	505: "HTTP Version not supported", 506: "Variant Also Negotiates", 507: "Insufficient Storage", 508: "Loop Detected",
-	509: "Bandwidth Limit Exceeded", 510: "Not Extended", 511: "Network Authentication Required",
+// statusName is the name of the constant HttpStatus.resolve answers.
+func statusName(code int) (string, bool) {
+	e, ok := statusTable()[code]
+	return e.name, ok
+}
+
+// reasonPhrase is HttpStatus.getReasonPhrase() of the constant for a code.
+func reasonPhrase(code int) (string, bool) {
+	e, ok := statusTable()[code]
+	return e.reason, ok
 }
 
 // StatusString is HttpStatusCode.toString(): "404 NOT_FOUND", or the
 // bare number for a code HttpStatus has no constant for.
 func StatusString(code int) string {
-	if name, ok := statusNames[code]; ok {
+	if name, ok := statusName(code); ok {
 		return strconv.Itoa(code) + " " + name
 	}
 	return strconv.Itoa(code)
@@ -60,7 +53,7 @@ func StatusString(code int) string {
 // StatusValueOf is HttpStatus.valueOf(int): it panics with
 // IllegalArgumentException for a code without a constant.
 func (a *App) StatusValueOf(code int) int {
-	if _, ok := statusNames[code]; !ok {
+	if _, ok := statusName(code); !ok {
 		panic(a.javaException("java.lang.IllegalArgumentException", "No matching constant for ["+strconv.Itoa(code)+"]"))
 	}
 	return code

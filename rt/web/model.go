@@ -18,10 +18,10 @@ type HttpStatus int32
 func (s HttpStatus) Value() int32 { return int32(s) }
 
 // Name is the enum constant's name(), "" for a code without one.
-func (s HttpStatus) Name() string { return statusNames[int(s)] }
+func (s HttpStatus) Name() string { n, _ := statusName(int(s)); return n }
 
 // GetReasonPhrase is getReasonPhrase().
-func (s HttpStatus) GetReasonPhrase() string { return reasonPhrases[int(s)] }
+func (s HttpStatus) GetReasonPhrase() string { r, _ := reasonPhrase(int(s)); return r }
 
 // ToString is toString(): "201 CREATED".
 func (s HttpStatus) ToString() string { return StatusString(int(s)) }
@@ -38,7 +38,7 @@ func (s HttpStatus) IsError() bool            { return s.series() == 4 || s.seri
 
 // HttpStatusValueOf is HttpStatus.valueOf(int).
 func HttpStatusValueOf(code int32) HttpStatus {
-	if _, ok := statusNames[int(code)]; !ok {
+	if _, ok := statusName(int(code)); !ok {
 		panic(newJava("java.lang.IllegalArgumentException", "No matching constant for ["+strconv.Itoa(int(code))+"]"))
 	}
 	return HttpStatus(code)

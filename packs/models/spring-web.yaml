@@ -151,6 +151,7 @@ types:
       LENGTH_REQUIRED: {go: "web.HttpStatus(411)"}
       PRECONDITION_FAILED: {go: "web.HttpStatus(412)"}
       PAYLOAD_TOO_LARGE: {go: "web.HttpStatus(413)"}
+      CONTENT_TOO_LARGE: {go: "web.HttpStatus(413)"}   # Spring 7
       URI_TOO_LONG: {go: "web.HttpStatus(414)"}
       UNSUPPORTED_MEDIA_TYPE: {go: "web.HttpStatus(415)"}
       REQUESTED_RANGE_NOT_SATISFIABLE: {go: "web.HttpStatus(416)"}
@@ -160,6 +161,8 @@ types:
       METHOD_FAILURE: {go: "web.HttpStatus(420)"}
       DESTINATION_LOCKED: {go: "web.HttpStatus(421)"}
       UNPROCESSABLE_ENTITY: {go: "web.HttpStatus(422)"}
+      UNPROCESSABLE_CONTENT: {go: "web.HttpStatus(422)"}   # Spring 7
+      MISDIRECTED_REQUEST: {go: "web.HttpStatus(421)"}   # Spring 7
       LOCKED: {go: "web.HttpStatus(423)"}
       FAILED_DEPENDENCY: {go: "web.HttpStatus(424)"}
       TOO_EARLY: {go: "web.HttpStatus(425)"}

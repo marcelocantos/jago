@@ -1,0 +1,14 @@
+{
+ "description": "The file spells a key in kebab-case and the environment spells the same key in camel case.",
+ "environ": [
+  "APP_TIMEOUT_MS=9"
+ ],
+ "queries": [
+  "app.timeout-ms",
+  "app.timeoutMs",
+  "app.timeout_ms"
+ ],
+ "subs": [
+  "app"
+ ]
+}

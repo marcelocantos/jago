@@ -1,0 +1,19 @@
+{
+ "description": "A merge before the explicit key, after it, inside a list element, and of a list of mappings.",
+ "queries": [
+  "m1.x",
+  "m1.y",
+  "m2.x",
+  "m2.y",
+  "seq[0].x",
+  "seq[0].z",
+  "multi.x",
+  "multi.k"
+ ],
+ "subs": [
+  "m1",
+  "m2",
+  "seq[0]",
+  "multi"
+ ]
+}

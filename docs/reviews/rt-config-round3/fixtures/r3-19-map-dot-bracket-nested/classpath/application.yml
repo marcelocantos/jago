@@ -1,0 +1,6 @@
+app:
+  labels:
+    a.b: plain-dotted
+    "[c.d]": bracketed
+    c:
+      d: nested

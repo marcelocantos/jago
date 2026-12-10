@@ -1,0 +1,13 @@
+{
+ "description": "An import placeholder resolves to empty inside an active profile document, next to a real property.",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "app.mode",
+  "spring.config.import"
+ ],
+ "subs": [
+  "app"
+ ]
+}

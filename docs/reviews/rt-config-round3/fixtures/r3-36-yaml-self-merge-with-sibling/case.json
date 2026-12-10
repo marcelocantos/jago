@@ -1,0 +1,11 @@
+{
+ "description": "A self-merge beside a second key that aliases the same anchor.",
+ "queries": [
+  "a.x",
+  "b.x"
+ ],
+ "subs": [
+  "a",
+  "b"
+ ]
+}

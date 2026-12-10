@@ -1,0 +1,17 @@
+{
+ "description": "The on-profile value is a placeholder that resolves to a member of the active profile group.",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "app.which",
+  "app.from-member"
+ ],
+ "subs": [
+  "app"
+ ],
+ "profile_exprs": [
+  "dev",
+  "local"
+ ]
+}

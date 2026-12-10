@@ -1,0 +1,19 @@
+{
+ "description": "on-profile and include are indexed properties, and the included profile's file sets a key the document also sets.",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "app.from-doc",
+  "app.from-extra",
+  "app.keep"
+ ],
+ "subs": [
+  "app"
+ ],
+ "profile_exprs": [
+  "dev",
+  "extra",
+  "local"
+ ]
+}

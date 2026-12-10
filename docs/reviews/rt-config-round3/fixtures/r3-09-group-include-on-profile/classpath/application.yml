@@ -1,0 +1,9 @@
+spring.profiles.group.dev: local,debug
+app.base: 1
+---
+spring.config.activate.on-profile: local
+app.from-local: yes
+---
+spring.config.activate.on-profile: "debug & local"
+app.from-both: yes
+spring.profiles.include: extra

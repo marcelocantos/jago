@@ -1,0 +1,15 @@
+{
+ "description": "A profile-specific properties file is loaded through a latin-1 file hint.",
+ "args": [
+  "--spring.profiles.active=dev",
+  "--spring.config.additional-location=optional:file:./custom.txt[.properties][encoding=ISO-8859-1]"
+ ],
+ "queries": [
+  "hinted.cafe",
+  "app.name"
+ ],
+ "subs": [
+  "hinted",
+  "app"
+ ]
+}

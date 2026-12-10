@@ -1,0 +1,10 @@
+{
+ "description": "spring.beaninfo.ignore is set to a value that is not a boolean.",
+ "args": [
+  "--spring.beaninfo.ignore=potato"
+ ],
+ "queries": [
+  "spring.beaninfo.ignore",
+  "app.name"
+ ]
+}

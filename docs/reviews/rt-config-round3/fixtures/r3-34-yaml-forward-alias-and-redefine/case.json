@@ -1,0 +1,12 @@
+{
+ "description": "An alias used before its anchor in the same document, then the anchor name defined again.",
+ "queries": [
+  "early.x",
+  "late.x",
+  "again"
+ ],
+ "subs": [
+  "early",
+  "late"
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "description": "An escaped placeholder sits beside a real one whose default contains an escaped placeholder.",
+ "queries": [
+  "app.raw",
+  "app.cooked"
+ ],
+ "subs": [
+  "app"
+ ]
+}

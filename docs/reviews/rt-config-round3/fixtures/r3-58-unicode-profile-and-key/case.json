@@ -1,0 +1,18 @@
+{
+ "description": "A profile name and a property key contain non-ASCII letters.",
+ "args": [
+  "--spring.profiles.active=d\u00e9v"
+ ],
+ "queries": [
+  "app.caf\u00e9",
+  "app.name",
+  "app.extra"
+ ],
+ "subs": [
+  "app"
+ ],
+ "profile_exprs": [
+  "d\u00e9v",
+  "dev"
+ ]
+}

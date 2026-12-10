@@ -1,0 +1,19 @@
+{
+ "description": "Two profile groups name each other, and the file also includes a third profile.",
+ "args": [
+  "--spring.profiles.active=a"
+ ],
+ "queries": [
+  "app.from-a",
+  "app.from-b",
+  "app.from-c"
+ ],
+ "subs": [
+  "app"
+ ],
+ "profile_exprs": [
+  "a",
+  "b",
+  "c"
+ ]
+}

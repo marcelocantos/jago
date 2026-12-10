@@ -1,0 +1,5 @@
+app.mode: base
+---
+spring.config.activate.on-profile: dev
+spring.config.import: ${IMPORT:}
+app.mode: dev

@@ -1,0 +1,7 @@
+{
+ "description": "Two anchors that alias each other.",
+ "queries": [
+  "a",
+  "b"
+ ]
+}

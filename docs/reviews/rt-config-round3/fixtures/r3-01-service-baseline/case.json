@@ -1,0 +1,31 @@
+{
+ "description": "Packaged multi-document application.yml, profile files, and an external config/ directory. No profile is active.",
+ "queries": [
+  "server.port",
+  "app.name",
+  "app.title",
+  "app.features[0]",
+  "app.features[1]",
+  "app.features[2]",
+  "app.debug",
+  "app.region",
+  "app.from-extra",
+  "app.replicas",
+  "app.channel",
+  "app.owner",
+  "logging.level.root"
+ ],
+ "subs": [
+  "app",
+  "server",
+  "app.features"
+ ],
+ "profile_exprs": [
+  "dev",
+  "prod",
+  "extra",
+  "dev | prod",
+  "!dev",
+  "dev & extra"
+ ]
+}

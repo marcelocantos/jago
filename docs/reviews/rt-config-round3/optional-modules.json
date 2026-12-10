@@ -1,0 +1,76 @@
+{
+  "devtools_with_home_file": {
+    "sources": [
+      "configurationProperties",
+      "devtools-local: [file:/Volumes/Storage/worktrees/jago-review-config3-optional/home/.config/spring-boot/spring-boot-devtools.properties]",
+      "systemProperties",
+      "systemEnvironment",
+      "random",
+      "Config resource 'file [application.properties]' via location 'optional:file:./'",
+      "applicationInfo"
+    ],
+    "queries": {
+      "from.home": {
+        "found": true,
+        "value": "devtools-home"
+      },
+      "from.file": {
+        "found": true,
+        "value": "workdir"
+      },
+      "spring.thymeleaf.cache": {
+        "found": false
+      }
+    },
+    "error": null
+  },
+  "go_same_inputs": {
+    "from.home": {
+      "found": false
+    },
+    "from.file": {
+      "found": true,
+      "value": "workdir"
+    },
+    "spring.thymeleaf.cache": {
+      "found": false
+    },
+    "note": "Load returned no error. Sources were configurationProperties, systemProperties, systemEnvironment, random, the workdir application.properties, applicationInfo. No devtools-local source."
+  },
+  "bindings_2_0_3_on_boot_4_2": {
+    "error": "java.lang.NoClassDefFoundError: org/springframework/boot/env/EnvironmentPostProcessor",
+    "while": "SpringApplication construction, factory org.springframework.cloud.bindings.boot.BindingFlattenedEnvironmentPostProcessor"
+  },
+  "application_admin_keys": {
+    "sources": [
+      "configurationProperties",
+      "systemProperties",
+      "systemEnvironment",
+      "random",
+      "Config resource 'file [application.properties]' via location 'optional:file:./'",
+      "applicationInfo"
+    ],
+    "queries": {
+      "spring.application.admin.enabled": {
+        "found": true,
+        "value": "true"
+      },
+      "spring.application.admin.jmx-name": {
+        "found": false
+      },
+      "spring.application.name": {
+        "found": true,
+        "value": "pet"
+      },
+      "spring.application.group": {
+        "found": true,
+        "value": "g"
+      },
+      "spring.application.index": {
+        "found": true,
+        "value": "3"
+      }
+    },
+    "error": null
+  }
+}

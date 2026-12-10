@@ -1,0 +1,14 @@
+{
+ "description": "One optional location entry groups a missing env: variable and a present directory, with optional inherited across the semicolon.",
+ "args": [
+  "--spring.config.location=optional:env:MISSING_CFG;file:./extra/"
+ ],
+ "environ": [],
+ "queries": [
+  "from.extra",
+  "from.env"
+ ],
+ "subs": [
+  ""
+ ]
+}

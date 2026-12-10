@@ -1,0 +1,8 @@
+quoted: "---\n%YAML 1.1\nfoo"
+literal: |
+  ---
+  %TAG ! t!
+  still the scalar
+plain: "..."
+single: '---'
+after: 1

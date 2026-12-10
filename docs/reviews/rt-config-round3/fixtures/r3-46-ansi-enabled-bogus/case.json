@@ -1,0 +1,10 @@
+{
+ "description": "spring.output.ansi.enabled is set to a value that is not an AnsiOutput.Enabled constant.",
+ "args": [
+  "--spring.output.ansi.enabled=not-a-mode"
+ ],
+ "queries": [
+  "spring.output.ansi.enabled",
+  "app.name"
+ ]
+}

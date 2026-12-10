@@ -1,0 +1,8 @@
+{
+ "description": "Flow collections with a trailing comma and with a comment between entries.",
+ "queries": [
+  "ok.a",
+  "bad",
+  "commented"
+ ]
+}

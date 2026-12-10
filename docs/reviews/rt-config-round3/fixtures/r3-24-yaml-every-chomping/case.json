@@ -1,0 +1,17 @@
+{
+ "description": "Every block-scalar chomping and indentation indicator in one document, including folded scalars.",
+ "queries": [
+  "strip",
+  "clip",
+  "keep",
+  "foldstrip",
+  "foldclip",
+  "foldkeep",
+  "ind2",
+  "ind1",
+  "emptyclip"
+ ],
+ "subs": [
+  ""
+ ]
+}

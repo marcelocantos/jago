@@ -1,0 +1,67 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "app.labels.a.b": {
+   "found": true,
+   "value": "from-env"
+  },
+  "app.labels.a.c": {
+   "found": true,
+   "value": "keep"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "app.labels.a.b": {
+   "found": true,
+   "value": "from-env"
+  },
+  "app.labels.a.c": {
+   "found": true,
+   "value": "keep"
+  },
+  "app.labels[a.b]": {
+   "found": false
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/'": [
+   "app.labels.a.b",
+   "app.labels.a.c"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {
+  "app.labels": {
+   "bound": true,
+   "map": {
+    "a.b": "from-env",
+    "a.c": "keep"
+   }
+  },
+  "app.labels.a": {
+   "bound": true,
+   "map": {
+    "b": "from-env",
+    "c": "keep"
+   }
+  }
+ }
+}

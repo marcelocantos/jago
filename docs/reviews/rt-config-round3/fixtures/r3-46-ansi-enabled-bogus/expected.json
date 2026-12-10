@@ -1,0 +1,4 @@
+{
+ "error": "org.springframework.boot.context.properties.bind.BindException: Failed to bind properties under 'spring.output.ansi.enabled' to org.springframework.boot.ansi.AnsiOutput$Enabled",
+ "root_error": "java.lang.IllegalArgumentException: No enum constant org.springframework.boot.ansi.AnsiOutput.Enabled.not-a-mode"
+}

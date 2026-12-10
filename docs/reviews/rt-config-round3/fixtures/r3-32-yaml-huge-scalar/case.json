@@ -1,0 +1,10 @@
+{
+ "description": "A plain scalar of 200000 characters and a folded scalar of 100 lines.",
+ "queries": [
+  "big",
+  "folded"
+ ],
+ "subs": [
+  ""
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "description": "Environment variables replace one list element and one field of a listed map; the other elements stay.",
+ "environ": [
+  "APP_ITEMS_1=B",
+  "APP_SERVERS_0_PORT=9",
+  "APP_SERVERS_0_BIND_HOST=bh"
+ ],
+ "queries": [
+  "app.items[0]",
+  "app.items[1]",
+  "app.items[2]",
+  "app.servers[0].host",
+  "app.servers[0].port",
+  "app.servers[0].bind-host",
+  "app.servers[1].host"
+ ],
+ "subs": [
+  "app",
+  "app.items",
+  "app.servers",
+  "app.servers[0]"
+ ]
+}

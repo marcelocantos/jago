@@ -1,0 +1,6 @@
+{
+ "description": "application.yml starts with a UTF-8 BOM.",
+ "queries": [
+  "bom.key"
+ ]
+}

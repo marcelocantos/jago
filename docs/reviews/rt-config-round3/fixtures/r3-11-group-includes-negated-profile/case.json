@@ -1,0 +1,20 @@
+{
+ "description": "Activating dev pulls prod in through the group, so an on-profile of 'dev & !prod' does not match.",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "app.base",
+  "app.secret",
+  "app.from-prod"
+ ],
+ "subs": [
+  "app"
+ ],
+ "profile_exprs": [
+  "dev",
+  "prod",
+  "dev & !prod",
+  "dev | prod"
+ ]
+}

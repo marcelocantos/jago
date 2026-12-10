@@ -1,0 +1,6 @@
+{
+ "description": "The only application.yml contains a byte sequence that is not UTF-8.",
+ "queries": [
+  "bad.key"
+ ]
+}

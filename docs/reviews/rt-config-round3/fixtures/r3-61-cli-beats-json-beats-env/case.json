@@ -1,0 +1,16 @@
+{
+ "description": "The same key is set on the command line, in JSON and in the environment.",
+ "args": [
+  "--app.color=cli"
+ ],
+ "environ": [
+  "APP_COLOR=env",
+  "SPRING_APPLICATION_JSON={\"app\":{\"color\":\"json\"}}"
+ ],
+ "queries": [
+  "app.color"
+ ],
+ "subs": [
+  "app"
+ ]
+}

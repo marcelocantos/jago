@@ -1,0 +1,16 @@
+{
+ "description": "SPRING_APPLICATION_JSON supplies only the first list element; the file supplies three.",
+ "environ": [
+  "SPRING_APPLICATION_JSON={\"app\":{\"tags\":[\"j0\"]}}"
+ ],
+ "queries": [
+  "app.tags[0]",
+  "app.tags[1]",
+  "app.tags[2]",
+  "app.name"
+ ],
+ "subs": [
+  "app",
+  "app.tags"
+ ]
+}

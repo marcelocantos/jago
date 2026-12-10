@@ -1,0 +1,97 @@
+{
+ "active_profiles": [
+  "dev",
+  "prod"
+ ],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {
+  "dev": {
+   "result": true
+  },
+  "dev \u0026 !prod": {
+   "result": false
+  },
+  "dev | prod": {
+   "result": true
+  },
+  "prod": {
+   "result": true
+  }
+ },
+ "properties": {
+  "app.base": {
+   "found": true,
+   "value": "1"
+  },
+  "app.from-prod": {
+   "found": true,
+   "value": "true"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.config.activate.on-profile": {
+   "found": true,
+   "value": "prod"
+  },
+  "spring.profiles.active": {
+   "found": true,
+   "value": "dev"
+  },
+  "spring.profiles.group.dev": {
+   "found": true,
+   "value": "prod"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #2)",
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #0)",
+  "applicationInfo"
+ ],
+ "queries": {
+  "app.base": {
+   "found": true,
+   "value": "1"
+  },
+  "app.from-prod": {
+   "found": true,
+   "value": "true"
+  },
+  "app.secret": {
+   "found": false
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #0)": [
+   "app.base",
+   "spring.profiles.group.dev"
+  ],
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #2)": [
+   "app.from-prod",
+   "spring.config.activate.on-profile"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.profiles.active"
+  ]
+ },
+ "subs": {
+  "app": {
+   "bound": true,
+   "map": {
+    "base": "1",
+    "from-prod": "true"
+   }
+  }
+ }
+}

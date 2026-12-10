@@ -1,0 +1,4 @@
+app:
+  db:
+    max-pool-size: 3
+    host: localhost

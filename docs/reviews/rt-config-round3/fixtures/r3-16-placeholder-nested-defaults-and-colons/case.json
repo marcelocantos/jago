@@ -1,0 +1,14 @@
+{
+ "description": "Defaults contain colons and further placeholders, resolved against a higher-precedence environment value.",
+ "environ": [
+  "APP_NAME=from-env"
+ ],
+ "queries": [
+  "app.msg",
+  "app.name",
+  "app.title"
+ ],
+ "subs": [
+  "app"
+ ]
+}

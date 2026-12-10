@@ -1,0 +1,19 @@
+server:
+  port: 8080
+app:
+  name: packaged
+  title: ${app.name}-svc
+  features:
+    - alpha
+    - beta
+  owner: ops
+logging:
+  level:
+    root: INFO
+---
+spring.config.activate.on-profile: dev
+spring.profiles.include: extra
+app.debug: true
+---
+spring.config.activate.on-profile: "prod | staging"
+app.channel: release

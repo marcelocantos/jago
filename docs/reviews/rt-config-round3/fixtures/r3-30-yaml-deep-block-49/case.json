@@ -1,0 +1,9 @@
+{
+ "description": "A block mapping nested 49 levels, under SnakeYAML's default depth limit of 50.",
+ "queries": [
+  "a.a.a.b"
+ ],
+ "subs": [
+  "a"
+ ]
+}

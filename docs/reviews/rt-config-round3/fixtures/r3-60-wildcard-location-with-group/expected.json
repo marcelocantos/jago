@@ -1,0 +1,100 @@
+{
+ "active_profiles": [
+  "dev",
+  "local"
+ ],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {
+  "dev": {
+   "result": true
+  },
+  "local": {
+   "result": true
+  }
+ },
+ "properties": {
+  "app.from-dev": {
+   "found": true,
+   "value": "yes"
+  },
+  "app.from-local": {
+   "found": true,
+   "value": "yes"
+  },
+  "app.from-nested": {
+   "found": true,
+   "value": "yes"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.config.location": {
+   "found": true,
+   "value": "optional:file:./trees/*/"
+  },
+  "spring.profiles.active": {
+   "found": true,
+   "value": "dev"
+  },
+  "spring.profiles.group.dev": {
+   "found": true,
+   "value": "local"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'file [trees/one/application-local.properties]' via location 'optional:file:./trees/*/'",
+  "Config resource 'file [trees/one/application-dev.properties]' via location 'optional:file:./trees/*/'",
+  "Config resource 'file [trees/one/application.properties]' via location 'optional:file:./trees/*/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "app.from-dev": {
+   "found": true,
+   "value": "yes"
+  },
+  "app.from-nested": {
+   "found": true,
+   "value": "yes"
+  },
+  "app.from-root": {
+   "found": false
+  }
+ },
+ "source_keys": {
+  "Config resource 'file [trees/one/application-dev.properties]' via location 'optional:file:./trees/*/'": [
+   "app.from-dev"
+  ],
+  "Config resource 'file [trees/one/application-local.properties]' via location 'optional:file:./trees/*/'": [
+   "app.from-local"
+  ],
+  "Config resource 'file [trees/one/application.properties]' via location 'optional:file:./trees/*/'": [
+   "app.from-nested",
+   "spring.profiles.group.dev"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.config.location",
+   "spring.profiles.active"
+  ]
+ },
+ "subs": {
+  "app": {
+   "bound": true,
+   "map": {
+    "from-dev": "yes",
+    "from-local": "yes",
+    "from-nested": "yes"
+   }
+  }
+ }
+}

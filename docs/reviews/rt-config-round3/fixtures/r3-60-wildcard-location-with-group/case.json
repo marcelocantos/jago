@@ -1,0 +1,19 @@
+{
+ "description": "A config location wildcard loads a nested directory, and a profile group selects its profile-specific file.",
+ "args": [
+  "--spring.config.location=optional:file:./trees/*/",
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "app.from-nested",
+  "app.from-dev",
+  "app.from-root"
+ ],
+ "subs": [
+  "app"
+ ],
+ "profile_exprs": [
+  "dev",
+  "local"
+ ]
+}

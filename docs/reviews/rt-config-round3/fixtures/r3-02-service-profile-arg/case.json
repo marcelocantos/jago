@@ -1,0 +1,34 @@
+{
+ "description": "Same layout as the baseline, with the dev profile activated on the command line.",
+ "queries": [
+  "server.port",
+  "app.name",
+  "app.title",
+  "app.features[0]",
+  "app.features[1]",
+  "app.features[2]",
+  "app.debug",
+  "app.region",
+  "app.from-extra",
+  "app.replicas",
+  "app.channel",
+  "app.owner",
+  "logging.level.root"
+ ],
+ "subs": [
+  "app",
+  "server",
+  "app.features"
+ ],
+ "profile_exprs": [
+  "dev",
+  "prod",
+  "extra",
+  "dev | prod",
+  "!dev",
+  "dev & extra"
+ ],
+ "args": [
+  "--spring.profiles.active=dev"
+ ]
+}

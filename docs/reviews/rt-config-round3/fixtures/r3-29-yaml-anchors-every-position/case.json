@@ -1,0 +1,16 @@
+{
+ "description": "Anchors on a key, on a value, on a sequence element, and an alias used as a value and as a merge.",
+ "queries": [
+  "keyed",
+  "alias-key",
+  "seq[0].a",
+  "seq[1].a",
+  "merged.x",
+  "merged.z"
+ ],
+ "subs": [
+  "seq",
+  "seq[0]",
+  "merged"
+ ]
+}

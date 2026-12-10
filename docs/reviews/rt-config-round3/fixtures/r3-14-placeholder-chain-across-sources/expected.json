@@ -1,0 +1,80 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "app.host": {
+   "found": true,
+   "value": "db.internal"
+  },
+  "app.port": {
+   "found": true,
+   "value": "5432"
+  },
+  "app.url": {
+   "found": true,
+   "value": "http://db.internal:5432/app"
+  },
+  "app.user": {
+   "found": true,
+   "value": "app"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "app.host": {
+   "found": true,
+   "value": "db.internal"
+  },
+  "app.port": {
+   "found": true,
+   "value": "5432"
+  },
+  "app.scheme": {
+   "found": false
+  },
+  "app.url": {
+   "found": true,
+   "value": "http://db.internal:5432/app"
+  },
+  "app.user": {
+   "found": true,
+   "value": "app"
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'": [
+   "app.host",
+   "app.port",
+   "app.url",
+   "app.user"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {
+  "app": {
+   "bound": true,
+   "map": {
+    "host": "db.internal",
+    "port": "5432",
+    "url": "http://db.internal:5432/app",
+    "user": "app"
+   }
+  }
+ }
+}

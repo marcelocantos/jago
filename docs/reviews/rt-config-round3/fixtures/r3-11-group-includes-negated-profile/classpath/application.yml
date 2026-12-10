@@ -1,0 +1,8 @@
+spring.profiles.group.dev: prod
+app.base: 1
+---
+spring.config.activate.on-profile: "dev & !prod"
+app.secret: hidden
+---
+spring.config.activate.on-profile: prod
+app.from-prod: yes

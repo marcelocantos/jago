@@ -1,0 +1,12 @@
+{
+ "description": "Three thousand properties in one file, with the first, last and a middle key queried.",
+ "queries": [
+  "item.k0",
+  "item.k1500",
+  "item.k2999",
+  "item.marker"
+ ],
+ "subs": [
+  "item"
+ ]
+}

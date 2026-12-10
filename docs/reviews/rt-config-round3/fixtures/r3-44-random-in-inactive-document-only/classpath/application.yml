@@ -1,0 +1,7 @@
+app.mode: base
+---
+spring.config.activate.on-profile: prod
+app.id: ${random.uuid}
+---
+spring.config.activate.on-profile: dev
+app.mode: dev

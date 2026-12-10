@@ -1,0 +1,38 @@
+{
+ "description": "Same layout as the baseline, plus command-line overrides, a non-option argument and a terminator.",
+ "queries": [
+  "server.port",
+  "app.name",
+  "app.title",
+  "app.features[0]",
+  "app.features[1]",
+  "app.features[2]",
+  "app.debug",
+  "app.region",
+  "app.from-extra",
+  "app.replicas",
+  "app.channel",
+  "app.owner",
+  "logging.level.root"
+ ],
+ "subs": [
+  "app",
+  "server",
+  "app.features"
+ ],
+ "profile_exprs": [
+  "dev",
+  "prod",
+  "extra",
+  "dev | prod",
+  "!dev",
+  "dev & extra"
+ ],
+ "args": [
+  "--server.port=7",
+  "--app.features[0]=cli",
+  "run",
+  "--",
+  "--not.a.property=1"
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "description": "spring.config.on-not-found=fail with a missing required location.",
+ "args": [
+  "--spring.config.on-not-found=fail",
+  "--spring.config.additional-location=file:./missing/"
+ ],
+ "queries": [
+  "app.name"
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "description": "A ${random.uuid} placeholder is only in a document whose profile is inactive. The active document has an ordinary value.",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "app.mode",
+  "app.id"
+ ],
+ "subs": [
+  "app"
+ ]
+}

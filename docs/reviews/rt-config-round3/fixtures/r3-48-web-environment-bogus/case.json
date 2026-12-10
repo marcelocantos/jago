@@ -1,0 +1,10 @@
+{
+ "description": "spring.main.web-environment is set to a value that is not a boolean. The key remains in Boot 4.2 metadata.",
+ "args": [
+  "--spring.main.web-environment=maybe"
+ ],
+ "queries": [
+  "spring.main.web-environment",
+  "app.name"
+ ]
+}

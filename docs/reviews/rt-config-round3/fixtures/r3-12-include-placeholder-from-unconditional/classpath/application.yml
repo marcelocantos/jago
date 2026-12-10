@@ -1,0 +1,5 @@
+app.who: ${missing.name:extra}
+---
+spring.config.activate.on-profile: dev
+spring.profiles.include: ${app.who}
+app.from-dev: yes

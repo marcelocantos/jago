@@ -1,0 +1,14 @@
+# working directory: <fixture>/work (empty if there is no work/)
+# classpath:         <fixture>/classpath (empty if there is no classpath/)
+# process environment is exactly the environ list in case.json
+env -i 'APP_BIND_HOSTS_0_PUBLIC_NAME=edge' 'APP_BIND_HOSTS_0_PORT=80' 'APP_BIND_HOSTS_2_PUBLIC_NAME=skip' 'APP_BIND_HOSTS_2_TLS_ENABLED=true' java -cp '<fixture>/classpath:<BOOT-INF/lib>/*' rt/config/testdata/recorder/Recorder.java <input.txt> <output.json>
+# input.txt, one directive per line:
+query	app.bind-hosts[0].public-name
+query	app.bind-hosts[0].port
+query	app.bind-hosts[1].public-name
+query	app.bind-hosts[2].public-name
+query	app.bind-hosts[2].tls-enabled
+sub	app
+sub	app.bind-hosts
+sub	app.bind-hosts[0]
+sub	app.bind-hosts[2]

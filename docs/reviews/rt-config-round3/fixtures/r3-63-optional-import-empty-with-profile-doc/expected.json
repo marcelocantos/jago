@@ -1,0 +1,75 @@
+{
+ "active_profiles": [
+  "dev"
+ ],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "app.mode": {
+   "found": true,
+   "value": "dev"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.config.activate.on-profile": {
+   "found": true,
+   "value": "dev"
+  },
+  "spring.config.import": {
+   "found": true,
+   "value": ""
+  },
+  "spring.profiles.active": {
+   "found": true,
+   "value": "dev"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "commandLineArgs",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)",
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #0)",
+  "applicationInfo"
+ ],
+ "queries": {
+  "app.mode": {
+   "found": true,
+   "value": "dev"
+  },
+  "spring.config.import": {
+   "found": true,
+   "value": ""
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #0)": [
+   "app.mode"
+  ],
+  "Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)": [
+   "app.mode",
+   "spring.config.activate.on-profile",
+   "spring.config.import"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "commandLineArgs": [
+   "spring.profiles.active"
+  ]
+ },
+ "subs": {
+  "app": {
+   "bound": true,
+   "map": {
+    "mode": "dev"
+   }
+  }
+ }
+}

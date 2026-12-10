@@ -1,0 +1,71 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "bad[0]": {
+   "found": true,
+   "value": "a"
+  },
+  "bad[1]": {
+   "found": true,
+   "value": "b"
+  },
+  "commented[0]": {
+   "found": true,
+   "value": "a"
+  },
+  "commented[1]": {
+   "found": true,
+   "value": "b"
+  },
+  "ok.a": {
+   "found": true,
+   "value": "1"
+  },
+  "ok.b": {
+   "found": true,
+   "value": "2"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'file [application.yml]' via location 'optional:file:./'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "bad": {
+   "found": false
+  },
+  "commented": {
+   "found": false
+  },
+  "ok.a": {
+   "found": true,
+   "value": "1"
+  }
+ },
+ "source_keys": {
+  "Config resource 'file [application.yml]' via location 'optional:file:./'": [
+   "bad[0]",
+   "bad[1]",
+   "commented[0]",
+   "commented[1]",
+   "ok.a",
+   "ok.b"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {}
+}

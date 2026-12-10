@@ -1,0 +1,8 @@
+{
+ "description": "A YAML directive, a tab inside a plain scalar, and a tab used as indentation.",
+ "queries": [
+  "plain",
+  "quoted",
+  "nested.a"
+ ]
+}

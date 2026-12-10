@@ -1,0 +1,12 @@
+{
+ "description": "Logical-line continuation, a unicode escape, a key containing a colon and a space, and a separator-only line.",
+ "queries": [
+  "continued",
+  "cafe",
+  "a:b c",
+  "solo"
+ ],
+ "subs": [
+  ""
+ ]
+}

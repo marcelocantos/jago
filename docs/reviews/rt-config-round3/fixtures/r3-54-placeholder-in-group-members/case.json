@@ -1,0 +1,17 @@
+{
+ "description": "A profile group's member list is a placeholder with a default.",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "app.from-local",
+  "app.from-dev"
+ ],
+ "subs": [
+  "app"
+ ],
+ "profile_exprs": [
+  "dev",
+  "local"
+ ]
+}

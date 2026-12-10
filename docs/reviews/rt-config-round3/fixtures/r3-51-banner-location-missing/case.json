@@ -1,0 +1,10 @@
+{
+ "description": "spring.banner.location names a file that is not there.",
+ "args": [
+  "--spring.banner.location=classpath:no-such-banner.txt"
+ ],
+ "queries": [
+  "spring.banner.location",
+  "app.name"
+ ]
+}

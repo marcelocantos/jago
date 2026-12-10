@@ -1,0 +1,15 @@
+{
+ "description": "One map mixes a dotted key, a bracketed key and a nested map, bound as a map.",
+ "queries": [
+  "app.labels.a.b",
+  "app.labels[a.b]",
+  "app.labels.c.d",
+  "app.labels[c.d]"
+ ],
+ "subs": [
+  "app",
+  "app.labels",
+  "app.labels.a",
+  "app.labels.c"
+ ]
+}

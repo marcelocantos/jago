@@ -1,0 +1,12 @@
+&ank keyed: value
+other: &v 1
+alias-key: *v
+seq:
+  - &s {a: 1}
+  - *s
+base: &b
+  x: 1
+  y: 2
+merged:
+  <<: *b
+  z: 3

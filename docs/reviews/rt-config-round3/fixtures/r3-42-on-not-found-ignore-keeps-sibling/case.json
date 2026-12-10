@@ -1,0 +1,15 @@
+{
+ "description": "on-not-found=ignore drops a missing additional directory and still loads the sibling directory and the packaged file.",
+ "args": [
+  "--spring.config.on-not-found=ignore",
+  "--spring.config.additional-location=file:./missing/,file:./extra/"
+ ],
+ "queries": [
+  "from.extra",
+  "from.packaged",
+  "spring.config.on-not-found"
+ ],
+ "subs": [
+  ""
+ ]
+}

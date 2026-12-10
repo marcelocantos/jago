@@ -1,0 +1,139 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "a:b c": {
+   "found": true,
+   "value": "v"
+  },
+  "cafe": {
+   "found": true,
+   "value": "café"
+  },
+  "continued": {
+   "found": true,
+   "value": "helloworld"
+  },
+  "solo": {
+   "found": true,
+   "value": ""
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'file [application.properties]' via location 'optional:file:./'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "a:b c": {
+   "found": true,
+   "value": "v"
+  },
+  "cafe": {
+   "found": true,
+   "value": "café"
+  },
+  "continued": {
+   "found": true,
+   "value": "helloworld"
+  },
+  "solo": {
+   "found": true,
+   "value": ""
+  }
+ },
+ "source_keys": {
+  "Config resource 'file [application.properties]' via location 'optional:file:./'": [
+   "a:b c",
+   "cafe",
+   "continued",
+   "solo"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {
+  "": {
+   "bound": true,
+   "map": {
+    "CONSOLE_LOG_CHARSET": "UTF-8",
+    "FILE_LOG_CHARSET": "UTF-8",
+    "PID": "46578",
+    "abc": "v",
+    "apple.awt.application.name": "Main",
+    "cafe": "café",
+    "cf.user.text.encoding": "0x1F5:0x0:0xF",
+    "continued": "helloworld",
+    "file.encoding": "UTF-8",
+    "file.separator": "/",
+    "ftp.nonProxyHosts": "local|*.local|169.254/16|*.169.254/16",
+    "http.nonProxyHosts": "local|*.local|169.254/16|*.169.254/16",
+    "java.awt.headless": "true",
+    "java.class.path": "/Volumes/Storage/worktrees/jago-review-config3-rec3/direct/empty-classpath:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-boot-web-server-4.2.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/webjars-locator-lite-1.1.5.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/error_prone_annotations-2.50.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/bootstrap-5.3.9.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-expression-7.1.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/micrometer-commons-1.18.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-boot-jpa-4.2.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-boot-data-jpa-4.2.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/tomcat-embed-websocket-11.0.27.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/jaxb-core-4.0.9.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/snakeyaml-2.7.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-boot-4.2.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-beans-7.1.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/unbescape-1.1.8.RELEASE.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-boot-hibernate-4.2.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-boot-http-converter-4.2.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/jaxb-runtime-4.0.9.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/jakarta.inject-api-2.0.1.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-boot-transaction-4.2.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-boot-autoconfigure-4.2.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-data-jpa-4.2.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/checker-qual-3.55.1.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/postgresql-42.7.14.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/commons-logging-1.4.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/jspecify-1.0.1.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-boot-jackson-4.2.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/HdrHistogram-2.2.2.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/tomcat-embed-core-11.0.27.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/attoparser-2.0.10.RELEASE.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-core-7.1.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-boot-validation-4.2.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-boot-health-4.2.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-boot-jdbc-4.2.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-boot-micrometer-metrics-4.2.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-orm-7.1.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-context-7.1.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/logback-classic-1.6.6.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/jakarta.persistence-api-3.2.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-boot-micrometer-observation-4.2.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/mysql-connector-j-26.10.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/slf4j-api-2.0.20.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/byte-buddy-1.18.17.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/jakarta.transaction-api-2.0.1.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-boot-data-commons-4.2.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-web-7.1.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/jackson-annotations-2.21.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-boot-cache-4.2.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-boot-persistence-4.2.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/jakarta.validation-api-3.1.1.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/micrometer-core-1.18.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/thymeleaf-3.1.7.RELEASE.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/hibernate-models-1.1.2.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/h2-2.5.252.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-aop-7.1.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-data-commons-4.2.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/jakarta.annotation-api-3.0.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/jakarta.activation-api-2.1.4.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-webmvc-7.1.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-boot-actuator-autoconfigure-4.2.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-boot-tomcat-4.2.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/log4j-to-slf4j-2.26.1.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/hibernate-validator-9.1.6.Final.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-boot-jarmode-tools-4.2.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/logback-core-1.6.6.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-boot-servlet-4.2.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/hibernate-core-7.4.15.Final.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-boot-actuator-4.2.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/tomcat-embed-el-11.0.27.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/jboss-logging-3.6.3.Final.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/font-awesome-4.7.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-context-support-7.1.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/jul-to-slf4j-2.0.20.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/jakarta.xml.bind-api-4.0.5.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/classmate-1.8.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/micrometer-jakarta9-1.18.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/log4j-api-2.26.1.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/micrometer-observation-1.18.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/txw2-4.0.9.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/caffeine-3.3.1.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/cache-api-1.1.1.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/istack-commons-runtime-4.1.2.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-aspects-7.1.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/aspectjweaver-1.9.27.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-jdbc-7.1.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-boot-sql-4.2.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/thymeleaf-spring6-3.1.7.RELEASE.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-boot-webmvc-4.2.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/angus-activation-2.0.3.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/jackson-core-3.1.8.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-boot-thymeleaf-4.2.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/jackson-databind-3.1.8.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/spring-tx-7.1.0.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/antlr4-runtime-4.13.2.jar:/Volumes/Storage/worktrees/jago-review-config3-rec3/lib/HikariCP-7.1.0.jar",
+    "java.class.version": "65.0",
+    "java.home": "/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home",
+    "java.io.tmpdir": "/var/folders/fn/8ffdcmbd13lfwzsm2h93xrx00000gn/T/",
+    "java.library.path": "/Users/marcelo/Library/Java/Extensions:/Library/Java/Extensions:/Network/Library/Java/Extensions:/System/Library/Java/Extensions:/usr/lib/java:.",
+    "java.runtime.name": "OpenJDK Runtime Environment",
+    "java.runtime.version": "21.0.13.1+2-LTS",
+    "java.specification.name": "Java Platform API Specification",
+    "java.specification.vendor": "Oracle Corporation",
+    "java.specification.version": "21",
+    "java.vendor": "Eclipse Adoptium",
+    "java.vendor.url": "https://adoptium.net/",
+    "java.vendor.url.bug": "https://github.com/adoptium/adoptium-support/issues",
+    "java.vendor.version": "Temurin-21.0.13.1+2",
+    "java.version": "21.0.13.1",
+    "java.version.date": "2026-11-17",
+    "java.vm.compressedOopsMode": "Non-zero based",
+    "java.vm.info": "mixed mode, sharing",
+    "java.vm.name": "OpenJDK 64-Bit Server VM",
+    "java.vm.specification.name": "Java Virtual Machine Specification",
+    "java.vm.specification.vendor": "Oracle Corporation",
+    "java.vm.specification.version": "21",
+    "java.vm.vendor": "Eclipse Adoptium",
+    "java.vm.version": "21.0.13.1+2-LTS",
+    "jdk.debug": "release",
+    "jdk.launcher.sourcefile": "/Users/marcelo/work/github.com/marcelocantos/jago/rt/config/testdata/recorder/Recorder.java",
+    "jdk.module.main.class": "com.sun.tools.javac.launcher.Main",
+    "line.separator": "\n",
+    "native.encoding": "UTF-8",
+    "org.jboss.logging.provider": "slf4j",
+    "os.arch": "aarch64",
+    "os.name": "Mac OS X",
+    "os.version": "27.2.1",
+    "path.separator": ":",
+    "socksNonProxyHosts": "local|*.local|169.254/16|*.169.254/16",
+    "solo": "",
+    "spring.application.pid": "46578",
+    "stderr.encoding": "UTF-8",
+    "stdout.encoding": "UTF-8",
+    "sun.arch.data.model": "64",
+    "sun.boot.library.path": "/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/lib",
+    "sun.cpu.endian": "little",
+    "sun.io.unicode.encoding": "UnicodeBig",
+    "sun.java.command": "jdk.compiler/com.sun.tools.javac.launcher.Main /Users/marcelo/work/github.com/marcelocantos/jago/rt/config/testdata/recorder/Recorder.java /Volumes/Storage/worktrees/jago-review-config3-rec3/direct/input.txt /Volumes/Storage/worktrees/jago-review-config3-rec3/direct/output.json",
+    "sun.java.launcher": "SUN_STANDARD",
+    "sun.jnu.encoding": "UTF-8",
+    "sun.management.compiler": "HotSpot 64-Bit Tiered Compilers",
+    "user.country": "AU",
+    "user.dir": "/Users/marcelo/work/github.com/marcelocantos/jago/docs/reviews/rt-config-round3/fixtures/r3-37-properties-continuations-unicode/work",
+    "user.home": "/Users/marcelo",
+    "user.language": "en",
+    "user.name": "marcelo",
+    "user.timezone": "Australia/Melbourne"
+   }
+  }
+ }
+}

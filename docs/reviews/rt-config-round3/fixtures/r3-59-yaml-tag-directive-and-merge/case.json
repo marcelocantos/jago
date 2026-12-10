@@ -1,0 +1,11 @@
+{
+ "description": "A local tag directive, an explicit string tag on a numeric-looking scalar, and a merge.",
+ "queries": [
+  "n",
+  "s",
+  "merged.x"
+ ],
+ "subs": [
+  "merged"
+ ]
+}

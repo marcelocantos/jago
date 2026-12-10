@@ -1,0 +1,16 @@
+{
+ "description": "A nested key is set in a file, in JSON and in an environment variable, each spelling it differently.",
+ "environ": [
+  "APP_DB_MAX_POOL_SIZE=11",
+  "SPRING_APPLICATION_JSON={\"app\":{\"db\":{\"maxPoolSize\":7}}}"
+ ],
+ "queries": [
+  "app.db.max-pool-size",
+  "app.db.maxPoolSize",
+  "app.db.host"
+ ],
+ "subs": [
+  "app",
+  "app.db"
+ ]
+}

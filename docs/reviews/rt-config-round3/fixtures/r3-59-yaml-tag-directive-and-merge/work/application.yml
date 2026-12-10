@@ -1,0 +1,9 @@
+%TAG !local! tag:example.com,2000:
+---
+n: !!str 01
+s: !local!thing hello
+base: &b
+  x: 1
+merged:
+  <<: *b
+  x: 2

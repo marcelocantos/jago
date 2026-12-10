@@ -1,0 +1,60 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "app.host": {
+   "found": true,
+   "value": "db.internal"
+  },
+  "app.label": {
+   "found": true,
+   "value": "db.internal/db"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "app.host": {
+   "found": true,
+   "value": "db.internal"
+  },
+  "app.label": {
+   "found": true,
+   "value": "db.internal/db"
+  },
+  "app.missing": {
+   "found": false
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'": [
+   "app.host",
+   "app.label"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {
+  "app": {
+   "bound": true,
+   "map": {
+    "host": "db.internal",
+    "label": "db.internal/db"
+   }
+  }
+ }
+}

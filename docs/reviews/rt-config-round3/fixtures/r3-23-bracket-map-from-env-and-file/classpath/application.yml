@@ -1,0 +1,4 @@
+app:
+  labels:
+    "a.b": from-file
+    a.c: keep

@@ -1,0 +1,5 @@
+app.base: 1
+---
+spring.config.activate.on-profile: local
+spring.profiles.include: extra
+app.from-local: yes

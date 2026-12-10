@@ -1,0 +1,11 @@
+{
+ "description": "The default of a missing placeholder itself contains a placeholder with a default.",
+ "queries": [
+  "app.label",
+  "app.host",
+  "app.missing"
+ ],
+ "subs": [
+  "app"
+ ]
+}

@@ -1,0 +1,3 @@
+app:
+  name: file-dev
+  features[1]: beta-file

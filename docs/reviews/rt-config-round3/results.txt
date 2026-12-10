@@ -1,0 +1,95 @@
+  [info r3-01-service-baseline] both failed; Go=config: Inactive property source 'Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)' imported from location 'class path resource [application.yml]' cannot contain property 'spring.profiles.include'; Spring=org.springframework.boot.context.config.InactiveConfigDataAccessException: Inactive property source 'Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)' imported from location 'class path resource [application.yml]' cannot contain property 'spring.profiles.include' [origin: class path resource [application.yml] - 15:26]
+PASS r3-01-service-baseline
+  [info r3-02-service-profile-arg] both failed; Go=config: Inactive property source 'Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)' imported from location 'class path resource [application.yml]' cannot contain property 'spring.profiles.include'; Spring=org.springframework.boot.context.config.InactiveConfigDataAccessException: Inactive property source 'Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)' imported from location 'class path resource [application.yml]' cannot contain property 'spring.profiles.include' [origin: class path resource [application.yml] - 15:26]
+PASS r3-02-service-profile-arg
+  [info r3-03-service-profile-env] both failed; Go=config: Inactive property source 'Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)' imported from location 'class path resource [application.yml]' cannot contain property 'spring.profiles.include'; Spring=org.springframework.boot.context.config.InactiveConfigDataAccessException: Inactive property source 'Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)' imported from location 'class path resource [application.yml]' cannot contain property 'spring.profiles.include' [origin: class path resource [application.yml] - 15:26]
+PASS r3-03-service-profile-env
+  [info r3-04-service-json] both failed; Go=config: Inactive property source 'Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)' imported from location 'class path resource [application.yml]' cannot contain property 'spring.profiles.include'; Spring=org.springframework.boot.context.config.InactiveConfigDataAccessException: Inactive property source 'Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)' imported from location 'class path resource [application.yml]' cannot contain property 'spring.profiles.include' [origin: class path resource [application.yml] - 15:26]
+PASS r3-04-service-json
+  [info r3-05-service-cli] both failed; Go=config: Inactive property source 'Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)' imported from location 'class path resource [application.yml]' cannot contain property 'spring.profiles.include'; Spring=org.springframework.boot.context.config.InactiveConfigDataAccessException: Inactive property source 'Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)' imported from location 'class path resource [application.yml]' cannot contain property 'spring.profiles.include' [origin: class path resource [application.yml] - 15:26]
+PASS r3-05-service-cli
+  [info r3-06-service-both-profiles] both failed; Go=config: Inactive property source 'Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)' imported from location 'class path resource [application.yml]' cannot contain property 'spring.profiles.include'; Spring=org.springframework.boot.context.config.InactiveConfigDataAccessException: Inactive property source 'Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)' imported from location 'class path resource [application.yml]' cannot contain property 'spring.profiles.include' [origin: class path resource [application.yml] - 15:26]
+PASS r3-06-service-both-profiles
+  [info r3-07-service-work-root-file] both failed; Go=config: Inactive property source 'Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)' imported from location 'class path resource [application.yml]' cannot contain property 'spring.profiles.include'; Spring=org.springframework.boot.context.config.InactiveConfigDataAccessException: Inactive property source 'Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)' imported from location 'class path resource [application.yml]' cannot contain property 'spring.profiles.include' [origin: class path resource [application.yml] - 15:26]
+PASS r3-07-service-work-root-file
+  [info r3-08-service-missing-profile-file] both failed; Go=config: Inactive property source 'Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)' imported from location 'class path resource [application.yml]' cannot contain property 'spring.profiles.include'; Spring=org.springframework.boot.context.config.InactiveConfigDataAccessException: Inactive property source 'Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)' imported from location 'class path resource [application.yml]' cannot contain property 'spring.profiles.include' [origin: class path resource [application.yml] - 15:26]
+PASS r3-08-service-missing-profile-file
+  [info r3-09-group-include-on-profile] both failed; Go=config: Inactive property source 'Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #2)' imported from location 'class path resource [application.yml]' cannot contain property 'spring.profiles.include'; Spring=org.springframework.boot.context.config.InactiveConfigDataAccessException: Inactive property source 'Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #2)' imported from location 'class path resource [application.yml]' cannot contain property 'spring.profiles.include' [origin: class path resource [application.yml] - 9:26]
+PASS r3-09-group-include-on-profile
+  [info r3-10-group-from-env-include-from-doc] both failed; Go=config: Inactive property source 'Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)' imported from location 'class path resource [application.yml]' cannot contain property 'spring.profiles.include'; Spring=org.springframework.boot.context.config.InactiveConfigDataAccessException: Inactive property source 'Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)' imported from location 'class path resource [application.yml]' cannot contain property 'spring.profiles.include' [origin: class path resource [application.yml] - 4:26]
+PASS r3-10-group-from-env-include-from-doc
+PASS r3-11-group-includes-negated-profile
+  [info r3-12-include-placeholder-from-unconditional] both failed; Go=config: Inactive property source 'Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)' imported from location 'class path resource [application.yml]' cannot contain property 'spring.profiles.include'; Spring=org.springframework.boot.context.config.InactiveConfigDataAccessException: Inactive property source 'Config resource 'class path resource [application.yml]' via location 'optional:classpath:/' (document #1)' imported from location 'class path resource [application.yml]' cannot contain property 'spring.profiles.include' [origin: class path resource [application.yml] - 4:26]
+PASS r3-12-include-placeholder-from-unconditional
+PASS r3-13-on-profile-placeholder-of-group-member
+PASS r3-14-placeholder-chain-across-sources
+PASS r3-15-placeholder-default-contains-placeholder
+PASS r3-16-placeholder-nested-defaults-and-colons
+PASS r3-17-placeholder-higher-source-unresolved-default
+PASS r3-18-placeholder-escaped-and-real
+PASS r3-19-map-dot-bracket-nested
+PASS r3-20-list-partial-env-override
+PASS r3-21-list-partial-profile-yaml
+PASS r3-22-env-nested-list-map-dashes
+PASS r3-23-bracket-map-from-env-and-file
+FAIL r3-24-yaml-every-chomping (1 diffs)
+  - Bind(""): Go ERR UnsupportedError Feature="JVM system properties" (CONSOLE_LOG_CHARSET); Spring bound=true including the JVM system-property map. Queries and other binds matched (this was the only diff).
+FAIL r3-25-yaml-doc-markers-inside-scalars (1 diffs)
+  - Bind(""): Go ERR UnsupportedError Feature="JVM system properties" (CONSOLE_LOG_CHARSET); Spring bound=true including the JVM system-property map. Queries and other binds matched (this was the only diff).
+PASS r3-26-yaml-flow-trailing-comma-and-comment
+  [info r3-27-yaml-tabs-directives] both failed; Go=config: file [application.yml]: ScannerException: while scanning for the next token; found character '\t(TAB)' that cannot start any token. (Do not use \t(TAB) for indentation); Spring=org.yaml.snakeyaml.scanner.ScannerException: while scanning for the next token
+PASS r3-27-yaml-tabs-directives
+PASS r3-28-yaml-non-utf8-and-bom
+  [info r3-28b-yaml-invalid-utf8-file] both failed; Go=config: file [application.yml]: YAMLException: java.nio.charset.MalformedInputException: Input length = 1; Spring=org.yaml.snakeyaml.error.YAMLException: java.nio.charset.MalformedInputException: Input length = 1
+PASS r3-28b-yaml-invalid-utf8-file
+PASS r3-29-yaml-anchors-every-position
+PASS r3-30-yaml-deep-block-49
+  [info r3-31-yaml-deep-block-51] both failed; Go=config: file [application.yml]: YAMLException: Nesting Depth exceeded max 50; Spring=org.yaml.snakeyaml.error.YAMLException: Nesting Depth exceeded max 50
+PASS r3-31-yaml-deep-block-51
+FAIL r3-32-yaml-huge-scalar (1 diffs)
+  - Bind(""): Go ERR UnsupportedError Feature="JVM system properties" (CONSOLE_LOG_CHARSET); Spring bound=true including the JVM system-property map. Queries and other binds matched (this was the only diff).
+PASS r3-33-yaml-merge-every-position
+  [info r3-34-yaml-forward-alias-and-redefine] both failed; Go=config: file [application.yml]: ComposerException: found undefined alias later; Spring=org.yaml.snakeyaml.composer.ComposerException: found undefined alias later
+PASS r3-34-yaml-forward-alias-and-redefine
+  [info r3-35-yaml-mutual-recursion] both failed; Go=config: file [application.yml]: ComposerException: found undefined alias b; Spring=org.yaml.snakeyaml.composer.ComposerException: found undefined alias b
+PASS r3-35-yaml-mutual-recursion
+PASS r3-36-yaml-self-merge-with-sibling
+FAIL r3-37-properties-continuations-unicode (1 diffs)
+  - Bind(""): Go ERR UnsupportedError Feature="JVM system properties" (CONSOLE_LOG_CHARSET); Spring bound=true including the JVM system-property map. Queries and other binds matched (this was the only diff).
+PASS r3-38-large-properties-3k
+FAIL r3-39-placeholder-chain-400 (1 diffs)
+  - Bind(""): Go ERR UnsupportedError Feature="JVM system properties" (CONSOLE_LOG_CHARSET); Spring bound=true including the JVM system-property map. Queries and other binds matched (this was the only diff).
+FAIL r3-40-env-location-and-file-group (1 diffs)
+  - Bind(""): Go ERR UnsupportedError Feature="JVM system properties" (CONSOLE_LOG_CHARSET); Spring bound=true including the JVM system-property map. Queries and other binds matched (this was the only diff).
+PASS r3-41-hint-latin1-profile
+FAIL r3-42-on-not-found-ignore-keeps-sibling (1 diffs)
+  - Bind(""): Go ERR UnsupportedError Feature="JVM system properties" (CONSOLE_LOG_CHARSET); Spring bound=true including the JVM system-property map. Queries and other binds matched (this was the only diff).
+PASS r3-43-vcap-collides-with-file
+PASS r3-44-random-in-inactive-document-only
+PASS r3-45-colliding-spellings-two-sources
+FAIL r3-46-ansi-enabled-bogus (1 diffs)
+  - Load succeeded (active=[], sources=["configurationProperties" "commandLineArgs" "systemProperties" "systemEnvironment" "random" "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'" "applicationInfo"]), Spring FAILED with: org.springframework.boot.context.properties.bind.BindException: Failed to bind properties under 'spring.output.ansi.enabled' to org.springframework.boot.ansi.AnsiOutput$Enabled (root: java.lang.IllegalArgumentException: No enum constant org.springframework.boot.ansi.AnsiOutput.Enabled.not-a-mode)
+PASS r3-47-show-banner-bogus
+PASS r3-48-web-environment-bogus
+PASS r3-49-beaninfo-ignore-bogus
+FAIL r3-50-mandatory-file-encoding (1 diffs)
+  - Load succeeded (active=[], sources=["configurationProperties" "commandLineArgs" "systemProperties" "systemEnvironment" "random" "Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'" "applicationInfo"]), Spring FAILED with: java.lang.IllegalStateException: The Java Virtual Machine has not been configured to use the desired default character encoding (UTF-16). (root: java.lang.IllegalStateException: The Java Virtual Machine has not been configured to use the desired default character encoding (UTF-16).)
+PASS r3-51-banner-location-missing
+PASS r3-52-json-partial-list-versus-file
+PASS r3-53-group-cycle-with-include
+PASS r3-54-placeholder-in-group-members
+FAIL r3-55-empty-docs-then-profile (1 diffs)
+  - Bind(""): Go ERR UnsupportedError Feature="JVM system properties" (CONSOLE_LOG_CHARSET); Spring bound=true including the JVM system-property map. Queries and other binds matched (this was the only diff).
+  [info r3-56-indexed-on-profile-and-include] both failed; Go=config: Inactive property source 'Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'' imported from location 'class path resource [application.properties]' cannot contain property 'spring.profiles.include[0]'; Spring=org.springframework.boot.context.config.InactiveConfigDataAccessException: Inactive property source 'Config resource 'class path resource [application.properties]' via location 'optional:classpath:/'' imported from location 'class path resource [application.properties]' cannot contain property 'spring.profiles.include[0]' [origin: class path resource [application.properties] - 2:28]
+PASS r3-56-indexed-on-profile-and-include
+PASS r3-57-env-json-file-same-nested
+PASS r3-58-unicode-profile-and-key
+  [info r3-59-yaml-tag-directive-and-merge] both failed; Go=config: file [application.yml]: config: YAML (line 4): could not determine a constructor for the tag tag:example.com,2000:thing; Spring=org.yaml.snakeyaml.constructor.ConstructorException: could not determine a constructor for the tag tag:example.com,2000:thing
+PASS r3-59-yaml-tag-directive-and-merge
+PASS r3-60-wildcard-location-with-group
+PASS r3-61-cli-beats-json-beats-env
+  [info r3-62-on-not-found-fail-explicit] both failed; Go=config: Config data location 'file:./missing/' cannot be found; Spring=org.springframework.boot.context.config.ConfigDataLocationNotFoundException: Config data location 'file:./missing/' cannot be found
+PASS r3-62-on-not-found-fail-explicit
+PASS r3-63-optional-import-empty-with-profile-doc
+PASS r3-64-yaml-utf16-bom
+SUMMARY: 55 passed, 10 failed (total 65)

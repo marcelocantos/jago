@@ -1,0 +1,14 @@
+{
+ "description": "Empty documents of every kind precede a profile document and a plain document.",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "a",
+  "b",
+  "from-dev"
+ ],
+ "subs": [
+  ""
+ ]
+}

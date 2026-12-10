@@ -1,0 +1,24 @@
+{
+ "description": "A profile group activates two documents; one of them includes another profile via an expression document.",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "app.base",
+  "app.from-local",
+  "app.from-both",
+  "app.from-extra",
+  "spring.profiles.include"
+ ],
+ "subs": [
+  "app"
+ ],
+ "profile_exprs": [
+  "dev",
+  "local",
+  "debug",
+  "extra",
+  "local & debug",
+  "dev & !extra"
+ ]
+}

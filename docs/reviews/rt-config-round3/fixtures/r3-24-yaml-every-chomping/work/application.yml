@@ -1,0 +1,23 @@
+strip: |-
+  line
+clip: |
+  line
+keep: |+
+  line
+
+foldstrip: >-
+  hello
+  there
+foldclip: >
+  hello
+  there
+foldkeep: >+
+  hello
+  there
+
+ind2: |2
+    spaced
+ind1: |1
+ spaced
+emptyclip: |
+

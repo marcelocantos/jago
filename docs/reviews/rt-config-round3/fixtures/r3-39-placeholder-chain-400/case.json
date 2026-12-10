@@ -1,0 +1,11 @@
+{
+ "description": "A placeholder chain of 400 steps, under the 10000-step limit.",
+ "queries": [
+  "p0",
+  "p400",
+  "p200"
+ ],
+ "subs": [
+  ""
+ ]
+}

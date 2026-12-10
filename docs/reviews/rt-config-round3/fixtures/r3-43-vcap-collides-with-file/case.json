@@ -1,0 +1,17 @@
+{
+ "description": "VCAP_APPLICATION and a file both define vcap.application.application-name.",
+ "environ": [
+  "VCAP_APPLICATION={\"application_name\":\"demo-app\",\"instance_index\":2}"
+ ],
+ "queries": [
+  "vcap.application.application-name",
+  "vcap.application.application_name",
+  "vcap.application.instance-index",
+  "app.from-file"
+ ],
+ "subs": [
+  "vcap",
+  "vcap.application",
+  "app"
+ ]
+}

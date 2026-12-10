@@ -1,0 +1,13 @@
+{
+ "description": "The command line sets a placeholder whose default is itself a placeholder satisfied by a file.",
+ "args": [
+  "--app.msg=${absent:${app.name}}"
+ ],
+ "queries": [
+  "app.msg",
+  "app.name"
+ ],
+ "subs": [
+  "app"
+ ]
+}

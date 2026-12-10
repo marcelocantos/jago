@@ -1,0 +1,19 @@
+{
+ "description": "spring.profiles.include in an on-profile document is a placeholder whose default names the included profile.",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "app.who",
+  "app.from-extra",
+  "app.from-dev"
+ ],
+ "subs": [
+  "app"
+ ],
+ "profile_exprs": [
+  "dev",
+  "extra",
+  "other"
+ ]
+}

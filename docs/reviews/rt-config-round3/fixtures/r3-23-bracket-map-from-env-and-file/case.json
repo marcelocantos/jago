@@ -1,0 +1,15 @@
+{
+ "description": "A file uses a dotted map key and the environment overrides the bracket form of the same logical key.",
+ "environ": [
+  "APP_LABELS_A_B=from-env"
+ ],
+ "queries": [
+  "app.labels.a.b",
+  "app.labels[a.b]",
+  "app.labels.a.c"
+ ],
+ "subs": [
+  "app.labels",
+  "app.labels.a"
+ ]
+}

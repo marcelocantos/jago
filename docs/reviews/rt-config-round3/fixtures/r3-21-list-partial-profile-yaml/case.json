@@ -1,0 +1,16 @@
+{
+ "description": "A profile-specific YAML file replaces one element of a list defined in the general file.",
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "app.tags[0]",
+  "app.tags[1]",
+  "app.tags[2]",
+  "app.name"
+ ],
+ "subs": [
+  "app",
+  "app.tags"
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "description": "A URL is assembled from a packaged host, an environment port and a default scheme.",
+ "environ": [
+  "APP_PORT=5432"
+ ],
+ "queries": [
+  "app.url",
+  "app.port",
+  "app.host",
+  "app.scheme",
+  "app.user"
+ ],
+ "subs": [
+  "app"
+ ]
+}

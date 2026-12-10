@@ -1,0 +1,13 @@
+{
+ "description": "Document markers and directives appear inside quoted, literal and plain scalars and must not split the document.",
+ "queries": [
+  "quoted",
+  "literal",
+  "plain",
+  "single",
+  "after"
+ ],
+ "subs": [
+  ""
+ ]
+}

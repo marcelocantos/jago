@@ -1,0 +1,5 @@
+vcap:
+  application:
+    application-name: from-file
+app:
+  from-file: yes

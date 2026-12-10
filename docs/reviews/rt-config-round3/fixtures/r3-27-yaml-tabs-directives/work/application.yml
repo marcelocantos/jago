@@ -1,0 +1,6 @@
+%YAML 1.1
+---
+plain: text	with tab
+quoted: "a\tb"
+nested:
+	a: 1

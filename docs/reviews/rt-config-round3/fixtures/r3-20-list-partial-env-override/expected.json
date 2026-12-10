@@ -1,0 +1,127 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "app.items[0]": {
+   "found": true,
+   "value": "a"
+  },
+  "app.items[1]": {
+   "found": true,
+   "value": "B"
+  },
+  "app.items[2]": {
+   "found": true,
+   "value": "c"
+  },
+  "app.servers[0].host": {
+   "found": true,
+   "value": "h0"
+  },
+  "app.servers[0].port": {
+   "found": true,
+   "value": "9"
+  },
+  "app.servers[1].host": {
+   "found": true,
+   "value": "h1"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'file [application.properties]' via location 'optional:file:./'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "app.items[0]": {
+   "found": true,
+   "value": "a"
+  },
+  "app.items[1]": {
+   "found": true,
+   "value": "B"
+  },
+  "app.items[2]": {
+   "found": true,
+   "value": "c"
+  },
+  "app.servers[0].bind-host": {
+   "found": true,
+   "value": "bh"
+  },
+  "app.servers[0].host": {
+   "found": true,
+   "value": "h0"
+  },
+  "app.servers[0].port": {
+   "found": true,
+   "value": "9"
+  },
+  "app.servers[1].host": {
+   "found": true,
+   "value": "h1"
+  }
+ },
+ "source_keys": {
+  "Config resource 'file [application.properties]' via location 'optional:file:./'": [
+   "app.items[0]",
+   "app.items[1]",
+   "app.items[2]",
+   "app.servers[0].host",
+   "app.servers[0].port",
+   "app.servers[1].host"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {
+  "app": {
+   "bound": true,
+   "map": {
+    "items.0": "a",
+    "items.1": "B",
+    "items.2": "c",
+    "servers.0.bind.host": "bh",
+    "servers.0.host": "h0",
+    "servers.0.port": "9",
+    "servers.1.host": "h1"
+   }
+  },
+  "app.items": {
+   "bound": true,
+   "map": {
+    "0": "a",
+    "1": "B",
+    "2": "c"
+   }
+  },
+  "app.servers": {
+   "bound": true,
+   "map": {
+    "0.bind.host": "bh",
+    "0.host": "h0",
+    "0.port": "9",
+    "1.host": "h1"
+   }
+  },
+  "app.servers[0]": {
+   "bound": true,
+   "map": {
+    "bind.host": "bh",
+    "host": "h0",
+    "port": "9"
+   }
+  }
+ }
+}

@@ -1,0 +1,4 @@
+early: *later
+late: &later
+  x: 1
+again: &later 2

@@ -1,0 +1,10 @@
+{
+ "description": "spring.mandatory-file-encoding demands UTF-16 while the JVM file.encoding is UTF-8.",
+ "args": [
+  "--spring.mandatory-file-encoding=UTF-16"
+ ],
+ "queries": [
+  "spring.mandatory-file-encoding",
+  "app.name"
+ ]
+}

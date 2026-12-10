@@ -1,0 +1,22 @@
+{
+ "description": "The profile group is an environment variable; the included profile is declared by the document the group activates.",
+ "environ": [
+  "SPRING_PROFILES_GROUP_DEV=local"
+ ],
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "queries": [
+  "app.from-local",
+  "app.from-extra",
+  "app.base"
+ ],
+ "subs": [
+  "app"
+ ],
+ "profile_exprs": [
+  "dev",
+  "local",
+  "extra"
+ ]
+}

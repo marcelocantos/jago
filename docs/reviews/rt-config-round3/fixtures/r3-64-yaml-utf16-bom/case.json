@@ -1,0 +1,10 @@
+{
+ "description": "application.yml is UTF-16LE with a BOM.",
+ "queries": [
+  "app.name",
+  "app.port"
+ ],
+ "subs": [
+  "app"
+ ]
+}

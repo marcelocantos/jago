@@ -186,6 +186,12 @@ func (e *Error) mapping() bool {
 type WriteError struct {
 	Class   string
 	Message string
+	// Partial is the text the generator had written when the failure
+	// unwound it, with every open object and array closed (nil when the
+	// failure is not from the middle of a write). Spring has already
+	// handed those bytes to the container, which commits the response
+	// once more than its output buffer has been written.
+	Partial []byte
 }
 
 func (e *WriteError) Error() string { return e.Message }

@@ -11,6 +11,7 @@ package recorder
 import (
 	"math/big"
 	"reflect"
+	"strconv"
 	"strings"
 
 	"github.com/marcelocantos/jago/rt/json"
@@ -323,6 +324,94 @@ type Point struct {
 	Z     *int32
 }
 
+// Init is recorder.json.Init: its default constructor runs field
+// initialisers, which the Go side must run too.
+type Init struct {
+	Alpha, Zeta, Original string
+	Count                 int32
+	Boxed                 *int32
+	Tags                  *jt.Collection
+	Flag                  *bool
+	Secret                string
+	Extra                 *jt.Map
+}
+
+// NewInit is Init().
+func NewInit() *Init {
+	return &Init{Alpha: "a", Zeta: "z", Original: "o", Count: 7, Boxed: jt.Ptr(int32(5)), Tags: jt.List("t"), Secret: "s3cret", Extra: jt.LinkedMap()}
+}
+
+// Computed is recorder.json.Computed: constructor and setters compute
+// other fields.
+type Computed struct {
+	Name, Slug string
+	Size       int32
+	Kind       string
+	Log        *jt.Collection
+}
+
+// NewComputed is Computed().
+func NewComputed() *Computed {
+	c := &Computed{Name: jt.NullString, Kind: "computed", Slug: "new", Log: jt.List()}
+	c.Log.Add("ctor")
+	return c
+}
+
+// SetName is setName(String).
+func (c *Computed) SetName(name string) {
+	c.Name = name
+	if name == jt.NullString {
+		c.Slug = "none"
+	} else {
+		c.Slug = strings.ReplaceAll(strings.ToLower(name), " ", "-")
+	}
+	c.Log.Add("setName")
+}
+
+// SetSize is setSize(int).
+func (c *Computed) SetSize(size int32) {
+	c.Size = size * 2
+	c.Log.Add("setSize")
+}
+
+// Tag is the record Tag(String name, int weight, String note) whose
+// compact constructor normalises and validates.
+type Tag struct {
+	Name   string
+	Weight int32
+	Note   string
+}
+
+// NewTag is the canonical constructor with the compact constructor's code.
+func NewTag(name string, weight int32, note string) *Tag {
+	if name == jt.NullString {
+		name = "untagged"
+	}
+	if weight < 0 {
+		panic(&jt.Throwable{Class: "java.lang.IllegalArgumentException", Message: "weight must not be negative: " + strconv.Itoa(int(weight))})
+	}
+	if note == jt.NullString {
+		note = name + "!"
+	}
+	return &Tag{Name: name, Weight: weight, Note: note}
+}
+
+// Holder is recorder.json.Holder.
+type Holder struct {
+	Inner    *Init
+	Items    *jt.Collection
+	Computed *Computed
+}
+
+// NewHolder is Holder().
+func NewHolder() *Holder { return &Holder{Inner: NewInit(), Items: jt.List()} }
+
+// Cyc is recorder.json.Cyc.
+type Cyc struct {
+	Name       string
+	Self, Next *Cyc
+}
+
 type Enums struct {
 	Color      *Color
 	Level      *Level
@@ -376,36 +465,36 @@ func Accessors() *witness.Accessors {
 		Beans: map[string]*witness.BeanAccessors{
 			// Jackson 3 finds the constructor's parameter names and builds
 			// an Address through it; Jackson 2 uses the setters.
-			"recorder.web.Address": jt.Bean[Address](nil, &witness.BeanAccessors{
+			"recorder.web.Address": jt.Bean(jt.Construct[Address](nil), &witness.BeanAccessors{
 				Creators: map[string]func([]any) any{
 					"constructor:(java.lang.String,java.lang.String,java.lang.String)": func(a []any) any {
 						return &Address{Street: jt.Str(a[0]), City: jt.Str(a[1]), Postcode: jt.Str(a[2])}
 					},
 				},
 			}),
-			"recorder.web.Person":                 jt.Bean[Person](nil, nil),
-			"recorder.web.ValidatedOrder$Line":    jt.Bean[Line](nil, nil),
-			"recorder.web.ValidatedOrder":         jt.Bean(func(o *ValidatedOrder) { o.Note = "ok" }, nil),
-			"recorder.web.ValidatedMisc":          jt.Bean[ValidatedMisc](nil, nil),
-			"recorder.pilot.ThingFieldsDto":       jt.Bean[ThingFieldsDto](nil, nil),
-			"recorder.pilot.ThingDto":             jt.Bean(func(t *ThingDto) { t.Parts = jt.List() }, nil),
-			"recorder.pilot.PartDto":              jt.Bean(func(p *PartDto) { p.Notes = jt.List() }, nil),
-			"recorder.pilot.NoteFieldsDto":        jt.Bean[NoteFieldsDto](nil, nil),
-			"recorder.pilot.NoteDto":              jt.Bean[NoteDto](nil, nil),
-			"recorder.pilot.ValidationMessageDto": jt.Bean[ValidationMessageDto](nil, nil),
-			"recorder.json.Scalars":               jt.Bean[Scalars](nil, nil),
-			"recorder.json.Temporals":             jt.Bean[Temporals](nil, nil),
-			"recorder.json.Containers":            jt.Bean[Containers](nil, nil),
-			"recorder.json.Node":                  jt.Bean[Node](nil, nil),
-			"recorder.json.Page":                  jt.Bean[Page](nil, nil),
-			"recorder.json.Base":                  jt.Bean[Base](nil, nil),
-			"recorder.json.Derived":               jt.Bean[Derived](nil, nil),
-			"recorder.json.Formats":               jt.Bean[Formats](nil, nil),
-			"recorder.json.NonNullBean":           jt.Bean[NonNullBean](nil, nil),
-			"recorder.json.Enums":                 jt.Bean[Enums](nil, nil),
-			"recorder.json.Annotated": jt.Bean(func(a *Annotated) {
+			"recorder.web.Person":                 jt.Bean(jt.Construct[Person](nil), nil),
+			"recorder.web.ValidatedOrder$Line":    jt.Bean(jt.Construct[Line](nil), nil),
+			"recorder.web.ValidatedOrder":         jt.Bean(jt.Construct(func(o *ValidatedOrder) { o.Note = "ok" }), nil),
+			"recorder.web.ValidatedMisc":          jt.Bean(jt.Construct[ValidatedMisc](nil), nil),
+			"recorder.pilot.ThingFieldsDto":       jt.Bean(jt.Construct[ThingFieldsDto](nil), nil),
+			"recorder.pilot.ThingDto":             jt.Bean(jt.Construct(func(t *ThingDto) { t.Parts = jt.List() }), nil),
+			"recorder.pilot.PartDto":              jt.Bean(jt.Construct(func(p *PartDto) { p.Notes = jt.List() }), nil),
+			"recorder.pilot.NoteFieldsDto":        jt.Bean(jt.Construct[NoteFieldsDto](nil), nil),
+			"recorder.pilot.NoteDto":              jt.Bean(jt.Construct[NoteDto](nil), nil),
+			"recorder.pilot.ValidationMessageDto": jt.Bean(jt.Construct[ValidationMessageDto](nil), nil),
+			"recorder.json.Scalars":               jt.Bean(jt.Construct[Scalars](nil), nil),
+			"recorder.json.Temporals":             jt.Bean(jt.Construct[Temporals](nil), nil),
+			"recorder.json.Containers":            jt.Bean(jt.Construct[Containers](nil), nil),
+			"recorder.json.Node":                  jt.Bean(jt.Construct[Node](nil), nil),
+			"recorder.json.Page":                  jt.Bean(jt.Construct[Page](nil), nil),
+			"recorder.json.Base":                  jt.Bean(jt.Construct[Base](nil), nil),
+			"recorder.json.Derived":               jt.Bean(jt.Construct[Derived](nil), nil),
+			"recorder.json.Formats":               jt.Bean(jt.Construct[Formats](nil), nil),
+			"recorder.json.NonNullBean":           jt.Bean(jt.Construct[NonNullBean](nil), nil),
+			"recorder.json.Enums":                 jt.Bean(jt.Construct[Enums](nil), nil),
+			"recorder.json.Annotated": jt.Bean(jt.Construct(func(a *Annotated) {
 				a.Secret, a.Dropped, a.ReadOnly = "s3cret", "gone", "ro"
-			}, &witness.BeanAccessors{
+			}), &witness.BeanAccessors{
 				Getters: map[string]func(any) any{
 					"method:getComputed": func(o any) any { a := o.(*Annotated); return jt.Concat(a.Alpha, "/", a.Zeta) },
 				},
@@ -413,7 +502,7 @@ func Accessors() *witness.Accessors {
 					"method:setIngest": func(o, v any) { o.(*Annotated).Alpha = jt.Concat("ingested:", jt.Str(v)) },
 				},
 			}),
-			"recorder.json.Money": jt.Bean[Money](nil, &witness.BeanAccessors{
+			"recorder.json.Money": jt.Bean(jt.Construct[Money](nil), &witness.BeanAccessors{
 				Creators: map[string]func([]any) any{
 					"constructor:(java.math.BigDecimal,java.lang.String,int)": func(a []any) any {
 						amount, _ := a[0].(*jt.BigDecimal)
@@ -421,7 +510,7 @@ func Accessors() *witness.Accessors {
 					},
 				},
 			}),
-			"recorder.json.Point": jt.Bean[Point](nil, &witness.BeanAccessors{
+			"recorder.json.Point": jt.Bean(jt.Construct[Point](nil), &witness.BeanAccessors{
 				Creators: map[string]func([]any) any{
 					"constructor:(int,int,java.lang.String,java.lang.Integer)": func(a []any) any {
 						z, _ := a[3].(*int32)
@@ -429,21 +518,37 @@ func Accessors() *witness.Accessors {
 					},
 				},
 			}),
-			"recorder.json.Naming": jt.Bean(func(n *Naming) { n.PublicField = "pf" }, &witness.BeanAccessors{
+			"recorder.json.Naming": jt.Bean(jt.Construct(func(n *Naming) { n.PublicField = "pf" }), &witness.BeanAccessors{
 				Getters: map[string]func(any) any{
 					"method:getter":       func(any) any { return "not-a-getter" },
 					"method:isNotBoolean": func(any) any { return true },
 				},
 			}),
-			"recorder.json.Unsupported$Shape":          jt.Bean[Shape](nil, nil),
-			"recorder.json.Unsupported$Circle":         jt.Bean[Circle](nil, nil),
-			"recorder.json.Unsupported$Square":         jt.Bean[Square](nil, nil),
-			"recorder.json.Unsupported$Unwrapping":     jt.Bean[Unwrapping](nil, nil),
-			"recorder.json.Unsupported$AnyProps":       jt.Bean[AnyProps](nil, nil),
-			"recorder.json.Unsupported$CustomSer":      jt.Bean[CustomSer](nil, nil),
-			"recorder.json.Unsupported$NoCreator":      jt.Bean[NoCreator](nil, nil),
-			"recorder.json.Unsupported$Empty":          jt.Bean[Empty](nil, nil),
-			"recorder.json.Unsupported$GetterOnlyList": jt.Bean(func(g *GetterOnlyList) { g.Items = jt.List() }, nil),
+			"recorder.json.Init": jt.Bean(NewInit, nil),
+			"recorder.json.Computed": jt.Bean(NewComputed, &witness.BeanAccessors{
+				Setters: map[string]func(any, any){
+					"method:setName": func(o, v any) { o.(*Computed).SetName(jt.Str(v)) },
+					"method:setSize": func(o, v any) { o.(*Computed).SetSize(v.(int32)) },
+				},
+			}),
+			"recorder.json.Tag": jt.Bean[Tag](nil, &witness.BeanAccessors{
+				Creators: map[string]func([]any) any{
+					"constructor:(java.lang.String,int,java.lang.String)": func(a []any) any {
+						return NewTag(jt.Str(a[0]), a[1].(int32), jt.Str(a[2]))
+					},
+				},
+			}),
+			"recorder.json.Holder":                     jt.Bean(NewHolder, nil),
+			"recorder.json.Cyc":                        jt.Bean(jt.Construct[Cyc](nil), nil),
+			"recorder.json.Unsupported$Shape":          jt.Bean(jt.Construct[Shape](nil), nil),
+			"recorder.json.Unsupported$Circle":         jt.Bean(jt.Construct[Circle](nil), nil),
+			"recorder.json.Unsupported$Square":         jt.Bean(jt.Construct[Square](nil), nil),
+			"recorder.json.Unsupported$Unwrapping":     jt.Bean(jt.Construct[Unwrapping](nil), nil),
+			"recorder.json.Unsupported$AnyProps":       jt.Bean(jt.Construct[AnyProps](nil), nil),
+			"recorder.json.Unsupported$CustomSer":      jt.Bean(jt.Construct[CustomSer](nil), nil),
+			"recorder.json.Unsupported$NoCreator":      jt.Bean(jt.Construct[NoCreator](nil), nil),
+			"recorder.json.Unsupported$Empty":          jt.Bean(jt.Construct[Empty](nil), nil),
+			"recorder.json.Unsupported$GetterOnlyList": jt.Bean(jt.Construct(func(g *GetterOnlyList) { g.Items = jt.List() }), nil),
 		},
 		Enums: map[string]*witness.EnumAccessors{
 			"recorder.web.Color":  enum(ColorRED, map[string]any{"RED": ColorRED, "GREEN": ColorGREEN, "BLUE": ColorBLUE}, nil),

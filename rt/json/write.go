@@ -20,8 +20,11 @@ func (m *Mapper) Write(t *Type, v any) (out []byte, err error) {
 		return nil, t.Unwritable
 	}
 	w := &writer{m: m, content: m.cfg.DefaultContent}
-	defer m.recoverThrown(func(msg string) { err = &WriteError{Class: ClassMapping, Message: msg} })
+	defer m.recoverThrown(func(msg string) { err = &WriteError{Class: ClassMapping, Message: msg, Partial: w.partial()} })
 	if err := w.value(t, v, t.Format); err != nil {
+		if we, ok := err.(*WriteError); ok && we.Partial == nil {
+			we.Partial = w.partial()
+		}
 		return nil, err
 	}
 	return w.buf, nil
@@ -49,6 +52,9 @@ func (m *Mapper) recoverThrown(report func(msg string)) {
 type writer struct {
 	m   *Mapper
 	buf []byte
+	// scopes are the objects and arrays open at this moment, outermost
+	// first: '{' and '['. Their number is the document's nesting depth.
+	scopes []byte
 	// nesting is DefaultPrettyPrinter's object nesting depth.
 	nesting int
 	// content is the inclusion rule for map values and Optional
@@ -57,6 +63,44 @@ type writer struct {
 }
 
 func (w *writer) str(s string) { w.buf = append(w.buf, s...) }
+
+// partial is what Jackson's generator has written when a failure
+// unwinds it: the text so far, and a closing character for every object
+// and array still open (JsonGenerator.Feature.AUTO_CLOSE_JSON_CONTENT,
+// which closes the generator on the way out). Tomcat has committed the
+// response with that text once more than its output buffer has been
+// written, and a 200 with this body is then the answer.
+func (w *writer) partial() []byte {
+	out := append([]byte{}, w.buf...)
+	nesting := w.nesting
+	for i := len(w.scopes) - 1; i >= 0; i-- {
+		c := byte('}')
+		if w.scopes[i] == '[' {
+			c = ']'
+		}
+		if w.m.cfg.IndentOutput && c == '}' {
+			nesting--
+			out = append(out, '\n')
+			for j := 0; j < nesting; j++ {
+				out = append(out, ' ', ' ')
+			}
+		}
+		out = append(out, c)
+	}
+	return out
+}
+
+// open starts an object or an array, within StreamWriteConstraints'
+// maximum nesting depth (the same as the read limit).
+func (w *writer) open(c byte) error {
+	if depth := len(w.scopes) + 1; depth > w.m.limits.maxDepth {
+		return &WriteError{Class: ClassMapping, Message: fmt.Sprintf("Document nesting depth (%d) exceeds the maximum allowed (%d, from `StreamWriteConstraints.getMaxNestingDepth()`)", depth, w.m.limits.maxDepth)}
+	}
+	w.scopes = append(w.scopes, c)
+	return nil
+}
+
+func (w *writer) shut() { w.scopes = w.scopes[:len(w.scopes)-1] }
 
 func (w *writer) newline() {
 	w.buf = append(w.buf, '\n')
@@ -312,6 +356,9 @@ func (e *Enum) constant(v any) *EnumConstant {
 
 func (w *writer) array(elem *Type, elems []any) error {
 	pretty := w.m.cfg.IndentOutput
+	if err := w.open('['); err != nil {
+		return err
+	}
 	w.buf = append(w.buf, '[')
 	for i, e := range elems {
 		if i > 0 {
@@ -327,6 +374,7 @@ func (w *writer) array(elem *Type, elems []any) error {
 	if pretty {
 		w.buf = append(w.buf, ' ')
 	}
+	w.shut()
 	w.buf = append(w.buf, ']')
 	return nil
 }
@@ -348,12 +396,17 @@ func (w *writer) field(first bool, name string) {
 	}
 }
 
-func (w *writer) openObject() {
+func (w *writer) openObject() error {
+	if err := w.open('{'); err != nil {
+		return err
+	}
 	w.buf = append(w.buf, '{')
 	w.nesting++
+	return nil
 }
 
 func (w *writer) closeObject(entries int) {
+	w.shut()
 	w.nesting--
 	if w.m.cfg.IndentOutput {
 		if entries > 0 {
@@ -380,7 +433,9 @@ func (w *writer) bean(t *Type, v any) error {
 	}
 	saved := w.content
 	defer func() { w.content = saved }()
-	w.openObject()
+	if err := w.openObject(); err != nil {
+		return err
+	}
 	n := 0
 	for _, p := range t.Bean.Props {
 		pv := p.Get(v)
@@ -437,6 +492,12 @@ func (w *writer) bean(t *Type, v any) error {
 				continue
 			}
 		}
+		if p.Type.Kind == KindBean && selfReference(pv, v) {
+			// BeanPropertyWriter._handleSelfReference: a property that holds
+			// the bean it belongs to cannot be written
+			// (SerializationFeature.FAIL_ON_SELF_REFERENCES, on by default).
+			return &WriteError{Class: ClassDefinition, Message: "[simple type, class " + p.Type.Class + "]"}
+		}
 		w.field(n == 0, p.Name)
 		if err := w.value(p.Type, pv, p.Format); err != nil {
 			return err
@@ -445,6 +506,16 @@ func (w *writer) bean(t *Type, v any) error {
 	}
 	w.closeObject(n)
 	return nil
+}
+
+// selfReference reports whether a property's value is the very object
+// that holds the property.
+func selfReference(value, bean any) bool {
+	vt := reflect.TypeOf(value)
+	if vt == nil || vt.Kind() != reflect.Pointer || vt != reflect.TypeOf(bean) {
+		return false
+	}
+	return reflect.ValueOf(value).Pointer() == reflect.ValueOf(bean).Pointer()
 }
 
 // empty is JsonSerializer.isEmpty for a non-null value. absentOnly
@@ -539,7 +610,9 @@ type mapEntry struct {
 }
 
 func (w *writer) mapValue(t *Type, v any) error {
-	w.openObject()
+	if err := w.openObject(); err != nil {
+		return err
+	}
 	n, err := w.mapEntries(t, v, 0)
 	if err != nil {
 		return err

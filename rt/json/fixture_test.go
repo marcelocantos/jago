@@ -74,6 +74,14 @@ const (
 	notConverted = "org.springframework.http.converter.HttpMessageConversionException"
 )
 
+// refusedProfiles are the recorded profiles whose mapper configuration
+// this pack refuses, by name (README.md, "What fails loudly"): what real
+// Jackson did is recorded, the pack must stop with the setting's name.
+var refusedProfiles = map[string]string{
+	// spring.jackson.serialization.write-dates-with-zone-id=true
+	"jackson-zone": "SerializationFeature.WRITE_DATES_WITH_ZONE_ID",
+}
+
 // TestFixtures replays every recorded case under every recorded profile.
 func TestFixtures(t *testing.T) {
 	for _, dir := range fixtureDirs(t) {
@@ -84,12 +92,22 @@ func TestFixtures(t *testing.T) {
 				t.Fatal(err)
 			}
 			built, err := witness.Build(dump, jsontest.JDK(), recorder.Accessors())
+			if err == nil {
+				_, err = json.NewMapper(built.Config)
+			}
+			if want, ok := refusedProfiles[filepath.Base(dir)]; ok {
+				// The mapper configuration is one the pack refuses, by name.
+				if err == nil || !strings.Contains(err.Error(), want) {
+					t.Fatalf("this profile's mapper must be refused naming %q: got %v", want, err)
+				}
+				return
+			}
 			if err != nil {
 				t.Fatalf("the mapper configuration of this profile is refused: %v", err)
 			}
 			mapper, err := json.NewMapper(built.Config)
 			if err != nil {
-				t.Fatalf("the mapper configuration of this profile is refused: %v", err)
+				t.Fatal(err)
 			}
 			files, _ := filepath.Glob(filepath.Join(dir, "*.json"))
 			total, refused := 0, 0

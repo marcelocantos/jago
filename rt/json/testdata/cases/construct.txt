@@ -1,0 +1,47 @@
+# Beans constructed by Jackson: the default constructor, with its field
+# initialisers, runs before any property is set; a record is built by
+# its canonical (compact) constructor. What the Go side writes back is
+# what that Java code left in the properties the input did not name.
+@@ profiles=default,jackson-a
+= recorder.json.Init
+{}
+{"alpha":"x"}
+{"alpha":null,"zeta":null}
+{"renamed":null,"alpha":null}
+{"renamed":"r","count":1,"boxed":2,"flag":false}
+{"count":null}
+{"boxed":null}
+{"tags":null}
+{"tags":[]}
+{"tags":["x","y"]}
+{"flag":true}
+{"k":"v"}
+{"extra":{"a":"b"}}
+{"secret":"changed"}
+{"alpha":1}
+{"count":"3"}
+= recorder.json.Computed
+{}
+{"name":"Hello World"}
+{"name":null}
+{"size":4}
+{"name":"A B","size":1}
+{"kind":"other"}
+{"log":["x"]}
+= recorder.json.Tag
+{}
+{"name":"x"}
+{"name":"x","weight":3,"note":"n"}
+{"name":null,"note":null}
+{"weight":-1}
+{"weight":"7"}
+{"weight":null}
+{"unknown":1}
+= recorder.json.Holder
+{}
+{"inner":null}
+{"inner":{"alpha":"q"}}
+{"items":[{},{"alpha":"w"}]}
+{"items":null}
+{"computed":{"name":"A B"}}
+{"computed":null}

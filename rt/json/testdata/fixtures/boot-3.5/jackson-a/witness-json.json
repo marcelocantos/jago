@@ -163,7 +163,7 @@
       "maxDocumentLength" : -1
     }
   },
-  "roots" : [ "boolean", "double", "float", "int", "java.lang.Double", "java.lang.Float", "java.lang.Integer", "java.lang.Object", "java.lang.String", "java.math.BigDecimal", "java.time.Instant", "java.time.LocalDate", "java.util.List<java.lang.Integer>", "java.util.List<java.lang.String>", "java.util.List<java.time.LocalDate>", "java.util.List<java.util.Map<java.lang.String,java.lang.Integer>>", "java.util.List<recorder.json.Suit>", "java.util.List<recorder.web.Person>", "java.util.Map<java.lang.String,java.lang.Object>", "java.util.Map<java.lang.String,java.util.List<java.lang.Integer>>", "java.util.Map<java.time.LocalDate,java.lang.String>", "java.util.Map<recorder.web.Color,java.lang.String>", "java.util.Optional<java.lang.Integer>", "java.util.Optional<java.lang.String>", "java.util.Set<java.lang.String>", "recorder.json.Annotated", "recorder.json.Base", "recorder.json.Containers", "recorder.json.Derived", "recorder.json.Enums", "recorder.json.Level", "recorder.json.Money", "recorder.json.Naming", "recorder.json.Node", "recorder.json.NonNullBean", "recorder.json.Page<java.lang.Integer>", "recorder.json.Page<java.lang.String>", "recorder.json.Page<recorder.web.Person>", "recorder.json.Point", "recorder.json.Scalars", "recorder.json.Status", "recorder.json.Temporals", "recorder.web.Color", "recorder.web.Person" ],
+  "roots" : [ "boolean", "double", "float", "int", "java.lang.Double", "java.lang.Float", "java.lang.Integer", "java.lang.Object", "java.lang.String", "java.math.BigDecimal", "java.time.Instant", "java.time.LocalDate", "java.util.List<java.lang.Integer>", "java.util.List<java.lang.String>", "java.util.List<java.time.LocalDate>", "java.util.List<java.util.Map<java.lang.String,java.lang.Integer>>", "java.util.List<recorder.json.Suit>", "java.util.List<recorder.web.Person>", "java.util.Map<java.lang.String,java.lang.Object>", "java.util.Map<java.lang.String,java.util.List<java.lang.Integer>>", "java.util.Map<java.time.LocalDate,java.lang.String>", "java.util.Map<recorder.web.Color,java.lang.String>", "java.util.Optional<java.lang.Integer>", "java.util.Optional<java.lang.String>", "java.util.Set<java.lang.String>", "recorder.json.Annotated", "recorder.json.Base", "recorder.json.Computed", "recorder.json.Containers", "recorder.json.Derived", "recorder.json.Enums", "recorder.json.Holder", "recorder.json.Init", "recorder.json.Level", "recorder.json.Money", "recorder.json.Naming", "recorder.json.Node", "recorder.json.NonNullBean", "recorder.json.Page<java.lang.Integer>", "recorder.json.Page<java.lang.String>", "recorder.json.Page<recorder.web.Person>", "recorder.json.Point", "recorder.json.Scalars", "recorder.json.Status", "recorder.json.Tag", "recorder.json.Temporals", "recorder.web.Color", "recorder.web.Person" ],
   "types" : {
     "boolean" : {
       "java" : "`boolean`",
@@ -2345,6 +2345,331 @@
           "required" : false,
           "aliases" : [ ],
           "deserializer" : "com.fasterxml.jackson.databind.deser.std.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        } ],
+        "ignoreAllUnknown" : false,
+        "ignored" : [ ],
+        "included" : [ ],
+        "anySetter" : false,
+        "unwrapped" : false,
+        "externalTypeId" : false,
+        "objectId" : false,
+        "injectables" : false,
+        "views" : true,
+        "caseInsensitive" : false
+      }
+    },
+    "recorder.json.Computed" : {
+      "java" : "`recorder.json.Computed`",
+      "raw" : "recorder.json.Computed",
+      "serializer" : "com.fasterxml.jackson.databind.ser.BeanSerializer",
+      "deserializer" : "com.fasterxml.jackson.databind.deser.BeanDeserializer",
+      "typeInfo" : false,
+      "kind" : "bean",
+      "ser" : {
+        "properties" : [ {
+          "name" : "name",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Computed",
+            "name" : "getName",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        }, {
+          "name" : "slug",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Computed",
+            "name" : "getSlug",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        }, {
+          "name" : "size",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "int",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Computed",
+            "name" : "getSize",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.NumberSerializers$IntegerSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        }, {
+          "name" : "kind",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Computed",
+            "name" : "getKind",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        }, {
+          "name" : "log",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.util.List<java.lang.String>",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Computed",
+            "name" : "getLog",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : null,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        } ],
+        "anyGetter" : false,
+        "filter" : false,
+        "objectId" : false,
+        "shape" : "ANY"
+      },
+      "deser" : {
+        "creator" : {
+          "kind" : "default",
+          "member" : {
+            "kind" : "constructor",
+            "params" : [ ],
+            "class" : "recorder.json.Computed",
+            "name" : "recorder.json.Computed",
+            "static" : false
+          },
+          "fromString" : false,
+          "fromInt" : false,
+          "fromLong" : false,
+          "fromDouble" : false,
+          "fromBoolean" : false
+        },
+        "properties" : [ {
+          "name" : "size",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "int",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "int" ],
+            "class" : "recorder.json.Computed",
+            "name" : "setSize",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.NumberDeserializers$IntegerDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "name",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "recorder.json.Computed",
+            "name" : "setName",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "kind",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.FieldProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "field",
+            "class" : "recorder.json.Computed",
+            "name" : "kind",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "slug",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.FieldProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "field",
+            "class" : "recorder.json.Computed",
+            "name" : "slug",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "log",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.FieldProperty",
+          "type" : "java.util.List<java.lang.String>",
+          "member" : {
+            "kind" : "field",
+            "class" : "recorder.json.Computed",
+            "name" : "log",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.StringCollectionDeserializer",
           "typeInfo" : false,
           "format" : {
             "shape" : "ANY",
@@ -4808,6 +5133,729 @@
       "typeInfo" : false,
       "kind" : "array",
       "elem" : "recorder.web.Color"
+    },
+    "recorder.json.Holder" : {
+      "java" : "`recorder.json.Holder`",
+      "raw" : "recorder.json.Holder",
+      "serializer" : "com.fasterxml.jackson.databind.ser.BeanSerializer",
+      "deserializer" : "com.fasterxml.jackson.databind.deser.BeanDeserializer",
+      "typeInfo" : false,
+      "kind" : "bean",
+      "ser" : {
+        "properties" : [ {
+          "name" : "inner",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "recorder.json.Init",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Holder",
+            "name" : "getInner",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : null,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        }, {
+          "name" : "items",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.util.List<recorder.json.Init>",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Holder",
+            "name" : "getItems",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : null,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        }, {
+          "name" : "computed",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "recorder.json.Computed",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Holder",
+            "name" : "getComputed",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : null,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        } ],
+        "anyGetter" : false,
+        "filter" : false,
+        "objectId" : false,
+        "shape" : "ANY"
+      },
+      "deser" : {
+        "creator" : {
+          "kind" : "default",
+          "member" : {
+            "kind" : "constructor",
+            "params" : [ ],
+            "class" : "recorder.json.Holder",
+            "name" : "recorder.json.Holder",
+            "static" : false
+          },
+          "fromString" : false,
+          "fromInt" : false,
+          "fromLong" : false,
+          "fromDouble" : false,
+          "fromBoolean" : false
+        },
+        "properties" : [ {
+          "name" : "items",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.util.List<recorder.json.Init>",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.util.List" ],
+            "class" : "recorder.json.Holder",
+            "name" : "setItems",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.CollectionDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "computed",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "recorder.json.Computed",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "recorder.json.Computed" ],
+            "class" : "recorder.json.Holder",
+            "name" : "setComputed",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.BeanDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "inner",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "recorder.json.Init",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "recorder.json.Init" ],
+            "class" : "recorder.json.Holder",
+            "name" : "setInner",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.BeanDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        } ],
+        "ignoreAllUnknown" : false,
+        "ignored" : [ ],
+        "included" : [ ],
+        "anySetter" : false,
+        "unwrapped" : false,
+        "externalTypeId" : false,
+        "objectId" : false,
+        "injectables" : false,
+        "views" : true,
+        "caseInsensitive" : false
+      }
+    },
+    "recorder.json.Init" : {
+      "java" : "`recorder.json.Init`",
+      "raw" : "recorder.json.Init",
+      "serializer" : "com.fasterxml.jackson.databind.ser.BeanSerializer",
+      "deserializer" : "com.fasterxml.jackson.databind.deser.BeanDeserializer",
+      "typeInfo" : false,
+      "kind" : "bean",
+      "ser" : {
+        "properties" : [ {
+          "name" : "zeta",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Init",
+            "name" : "getZeta",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        }, {
+          "name" : "alpha",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Init",
+            "name" : "getAlpha",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        }, {
+          "name" : "count",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "int",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Init",
+            "name" : "getCount",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.NumberSerializers$IntegerSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        }, {
+          "name" : "boxed",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.Integer",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Init",
+            "name" : "getBoxed",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.NumberSerializers$IntegerSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        }, {
+          "name" : "tags",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.util.List<java.lang.String>",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Init",
+            "name" : "getTags",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : null,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        }, {
+          "name" : "flag",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.Boolean",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Init",
+            "name" : "getFlag",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.BooleanSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        }, {
+          "name" : "renamed",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Init",
+            "name" : "getOriginal",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        }, {
+          "name" : "extra",
+          "writer" : "com.fasterxml.jackson.databind.ser.AnyGetterWriter",
+          "type" : "java.util.Map<java.lang.String,java.lang.String>",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Init",
+            "name" : "getExtra",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : null,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        } ],
+        "anyGetter" : false,
+        "filter" : false,
+        "objectId" : false,
+        "shape" : "ANY"
+      },
+      "deser" : {
+        "creator" : {
+          "kind" : "default",
+          "member" : {
+            "kind" : "constructor",
+            "params" : [ ],
+            "class" : "recorder.json.Init",
+            "name" : "recorder.json.Init",
+            "static" : false
+          },
+          "fromString" : false,
+          "fromInt" : false,
+          "fromLong" : false,
+          "fromDouble" : false,
+          "fromBoolean" : false
+        },
+        "properties" : [ {
+          "name" : "extra",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.util.Map<java.lang.String,java.lang.String>",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.util.Map" ],
+            "class" : "recorder.json.Init",
+            "name" : "setExtra",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.MapDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "renamed",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "recorder.json.Init",
+            "name" : "setOriginal",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "zeta",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "recorder.json.Init",
+            "name" : "setZeta",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "tags",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.util.List<java.lang.String>",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.util.List" ],
+            "class" : "recorder.json.Init",
+            "name" : "setTags",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.StringCollectionDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "boxed",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.Integer",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.Integer" ],
+            "class" : "recorder.json.Init",
+            "name" : "setBoxed",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.NumberDeserializers$IntegerDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "flag",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.Boolean",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.Boolean" ],
+            "class" : "recorder.json.Init",
+            "name" : "setFlag",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.NumberDeserializers$BooleanDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "alpha",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "java.lang.String" ],
+            "class" : "recorder.json.Init",
+            "name" : "setAlpha",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "count",
+          "property" : "com.fasterxml.jackson.databind.deser.impl.MethodProperty",
+          "type" : "int",
+          "member" : {
+            "kind" : "method",
+            "params" : [ "int" ],
+            "class" : "recorder.json.Init",
+            "name" : "setCount",
+            "static" : false
+          },
+          "creatorIndex" : -1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.NumberDeserializers$IntegerDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        } ],
+        "ignoreAllUnknown" : false,
+        "ignored" : [ "secret" ],
+        "included" : [ ],
+        "anySetter" : false,
+        "unwrapped" : false,
+        "externalTypeId" : false,
+        "objectId" : false,
+        "injectables" : false,
+        "views" : true,
+        "caseInsensitive" : false
+      }
+    },
+    "java.util.List<recorder.json.Init>" : {
+      "java" : "`java.util.List<recorder.json.Init>`",
+      "raw" : "java.util.List",
+      "serializer" : "com.fasterxml.jackson.databind.ser.std.CollectionSerializer",
+      "deserializer" : "com.fasterxml.jackson.databind.deser.std.CollectionDeserializer",
+      "typeInfo" : false,
+      "kind" : "collection",
+      "elem" : "recorder.json.Init",
+      "impl" : "java.util.ArrayList"
     },
     "recorder.json.Money" : {
       "java" : "`recorder.json.Money`",
@@ -8395,6 +9443,350 @@
       "deserializer" : "com.fasterxml.jackson.databind.deser.std.NumberDeserializers$BigIntegerDeserializer",
       "typeInfo" : false,
       "kind" : "scalar"
+    },
+    "recorder.json.Tag" : {
+      "java" : "`recorder.json.Tag`",
+      "raw" : "recorder.json.Tag",
+      "serializer" : "com.fasterxml.jackson.databind.ser.BeanSerializer",
+      "deserializer" : "com.fasterxml.jackson.databind.deser.BeanDeserializer",
+      "typeInfo" : false,
+      "kind" : "bean",
+      "ser" : {
+        "properties" : [ {
+          "name" : "name",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Tag",
+            "name" : "name",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        }, {
+          "name" : "weight",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "int",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Tag",
+            "name" : "weight",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.NumberSerializers$IntegerSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        }, {
+          "name" : "note",
+          "writer" : "com.fasterxml.jackson.databind.ser.BeanPropertyWriter",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "method",
+            "params" : [ ],
+            "class" : "recorder.json.Tag",
+            "name" : "note",
+            "static" : false
+          },
+          "suppressNulls" : true,
+          "suppress" : "none",
+          "serializer" : "com.fasterxml.jackson.databind.ser.std.StringSerializer",
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "unwrapped" : false,
+          "views" : false,
+          "inclusion" : "NON_NULL",
+          "contentInclusion" : "NON_NULL",
+          "typeInfo" : false,
+          "nullSerializer" : false
+        } ],
+        "anyGetter" : false,
+        "filter" : false,
+        "objectId" : false,
+        "shape" : "ANY"
+      },
+      "deser" : {
+        "creator" : {
+          "kind" : "properties",
+          "member" : {
+            "kind" : "constructor",
+            "params" : [ "java.lang.String", "int", "java.lang.String" ],
+            "class" : "recorder.json.Tag",
+            "name" : "recorder.json.Tag",
+            "static" : false
+          },
+          "params" : [ {
+            "name" : "name",
+            "property" : "com.fasterxml.jackson.databind.deser.CreatorProperty",
+            "type" : "java.lang.String",
+            "member" : {
+              "kind" : "parameter",
+              "index" : 0,
+              "owner" : {
+                "kind" : "constructor",
+                "params" : [ "java.lang.String", "int", "java.lang.String" ],
+                "class" : "recorder.json.Tag",
+                "name" : "recorder.json.Tag",
+                "static" : false
+              },
+              "class" : "recorder.json.Tag",
+              "name" : "",
+              "static" : false
+            },
+            "creatorIndex" : 0,
+            "required" : false,
+            "aliases" : [ ],
+            "deserializer" : "com.fasterxml.jackson.databind.deser.std.StringDeserializer",
+            "typeInfo" : false,
+            "format" : {
+              "shape" : "ANY",
+              "pattern" : null,
+              "timezone" : null,
+              "locale" : null,
+              "lenient" : null,
+              "features" : { }
+            },
+            "nulls" : null,
+            "contentNulls" : null,
+            "views" : true,
+            "managedReference" : null,
+            "injectable" : false
+          }, {
+            "name" : "weight",
+            "property" : "com.fasterxml.jackson.databind.deser.CreatorProperty",
+            "type" : "int",
+            "member" : {
+              "kind" : "parameter",
+              "index" : 1,
+              "owner" : {
+                "kind" : "constructor",
+                "params" : [ "java.lang.String", "int", "java.lang.String" ],
+                "class" : "recorder.json.Tag",
+                "name" : "recorder.json.Tag",
+                "static" : false
+              },
+              "class" : "recorder.json.Tag",
+              "name" : "",
+              "static" : false
+            },
+            "creatorIndex" : 1,
+            "required" : false,
+            "aliases" : [ ],
+            "deserializer" : "com.fasterxml.jackson.databind.deser.std.NumberDeserializers$IntegerDeserializer",
+            "typeInfo" : false,
+            "format" : {
+              "shape" : "ANY",
+              "pattern" : null,
+              "timezone" : null,
+              "locale" : null,
+              "lenient" : null,
+              "features" : { }
+            },
+            "nulls" : null,
+            "contentNulls" : null,
+            "views" : true,
+            "managedReference" : null,
+            "injectable" : false
+          }, {
+            "name" : "note",
+            "property" : "com.fasterxml.jackson.databind.deser.CreatorProperty",
+            "type" : "java.lang.String",
+            "member" : {
+              "kind" : "parameter",
+              "index" : 2,
+              "owner" : {
+                "kind" : "constructor",
+                "params" : [ "java.lang.String", "int", "java.lang.String" ],
+                "class" : "recorder.json.Tag",
+                "name" : "recorder.json.Tag",
+                "static" : false
+              },
+              "class" : "recorder.json.Tag",
+              "name" : "",
+              "static" : false
+            },
+            "creatorIndex" : 2,
+            "required" : false,
+            "aliases" : [ ],
+            "deserializer" : "com.fasterxml.jackson.databind.deser.std.StringDeserializer",
+            "typeInfo" : false,
+            "format" : {
+              "shape" : "ANY",
+              "pattern" : null,
+              "timezone" : null,
+              "locale" : null,
+              "lenient" : null,
+              "features" : { }
+            },
+            "nulls" : null,
+            "contentNulls" : null,
+            "views" : true,
+            "managedReference" : null,
+            "injectable" : false
+          } ],
+          "fromString" : false,
+          "fromInt" : false,
+          "fromLong" : false,
+          "fromDouble" : false,
+          "fromBoolean" : false
+        },
+        "properties" : [ {
+          "name" : "weight",
+          "property" : "com.fasterxml.jackson.databind.deser.CreatorProperty",
+          "type" : "int",
+          "member" : {
+            "kind" : "parameter",
+            "index" : 1,
+            "owner" : {
+              "kind" : "constructor",
+              "params" : [ "java.lang.String", "int", "java.lang.String" ],
+              "class" : "recorder.json.Tag",
+              "name" : "recorder.json.Tag",
+              "static" : false
+            },
+            "class" : "recorder.json.Tag",
+            "name" : "",
+            "static" : false
+          },
+          "creatorIndex" : 1,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.NumberDeserializers$IntegerDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "note",
+          "property" : "com.fasterxml.jackson.databind.deser.CreatorProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "parameter",
+            "index" : 2,
+            "owner" : {
+              "kind" : "constructor",
+              "params" : [ "java.lang.String", "int", "java.lang.String" ],
+              "class" : "recorder.json.Tag",
+              "name" : "recorder.json.Tag",
+              "static" : false
+            },
+            "class" : "recorder.json.Tag",
+            "name" : "",
+            "static" : false
+          },
+          "creatorIndex" : 2,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        }, {
+          "name" : "name",
+          "property" : "com.fasterxml.jackson.databind.deser.CreatorProperty",
+          "type" : "java.lang.String",
+          "member" : {
+            "kind" : "parameter",
+            "index" : 0,
+            "owner" : {
+              "kind" : "constructor",
+              "params" : [ "java.lang.String", "int", "java.lang.String" ],
+              "class" : "recorder.json.Tag",
+              "name" : "recorder.json.Tag",
+              "static" : false
+            },
+            "class" : "recorder.json.Tag",
+            "name" : "",
+            "static" : false
+          },
+          "creatorIndex" : 0,
+          "required" : false,
+          "aliases" : [ ],
+          "deserializer" : "com.fasterxml.jackson.databind.deser.std.StringDeserializer",
+          "typeInfo" : false,
+          "format" : {
+            "shape" : "ANY",
+            "pattern" : null,
+            "timezone" : null,
+            "locale" : null,
+            "lenient" : null,
+            "features" : { }
+          },
+          "nulls" : null,
+          "contentNulls" : null,
+          "views" : true,
+          "managedReference" : null,
+          "injectable" : false
+        } ],
+        "ignoreAllUnknown" : false,
+        "ignored" : [ ],
+        "included" : [ ],
+        "anySetter" : false,
+        "unwrapped" : false,
+        "externalTypeId" : false,
+        "objectId" : false,
+        "injectables" : false,
+        "views" : true,
+        "caseInsensitive" : false
+      }
     },
     "recorder.json.Temporals" : {
       "java" : "`recorder.json.Temporals`",

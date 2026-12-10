@@ -13,13 +13,20 @@ import (
 // Bean derives the accessors of a Go struct that mirrors a Java class,
 // for tests. A Go field Foo answers to the members the witness may name
 // for the Java property: field foo, getFoo, isFoo, setFoo (and the
-// forms with a lower-case first letter, as in getxCoord). init sets a
-// new instance's defaults after every String field has been set to
-// null; extra adds or overrides accessors.
+// forms with a lower-case first letter, as in getxCoord); extra adds or
+// overrides accessors.
 //
-// A generator emits one closure per accessor instead; reflection here
-// only saves the tests from spelling them all out.
-func Bean[T any](init func(*T), extra *witness.BeanAccessors) *witness.BeanAccessors {
+// construct is the class's translated default constructor, and it is
+// required: Jackson builds a bean by calling the constructor, so its
+// field initialisers and its code run before any property is set, and
+// the witness records only that a default constructor exists, never
+// what it does. A bean type registered with a nil construct has no
+// default constructor in Go and is refused on read, by name ("no
+// accessor for the default constructor"); it can still be written. A
+// generator supplies the translated constructor; a test writes the
+// constructor of the Java class it mirrors (Construct covers a class
+// whose constructor assigns nothing but defaults).
+func Bean[T any](construct func() *T, extra *witness.BeanAccessors) *witness.BeanAccessors {
 	rt := reflect.TypeFor[T]()
 	acc := &witness.BeanAccessors{
 		GoType:   reflect.PointerTo(rt),
@@ -27,13 +34,8 @@ func Bean[T any](init func(*T), extra *witness.BeanAccessors) *witness.BeanAcces
 		Getters:  map[string]func(any) any{},
 		Setters:  map[string]func(any, any){},
 	}
-	acc.New = func() any {
-		v := new(T)
-		InitNulls(v)
-		if init != nil {
-			init(v)
-		}
-		return v
+	if construct != nil {
+		acc.New = func() any { return construct() }
 	}
 	for _, f := range reflect.VisibleFields(rt) {
 		if f.Anonymous || !f.IsExported() {
@@ -83,6 +85,21 @@ func lowerFirst(s string) string {
 	r := []rune(s)
 	r[0] = unicode.ToLower(r[0])
 	return string(r)
+}
+
+// Construct is the translation of a Java default constructor that
+// assigns no field but the ones init sets: every String field starts as
+// Java's null and then init runs (the class's field initialisers). A
+// class with a constructor that does more writes its own function.
+func Construct[T any](init func(*T)) func() *T {
+	return func() *T {
+		v := new(T)
+		InitNulls(v)
+		if init != nil {
+			init(v)
+		}
+		return v
+	}
 }
 
 // InitNulls sets every String field of the struct p points to (and of

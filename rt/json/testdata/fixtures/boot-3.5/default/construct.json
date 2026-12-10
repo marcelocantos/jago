@@ -1,0 +1,474 @@
+{
+ "cases": [
+  {
+   "id": "construct.txt:7",
+   "json": "{}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":\"z\",\"alpha\":\"a\",\"count\":7,\"boxed\":5,\"tags\":[\"t\"],\"flag\":null,\"renamed\":\"o\"}"
+   }
+  },
+  {
+   "id": "construct.txt:8",
+   "json": "{\"alpha\":\"x\"}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":\"z\",\"alpha\":\"x\",\"count\":7,\"boxed\":5,\"tags\":[\"t\"],\"flag\":null,\"renamed\":\"o\"}"
+   }
+  },
+  {
+   "id": "construct.txt:9",
+   "json": "{\"alpha\":null,\"zeta\":null}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":null,\"alpha\":null,\"count\":7,\"boxed\":5,\"tags\":[\"t\"],\"flag\":null,\"renamed\":\"o\"}"
+   }
+  },
+  {
+   "id": "construct.txt:10",
+   "json": "{\"renamed\":null,\"alpha\":null}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":\"z\",\"alpha\":null,\"count\":7,\"boxed\":5,\"tags\":[\"t\"],\"flag\":null,\"renamed\":null}"
+   }
+  },
+  {
+   "id": "construct.txt:11",
+   "json": "{\"renamed\":\"r\",\"count\":1,\"boxed\":2,\"flag\":false}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":\"z\",\"alpha\":\"a\",\"count\":1,\"boxed\":2,\"tags\":[\"t\"],\"flag\":false,\"renamed\":\"r\"}"
+   }
+  },
+  {
+   "id": "construct.txt:12",
+   "json": "{\"count\":null}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":\"z\",\"alpha\":\"a\",\"count\":0,\"boxed\":5,\"tags\":[\"t\"],\"flag\":null,\"renamed\":\"o\"}"
+   }
+  },
+  {
+   "id": "construct.txt:13",
+   "json": "{\"boxed\":null}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":\"z\",\"alpha\":\"a\",\"count\":7,\"boxed\":null,\"tags\":[\"t\"],\"flag\":null,\"renamed\":\"o\"}"
+   }
+  },
+  {
+   "id": "construct.txt:14",
+   "json": "{\"tags\":null}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":\"z\",\"alpha\":\"a\",\"count\":7,\"boxed\":5,\"tags\":null,\"flag\":null,\"renamed\":\"o\"}"
+   }
+  },
+  {
+   "id": "construct.txt:15",
+   "json": "{\"tags\":[]}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":\"z\",\"alpha\":\"a\",\"count\":7,\"boxed\":5,\"tags\":[],\"flag\":null,\"renamed\":\"o\"}"
+   }
+  },
+  {
+   "id": "construct.txt:16",
+   "json": "{\"tags\":[\"x\",\"y\"]}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":\"z\",\"alpha\":\"a\",\"count\":7,\"boxed\":5,\"tags\":[\"x\",\"y\"],\"flag\":null,\"renamed\":\"o\"}"
+   }
+  },
+  {
+   "id": "construct.txt:17",
+   "json": "{\"flag\":true}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":\"z\",\"alpha\":\"a\",\"count\":7,\"boxed\":5,\"tags\":[\"t\"],\"flag\":true,\"renamed\":\"o\"}"
+   }
+  },
+  {
+   "id": "construct.txt:18",
+   "json": "{\"k\":\"v\"}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":\"z\",\"alpha\":\"a\",\"count\":7,\"boxed\":5,\"tags\":[\"t\"],\"flag\":null,\"renamed\":\"o\"}"
+   }
+  },
+  {
+   "id": "construct.txt:19",
+   "json": "{\"extra\":{\"a\":\"b\"}}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":\"z\",\"alpha\":\"a\",\"count\":7,\"boxed\":5,\"tags\":[\"t\"],\"flag\":null,\"renamed\":\"o\",\"a\":\"b\"}"
+   }
+  },
+  {
+   "id": "construct.txt:20",
+   "json": "{\"secret\":\"changed\"}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":\"z\",\"alpha\":\"a\",\"count\":7,\"boxed\":5,\"tags\":[\"t\"],\"flag\":null,\"renamed\":\"o\"}"
+   }
+  },
+  {
+   "id": "construct.txt:21",
+   "json": "{\"alpha\":1}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":\"z\",\"alpha\":\"1\",\"count\":7,\"boxed\":5,\"tags\":[\"t\"],\"flag\":null,\"renamed\":\"o\"}"
+   }
+  },
+  {
+   "id": "construct.txt:22",
+   "json": "{\"count\":\"3\"}",
+   "type": "recorder.json.Init",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"zeta\":\"z\",\"alpha\":\"a\",\"count\":3,\"boxed\":5,\"tags\":[\"t\"],\"flag\":null,\"renamed\":\"o\"}"
+   }
+  },
+  {
+   "id": "construct.txt:24",
+   "json": "{}",
+   "type": "recorder.json.Computed",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"name\":null,\"slug\":\"new\",\"size\":0,\"kind\":\"computed\",\"log\":[\"ctor\"]}"
+   }
+  },
+  {
+   "id": "construct.txt:25",
+   "json": "{\"name\":\"Hello World\"}",
+   "type": "recorder.json.Computed",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"name\":\"Hello World\",\"slug\":\"hello-world\",\"size\":0,\"kind\":\"computed\",\"log\":[\"ctor\",\"setName\"]}"
+   }
+  },
+  {
+   "id": "construct.txt:26",
+   "json": "{\"name\":null}",
+   "type": "recorder.json.Computed",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"name\":null,\"slug\":\"none\",\"size\":0,\"kind\":\"computed\",\"log\":[\"ctor\",\"setName\"]}"
+   }
+  },
+  {
+   "id": "construct.txt:27",
+   "json": "{\"size\":4}",
+   "type": "recorder.json.Computed",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"name\":null,\"slug\":\"new\",\"size\":8,\"kind\":\"computed\",\"log\":[\"ctor\",\"setSize\"]}"
+   }
+  },
+  {
+   "id": "construct.txt:28",
+   "json": "{\"name\":\"A B\",\"size\":1}",
+   "type": "recorder.json.Computed",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"name\":\"A B\",\"slug\":\"a-b\",\"size\":2,\"kind\":\"computed\",\"log\":[\"ctor\",\"setName\",\"setSize\"]}"
+   }
+  },
+  {
+   "id": "construct.txt:29",
+   "json": "{\"kind\":\"other\"}",
+   "type": "recorder.json.Computed",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"name\":null,\"slug\":\"new\",\"size\":0,\"kind\":\"other\",\"log\":[\"ctor\"]}"
+   }
+  },
+  {
+   "id": "construct.txt:30",
+   "json": "{\"log\":[\"x\"]}",
+   "type": "recorder.json.Computed",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"name\":null,\"slug\":\"new\",\"size\":0,\"kind\":\"computed\",\"log\":[\"x\"]}"
+   }
+  },
+  {
+   "id": "construct.txt:32",
+   "json": "{}",
+   "type": "recorder.json.Tag",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"name\":\"untagged\",\"weight\":0,\"note\":\"untagged!\"}"
+   }
+  },
+  {
+   "id": "construct.txt:33",
+   "json": "{\"name\":\"x\"}",
+   "type": "recorder.json.Tag",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"name\":\"x\",\"weight\":0,\"note\":\"x!\"}"
+   }
+  },
+  {
+   "id": "construct.txt:34",
+   "json": "{\"name\":\"x\",\"weight\":3,\"note\":\"n\"}",
+   "type": "recorder.json.Tag",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"name\":\"x\",\"weight\":3,\"note\":\"n\"}"
+   }
+  },
+  {
+   "id": "construct.txt:35",
+   "json": "{\"name\":null,\"note\":null}",
+   "type": "recorder.json.Tag",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"name\":\"untagged\",\"weight\":0,\"note\":\"untagged!\"}"
+   }
+  },
+  {
+   "id": "construct.txt:36",
+   "json": "{\"weight\":-1}",
+   "type": "recorder.json.Tag",
+   "read": {
+    "ok": false,
+    "exception": "org.springframework.http.converter.HttpMessageNotReadableException",
+    "message": "JSON parse error: Cannot construct instance of `recorder.json.Tag`, problem: weight must not be negative: -1",
+    "cause": "com.fasterxml.jackson.databind.exc.ValueInstantiationException",
+    "causeMessage": "Cannot construct instance of `recorder.json.Tag`, problem: weight must not be negative: -1\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 13]",
+    "root": "java.lang.IllegalArgumentException",
+    "rootMessage": "weight must not be negative: -1"
+   }
+  },
+  {
+   "id": "construct.txt:37",
+   "json": "{\"weight\":\"7\"}",
+   "type": "recorder.json.Tag",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"name\":\"untagged\",\"weight\":7,\"note\":\"untagged!\"}"
+   }
+  },
+  {
+   "id": "construct.txt:38",
+   "json": "{\"weight\":null}",
+   "type": "recorder.json.Tag",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"name\":\"untagged\",\"weight\":0,\"note\":\"untagged!\"}"
+   }
+  },
+  {
+   "id": "construct.txt:39",
+   "json": "{\"unknown\":1}",
+   "type": "recorder.json.Tag",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"name\":\"untagged\",\"weight\":0,\"note\":\"untagged!\"}"
+   }
+  },
+  {
+   "id": "construct.txt:41",
+   "json": "{}",
+   "type": "recorder.json.Holder",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"inner\":{\"zeta\":\"z\",\"alpha\":\"a\",\"count\":7,\"boxed\":5,\"tags\":[\"t\"],\"flag\":null,\"renamed\":\"o\"},\"items\":[],\"computed\":null}"
+   }
+  },
+  {
+   "id": "construct.txt:42",
+   "json": "{\"inner\":null}",
+   "type": "recorder.json.Holder",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"inner\":null,\"items\":[],\"computed\":null}"
+   }
+  },
+  {
+   "id": "construct.txt:43",
+   "json": "{\"inner\":{\"alpha\":\"q\"}}",
+   "type": "recorder.json.Holder",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"inner\":{\"zeta\":\"z\",\"alpha\":\"q\",\"count\":7,\"boxed\":5,\"tags\":[\"t\"],\"flag\":null,\"renamed\":\"o\"},\"items\":[],\"computed\":null}"
+   }
+  },
+  {
+   "id": "construct.txt:44",
+   "json": "{\"items\":[{},{\"alpha\":\"w\"}]}",
+   "type": "recorder.json.Holder",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"inner\":{\"zeta\":\"z\",\"alpha\":\"a\",\"count\":7,\"boxed\":5,\"tags\":[\"t\"],\"flag\":null,\"renamed\":\"o\"},\"items\":[{\"zeta\":\"z\",\"alpha\":\"a\",\"count\":7,\"boxed\":5,\"tags\":[\"t\"],\"flag\":null,\"renamed\":\"o\"},{\"zeta\":\"z\",\"alpha\":\"w\",\"count\":7,\"boxed\":5,\"tags\":[\"t\"],\"flag\":null,\"renamed\":\"o\"}],\"computed\":null}"
+   }
+  },
+  {
+   "id": "construct.txt:45",
+   "json": "{\"items\":null}",
+   "type": "recorder.json.Holder",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"inner\":{\"zeta\":\"z\",\"alpha\":\"a\",\"count\":7,\"boxed\":5,\"tags\":[\"t\"],\"flag\":null,\"renamed\":\"o\"},\"items\":null,\"computed\":null}"
+   }
+  },
+  {
+   "id": "construct.txt:46",
+   "json": "{\"computed\":{\"name\":\"A B\"}}",
+   "type": "recorder.json.Holder",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"inner\":{\"zeta\":\"z\",\"alpha\":\"a\",\"count\":7,\"boxed\":5,\"tags\":[\"t\"],\"flag\":null,\"renamed\":\"o\"},\"items\":[],\"computed\":{\"name\":\"A B\",\"slug\":\"a-b\",\"size\":0,\"kind\":\"computed\",\"log\":[\"ctor\",\"setName\"]}}"
+   }
+  },
+  {
+   "id": "construct.txt:47",
+   "json": "{\"computed\":null}",
+   "type": "recorder.json.Holder",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"inner\":{\"zeta\":\"z\",\"alpha\":\"a\",\"count\":7,\"boxed\":5,\"tags\":[\"t\"],\"flag\":null,\"renamed\":\"o\"},\"items\":[],\"computed\":null}"
+   }
+  }
+ ],
+ "recorded": {
+  "boot": "3.5.16",
+  "jackson": "2.21.4",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "default",
+  "profiles": "",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "6.2.19",
+  "timezone": "UTC",
+  "validator": "8.0.3.Final"
+ }
+}

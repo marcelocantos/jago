@@ -1,0 +1,6 @@
+# Jackson settings rt/json refuses by name: the witness records the feature
+# as on, and json.NewMapper stops with its name. Boot 3 only: Jackson 3 has
+# no such feature and Boot 4 does not start with the property.
+@@ profiles=jackson-zone
+= recorder.json.Scalars
+{}

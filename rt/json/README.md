@@ -101,6 +101,54 @@ the witness); indentation; the reader's limits. The parser is a port of
 Jackson's UTF-8 parser: the same tokens, the same errors at the same
 positions.
 
+## Beans are constructed by the translated constructor
+
+Jackson builds a bean by calling its constructor (its default
+constructor, or a creator with properties: a constructor, a record's
+canonical constructor, a factory), so the field initialisers and the code
+of the constructor run before any property is set, and what a read
+leaves in a property the input does not name is what they put there.
+Reading `{}` into a class whose fields are initialised (`alpha = "a"`,
+`tags = new ArrayList<>(...)`) and writing it back writes those values.
+
+The witness records that a default constructor exists and nothing of
+what it does, so a bean is built **only through a constructor function
+the generator supplies at registration**: `witness.BeanAccessors.New`
+for a default constructor (the translated constructor, field
+initialisers included) and `Creators` for a creator with properties. A
+bean type registered without one is unreadable, by name (`no accessor
+for the default constructor` or `for creator …`, naming the class, and
+any type that contains it is unreadable too); it can still be written.
+The test helper makes the same rule: `jsontest.Bean(construct, extra)`
+takes the constructor and invents none (a nil one is no constructor);
+`jsontest.Construct` is the constructor of a class that assigns nothing
+but defaults. Recorded cases (`testdata/cases/construct.txt`, both Boot
+lines, `default` and `jackson-a`): initialisers (including a property
+the input sets to `null`), a constructor and setters that compute other
+fields, a record whose compact constructor normalises and throws, a bean
+holding beans with initialisers. `TestBeansAreConstructedByTheTranslatedConstructor`
+shows the refusal.
+
+## Writing a graph that refers to itself
+
+Jackson fails the write; this package does the same and never recurses
+without bound. A property that holds the bean it belongs to is an
+`InvalidDefinitionException` (`FAIL_ON_SELF_REFERENCES`): Spring answers
+500 with `Type definition error: [simple type, class …]` (the type of the
+property). A longer cycle, a map that holds itself, or a finite graph
+deeper than `StreamWriteConstraints.getMaxNestingDepth()` (1000 on
+Jackson 2, 500 on Jackson 3, the same number as the read limit) fails at
+that depth with `Document nesting depth (n) exceeds the maximum allowed
+(m, from `StreamWriteConstraints.getMaxNestingDepth()`)`, which Spring
+reports as `Could not write JSON: …`. What the generator had written when
+it failed, with every open object closed, is `WriteError.Partial`: when
+that is more than Tomcat's 8192-byte buffer the response is already
+committed, so rt/web sends a 200 with that text (and, for a definition
+error, Boot's error body appended and the connection dropped); otherwise
+Boot's error response. Recorded in rt/web's `rvjson` profile on both
+lines, with the boundary (the size of the partial output) pinned to the
+byte.
+
 ## What fails loudly
 
 A mapper setting this package does not implement is an error from
@@ -157,7 +205,7 @@ per member the dump names.
     Beans: map[string]*witness.BeanAccessors{
         "com.acme.OwnerDto": {
             GoType: reflect.TypeOf((*OwnerDto)(nil)),
-            New:    func() any { return newOwnerDto() },        // the default constructor
+            New:    func() any { return newOwnerDto() },        // the translated default constructor, initialisers and all; required to read the type
             Getters: map[string]func(any) any{
                 "method:getFirstName": func(o any) any { return o.(*OwnerDto).getFirstName() },
                 "field:id":            func(o any) any { return o.(*OwnerDto).id },
@@ -175,7 +223,8 @@ per member the dump names.
 }
 ```
 
-A member's key is `Member.Key()` of the dump's member: `method:<name>`,
+`New` (and the creators) are not optional for a type that is read: a
+bean type without one is refused on read by name (above). A member's key is `Member.Key()` of the dump's member: `method:<name>`,
 `field:<name>`, `constructor:(<raw parameter types>)`,
 `static:<name>(<types>)`. `Build` reports a member it needs and does
 not find (`no accessor …`), so the generator emits exactly the closures

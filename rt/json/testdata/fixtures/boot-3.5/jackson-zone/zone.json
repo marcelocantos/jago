@@ -1,0 +1,28 @@
+{
+ "cases": [
+  {
+   "id": "zone.txt:6",
+   "json": "{}",
+   "type": "recorder.json.Scalars",
+   "read": {
+    "ok": true
+   },
+   "write": {
+    "ok": true,
+    "text": "{\"str\":null,\"intVal\":0,\"longVal\":0,\"doubleVal\":0.0,\"floatVal\":0.0,\"boolVal\":false,\"shortVal\":0,\"byteVal\":0,\"charVal\":\"\\u0000\",\"intBox\":null,\"longBox\":null,\"doubleBox\":null,\"floatBox\":null,\"boolBox\":null,\"shortBox\":null,\"byteBox\":null,\"charBox\":null,\"decimal\":null,\"bigInt\":null}"
+   }
+  }
+ ],
+ "recorded": {
+  "boot": "3.5.16",
+  "jackson": "2.21.4",
+  "java": "21.0.13.1",
+  "locale": "en_US",
+  "profile": "jackson-zone",
+  "profiles": "jackson-zone",
+  "recorder": "rt/web/testdata/recorder, driven by rt/web/internal/record",
+  "spring": "6.2.19",
+  "timezone": "UTC",
+  "validator": "8.0.3.Final"
+ }
+}

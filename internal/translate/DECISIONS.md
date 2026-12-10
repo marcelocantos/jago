@@ -582,3 +582,20 @@ amended by D27.
   the other collection classes the runtime models are treated as
   element-store.
 - **Reversal.** Low.
+
+## D31. Floating-point formatting: upper-case words, widened floats, `%a` (F9)
+
+- **Question.** `%E` and `%G` printed `NaN` and `Infinity`; `%a` threw
+  `UnknownFormatConversionException`; a `Float` argument was formatted
+  from its shortest digits (`%.10f` of `0.1f` gave `0.1000000000`).
+- **Choice.** `%E`, `%G` and `%A` print `NAN` and `INFINITY` (with the
+  sign flags as for the lower-case ones); `%a` and `%A` are implemented
+  as `Formatter.hexDouble` is (half-even rounding of the significand to
+  the precision, a precision of 0 meaning 1, subnormals normalised,
+  `Double.toHexString` for none or 13 or more digits, the JDK's width
+  and zero-padding arithmetic, `(` and `,` rejected); a `Float` is
+  widened to double, as `Formatter` does (`0.1000000015`).
+- **Evidence.** Measured: cases `format_special_values` and
+  `format_hex_float` (about 600 formatted values, including the carry
+  into the exponent and the subnormals).
+- **Reversal.** Low.

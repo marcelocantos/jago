@@ -121,7 +121,7 @@ func StringFormat(format string, args []any) string {
 			i++
 		}
 		sp.text = format[start:i]
-		if strings.IndexByte("dxXofeEgGsScCbBhHtT%n", sp.conv) < 0 {
+		if strings.IndexByte("dxXofeEgGaAsScCbBhHtT%n", sp.conv) < 0 {
 			panic(newFormatError(unknownFormatConversionClass, "Conversion = '"+string(sp.conv)+"'"))
 		}
 		sp.check()
@@ -235,6 +235,9 @@ func (sp *spec) check() {
 		bad("#")
 		numeric()
 	case 'f':
+		numeric()
+	case 'a', 'A':
+		bad("(,")
 		numeric()
 	case 't', 'T':
 		noPrecision()
@@ -381,6 +384,113 @@ func (sp *spec) justify(s string) string {
 	return pad + s
 }
 
+// hexFloat is %a and %A: Formatter's HEXADECIMAL_FLOAT. The significand
+// is rounded half-even to the precision (a precision of 0 is 1, and
+// none or 13 or more is Double.toHexString's digits, padded with zeros
+// to the precision); a subnormal is normalised first, as the JDK does.
+func (sp *spec) hexFloat(d float64) string {
+	upper := sp.conv == 'A'
+	nan, inf := "NaN", "Infinity"
+	if upper {
+		nan, inf = "NAN", "INFINITY"
+	}
+	if d != d {
+		return sp.justify(nan)
+	}
+	neg := math.Signbit(d)
+	abs := math.Abs(d)
+	lead := ""
+	switch {
+	case neg && sp.has('('):
+		lead = "("
+	case neg:
+		lead = "-"
+	case sp.has('+'):
+		lead = "+"
+	case sp.has(' '):
+		lead = " "
+	}
+	trail := ""
+	if neg && sp.has('(') {
+		trail = ")"
+	}
+	if math.IsInf(abs, 0) {
+		return sp.justify(lead + inf + trail)
+	}
+	prec := sp.prec
+	switch {
+	case prec == -1:
+		prec = 0
+	case prec == 0:
+		prec = 1
+	}
+	s := hexDouble(abs, prec)
+	var b strings.Builder
+	b.WriteString(lead)
+	if upper {
+		b.WriteString("0X")
+	} else {
+		b.WriteString("0x")
+	}
+	if sp.has('0') {
+		leading := 2
+		if sp.has(' ') || sp.has('+') || neg {
+			leading = 3
+		}
+		b.WriteString(strings.Repeat("0", max(0, sp.width-len(s)-leading)))
+	}
+	i := strings.IndexByte(s, 'p')
+	mant, exp := s[:i], s[i+1:]
+	if prec != 0 {
+		if dot := strings.IndexByte(mant, '.'); dot >= 0 {
+			if n := prec - (len(mant) - dot - 1); n > 0 {
+				mant += strings.Repeat("0", n)
+			}
+		}
+	}
+	if upper {
+		mant = strings.ToUpper(mant)
+		b.WriteString(mant + "P" + exp)
+	} else {
+		b.WriteString(mant + "p" + exp)
+	}
+	b.WriteString(trail)
+	return sp.justify(b.String())
+}
+
+// hexDouble is Formatter.hexDouble: the text of a non-negative finite
+// double after "0x", rounded to prec hexadecimal digits when prec is
+// from 1 to 12.
+func hexDouble(d float64, prec int) string {
+	if d == 0 || prec == 0 || prec >= 13 {
+		return DoubleToHexString(d)[2:]
+	}
+	bits := math.Float64bits(d)
+	scaled := 0
+	if bits>>52 == 0 {
+		// Subnormal: normalise (by 2^54, as the JDK does).
+		bits = math.Float64bits(d * (1 << 54))
+		scaled = 54
+	}
+	shift := uint(52 - 4*prec)
+	keep := (bits & 0x7fffffffffffffff) >> shift
+	rounding := bits & (1<<shift - 1)
+	leastZero := keep&1 == 0
+	round := rounding&(1<<(shift-1)) != 0
+	sticky := shift > 1 && rounding&^(1<<(shift-1)) != 0
+	if (leastZero && round && sticky) || (!leastZero && round) {
+		keep++
+	}
+	exp := int(keep>>(4*uint(prec))) - 1023 - scaled
+	frac := keep & (1<<(4*uint(prec)) - 1)
+	h := strconv.FormatUint(frac, 16)
+	digits := strings.TrimRight(strings.Repeat("0", prec-len(h))+h, "0")
+	if digits == "" {
+		digits = "0"
+	}
+	return "1." + digits + "p" + strconv.Itoa(exp)
+}
+
 // number lays out a magnitude with its sign, grouping and zero
 // padding.
 func (sp *spec) number(neg bool, mag string, group bool) string {
@@ -479,6 +589,12 @@ func (sp *spec) format(arg any) string {
 			}
 		}
 		return sp.caseOf(sp.justify(s))
+	case 'a', 'A':
+		d, ok := formatFloat(arg)
+		if !ok {
+			panic(sp.mismatch(arg))
+		}
+		return sp.hexFloat(d)
 	case 'f', 'e', 'E', 'g', 'G':
 		if bd, ok := arg.(*BigDecimal); ok && sp.conv == 'f' {
 			prec := sp.prec
@@ -492,20 +608,26 @@ func (sp *spec) format(arg any) string {
 		if !ok {
 			panic(sp.mismatch(arg))
 		}
+		// The upper-case conversions (%E, %G, %A) print the words in
+		// upper case too.
+		nan, inf := "NaN", "Infinity"
+		if sp.conv == 'E' || sp.conv == 'G' || sp.conv == 'A' {
+			nan, inf = "NAN", "INFINITY"
+		}
 		switch {
 		case d != d:
-			return sp.justify("NaN")
+			return sp.justify(nan)
 		case math.IsInf(d, 0):
-			s := "Infinity"
+			s := inf
 			switch {
 			case d < 0 && sp.has('('):
-				s = "(Infinity)"
+				s = "(" + inf + ")"
 			case d < 0:
-				s = "-Infinity"
+				s = "-" + inf
 			case sp.has('+'):
-				s = "+Infinity"
+				s = "+" + inf
 			case sp.has(' '):
-				s = " Infinity"
+				s = " " + inf
 			}
 			return sp.justify(s)
 		}
@@ -729,9 +851,9 @@ func formatFloat(v any) (float64, bool) {
 	case *float64:
 		return *x, true
 	case *float32:
-		// Float.toString digits, not the widened double's.
-		f, err := strconv.ParseFloat(strconv.FormatFloat(float64(*x), 'e', -1, 32), 64)
-		return f, err == nil
+		// Formatter widens a Float to double: %.10f of 0.1f is
+		// 0.1000000015, not 0.1000000000.
+		return float64(*x), true
 	}
 	return 0, false
 }

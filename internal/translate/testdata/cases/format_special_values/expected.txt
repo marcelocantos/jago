@@ -1,0 +1,34 @@
+%f => [NaN] [Infinity] [-Infinity]
+%e => [NaN] [Infinity] [-Infinity]
+%E => [NAN] [INFINITY] [-INFINITY]
+%g => [NaN] [Infinity] [-Infinity]
+%G => [NAN] [INFINITY] [-INFINITY]
+%a => [NaN] [Infinity] [-Infinity]
+%A => [NAN] [INFINITY] [-INFINITY]
+%10f => [       NaN] [  Infinity] [ -Infinity]
+%-10E| => [NAN       |] [INFINITY  |] [-INFINITY |]
+%10G => [       NAN] [  INFINITY] [ -INFINITY]
+%+f => [NaN] [+Infinity] [-Infinity]
+%+E => [NAN] [+INFINITY] [-INFINITY]
+% e => [NaN] [ Infinity] [-Infinity]
+% G => [NAN] [ INFINITY] [-INFINITY]
+%(f => [NaN] [Infinity] [(Infinity)]
+%(E => [NAN] [INFINITY] [(INFINITY)]
+%(G => [NAN] [INFINITY] [(INFINITY)]
+%010f => [       NaN] [  Infinity] [ -Infinity]
+%010E => [       NAN] [  INFINITY] [ -INFINITY]
+%,f => [NaN] [Infinity] [-Infinity]
+%.2f => [NaN] [Infinity] [-Infinity]
+%.3E => [NAN] [INFINITY] [-INFINITY]
+%.0G => [NAN] [INFINITY] [-INFINITY]
+%S => [NAN] [INFINITY] [-INFINITY]
+%s => [NaN] [Infinity] [-Infinity]
+%10s => [       NaN] [  Infinity] [ -Infinity]
+%.2s => [Na] [In] [-I]
+NAN NAN NaN NaN NaN
+INFINITY INFINITY Infinity Infinity Infinity
+-INFINITY -INFINITY -Infinity -Infinity -Infinity
+0.1000000015 1.000000014901e-01 0.100000001490 0.100000 1.000000e-01 0.100000 0.1
+3.2999999523 3.299999952316e+00 3.29999995232 3.300000 3.300000e+00 3.30000 3.3
+NAN|INFINITY|   -INFINITY|NAN         |
+1.500000E+300 1.500000e-300 0.00000 1.23457e+08

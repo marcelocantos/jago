@@ -5,6 +5,7 @@ package java
 
 import (
 	"cmp"
+	"fmt"
 	"reflect"
 	"slices"
 	"sort"
@@ -391,35 +392,151 @@ func ArraysHashCodeOf[T any](a []T, conv func(T) any) int32 {
 	return h
 }
 
-// CollectionToArray is Collection.toArray(T[]) and Stream.toArray: a
-// new array of element type E holding the elements.
+// CollectionToArray is Stream.toArray with the elements already
+// drained: a new array of element type E holding them.
 func CollectionToArray[S ~[]E, E any](elems []any) S {
 	out := make(S, len(elems))
 	for i, e := range elems {
-		out[i] = As[E](e)
+		out[i] = storeElem[E](e, false)
 	}
 	return out
 }
 
-// CollectionToArrayInto is Collection.toArray(T[]): the given array is
+// storeElem converts an element for storing into an array of element
+// type E. A value of another type is the ArrayStoreException the JVM
+// throws on the store: with the message of a System.arraycopy
+// (arrayCopy set: ArrayList.toArray and the like) or the stored
+// value's class name (a plain loop's store).
+func storeElem[E any](e any, arrayCopy bool) E {
+	if e == nil {
+		return As[E](nil)
+	}
+	if r, ok := e.(E); ok {
+		return r
+	}
+	rt := reflect.TypeFor[E]()
+	if rt.Kind() == reflect.Pointer && rt.Elem().Kind() == reflect.Struct {
+		if m := reflect.ValueOf(e).MethodByName("As_" + rt.Elem().Name()); m.IsValid() && m.Type().NumIn() == 0 && m.Type().NumOut() == 1 {
+			if r, ok := m.Call(nil)[0].Interface().(E); ok {
+				return r
+			}
+		}
+	}
+	if arrayCopy {
+		panic(New1((*ArrayStoreException).InitM, "arraycopy: element type mismatch: can not cast one of the elements of java.lang.Object[] to the type of the destination array, "+classOfGoType(rt).name))
+	}
+	panic(New1((*ArrayStoreException).InitM, GetClass(e).name))
+}
+
+// arrayCopyStore reports whether the JDK's toArray(T[]) of collection
+// c, holding n elements, copies with System.arraycopy (whose
+// ArrayStoreException has its own message) and not an element-by-
+// element store: ArrayList and its sub-lists, ArrayDeque, and the
+// immutable lists of more than two elements.
+func arrayCopyStore(c Collection, n int) bool {
+	switch v := c.(type) {
+	case *ArrayList, *ArrayDeque, *subList:
+		return true
+	case *ImmutableList:
+		return n > 2
+	case *unmodifiableCollection:
+		return arrayCopyStore(v.Collection, n)
+	}
+	return false
+}
+
+// CollectionToArrayFrom is Collection.toArray(T[]): the given array is
 // filled and returned when it is long enough, with a null after the
 // last element when it is longer; otherwise a new array of the same
-// type is returned.
-func CollectionToArrayInto[S ~[]E, E any](elems []any, into S) S {
+// type is returned. A null array is a NullPointerException, an
+// element of another type an ArrayStoreException.
+func CollectionToArrayFrom[S ~[]E, E any](c Collection, into S) S {
 	if into == nil {
-		panic(NewNullPointerException(NullString))
+		panic(NewNullPointerException("Cannot read the array length because \"a\" is null"))
 	}
+	elems := c.ToArray()
+	copying := arrayCopyStore(c, len(elems))
+	out := into
 	if len(into) < len(elems) {
-		return CollectionToArray[S](elems)
+		out = make(S, len(elems))
 	}
 	for i, e := range elems {
-		into[i] = As[E](e)
+		out[i] = storeElem[E](e, copying)
 	}
-	if len(into) > len(elems) {
-		var zero E
-		into[len(elems)] = zero
+	if len(out) > len(elems) {
+		out[len(elems)] = As[E](nil)
 	}
-	return into
+	return out
+}
+
+// CollectionToArrayInto is CollectionToArrayFrom for the elements
+// alone, kept for code generated before the collection was passed.
+func CollectionToArrayInto[S ~[]E, E any](elems []any, into S) S {
+	return CollectionToArrayFrom[S](immutableList(elems, immutableListClass), into)
+}
+
+// generated calls an array generator (the IntFunction of toArray) and
+// returns the array it made as the Go slice type S; a generator that
+// is null is the NullPointerException of the call on it.
+func generated[S ~[]E, E any](gen IntFunction, n int32) S {
+	if gen == nil {
+		panic(NewNullPointerException("Cannot invoke \"java.util.function.IntFunction.apply(int)\" because \"generator\" is null"))
+	}
+	arr := gen(n)
+	switch v := arr.(type) {
+	case nil:
+		return nil
+	case S:
+		return v
+	}
+	// An array of another element type: the store of the first element
+	// is the ArrayStoreException on the JVM.
+	return nil
+}
+
+// CollectionToArrayGen is Collection.toArray(IntFunction): the
+// generator is called once, with 0, and the array it makes is filled
+// as toArray(T[]) does.
+func CollectionToArrayGen[S ~[]E, E any](c Collection, gen IntFunction) S {
+	return CollectionToArrayFrom[S](c, generated[S](gen, 0))
+}
+
+// StreamToArrayGen is Stream.toArray(IntFunction). A pipeline whose
+// size is known calls the generator before any element is pulled, with
+// that size, and the array it makes must have exactly that length; one
+// whose size is not known is drained first.
+func StreamToArrayGen[S ~[]E, E any](s *Stream, gen IntFunction) S {
+	s.use()
+	if s.size >= 0 {
+		out := generated[S](gen, int32(s.size))
+		if int64(len(out)) != s.size {
+			panic(NewIllegalStateException(fmt.Sprintf("Begin size %d is not equal to fixed size %d", s.size, len(out))))
+		}
+		for i := range out {
+			v, ok := s.next()
+			if !ok {
+				break
+			}
+			out[i] = storeElem[E](v, false)
+		}
+		return out
+	}
+	var elems []any
+	for {
+		v, ok := s.next()
+		if !ok {
+			break
+		}
+		elems = append(elems, v)
+	}
+	out := generated[S](gen, int32(len(elems)))
+	for i, e := range elems {
+		if i >= len(out) {
+			panic(New1((*ArrayIndexOutOfBoundsException).InitM, fmt.Sprintf("Index %d out of bounds for length %d", i, len(out))))
+		}
+		out[i] = storeElem[E](e, true)
+	}
+	return out
 }
 
 // Closeable is java.lang.AutoCloseable and java.io.Closeable.

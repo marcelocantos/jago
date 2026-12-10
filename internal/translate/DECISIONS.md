@@ -550,3 +550,35 @@ amended by D27.
   the cases above, under `testdata/refusals/shell_probe_reviewer`
   (diagnostics checked, and the emitted Go built with `CheckBuild`).
 - **Reversal.** Low.
+
+## D30. `toArray` follows the JDK's three implementations (F5, F8)
+
+- **Question.** `Collection.toArray(T[])` wrote Go's zero value after the
+  last element (`""` for a String array, where the JVM writes null);
+  `toArray(IntFunction)` on a collection and on a stream never called
+  the generator, so a generator with a side effect, or null, was
+  silently ignored; an element of the wrong type was a
+  `ClassCastException` where the JVM throws `ArrayStoreException`, and
+  with one of two messages.
+- **Choice.** `CollectionToArrayFrom` writes the typed null; throws
+  the NPE `Cannot read the array length because "a" is null`; stores
+  with `ArrayStoreException` carrying the `System.arraycopy` message for
+  `ArrayList`, its sub-lists, `ArrayDeque` and an immutable list of
+  more than two elements, and the stored value's class name for the
+  rest (that is what the JDK's loops do). `CollectionToArrayGen` calls
+  the generator once with 0, as the default method does.
+  `StreamToArrayGen` calls it once: before any element is pulled and
+  with the exact size when the pipeline's size is known (which is when
+  the JDK builds a fixed-size node, and then checks the array's length:
+  `IllegalStateException: Begin size n is not equal to fixed size m`),
+  after the stream is drained otherwise. A null generator is the JDK's
+  NPE naming `generator`.
+- **Why.** Each message and order was read off the JVM in the case
+  `toarray_fidelity`; the choice of arraycopy or element store per
+  collection class is from the JDK 21 sources of those classes.
+- **Residue.** A generator that returns an array of another element
+  type than the call's static type is not reproduced (the Go slice type
+  is the static one). `Collections.unmodifiable*` delegate their style;
+  the other collection classes the runtime models are treated as
+  element-store.
+- **Reversal.** Low.

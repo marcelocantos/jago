@@ -209,7 +209,7 @@ types:
       "collect(Ljava/util/stream/Collector;)Ljava/lang/Object;": {go: Collect}
       "toList()Ljava/util/List;": {go: ToList}
       "toArray()[Ljava/lang/Object;": {go: ToArray}
-      "toArray(Ljava/util/function/IntFunction;)[Ljava/lang/Object;": {go: "java.CollectionToArray[$R]($recv.ToArray())"}
+      "toArray(Ljava/util/function/IntFunction;)[Ljava/lang/Object;": {go: "java.StreamToArrayGen[$R]($recv, $0)"}
       "reduce(Ljava/lang/Object;Ljava/util/function/BinaryOperator;)Ljava/lang/Object;": {go: Reduce}
       "reduce(Ljava/util/function/BinaryOperator;)Ljava/util/Optional;": {go: ReduceOptional}
       "count()J": {go: Count}

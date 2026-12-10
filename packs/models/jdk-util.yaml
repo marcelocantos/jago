@@ -58,8 +58,8 @@ types:
       "stream()Ljava/util/stream/Stream;": {go: Stream}
       "forEach(Ljava/util/function/Consumer;)V": {go: ForEach}
       "toArray()[Ljava/lang/Object;": {go: ToArray}
-      "toArray([Ljava/lang/Object;)[Ljava/lang/Object;": {go: "java.CollectionToArrayInto[$R]($recv.ToArray(), $0raw)"}
-      "toArray(Ljava/util/function/IntFunction;)[Ljava/lang/Object;": {go: "java.CollectionToArray[$R]($recv.ToArray())"}
+      "toArray([Ljava/lang/Object;)[Ljava/lang/Object;": {go: "java.CollectionToArrayFrom[$R]($recv, $0raw)"}
+      "toArray(Ljava/util/function/IntFunction;)[Ljava/lang/Object;": {go: "java.CollectionToArrayGen[$R]($recv, $0)"}
       "equals(Ljava/lang/Object;)Z": {go: Equals}
       "hashCode()I": {go: HashCode}
       "toString()Ljava/lang/String;": {go: ToString}

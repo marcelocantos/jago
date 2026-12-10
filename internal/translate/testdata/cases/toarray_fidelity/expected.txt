@@ -1,0 +1,40 @@
+true [a, b, null, x3] true x3
+true [1, 2, null, 7, 7]
+true [thing, null, thing]
+true 6
+true 3 [a, b, c]
+2 [d, e]
+[null, null, null]
+[a, null, null]
+[1, null, z]
+null-array: NullPointerException Cannot read the array length because "a" is null
+[p, q] calls=1 sum=0
+[p, q, r] calls=2 sum=0
+[r, s, t] calls=1 sum=3
+[gen2, a, b]
+[a, b, c, gen2]
+[gen3, a, b, c]
+[0, 1, 2]
+[1, 2]
+[]
+gen-null-collection: NullPointerException Cannot invoke "java.util.function.IntFunction.apply(int)" because "generator" is null
+gen-null-stream: NullPointerException Cannot invoke "java.util.function.IntFunction.apply(int)" because "generator" is null
+gen-null-arraylist: NullPointerException Cannot invoke "java.util.function.IntFunction.apply(int)" because "generator" is null
+gen-returns-null: NullPointerException Cannot read the array length because "a" is null
+gen-short-stream: IllegalStateException Begin size 2 is not equal to fixed size 1
+[a, b]
+gen-wrong-type: ArrayStoreException java.lang.String
+ase-arraylist: ArrayStoreException arraycopy: element type mismatch: can not cast one of the elements of java.lang.Object[] to the type of the destination array, java.lang.String
+ase-arraylist-fit: ArrayStoreException arraycopy: element type mismatch: can not cast one of the elements of java.lang.Object[] to the type of the destination array, java.lang.String
+ase-arraylist-big: ArrayStoreException arraycopy: element type mismatch: can not cast one of the elements of java.lang.Object[] to the type of the destination array, java.lang.String
+ase-linkedlist: ArrayStoreException java.lang.Integer
+ase-hashset: ArrayStoreException java.lang.Integer
+ase-thing: ArrayStoreException arraycopy: element type mismatch: can not cast one of the elements of java.lang.Object[] to the type of the destination array, java.lang.String
+ase-immutable3: ArrayStoreException arraycopy: element type mismatch: can not cast one of the elements of java.lang.Object[] to the type of the destination array, java.lang.String
+ase-immutable1: ArrayStoreException java.lang.Integer
+ase-immutable2: ArrayStoreException java.lang.Integer
+ase-stream: ArrayStoreException java.lang.Integer
+ase-stream-gen: ArrayStoreException arraycopy: element type mismatch: can not cast one of the elements of java.lang.Object[] to the type of the destination array, java.lang.String
+ase-stream-sized: ArrayStoreException java.lang.Integer
+ase-stream-unsized: ArrayStoreException arraycopy: element type mismatch: can not cast one of the elements of java.lang.Object[] to the type of the destination array, java.lang.String
+ase-integer-array: ArrayStoreException arraycopy: element type mismatch: can not cast one of the elements of java.lang.Object[] to the type of the destination array, java.lang.Integer

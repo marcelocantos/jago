@@ -282,6 +282,35 @@ supertype on the class path that declares them, and the closure
 analysis, which had the same gap for framework members inherited by
 application types, got the same fix.
 
+**After rounds 8 and 9 (`docs/reviews/T4-review-round8.md`,
+`T4-review-round9.md`):** round 8 found a long or double dynamic
+constant loaded with `ldc2_w` in no list; fixed. Round 9 confirmed
+that and found five more, all fixed, and the fixes are deliberately
+broader than the seeds:
+
+- A multi-release dependency jar: the JVM runs the body under
+  `META-INF/versions/N` for the highest N its version allows. The
+  sweep does not know the runtime's version, so it reads **every**
+  version as well as the unversioned body. This over-reports for a
+  runtime older than a version directory (round 9's `FutureOnly` under
+  `versions/25` is now swept, where JDK 21 would fail to load it).
+- Two entries of one name in one jar: the JDK loads the last. Both
+  bodies are read.
+- Each such extra body is a *variant* of the class; a site in one
+  names the variant. The model and the closure analysis still use one
+  body per class (the unversioned one, or the last duplicate), which
+  is a limit of those, not of the sweep.
+- A class named only by a string a bootstrap method receives is kept,
+  like one named by a string an instruction loads: every string
+  constant in the pool is read, not only those behind an `ldc`.
+- A framework type named only as the type of a dynamic constant, or
+  in a method type handed to a bootstrap: every descriptor in the
+  constant pool is read, whichever instruction uses it.
+
+The versioned copies of a Boot archive's own `BOOT-INF/classes` are
+not read: the review measured that Boot's launcher does not load them
+either.
+
 **Entry points the primitives list does not classify, by name**
 (round 3 and round 4 judged these disclosed limits; each now appears
 in `jdk_members` as open unless a model entry covers it): other `java.lang.Class` methods

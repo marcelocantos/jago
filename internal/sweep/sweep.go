@@ -67,9 +67,15 @@ type Where struct {
 	Member string `json:"member,omitempty"` // name+descriptor; empty for class-level
 	Line   int    `json:"line,omitempty"`
 	PC     int    `json:"pc,omitempty"`
+	// Variant is set when the site is in another body of the class
+	// that a JVM may load in place of the usual one (a multi-release
+	// version, a duplicate entry); it says which.
+	Variant string `json:"variant,omitempty"`
 }
 
-func (w Where) key() string { return fmt.Sprintf("%s\x00%s\x00%08d", w.Class, w.Member, w.PC) }
+func (w Where) key() string {
+	return fmt.Sprintf("%s\x00%s\x00%08d\x00%s", w.Class, w.Member, w.PC, w.Variant)
+}
 
 // Primitive is one call to a JVM dynamic primitive in kept code.
 type Primitive struct {
@@ -179,9 +185,9 @@ func Run(app *appjar.App, cat *packs.Catalog, model *packs.Model) *Report {
 		typeBy[name][from] = true
 	}
 
-	for _, name := range s.keptNames() {
-		e := app.Classes[name]
-		c := e.Class
+	// sweepBody reads one body of a kept class. variant is empty for
+	// the body in app.Classes.
+	sweepBody := func(name, origin string, c *classfile.Class, variant string) {
 		noteType(name, c.Super, "supertype")
 		for _, i := range c.Interfaces {
 			noteType(name, i, "supertype")
@@ -192,6 +198,15 @@ func Run(app *appjar.App, cat *packs.Catalog, model *packs.Model) *Report {
 		s.noteAnnotations(name, c.Annotations, noteType)
 		for _, k := range c.ConstantClasses() {
 			noteType(name, k, "constant")
+		}
+		// Every descriptor in the constant pool, whichever instruction
+		// or bootstrap method uses it: the type of a dynamic constant
+		// and a method type handed to a bootstrap are resolved by the
+		// JVM like the descriptor of a call.
+		for _, d := range c.ConstantDescriptors() {
+			for _, t := range classfile.DescriptorClasses(d) {
+				noteType(name, t, "signature")
+			}
 		}
 		for _, list := range [][]*classfile.Member{c.Fields, c.Methods} {
 			for _, m := range list {
@@ -215,7 +230,7 @@ func Run(app *appjar.App, cat *packs.Catalog, model *packs.Model) *Report {
 					continue
 				}
 				if m.Code.Err != nil {
-					rep.Skipped = append(rep.Skipped, fmt.Sprintf("%s: %s.%s%s: %v", e.Origin, name, m.Name, m.Descriptor, m.Code.Err))
+					rep.Skipped = append(rep.Skipped, fmt.Sprintf("%s: %s.%s%s: %v", origin, name, m.Name, m.Descriptor, m.Code.Err))
 					continue
 				}
 				for _, h := range m.Code.Handlers {
@@ -223,10 +238,17 @@ func Run(app *appjar.App, cat *packs.Catalog, model *packs.Model) *Report {
 				}
 				for i := range m.Code.Refs {
 					r := &m.Code.Refs[i]
-					w := Where{Class: name, Member: m.Name + m.Descriptor, Line: r.Line, PC: r.PC}
+					w := Where{Class: name, Member: m.Name + m.Descriptor, Line: r.Line, PC: r.PC, Variant: variant}
 					s.sweepRef(c, r, w, prims, knownBoot, rep, members, func(t, use string) { noteType(name, t, use) })
 				}
 			}
+		}
+	}
+	for _, name := range s.keptNames() {
+		e := app.Classes[name]
+		sweepBody(name, e.Origin, e.Class, "")
+		for _, v := range app.Variants[name] {
+			sweepBody(name, e.Origin, v.Class, v.Label)
 		}
 		// A kept class that is itself a class loader defines classes.
 		if s.hasSuper(name, "java/lang/ClassLoader") {
@@ -319,6 +341,10 @@ func (s *sweeper) sweepRef(c *classfile.Class, r *classfile.Ref, w Where, prims 
 			seen := map[int]bool{}
 			for q := []classfile.Dynamic{k}; len(q) > 0; q = q[1:] {
 				d := q[0]
+				// The constant's own type is resolved when it links.
+				for _, t := range classfile.DescriptorClasses(d.Descriptor) {
+					noteType(t, "signature")
+				}
 				if d.Bootstrap >= len(c.Bootstrap) || seen[d.Bootstrap] {
 					continue
 				}
@@ -333,6 +359,12 @@ func (s *sweeper) sweepRef(c *classfile.Class, r *classfile.Ref, w Where, prims 
 						s.memberRef(x.Ref, w, members, noteType, nil)
 					case classfile.Dynamic:
 						q = append(q, x)
+					case classfile.MethodType:
+						for _, t := range classfile.DescriptorClasses(x.Descriptor) {
+							noteType(t, "signature")
+						}
+					case classfile.ClassConst:
+						noteType(x.Name, "constant")
 					}
 				}
 			}
@@ -817,21 +849,28 @@ func (s *sweeper) closeKept() {
 	for len(work) > 0 {
 		name := work[len(work)-1]
 		work = work[:len(work)-1]
-		refs := classRefs(s.app.Classes[name].Class)
+		// Every body a JVM may load for this class counts.
+		bodies := []*classfile.Class{s.app.Classes[name].Class}
+		for _, v := range s.app.Variants[name] {
+			bodies = append(bodies, v.Class)
+		}
+		var refs []string
+		for _, body := range bodies {
+			refs = append(refs, classRefs(body)...)
+		}
+		named := len(refs)
 		// A string constant that is the name of a dependency class
 		// outside every framework may be how that class is brought in
-		// (an import selector returns names). It is kept.
-		for _, m := range s.app.Classes[name].Class.Methods {
-			if m.Code == nil {
-				continue
-			}
-			for i := range m.Code.Refs {
-				if str, ok := m.Code.Refs[i].Const.(string); ok && strings.Contains(str, ".") && !strings.ContainsAny(str, " /") {
+		// (an import selector returns names; a bootstrap method is
+		// handed a name and loads it). It is kept, whether an
+		// instruction loads the string or a bootstrap receives it.
+		for _, body := range bodies {
+			for _, str := range body.ConstantStrings() {
+				if strings.Contains(str, ".") && !strings.ContainsAny(str, " /") {
 					refs = append(refs, strings.ReplaceAll(str, ".", "/"))
 				}
 			}
 		}
-		named := len(classRefs(s.app.Classes[name].Class))
 		for i, ref := range refs {
 			if i >= named {
 				// By name only: never report it as missing.
@@ -995,6 +1034,9 @@ func (s *sweeper) summarise(rep *Report) {
 func classRefs(c *classfile.Class) []string {
 	out := append([]string{c.Super}, c.Interfaces...)
 	out = append(out, c.ConstantClasses()...)
+	for _, d := range c.ConstantDescriptors() {
+		out = append(out, classfile.DescriptorClasses(d)...)
+	}
 	out = append(out, classfile.DescriptorClasses(c.Signature)...)
 	out = append(out, annotationClasses(c.Annotations)...)
 	for _, list := range [][]*classfile.Member{c.Fields, c.Methods} {

@@ -71,62 +71,70 @@ func (p *craftPool) dynamic(bootstrap int, name, desc string) int {
 	return p.add("d:"+name+desc, 17, be2(bootstrap), be2(p.nameAndType(name, desc)))
 }
 
-func wideClass() []byte {
-	p := &craftPool{index: map[string]int{}}
-	this := p.class("craft/Wide")
+func (p *craftPool) str(v string) int {
+	return p.add("s:"+v, 8, be2(p.utf8(v)))
+}
+
+func (p *craftPool) methodType(desc string) int {
+	return p.add("t:"+desc, 16, be2(p.utf8(desc)))
+}
+
+// condy is one dynamic constant of a crafted class: a static method
+// named name loads it and returns it. bootstrap and args are
+// constant-pool indexes.
+type condy struct {
+	name, desc string
+	bootstrap  int
+	args       []int
+}
+
+// condyClass writes a class whose static methods each load one
+// dynamic constant: with ldc2_w when it is a long or a double, with
+// ldc_w otherwise.
+func condyClass(p *craftPool, this string, constants []condy) []byte {
+	thisClass := p.class(this)
 	super := p.class("java/lang/Object")
 	code := p.utf8("Code")
 	bootstraps := p.utf8("BootstrapMethods")
 
-	forName := p.handle(refInvokeStatic, "java/lang/Class", "forName", "(Ljava/lang/String;)Ljava/lang/Class;")
-	defineClass := p.handle(refInvokeVirtual, "java/lang/invoke/MethodHandles$Lookup", "defineClass", "([B)Ljava/lang/Class;")
-	nullConstant := p.handle(refInvokeStatic, "java/lang/invoke/ConstantBootstraps", "nullConstant",
-		"(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/Class;)Ljava/lang/Object;")
-
-	// Bootstrap 0: Class.forName with Lookup.defineClass as argument.
-	// Bootstrap 1: nullConstant with Class.forName as argument.
-	// Bootstrap 2: Class.forName alone.
-	table := [][]int{{forName, defineClass}, {nullConstant, forName}, {forName}}
-
 	const (
+		ldcw    = 0x13
+		ldc2w   = 0x14
 		lreturn = 0xad
 		dreturn = 0xaf
-		ldc2w   = 0x14
+		areturn = 0xb0
 	)
-	type method struct {
-		name, desc string
-		constant   int
-		ret        byte
-	}
-	methods := []method{
-		{"wideBoot", "()J", p.dynamic(0, "wideBoot", "J"), lreturn},
-		{"wideArg", "()J", p.dynamic(1, "wideArg", "J"), lreturn},
-		{"wideDouble", "()D", p.dynamic(2, "wideDouble", "D"), dreturn},
-	}
 	var body []byte
-	for _, m := range methods {
-		bc := append([]byte{ldc2w}, be2(m.constant)...)
-		bc = append(bc, m.ret)
-		attr := append(be2(2), be2(0)...) // max_stack, max_locals
+	for i, k := range constants {
+		load, ret, slots := byte(ldcw), byte(areturn), 1
+		switch k.desc {
+		case "J":
+			load, ret, slots = ldc2w, lreturn, 2
+		case "D":
+			load, ret, slots = ldc2w, dreturn, 2
+		}
+		bc := append([]byte{load}, be2(p.dynamic(i, k.name, k.desc))...)
+		bc = append(bc, ret)
+		attr := append(be2(slots), be2(0)...) // max_stack, max_locals
 		attr = append(attr, be4(len(bc))...)
 		attr = append(attr, bc...)
 		attr = append(attr, be2(0)...) // exception table
 		attr = append(attr, be2(0)...) // attributes
 		const publicStatic = 0x0009
 		body = append(body, be2(publicStatic)...)
-		body = append(body, be2(p.utf8(m.name))...)
-		body = append(body, be2(p.utf8(m.desc))...)
+		body = append(body, be2(p.utf8(k.name))...)
+		body = append(body, be2(p.utf8("()"+k.desc))...)
 		body = append(body, be2(1)...)
 		body = append(body, be2(code)...)
 		body = append(body, be4(len(attr))...)
 		body = append(body, attr...)
 	}
 
-	boot := be2(len(table))
-	for _, row := range table {
-		boot = append(boot, be2(row[0])...)
-		boot = append(boot, be2(len(row)-1)...)
-		for _, arg := range row[1:] {
+	boot := be2(len(constants))
+	for _, k := range constants {
+		boot = append(boot, be2(k.bootstrap)...)
+		boot = append(boot, be2(len(k.args))...)
+		for _, arg := range k.args {
 			boot = append(boot, be2(arg)...)
 		}
 	}
@@ -139,17 +147,34 @@ func wideClass() []byte {
 	}
 	const publicSuper = 0x0021
 	out = append(out, be2(publicSuper)...)
-	out = append(out, be2(this)...)
+	out = append(out, be2(thisClass)...)
 	out = append(out, be2(super)...)
 	out = append(out, be2(0)...) // interfaces
 	out = append(out, be2(0)...) // fields
-	out = append(out, be2(len(methods))...)
+	out = append(out, be2(len(constants))...)
 	out = append(out, body...)
 	out = append(out, be2(1)...) // class attributes
 	out = append(out, be2(bootstraps)...)
 	out = append(out, be4(len(boot))...)
 	out = append(out, boot...)
 	return out
+}
+
+const (
+	forNameDesc      = "(Ljava/lang/String;)Ljava/lang/Class;"
+	nullConstantDesc = "(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/Class;)Ljava/lang/Object;"
+)
+
+func wideClass() []byte {
+	p := &craftPool{index: map[string]int{}}
+	forName := p.handle(refInvokeStatic, "java/lang/Class", "forName", forNameDesc)
+	defineClass := p.handle(refInvokeVirtual, "java/lang/invoke/MethodHandles$Lookup", "defineClass", "([B)Ljava/lang/Class;")
+	nullConstant := p.handle(refInvokeStatic, "java/lang/invoke/ConstantBootstraps", "nullConstant", nullConstantDesc)
+	return condyClass(p, "craft/Wide", []condy{
+		{"wideBoot", "J", forName, []int{defineClass}},
+		{"wideArg", "J", nullConstant, []int{forName}},
+		{"wideDouble", "D", forName, nil},
+	})
 }
 
 // A long or double dynamic constant is loaded with ldc2_w, and its

@@ -14,6 +14,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/marcelocantos/jago/internal/classfile"
@@ -30,6 +31,22 @@ type Entry struct {
 	// modules came from (see AdoptModules); empty otherwise.
 	Module string
 	Raw    []byte // the class file as packaged
+	// Version is the multi-release version directory the class came
+	// from when its jar has no unversioned copy; 0 otherwise.
+	Version int
+}
+
+// Variant is another body of a class that a JVM may load in place of
+// the one in App.Classes: a copy under META-INF/versions of a
+// multi-release jar (which one loads depends on the runtime's
+// version), an earlier entry of the same name in the same jar (which
+// one loads depends on the loader), or the copy a later jar holds of
+// a class that an earlier jar has only in versioned form.
+type Variant struct {
+	Class *classfile.Class
+	// Label says what the variant is, for a report.
+	Label string
+	Raw   []byte
 }
 
 // App is a loaded application.
@@ -57,6 +74,10 @@ type App struct {
 	// ModuleInfo is set when the application has a module-info class,
 	// which is not loaded as a class.
 	ModuleInfo bool
+	// Variants are the alternative bodies of classes, by internal
+	// name, in the order found. Anything that must not miss code a
+	// JVM can run (the sweep) reads them as well as Classes.
+	Variants map[string][]*Variant
 	// Modules are the dependency jars adopted as the project's own
 	// modules (see AdoptModules), sorted.
 	Modules []string
@@ -72,7 +93,7 @@ type LibFile struct {
 // jar, or a directory of classes. extraJars are added to the class path
 // after the application's own entries, in the order given.
 func Load(path string, extraJars []string) (*App, error) {
-	app := &App{Classes: map[string]*Entry{}, Resources: map[string][]byte{}, LibMeta: map[string][]LibFile{}, LibResources: map[string]bool{}}
+	app := &App{Classes: map[string]*Entry{}, Resources: map[string][]byte{}, LibMeta: map[string][]LibFile{}, LibResources: map[string]bool{}, Variants: map[string][]*Variant{}}
 	info, err := os.Stat(path)
 	if err != nil {
 		return nil, err
@@ -132,11 +153,44 @@ func (app *App) loadJar(data []byte, origin string) error {
 			break
 		}
 	}
+	// A multi-release jar says so in its manifest; without the
+	// attribute the JVM ignores META-INF/versions. The versioned copies
+	// of a Boot archive's own BOOT-INF/classes are not read by Boot's
+	// launcher, so only dependency and plain jars are treated here.
+	multiRelease := false
+	for _, f := range zr.File {
+		if f.Name == "META-INF/MANIFEST.MF" {
+			b, err := readZip(f)
+			if err != nil {
+				return err
+			}
+			multiRelease = manifestMultiRelease(b)
+			break
+		}
+	}
+	type versioned struct {
+		version int
+		data    []byte
+		path    string
+	}
+	var versions []versioned
 	for _, f := range zr.File {
 		if f.FileInfo().IsDir() {
 			continue
 		}
 		name := f.Name
+		if rest, ok := strings.CutPrefix(name, versionsPrefix); ok && multiRelease && !boot {
+			dir, file, found := strings.Cut(rest, "/")
+			n, err := strconv.Atoi(dir)
+			if found && err == nil && n >= firstVersionedRelease && strings.HasSuffix(file, ".class") && !strings.HasSuffix(file, "module-info.class") {
+				b, err := readZip(f)
+				if err != nil {
+					return err
+				}
+				versions = append(versions, versioned{n, b, name})
+			}
+			continue
+		}
 		switch {
 		case boot && (strings.HasPrefix(name, "BOOT-INF/lib/") || strings.HasPrefix(name, "WEB-INF/lib/") || strings.HasPrefix(name, "WEB-INF/lib-provided/")) && strings.HasSuffix(name, ".jar"):
 			nested = append(nested, f)
@@ -161,6 +215,26 @@ func (app *App) loadJar(data []byte, origin string) error {
 			return err
 		}
 		app.add(name, b, origin)
+	}
+	// Versioned classes, highest version first: beside an unversioned
+	// copy from this jar they are variants; with none, the highest
+	// stands for the class and the rest are variants. A class an
+	// earlier jar already supplies is never loaded from this one.
+	sort.SliceStable(versions, func(i, j int) bool { return versions[i].version > versions[j].version })
+	for _, v := range versions {
+		c, err := classfile.Parse(v.data)
+		if err != nil {
+			app.Skipped = append(app.Skipped, origin+": "+v.path+": "+err.Error())
+			continue
+		}
+		label := fmt.Sprintf("%s%d in %s", versionsPrefix, v.version, origin)
+		prev, ok := app.Classes[c.Name]
+		switch {
+		case !ok:
+			app.Classes[c.Name] = &Entry{Class: c, Origin: origin, Raw: v.data, Version: v.version}
+		case prev.Origin == origin:
+			app.Variants[c.Name] = append(app.Variants[c.Name], &Variant{Class: c, Label: label, Raw: v.data})
+		}
 	}
 	if idx, ok := app.Resources["BOOT-INF/classpath.idx"]; ok && origin == OriginApp {
 		order := map[string]int{}
@@ -191,6 +265,26 @@ func (app *App) loadJar(data []byte, origin string) error {
 		}
 	}
 	return nil
+}
+
+// versionsPrefix is where a multi-release jar keeps the copies of
+// its classes for newer runtimes, in directories named by release.
+const versionsPrefix = "META-INF/versions/"
+
+// firstVersionedRelease is the lowest release a multi-release jar may
+// version (JEP 238).
+const firstVersionedRelease = 9
+
+// manifestMultiRelease reports whether a manifest's main section sets
+// Multi-Release to true.
+func manifestMultiRelease(manifest []byte) bool {
+	main, _, _ := strings.Cut(strings.ReplaceAll(string(manifest), "\r\n", "\n"), "\n\n")
+	for _, line := range strings.Split(main, "\n") {
+		if k, v, ok := strings.Cut(line, ":"); ok && strings.EqualFold(strings.TrimSpace(k), "Multi-Release") {
+			return strings.EqualFold(strings.TrimSpace(v), "true")
+		}
+	}
+	return false
 }
 
 func readZip(f *zip.File) ([]byte, error) {
@@ -226,8 +320,21 @@ func (app *App) add(name string, data []byte, origin string) {
 		return
 	}
 	if prev, dup := app.Classes[c.Name]; dup {
-		if origin == OriginApp && prev.Origin == OriginApp {
-			app.Duplicates = append(app.Duplicates, name)
+		switch {
+		case prev.Origin == origin:
+			// Two entries of one name in one archive. The JDK's zip
+			// reader answers a lookup with the last; other loaders
+			// may not. The last stands for the class and the earlier
+			// one is kept as a variant.
+			if origin == OriginApp {
+				app.Duplicates = append(app.Duplicates, name)
+			}
+			app.Variants[c.Name] = append(app.Variants[c.Name], &Variant{Class: prev.Class, Label: "an earlier entry of the same name in " + origin, Raw: prev.Raw})
+			prev.Class, prev.Raw = c, data
+		case prev.Version > 0:
+			// The earlier jar has this class only for newer runtimes;
+			// an older one loads this copy.
+			app.Variants[c.Name] = append(app.Variants[c.Name], &Variant{Class: c, Label: fmt.Sprintf("the copy in %s, loaded by a runtime older than %d", origin, prev.Version), Raw: data})
 		}
 		return
 	}

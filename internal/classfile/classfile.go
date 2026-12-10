@@ -429,6 +429,37 @@ func (c *Class) constant(i uint16) any {
 	return nil
 }
 
+// ConstantDescriptors returns every descriptor the constant pool
+// holds: those of field, method, invokedynamic and dynamic-constant
+// references (through their name-and-type entries) and of method-type
+// constants, in constant-pool order. A class named only there (the
+// type of a dynamic constant, a method type passed to a bootstrap) is
+// resolved by the JVM like any other.
+func (c *Class) ConstantDescriptors() []string {
+	var out []string
+	for i := range c.cp {
+		switch c.cp[i].tag {
+		case cpNameAndType:
+			out = append(out, c.utf8(c.cp[i].b))
+		case cpMethodType:
+			out = append(out, c.utf8(c.cp[i].a))
+		}
+	}
+	return out
+}
+
+// ConstantStrings returns every string constant in the pool, whether
+// an instruction loads it or a bootstrap method receives it.
+func (c *Class) ConstantStrings() []string {
+	var out []string
+	for i := range c.cp {
+		if c.cp[i].tag == cpString {
+			out = append(out, c.utf8(c.cp[i].a))
+		}
+	}
+	return out
+}
+
 // ConstantClasses returns every class named by a CONSTANT_Class entry,
 // in constant-pool order. Array classes appear as descriptors ("[I").
 func (c *Class) ConstantClasses() []string {

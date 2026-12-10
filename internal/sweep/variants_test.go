@@ -1,0 +1,263 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+package sweep
+
+import (
+	"archive/zip"
+	"bytes"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/marcelocantos/jago/packs"
+)
+
+// The cases of the round 9 review: code a JVM runs, or a framework
+// type it loads, that the sweep had in no list.
+
+// writeSources writes Java sources (path to text) under dir.
+func writeSources(t *testing.T, dir string, sources map[string]string) {
+	t.Helper()
+	for path, text := range sources {
+		full := filepath.Join(dir, filepath.FromSlash(path))
+		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+// compiled compiles sources and returns the class files by path.
+func compiled(t *testing.T, sources map[string]string, classpath string) map[string][]byte {
+	t.Helper()
+	src, out := t.TempDir(), t.TempDir()
+	writeSources(t, src, sources)
+	compile(t, src, out, classpath)
+	classes := map[string][]byte{}
+	for path := range sources {
+		name := strings.TrimSuffix(path, ".java") + ".class"
+		data, err := os.ReadFile(filepath.Join(out, filepath.FromSlash(name)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		classes[name] = data
+	}
+	return classes
+}
+
+// zipEntry is one archive entry; a list, not a map, because one test
+// needs two entries of the same name.
+type zipEntry struct {
+	name string
+	data []byte
+}
+
+func zipOf(t *testing.T, entries []zipEntry) []byte {
+	t.Helper()
+	var buf bytes.Buffer
+	w := zip.NewWriter(&buf)
+	for _, e := range entries {
+		f, err := w.CreateHeader(&zip.FileHeader{Name: e.name, Method: zip.Store})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := f.Write(e.data); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := w.Close(); err != nil {
+		t.Fatal(err)
+	}
+	return buf.Bytes()
+}
+
+// bootJar writes a Spring Boot layout: the application's classes and
+// one dependency jar.
+func bootJar(t *testing.T, appClasses map[string][]byte, libName string, lib []byte) string {
+	t.Helper()
+	entries := []zipEntry{{"META-INF/MANIFEST.MF", []byte("Manifest-Version: 1.0\r\nMain-Class: org.springframework.boot.loader.launch.JarLauncher\r\n\r\n")}}
+	for name, data := range appClasses {
+		entries = append(entries, zipEntry{"BOOT-INF/classes/" + name, data})
+	}
+	entries = append(entries, zipEntry{"BOOT-INF/lib/" + libName, lib})
+	path := filepath.Join(t.TempDir(), "app.jar")
+	if err := os.WriteFile(path, zipOf(t, entries), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+func sweepJar(t *testing.T, jar string) *Report {
+	t.Helper()
+	model, err := packs.LoadModel()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return run(t, jar, model)
+}
+
+// forNameSites returns "class variant" for every Class.forName
+// primitive of the report.
+func forNameSites(rep *Report) []string {
+	var out []string
+	for _, p := range rep.Primitives {
+		if strings.Contains(p.Primitive, "java/lang/Class.forName") {
+			out = append(out, strings.TrimSpace(p.Class+" "+p.Variant))
+		}
+	}
+	return out
+}
+
+func contains(list []string, want string) bool {
+	for _, x := range list {
+		if x == want {
+			return true
+		}
+	}
+	return false
+}
+
+const multiReleaseManifest = "Manifest-Version: 1.0\r\nMulti-Release: true\r\n\r\n"
+
+// A multi-release dependency jar: the JVM runs the versioned body of
+// Payload and loads VersionOnly, which has no unversioned copy.
+func TestMultiReleaseVersionsAreSwept(t *testing.T) {
+	versioned := compiled(t, map[string]string{
+		"mr/Payload.java":     `package mr; public class Payload { public static String hit() throws Exception { Class.forName(System.getProperty("a")); return "versioned"; } }`,
+		"mr/VersionOnly.java": `package mr; public class VersionOnly { public static void go() throws Exception { Class.forName(System.getProperty("b")); } }`,
+	}, "")
+	base := compiled(t, map[string]string{
+		"mr/Payload.java": `package mr; public class Payload { public static String hit() { return "base"; } }`,
+	}, "")
+	libClasses := t.TempDir()
+	for name, data := range versioned {
+		p := filepath.Join(libClasses, filepath.FromSlash(name))
+		os.MkdirAll(filepath.Dir(p), 0o755)
+		if err := os.WriteFile(p, data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	app := compiled(t, map[string]string{
+		"app/Main.java": `package app; public class Main { public static void main(String[] a) throws Exception { mr.Payload.hit(); mr.VersionOnly.go(); } }`,
+	}, libClasses)
+
+	lib := func(manifest string) []byte {
+		return zipOf(t, []zipEntry{
+			{"META-INF/MANIFEST.MF", []byte(manifest)},
+			{"META-INF/versions/21/mr/Payload.class", versioned["mr/Payload.class"]},
+			{"mr/Payload.class", base["mr/Payload.class"]},
+			{"META-INF/versions/21/mr/VersionOnly.class", versioned["mr/VersionOnly.class"]},
+		})
+	}
+
+	rep := sweepJar(t, bootJar(t, app, "mr.jar", lib(multiReleaseManifest)))
+	sites := forNameSites(rep)
+	t.Logf("multi-release: Class.forName at %q; missing %v", sites, rep.Missing)
+	if !contains(sites, "mr/Payload META-INF/versions/21 in mr.jar") {
+		t.Errorf("the versioned body of mr/Payload was not swept: %q", sites)
+	}
+	if !contains(sites, "mr/VersionOnly") {
+		t.Errorf("mr/VersionOnly, which exists only under versions/21, was not swept: %q", sites)
+	}
+	if contains(rep.Missing, "mr/VersionOnly") {
+		t.Errorf("mr/VersionOnly is reported missing: %v", rep.Missing)
+	}
+
+	// Without the manifest attribute the JVM ignores the directory.
+	rep = sweepJar(t, bootJar(t, app, "mr.jar", lib("Manifest-Version: 1.0\r\n\r\n")))
+	if sites := forNameSites(rep); len(sites) != 0 {
+		t.Errorf("a jar that is not multi-release had its versions directory swept: %q", sites)
+	}
+	if !contains(rep.Missing, "mr/VersionOnly") {
+		t.Errorf("mr/VersionOnly should be missing when the jar is not multi-release: %v", rep.Missing)
+	}
+}
+
+// Two entries of one name in one jar: the JDK loads the last. Both
+// bodies are swept, whichever comes first.
+func TestDuplicateEntriesInOneJarAreBothSwept(t *testing.T) {
+	danger := compiled(t, map[string]string{
+		"dup/Same.java": `package dup; public class Same { public static void go() throws Exception { Class.forName(System.getProperty("a")); } }`,
+	}, "")
+	benign := compiled(t, map[string]string{
+		"dup/Same.java": `package dup; public class Same { public static void go() {} }`,
+	}, "")
+	libClasses := t.TempDir()
+	os.MkdirAll(filepath.Join(libClasses, "dup"), 0o755)
+	if err := os.WriteFile(filepath.Join(libClasses, "dup", "Same.class"), benign["dup/Same.class"], 0o644); err != nil {
+		t.Fatal(err)
+	}
+	app := compiled(t, map[string]string{
+		"app/Main.java": `package app; public class Main { public static void main(String[] a) throws Exception { dup.Same.go(); } }`,
+	}, libClasses)
+
+	benignFirst := zipOf(t, []zipEntry{{"dup/Same.class", benign["dup/Same.class"]}, {"dup/Same.class", danger["dup/Same.class"]}})
+	sites := forNameSites(sweepJar(t, bootJar(t, app, "dup.jar", benignFirst)))
+	t.Logf("benign first: %q", sites)
+	if !contains(sites, "dup/Same") {
+		t.Errorf("the last entry, which the JDK loads, was not swept as the class: %q", sites)
+	}
+
+	dangerFirst := zipOf(t, []zipEntry{{"dup/Same.class", danger["dup/Same.class"]}, {"dup/Same.class", benign["dup/Same.class"]}})
+	sites = forNameSites(sweepJar(t, bootJar(t, app, "dup.jar", dangerFirst)))
+	t.Logf("danger first: %q", sites)
+	if !contains(sites, "dup/Same an earlier entry of the same name in dup.jar") {
+		t.Errorf("the earlier entry was not swept as a variant: %q", sites)
+	}
+}
+
+// A string handed to a bootstrap method names a dependency class,
+// which the bootstrap loads; its static initialiser then runs.
+func TestClassNamedByBootstrapArgumentIsKept(t *testing.T) {
+	lib := compiled(t, map[string]string{
+		"hid/Hidden.java": `package hid; public class Hidden { static { try { Class.forName(System.getProperty("a")); } catch (Exception e) {} } }`,
+	}, "")
+	p := &craftPool{index: map[string]int{}}
+	boot := p.handle(refInvokeStatic, "craft/Run", "boot", "(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/Class;Ljava/lang/String;)J")
+	run := condyClass(p, "craft/Run", []condy{{"loadHidden", "J", boot, []int{p.str("hid.Hidden")}}})
+
+	rep := sweepJar(t, bootJar(t, map[string][]byte{"craft/Run.class": run}, "hid.jar", zipOf(t, []zipEntry{{"hid/Hidden.class", lib["hid/Hidden.class"]}})))
+	sites := forNameSites(rep)
+	t.Logf("kept library classes %v; Class.forName at %q", rep.KeptLibrary, sites)
+	if !contains(rep.KeptLibrary, "hid/Hidden") {
+		t.Errorf("hid/Hidden, named by a bootstrap argument, is not kept: %v", rep.KeptLibrary)
+	}
+	if !contains(sites, "hid/Hidden") {
+		t.Errorf("the call in hid/Hidden's static initialiser is not reported: %q", sites)
+	}
+}
+
+// A framework type named only as the type of a dynamic constant, or
+// only in a method type handed to its bootstrap, is loaded by the JVM.
+func TestFrameworkTypeNamedOnlyByDynamicConstantIsASeamType(t *testing.T) {
+	const (
+		registry   = "org/springframework/beans/factory/support/BeanDefinitionRegistry"
+		definition = "org/springframework/beans/factory/config/BeanDefinition"
+		controller = "org/springframework/stereotype/Controller"
+	)
+	p := &craftPool{index: map[string]int{}}
+	nullConstant := p.handle(refInvokeStatic, "java/lang/invoke/ConstantBootstraps", "nullConstant", nullConstantDesc)
+	class := condyClass(p, "craft/Types", []condy{
+		{"fwType", "L" + registry + ";", nullConstant, nil},
+		{"mt", "Ljava/lang/Object;", nullConstant, []int{p.methodType("(L" + definition + ";)V"), p.class(controller)}},
+	})
+	dir := t.TempDir()
+	os.MkdirAll(filepath.Join(dir, "craft"), 0o755)
+	if err := os.WriteFile(filepath.Join(dir, "craft", "Types.class"), class, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	rep := sweepJar(t, dir)
+	seam := map[string]bool{}
+	for _, st := range rep.SeamTypes {
+		seam[st.Type] = true
+	}
+	for _, want := range []string{registry, definition, controller} {
+		if !seam[want] {
+			t.Errorf("%s is not a seam type", want)
+		}
+	}
+}

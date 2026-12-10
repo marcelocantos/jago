@@ -1,0 +1,9 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+
+<configuration>
+	<appender name="H" class="rev.r10.lib.LogHid"/>
+	<root level="INFO">
+		<appender-ref ref="H"/>
+	</root>
+</configuration>

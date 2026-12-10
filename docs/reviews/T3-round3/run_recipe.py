@@ -164,12 +164,16 @@ def run(name):
                     raise RuntimeError("unexpected unauthenticated HTTP "+obs)
                 stages["ready"] += "/"+obs
         except Exception as exc:
-            if stage=="boot" and stages["boot"]=="PASS":
-                stage="ready"
+            if stage == "boot" and str(exc) == "ready check timed out":
+                if stages["boot"] == "blocked" and process and process.poll() is None:
+                    stages["boot"] = "started"
+                stage = "ready"
             stages[stage]="FAIL"
             lines = log.read_text(errors="replace").splitlines() if log.exists() else []
             errors = [l for l in lines if not l.startswith(("[INFO]", "Downloading", "Downloaded")) and re.search(r'\[ERROR\]|fatal:|error during connect|Error response from daemon|Exception in thread|Caused by:|^ERROR|^FAILURE:|Could not|not found|timed out|failed to',l,re.I)]
             error = (errors[0] if errors else (lines[-1] if lines and stage in ("build","clone") else str(exc)))[:500].replace(str(task),"<scratch>")
+            if stage in ("jar", "ready") or isinstance(exc, sp.TimeoutExpired):
+                error = str(exc) if not isinstance(exc, sp.TimeoutExpired) else f"{stage} timed out after {exc.timeout}s"
             if service["held_out"]:
                 # Keep the operation, runtime logs, credentials, and paths sealed.
                 error = re.sub(r'https?://\S+', '<dependency URL>',error)

@@ -1,0 +1,11 @@
+# The model types the numbers generator answers for.
+java/lang/Math
+java/lang/StrictMath
+java/lang/Integer
+java/lang/Long
+java/lang/Short
+java/lang/Byte
+java/lang/Double
+java/lang/Float
+java/lang/Boolean
+java/lang/Number

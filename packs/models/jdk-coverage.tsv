@@ -17,7 +17,7 @@ java/io/PrintStream.print(F)V	REMOVE
 java/io/PrintStream.print(I)V	case	basics_classes,go_names,iterable_impl,+1
 java/io/PrintStream.print(J)V	REMOVE	
 java/io/PrintStream.print(Ljava/lang/Object;)V	case	string_api
-java/io/PrintStream.print(Ljava/lang/String;)V	gen	bignum,concurrent,format,lists,maps,queues,strings,time
+java/io/PrintStream.print(Ljava/lang/String;)V	gen	bignum,concurrent,format,lists,maps,numbers,queues,strings,time
 java/io/PrintStream.print(Z)V	REMOVE	
 java/io/PrintStream.print([C)V	REMOVE	
 java/io/PrintStream.printf(Ljava/lang/String;[Ljava/lang/Object;)Ljava/io/PrintStream;	gen	format
@@ -71,36 +71,36 @@ java/lang/AssertionError.<init>()V	REMOVE
 java/lang/AssertionError.<init>(Ljava/lang/Object;)V	case	class_init_failure,object_methods,parser
 java/lang/AssertionError.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	REMOVE	
 java/lang/AutoCloseable.close()V	REMOVE	
-java/lang/Boolean.FALSE	REMOVE	
-java/lang/Boolean.TRUE	case-noargs	boxing,integer_api,object_methods,+2
-java/lang/Boolean.booleanValue()Z	REMOVE	
-java/lang/Boolean.compare(ZZ)I	case	integer_api,wrappers_compare
-java/lang/Boolean.compareTo(Ljava/lang/Boolean;)I	case	integer_api
-java/lang/Boolean.equals(Ljava/lang/Object;)Z	case	equality
-java/lang/Boolean.hashCode()I	case-noargs	object_methods
-java/lang/Boolean.hashCode(Z)I	case	integer_api
-java/lang/Boolean.logicalAnd(ZZ)Z	case	integer_api,model_probe_reviewer
-java/lang/Boolean.logicalOr(ZZ)Z	REMOVE	
-java/lang/Boolean.logicalXor(ZZ)Z	case	integer_api
-java/lang/Boolean.parseBoolean(Ljava/lang/String;)Z	case	boxing,integer_api
-java/lang/Boolean.toString()Ljava/lang/String;	REMOVE	
-java/lang/Boolean.toString(Z)Ljava/lang/String;	case	integer_api
-java/lang/Boolean.valueOf(Ljava/lang/String;)Ljava/lang/Boolean;	case	integer_api
-java/lang/Boolean.valueOf(Z)Ljava/lang/Boolean;	gen	format
-java/lang/Byte.byteValue()B	REMOVE	
-java/lang/Byte.compare(BB)I	case	wrappers_compare
-java/lang/Byte.doubleValue()D	case-noargs	conversions
-java/lang/Byte.equals(Ljava/lang/Object;)Z	REMOVE	
-java/lang/Byte.hashCode()I	case-noargs	integer_api
-java/lang/Byte.intValue()I	REMOVE	
-java/lang/Byte.longValue()J	REMOVE	
-java/lang/Byte.parseByte(Ljava/lang/String;)B	case	integer_api
-java/lang/Byte.parseByte(Ljava/lang/String;I)B	case	integer_api
-java/lang/Byte.toString()Ljava/lang/String;	REMOVE	
-java/lang/Byte.toString(B)Ljava/lang/String;	REMOVE	
-java/lang/Byte.toUnsignedInt(B)I	case	integer_api
-java/lang/Byte.toUnsignedLong(B)J	REMOVE	
-java/lang/Byte.valueOf(B)Ljava/lang/Byte;	gen	format
+java/lang/Boolean.FALSE	gen	numbers
+java/lang/Boolean.TRUE	gen	numbers
+java/lang/Boolean.booleanValue()Z	gen	numbers
+java/lang/Boolean.compare(ZZ)I	gen	numbers
+java/lang/Boolean.compareTo(Ljava/lang/Boolean;)I	gen	numbers
+java/lang/Boolean.equals(Ljava/lang/Object;)Z	gen	numbers
+java/lang/Boolean.hashCode()I	gen	numbers
+java/lang/Boolean.hashCode(Z)I	gen	numbers
+java/lang/Boolean.logicalAnd(ZZ)Z	gen	numbers
+java/lang/Boolean.logicalOr(ZZ)Z	gen	numbers
+java/lang/Boolean.logicalXor(ZZ)Z	gen	numbers
+java/lang/Boolean.parseBoolean(Ljava/lang/String;)Z	gen	numbers
+java/lang/Boolean.toString()Ljava/lang/String;	gen	numbers
+java/lang/Boolean.toString(Z)Ljava/lang/String;	gen	numbers
+java/lang/Boolean.valueOf(Ljava/lang/String;)Ljava/lang/Boolean;	gen	numbers
+java/lang/Boolean.valueOf(Z)Ljava/lang/Boolean;	gen	format,numbers
+java/lang/Byte.byteValue()B	gen	numbers
+java/lang/Byte.compare(BB)I	gen	numbers
+java/lang/Byte.doubleValue()D	gen	numbers
+java/lang/Byte.equals(Ljava/lang/Object;)Z	gen	numbers
+java/lang/Byte.hashCode()I	gen	numbers
+java/lang/Byte.intValue()I	gen	numbers
+java/lang/Byte.longValue()J	gen	numbers
+java/lang/Byte.parseByte(Ljava/lang/String;)B	gen	numbers
+java/lang/Byte.parseByte(Ljava/lang/String;I)B	gen	numbers
+java/lang/Byte.toString()Ljava/lang/String;	gen	numbers
+java/lang/Byte.toString(B)Ljava/lang/String;	gen	numbers
+java/lang/Byte.toUnsignedInt(B)I	gen	numbers
+java/lang/Byte.toUnsignedLong(B)J	gen	numbers
+java/lang/Byte.valueOf(B)Ljava/lang/Byte;	gen	format,numbers
 java/lang/CharSequence.charAt(I)C	gen	strings
 java/lang/CharSequence.isEmpty()Z	gen	strings
 java/lang/CharSequence.length()I	gen	strings
@@ -155,7 +155,7 @@ java/lang/Class.cast(Ljava/lang/Object;)Ljava/lang/Object;	case	class_literals,u
 java/lang/Class.getCanonicalName()Ljava/lang/String;	case-noargs	class_literals
 java/lang/Class.getClassLoader()Ljava/lang/ClassLoader;	case-noargs	jdk_additions
 java/lang/Class.getEnumConstants()[Ljava/lang/Object;	case-noargs	class_literals
-java/lang/Class.getName()Ljava/lang/String;	gen	bignum,concurrent,format,lists,maps,queues,strings,time
+java/lang/Class.getName()Ljava/lang/String;	gen	bignum,concurrent,format,lists,maps,numbers,queues,strings,time
 java/lang/Class.getSimpleName()Ljava/lang/String;	gen	format
 java/lang/Class.getSuperclass()Ljava/lang/Class;	case-noargs	class_literals,gof_patterns,inner_classes_more,+2
 java/lang/Class.getTypeName()Ljava/lang/String;	case-noargs	class_literals
@@ -172,33 +172,33 @@ java/lang/ClassLoader.getResourceAsStream(Ljava/lang/String;)Ljava/io/InputStrea
 java/lang/CloneNotSupportedException.<init>()V	REMOVE	
 java/lang/CloneNotSupportedException.<init>(Ljava/lang/String;)V	REMOVE	
 java/lang/Comparable.compareTo(Ljava/lang/Object;)I	case	comparable_sort,erasure_bridges,generics,+4
-java/lang/Double.<init>(D)V	REMOVE	
-java/lang/Double.compare(DD)I	case	behind_refusals_reviewer,boxing,float_double,+4
-java/lang/Double.compareTo(Ljava/lang/Double;)I	case	equality,wrappers_compare
-java/lang/Double.doubleToLongBits(D)J	case	float_double,integer_api,math_fdlibm
-java/lang/Double.doubleToRawLongBits(D)J	case	model_probe2_reviewer
-java/lang/Double.doubleValue()D	case-noargs	equality,optional_streams,parser,+1
-java/lang/Double.equals(Ljava/lang/Object;)Z	case	behind_refusals_reviewer,boxing,equality,+2
-java/lang/Double.floatValue()F	REMOVE	
-java/lang/Double.hashCode()I	case-noargs	object_methods
-java/lang/Double.hashCode(D)I	case	behind_refusals_reviewer,float_double
-java/lang/Double.intValue()I	case-noargs	conversions
-java/lang/Double.isFinite(D)Z	case	integer_api,r2_model_lang
-java/lang/Double.isInfinite()Z	REMOVE	
-java/lang/Double.isInfinite(D)Z	case	integer_api
-java/lang/Double.isNaN()Z	REMOVE	
-java/lang/Double.isNaN(D)Z	case	boxing,float_double,math_fdlibm
-java/lang/Double.longBitsToDouble(J)D	case	float_double,format_hex_float
-java/lang/Double.longValue()J	case-noargs	conversions
-java/lang/Double.max(DD)D	case	integer_api
-java/lang/Double.min(DD)D	REMOVE	
-java/lang/Double.parseDouble(Ljava/lang/String;)D	case	boxing,float_double,integer_api,+1
-java/lang/Double.sum(DD)D	case	integer_api
-java/lang/Double.toHexString(D)Ljava/lang/String;	case	integer_api
-java/lang/Double.toString()Ljava/lang/String;	REMOVE	
-java/lang/Double.toString(D)Ljava/lang/String;	case	float_double,integer_api
-java/lang/Double.valueOf(D)Ljava/lang/Double;	gen	format
-java/lang/Double.valueOf(Ljava/lang/String;)Ljava/lang/Double;	case	float_double,integer_api
+java/lang/Double.<init>(D)V	gen	numbers
+java/lang/Double.compare(DD)I	gen	numbers
+java/lang/Double.compareTo(Ljava/lang/Double;)I	gen	numbers
+java/lang/Double.doubleToLongBits(D)J	gen	numbers
+java/lang/Double.doubleToRawLongBits(D)J	gen	numbers
+java/lang/Double.doubleValue()D	gen	numbers
+java/lang/Double.equals(Ljava/lang/Object;)Z	gen	numbers
+java/lang/Double.floatValue()F	gen	numbers
+java/lang/Double.hashCode()I	gen	numbers
+java/lang/Double.hashCode(D)I	gen	numbers
+java/lang/Double.intValue()I	gen	numbers
+java/lang/Double.isFinite(D)Z	gen	numbers
+java/lang/Double.isInfinite()Z	gen	numbers
+java/lang/Double.isInfinite(D)Z	gen	numbers
+java/lang/Double.isNaN()Z	gen	numbers
+java/lang/Double.isNaN(D)Z	gen	numbers
+java/lang/Double.longBitsToDouble(J)D	gen	numbers
+java/lang/Double.longValue()J	gen	numbers
+java/lang/Double.max(DD)D	gen	numbers
+java/lang/Double.min(DD)D	gen	numbers
+java/lang/Double.parseDouble(Ljava/lang/String;)D	gen	numbers
+java/lang/Double.sum(DD)D	gen	numbers
+java/lang/Double.toHexString(D)Ljava/lang/String;	gen	numbers
+java/lang/Double.toString()Ljava/lang/String;	gen	numbers
+java/lang/Double.toString(D)Ljava/lang/String;	gen	numbers
+java/lang/Double.valueOf(D)Ljava/lang/Double;	gen	format,numbers
+java/lang/Double.valueOf(Ljava/lang/String;)Ljava/lang/Double;	gen	numbers
 java/lang/Enum.compareTo(Ljava/lang/Enum;)I	case	enum_advanced,enums,state_machine,+1
 java/lang/Enum.equals(Ljava/lang/Object;)Z	case	enum_advanced,enums,equality
 java/lang/Enum.getDeclaringClass()Ljava/lang/Class;	case-noargs	class_literals,enum_advanced,enums,+1
@@ -215,20 +215,20 @@ java/lang/Exception.<init>()V	case-noargs	exceptions_more
 java/lang/Exception.<init>(Ljava/lang/String;)V	case	class_init_failure,exceptions_basic,exceptions_finally,+2
 java/lang/Exception.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	case	exceptions_more
 java/lang/Exception.<init>(Ljava/lang/Throwable;)V	REMOVE	
-java/lang/Float.compare(FF)I	case	integer_api,wrappers_compare
-java/lang/Float.doubleValue()D	REMOVE	
-java/lang/Float.equals(Ljava/lang/Object;)Z	case	ternary_boxing,wrappers_compare
-java/lang/Float.floatToIntBits(F)I	case	float_double,model_probe2_reviewer
-java/lang/Float.floatValue()F	REMOVE	
-java/lang/Float.hashCode()I	REMOVE	
-java/lang/Float.intBitsToFloat(I)F	case	integer_api
-java/lang/Float.intValue()I	case-noargs	conversions
-java/lang/Float.isNaN(F)Z	case	integer_api
-java/lang/Float.parseFloat(Ljava/lang/String;)F	case	float_double,integer_api
-java/lang/Float.toString()Ljava/lang/String;	REMOVE	
-java/lang/Float.toString(F)Ljava/lang/String;	case	integer_api
-java/lang/Float.valueOf(F)Ljava/lang/Float;	gen	format
-java/lang/Float.valueOf(Ljava/lang/String;)Ljava/lang/Float;	case	integer_api
+java/lang/Float.compare(FF)I	gen	numbers
+java/lang/Float.doubleValue()D	gen	numbers
+java/lang/Float.equals(Ljava/lang/Object;)Z	gen	numbers
+java/lang/Float.floatToIntBits(F)I	gen	numbers
+java/lang/Float.floatValue()F	gen	numbers
+java/lang/Float.hashCode()I	gen	numbers
+java/lang/Float.intBitsToFloat(I)F	gen	numbers
+java/lang/Float.intValue()I	gen	numbers
+java/lang/Float.isNaN(F)Z	gen	numbers
+java/lang/Float.parseFloat(Ljava/lang/String;)F	gen	numbers
+java/lang/Float.toString()Ljava/lang/String;	gen	numbers
+java/lang/Float.toString(F)Ljava/lang/String;	gen	numbers
+java/lang/Float.valueOf(F)Ljava/lang/Float;	gen	format,numbers
+java/lang/Float.valueOf(Ljava/lang/String;)Ljava/lang/Float;	gen	numbers
 java/lang/IllegalArgumentException.<init>()V	REMOVE	
 java/lang/IllegalArgumentException.<init>(Ljava/lang/String;)V	case	completable_future,ctor_chains,exceptions_basic,+8
 java/lang/IllegalArgumentException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	REMOVE	
@@ -244,48 +244,48 @@ java/lang/IllegalThreadStateException.<init>(Ljava/lang/String;)V	REMOVE
 java/lang/IndexOutOfBoundsException.<init>()V	REMOVE	
 java/lang/IndexOutOfBoundsException.<init>(I)V	REMOVE	
 java/lang/IndexOutOfBoundsException.<init>(Ljava/lang/String;)V	REMOVE	
-java/lang/Integer.<init>(I)V	case	boxing,equality
-java/lang/Integer.bitCount(I)I	case	integer_api,long_math,r2_model_lang,+1
-java/lang/Integer.byteValue()B	case-noargs	conversions
-java/lang/Integer.compare(II)I	gen	maps
-java/lang/Integer.compareTo(Ljava/lang/Integer;)I	case	wrappers_compare
-java/lang/Integer.compareUnsigned(II)I	case	integer_api
-java/lang/Integer.decode(Ljava/lang/String;)Ljava/lang/Integer;	case	integer_api
-java/lang/Integer.divideUnsigned(II)I	case	integer_api
-java/lang/Integer.doubleValue()D	REMOVE	
-java/lang/Integer.equals(Ljava/lang/Object;)Z	case	boxing,equality,long_math,+2
-java/lang/Integer.floatValue()F	REMOVE	
-java/lang/Integer.hashCode()I	REMOVE	
-java/lang/Integer.hashCode(I)I	case	integer_api
-java/lang/Integer.highestOneBit(I)I	case	integer_api
-java/lang/Integer.intValue()I	case-noargs	diagnosed,equality,erasure_casts,+2
-java/lang/Integer.longValue()J	case-noargs	streams_more
-java/lang/Integer.lowestOneBit(I)I	case	integer_api
-java/lang/Integer.max(II)I	case	boxing,integer_api,wrappers_compare
-java/lang/Integer.min(II)I	case	integer_api
-java/lang/Integer.numberOfLeadingZeros(I)I	case	integer_api,r2_model_lang
-java/lang/Integer.numberOfTrailingZeros(I)I	case	integer_api
-java/lang/Integer.parseInt(Ljava/lang/String;)I	gen	bignum,concurrent,format,lists,maps,queues,strings,time
-java/lang/Integer.parseInt(Ljava/lang/String;I)I	REMOVE	
-java/lang/Integer.parseUnsignedInt(Ljava/lang/String;)I	case	integer_api
-java/lang/Integer.remainderUnsigned(II)I	case	int_division,integer_api
-java/lang/Integer.reverse(I)I	case	integer_api
-java/lang/Integer.reverseBytes(I)I	case	integer_api
-java/lang/Integer.rotateLeft(II)I	case	integer_api
-java/lang/Integer.rotateRight(II)I	case	integer_api
-java/lang/Integer.shortValue()S	case-noargs	conversions
-java/lang/Integer.signum(I)I	gen	strings,time
-java/lang/Integer.sum(II)I	case	char_counting,completable_future,concurrent_hashmap,+14
-java/lang/Integer.toBinaryString(I)Ljava/lang/String;	case	boxing,generics_more,integer_api,+2
-java/lang/Integer.toHexString(I)Ljava/lang/String;	case	behind_refusals_reviewer,boxing,integer_api,+3
-java/lang/Integer.toOctalString(I)Ljava/lang/String;	case	integer_api
-java/lang/Integer.toString()Ljava/lang/String;	REMOVE	
-java/lang/Integer.toString(I)Ljava/lang/String;	case	streams_more
-java/lang/Integer.toString(II)Ljava/lang/String;	case	boxing,integer_api
-java/lang/Integer.toUnsignedLong(I)J	case	integer_api
-java/lang/Integer.toUnsignedString(I)Ljava/lang/String;	case	integer_api
-java/lang/Integer.valueOf(I)Ljava/lang/Integer;	gen	concurrent,format,lists,maps
-java/lang/Integer.valueOf(Ljava/lang/String;)Ljava/lang/Integer;	case	boxing,integer_api
+java/lang/Integer.<init>(I)V	gen	numbers
+java/lang/Integer.bitCount(I)I	gen	numbers
+java/lang/Integer.byteValue()B	gen	numbers
+java/lang/Integer.compare(II)I	gen	maps,numbers
+java/lang/Integer.compareTo(Ljava/lang/Integer;)I	gen	numbers
+java/lang/Integer.compareUnsigned(II)I	gen	numbers
+java/lang/Integer.decode(Ljava/lang/String;)Ljava/lang/Integer;	gen	numbers
+java/lang/Integer.divideUnsigned(II)I	gen	numbers
+java/lang/Integer.doubleValue()D	gen	numbers
+java/lang/Integer.equals(Ljava/lang/Object;)Z	gen	numbers
+java/lang/Integer.floatValue()F	gen	numbers
+java/lang/Integer.hashCode()I	gen	numbers
+java/lang/Integer.hashCode(I)I	gen	numbers
+java/lang/Integer.highestOneBit(I)I	gen	numbers
+java/lang/Integer.intValue()I	gen	numbers
+java/lang/Integer.longValue()J	gen	numbers
+java/lang/Integer.lowestOneBit(I)I	gen	numbers
+java/lang/Integer.max(II)I	gen	numbers
+java/lang/Integer.min(II)I	gen	numbers
+java/lang/Integer.numberOfLeadingZeros(I)I	gen	numbers
+java/lang/Integer.numberOfTrailingZeros(I)I	gen	numbers
+java/lang/Integer.parseInt(Ljava/lang/String;)I	gen	bignum,concurrent,format,lists,maps,numbers,queues,strings,time
+java/lang/Integer.parseInt(Ljava/lang/String;I)I	gen	numbers
+java/lang/Integer.parseUnsignedInt(Ljava/lang/String;)I	gen	numbers
+java/lang/Integer.remainderUnsigned(II)I	gen	numbers
+java/lang/Integer.reverse(I)I	gen	numbers
+java/lang/Integer.reverseBytes(I)I	gen	numbers
+java/lang/Integer.rotateLeft(II)I	gen	numbers
+java/lang/Integer.rotateRight(II)I	gen	numbers
+java/lang/Integer.shortValue()S	gen	numbers
+java/lang/Integer.signum(I)I	gen	numbers,strings,time
+java/lang/Integer.sum(II)I	gen	numbers
+java/lang/Integer.toBinaryString(I)Ljava/lang/String;	gen	numbers
+java/lang/Integer.toHexString(I)Ljava/lang/String;	gen	numbers
+java/lang/Integer.toOctalString(I)Ljava/lang/String;	gen	numbers
+java/lang/Integer.toString()Ljava/lang/String;	gen	numbers
+java/lang/Integer.toString(I)Ljava/lang/String;	gen	numbers
+java/lang/Integer.toString(II)Ljava/lang/String;	gen	numbers
+java/lang/Integer.toUnsignedLong(I)J	gen	numbers
+java/lang/Integer.toUnsignedString(I)Ljava/lang/String;	gen	numbers
+java/lang/Integer.valueOf(I)Ljava/lang/Integer;	gen	concurrent,format,lists,maps,numbers
+java/lang/Integer.valueOf(Ljava/lang/String;)Ljava/lang/Integer;	gen	numbers
 java/lang/InterruptedException.<init>()V	REMOVE	
 java/lang/InterruptedException.<init>(Ljava/lang/String;)V	REMOVE	
 java/lang/Iterable.forEach(Ljava/util/function/Consumer;)V	gen	lists
@@ -294,141 +294,141 @@ java/lang/Iterable.lambda:iterator()Ljava/util/Iterator;	gen	lists
 java/lang/LinkageError.<init>()V	REMOVE	
 java/lang/LinkageError.<init>(Ljava/lang/String;)V	REMOVE	
 java/lang/LinkageError.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	REMOVE	
-java/lang/Long.<init>(J)V	REMOVE	
-java/lang/Long.bitCount(J)I	case	algorithms,integer_api,long_math,+1
-java/lang/Long.compare(JJ)I	case	long_math,records_more,wrappers_compare
-java/lang/Long.compareTo(Ljava/lang/Long;)I	case	wrappers_compare
-java/lang/Long.compareUnsigned(JJ)I	case	integer_api
-java/lang/Long.decode(Ljava/lang/String;)Ljava/lang/Long;	case	integer_api
-java/lang/Long.divideUnsigned(JJ)J	case	integer_api
-java/lang/Long.doubleValue()D	REMOVE	
-java/lang/Long.equals(Ljava/lang/Object;)Z	case	boxing,equality,ternary_boxing
-java/lang/Long.floatValue()F	REMOVE	
-java/lang/Long.hashCode()I	case-noargs	long_math,object_methods
-java/lang/Long.hashCode(J)I	case	long_math
-java/lang/Long.highestOneBit(J)J	case	integer_api
-java/lang/Long.intValue()I	case-noargs	conversions,integer_api,model_probe_reviewer
-java/lang/Long.longValue()J	REMOVE	
-java/lang/Long.lowestOneBit(J)J	REMOVE	
-java/lang/Long.max(JJ)J	REMOVE	
-java/lang/Long.min(JJ)J	REMOVE	
-java/lang/Long.numberOfLeadingZeros(J)I	case	integer_api
-java/lang/Long.numberOfTrailingZeros(J)I	case	integer_api,shifts_bits
-java/lang/Long.parseLong(Ljava/lang/String;)J	gen	bignum,concurrent,format,lists,maps,queues,strings,time
-java/lang/Long.parseLong(Ljava/lang/String;I)J	case	integer_api,long_math
-java/lang/Long.parseUnsignedLong(Ljava/lang/String;)J	case	integer_api
-java/lang/Long.remainderUnsigned(JJ)J	case	integer_api
-java/lang/Long.reverse(J)J	case	algorithms,integer_api
-java/lang/Long.reverseBytes(J)J	REMOVE	
-java/lang/Long.rotateLeft(JI)J	case	integer_api
-java/lang/Long.rotateRight(JI)J	REMOVE	
-java/lang/Long.signum(J)I	case	long_math
-java/lang/Long.sum(JJ)J	REMOVE	
-java/lang/Long.toBinaryString(J)Ljava/lang/String;	case	algorithms,integer_api,long_math
-java/lang/Long.toHexString(J)Ljava/lang/String;	case	algorithms,integer_api,long_math,+1
-java/lang/Long.toOctalString(J)Ljava/lang/String;	case	integer_api
-java/lang/Long.toString()Ljava/lang/String;	REMOVE	
-java/lang/Long.toString(J)Ljava/lang/String;	gen	format
-java/lang/Long.toString(JI)Ljava/lang/String;	case	integer_api,long_math
-java/lang/Long.toUnsignedString(J)Ljava/lang/String;	case	integer_api
-java/lang/Long.valueOf(J)Ljava/lang/Long;	gen	format
-java/lang/Long.valueOf(Ljava/lang/String;)Ljava/lang/Long;	REMOVE	
-java/lang/Math.IEEEremainder(DD)D	case	math_api,model_probe_reviewer
-java/lang/Math.abs(D)D	case	float_double,math_api,math_fdlibm,+3
-java/lang/Math.abs(F)F	case	math_api
-java/lang/Math.abs(I)I	case	clinit_matrix,comparable_sort,date_business,+7
-java/lang/Math.abs(J)J	gen	bignum
-java/lang/Math.absExact(I)I	case	math_api
-java/lang/Math.absExact(J)J	REMOVE	
-java/lang/Math.acos(D)D	case	math_api,math_fdlibm
-java/lang/Math.addExact(II)I	case	math_api,r2_model_lang
-java/lang/Math.addExact(JJ)J	case	long_math,math_api
-java/lang/Math.asin(D)D	case	math_api,math_fdlibm
-java/lang/Math.atan(D)D	case	math_api,math_fdlibm
-java/lang/Math.atan2(DD)D	case	math_api,math_fdlibm,math_ulps_reviewer
-java/lang/Math.cbrt(D)D	case	math_api,math_fdlibm,math_ulps_reviewer
-java/lang/Math.ceil(D)D	case	float_double,math_api
-java/lang/Math.ceilDiv(II)I	case	int_division
-java/lang/Math.ceilDiv(JJ)J	REMOVE	
-java/lang/Math.clamp(DDD)D	case	math_api
-java/lang/Math.clamp(JII)I	case	math_api
-java/lang/Math.clamp(JJJ)J	REMOVE	
-java/lang/Math.copySign(DD)D	case	math_api,model_probe_reviewer
-java/lang/Math.cos(D)D	case	math_api,math_fdlibm,math_ulps_reviewer
-java/lang/Math.cosh(D)D	case	math_api,math_fdlibm
-java/lang/Math.decrementExact(I)I	REMOVE	
-java/lang/Math.decrementExact(J)J	case	math_api
-java/lang/Math.exp(D)D	case	math_api,math_fdlibm,math_ulps_reviewer
-java/lang/Math.expm1(D)D	case	math_fdlibm
-java/lang/Math.floor(D)D	case	float_double,math_api
-java/lang/Math.floorDiv(II)I	case	float_double,int_division,math_api,+1
-java/lang/Math.floorDiv(JI)J	REMOVE	
-java/lang/Math.floorDiv(JJ)J	case	int_division
-java/lang/Math.floorMod(II)I	case	float_double,int_division,math_api
-java/lang/Math.floorMod(JI)I	case	int_division
-java/lang/Math.floorMod(JJ)J	REMOVE	
-java/lang/Math.fma(DDD)D	case	math_api,model_probe_reviewer
-java/lang/Math.getExponent(D)I	case	math_api
-java/lang/Math.hypot(DD)D	case	float_double,math_api,math_fdlibm,+1
-java/lang/Math.incrementExact(I)I	case	math_api
-java/lang/Math.incrementExact(J)J	REMOVE	
-java/lang/Math.log(D)D	case	math_api,math_fdlibm,math_ulps_reviewer
-java/lang/Math.log10(D)D	case	math_api,math_fdlibm,math_ulps_reviewer
-java/lang/Math.log1p(D)D	case	math_fdlibm
-java/lang/Math.max(DD)D	case	behind_refusals_reviewer,float_double,math_api
-java/lang/Math.max(FF)F	REMOVE	
-java/lang/Math.max(II)I	case	atomics_locks,char_counting,functional_compose,+7
-java/lang/Math.max(JJ)J	case	math_api
-java/lang/Math.min(DD)D	case	behind_refusals_reviewer,float_double,math_api
-java/lang/Math.min(FF)F	case	math_api
-java/lang/Math.min(II)I	gen	strings,time
-java/lang/Math.min(JJ)J	REMOVE	
-java/lang/Math.multiplyExact(II)I	case	long_math,math_api
-java/lang/Math.multiplyExact(JI)J	case	math_api
-java/lang/Math.multiplyExact(JJ)J	case	long_math,math_api
-java/lang/Math.multiplyHigh(JJ)J	case	math_api
-java/lang/Math.negateExact(I)I	case	math_api
-java/lang/Math.negateExact(J)J	REMOVE	
-java/lang/Math.nextDown(D)D	case	model_probe2_reviewer,model_probe_reviewer
-java/lang/Math.nextDown(F)F	case	math_api,model_probe2_reviewer
-java/lang/Math.nextUp(D)D	case	math_api,model_probe2_reviewer,model_probe_reviewer
-java/lang/Math.nextUp(F)F	case	model_probe2_reviewer
-java/lang/Math.pow(DD)D	gen	bignum,format,strings
-java/lang/Math.rint(D)D	case	float_double,math_api,parser
-java/lang/Math.round(D)J	case	float_double,math_api,records_more
-java/lang/Math.round(F)I	case	float_double,math_api
-java/lang/Math.scalb(DI)D	case	math_api,model_probe_reviewer
-java/lang/Math.signum(D)D	case	float_double,math_api
-java/lang/Math.signum(F)F	case	math_api
-java/lang/Math.sin(D)D	case	math_api,math_fdlibm,math_ulps_reviewer
-java/lang/Math.sinh(D)D	case	math_api,math_fdlibm
-java/lang/Math.sqrt(D)D	case	float_double,math_api,math_fdlibm,+2
-java/lang/Math.subtractExact(II)I	case	long_math,math_api
-java/lang/Math.subtractExact(JJ)J	REMOVE	
-java/lang/Math.tan(D)D	case	math_api,math_fdlibm,math_ulps_reviewer
-java/lang/Math.tanh(D)D	case	math_api,math_fdlibm
-java/lang/Math.toDegrees(D)D	case	math_api
-java/lang/Math.toIntExact(J)I	case	long_math,math_api
-java/lang/Math.toRadians(D)D	case	math_api
-java/lang/Math.ulp(D)D	case	math_api,math_fdlibm,math_ulps_reviewer
+java/lang/Long.<init>(J)V	gen	numbers
+java/lang/Long.bitCount(J)I	gen	numbers
+java/lang/Long.compare(JJ)I	gen	numbers
+java/lang/Long.compareTo(Ljava/lang/Long;)I	gen	numbers
+java/lang/Long.compareUnsigned(JJ)I	gen	numbers
+java/lang/Long.decode(Ljava/lang/String;)Ljava/lang/Long;	gen	numbers
+java/lang/Long.divideUnsigned(JJ)J	gen	numbers
+java/lang/Long.doubleValue()D	gen	numbers
+java/lang/Long.equals(Ljava/lang/Object;)Z	gen	numbers
+java/lang/Long.floatValue()F	gen	numbers
+java/lang/Long.hashCode()I	gen	numbers
+java/lang/Long.hashCode(J)I	gen	numbers
+java/lang/Long.highestOneBit(J)J	gen	numbers
+java/lang/Long.intValue()I	gen	numbers
+java/lang/Long.longValue()J	gen	numbers
+java/lang/Long.lowestOneBit(J)J	gen	numbers
+java/lang/Long.max(JJ)J	gen	numbers
+java/lang/Long.min(JJ)J	gen	numbers
+java/lang/Long.numberOfLeadingZeros(J)I	gen	numbers
+java/lang/Long.numberOfTrailingZeros(J)I	gen	numbers
+java/lang/Long.parseLong(Ljava/lang/String;)J	gen	bignum,concurrent,format,lists,maps,numbers,queues,strings,time
+java/lang/Long.parseLong(Ljava/lang/String;I)J	gen	numbers
+java/lang/Long.parseUnsignedLong(Ljava/lang/String;)J	gen	numbers
+java/lang/Long.remainderUnsigned(JJ)J	gen	numbers
+java/lang/Long.reverse(J)J	gen	numbers
+java/lang/Long.reverseBytes(J)J	gen	numbers
+java/lang/Long.rotateLeft(JI)J	gen	numbers
+java/lang/Long.rotateRight(JI)J	gen	numbers
+java/lang/Long.signum(J)I	gen	numbers
+java/lang/Long.sum(JJ)J	gen	numbers
+java/lang/Long.toBinaryString(J)Ljava/lang/String;	gen	numbers
+java/lang/Long.toHexString(J)Ljava/lang/String;	gen	numbers
+java/lang/Long.toOctalString(J)Ljava/lang/String;	gen	numbers
+java/lang/Long.toString()Ljava/lang/String;	gen	numbers
+java/lang/Long.toString(J)Ljava/lang/String;	gen	format,numbers
+java/lang/Long.toString(JI)Ljava/lang/String;	gen	numbers
+java/lang/Long.toUnsignedString(J)Ljava/lang/String;	gen	numbers
+java/lang/Long.valueOf(J)Ljava/lang/Long;	gen	format,numbers
+java/lang/Long.valueOf(Ljava/lang/String;)Ljava/lang/Long;	gen	numbers
+java/lang/Math.IEEEremainder(DD)D	gen	numbers
+java/lang/Math.abs(D)D	gen	numbers
+java/lang/Math.abs(F)F	gen	numbers
+java/lang/Math.abs(I)I	gen	numbers
+java/lang/Math.abs(J)J	gen	bignum,numbers
+java/lang/Math.absExact(I)I	gen	numbers
+java/lang/Math.absExact(J)J	gen	numbers
+java/lang/Math.acos(D)D	gen	numbers
+java/lang/Math.addExact(II)I	gen	numbers
+java/lang/Math.addExact(JJ)J	gen	numbers
+java/lang/Math.asin(D)D	gen	numbers
+java/lang/Math.atan(D)D	gen	numbers
+java/lang/Math.atan2(DD)D	gen	numbers
+java/lang/Math.cbrt(D)D	gen	numbers
+java/lang/Math.ceil(D)D	gen	numbers
+java/lang/Math.ceilDiv(II)I	gen	numbers
+java/lang/Math.ceilDiv(JJ)J	gen	numbers
+java/lang/Math.clamp(DDD)D	gen	numbers
+java/lang/Math.clamp(JII)I	gen	numbers
+java/lang/Math.clamp(JJJ)J	gen	numbers
+java/lang/Math.copySign(DD)D	gen	numbers
+java/lang/Math.cos(D)D	gen	numbers
+java/lang/Math.cosh(D)D	gen	numbers
+java/lang/Math.decrementExact(I)I	gen	numbers
+java/lang/Math.decrementExact(J)J	gen	numbers
+java/lang/Math.exp(D)D	gen	numbers
+java/lang/Math.expm1(D)D	gen	numbers
+java/lang/Math.floor(D)D	gen	numbers
+java/lang/Math.floorDiv(II)I	gen	numbers
+java/lang/Math.floorDiv(JI)J	gen	numbers
+java/lang/Math.floorDiv(JJ)J	gen	numbers
+java/lang/Math.floorMod(II)I	gen	numbers
+java/lang/Math.floorMod(JI)I	gen	numbers
+java/lang/Math.floorMod(JJ)J	gen	numbers
+java/lang/Math.fma(DDD)D	gen	numbers
+java/lang/Math.getExponent(D)I	gen	numbers
+java/lang/Math.hypot(DD)D	gen	numbers
+java/lang/Math.incrementExact(I)I	gen	numbers
+java/lang/Math.incrementExact(J)J	gen	numbers
+java/lang/Math.log(D)D	gen	numbers
+java/lang/Math.log10(D)D	gen	numbers
+java/lang/Math.log1p(D)D	gen	numbers
+java/lang/Math.max(DD)D	gen	numbers
+java/lang/Math.max(FF)F	gen	numbers
+java/lang/Math.max(II)I	gen	numbers
+java/lang/Math.max(JJ)J	gen	numbers
+java/lang/Math.min(DD)D	gen	numbers
+java/lang/Math.min(FF)F	gen	numbers
+java/lang/Math.min(II)I	gen	numbers,strings,time
+java/lang/Math.min(JJ)J	gen	numbers
+java/lang/Math.multiplyExact(II)I	gen	numbers
+java/lang/Math.multiplyExact(JI)J	gen	numbers
+java/lang/Math.multiplyExact(JJ)J	gen	numbers
+java/lang/Math.multiplyHigh(JJ)J	gen	numbers
+java/lang/Math.negateExact(I)I	gen	numbers
+java/lang/Math.negateExact(J)J	gen	numbers
+java/lang/Math.nextDown(D)D	gen	numbers
+java/lang/Math.nextDown(F)F	gen	numbers
+java/lang/Math.nextUp(D)D	gen	numbers
+java/lang/Math.nextUp(F)F	gen	numbers
+java/lang/Math.pow(DD)D	gen	bignum,format,numbers,strings
+java/lang/Math.rint(D)D	gen	numbers
+java/lang/Math.round(D)J	gen	numbers
+java/lang/Math.round(F)I	gen	numbers
+java/lang/Math.scalb(DI)D	gen	numbers
+java/lang/Math.signum(D)D	gen	numbers
+java/lang/Math.signum(F)F	gen	numbers
+java/lang/Math.sin(D)D	gen	numbers
+java/lang/Math.sinh(D)D	gen	numbers
+java/lang/Math.sqrt(D)D	gen	numbers
+java/lang/Math.subtractExact(II)I	gen	numbers
+java/lang/Math.subtractExact(JJ)J	gen	numbers
+java/lang/Math.tan(D)D	gen	numbers
+java/lang/Math.tanh(D)D	gen	numbers
+java/lang/Math.toDegrees(D)D	gen	numbers
+java/lang/Math.toIntExact(J)I	gen	numbers
+java/lang/Math.toRadians(D)D	gen	numbers
+java/lang/Math.ulp(D)D	gen	numbers
 java/lang/NegativeArraySizeException.<init>()V	REMOVE	
 java/lang/NegativeArraySizeException.<init>(Ljava/lang/String;)V	REMOVE	
 java/lang/NoClassDefFoundError.<init>()V	REMOVE	
 java/lang/NoClassDefFoundError.<init>(Ljava/lang/String;)V	REMOVE	
 java/lang/NullPointerException.<init>()V	REMOVE	
 java/lang/NullPointerException.<init>(Ljava/lang/String;)V	REMOVE	
-java/lang/Number.byteValue()B	case-noargs	conversions
-java/lang/Number.doubleValue()D	case-noargs	conversions,generics,generics_more
-java/lang/Number.floatValue()F	REMOVE	
-java/lang/Number.intValue()I	case-noargs	boxing,conversions,generics,+1
-java/lang/Number.longValue()J	REMOVE	
-java/lang/Number.shortValue()S	case-noargs	model_probe_reviewer
+java/lang/Number.byteValue()B	gen	numbers
+java/lang/Number.doubleValue()D	gen	numbers
+java/lang/Number.floatValue()F	gen	numbers
+java/lang/Number.intValue()I	gen	numbers
+java/lang/Number.longValue()J	gen	numbers
+java/lang/Number.shortValue()S	gen	numbers
 java/lang/NumberFormatException.<init>()V	REMOVE	
 java/lang/NumberFormatException.<init>(Ljava/lang/String;)V	REMOVE	
 java/lang/Object.<init>()V	case-noargs	captures,equality,finally_flow,+4
 java/lang/Object.clone()Ljava/lang/Object;	case-noargs	object_methods
 java/lang/Object.equals(Ljava/lang/Object;)Z	case	arrays_basic,boxing,captures,+7
-java/lang/Object.getClass()Ljava/lang/Class;	gen	bignum,concurrent,format,lists,maps,queues,strings,time
+java/lang/Object.getClass()Ljava/lang/Class;	gen	bignum,concurrent,format,lists,maps,numbers,queues,strings,time
 java/lang/Object.hashCode()I	case-noargs	boxing,conversions,exceptions_more,+5
 java/lang/Object.notify()V	case-noargs	synchronized_blocks
 java/lang/Object.notifyAll()V	case-noargs	concurrency_pipeline,synchronized_blocks
@@ -451,48 +451,48 @@ java/lang/ScopedValue.newInstance()Ljava/lang/ScopedValue;	REMOVE
 java/lang/ScopedValue.orElse(Ljava/lang/Object;)Ljava/lang/Object;	REMOVE	
 java/lang/ScopedValue.orElseThrow(Ljava/util/function/Supplier;)Ljava/lang/Object;	REMOVE	
 java/lang/ScopedValue.where(Ljava/lang/ScopedValue;Ljava/lang/Object;)Ljava/lang/ScopedValue$Carrier;	REMOVE	
-java/lang/Short.compare(SS)I	case	integer_api,wrappers_compare
-java/lang/Short.doubleValue()D	REMOVE	
-java/lang/Short.equals(Ljava/lang/Object;)Z	case	ternary_boxing
-java/lang/Short.hashCode()I	case-noargs	integer_api
-java/lang/Short.intValue()I	REMOVE	
-java/lang/Short.longValue()J	REMOVE	
-java/lang/Short.parseShort(Ljava/lang/String;)S	case	integer_api
-java/lang/Short.parseShort(Ljava/lang/String;I)S	REMOVE	
-java/lang/Short.reverseBytes(S)S	case	integer_api
-java/lang/Short.shortValue()S	REMOVE	
-java/lang/Short.toString()Ljava/lang/String;	REMOVE	
-java/lang/Short.toString(S)Ljava/lang/String;	REMOVE	
-java/lang/Short.toUnsignedInt(S)I	case	integer_api
-java/lang/Short.toUnsignedLong(S)J	REMOVE	
-java/lang/Short.valueOf(S)Ljava/lang/Short;	gen	format
+java/lang/Short.compare(SS)I	gen	numbers
+java/lang/Short.doubleValue()D	gen	numbers
+java/lang/Short.equals(Ljava/lang/Object;)Z	gen	numbers
+java/lang/Short.hashCode()I	gen	numbers
+java/lang/Short.intValue()I	gen	numbers
+java/lang/Short.longValue()J	gen	numbers
+java/lang/Short.parseShort(Ljava/lang/String;)S	gen	numbers
+java/lang/Short.parseShort(Ljava/lang/String;I)S	gen	numbers
+java/lang/Short.reverseBytes(S)S	gen	numbers
+java/lang/Short.shortValue()S	gen	numbers
+java/lang/Short.toString()Ljava/lang/String;	gen	numbers
+java/lang/Short.toString(S)Ljava/lang/String;	gen	numbers
+java/lang/Short.toUnsignedInt(S)I	gen	numbers
+java/lang/Short.toUnsignedLong(S)J	gen	numbers
+java/lang/Short.valueOf(S)Ljava/lang/Short;	gen	format,numbers
 java/lang/StackOverflowError.<init>()V	REMOVE	
 java/lang/StackOverflowError.<init>(Ljava/lang/String;)V	REMOVE	
-java/lang/StrictMath.abs(D)D	REMOVE	
-java/lang/StrictMath.abs(I)I	case	math_api
-java/lang/StrictMath.acos(D)D	REMOVE	
-java/lang/StrictMath.asin(D)D	REMOVE	
-java/lang/StrictMath.atan(D)D	REMOVE	
-java/lang/StrictMath.atan2(DD)D	REMOVE	
-java/lang/StrictMath.cbrt(D)D	REMOVE	
-java/lang/StrictMath.ceil(D)D	REMOVE	
-java/lang/StrictMath.cos(D)D	case	math_fdlibm,math_ulps_reviewer
-java/lang/StrictMath.cosh(D)D	REMOVE	
-java/lang/StrictMath.exp(D)D	REMOVE	
-java/lang/StrictMath.expm1(D)D	REMOVE	
-java/lang/StrictMath.floor(D)D	REMOVE	
-java/lang/StrictMath.hypot(DD)D	REMOVE	
-java/lang/StrictMath.log(D)D	REMOVE	
-java/lang/StrictMath.log10(D)D	REMOVE	
-java/lang/StrictMath.log1p(D)D	REMOVE	
-java/lang/StrictMath.max(II)I	REMOVE	
-java/lang/StrictMath.min(II)I	REMOVE	
-java/lang/StrictMath.pow(DD)D	REMOVE	
-java/lang/StrictMath.sin(D)D	case	math_fdlibm,math_ulps_reviewer
-java/lang/StrictMath.sinh(D)D	REMOVE	
-java/lang/StrictMath.sqrt(D)D	case	math_api
-java/lang/StrictMath.tan(D)D	REMOVE	
-java/lang/StrictMath.tanh(D)D	REMOVE	
+java/lang/StrictMath.abs(D)D	gen	numbers
+java/lang/StrictMath.abs(I)I	gen	numbers
+java/lang/StrictMath.acos(D)D	gen	numbers
+java/lang/StrictMath.asin(D)D	gen	numbers
+java/lang/StrictMath.atan(D)D	gen	numbers
+java/lang/StrictMath.atan2(DD)D	gen	numbers
+java/lang/StrictMath.cbrt(D)D	gen	numbers
+java/lang/StrictMath.ceil(D)D	gen	numbers
+java/lang/StrictMath.cos(D)D	gen	numbers
+java/lang/StrictMath.cosh(D)D	gen	numbers
+java/lang/StrictMath.exp(D)D	gen	numbers
+java/lang/StrictMath.expm1(D)D	gen	numbers
+java/lang/StrictMath.floor(D)D	gen	numbers
+java/lang/StrictMath.hypot(DD)D	gen	numbers
+java/lang/StrictMath.log(D)D	gen	numbers
+java/lang/StrictMath.log10(D)D	gen	numbers
+java/lang/StrictMath.log1p(D)D	gen	numbers
+java/lang/StrictMath.max(II)I	gen	numbers
+java/lang/StrictMath.min(II)I	gen	numbers
+java/lang/StrictMath.pow(DD)D	gen	numbers
+java/lang/StrictMath.sin(D)D	gen	numbers
+java/lang/StrictMath.sinh(D)D	gen	numbers
+java/lang/StrictMath.sqrt(D)D	gen	numbers
+java/lang/StrictMath.tan(D)D	gen	numbers
+java/lang/StrictMath.tanh(D)D	gen	numbers
 java/lang/String.<init>()V	gen	strings
 java/lang/String.<init>(Ljava/lang/String;)V	gen	strings
 java/lang/String.<init>([B)V	gen	strings
@@ -566,7 +566,7 @@ java/lang/String.transform(Ljava/util/function/Function;)Ljava/lang/Object;	gen	
 java/lang/String.translateEscapes()Ljava/lang/String;	gen	strings
 java/lang/String.trim()Ljava/lang/String;	gen	strings
 java/lang/String.valueOf(C)Ljava/lang/String;	gen	format,strings
-java/lang/String.valueOf(D)Ljava/lang/String;	gen	strings
+java/lang/String.valueOf(D)Ljava/lang/String;	gen	numbers,strings
 java/lang/String.valueOf(F)Ljava/lang/String;	gen	strings
 java/lang/String.valueOf(I)Ljava/lang/String;	gen	maps,strings
 java/lang/String.valueOf(J)Ljava/lang/String;	gen	strings
@@ -618,7 +618,7 @@ java/lang/StringBuilder.<init>()V	gen	bignum,concurrent,format,lists,maps,queues
 java/lang/StringBuilder.<init>(I)V	gen	strings
 java/lang/StringBuilder.<init>(Ljava/lang/CharSequence;)V	gen	strings
 java/lang/StringBuilder.<init>(Ljava/lang/String;)V	gen	format,maps,queues,strings
-java/lang/StringBuilder.append(C)Ljava/lang/StringBuilder;	gen	bignum,concurrent,format,lists,maps,queues,strings,time
+java/lang/StringBuilder.append(C)Ljava/lang/StringBuilder;	gen	bignum,concurrent,format,lists,maps,numbers,queues,strings,time
 java/lang/StringBuilder.append(D)Ljava/lang/StringBuilder;	gen	strings
 java/lang/StringBuilder.append(F)Ljava/lang/StringBuilder;	gen	strings
 java/lang/StringBuilder.append(I)Ljava/lang/StringBuilder;	gen	concurrent,format,strings
@@ -626,7 +626,7 @@ java/lang/StringBuilder.append(J)Ljava/lang/StringBuilder;	gen	strings
 java/lang/StringBuilder.append(Ljava/lang/CharSequence;)Ljava/lang/StringBuilder;	gen	format,strings
 java/lang/StringBuilder.append(Ljava/lang/CharSequence;II)Ljava/lang/StringBuilder;	gen	strings
 java/lang/StringBuilder.append(Ljava/lang/Object;)Ljava/lang/StringBuilder;	gen	concurrent,lists,maps,queues,strings
-java/lang/StringBuilder.append(Ljava/lang/String;)Ljava/lang/StringBuilder;	gen	bignum,concurrent,format,lists,maps,queues,strings,time
+java/lang/StringBuilder.append(Ljava/lang/String;)Ljava/lang/StringBuilder;	gen	bignum,concurrent,format,lists,maps,numbers,queues,strings,time
 java/lang/StringBuilder.append(Z)Ljava/lang/StringBuilder;	gen	strings
 java/lang/StringBuilder.append([C)Ljava/lang/StringBuilder;	gen	strings
 java/lang/StringBuilder.appendCodePoint(I)Ljava/lang/StringBuilder;	gen	strings
@@ -646,14 +646,14 @@ java/lang/StringBuilder.insert(ILjava/lang/String;)Ljava/lang/StringBuilder;	gen
 java/lang/StringBuilder.insert(IZ)Ljava/lang/StringBuilder;	gen	strings
 java/lang/StringBuilder.isEmpty()Z	gen	strings
 java/lang/StringBuilder.lastIndexOf(Ljava/lang/String;)I	gen	strings
-java/lang/StringBuilder.length()I	gen	bignum,concurrent,format,lists,maps,queues,strings,time
+java/lang/StringBuilder.length()I	gen	bignum,concurrent,format,lists,maps,numbers,queues,strings,time
 java/lang/StringBuilder.replace(IILjava/lang/String;)Ljava/lang/StringBuilder;	gen	strings
 java/lang/StringBuilder.reverse()Ljava/lang/StringBuilder;	gen	strings
 java/lang/StringBuilder.setCharAt(IC)V	gen	strings
-java/lang/StringBuilder.setLength(I)V	gen	bignum,concurrent,format,lists,maps,queues,strings,time
+java/lang/StringBuilder.setLength(I)V	gen	bignum,concurrent,format,lists,maps,numbers,queues,strings,time
 java/lang/StringBuilder.substring(I)Ljava/lang/String;	gen	strings
 java/lang/StringBuilder.substring(II)Ljava/lang/String;	gen	strings
-java/lang/StringBuilder.toString()Ljava/lang/String;	gen	bignum,concurrent,format,lists,maps,queues,strings,time
+java/lang/StringBuilder.toString()Ljava/lang/String;	gen	bignum,concurrent,format,lists,maps,numbers,queues,strings,time
 java/lang/StringIndexOutOfBoundsException.<init>()V	REMOVE	
 java/lang/StringIndexOutOfBoundsException.<init>(I)V	REMOVE	
 java/lang/StringIndexOutOfBoundsException.<init>(Ljava/lang/String;)V	REMOVE	
@@ -667,7 +667,7 @@ java/lang/System.getenv(Ljava/lang/String;)Ljava/lang/String;	REMOVE
 java/lang/System.identityHashCode(Ljava/lang/Object;)I	case	object_methods
 java/lang/System.lineSeparator()Ljava/lang/String;	REMOVE	
 java/lang/System.nanoTime()J	REMOVE	
-java/lang/System.out	gen	bignum,concurrent,format,lists,maps,queues,strings,time
+java/lang/System.out	gen	bignum,concurrent,format,lists,maps,numbers,queues,strings,time
 java/lang/Thread.<init>()V	REMOVE	
 java/lang/Thread.<init>(Ljava/lang/Runnable;)V	case	atomics_locks,concurrency_pipeline,concurrent_hashmap,+3
 java/lang/Thread.<init>(Ljava/lang/Runnable;Ljava/lang/String;)V	case	class_init_failure,jdk_additions,threads_basic
@@ -704,13 +704,13 @@ java/lang/Throwable.addSuppressed(Ljava/lang/Throwable;)V	case	exceptions_finall
 java/lang/Throwable.fillInStackTrace()Ljava/lang/Throwable;	REMOVE	
 java/lang/Throwable.getCause()Ljava/lang/Throwable;	gen	time
 java/lang/Throwable.getLocalizedMessage()Ljava/lang/String;	case-noargs	exceptions_more
-java/lang/Throwable.getMessage()Ljava/lang/String;	gen	bignum,concurrent,format,lists,maps,queues,strings,time
+java/lang/Throwable.getMessage()Ljava/lang/String;	gen	bignum,concurrent,format,lists,maps,numbers,queues,strings,time
 java/lang/Throwable.getStackTrace()[Ljava/lang/StackTraceElement;	REMOVE	
 java/lang/Throwable.getSuppressed()[Ljava/lang/Throwable;	case-noargs	exceptions_finally,exceptions_more,finally_flow
 java/lang/Throwable.initCause(Ljava/lang/Throwable;)Ljava/lang/Throwable;	case	exceptions_more
 java/lang/Throwable.printStackTrace()V	REMOVE	
 java/lang/Throwable.setStackTrace([Ljava/lang/StackTraceElement;)V	REMOVE	
-java/lang/Throwable.toString()Ljava/lang/String;	gen	time
+java/lang/Throwable.toString()Ljava/lang/String;	gen	numbers,time
 java/lang/UnsupportedOperationException.<init>()V	REMOVE	
 java/lang/UnsupportedOperationException.<init>(Ljava/lang/String;)V	case	exceptions_finally,exceptions_more,finally_flow,+1
 java/lang/UnsupportedOperationException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V	REMOVE	
@@ -2231,7 +2231,7 @@ java/util/function/Predicate.negate()Ljava/util/function/Predicate;	case-noargs	
 java/util/function/Predicate.not(Ljava/util/function/Predicate;)Ljava/util/function/Predicate;	case	functional_compose
 java/util/function/Predicate.or(Ljava/util/function/Predicate;)Ljava/util/function/Predicate;	case	functional_compose,lambdas
 java/util/function/Predicate.test(Ljava/lang/Object;)Z	case	functional_compose,iterators_custom,lambdas,+1
-java/util/function/Supplier.get()Ljava/lang/Object;	gen	bignum,strings,time
+java/util/function/Supplier.get()Ljava/lang/Object;	gen	bignum,numbers,strings,time
 java/util/function/ToDoubleFunction.applyAsDouble(Ljava/lang/Object;)D	REMOVE	
 java/util/function/ToIntBiFunction.applyAsInt(Ljava/lang/Object;Ljava/lang/Object;)I	REMOVE	
 java/util/function/ToIntFunction.applyAsInt(Ljava/lang/Object;)I	case	functional_compose,lambdas

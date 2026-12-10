@@ -1888,3 +1888,38 @@ classes on JDK 25.0.5.1: **129 print what JDK 21 printed; two differ.**
   from those; it throws only when that chain ends unknown. The packs are
   not edited.
 - **Evidence.** rt/jdbc `TestFixtures` passes again.
+
+## D72. Math, StrictMath and the number boxes (family 9): NaNs propagate, the JDK's ulp, nextUp, clamp and unsigned parsing
+
+- **Question.** Where do Math, StrictMath, Integer, Long, Short, Byte,
+  Double, Float, Boolean and Number differ from the JVM over ordinary,
+  extreme and special values?
+- **Choice.** NaN results follow the JVM: an operand's NaN propagates
+  (`%` is the hardware's `x*y` for a NaN operand and the default NaN for
+  an invalid operation, through the new `DoubleRem`/`FloatRem` the
+  translator now emits for `%`; fdlibm's `asin`/`acos` compute
+  `(x-x)/(x-x)`; `Math.max`/`min` return the NaN operand as the JDK's
+  code does; `nextUp`/`nextDown` return a NaN as it is, with the JDK's
+  bit arithmetic; `IEEEremainder` computes fdlibm's `(x*p)/(x*p)`); no
+  path returns Go's NaN with payload 1. `Math.ulp` is the JDK's power of
+  two (`ulp(Double.MAX_VALUE)` is 2^971, not infinity). `Math.clamp`'s
+  messages name a NaN bound. `Long.parseUnsignedLong` of more than 18
+  characters is the JDK's `parseLong(s, 0, len-1)` times ten plus the last
+  digit, so its errors are "Error at index i in: ..." of the shorter text.
+- **Named, not matched.** `Math.sin`, `cos` and `tan` are HotSpot
+  intrinsics that may differ from fdlibm (`StrictMath`, which the runtime
+  is) by one ulp and return `7ff0000000000001` for NaN and infinite
+  arguments (r2_math_sin_cos, Known differences (a)); the generator prints
+  StrictMath's exact value and whether Math is within one ulp of it.
+  Every other Math function agreed bit for bit on this JVM (aarch64).
+- **JDK 25.** `Long.parseUnsignedLong`'s messages differ (JDK 25 says
+  "For input string" of the whole text, measured, seeds 7 and 8); the
+  runtime follows JDK 21.
+- **Evidence.** The generator `numbers` (8 seeds × 4,000 operations) agrees
+  with JDK 21, and so do 40 exploratory seeds (101 to 140). Before the fix
+  (base tree ed23e96a) all 8 seeds diverge on NaN payloads, the
+  r2_math_sin_cos finding's `Double.NaN` part; the current tree before
+  this decision diverged on eight kinds (sin/cos intrinsics, NaN payloads
+  of nextUp, %, IEEEremainder, asin, acos, max and min, `clamp`'s message,
+  `ulp` at the top exponent, `parseUnsignedLong`'s message). All 276
+  members of those types are covered.

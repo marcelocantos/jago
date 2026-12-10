@@ -656,9 +656,9 @@ func (f *fn) binary(n *frontend.Node) (string, *jtype) {
 		}
 		if isFloatKind(t.k) && op == "%" {
 			if t.k == 'F' {
-				return "float32(math.Mod(float64(" + a + "), float64(" + b + ")))", t
+				return "java.FloatRem(" + a + ", " + b + ")", t
 			}
-			return "math.Mod(" + a + ", " + b + ")", t
+			return "java.DoubleRem(" + a + ", " + b + ")", t
 		}
 	case "*":
 		if isFloatKind(t.k) {
@@ -1183,9 +1183,9 @@ func (f *fn) applyOp(n *frontend.Node, kind string, cur string, lt *jtype, e *fr
 			}
 			if isFloatKind(resT) && op == "%" {
 				if resT == 'F' {
-					res = "float32(math.Mod(float64(" + a + "), float64(" + b + ")))"
+					res = "java.FloatRem(" + a + ", " + b + ")"
 				} else {
-					res = "math.Mod(" + a + ", " + b + ")"
+					res = "java.DoubleRem(" + a + ", " + b + ")"
 				}
 			} else {
 				res = "(" + a + " " + op + " " + b + ")"

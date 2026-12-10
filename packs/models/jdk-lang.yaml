@@ -566,17 +566,17 @@ types:
       "multiplyHigh(JJ)J": {go: "java.MathMultiplyHigh($0, $1)"}
       "fma(DDD)D": {go: "math.FMA($0, $1, $2)"}
       "ulp(D)D": {go: "java.MathUlp($0)"}
-      "nextUp(D)D": {go: "math.Nextafter($0, math.Inf(1))"}
-      "nextDown(D)D": {go: "math.Nextafter($0, math.Inf(-1))"}
-      "nextUp(F)F": {go: "math.Nextafter32($0, float32(math.Inf(1)))"}
-      "nextDown(F)F": {go: "math.Nextafter32($0, float32(math.Inf(-1)))"}
+      "nextUp(D)D": {go: "java.MathNextUp($0)"}
+      "nextDown(D)D": {go: "java.MathNextDown($0)"}
+      "nextUp(F)F": {go: "java.MathNextUpFloat($0)"}
+      "nextDown(F)F": {go: "java.MathNextDownFloat($0)"}
       "scalb(DI)D": {go: "math.Ldexp($0, int($1))"}
       "getExponent(D)I": {go: "java.MathGetExponent($0)"}
       "copySign(DD)D": {go: "math.Copysign($0, $1)"}
       "clamp(JII)I": {go: "java.MathClampInt($0, $1, $2)"}
       "clamp(JJJ)J": {go: "java.MathClampLong($0, $1, $2)"}
       "clamp(DDD)D": {go: "java.MathClampDouble($0, $1, $2)"}
-      "IEEEremainder(DD)D": {go: "math.Remainder($0, $1)"}
+      "IEEEremainder(DD)D": {go: "java.MathIEEEremainder($0, $1)"}
       "ceilDiv(II)I": {go: "java.MathCeilDiv($0, $1)"}
       "ceilDiv(JJ)J": {go: "java.MathCeilDivLong($0, $1)"}
       "floorMod(JI)I": {go: "int32(java.MathFloorModLong($0, int64($1)))"}

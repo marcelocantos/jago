@@ -175,29 +175,79 @@ func ParseUnsignedInt(s string) int32 {
 	return int32(uint32(v))
 }
 
-// ParseUnsignedLong is Long.parseUnsignedLong(String).
+// ParseUnsignedLong is Long.parseUnsignedLong(String): up to 18
+// characters through parseLong, longer text as parseLong(s, 0, len-1)
+// (whose errors name an index within the shorter text) times ten plus
+// the last digit, with the JDK's overflow guard.
 func ParseUnsignedLong(s string) int64 {
 	if s == NullString {
 		panic(NewNumberFormatException("Cannot parse null string"))
 	}
-	if s == "" {
+	u := units(s)
+	if len(u) == 0 {
 		panic(numberFormat(s, 10))
 	}
-	if s[0] == '-' {
+	if u[0] == '-' {
 		panic(NewNumberFormatException("Illegal leading minus sign on unsigned string " + s + "."))
 	}
-	if len(s) <= 18 {
+	if len(u) <= 18 {
 		return parseSigned(s, 10, math.MinInt64)
 	}
-	digits := strings.TrimPrefix(s, "+")
-	v, err := strconv.ParseUint(digits, 10, 64)
-	if err != nil {
-		if ne, ok := err.(*strconv.NumError); ok && ne.Err == strconv.ErrRange {
-			panic(NewNumberFormatException("String value " + s + " exceeds range of unsigned long."))
-		}
-		panic(numberFormat(s, 10))
+	first := parseLongRange(u, 0, len(u)-1, 10)
+	second := CharacterDigitChar(u[len(u)-1], 10)
+	if second < 0 {
+		panic(NewNumberFormatException("Bad digit at end of " + s))
 	}
-	return int64(v)
+	result := first*10 + int64(second)
+	guard := 10 * int32(uint64(first)>>57)
+	if guard >= 128 || (result >= 0 && guard >= 128-36) {
+		panic(NewNumberFormatException("String value " + s + " exceeds range of unsigned long."))
+	}
+	return result
+}
+
+// parseLongRange is Long.parseLong(CharSequence, begin, end, radix).
+func parseLongRange(u []uint16, begin, end int, radix int32) int64 {
+	bad := func(at int) Throwable {
+		return NewNumberFormatException("Error at index " + IntToString(int32(at-begin)) + " in: \"" + fromUnits(u[begin:end]) + "\"")
+	}
+	negative := false
+	i := begin
+	limit := int64(-math.MaxInt64)
+	if i >= end {
+		panic(bad(i))
+	}
+	if c := u[i]; c < '0' {
+		switch c {
+		case '-':
+			negative = true
+			limit = math.MinInt64
+		case '+':
+		default:
+			panic(bad(i))
+		}
+		i++
+	}
+	if i >= end {
+		panic(bad(i))
+	}
+	multmin := limit / int64(radix)
+	result := int64(0)
+	for ; i < end; i++ {
+		digit := int64(CharacterDigitChar(u[i], radix))
+		if digit < 0 || result < multmin {
+			panic(bad(i))
+		}
+		result *= int64(radix)
+		if result < limit+digit {
+			panic(bad(i))
+		}
+		result -= digit
+	}
+	if negative {
+		return result
+	}
+	return -result
 }
 
 // DoubleToHexString is Double.toHexString.
@@ -462,16 +512,112 @@ func MathMultiplyHigh(x, y int64) int64 {
 	return h
 }
 
-// MathUlp is Math.ulp(double).
+// MathUlp is Math.ulp(double): a power of two from the exponent, as
+// the JDK computes it (the ulp of Double.MAX_VALUE is 2^971, not
+// infinity).
 func MathUlp(d float64) float64 {
-	if math.IsNaN(d) {
+	exp := MathGetExponent(d)
+	switch exp {
+	case 1024: // NaN or infinity
+		return math.Abs(d)
+	case -1023: // zero or subnormal
+		return math.SmallestNonzeroFloat64
+	}
+	exp -= 52
+	if exp >= -1022 {
+		return math.Float64frombits(uint64(exp+1023) << 52)
+	}
+	return math.Float64frombits(1 << uint(exp-(-1022-52)))
+}
+
+// MathNextUp is Math.nextUp(double): NaN and +Infinity are returned
+// as they are.
+func MathNextUp(d float64) float64 {
+	if d < math.Inf(1) {
+		t := int64(math.Float64bits(d + 0.0))
+		if t >= 0 {
+			return math.Float64frombits(uint64(t + 1))
+		}
+		return math.Float64frombits(uint64(t - 1))
+	}
+	return d
+}
+
+// MathNextDown is Math.nextDown(double).
+func MathNextDown(d float64) float64 {
+	if d != d || math.IsInf(d, -1) {
 		return d
 	}
-	if math.IsInf(d, 0) {
-		return math.Inf(1)
+	if d == 0 {
+		return -math.SmallestNonzeroFloat64
 	}
-	d = math.Abs(d)
-	return math.Nextafter(d, math.Inf(1)) - d
+	b := math.Float64bits(d)
+	if d > 0 {
+		return math.Float64frombits(b - 1)
+	}
+	return math.Float64frombits(b + 1)
+}
+
+// MathNextUpFloat is Math.nextUp(float).
+func MathNextUpFloat(f float32) float32 {
+	if f < float32(math.Inf(1)) {
+		t := int32(math.Float32bits(f + 0.0))
+		if t >= 0 {
+			return math.Float32frombits(uint32(t + 1))
+		}
+		return math.Float32frombits(uint32(t - 1))
+	}
+	return f
+}
+
+// MathNextDownFloat is Math.nextDown(float).
+func MathNextDownFloat(f float32) float32 {
+	if f != f || math.IsInf(float64(f), -1) {
+		return f
+	}
+	if f == 0 {
+		return -math.SmallestNonzeroFloat32
+	}
+	b := math.Float32bits(f)
+	if f > 0 {
+		return math.Float32frombits(b - 1)
+	}
+	return math.Float32frombits(b + 1)
+}
+
+// DoubleRem is the double % operator (drem, C's fmod): a NaN operand
+// propagates as the hardware propagates it (x*y), and an invalid
+// operation gives the default NaN, not Go's NaN with payload 1.
+func DoubleRem(x, y float64) float64 {
+	if x != x || y != y {
+		return x * y
+	}
+	r := math.Mod(x, y)
+	if r != r {
+		return canonicalNaN()
+	}
+	return r
+}
+
+// FloatRem is the float % operator.
+func FloatRem(x, y float32) float32 {
+	if x != x || y != y {
+		return x * y
+	}
+	r := float32(math.Mod(float64(x), float64(y)))
+	if r != r {
+		return float32(canonicalNaN())
+	}
+	return r
+}
+
+// MathIEEEremainder is Math.IEEEremainder (fdlibm's __ieee754_remainder):
+// its invalid cases compute (x*p)/(x*p).
+func MathIEEEremainder(x, p float64) float64 {
+	if p == 0 || math.IsInf(x, 0) || x != x || p != p {
+		return (x * p) / (x * p)
+	}
+	return math.Remainder(x, p)
 }
 
 // MathGetExponent is Math.getExponent(double).
@@ -494,8 +640,15 @@ func MathClampLong(v, lo, hi int64) int64 {
 }
 
 func MathClampDouble(v, lo, hi float64) float64 {
-	if !(lo <= hi) {
-		panic(NewIllegalArgumentException(DoubleToString(lo) + " > " + DoubleToString(hi)))
+	if !(lo < hi) {
+		switch {
+		case lo != lo:
+			panic(NewIllegalArgumentException("min is NaN"))
+		case hi != hi:
+			panic(NewIllegalArgumentException("max is NaN"))
+		case DoubleCompare(lo, hi) > 0:
+			panic(NewIllegalArgumentException(DoubleToString(lo) + " > " + DoubleToString(hi)))
+		}
 	}
 	return MathMin(hi, MathMax(v, lo))
 }

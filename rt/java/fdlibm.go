@@ -589,7 +589,7 @@ func FdAsin(x float64) float64 {
 		if (uint32(ix-0x3ff00000) | loWord(x)) == 0 { // asin(1) = +-pi/2 with inexact
 			return mul(x, pio2Hi) + mul(x, pio2Lo)
 		}
-		return canonicalNaN() // asin(|x| > 1) is NaN
+		return (x - x) / (x - x) // asin(|x| > 1) is NaN; a NaN propagates
 	} else if ix < 0x3fe00000 { // |x| < 0.5
 		if ix < 0x3e400000 { // if |x| < 2**-27
 			return x // return x with inexact if x != 0
@@ -650,7 +650,7 @@ func FdAcos(x float64) float64 {
 			}
 			return pi + mul(2.0, pio2Lo) // acos(-1) = pi
 		}
-		return canonicalNaN() // acos(|x| > 1) is NaN
+		return (x - x) / (x - x) // acos(|x| > 1) is NaN; a NaN propagates
 	}
 	if ix < 0x3fe00000 { // |x| < 0.5
 		if ix <= 0x3c600000 {

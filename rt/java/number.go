@@ -743,15 +743,13 @@ func MathRoundF(f float32) int32 {
 
 // MathMax is Math.max(double, double).
 func MathMax(a, b float64) float64 {
-	switch {
-	case a != a || b != b:
-		return canonicalNaN()
-	case a == 0 && b == 0:
-		if math.Signbit(a) {
-			return b
-		}
+	if a != a {
 		return a
-	case a > b:
+	}
+	if a == 0 && b == 0 && math.Signbit(a) {
+		return b
+	}
+	if a >= b {
 		return a
 	}
 	return b
@@ -759,15 +757,13 @@ func MathMax(a, b float64) float64 {
 
 // MathMin is Math.min(double, double).
 func MathMin(a, b float64) float64 {
-	switch {
-	case a != a || b != b:
-		return canonicalNaN()
-	case a == 0 && b == 0:
-		if math.Signbit(a) {
-			return a
-		}
+	if a != a {
+		return a
+	}
+	if a == 0 && b == 0 && math.Signbit(b) {
 		return b
-	case a < b:
+	}
+	if a <= b {
 		return a
 	}
 	return b

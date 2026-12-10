@@ -119,11 +119,6 @@ var noise = []struct {
 	{regexp.MustCompile(`request timed out after \d+ms`), "request timed out after <N>ms"},
 	{regexp.MustCompile(`deadline was .*$`), "deadline was <T>"},
 	{regexp.MustCompile(`\[B@[0-9a-f]+`), "[B@<hash>"},
-	// List.of(a, b) is ImmutableCollections$List12 in the JDK and
-	// $ListN in rt/java, which has no List12 (reported to its maker;
-	// rt/jdbc only prints the class name of a list it was given).
-	{regexp.MustCompile(`ImmutableCollections\$List(12|N)\b`), "ImmutableCollections$List<12|N>"},
-	{regexp.MustCompile(`\(List(12|N)\)`), "(List<12|N>)"},
 	// A byte array's default toString parsed as a number: how much of
 	// it Java's BigInteger quotes depends on the length of the hash.
 	{regexp.MustCompile(`For input string: "\[B?"`), `For input string: "[B@<hash> prefix"`},
@@ -133,10 +128,22 @@ var noise = []struct {
 		"Process <P> waits for $1 on transaction <X>; blocked by process <P>."},
 }
 
-// A pg_terminate_backend / pg_cancel_backend parameter is a backend
-// process id. The server assigns a new one every run, and the
-// transcript already says which connection died afterwards.
-var backendPIDParam = regexp.MustCompile(`(\$\d+) = '\d+'`)
+// The parameter passed to pg_terminate_backend or pg_cancel_backend is
+// a backend process id, which the server assigns anew every run. Only
+// that parameter is masked, on each side by its own SQL; any other
+// parameter of the statement is compared. A wrong victim PID still
+// passes this comparison; what the transcript shows of the connection
+// afterwards is the check (rt/jdbc/README.md, "Limits of the
+// evidence").
+var backendPIDCall = regexp.MustCompile(`pg_(?:terminate|cancel)_backend\(\s*(\$\d+)\s*\)`)
+
+func maskBackendPID(sql, params string) string {
+	for _, m := range backendPIDCall.FindAllStringSubmatch(sql, -1) {
+		re := regexp.MustCompile(regexp.QuoteMeta(m[1]) + ` = '\d+'`)
+		params = re.ReplaceAllString(params, m[1]+" = '<pid>'")
+	}
+	return params
+}
 
 func mask(s *string) *string {
 	if s == nil {
@@ -233,11 +240,8 @@ func Diff(want, got *Fixture) []string {
 			g = ge[i]
 		}
 		w.Raw, g.Raw = "", ""
-		if strings.Contains(w.SQL, "pg_terminate_backend") || strings.Contains(w.SQL, "pg_cancel_backend") ||
-			strings.Contains(g.SQL, "pg_terminate_backend") || strings.Contains(g.SQL, "pg_cancel_backend") {
-			w.Parameters = backendPIDParam.ReplaceAllString(w.Parameters, "$1 = '<pid>'")
-			g.Parameters = backendPIDParam.ReplaceAllString(g.Parameters, "$1 = '<pid>'")
-		}
+		w.Parameters = maskBackendPID(w.SQL, w.Parameters)
+		g.Parameters = maskBackendPID(g.SQL, g.Parameters)
 		if w != g {
 			add("transcript entry %d:\n    spring: %s\n    go:     %s", i, compact(w), compact(g))
 		}

@@ -201,8 +201,8 @@ in it, so a wrong zone shows up in bind values and results.
 
 ## D12. Pool behaviour that is not reproduced
 
-*The hand-out order below is superseded by D20 (HikariCP's
-ConcurrentBag); the rest stands.*
+*Superseded: the hand-out order by D20 (HikariCP's ConcurrentBag), the
+filling and retiring of connections by D31.*
 
 **Choice.** Connections are opened on demand and never retired when
 idle. A thread is handed back a connection it returned while nobody
@@ -363,16 +363,10 @@ is refused is a reviewed diff.
 
 ## D23. `List.of` classes are masked in the comparison
 
-**Question.** `rt/java`'s `List.of` reports
-`java.util.ImmutableCollections$ListN` where the JDK reports `List12`
-(and the reverse) for some sizes. That is a defect in `rt/java`, which
-these packs do not own.
-
-**Choice.** Reported to the orchestrator, not fixed. The harness masks
-the two class names to one in both sides (`harness/fixture.go`). The
-round-2 reviewers' tests compare through the same harness
-(`harness.Diff`), so the mask hides the defect from them too; it is
-still there in `rt/java`.
+*Retired.* `rt/java` now reports `ImmutableCollections$List12` and
+`$ListN` as the JDK does, and the third review found that removing the
+mask changed no comparison. The two patterns are gone from
+`harness/fixture.go`.
 
 ## D24. JpaTransactionManager, for JDBC work only
 
@@ -467,11 +461,111 @@ without `spring.datasource.url` is refused, as Boot fails to start
 then. `jdbc/r3-config-keys` records the honoured keys that had no
 fixture.
 
-**Harmless, by judgement.** `minimum-idle`, `idle-timeout`,
-`max-lifetime` and `keepalive-time` decide when connections are opened
-and retired, which the database sees as connection churn but no
-statement's result changes (D12); deprecated keys Boot no longer binds
+**Harmless.** *Amended by D32.* Deprecated keys Boot no longer binds
 are refused rather than ignored, so a service that relies on one is
 noticed.
 
 **Reversal cost.** A refusal becomes honoured by adding a fixture.
+
+## D29. Every execution starts from nothing
+
+**Question.** The third review found an empty batch on a reused
+prepared statement returning the previous batch's generated keys
+(`jdbc/audit-key-reuse`): `ExecuteBatch` returned before replacing
+them. Where else does an execution leave the previous one's state?
+
+**Choice.** pgjdbc clears its results and generated keys at the start
+of every execution (`PgStatement.closeForNextExecution`, called first
+by `executeInternal` and `executeBatch`, before anything that can
+return early). The pack does the same in one place each:
+`pgwire.Statement.closeForNextExecution` (generated keys) at the start
+of `run` and `ExecuteBatch`, and `jdbc.Statement.closeForNextExecution`
+(what `getResultSet` and `getUpdateCount` report) at the start of
+`Statement.executeUpdate`, `executeQuery`, `execute`, `executeBatch`
+and `PreparedStatement.executeUpdate`, `executeQuery`, `execute`,
+`executeBatch`. Checked and found leaking before: an empty batch; a
+prepared statement whose parameters were not all set (it failed before
+clearing); `execute()` and `executeQuery()` after a keyed execution
+(they never cleared); `getUpdateCount` and `getResultSet` after an
+`executeUpdate`, `executeQuery` or `executeBatch` that followed an
+`execute()`. `execute()` on a statement prepared for generated keys now
+takes the keys from its first result as pgjdbc does, instead of
+reporting them as a result set. The pack has no `CallableStatement`.
+
+## D30. pgjdbc's getObject special cases
+
+**Question.** `getObject` on an `hstore` column returned a PGobject
+where pgjdbc returns a `java.util.HashMap`; the getter matrix's 48 types
+had missed it. Which other types does pgjdbc treat specially?
+
+**Choice.** From `PgResultSet.internalGetObject`, `TypeInfoCache` and
+`PgConnection`'s registered types: `bool` and `bit` (a `bit` of length
+one is a Boolean, longer is a PGobject), `xml` (SQLXML), `refcursor`
+(it fetches the cursor), `hstore` (HashMap), `unknown`, `uuid`, `money`
+(Double), `interval` (PGInterval), the geometric types, `json`/`jsonb`
+(PGobject), ranges (PGobject), and arrays of each. Now implemented:
+`hstore` by `HStoreConverter.fromString`, and `bit`/`varbit` with
+pgjdbc's types and its length rule. Refused by name: `getObject` of
+`xml` and of `refcursor`, and (already) every read of a geometric
+column and `Array.getArray`. The rest of pgjdbc's core types and their
+array types now carry pgjdbc's `java.sql.Types` code instead of a
+catalogue lookup's. The matrix gains `hstore`, `bit(1)`, `bit(4)`,
+`varbit`, `xml`, `refcursor`, `int8range`, `tstzrange`, `daterange`, and
+arrays of `interval`, `money`, `json`, `hstore`, `bit`, `varbit`,
+`time`, `timetz`, `name`, `"char"`, an enum, `point`, `xml` and
+`int8range`, recorded on both lines (71 types).
+
+## D31. The pool's connections live as HikariCP's do
+
+**Question.** The third review measured four settings classed harmless
+changing what a Java service observes: `minimum-idle` (sessions in
+`pg_stat_activity`), `idle-timeout` and `max-lifetime` (a session's
+state lost), `keepalive-time` (a dead idle connection removed); and the
+defaults themselves do these things.
+
+**Choice.** Ported from HikariCP 6.3.3 and 7.1.0 (they agree):
+`checkFailFast` (one connection when the pool starts; closed again when
+`minimumIdle` is zero), the housekeeper (100 ms after the start, then
+every 30 s: idle retirement past `idleTimeout`, then filling to
+`minimumIdle`), the single connection adder and its rule for when to
+add, each connection's end of life at `maxLifetime` less up to a
+quarter, its keepalive check every `keepaliveTime` less up to a fifth,
+refilling after every close, and `HikariConfig.validateNumerics`
+(`internal/pgwire/pool_lifecycle.go`). `spring.datasource.name` names
+the pool unless `hikari.pool-name` does. Fixture:
+`jdbc/r4-pool-lifetimes`.
+
+**Not reproduced.** The random variances are drawn independently, so a
+Go and a Java pool do not retire or check a given connection at the
+same instant; the order of sessions the housekeeper opens can differ
+from HikariCP's when the adder and a borrower race (README, "Limits").
+
+## D32. Harmless means shown harmless
+
+**Question.** D28 classed some settings harmless by judgement, and the
+review found counterexamples. What may be classed harmless?
+
+**Choice.** Only a setting that provably has no effect under HikariCP
+with pgjdbc, with the source cited in the reason, or whose possible
+observation is named and a recording shows unchanged. Re-examined:
+the four lifetime settings and `spring.datasource.name` are now
+honoured (D31); `assumeMinServerVersion`, `tcpKeepAlive`, `tcpNoDelay`,
+`sendBufferSize`, `receiveBufferSize`, `databaseMetadataCacheFields` and
+`databaseMetadataCacheFieldsMiB` are refused except at their defaults;
+`generate-unique-name`, `leak-detection-threshold`, `login-timeout`,
+the `spring.sql.init` script settings, the other pools' settings,
+`spring.jpa.show-sql` and pgjdbc's logging settings stay harmless, each
+with the source that shows it.
+
+## D33. What the comparison still conceals
+
+**Question.** The review listed comparison mechanisms that can hide a
+wrong value.
+
+**Choice.** The PID mask now covers only the parameter passed to
+`pg_terminate_backend` or `pg_cancel_backend`, on each side by its own
+SQL; any other parameter of the statement is compared. The housekeeping
+classification (empty validation query, `SET extra_float_digits`, `SET
+application_name`, catalogue lookups) stays, and an application query
+with exactly one of those texts is set aside with it: that, and a wrong
+victim PID, are named limits in the README rather than fixed.

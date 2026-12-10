@@ -46,9 +46,20 @@ it, the known keys are probed in kebab-case and camelCase.
   (`testdata/config/boot-<line>.json`, written by
   `testdata/config/extract`) and to the code. That file, not this
   README, is the list.
-- Pool: `maximum-pool-size`, `connection-timeout`, `validation-timeout`,
-  `pool-name`, `auto-commit`, `read-only`, `transaction-isolation`,
-  `connection-init-sql`, `schema`, `data-source-properties.*`.
+- Pool: `maximum-pool-size`, `connection-timeout`, `pool-name` (or
+  `spring.datasource.name`), `auto-commit`, `read-only`,
+  `transaction-isolation`, `connection-init-sql`, `schema`,
+  `initialization-fail-timeout` (1, 0 or negative), `minimum-idle`,
+  `idle-timeout`, `max-lifetime`, `keepalive-time`,
+  `data-source-properties.*`.
+- The pool's connections live as HikariCP's do (DECISIONS D31): one is
+  opened when the pool starts (and closed again when `minimum-idle` is
+  0); a housekeeper fills the pool in the background to `minimum-idle`
+  idle connections (by default the pool's size) and retires connections
+  idle past `idle-timeout`; each connection retires at `max-lifetime`
+  (30 minutes by default) less a random variance, and is checked every
+  `keepalive-time` (2 minutes by default) while idle and closed if it
+  is dead. Fixture: `jdbc/r4-pool-lifetimes`.
 - The session is opened as pgjdbc opens it: `client_encoding=UTF8`,
   `DateStyle=ISO`, `TimeZone` set to the service's default zone
   (`jdbc.DefaultZone`), `application_name=PostgreSQL JDBC Driver`.
@@ -138,16 +149,20 @@ Refused at startup, naming the key or property:
   `preferQueryMode` other than `extended`, `autosave`, `readOnlyMode`,
   `defaultRowFetchSize`, `socketTimeout`, several hosts, and any
   property not known;
-- `spring.jdbc.template.*` (fetch size, row limit, query timeout).
+- `spring.jdbc.template.*` other than `fetch-size`, `max-rows` and
+  `query-timeout` (which are honoured, fixture `jdbc/r3-config-keys`),
+  except at their defaults.
 
 Refused at the call, with `UnsupportedOperationException` naming the
 feature: JDBC escape syntax (`{fn ...}`, `{d ...}`, `{call ...}`); a
 bean class with no registered descriptors; a JDK value class with no
 registered constructor (`OffsetDateTime`, `UUID`, `java.util.Date` on
-read: rt/java does not have them yet); `getObject` on `money`,
-`interval`, composite and domain columns; `Array.getArray`; binding a
-`PGobject` of an unlisted type; `Statement.setMaxRows`; hexadecimal text
-to a number; a property conversion Spring's conversion service would
+read: rt/java does not have them yet); `getObject` on composite and
+domain columns, on `xml` columns (pgjdbc returns a `java.sql.SQLXML`) and
+the result set of a `refcursor` column (pgjdbc's `FETCH ALL` is sent,
+and a cursor that does not exist fails as in pgjdbc); any read of a
+geometric column; `Array.getArray`; binding a `PGobject` of an unlisted
+type; hexadecimal text to a number; a property conversion Spring's conversion service would
 make and this pack does not know.
 
 Not modelled (an operation that uses one stays on Java):
@@ -176,12 +191,11 @@ Known differences from the Java stack, by design:
 - **No named server-side prepared statements.** The pack sends every
   statement unnamed with a Parse; it asks for the result formats pgjdbc
   would. The server log does not show the difference.
-- **A running statement is not cancelled at the transaction deadline.**
-  The deadline is checked before each statement, as Spring does, and
-  raises `TransactionTimedOutException`; pgjdbc would also cancel a
-  statement that overruns it.
-- **The pool opens connections on demand** and does not retire idle
-  ones. HikariCP fills to its minimum in the background.
+- **A statement that overruns the transaction deadline is cancelled**
+  as in Java: the time left becomes the statement's query timeout
+  (Spring's `DataSourceUtils.applyTimeout`), and the driver cancels it
+  with SQL state 57014 (`tx/timeout-cancels-statement`; the third
+  review's `tx/audit-deadline` also matched).
 - `JdbcClient...stream()` and `queryForStream` hold the connection,
   statement and result set until the stream is closed, as Spring does
   (DECISIONS D26).
@@ -200,32 +214,29 @@ log per connection (statement text, bind values as the server prints
 them, simple or extended protocol, errors), the final contents of every
 table, and what a second connection saw at named moments.
 
-JDBC scenarios: 151 `jdbc/` fixtures on each Boot line
+JDBC scenarios: 175 `jdbc/` fixtures on each Boot line
 (`testdata/fixtures/boot-3.5/`, `boot-4.2/`; `RECORDED.txt` in each
-names the library versions, and `REFUSED.txt` lists the steps refused
-by name, all of them reads of geometric columns in
-`jdbc/r3-binary-matrix-*` and the lower-cased driver property in
-`jdbc/r3-config-keys`). The transaction scenarios (62, and the same 62
-again with JpaTransactionManager plus two of its own) are described in
-[../tx/README.md](../tx/README.md).
+names the library versions and every scenario recorded alone, and
+`REFUSED.txt` lists the steps refused by name). The transaction
+scenarios (62, and the same 62 again with JpaTransactionManager plus
+two of its own) are described in [../tx/README.md](../tx/README.md).
+The counts are under "What the acceptance claim rests on" below.
 
-Among them are matrices: `jdbc/r3-binary-matrix-*` (every supported
-column type, every getter, before and after the statement turns
-binary, at extreme values, DECISIONS D19), and every `ResultSet` getter on every column
+Among them are matrices: `jdbc/r3-binary-matrix-*` (71 column types,
+including those pgjdbc's `getObject` treats specially, every getter,
+on the first and sixth execution of the statement, at extreme values;
+DECISIONS D19, D30), and every `ResultSet` getter on every column
 type, `getObject(column, Class)` for 19 classes on every column type,
 and `queryForObject(sql, Class)` for the same.
 
 `TestConditionsAgainstWitness` holds the three condition functions to
 the outcomes `jago witness` recorded from a real Boot start.
 
-**Sourced** (ported from the source of Spring Framework 6.2.19, HikariCP
-6.3.3 and pgjdbc 42.7.11, not exercised by a fixture): pool settings
-`auto-commit=false`, `read-only`, `transaction-isolation`,
-`connection-init-sql`, `schema`; the message of a pool that cannot make
-its first connection; `stringtype=unspecified`;
-`spring.transaction.default-timeout` and
-`rollback-on-commit-failure`; `spring.dao.exceptiontranslation.enabled`;
-batches of more than 256 entries; `OffsetTime`; BC dates and infinity.
+**Sourced** (ported from source, not decided by a fixture): the
+timing of the pool's housekeeper, connection lifetimes and keepalive
+checks beyond what `jdbc/r4-pool-lifetimes` observes; a successful
+`connectTimeout` or `loginTimeout` deadline (the fixture connects
+within them); `OffsetTime`; BC dates and infinity.
 
 The parameter types are evidenced through the server
 (`pg_typeof(?)` in `jdbc/bind-types` and `jdbc/bind-sql-types`), not
@@ -233,13 +244,73 @@ from the wire.
 
 **What the comparison sets aside.** Driver housekeeping is recorded
 but not compared: `SET application_name` and `SET extra_float_digits`
-at connection time, HikariCP's empty validation query, and catalogue
-lookups (whose text carries object ids). Three texts that differ
-between two runs of the same Java are masked on both sides: the
+at connection time, the empty validation query HikariCP's checks send,
+and catalogue lookups (whose text carries object ids). Three texts that
+differ between two runs of the same Java are masked on both sides: the
 milliseconds in the pool's timeout message, the deadline in
-`TransactionTimedOutException`, and the identity hash of a `byte[]`.
-The concrete class of a list or set is not compared; the class of a map
-is. `TestDiffNoticesDifferences` is the comparison's negative control.
+`TransactionTimedOutException`, and the identity hash of a `byte[]`;
+two more, the short prefix of a `byte[]` parse error and the process
+and transaction ids in a deadlock message. The parameter passed to
+`pg_terminate_backend` or `pg_cancel_backend` (a backend process id) is
+masked, and no other. The concrete class of a list or set is not
+compared; the class of a map is. `TestDiffNoticesDifferences` is the
+comparison's negative control.
+
+## Limits of the evidence
+
+What the fixtures cannot decide, named so that it is not mistaken for
+a match:
+
+- **Housekeeping classification.** An application query whose text is
+  exactly one of the housekeeping forms above is set aside with them:
+  a wrong value from such a query would pass.
+- **Victim PIDs.** A wrong process id passed to `pg_terminate_backend`
+  passes the comparison; what the transcript shows of the connection
+  afterwards is the only check.
+- **Pool timing.** The pool's housekeeper, connection lifetimes and
+  keepalive checks follow HikariCP's schedule and its random variances,
+  drawn independently: a Go and a Java pool do not retire or check a
+  given connection at the same instant, and when the background adder
+  and a borrower race, which of them opens a session first can differ.
+  `jdbc/r4-pool-lifetimes` observes the outcomes (session counts after
+  the fill, session state lost after `idle-timeout` and `max-lifetime`,
+  a dead idle connection removed by keepalive) and not the instants. A
+  test run long enough to pass a pool's `max-lifetime` (22.5 to 30
+  minutes by default) retires connections in the middle of the run, as
+  Java would.
+- **`r3-batch-returning-no-keys` on Boot 4.2.** Its prepared
+  multi-statement batch step is recorded on 3.5 only: on 42.7.14 pgjdbc
+  throws a ClassCastException part-way through sending the batch, which
+  the pack refuses by name before sending anything. That branch has no
+  measured comparison.
+- **Collections.** The class of a list or set, a statement's next
+  exceptions beyond those a step records, cause chains past six links,
+  and stack traces are not compared.
+
+## What the acceptance claim rests on
+
+Counted separately, per Boot line (3.5 and 4.2 are the same):
+
+- **Fixtures.** 301 recorded fixtures per line: 175 `jdbc/`
+  (`testdata/fixtures/boot-<line>/`), 62 `tx/` and 64 `txjpa/`
+  (`../tx/testdata/fixtures*/`). The getter matrix is 71 of the
+  `jdbc/` fixtures, 22,540 steps.
+- **Matching values and named refusals.** Every fixture replays with no
+  difference except the steps listed in `REFUSED.txt`, where the pack
+  refused by name instead of matching: 149 steps per line,
+  all `jdbc/`: 140 reads of `point` and `box` columns and 8 `getObject`
+  calls on `xml` columns in the matrix, and the lower-cased driver
+  property in `jdbc/r3-config-keys`. A refusal proves only that the
+  pack stopped by name; it is not a matching value.
+- **Provenance.** Each fixture directory's `RECORDED.txt` names the
+  library versions, the command of the full recording, and every
+  scenario recorded alone afterwards with its command.
+- **Test events.** 316 passing named test events per line in
+  `go test -v ./rt/jdbc/... ./rt/tx/...` (fixture subtests, their
+  parent tests, and the unit and audit tests), none failing.These count Go test functions and
+  subtests, not fixtures.
+- **Not covered.** The limits above; operations that stay on Java
+  (not modelled); refusals.
 
 ## How the fixtures are recorded
 

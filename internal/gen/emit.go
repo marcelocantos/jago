@@ -75,6 +75,10 @@ type EmitArgs struct {
 	// its class path: the filter chain proxy is built from the
 	// SecurityFilterChain beans and installed in the web pack's hook.
 	SecurityChains bool
+	// SpringChains are the filters of each chain of the application's
+	// FilterChainProxy as the witness recorded them, in its order: the
+	// emitted proxy is held to them at startup (rt/security S32).
+	SpringChains [][]string
 	// MVC, JSON and Validation are the dumps (JSON pruned to the types
 	// the converted operations use, normalised as rt/json loads it).
 	MVC, JSON, Validation []byte
@@ -1427,10 +1431,26 @@ func jagoSecurityProxy(k *wiring.Container) (proxy *security.FilterChainProxy, e
 	for _, v := range beans {
 		chains = append(chains, java.As[security.SecurityFilterChain](v))
 	}
-	return security.NewFilterChainProxy(&security.FilterChainProxyArgs{Chains: chains})
+	return security.NewFilterChainProxy(&security.FilterChainProxyArgs{Chains: chains, SpringChains: jagoSpringChains})
 }
 
+// jagoSpringChains are the filters of each chain of the application's
+// FilterChainProxy as the witness recorded them under the reference
+// configuration: the proxy refuses to start unless every chain built
+// here has exactly those (rt/security S32).
 `)
+	b.WriteString("var jagoSpringChains = [][]string{\n")
+	for _, chain := range e.a.SpringChains {
+		b.WriteString("\t{")
+		for i, f := range chain {
+			if i > 0 {
+				b.WriteString(", ")
+			}
+			b.WriteString(q(f))
+		}
+		b.WriteString("},\n")
+	}
+	b.WriteString("}\n\n")
 }
 
 // ---- proxies

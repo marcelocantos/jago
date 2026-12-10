@@ -12,6 +12,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"reflect"
 	"sort"
 	"strconv"
 	"strings"
@@ -224,6 +225,32 @@ func (st *State) emitArgs(in *emitInputs) (*gen.EmitArgs, error) {
 	}
 	if in.hasSecurity && in.securityVersion == "" {
 		return nil, fmt.Errorf("stage 5: Spring Security is on the class path but no spring-security-core jar names its version")
+	}
+	if in.hasSecurity {
+		// The emitted proxy is held to the chains the application built
+		// (rt/security S32).
+		chains := func(r *referenceEnv) ([][]string, error) {
+			out := [][]string{}
+			for _, c := range r.facts.Chains {
+				if c.Error != "" {
+					return nil, fmt.Errorf("stage 5: the witness of %q could not read the application's security filter chains: %s", r.rc.Name, c.Error)
+				}
+				out = append(out, append([]string{}, c.Filters...))
+			}
+			return out, nil
+		}
+		if a.SpringChains, err = chains(first); err != nil {
+			return nil, err
+		}
+		for _, r := range in.refs[1:] {
+			other, err := chains(r)
+			if err != nil {
+				return nil, err
+			}
+			if !reflect.DeepEqual(a.SpringChains, other) {
+				return nil, fmt.Errorf("stage 5: the security filter chains of reference configurations %q and %q differ: configuration that changes the chains is not implemented as part of the region", first.rc.Name, r.rc.Name)
+			}
+		}
 	}
 	if in.bootLine == "" {
 		return nil, fmt.Errorf("stage 5: no spring-boot jar names the Boot version")

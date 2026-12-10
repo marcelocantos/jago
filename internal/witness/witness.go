@@ -104,10 +104,13 @@ type Mapping struct {
 	Params []string `json:"params"`
 }
 
-// Chain is one security filter chain.
+// Chain is one security filter chain of the application's
+// FilterChainProxy, in the proxy's order. Error is set, in place of a
+// chain, when the witness could not read them.
 type Chain struct {
 	Matcher string   `json:"matcher"`
 	Filters []string `json:"filters"`
+	Error   string   `json:"error,omitempty"`
 }
 
 // Args are the inputs of Boot.

@@ -1,0 +1,68 @@
+[
+  [
+    "tr",
+    "var1_locale",
+    0,
+    "\u0131i\n",
+    1,
+    "",
+    [
+      "Exception in thread \"main\" java.lang.UnsupportedOperationException: jago: String.toLowerCase() in the default locale tr is not modelled (JAGO_USER_LANGUAGE)"
+    ]
+  ],
+  [
+    "tr",
+    "var2_locale",
+    0,
+    "\u0130I\n",
+    1,
+    "",
+    [
+      "Exception in thread \"main\" java.lang.UnsupportedOperationException: jago: String.toUpperCase() in the default locale tr is not modelled (JAGO_USER_LANGUAGE)"
+    ]
+  ],
+  [
+    "az",
+    "var1_locale",
+    0,
+    "\u0131i\n",
+    1,
+    "",
+    [
+      "Exception in thread \"main\" java.lang.UnsupportedOperationException: jago: String.toLowerCase() in the default locale az is not modelled (JAGO_USER_LANGUAGE)"
+    ]
+  ],
+  [
+    "az",
+    "var2_locale",
+    0,
+    "\u0130I\n",
+    1,
+    "",
+    [
+      "Exception in thread \"main\" java.lang.UnsupportedOperationException: jago: String.toUpperCase() in the default locale az is not modelled (JAGO_USER_LANGUAGE)"
+    ]
+  ],
+  [
+    "lt",
+    "var1_locale",
+    0,
+    "ii\u0307\n",
+    1,
+    "",
+    [
+      "Exception in thread \"main\" java.lang.UnsupportedOperationException: jago: String.toLowerCase() in the default locale lt is not modelled (JAGO_USER_LANGUAGE)"
+    ]
+  ],
+  [
+    "lt",
+    "var2_locale",
+    0,
+    "II\n",
+    1,
+    "",
+    [
+      "Exception in thread \"main\" java.lang.UnsupportedOperationException: jago: String.toUpperCase() in the default locale lt is not modelled (JAGO_USER_LANGUAGE)"
+    ]
+  ]
+]

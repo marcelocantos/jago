@@ -1,0 +1,83 @@
+=== RUN   TestModelProbe
+=== RUN   TestModelProbe/spring-6.2
+=== RUN   TestModelProbe/spring-7.0
+--- PASS: TestModelProbe (14.31s)
+    --- PASS: TestModelProbe/spring-6.2 (8.82s)
+    --- PASS: TestModelProbe/spring-7.0 (3.37s)
+PASS
+ok  	github.com/marcelocantos/jago/rt/web	14.808s
+=== RUN   TestModelProbe
+    probe_test.go:587: probed 733 modelled members of 112 classes on Spring Boot 3.5.16
+--- PASS: TestModelProbe (47.47s)
+PASS
+ok  	github.com/marcelocantos/jago/packs/probes/springjdbc	48.029s
+=== RUN   TestModelProbeEveryMember
+=== RUN   TestModelProbeEveryMember/3.5.16
+    modelprobe_test.go:235: blocked on jakarta/servlet/Filter (another pack's model): 3 probes, e.g. org/springframework/security/config/annotation/web/builders/HttpSecurity.addFilterAfter(Ljakarta/servlet/Filter;Ljava/lang/Class;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;
+    modelprobe_test.go:235: blocked on jakarta/servlet/FilterChain (another pack's model): 4 probes, e.g. org/springframework/web/filter/GenericFilterBean.<init>()V
+    modelprobe_test.go:235: blocked on jakarta/servlet/ServletRequest (another pack's model): 1 probes, e.g. org/springframework/web/filter/GenericFilterBean.<init>()V
+    modelprobe_test.go:235: blocked on jakarta/servlet/ServletResponse (another pack's model): 1 probes, e.g. org/springframework/web/filter/GenericFilterBean.<init>()V
+    modelprobe_test.go:235: blocked on jakarta/servlet/http/HttpServletRequest (another pack's model): 1 probes, e.g. org/springframework/web/filter/OncePerRequestFilter.doFilterInternal
+    modelprobe_test.go:235: blocked on jakarta/servlet/http/HttpServletResponse (another pack's model): 21 probes, e.g. org/springframework/security/web/AuthenticationEntryPoint.commence
+    modelprobe_test.go:237: Boot 3.5.16: 465 model members, 467 probes: 443 translate and build, 24 blocked on other packs' types, 0 failed; 1 members absent on this line
+=== RUN   TestModelProbeEveryMember/4.1.2
+    modelprobe_test.go:235: blocked on jakarta/servlet/Filter (another pack's model): 3 probes, e.g. org/springframework/security/config/annotation/web/builders/HttpSecurity.addFilterAfter(Ljakarta/servlet/Filter;Ljava/lang/Class;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;
+    modelprobe_test.go:235: blocked on jakarta/servlet/FilterChain (another pack's model): 4 probes, e.g. org/springframework/web/filter/GenericFilterBean.<init>()V
+    modelprobe_test.go:235: blocked on jakarta/servlet/ServletRequest (another pack's model): 1 probes, e.g. org/springframework/web/filter/GenericFilterBean.<init>()V
+    modelprobe_test.go:235: blocked on jakarta/servlet/ServletResponse (another pack's model): 1 probes, e.g. org/springframework/web/filter/GenericFilterBean.<init>()V
+    modelprobe_test.go:235: blocked on jakarta/servlet/http/HttpServletRequest (another pack's model): 1 probes, e.g. org/springframework/web/filter/OncePerRequestFilter.doFilterInternal
+    modelprobe_test.go:235: blocked on jakarta/servlet/http/HttpServletResponse (another pack's model): 21 probes, e.g. org/springframework/security/web/AuthenticationEntryPoint.commence
+    modelprobe_test.go:237: Boot 4.1.2: 465 model members, 426 probes: 402 translate and build, 24 blocked on other packs' types, 0 failed; 42 members absent on this line
+=== NAME  TestModelProbeEveryMember
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/authentication/dao/DaoAuthenticationProvider.<init>()V
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/authentication/dao/DaoAuthenticationProvider.setUserDetailsService(Lorg/springframework/security/core/userdetails/UserDetailsService;)V
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/authentication/configurers/provisioning/JdbcUserDetailsManagerConfigurer.and
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/authentication/configurers/userdetails/DaoAuthenticationConfigurer.and
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/builders/HttpSecurity$RequestMatcherConfigurer.and
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/builders/HttpSecurity.authorizeHttpRequests()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/builders/HttpSecurity.authorizeRequests()Lorg/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$ExpressionInterceptUrlRegistry;
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/builders/HttpSecurity.authorizeRequests(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/builders/HttpSecurity.cors()Lorg/springframework/security/config/annotation/web/configurers/CorsConfigurer;
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/builders/HttpSecurity.csrf()Lorg/springframework/security/config/annotation/web/configurers/CsrfConfigurer;
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/builders/HttpSecurity.exceptionHandling()Lorg/springframework/security/config/annotation/web/configurers/ExceptionHandlingConfigurer;
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/builders/HttpSecurity.headers()Lorg/springframework/security/config/annotation/web/configurers/HeadersConfigurer;
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/builders/HttpSecurity.httpBasic()Lorg/springframework/security/config/annotation/web/configurers/HttpBasicConfigurer;
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/builders/HttpSecurity.sessionManagement()Lorg/springframework/security/config/annotation/web/configurers/SessionManagementConfigurer;
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/AnonymousConfigurer.and
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry.and
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/CorsConfigurer.and
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/CsrfConfigurer.and
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExceptionHandlingConfigurer.and
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$AuthorizedUrl.access(Ljava/lang/String;)Lorg/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$ExpressionInterceptUrlRegistry;
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$AuthorizedUrl.anonymous
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$AuthorizedUrl.authenticated
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$AuthorizedUrl.denyAll
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$AuthorizedUrl.fullyAuthenticated
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$AuthorizedUrl.hasAnyAuthority
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$AuthorizedUrl.hasAnyRole
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$AuthorizedUrl.hasAuthority
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$AuthorizedUrl.hasRole
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$AuthorizedUrl.permitAll
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$AuthorizedUrl.rememberMe
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$ExpressionInterceptUrlRegistry.and
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$ExpressionInterceptUrlRegistry.anyRequest()Ljava/lang/Object;
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$ExpressionInterceptUrlRegistry.requestMatchers(Lorg/springframework/http/HttpMethod;)Ljava/lang/Object;
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$ExpressionInterceptUrlRegistry.requestMatchers(Lorg/springframework/http/HttpMethod;[Ljava/lang/String;)Ljava/lang/Object;
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$ExpressionInterceptUrlRegistry.requestMatchers([Ljava/lang/String;)Ljava/lang/Object;
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/ExpressionUrlAuthorizationConfigurer$ExpressionInterceptUrlRegistry.requestMatchers([Lorg/springframework/security/web/util/matcher/RequestMatcher;)Ljava/lang/Object;
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/HeadersConfigurer.and
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/HttpBasicConfigurer.and
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/LogoutConfigurer.and
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/config/annotation/web/configurers/SessionManagementConfigurer.and
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/web/csrf/CookieCsrfTokenRepository.setCookieDomain
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/web/csrf/CookieCsrfTokenRepository.setSecure
+    modelprobe_test.go:64: model entry names a member some lines lack: org/springframework/security/web/header/writers/CrossOriginEmbedderPolicyHeaderWriter$CrossOriginEmbedderPolicy.CREDENTIALLESS
+--- PASS: TestModelProbeEveryMember (306.55s)
+    --- PASS: TestModelProbeEveryMember/3.5.16 (167.79s)
+    --- PASS: TestModelProbeEveryMember/4.1.2 (138.76s)
+=== RUN   TestProbeTranslatesAndBuilds
+    probe_test.go:106: 3 probe classes translated to 2 files
+--- PASS: TestProbeTranslatesAndBuilds (30.65s)
+PASS
+ok  	github.com/marcelocantos/jago/rt/security	337.702s
+?   	github.com/marcelocantos/jago/rt/security/sectest	[no test files]

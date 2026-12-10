@@ -1,0 +1,138 @@
+[
+  {
+    "name": "executor_lambda",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 2,
+    "jvm_stdout": "ran\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "panic: jago: not translated: cases.executor_lambda.Main.make()Ljava/util/concurrent/Executor;: unsupported-construct: lambda: a lambda or method reference whose target Ljava/util/concurrent/Executor; is not a functional interface the translator knows [recovered, repanicked]\n\ngoroutine 1 [running]:\njagoreview/rt/java.RunMain.func1.1()\n\t<frozen>/.review/routes-work/mod/rt/java/throwable.go:771 +0xf4\npanic({0x1008facd0?, 0x585fa331a970?})\n\t/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/panic.go:859 +0x120\njagoreview/cases/executor_lambda/app.cases_executor_lambda_Main_make(...)\n\t<frozen>/.review/routes-work/mod/cases/executor_lambda/app/cases_executor_lambda__Main.go:59\njagoreview/cases/executor_lambda/app.cases_executor_lambda_Main_main({0x585fa33194a0?, 0x100828228?, 0x585fa3314460?})\n\t<frozen>/.review/routes-work/mod/cases/executor_lambda/app/cases_executor_lambda__Main.go:64 +0x50\njagoreview/cases/executor_lambda/app.JagoMain.func1(0x585fa3319500?)\n\t<frozen>/.review/routes-work/mod/cases/executor_lambda/app/zz_entry.go:6 +0x28\njagoreview/rt/java.RunMainThread.func1()\n\t<frozen>/.review/routes-work/mod/rt/java/thread.go:301 +0x24\njagoreview/rt/java.RunMain.func1(0x1?)\n\t<frozen>/.review/routes-work/mod/rt/java/throwable.go:778 +0x50\njagoreview/rt/java.RunMain(0x585fa334e120?)\n\t<frozen>/.review/routes-work/mod/rt/java/throwable.go:780 +0x1c\njagoreview/rt/java.RunMainThread(0x100928240)\n\t<frozen>/.review/routes-work/mod/rt/java/thread.go:301 +0x13c\njagoreview/cases/executor_lambda/app.JagoMain(...)\n\t<frozen>/.review/routes-work/mod/cases/executor_lambda/app/zz_entry.go:6\nmain.main()\n\t<frozen>/.review/routes-work/mod/cases/executor_lambda/main.go:5 +0x24\n",
+    "diagnostics": [
+      {
+        "file": "cases/executor_lambda/Main.java",
+        "line": 12,
+        "kind": "unsupported-construct",
+        "message": "lambda: a lambda or method reference whose target Ljava/util/concurrent/Executor; is not a functional interface the translator knows",
+        "method": "cases/executor_lambda/Main.make()Ljava/util/concurrent/Executor;",
+        "text": "cases/executor_lambda/Main.java:12: unsupported-construct: lambda: a lambda or method reference whose target Ljava/util/concurrent/Executor; is not a functional interface the translator knows"
+      }
+    ],
+    "determinism": "same",
+    "not_emitted": "cases/executor_lambda/Main.make()Ljava/util/concurrent/Executor;",
+    "original_outcome": "MISMATCH"
+  },
+  {
+    "name": "executor_reference",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 2,
+    "jvm_stdout": "ran\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "panic: jago: not translated: cases.executor_reference.Main.make()Ljava/util/concurrent/Executor;: unsupported-construct: lambda: a lambda or method reference whose target Ljava/util/concurrent/Executor; is not a functional interface the translator knows [recovered, repanicked]\n\ngoroutine 1 [running]:\njagoreview/rt/java.RunMain.func1.1()\n\t<frozen>/.review/routes-work/mod/rt/java/throwable.go:771 +0xf4\npanic({0x102a7acd0?, 0x7eff1f81a970?})\n\t/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/panic.go:859 +0x120\njagoreview/cases/executor_reference/app.cases_executor_reference_Main_make(...)\n\t<frozen>/.review/routes-work/mod/cases/executor_reference/app/cases_executor_reference__Main.go:61\njagoreview/cases/executor_reference/app.cases_executor_reference_Main_main({0x7eff1f8194a0?, 0x1029a8228?, 0x7eff1f814140?})\n\t<frozen>/.review/routes-work/mod/cases/executor_reference/app/cases_executor_reference__Main.go:66 +0x50\njagoreview/cases/executor_reference/app.JagoMain.func1(0x7eff1f819500?)\n\t<frozen>/.review/routes-work/mod/cases/executor_reference/app/zz_entry.go:6 +0x28\njagoreview/rt/java.RunMainThread.func1()\n\t<frozen>/.review/routes-work/mod/rt/java/thread.go:301 +0x24\njagoreview/rt/java.RunMain.func1(0x1?)\n\t<frozen>/.review/routes-work/mod/rt/java/throwable.go:778 +0x50\njagoreview/rt/java.RunMain(0x7eff1f84e120?)\n\t<frozen>/.review/routes-work/mod/rt/java/throwable.go:780 +0x1c\njagoreview/rt/java.RunMainThread(0x102aa8258)\n\t<frozen>/.review/routes-work/mod/rt/java/thread.go:301 +0x13c\njagoreview/cases/executor_reference/app.JagoMain(...)\n\t<frozen>/.review/routes-work/mod/cases/executor_reference/app/zz_entry.go:6\nmain.main()\n\t<frozen>/.review/routes-work/mod/cases/executor_reference/main.go:5 +0x24\n",
+    "diagnostics": [
+      {
+        "file": "cases/executor_reference/Main.java",
+        "line": 12,
+        "kind": "unsupported-construct",
+        "message": "lambda: a lambda or method reference whose target Ljava/util/concurrent/Executor; is not a functional interface the translator knows",
+        "method": "cases/executor_reference/Main.make()Ljava/util/concurrent/Executor;",
+        "text": "cases/executor_reference/Main.java:12: unsupported-construct: lambda: a lambda or method reference whose target Ljava/util/concurrent/Executor; is not a functional interface the translator knows"
+      }
+    ],
+    "determinism": "same",
+    "not_emitted": "cases/executor_reference/Main.make()Ljava/util/concurrent/Executor;",
+    "original_outcome": "MISMATCH"
+  },
+  {
+    "name": "matchresult_inherited",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 2,
+    "jvm_stdout": "1\n",
+    "go_stdout": "",
+    "jvm_stderr": "",
+    "go_stderr": "panic: jago: not translated: cases.matchresult_inherited.Main.f(Ljava/util/regex/MatchResult;)I: unmodelled-member: method java.util.regex.MatchResult.end()I has no pack model entry [recovered, repanicked]\n\ngoroutine 1 [running]:\njagoreview/rt/java.RunMain.func1.1()\n\t<frozen>/.review/routes-work/mod/rt/java/throwable.go:771 +0xf4\npanic({0x100c8f128?, 0x32091a5d09c0?})\n\t/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/panic.go:859 +0x120\njagoreview/cases/matchresult_inherited/app.cases_matchresult_inherited_Main_f(...)\n\t<frozen>/.review/routes-work/mod/cases/matchresult_inherited/app/cases_matchresult_inherited__Main.go:61\njagoreview/cases/matchresult_inherited/app.cases_matchresult_inherited_Main_main.func1(...)\n\t<frozen>/.review/routes-work/mod/cases/matchresult_inherited/app/cases_matchresult_inherited__Main.go:71\njagoreview/cases/matchresult_inherited/app.cases_matchresult_inherited_Main_main({0x32091a661500?, 0x100bb06e8?, 0x32091a65e320?})\n\t<frozen>/.review/routes-work/mod/cases/matchresult_inherited/app/cases_matchresult_inherited__Main.go:73 +0x88\njagoreview/cases/matchresult_inherited/app.JagoMain.func1(0x32091a661560?)\n\t<frozen>/.review/routes-work/mod/cases/matchresult_inherited/app/zz_entry.go:6 +0x28\njagoreview/rt/java.RunMainThread.func1()\n\t<frozen>/.review/routes-work/mod/rt/java/thread.go:301 +0x24\njagoreview/rt/java.RunMain.func1(0x1?)\n\t<frozen>/.review/routes-work/mod/rt/java/throwable.go:778 +0x50\njagoreview/rt/java.RunMain(0x32091a70e120?)\n\t<frozen>/.review/routes-work/mod/rt/java/throwable.go:780 +0x1c\njagoreview/rt/java.RunMainThread(0x100cbdb58)\n\t<frozen>/.review/routes-work/mod/rt/java/thread.go:301 +0x13c\njagoreview/cases/matchresult_inherited/app.JagoMain(...)\n\t<frozen>/.review/routes-work/mod/cases/matchresult_inherited/app/zz_entry.go:6\nmain.main()\n\t<frozen>/.review/routes-work/mod/cases/matchresult_inherited/main.go:5 +0x24\n",
+    "diagnostics": [
+      {
+        "file": "cases/matchresult_inherited/Main.java",
+        "line": 12,
+        "kind": "unmodelled-member",
+        "message": "method java.util.regex.MatchResult.end()I has no pack model entry",
+        "method": "cases/matchresult_inherited/Main.f(Ljava/util/regex/MatchResult;)I",
+        "text": "cases/matchresult_inherited/Main.java:12: unmodelled-member: method java.util.regex.MatchResult.end()I has no pack model entry"
+      }
+    ],
+    "determinism": "same",
+    "not_emitted": "cases/matchresult_inherited/Main.f(Ljava/util/regex/MatchResult;)I",
+    "original_outcome": "MISMATCH",
+    "note": "Initial JVM startup timed out after 20 seconds under cv. Foreground rerun of identical classes completed."
+  },
+  {
+    "name": "number_widen",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "17\n",
+    "go_stdout": "17\n",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": null,
+    "determinism": "same"
+  },
+  {
+    "name": "semaphore_subclass",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "2\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": [
+      {
+        "file": "cases/semaphore_subclass/Main.java",
+        "line": 12,
+        "kind": "unsupported-construct",
+        "message": "class extends java.util.concurrent.Semaphore, which no pack models as extendable",
+        "method": "",
+        "text": "cases/semaphore_subclass/Main.java:12: unsupported-construct: class extends java.util.concurrent.Semaphore, which no pack models as extendable"
+      },
+      {
+        "file": "cases/semaphore_subclass/Main.java",
+        "line": 14,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.Semaphore.drainPermits()I has no pack model entry",
+        "method": "cases/semaphore_subclass/Main.main([Ljava/lang/String;)V",
+        "text": "cases/semaphore_subclass/Main.java:14: unmodelled-member: method java.util.concurrent.Semaphore.drainPermits()I has no pack model entry"
+      }
+    ],
+    "determinism": "same",
+    "not_emitted": "cases/semaphore_subclass/Main$S.<init>()V,cases/semaphore_subclass/Main.main([Ljava/lang/String;)V",
+    "note": "main not emitted"
+  },
+  {
+    "name": "stage_default",
+    "outcome": "REFUSED",
+    "jvm_exit": 0,
+    "go_exit": 2,
+    "jvm_stdout": "4\n",
+    "go_stdout": "",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "panic: jago: not translated: cases.stage_default.Main.f(Ljava/util/concurrent/CompletionStage;)Ljava/util/concurrent/CompletionStage;: unmodelled-member: method java.util.concurrent.CompletionStage.thenApply(Ljava/util/function/Function;)Ljava/util/concurrent/CompletionStage; has no pack model entry [recovered, repanicked]\n\ngoroutine 1 [running]:\njagoreview/rt/java.RunMain.func1.1()\n\t<frozen>/.review/routes-work/mod/rt/java/throwable.go:771 +0xf4\npanic({0x1008fb018?, 0x1c41ceaa2970?})\n\t/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/panic.go:859 +0x120\njagoreview/cases/stage_default/app.cases_stage_default_Main_f(...)\n\t<frozen>/.review/routes-work/mod/cases/stage_default/app/cases_stage_default__Main.go:59\njagoreview/cases/stage_default/app.cases_stage_default_Main_main.func1(...)\n\t<frozen>/.review/routes-work/mod/cases/stage_default/app/cases_stage_default__Main.go:66\njagoreview/cases/stage_default/app.cases_stage_default_Main_main({0x1c41ceaa14a0?, 0x100824748?, 0x1c41cea9c320?})\n\t<frozen>/.review/routes-work/mod/cases/stage_default/app/cases_stage_default__Main.go:68 +0x78\njagoreview/cases/stage_default/app.JagoMain.func1(0x1c41ceaa1500?)\n\t<frozen>/.review/routes-work/mod/cases/stage_default/app/zz_entry.go:6 +0x28\njagoreview/rt/java.RunMainThread.func1()\n\t<frozen>/.review/routes-work/mod/rt/java/thread.go:301 +0x24\njagoreview/rt/java.RunMain.func1(0x1?)\n\t<frozen>/.review/routes-work/mod/rt/java/throwable.go:778 +0x50\njagoreview/rt/java.RunMain(0x1c41cead6120?)\n\t<frozen>/.review/routes-work/mod/rt/java/throwable.go:780 +0x1c\njagoreview/rt/java.RunMainThread(0x1009289c0)\n\t<frozen>/.review/routes-work/mod/rt/java/thread.go:301 +0x13c\njagoreview/cases/stage_default/app.JagoMain(...)\n\t<frozen>/.review/routes-work/mod/cases/stage_default/app/zz_entry.go:6\nmain.main()\n\t<frozen>/.review/routes-work/mod/cases/stage_default/main.go:5 +0x24\n",
+    "diagnostics": [
+      {
+        "file": "cases/stage_default/Main.java",
+        "line": 12,
+        "kind": "unmodelled-member",
+        "message": "method java.util.concurrent.CompletionStage.thenApply(Ljava/util/function/Function;)Ljava/util/concurrent/CompletionStage; has no pack model entry",
+        "method": "cases/stage_default/Main.f(Ljava/util/concurrent/CompletionStage;)Ljava/util/concurrent/CompletionStage;",
+        "text": "cases/stage_default/Main.java:12: unmodelled-member: method java.util.concurrent.CompletionStage.thenApply(Ljava/util/function/Function;)Ljava/util/concurrent/CompletionStage; has no pack model entry"
+      }
+    ],
+    "determinism": "same",
+    "not_emitted": "cases/stage_default/Main.f(Ljava/util/concurrent/CompletionStage;)Ljava/util/concurrent/CompletionStage;",
+    "original_outcome": "MISMATCH"
+  }
+]

@@ -54,3 +54,26 @@ Measured against the JVM, 37 matched, one was refused and four differed. All 42 
 **MISMATCH** init_static_qualifier, regex_surrogate, service_literal, service_sorted.
 
 [Per-case stdout, diagnostics and determinism](translator-round3/held21-results.json) · [Java sources](translator-round3/held21).
+
+## Round two rechecked
+
+The original thirteen programs ran on JDK 21 and through the frozen translator. For each row, the independent variations have the same suffix with prefixes var1 and var2. Across the originals and all 32 variations, the baseline environment produced 31 MATCH, five REFUSED and nine MISMATCH. The separate locale configurations below change two English matches to six runtime differences. [Per-program JVM and Go results](translator-round3/r2-results.json) · [variation sources](translator-round3/variations) · [original programs](translator-round2).
+
+| Original | Decision | Results on original and both variations |
+| --- | --- | --- |
+| r2_clinit_order | FIXED | All three initialization logs match. |
+| r2_col_aslist_mut | FIXED | All three backing-array mutation and exception results match. |
+| r2_col_failfast | FIXED | All three iterator and mutation transcripts match. |
+| r2_col_listof_copyof | FIXED | All three immutable-list validation transcripts match. |
+| r2_col_sublist_nest | FIXED | All three nested-view and root contents match. |
+| r2_fmt_flags | FIXED | All three flag, conversion and exception transcripts match. |
+| r2_fmt_formattable | FIXED | All three custom Formattable callback transcripts match. |
+| r2_fmt_index_bad | FIXED | All three argument-index transcripts match. |
+| r2_model_lang | FIXED | All three language-library programs match. |
+| r2_time_pattern_opt | DIAGNOSED | Main.java lines 13–15 on the original and line 14 for each variation. Refusing unsupported literal patterns is fair. |
+| r2_cc_chm | NOT FIXED, acceptable named limit | The original traversal guard is 3 on the JVM and 2 in Go. Variations give 5:5 versus 4:5 and 6:6 versus 5:6. Final contents agree. A caller cannot require one traversal count during concurrent-map mutation. |
+| r2_erasure_varargs_heap | NOT FIXED, loud limit | The JVM accepts the dynamic array cast. Go throws UnsupportedOperationException. Both new arrays, Integer[] and String[][], have length one on the JVM and hit the same refusal in Go. There is no source diagnostic. |
+| r2_math_sin_cos | NOT FIXED, acceptable named limit | For cos(MAX_VALUE), raw bits end in ab76 on the JVM and ab75 in Go. Variation one gives 3fd7ffdfb4c5308f versus 3fd7ffdfb4c53090. Variation two gives 7ff0000000000001 versus 7ff8000000000000. The intrinsic and NaN payload do not promise exact cross-platform bits. |
+
+Round two's additional (b) judgements were the fair-lock constructors, locale-sensitive case mapping, polluted collections and the pattern, nested-list and array-component cases in the table. Both fairness variants diagnose the three constructors at Main.java line 14. Refusal is appropriate. In Turkish, Azeri and Lithuanian, both case-mapping variations produce locale-specific text on the JVM. Go refuses the operation at runtime in all six comparisons. This removes the silent English substitution but gives neither the JVM answer nor a translation-time diagnostic. The four additional polluted-collection challenges var1_polluted, var2_polluted, min_raw and max_raw matched. Round two supplied no failing program for the wider internal-cast claim, so these four matches do not establish a general fix. [Locale pairs](translator-round3/locale.json) · [raw-collection controls](translator-round3/pollution-results.json).
+

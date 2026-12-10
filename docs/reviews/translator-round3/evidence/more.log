@@ -1,0 +1,11 @@
+=== RUN   TestGenerators
+=== RUN   TestGenerators/deeplists
+    gen_test.go:340: seed 7717: 10307 lines agree
+    gen_test.go:340: seed 7733: 10308 lines agree
+=== RUN   TestGenerators/rounddecimal
+    gen_test.go:340: seed 7717: 18526 lines agree
+    gen_test.go:340: seed 7733: 18412 lines agree
+--- PASS: TestGenerators (8.50s)
+    --- PASS: TestGenerators/deeplists (0.39s)
+    --- PASS: TestGenerators/rounddecimal (0.43s)
+PASS

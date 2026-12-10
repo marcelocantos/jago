@@ -1,0 +1,31 @@
+panic: jago: not translated: gen.auditstrings.Main.probe(II)V: unmodelled-member: method java.lang.StringBuilder.insert(ILjava/lang/CharSequence;)Ljava/lang/StringBuilder; has no pack model entry [recovered, repanicked]
+
+goroutine 1 [running]:
+jagotest/rt/java.RunMain.func1.1()
+	<frozen>/.review/audit-go/rt/java/throwable.go:771 +0xf4
+panic({0x100eff780?, 0x4ce51d0a2960?})
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/panic.go:859 +0x120
+jagotest/gen/auditstrings/app.gen_auditstrings_Main_main.func1.1()
+	<frozen>/.review/audit-go/gen/auditstrings/app/gen_auditstrings__Main.go:79 +0xc8
+panic({0x100eff780?, 0x4ce51d0a2960?})
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/panic.go:859 +0x120
+jagotest/gen/auditstrings/app.gen_auditstrings_Main_probe(...)
+	<frozen>/.review/audit-go/gen/auditstrings/app/gen_auditstrings__Main.go:55
+jagotest/gen/auditstrings/app.gen_auditstrings_Main_main.func1(0x1d0ae018?, 0x16?)
+	<frozen>/.review/audit-go/gen/auditstrings/app/gen_auditstrings__Main.go:89 +0x70
+jagotest/gen/auditstrings/app.gen_auditstrings_Main_main({0x4ce51d0a04c0, 0x2, 0x2})
+	<frozen>/.review/audit-go/gen/auditstrings/app/gen_auditstrings__Main.go:91 +0x144
+jagotest/gen/auditstrings/app.JagoMain.func1(0x4ce51d0a1530?)
+	<frozen>/.review/audit-go/gen/auditstrings/app/zz_entry.go:7 +0x24
+jagotest/rt/java.RunMainThread.func1()
+	<frozen>/.review/audit-go/rt/java/thread.go:301 +0x24
+jagotest/rt/java.RunMain.func1(0x1?)
+	<frozen>/.review/audit-go/rt/java/throwable.go:778 +0x50
+jagotest/rt/java.RunMain(0x4ce51d0d6120?)
+	<frozen>/.review/audit-go/rt/java/throwable.go:780 +0x1c
+jagotest/rt/java.RunMainThread(0x4ce51d0e3e78)
+	<frozen>/.review/audit-go/rt/java/thread.go:301 +0x13c
+jagotest/gen/auditstrings/app.JagoMain(...)
+	<frozen>/.review/audit-go/gen/auditstrings/app/zz_entry.go:7
+main.main()
+	<frozen>/.review/audit-go/gen/auditstrings/main.go:9 +0x6c

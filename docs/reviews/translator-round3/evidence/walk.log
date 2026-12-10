@@ -1,0 +1,47 @@
+=== RUN   TestGenerators
+=== RUN   TestGenerators/walkbignum
+    gen_test.go:305: the generator does not translate cleanly: every member it exercises must be modelled and every construct encoded:
+        gen/walkbignum/Main.java:15: unmodelled-member: method java.math.BigDecimal.remainder(Ljava/math/BigDecimal;Ljava/math/MathContext;)Ljava/math/BigDecimal; has no pack model entry
+=== RUN   TestGenerators/walkformat
+    gen_test.go:340: seed 7717: 10002 lines agree
+    gen_test.go:340: seed 7733: 10006 lines agree
+=== RUN   TestGenerators/walklists
+    gen_test.go:305: the generator does not translate cleanly: every member it exercises must be modelled and every construct encoded:
+        gen/walklists/Main.java:21: unmodelled-member: method java.util.List.listIterator(I)Ljava/util/ListIterator; has no pack model entry
+=== RUN   TestGenerators/walkmaps
+    gen_test.go:340: seed 7717: 11383 lines agree
+    gen_test.go:340: seed 7733: 11357 lines agree
+=== RUN   TestGenerators/walkstreams
+    gen_test.go:305: the generator does not translate cleanly: every member it exercises must be modelled and every construct encoded:
+        gen/walkstreams/Main.java:21: unmodelled-member: method java.util.stream.Stream.onClose(Ljava/lang/Runnable;)Ljava/util/stream/BaseStream; has no pack model entry
+=== RUN   TestGenerators/walkstrings
+    gen_test.go:334: seed 7717: the trace leaves the JVM's at line 300, in operation
+          #126 string 125 op=6 idx=11 len=19
+          jvm: "  -> -395765430"
+          go:  "  !! java.lang.UnsupportedOperationException: String.toLowerCase of a string with both a capital sigma and a supplementary character is not supported by this runtime: the JDK's word-break rules for it are not reproduced"
+        stderr:
+    gen_test.go:334: seed 7733: the trace leaves the JVM's at line 119, in operation
+          #50 string 49 op=6 idx=12 len=11
+          jvm: "  -> 1163399339"
+          go:  "  !! java.lang.UnsupportedOperationException: String.toLowerCase of a string with both a capital sigma and a supplementary character is not supported by this runtime: the JDK's word-break rules for it are not reproduced"
+        stderr:
+=== RUN   TestGenerators/walktime
+    gen_test.go:334: seed 7717: the trace leaves the JVM's at line 8, in operation
+          #3 time 2 'x'G at -349234-08-28T19:55:43.684413256
+          jvm: "  -> xBC"
+          go:  "  !! java.lang.UnsupportedOperationException: DateTimeFormatter pattern letter 'G' is not supported by this runtime"
+        stderr:
+    gen_test.go:334: seed 7733: the trace leaves the JVM's at line 2, in operation
+          #1 time 0 -LuuuuGHHG at 0002-07-26T01:15:03.634774133
+          jvm: "  -> -70002AD01AD"
+          go:  "  !! java.lang.UnsupportedOperationException: DateTimeFormatter pattern letter 'G' is not supported by this runtime"
+        stderr:
+--- FAIL: TestGenerators (20.97s)
+    --- FAIL: TestGenerators/walkbignum (0.00s)
+    --- PASS: TestGenerators/walkformat (0.35s)
+    --- FAIL: TestGenerators/walklists (0.00s)
+    --- PASS: TestGenerators/walkmaps (0.52s)
+    --- FAIL: TestGenerators/walkstreams (0.00s)
+    --- FAIL: TestGenerators/walkstrings (0.51s)
+    --- FAIL: TestGenerators/walktime (0.54s)
+FAIL

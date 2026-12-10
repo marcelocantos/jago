@@ -1,0 +1,3 @@
+generators queues on openjdk version "21.0.13.1" 2026-11-17 LTS
+  queues: JDK 25 not run (set JAGO_JAVA25_HOME)
+  queues: 40 seeds, 519053 trace lines

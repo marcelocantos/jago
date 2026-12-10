@@ -1,0 +1,13 @@
+GOWORK=off go run ./internal/translate/record -gen-check
+generators bignum concurrent format lists maps misc numbers queues streams strings time on openjdk version "21.0.13.1" 2026-11-17 LTS
+same    bignum (8 seeds, 64000 lines)
+same    concurrent (8 seeds, 111312 lines)
+same    format (8 seeds, 65745 lines)
+same    lists (8 seeds, 105724 lines)
+same    maps (8 seeds, 106253 lines)
+same    misc (8 seeds, 64000 lines)
+same    numbers (8 seeds, 64090 lines)
+same    queues (8 seeds, 103957 lines)
+same    streams (8 seeds, 64000 lines)
+same    strings (8 seeds, 63850 lines)
+same    time (8 seeds, 64000 lines)

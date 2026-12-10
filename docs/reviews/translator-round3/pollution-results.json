@@ -1,0 +1,26 @@
+[
+  {
+    "name": "max_raw",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "Object\n",
+    "go_stdout": "Object\n",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": null,
+    "determinism": "same"
+  },
+  {
+    "name": "min_raw",
+    "outcome": "MATCH",
+    "jvm_exit": 0,
+    "go_exit": 0,
+    "jvm_stdout": "Main\n",
+    "go_stdout": "Main\n",
+    "jvm_stderr": "Picked up JAVA_TOOL_OPTIONS: -Duser.timezone=UTC -Duser.language=en -Duser.country=US -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8\n",
+    "go_stderr": "",
+    "diagnostics": null,
+    "determinism": "same"
+  }
+]

@@ -1,0 +1,3 @@
+generators strings on openjdk version "21.0.13.1" 2026-11-17 LTS
+  strings: JDK 25 not run (set JAGO_JAVA25_HOME)
+  strings: 40 seeds, 319050 trace lines

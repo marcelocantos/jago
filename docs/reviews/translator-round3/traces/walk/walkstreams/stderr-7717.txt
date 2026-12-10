@@ -1,0 +1,23 @@
+panic: jago: not translated: gen.walkstreams.Main.main([Ljava/lang/String;)V: unmodelled-member: method java.util.stream.Stream.onClose(Ljava/lang/Runnable;)Ljava/util/stream/BaseStream; has no pack model entry [recovered, repanicked]
+
+goroutine 1 [running]:
+jagotest/rt/java.RunMain.func1.1()
+	<frozen>/.review/walk-go/rt/java/throwable.go:771 +0xf4
+panic({0x102602f88?, 0x62be1a98e960?})
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/panic.go:859 +0x120
+jagotest/gen/walkstreams/app.gen_walkstreams_Main_main({0x62be1a98d4d0?, 0x10252c588?, 0x62be1a9881e0?})
+	<frozen>/.review/walk-go/gen/walkstreams/app/gen_walkstreams__Main.go:52 +0x4c
+jagotest/gen/walkstreams/app.JagoMain.func1(0x62be1a98d530?)
+	<frozen>/.review/walk-go/gen/walkstreams/app/zz_entry.go:7 +0x24
+jagotest/rt/java.RunMainThread.func1()
+	<frozen>/.review/walk-go/rt/java/thread.go:301 +0x24
+jagotest/rt/java.RunMain.func1(0x1?)
+	<frozen>/.review/walk-go/rt/java/throwable.go:778 +0x50
+jagotest/rt/java.RunMain(0x62be1a9ca120?)
+	<frozen>/.review/walk-go/rt/java/throwable.go:780 +0x1c
+jagotest/rt/java.RunMainThread(0x62be1a9d7e78)
+	<frozen>/.review/walk-go/rt/java/thread.go:301 +0x13c
+jagotest/gen/walkstreams/app.JagoMain(...)
+	<frozen>/.review/walk-go/gen/walkstreams/app/zz_entry.go:7
+main.main()
+	<frozen>/.review/walk-go/gen/walkstreams/main.go:9 +0x6c

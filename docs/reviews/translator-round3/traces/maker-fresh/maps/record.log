@@ -1,0 +1,3 @@
+generators maps on openjdk version "21.0.13.1" 2026-11-17 LTS
+  maps: JDK 25 not run (set JAGO_JAVA25_HOME)
+  maps: 40 seeds, 530841 trace lines

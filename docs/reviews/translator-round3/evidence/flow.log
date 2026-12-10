@@ -1,0 +1,15 @@
+=== RUN   TestGenerators
+=== RUN   TestGenerators/flowstreams
+    gen_test.go:334: seed 7717: the trace leaves the JVM's at line 117, in operation
+          #39 streams 38 [-1, null, 0] limit=0 terminal=0
+          jvm: "  = -1;null;0;"
+          go:  "  = "
+        stderr:
+    gen_test.go:334: seed 7733: the trace leaves the JVM's at line 36, in operation
+          #12 streams 11 [1, -2, 2, 0, 2] limit=0 terminal=0
+          jvm: "  = 1;-2;2;0;2;"
+          go:  "  = "
+        stderr:
+--- FAIL: TestGenerators (4.05s)
+    --- FAIL: TestGenerators/flowstreams (0.24s)
+FAIL

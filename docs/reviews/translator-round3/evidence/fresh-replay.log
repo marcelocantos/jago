@@ -1,0 +1,515 @@
+=== RUN   TestGenerators
+=== RUN   TestGenerators/bignum
+    gen_test.go:340: seed 101: 8000 lines agree
+    gen_test.go:340: seed 102: 8000 lines agree
+    gen_test.go:340: seed 103: 8000 lines agree
+    gen_test.go:340: seed 104: 8000 lines agree
+    gen_test.go:340: seed 105: 8000 lines agree
+    gen_test.go:340: seed 106: 8000 lines agree
+    gen_test.go:340: seed 107: 8000 lines agree
+    gen_test.go:340: seed 108: 8000 lines agree
+    gen_test.go:340: seed 109: 8000 lines agree
+    gen_test.go:340: seed 110: 8000 lines agree
+    gen_test.go:340: seed 111: 8000 lines agree
+    gen_test.go:340: seed 112: 8000 lines agree
+    gen_test.go:340: seed 113: 8000 lines agree
+    gen_test.go:340: seed 114: 8000 lines agree
+    gen_test.go:340: seed 115: 8000 lines agree
+    gen_test.go:340: seed 116: 8000 lines agree
+    gen_test.go:340: seed 117: 8000 lines agree
+    gen_test.go:340: seed 118: 8000 lines agree
+    gen_test.go:340: seed 119: 8000 lines agree
+    gen_test.go:340: seed 120: 8000 lines agree
+    gen_test.go:340: seed 121: 8000 lines agree
+    gen_test.go:340: seed 122: 8000 lines agree
+    gen_test.go:340: seed 123: 8000 lines agree
+    gen_test.go:340: seed 124: 8000 lines agree
+    gen_test.go:340: seed 125: 8000 lines agree
+    gen_test.go:340: seed 126: 8000 lines agree
+    gen_test.go:340: seed 127: 8000 lines agree
+    gen_test.go:340: seed 128: 8000 lines agree
+    gen_test.go:340: seed 129: 8000 lines agree
+    gen_test.go:340: seed 130: 8000 lines agree
+    gen_test.go:340: seed 131: 8000 lines agree
+    gen_test.go:340: seed 132: 8000 lines agree
+    gen_test.go:340: seed 133: 8000 lines agree
+    gen_test.go:340: seed 134: 8000 lines agree
+    gen_test.go:340: seed 135: 8000 lines agree
+    gen_test.go:340: seed 136: 8000 lines agree
+    gen_test.go:340: seed 137: 8000 lines agree
+    gen_test.go:340: seed 138: 8000 lines agree
+    gen_test.go:340: seed 139: 8000 lines agree
+    gen_test.go:340: seed 140: 8000 lines agree
+=== RUN   TestGenerators/concurrent
+    gen_test.go:340: seed 101: 13918 lines agree
+    gen_test.go:340: seed 102: 13893 lines agree
+    gen_test.go:340: seed 103: 13906 lines agree
+    gen_test.go:340: seed 104: 13944 lines agree
+    gen_test.go:340: seed 105: 13909 lines agree
+    gen_test.go:340: seed 106: 13869 lines agree
+    gen_test.go:340: seed 107: 13944 lines agree
+    gen_test.go:340: seed 108: 13925 lines agree
+    gen_test.go:340: seed 109: 13929 lines agree
+    gen_test.go:340: seed 110: 13907 lines agree
+    gen_test.go:340: seed 111: 13924 lines agree
+    gen_test.go:340: seed 112: 13882 lines agree
+    gen_test.go:340: seed 113: 13865 lines agree
+    gen_test.go:340: seed 114: 13869 lines agree
+    gen_test.go:340: seed 115: 13875 lines agree
+    gen_test.go:340: seed 116: 13881 lines agree
+    gen_test.go:340: seed 117: 13903 lines agree
+    gen_test.go:340: seed 118: 13865 lines agree
+    gen_test.go:340: seed 119: 13920 lines agree
+    gen_test.go:340: seed 120: 13875 lines agree
+    gen_test.go:340: seed 121: 13906 lines agree
+    gen_test.go:340: seed 122: 13892 lines agree
+    gen_test.go:340: seed 123: 13891 lines agree
+    gen_test.go:340: seed 124: 13973 lines agree
+    gen_test.go:340: seed 125: 13894 lines agree
+    gen_test.go:340: seed 126: 13886 lines agree
+    gen_test.go:340: seed 127: 13928 lines agree
+    gen_test.go:340: seed 128: 13918 lines agree
+    gen_test.go:340: seed 129: 13927 lines agree
+    gen_test.go:340: seed 130: 13914 lines agree
+    gen_test.go:340: seed 131: 13916 lines agree
+    gen_test.go:340: seed 132: 13906 lines agree
+    gen_test.go:340: seed 133: 13883 lines agree
+    gen_test.go:340: seed 134: 13875 lines agree
+    gen_test.go:340: seed 135: 13958 lines agree
+    gen_test.go:340: seed 136: 13908 lines agree
+    gen_test.go:340: seed 137: 13903 lines agree
+    gen_test.go:340: seed 138: 13906 lines agree
+    gen_test.go:340: seed 139: 13904 lines agree
+    gen_test.go:340: seed 140: 13958 lines agree
+=== RUN   TestGenerators/format
+    gen_test.go:340: seed 101: 8213 lines agree
+    gen_test.go:340: seed 102: 8217 lines agree
+    gen_test.go:340: seed 103: 8238 lines agree
+    gen_test.go:340: seed 104: 8203 lines agree
+    gen_test.go:340: seed 105: 8240 lines agree
+    gen_test.go:340: seed 106: 8234 lines agree
+    gen_test.go:340: seed 107: 8236 lines agree
+    gen_test.go:340: seed 108: 8218 lines agree
+    gen_test.go:340: seed 109: 8244 lines agree
+    gen_test.go:340: seed 110: 8237 lines agree
+    gen_test.go:340: seed 111: 8237 lines agree
+    gen_test.go:340: seed 112: 8210 lines agree
+    gen_test.go:340: seed 113: 8230 lines agree
+    gen_test.go:340: seed 114: 8199 lines agree
+    gen_test.go:340: seed 115: 8234 lines agree
+    gen_test.go:340: seed 116: 8233 lines agree
+    gen_test.go:340: seed 117: 8215 lines agree
+    gen_test.go:340: seed 118: 8201 lines agree
+    gen_test.go:340: seed 119: 8248 lines agree
+    gen_test.go:340: seed 120: 8238 lines agree
+    gen_test.go:340: seed 121: 8222 lines agree
+    gen_test.go:340: seed 122: 8227 lines agree
+    gen_test.go:340: seed 123: 8222 lines agree
+    gen_test.go:340: seed 124: 8217 lines agree
+    gen_test.go:340: seed 125: 8227 lines agree
+    gen_test.go:340: seed 126: 8208 lines agree
+    gen_test.go:340: seed 127: 8221 lines agree
+    gen_test.go:340: seed 128: 8210 lines agree
+    gen_test.go:340: seed 129: 8238 lines agree
+    gen_test.go:340: seed 130: 8224 lines agree
+    gen_test.go:340: seed 131: 8241 lines agree
+    gen_test.go:340: seed 132: 8222 lines agree
+    gen_test.go:340: seed 133: 8218 lines agree
+    gen_test.go:340: seed 134: 8212 lines agree
+    gen_test.go:340: seed 135: 8236 lines agree
+    gen_test.go:340: seed 136: 8210 lines agree
+    gen_test.go:340: seed 137: 8206 lines agree
+    gen_test.go:340: seed 138: 8223 lines agree
+    gen_test.go:340: seed 139: 8215 lines agree
+    gen_test.go:340: seed 140: 8215 lines agree
+=== RUN   TestGenerators/lists
+    gen_test.go:340: seed 101: 13184 lines agree
+    gen_test.go:340: seed 102: 13151 lines agree
+    gen_test.go:340: seed 103: 13310 lines agree
+    gen_test.go:340: seed 104: 13284 lines agree
+    gen_test.go:340: seed 105: 13309 lines agree
+    gen_test.go:340: seed 106: 13220 lines agree
+    gen_test.go:340: seed 107: 13280 lines agree
+    gen_test.go:340: seed 108: 13125 lines agree
+    gen_test.go:340: seed 109: 13233 lines agree
+    gen_test.go:340: seed 110: 13247 lines agree
+    gen_test.go:340: seed 111: 13172 lines agree
+    gen_test.go:340: seed 112: 13158 lines agree
+    gen_test.go:340: seed 113: 13182 lines agree
+    gen_test.go:334: seed 114: the trace leaves the JVM's at line 11426, in operation
+          #4326 ((SequencedCollection) rsq840).addFirst(A)
+          jvm: "  !! java.util.ConcurrentModificationException: null"
+          go:  "  !! java.lang.UnsupportedOperationException: null"
+        stderr:
+    gen_test.go:340: seed 115: 13235 lines agree
+    gen_test.go:340: seed 116: 13166 lines agree
+    gen_test.go:340: seed 117: 13259 lines agree
+    gen_test.go:340: seed 118: 13247 lines agree
+    gen_test.go:340: seed 119: 13200 lines agree
+    gen_test.go:340: seed 120: 13217 lines agree
+    gen_test.go:340: seed 121: 13227 lines agree
+    gen_test.go:340: seed 122: 13155 lines agree
+    gen_test.go:340: seed 123: 13240 lines agree
+    gen_test.go:340: seed 124: 13295 lines agree
+    gen_test.go:340: seed 125: 13256 lines agree
+    gen_test.go:340: seed 126: 13231 lines agree
+    gen_test.go:340: seed 127: 13213 lines agree
+    gen_test.go:340: seed 128: 13202 lines agree
+    gen_test.go:340: seed 129: 13308 lines agree
+    gen_test.go:340: seed 130: 13257 lines agree
+    gen_test.go:340: seed 131: 13283 lines agree
+    gen_test.go:340: seed 132: 13247 lines agree
+    gen_test.go:340: seed 133: 13334 lines agree
+    gen_test.go:340: seed 134: 13166 lines agree
+    gen_test.go:340: seed 135: 13312 lines agree
+    gen_test.go:340: seed 136: 13292 lines agree
+    gen_test.go:340: seed 137: 13223 lines agree
+    gen_test.go:340: seed 138: 13218 lines agree
+    gen_test.go:340: seed 139: 13277 lines agree
+    gen_test.go:340: seed 140: 13246 lines agree
+=== RUN   TestGenerators/maps
+    gen_test.go:334: seed 101: the trace leaves the JVM's at line 750, in operation
+          #286 em12.keySet().removeIf/retainAll
+          jvm: "  !! java.lang.ArrayIndexOutOfBoundsException: Index 2 out of bounds for length 2"
+          go:  "  -> true"
+        stderr:
+    gen_test.go:340: seed 102: 13243 lines agree
+    gen_test.go:340: seed 103: 13347 lines agree
+    gen_test.go:340: seed 104: 13293 lines agree
+    gen_test.go:334: seed 105: the trace leaves the JVM's at line 5508, in operation
+          #2073 es354.toArray()
+          jvm: "  !! java.lang.ArrayIndexOutOfBoundsException: Index 0 out of bounds for length 0"
+          go:  "  -> [RED=4]"
+        stderr:
+    gen_test.go:334: seed 106: the trace leaves the JVM's at line 11183, in operation
+          #4237 em764 entries compared
+          jvm: "  !! java.lang.ArrayIndexOutOfBoundsException: Index 2 out of bounds for length 2"
+          go:  "  -> false enum"
+        stderr:
+    gen_test.go:340: seed 107: 13323 lines agree
+    gen_test.go:340: seed 108: 13301 lines agree
+    gen_test.go:334: seed 109: the trace leaves the JVM's at line 6716, in operation
+          #2531 Map.copyOf(hm520)
+          jvm: "  !! java.lang.NullPointerException: null"
+          go:  "  !! java.lang.IllegalArgumentException: duplicate key: C55"
+        stderr:
+    gen_test.go:340: seed 110: 13267 lines agree
+    gen_test.go:340: seed 111: 13313 lines agree
+    gen_test.go:334: seed 112: the trace leaves the JVM's at line 12237, in operation
+          #4620 new TreeSet(lhs957)
+          jvm: "  !! java.lang.ClassCastException: class java.util.Collections$UnmodifiableMap$UnmodifiableEntrySet$UnmodifiableEntry cannot be cast to class java.lang.Comparable (java.util.Collections$UnmodifiableMap$UnmodifiableEntrySet$UnmodifiableEntry and java.lang.Comparable are in module java.base of loader 'bootstrap')"
+          go:  "  !! java.lang.ClassCastException: class *java.unmodifiableEntry cannot be cast to class java.lang.Comparable (*java.unmodifiableEntry and java.lang.Comparable are in module java.base of loader 'bootstrap')"
+        stderr:
+    gen_test.go:340: seed 113: 13293 lines agree
+    gen_test.go:340: seed 114: 13249 lines agree
+    gen_test.go:340: seed 115: 13294 lines agree
+    gen_test.go:340: seed 116: 13259 lines agree
+    gen_test.go:340: seed 117: 13230 lines agree
+    gen_test.go:340: seed 118: 13282 lines agree
+    gen_test.go:340: seed 119: 13279 lines agree
+    gen_test.go:340: seed 120: 13298 lines agree
+    gen_test.go:340: seed 121: 13296 lines agree
+    gen_test.go:340: seed 122: 13220 lines agree
+    gen_test.go:340: seed 123: 13321 lines agree
+    gen_test.go:340: seed 124: 13252 lines agree
+    gen_test.go:340: seed 125: 13257 lines agree
+    gen_test.go:340: seed 126: 13289 lines agree
+    gen_test.go:340: seed 127: 13247 lines agree
+    gen_test.go:334: seed 128: the trace leaves the JVM's at line 12141, in operation
+          #4569 Set.copyOf(hs887)
+          jvm: "  made scp890 sorted[-4, 30, 33, A, C51, C53, C53, a, k11, k16, k8, x]"
+          go:  "  !! java.lang.IllegalArgumentException: duplicate element: C53"
+        stderr:
+    gen_test.go:340: seed 129: 13248 lines agree
+    gen_test.go:340: seed 130: 13221 lines agree
+    gen_test.go:340: seed 131: 13278 lines agree
+    gen_test.go:340: seed 132: 13248 lines agree
+    gen_test.go:340: seed 133: 13336 lines agree
+    gen_test.go:340: seed 134: 13266 lines agree
+    gen_test.go:340: seed 135: 13288 lines agree
+    gen_test.go:334: seed 136: the trace leaves the JVM's at line 6803, in operation
+          #2565 ((SequencedSet) ssv499).removeLast()
+          jvm: "  !! java.lang.ClassCastException: class java.lang.String cannot be cast to class java.lang.Integer (java.lang.String and java.lang.Integer are in module java.base of loader 'bootstrap')"
+          go:  "  !! java.lang.ClassCastException: class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap')"
+        stderr:
+    gen_test.go:340: seed 137: 13255 lines agree
+    gen_test.go:340: seed 138: 13222 lines agree
+    gen_test.go:340: seed 139: 13234 lines agree
+    gen_test.go:334: seed 140: the trace leaves the JVM's at line 2672, in operation
+          #989 ((SequencedSet) nsv155).removeLast()
+          jvm: "  !! java.lang.ClassCastException: class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap')"
+          go:  "  !! java.lang.ClassCastException: class java.lang.String cannot be cast to class java.lang.Integer (java.lang.String and java.lang.Integer are in module java.base of loader 'bootstrap')"
+        stderr:
+=== RUN   TestGenerators/misc
+    gen_test.go:340: seed 101: 8000 lines agree
+    gen_test.go:340: seed 102: 8000 lines agree
+    gen_test.go:340: seed 103: 8000 lines agree
+    gen_test.go:340: seed 104: 8000 lines agree
+    gen_test.go:340: seed 105: 8000 lines agree
+    gen_test.go:340: seed 106: 8000 lines agree
+    gen_test.go:340: seed 107: 8000 lines agree
+    gen_test.go:340: seed 108: 8000 lines agree
+    gen_test.go:340: seed 109: 8000 lines agree
+    gen_test.go:340: seed 110: 8000 lines agree
+    gen_test.go:340: seed 111: 8000 lines agree
+    gen_test.go:340: seed 112: 8000 lines agree
+    gen_test.go:340: seed 113: 8000 lines agree
+    gen_test.go:340: seed 114: 8000 lines agree
+    gen_test.go:340: seed 115: 8000 lines agree
+    gen_test.go:340: seed 116: 8000 lines agree
+    gen_test.go:340: seed 117: 8000 lines agree
+    gen_test.go:340: seed 118: 8000 lines agree
+    gen_test.go:340: seed 119: 8000 lines agree
+    gen_test.go:340: seed 120: 8000 lines agree
+    gen_test.go:340: seed 121: 8000 lines agree
+    gen_test.go:340: seed 122: 8000 lines agree
+    gen_test.go:340: seed 123: 8000 lines agree
+    gen_test.go:340: seed 124: 8000 lines agree
+    gen_test.go:340: seed 125: 8000 lines agree
+    gen_test.go:340: seed 126: 8000 lines agree
+    gen_test.go:340: seed 127: 8000 lines agree
+    gen_test.go:340: seed 128: 8000 lines agree
+    gen_test.go:340: seed 129: 8000 lines agree
+    gen_test.go:340: seed 130: 8000 lines agree
+    gen_test.go:340: seed 131: 8000 lines agree
+    gen_test.go:340: seed 132: 8000 lines agree
+    gen_test.go:340: seed 133: 8000 lines agree
+    gen_test.go:340: seed 134: 8000 lines agree
+    gen_test.go:340: seed 135: 8000 lines agree
+    gen_test.go:340: seed 136: 8000 lines agree
+    gen_test.go:340: seed 137: 8000 lines agree
+    gen_test.go:340: seed 138: 8000 lines agree
+    gen_test.go:340: seed 139: 8000 lines agree
+    gen_test.go:340: seed 140: 8000 lines agree
+=== RUN   TestGenerators/numbers
+    gen_test.go:340: seed 101: 8008 lines agree
+    gen_test.go:340: seed 102: 8003 lines agree
+    gen_test.go:340: seed 103: 8009 lines agree
+    gen_test.go:340: seed 104: 8016 lines agree
+    gen_test.go:340: seed 105: 8006 lines agree
+    gen_test.go:340: seed 106: 8016 lines agree
+    gen_test.go:340: seed 107: 8007 lines agree
+    gen_test.go:340: seed 108: 8012 lines agree
+    gen_test.go:340: seed 109: 8011 lines agree
+    gen_test.go:340: seed 110: 8014 lines agree
+    gen_test.go:340: seed 111: 8015 lines agree
+    gen_test.go:340: seed 112: 8010 lines agree
+    gen_test.go:340: seed 113: 8015 lines agree
+    gen_test.go:340: seed 114: 8007 lines agree
+    gen_test.go:340: seed 115: 8015 lines agree
+    gen_test.go:340: seed 116: 8012 lines agree
+    gen_test.go:340: seed 117: 8012 lines agree
+    gen_test.go:340: seed 118: 8012 lines agree
+    gen_test.go:340: seed 119: 8009 lines agree
+    gen_test.go:340: seed 120: 8006 lines agree
+    gen_test.go:340: seed 121: 8017 lines agree
+    gen_test.go:340: seed 122: 8015 lines agree
+    gen_test.go:340: seed 123: 8014 lines agree
+    gen_test.go:340: seed 124: 8003 lines agree
+    gen_test.go:340: seed 125: 8010 lines agree
+    gen_test.go:340: seed 126: 8010 lines agree
+    gen_test.go:340: seed 127: 8007 lines agree
+    gen_test.go:340: seed 128: 8011 lines agree
+    gen_test.go:340: seed 129: 8013 lines agree
+    gen_test.go:340: seed 130: 8020 lines agree
+    gen_test.go:340: seed 131: 8007 lines agree
+    gen_test.go:340: seed 132: 8008 lines agree
+    gen_test.go:340: seed 133: 8011 lines agree
+    gen_test.go:340: seed 134: 8007 lines agree
+    gen_test.go:340: seed 135: 8008 lines agree
+    gen_test.go:340: seed 136: 8012 lines agree
+    gen_test.go:340: seed 137: 8012 lines agree
+    gen_test.go:340: seed 138: 8013 lines agree
+    gen_test.go:340: seed 139: 8015 lines agree
+    gen_test.go:340: seed 140: 8008 lines agree
+=== RUN   TestGenerators/queues
+    gen_test.go:340: seed 101: 12975 lines agree
+    gen_test.go:340: seed 102: 12935 lines agree
+    gen_test.go:340: seed 103: 12992 lines agree
+    gen_test.go:340: seed 104: 12947 lines agree
+    gen_test.go:340: seed 105: 13016 lines agree
+    gen_test.go:340: seed 106: 13009 lines agree
+    gen_test.go:340: seed 107: 12997 lines agree
+    gen_test.go:340: seed 108: 12986 lines agree
+    gen_test.go:340: seed 109: 12961 lines agree
+    gen_test.go:340: seed 110: 12944 lines agree
+    gen_test.go:340: seed 111: 12952 lines agree
+    gen_test.go:340: seed 112: 12908 lines agree
+    gen_test.go:334: seed 113: the trace leaves the JVM's at line 11221, in operation
+          #4323 rev446.toArray()
+          jvm: "  -> [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, c, p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17, p18]"
+          go:  "  !! java.util.ConcurrentModificationException: null"
+        stderr:
+    gen_test.go:340: seed 114: 12941 lines agree
+    gen_test.go:340: seed 115: 12958 lines agree
+    gen_test.go:340: seed 116: 12920 lines agree
+    gen_test.go:334: seed 117: the trace leaves the JVM's at line 4226, in operation
+          #1635 rev185.toArray()
+          jvm: "  -> [1, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]"
+          go:  "  !! java.util.ConcurrentModificationException: null"
+        stderr:
+    gen_test.go:340: seed 118: 13008 lines agree
+    gen_test.go:340: seed 119: 12966 lines agree
+    gen_test.go:340: seed 120: 13032 lines agree
+    gen_test.go:340: seed 121: 12936 lines agree
+    gen_test.go:340: seed 122: 13035 lines agree
+    gen_test.go:340: seed 123: 12969 lines agree
+    gen_test.go:340: seed 124: 12936 lines agree
+    gen_test.go:340: seed 125: 12987 lines agree
+    gen_test.go:340: seed 126: 13020 lines agree
+    gen_test.go:340: seed 127: 13051 lines agree
+    gen_test.go:340: seed 128: 12969 lines agree
+    gen_test.go:340: seed 129: 13005 lines agree
+    gen_test.go:340: seed 130: 13011 lines agree
+    gen_test.go:340: seed 131: 13009 lines agree
+    gen_test.go:340: seed 132: 12996 lines agree
+    gen_test.go:340: seed 133: 13039 lines agree
+    gen_test.go:340: seed 134: 12985 lines agree
+    gen_test.go:334: seed 135: the trace leaves the JVM's at line 7866, in operation
+          #3045 rev280.toArray()
+          jvm: "  -> [b, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, a, 2, 1, c, a, 1, d, e, b, a, a, d, d, a, c, e]"
+          go:  "  !! java.util.ConcurrentModificationException: null"
+        stderr:
+    gen_test.go:340: seed 136: 12935 lines agree
+    gen_test.go:340: seed 137: 12956 lines agree
+    gen_test.go:340: seed 138: 12978 lines agree
+    gen_test.go:340: seed 139: 12961 lines agree
+    gen_test.go:340: seed 140: 13025 lines agree
+=== RUN   TestGenerators/streams
+    gen_test.go:340: seed 101: 8000 lines agree
+    gen_test.go:340: seed 102: 8000 lines agree
+    gen_test.go:340: seed 103: 8000 lines agree
+    gen_test.go:340: seed 104: 8000 lines agree
+    gen_test.go:340: seed 105: 8000 lines agree
+    gen_test.go:340: seed 106: 8000 lines agree
+    gen_test.go:340: seed 107: 8000 lines agree
+    gen_test.go:340: seed 108: 8000 lines agree
+    gen_test.go:340: seed 109: 8000 lines agree
+    gen_test.go:340: seed 110: 8000 lines agree
+    gen_test.go:340: seed 111: 8000 lines agree
+    gen_test.go:340: seed 112: 8000 lines agree
+    gen_test.go:340: seed 113: 8000 lines agree
+    gen_test.go:340: seed 114: 8000 lines agree
+    gen_test.go:340: seed 115: 8000 lines agree
+    gen_test.go:340: seed 116: 8000 lines agree
+    gen_test.go:340: seed 117: 8000 lines agree
+    gen_test.go:340: seed 118: 8000 lines agree
+    gen_test.go:340: seed 119: 8000 lines agree
+    gen_test.go:340: seed 120: 8000 lines agree
+    gen_test.go:340: seed 121: 8000 lines agree
+    gen_test.go:340: seed 122: 8000 lines agree
+    gen_test.go:340: seed 123: 8000 lines agree
+    gen_test.go:340: seed 124: 8000 lines agree
+    gen_test.go:340: seed 125: 8000 lines agree
+    gen_test.go:340: seed 126: 8000 lines agree
+    gen_test.go:340: seed 127: 8000 lines agree
+    gen_test.go:340: seed 128: 8000 lines agree
+    gen_test.go:340: seed 129: 8000 lines agree
+    gen_test.go:340: seed 130: 8000 lines agree
+    gen_test.go:340: seed 131: 8000 lines agree
+    gen_test.go:340: seed 132: 8000 lines agree
+    gen_test.go:340: seed 133: 8000 lines agree
+    gen_test.go:340: seed 134: 8000 lines agree
+    gen_test.go:340: seed 135: 8000 lines agree
+    gen_test.go:340: seed 136: 8000 lines agree
+    gen_test.go:340: seed 137: 8000 lines agree
+    gen_test.go:340: seed 138: 8000 lines agree
+    gen_test.go:340: seed 139: 8000 lines agree
+    gen_test.go:340: seed 140: 8000 lines agree
+=== RUN   TestGenerators/strings
+    gen_test.go:340: seed 101: 7992 lines agree
+    gen_test.go:340: seed 102: 7990 lines agree
+    gen_test.go:340: seed 103: 7992 lines agree
+    gen_test.go:340: seed 104: 8000 lines agree
+    gen_test.go:340: seed 105: 7974 lines agree
+    gen_test.go:340: seed 106: 7950 lines agree
+    gen_test.go:340: seed 107: 8000 lines agree
+    gen_test.go:340: seed 108: 7992 lines agree
+    gen_test.go:340: seed 109: 7954 lines agree
+    gen_test.go:340: seed 110: 7990 lines agree
+    gen_test.go:340: seed 111: 7976 lines agree
+    gen_test.go:340: seed 112: 7988 lines agree
+    gen_test.go:340: seed 113: 7992 lines agree
+    gen_test.go:340: seed 114: 7994 lines agree
+    gen_test.go:340: seed 115: 7996 lines agree
+    gen_test.go:340: seed 116: 7998 lines agree
+    gen_test.go:340: seed 117: 8000 lines agree
+    gen_test.go:340: seed 118: 7958 lines agree
+    gen_test.go:340: seed 119: 7984 lines agree
+    gen_test.go:340: seed 120: 7972 lines agree
+    gen_test.go:340: seed 121: 7982 lines agree
+    gen_test.go:340: seed 122: 7982 lines agree
+    gen_test.go:340: seed 123: 7980 lines agree
+    gen_test.go:340: seed 124: 7954 lines agree
+    gen_test.go:340: seed 125: 7982 lines agree
+    gen_test.go:340: seed 126: 7936 lines agree
+    gen_test.go:340: seed 127: 7936 lines agree
+    gen_test.go:340: seed 128: 7978 lines agree
+    gen_test.go:340: seed 129: 7950 lines agree
+    gen_test.go:340: seed 130: 7996 lines agree
+    gen_test.go:340: seed 131: 7982 lines agree
+    gen_test.go:340: seed 132: 7994 lines agree
+    gen_test.go:340: seed 133: 8000 lines agree
+    gen_test.go:340: seed 134: 7994 lines agree
+    gen_test.go:340: seed 135: 7948 lines agree
+    gen_test.go:340: seed 136: 7972 lines agree
+    gen_test.go:340: seed 137: 8000 lines agree
+    gen_test.go:340: seed 138: 7964 lines agree
+    gen_test.go:340: seed 139: 7916 lines agree
+    gen_test.go:340: seed 140: 7912 lines agree
+=== RUN   TestGenerators/time
+    gen_test.go:340: seed 101: 8000 lines agree
+    gen_test.go:340: seed 102: 8000 lines agree
+    gen_test.go:340: seed 103: 8000 lines agree
+    gen_test.go:340: seed 104: 8000 lines agree
+    gen_test.go:340: seed 105: 8000 lines agree
+    gen_test.go:340: seed 106: 8000 lines agree
+    gen_test.go:340: seed 107: 8000 lines agree
+    gen_test.go:340: seed 108: 8000 lines agree
+    gen_test.go:340: seed 109: 8000 lines agree
+    gen_test.go:340: seed 110: 8000 lines agree
+    gen_test.go:340: seed 111: 8000 lines agree
+    gen_test.go:340: seed 112: 8000 lines agree
+    gen_test.go:340: seed 113: 8000 lines agree
+    gen_test.go:340: seed 114: 8000 lines agree
+    gen_test.go:340: seed 115: 8000 lines agree
+    gen_test.go:340: seed 116: 8000 lines agree
+    gen_test.go:340: seed 117: 8000 lines agree
+    gen_test.go:340: seed 118: 8000 lines agree
+    gen_test.go:340: seed 119: 8000 lines agree
+    gen_test.go:340: seed 120: 8000 lines agree
+    gen_test.go:340: seed 121: 8000 lines agree
+    gen_test.go:340: seed 122: 8000 lines agree
+    gen_test.go:340: seed 123: 8000 lines agree
+    gen_test.go:340: seed 124: 8000 lines agree
+    gen_test.go:340: seed 125: 8000 lines agree
+    gen_test.go:340: seed 126: 8000 lines agree
+    gen_test.go:340: seed 127: 8000 lines agree
+    gen_test.go:340: seed 128: 8000 lines agree
+    gen_test.go:340: seed 129: 8000 lines agree
+    gen_test.go:340: seed 130: 8000 lines agree
+    gen_test.go:340: seed 131: 8000 lines agree
+    gen_test.go:340: seed 132: 8000 lines agree
+    gen_test.go:340: seed 133: 8000 lines agree
+    gen_test.go:340: seed 134: 8000 lines agree
+    gen_test.go:340: seed 135: 8000 lines agree
+    gen_test.go:340: seed 136: 8000 lines agree
+    gen_test.go:340: seed 137: 8000 lines agree
+    gen_test.go:340: seed 138: 8000 lines agree
+    gen_test.go:340: seed 139: 8000 lines agree
+    gen_test.go:340: seed 140: 8000 lines agree
+--- FAIL: TestGenerators (65.30s)
+    --- PASS: TestGenerators/bignum (3.70s)
+    --- PASS: TestGenerators/concurrent (2.85s)
+    --- PASS: TestGenerators/format (2.05s)
+    --- FAIL: TestGenerators/lists (2.13s)
+    --- FAIL: TestGenerators/maps (2.66s)
+    --- PASS: TestGenerators/misc (3.86s)
+    --- PASS: TestGenerators/numbers (1.85s)
+    --- FAIL: TestGenerators/queues (3.49s)
+    --- PASS: TestGenerators/streams (1.73s)
+    --- PASS: TestGenerators/strings (5.61s)
+    --- PASS: TestGenerators/time (3.07s)
+FAIL
+FAIL	github.com/marcelocantos/jago/internal/translate	65.471s
+FAIL

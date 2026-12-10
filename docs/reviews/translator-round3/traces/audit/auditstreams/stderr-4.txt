@@ -1,0 +1,31 @@
+panic: jago: not translated: gen.auditstreams.Main.probe(II)V: unmodelled-member: method java.util.stream.LongStream.findFirst()Ljava/util/OptionalLong; has no pack model entry [recovered, repanicked]
+
+goroutine 1 [running]:
+jagotest/rt/java.RunMain.func1.1()
+	<frozen>/.review/audit-go/rt/java/throwable.go:771 +0xf4
+panic({0x101017780?, 0x3a5430f0e960?})
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/panic.go:859 +0x120
+jagotest/gen/auditstreams/app.gen_auditstreams_Main_main.func1.1()
+	<frozen>/.review/audit-go/gen/auditstreams/app/gen_auditstreams__Main.go:79 +0xc8
+panic({0x101017780?, 0x3a5430f0e960?})
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/panic.go:859 +0x120
+jagotest/gen/auditstreams/app.gen_auditstreams_Main_probe(...)
+	<frozen>/.review/audit-go/gen/auditstreams/app/gen_auditstreams__Main.go:55
+jagotest/gen/auditstreams/app.gen_auditstreams_Main_main.func1(0x30f1a018?, 0x16?)
+	<frozen>/.review/audit-go/gen/auditstreams/app/gen_auditstreams__Main.go:89 +0x70
+jagotest/gen/auditstreams/app.gen_auditstreams_Main_main({0x3a5430f0c4c0, 0x2, 0x2})
+	<frozen>/.review/audit-go/gen/auditstreams/app/gen_auditstreams__Main.go:91 +0x144
+jagotest/gen/auditstreams/app.JagoMain.func1(0x3a5430f0d530?)
+	<frozen>/.review/audit-go/gen/auditstreams/app/zz_entry.go:7 +0x24
+jagotest/rt/java.RunMainThread.func1()
+	<frozen>/.review/audit-go/rt/java/thread.go:301 +0x24
+jagotest/rt/java.RunMain.func1(0x1?)
+	<frozen>/.review/audit-go/rt/java/throwable.go:778 +0x50
+jagotest/rt/java.RunMain(0x3a5430f42120?)
+	<frozen>/.review/audit-go/rt/java/throwable.go:780 +0x1c
+jagotest/rt/java.RunMainThread(0x3a5430f4fe78)
+	<frozen>/.review/audit-go/rt/java/thread.go:301 +0x13c
+jagotest/gen/auditstreams/app.JagoMain(...)
+	<frozen>/.review/audit-go/gen/auditstreams/app/zz_entry.go:7
+main.main()
+	<frozen>/.review/audit-go/gen/auditstreams/main.go:9 +0x6c

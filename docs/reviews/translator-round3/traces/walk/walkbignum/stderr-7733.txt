@@ -1,0 +1,23 @@
+panic: jago: not translated: gen.walkbignum.Main.main([Ljava/lang/String;)V: unmodelled-member: method java.math.BigDecimal.remainder(Ljava/math/BigDecimal;Ljava/math/MathContext;)Ljava/math/BigDecimal; has no pack model entry [recovered, repanicked]
+
+goroutine 1 [running]:
+jagotest/rt/java.RunMain.func1.1()
+	<frozen>/.review/walk-go/rt/java/throwable.go:771 +0xf4
+panic({0x100f7af88?, 0x28b21dcf29a0?})
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/panic.go:859 +0x120
+jagotest/gen/walkbignum/app.gen_walkbignum_Main_main({0x28b21dcdf500?, 0x100ea45a8?, 0x28b21dd3e280?})
+	<frozen>/.review/walk-go/gen/walkbignum/app/gen_walkbignum__Main.go:52 +0x4c
+jagotest/gen/walkbignum/app.JagoMain.func1(0x28b21dcdf560?)
+	<frozen>/.review/walk-go/gen/walkbignum/app/zz_entry.go:7 +0x24
+jagotest/rt/java.RunMainThread.func1()
+	<frozen>/.review/walk-go/rt/java/thread.go:301 +0x24
+jagotest/rt/java.RunMain.func1(0x1?)
+	<frozen>/.review/walk-go/rt/java/throwable.go:778 +0x50
+jagotest/rt/java.RunMain(0x28b21dd66120?)
+	<frozen>/.review/walk-go/rt/java/throwable.go:780 +0x1c
+jagotest/rt/java.RunMainThread(0x28b21dd73e78)
+	<frozen>/.review/walk-go/rt/java/thread.go:301 +0x13c
+jagotest/gen/walkbignum/app.JagoMain(...)
+	<frozen>/.review/walk-go/gen/walkbignum/app/zz_entry.go:7
+main.main()
+	<frozen>/.review/walk-go/gen/walkbignum/main.go:9 +0x6c

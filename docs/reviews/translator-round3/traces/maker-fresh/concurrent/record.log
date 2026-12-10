@@ -1,0 +1,3 @@
+generators concurrent on openjdk version "21.0.13.1" 2026-11-17 LTS
+  concurrent: JDK 25 not run (set JAGO_JAVA25_HOME)
+  concurrent: 40 seeds, 556249 trace lines

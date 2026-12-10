@@ -1,0 +1,3 @@
+generators bignum on openjdk version "21.0.13.1" 2026-11-17 LTS
+  bignum: JDK 25 not run (set JAGO_JAVA25_HOME)
+  bignum: 40 seeds, 320000 trace lines

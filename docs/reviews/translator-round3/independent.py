@@ -10,7 +10,7 @@ root = Path.cwd()
 review = Path(sys.argv[1]).resolve()
 work = root / ".review"
 group = sys.argv[2] if len(sys.argv) > 2 else "generators"
-tag = "audit" if group == "generators" else "walk"
+tag = {"generators": "audit", "stateful": "walk", "flow": "flow", "more": "more"}[group]
 seeds = range(6) if tag == "audit" else [7717, 7733]
 count = 128 if tag == "audit" else 5000
 mirror = work / tag
@@ -29,12 +29,12 @@ def run(*argv, cwd=root, **kwargs):
     return subprocess.run(argv, cwd=cwd, env=env, check=True, **kwargs)
 classes = work / f"{tag}-classes"
 jdk = Path(env["JAVA_HOME"]) / "bin"
-run(jdk / "javac", "-d", classes, *sorted(gen.glob("*/*.java")))
+run(jdk / "javac", "-g", "-parameters", "-encoding", "UTF-8", "--release", "21", "-d", classes, *sorted(gen.glob("*/*.java")))
 for family in sorted((review / group).iterdir()):
     dest = gen / family.name
     (dest / "seeds.txt").write_text("".join(f"{s} {count}\n" for s in seeds))
     for s in seeds:
-        data = run(jdk / "java", "-XX:-OmitStackTraceInFastThrow", "-cp", classes, f"gen.{family.name}.Main", str(s), str(count), stdout=subprocess.PIPE).stdout
+        data = run(jdk / "java", "-Xss8m", "-XX:-OmitStackTraceInFastThrow", "-cp", classes, f"gen.{family.name}.Main", str(s), str(count), stdout=subprocess.PIPE).stdout
         (dest / f"trace-{s}.txt.gz").write_bytes(gzip.compress(data, mtime=0))
 run("go", "test", "-c", "-o", work / f"{tag}.test", "./internal/translate")
 with (work / f"{tag}.log").open("w") as log:

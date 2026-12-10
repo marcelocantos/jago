@@ -152,7 +152,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Users/marcelo/work/wt/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/security/BasicAuthenticationConfig.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/security/BasicAuthenticationConfig.class]"
   },
   "basicErrorController": {
    "type": "org.springframework.boot.webmvc.autoconfigure.error.BasicErrorController",
@@ -240,7 +240,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Users/marcelo/work/wt/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/service/ClinicServiceImpl.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/service/ClinicServiceImpl.class]"
   },
   "controllerEndpointDiscoverer": {
    "type": "org.springframework.boot.actuate.endpoint.web.annotation.ControllerEndpointDiscoverer",
@@ -625,7 +625,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Users/marcelo/work/wt/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/rest/advice/ExceptionControllerAdvice.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/rest/advice/ExceptionControllerAdvice.class]"
   },
   "fileDescriptorMetrics": {
    "type": "io.micrometer.core.instrument.binder.system.FileDescriptorMetrics",
@@ -1043,7 +1043,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Users/marcelo/work/wt/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/repository/jdbc/JdbcOwnerRepositoryImpl.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/repository/jdbc/JdbcOwnerRepositoryImpl.class]"
   },
   "jdbcPetRepositoryImpl": {
    "type": "org.springframework.samples.petclinic.repository.jdbc.JdbcPetRepositoryImpl",
@@ -1054,7 +1054,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Users/marcelo/work/wt/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/repository/jdbc/JdbcPetRepositoryImpl.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/repository/jdbc/JdbcPetRepositoryImpl.class]"
   },
   "jdbcPetTypeRepositoryImpl": {
    "type": "org.springframework.samples.petclinic.repository.jdbc.JdbcPetTypeRepositoryImpl",
@@ -1065,7 +1065,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Users/marcelo/work/wt/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/repository/jdbc/JdbcPetTypeRepositoryImpl.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/repository/jdbc/JdbcPetTypeRepositoryImpl.class]"
   },
   "jdbcSpecialtyRepositoryImpl": {
    "type": "org.springframework.samples.petclinic.repository.jdbc.JdbcSpecialtyRepositoryImpl",
@@ -1076,7 +1076,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Users/marcelo/work/wt/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/repository/jdbc/JdbcSpecialtyRepositoryImpl.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/repository/jdbc/JdbcSpecialtyRepositoryImpl.class]"
   },
   "jdbcTemplate": {
    "type": "org.springframework.jdbc.core.JdbcTemplate",
@@ -1098,7 +1098,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Users/marcelo/work/wt/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/repository/jdbc/JdbcUserRepositoryImpl.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/repository/jdbc/JdbcUserRepositoryImpl.class]"
   },
   "jdbcVetRepositoryImpl": {
    "type": "org.springframework.samples.petclinic.repository.jdbc.JdbcVetRepositoryImpl",
@@ -1109,7 +1109,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Users/marcelo/work/wt/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/repository/jdbc/JdbcVetRepositoryImpl.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/repository/jdbc/JdbcVetRepositoryImpl.class]"
   },
   "jdbcVisitRepositoryImpl": {
    "type": "org.springframework.samples.petclinic.repository.jdbc.JdbcVisitRepositoryImpl",
@@ -1120,7 +1120,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Users/marcelo/work/wt/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/repository/jdbc/JdbcVisitRepositoryImpl.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/repository/jdbc/JdbcVisitRepositoryImpl.class]"
   },
   "jpaContext": {
    "type": "org.springframework.data.jpa.repository.support.DefaultJpaContext",
@@ -3749,7 +3749,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Users/marcelo/work/wt/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/mapper/OwnerMapperImpl.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/mapper/OwnerMapperImpl.class]"
   },
   "ownerRestControllerV1": {
    "type": "org.springframework.samples.petclinic.rest.controller.v1.OwnerRestControllerV1",
@@ -3760,7 +3760,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Users/marcelo/work/wt/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/rest/controller/v1/OwnerRestControllerV1.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/rest/controller/v1/OwnerRestControllerV1.class]"
   },
   "ownerRestControllerV2": {
    "type": "org.springframework.samples.petclinic.rest.controller.v2.OwnerRestControllerV2",
@@ -3771,7 +3771,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Users/marcelo/work/wt/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/rest/controller/v2/OwnerRestControllerV2.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/rest/controller/v2/OwnerRestControllerV2.class]"
   },
   "pageOpenAPIConverter": {
    "type": "org.springdoc.core.converters.PageOpenAPIConverter",
@@ -3914,7 +3914,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Users/marcelo/work/wt/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/mapper/PetMapperImpl.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/mapper/PetMapperImpl.class]"
   },
   "petRestControllerV1": {
    "type": "org.springframework.samples.petclinic.rest.controller.v1.PetRestControllerV1",
@@ -3925,7 +3925,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Users/marcelo/work/wt/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/rest/controller/v1/PetRestControllerV1.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/rest/controller/v1/PetRestControllerV1.class]"
   },
   "petRestControllerV2": {
    "type": "org.springframework.samples.petclinic.rest.controller.v2.PetRestControllerV2",
@@ -3936,7 +3936,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Users/marcelo/work/wt/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/rest/controller/v2/PetRestControllerV2.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/rest/controller/v2/PetRestControllerV2.class]"
   },
   "petTypeMapperImpl": {
    "type": "org.springframework.samples.petclinic.mapper.PetTypeMapperImpl",
@@ -3947,7 +3947,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Users/marcelo/work/wt/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/mapper/PetTypeMapperImpl.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/mapper/PetTypeMapperImpl.class]"
   },
   "petTypeRestControllerV1": {
    "type": "org.springframework.samples.petclinic.rest.controller.v1.PetTypeRestControllerV1",
@@ -3958,7 +3958,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Users/marcelo/work/wt/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/rest/controller/v1/PetTypeRestControllerV1.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/rest/controller/v1/PetTypeRestControllerV1.class]"
   },
   "pingHealthContributor": {
    "type": "org.springframework.boot.health.contributor.PingHealthIndicator",
@@ -4376,7 +4376,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Users/marcelo/work/wt/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/security/Roles.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/security/Roles.class]"
   },
   "rootRestControllerV1": {
    "type": "org.springframework.samples.petclinic.rest.controller.v1.RootRestControllerV1",
@@ -4387,7 +4387,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Users/marcelo/work/wt/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/rest/controller/v1/RootRestControllerV1.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/rest/controller/v1/RootRestControllerV1.class]"
   },
   "routerFunctionMapping": {
    "type": "org.springframework.web.servlet.function.support.RouterFunctionMapping",
@@ -4629,7 +4629,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Users/marcelo/work/wt/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/mapper/SpecialtyMapperImpl.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/mapper/SpecialtyMapperImpl.class]"
   },
   "specialtyRestControllerV1": {
    "type": "org.springframework.samples.petclinic.rest.controller.v1.SpecialtyRestControllerV1",
@@ -4640,7 +4640,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Users/marcelo/work/wt/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/rest/controller/v1/SpecialtyRestControllerV1.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/rest/controller/v1/SpecialtyRestControllerV1.class]"
   },
   "spelValueExpressionResolver": {
    "type": "org.springframework.boot.micrometer.observation.autoconfigure.SpelValueExpressionResolver",
@@ -5102,7 +5102,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Users/marcelo/work/wt/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/config/SwaggerConfig.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/config/SwaggerConfig.class]"
   },
   "swaggerConfigResource": {
    "type": "org.springdoc.webmvc.ui.SwaggerConfigResource",
@@ -5289,7 +5289,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Users/marcelo/work/wt/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/mapper/UserMapperImpl.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/mapper/UserMapperImpl.class]"
   },
   "userRestControllerV1": {
    "type": "org.springframework.samples.petclinic.rest.controller.v1.UserRestControllerV1",
@@ -5300,7 +5300,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Users/marcelo/work/wt/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/rest/controller/v1/UserRestControllerV1.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/rest/controller/v1/UserRestControllerV1.class]"
   },
   "userServiceImpl": {
    "type": "org.springframework.samples.petclinic.service.UserServiceImpl",
@@ -5311,7 +5311,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Users/marcelo/work/wt/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/service/UserServiceImpl.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/service/UserServiceImpl.class]"
   },
   "vetMapperImpl": {
    "type": "org.springframework.samples.petclinic.mapper.VetMapperImpl",
@@ -5322,7 +5322,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Users/marcelo/work/wt/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/mapper/VetMapperImpl.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/mapper/VetMapperImpl.class]"
   },
   "vetRestControllerV1": {
    "type": "org.springframework.samples.petclinic.rest.controller.v1.VetRestControllerV1",
@@ -5333,7 +5333,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Users/marcelo/work/wt/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/rest/controller/v1/VetRestControllerV1.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/rest/controller/v1/VetRestControllerV1.class]"
   },
   "viewControllerHandlerMapping": {
    "type": "org.springframework.web.servlet.HandlerMapping",
@@ -5377,7 +5377,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Users/marcelo/work/wt/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/mapper/VisitMapperImpl.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/mapper/VisitMapperImpl.class]"
   },
   "visitRestControllerV1": {
    "type": "org.springframework.samples.petclinic.rest.controller.v1.VisitRestControllerV1",
@@ -5388,7 +5388,7 @@
    "role": 0,
    "primary": false,
    "lazy": false,
-   "resource": "file [/Users/marcelo/work/wt/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/rest/controller/v1/VisitRestControllerV1.class]"
+   "resource": "file [/Volumes/Storage/worktrees/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/org/springframework/samples/petclinic/rest/controller/v1/VisitRestControllerV1.class]"
   },
   "webAccessPropertiesOperationFilter": {
    "type": "java.lang.Object",
@@ -7053,7 +7053,7 @@
     {
      "condition": "org.springframework.boot.autoconfigure.context.MessageSourceAutoConfiguration$ResourceBundleCondition",
      "match": true,
-     "message": "ResourceBundle found bundle file [/Users/marcelo/work/wt/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/messages/messages.properties]"
+     "message": "ResourceBundle found bundle file [/Volumes/Storage/worktrees/jago-gen-petclinic-witness/open-in-view-true/exploded/BOOT-INF/classes/messages/messages.properties]"
     },
     {
      "condition": "org.springframework.boot.autoconfigure.condition.OnBeanCondition",
@@ -10809,15 +10809,15 @@
   "Management Server"
  ],
  "properties": {
-  "local.management.port": "65297",
-  "local.server.port": "65297",
+  "local.management.port": "52477",
+  "local.server.port": "52477",
   "logging.level.org.springframework": "INFO",
   "petclinic.security.enable": "true",
   "server.port": "0",
   "server.servlet.context-path": "/petclinic/",
-  "spring.application.pid": "39882",
+  "spring.application.pid": "88036",
   "spring.datasource.password": "petclinic",
-  "spring.datasource.url": "jdbc:postgresql://127.0.0.1:33628/petclinic",
+  "spring.datasource.url": "jdbc:postgresql://127.0.0.1:34059/petclinic",
   "spring.datasource.username": "petclinic",
   "spring.docker.compose.enabled": "false",
   "spring.docker.compose.profiles.active": "postgres",
@@ -10885,6 +10885,7 @@
      }
     ],
     "returns": "byte[]",
+    "responseBody": true,
     "cors": null,
     "methodValidation": {
      "mode": "none",
@@ -10941,6 +10942,7 @@
      }
     ],
     "returns": "byte[]",
+    "responseBody": true,
     "cors": null,
     "methodValidation": {
      "mode": "none",
@@ -10974,6 +10976,7 @@
      }
     ],
     "returns": "java.util.Map\u003cjava.lang.String, java.lang.Object\u003e",
+    "responseBody": true,
     "cors": null,
     "methodValidation": {
      "mode": "none",
@@ -11005,6 +11008,7 @@
      }
     ],
     "returns": "org.springframework.http.ResponseEntity\u003cjava.lang.Void\u003e",
+    "responseBody": false,
     "cors": null,
     "methodValidation": {
      "mode": "none",
@@ -12615,6 +12619,7 @@
      }
     ],
     "returns": "org.springframework.http.ResponseEntity\u003cjava.lang.Void\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -13237,6 +13242,7 @@
      }
     ],
     "returns": "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -13816,6 +13822,7 @@
      }
     ],
     "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -14400,6 +14407,7 @@
      }
     ],
     "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -14998,6 +15006,7 @@
      }
     ],
     "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -16121,6 +16130,7 @@
      }
     ],
     "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerDto\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -17251,6 +17261,7 @@
      }
     ],
     "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -18386,6 +18397,7 @@
      }
     ],
     "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -20060,6 +20072,7 @@
      }
     ],
     "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -20155,6 +20168,7 @@
     "responseStatus": null,
     "parameters": [],
     "returns": "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -20731,6 +20745,7 @@
      }
     ],
     "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -21329,6 +21344,7 @@
      }
     ],
     "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -22452,6 +22468,7 @@
      }
     ],
     "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetDto\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -22526,6 +22543,7 @@
     "responseStatus": null,
     "parameters": [],
     "returns": "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -23097,6 +23115,7 @@
      }
     ],
     "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -23681,6 +23700,7 @@
      }
     ],
     "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -24279,6 +24299,7 @@
      }
     ],
     "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -25402,6 +25423,7 @@
      }
     ],
     "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetTypeDto\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -25481,6 +25503,7 @@
      }
     ],
     "returns": "void",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -25524,6 +25547,7 @@
     "responseStatus": null,
     "parameters": [],
     "returns": "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -26095,6 +26119,7 @@
      }
     ],
     "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -26679,6 +26704,7 @@
      }
     ],
     "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -27277,6 +27303,7 @@
      }
     ],
     "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -28400,6 +28427,7 @@
      }
     ],
     "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.SpecialtyDto\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -29000,6 +29028,7 @@
      }
     ],
     "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.UserDto\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -29053,6 +29082,7 @@
     "responseStatus": null,
     "parameters": [],
     "returns": "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -29624,6 +29654,7 @@
      }
     ],
     "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -30208,6 +30239,7 @@
      }
     ],
     "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -30806,6 +30838,7 @@
      }
     ],
     "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -31929,6 +31962,7 @@
      }
     ],
     "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VetDto\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -32003,6 +32037,7 @@
     "responseStatus": null,
     "parameters": [],
     "returns": "org.springframework.http.ResponseEntity\u003cjava.util.List\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -32574,6 +32609,7 @@
      }
     ],
     "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -33158,6 +33194,7 @@
      }
     ],
     "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -33756,6 +33793,7 @@
      }
     ],
     "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -34879,6 +34917,7 @@
      }
     ],
     "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.VisitDto\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -36559,6 +36598,7 @@
      }
     ],
     "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.OwnerPageDto\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -37747,6 +37787,7 @@
      }
     ],
     "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.samples.petclinic.rest.dto.PetPageDto\u003e",
+    "responseBody": true,
     "cors": {
      "allowedOrigins": [
       "*"
@@ -38108,7 +38149,8 @@
        "jakarta.servlet.http.HttpServletRequest"
       ],
       "responseStatus": null,
-      "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.http.ProblemDetail\u003e"
+      "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.http.ProblemDetail\u003e",
+      "responseBody": true
      },
      {
       "method": "public org.springframework.http.ResponseEntity\u003corg.springframework.http.ProblemDetail\u003e org.springframework.samples.petclinic.rest.advice.ExceptionControllerAdvice.handleGeneralException(java.lang.Exception,jakarta.servlet.http.HttpServletRequest)",
@@ -38120,7 +38162,8 @@
        "jakarta.servlet.http.HttpServletRequest"
       ],
       "responseStatus": null,
-      "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.http.ProblemDetail\u003e"
+      "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.http.ProblemDetail\u003e",
+      "responseBody": true
      },
      {
       "method": "public org.springframework.http.ResponseEntity\u003corg.springframework.http.ProblemDetail\u003e org.springframework.samples.petclinic.rest.advice.ExceptionControllerAdvice.handleMethodArgumentNotValidException(org.springframework.web.bind.MethodArgumentNotValidException,jakarta.servlet.http.HttpServletRequest)",
@@ -38132,7 +38175,8 @@
        "jakarta.servlet.http.HttpServletRequest"
       ],
       "responseStatus": null,
-      "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.http.ProblemDetail\u003e"
+      "returns": "org.springframework.http.ResponseEntity\u003corg.springframework.http.ProblemDetail\u003e",
+      "responseBody": true
      }
     ]
    },
@@ -38156,7 +38200,8 @@
        "code": 404,
        "reason": ""
       },
-      "returns": "org.springframework.http.ResponseEntity\u003corg.springdoc.api.ErrorMessage\u003e"
+      "returns": "org.springframework.http.ResponseEntity\u003corg.springdoc.api.ErrorMessage\u003e",
+      "responseBody": true
      }
     ]
    }
@@ -38183,7 +38228,70 @@
     "java.lang.Exception",
     "java.lang.Throwable"
    ]
-  }
+  },
+  "messageConverters": [
+   {
+    "class": "org.springframework.http.converter.ByteArrayHttpMessageConverter",
+    "mediaTypes": [
+     "application/octet-stream",
+     "*/*"
+    ]
+   },
+   {
+    "class": "org.springframework.http.converter.StringHttpMessageConverter",
+    "mediaTypes": [
+     "text/plain",
+     "*/*"
+    ]
+   },
+   {
+    "class": "org.springframework.http.converter.FormHttpMessageConverter",
+    "mediaTypes": [
+     "application/x-www-form-urlencoded"
+    ]
+   },
+   {
+    "class": "org.springframework.http.converter.ResourceHttpMessageConverter",
+    "mediaTypes": [
+     "*/*"
+    ]
+   },
+   {
+    "class": "org.springframework.http.converter.ResourceRegionHttpMessageConverter",
+    "mediaTypes": [
+     "*/*"
+    ]
+   },
+   {
+    "class": "org.springframework.http.converter.multipart.MultipartHttpMessageConverter",
+    "mediaTypes": [
+     "multipart/form-data",
+     "multipart/mixed",
+     "multipart/related"
+    ]
+   },
+   {
+    "class": "org.springframework.http.converter.json.JacksonJsonHttpMessageConverter",
+    "mediaTypes": [
+     "application/json",
+     "application/*+json"
+    ]
+   },
+   {
+    "class": "org.springframework.http.converter.yaml.JacksonYamlHttpMessageConverter",
+    "mediaTypes": [
+     "application/yaml"
+    ]
+   },
+   {
+    "class": "org.springframework.http.converter.xml.Jaxb2RootElementHttpMessageConverter",
+    "mediaTypes": [
+     "application/xml",
+     "text/xml",
+     "application/*+xml"
+    ]
+   }
+  ]
  },
  "json": {
   "format": 1,

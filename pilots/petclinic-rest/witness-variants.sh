@@ -37,8 +37,14 @@ for _ in $(seq 60); do
     sleep 1
 done
 sleep 2
+# The image restarts its server once after initialising the database:
+# retry the first statement until the final server accepts it.
+for _ in $(seq 60); do
+    docker exec "$name" psql -q -U petclinic -d petclinic -c 'select 1' >/dev/null 2>&1 && break
+    sleep 2
+done
 for f in schema.sql data.sql; do
-    docker exec -i "$name" psql -q -U petclinic -d petclinic < "$repo/corpus/suites/spring-petclinic-rest/$f" >/dev/null
+    docker exec -i "$name" psql -q -v ON_ERROR_STOP=1 -U petclinic -d petclinic < "$repo/corpus/suites/spring-petclinic-rest/$f" >/dev/null
 done
 export POSTGRES_URL="jdbc:postgresql://127.0.0.1:$port/petclinic" POSTGRES_USER=petclinic POSTGRES_PASS=petclinic
 

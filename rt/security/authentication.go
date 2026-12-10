@@ -17,6 +17,7 @@ package security
 
 import (
 	"sort"
+	"time"
 
 	"github.com/marcelocantos/jago/rt/java"
 )
@@ -56,6 +57,28 @@ func (a *SimpleGrantedAuthority) Equals(o any) bool {
 	other, ok := o.(*SimpleGrantedAuthority)
 	return ok && other.role == a.role
 }
+
+// FactorGrantedAuthority is the authority Spring Security 7 adds to an
+// authentication for each factor that was presented
+// (org.springframework.security.core.authority.FactorGrantedAuthority).
+type FactorGrantedAuthority struct {
+	java.Object
+	authority string
+	issuedAt  time.Time
+}
+
+var factorGrantedAuthorityClass = java.JDKClass("org.springframework.security.core.authority.FactorGrantedAuthority")
+
+// NewFactorGrantedAuthority is FactorGrantedAuthority.fromAuthority(authority).
+func NewFactorGrantedAuthority(authority string) *FactorGrantedAuthority {
+	a := &FactorGrantedAuthority{authority: authority, issuedAt: time.Now()}
+	a.SetSelf(a)
+	return a
+}
+
+func (a *FactorGrantedAuthority) Class_() *java.Class  { return factorGrantedAuthorityClass }
+func (a *FactorGrantedAuthority) GetAuthority() string { return a.authority }
+func (a *FactorGrantedAuthority) ToString() string     { return a.authority }
 
 // AuthorityList is AuthorityUtils.createAuthorityList(String...).
 func AuthorityList(authorities []string) java.List {

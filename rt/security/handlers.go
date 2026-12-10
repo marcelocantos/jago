@@ -75,7 +75,11 @@ func (e *BasicAuthenticationEntryPoint) AfterPropertiesSet() {
 }
 
 func (e *BasicAuthenticationEntryPoint) Commence(th *java.Thread, request HttpServletRequest, response HttpServletResponse, ex *AuthenticationException) {
-	response.SetHeader("WWW-Authenticate", "Basic realm=\""+java.Str(java.SAny(e.realm))+"\"")
+	challenge := "Basic realm=\"" + java.Str(java.SAny(e.realm)) + "\""
+	if line().basicCharset {
+		challenge += ", charset=\"UTF-8\""
+	}
+	response.SetHeader("WWW-Authenticate", challenge)
 	response.SendError(401, "Unauthorized")
 }
 

@@ -421,6 +421,12 @@ func corsReject(response HttpServletResponse) {
 
 // corsProcess is DefaultCorsProcessor.processRequest.
 func corsProcess(config *CorsConfiguration, request HttpServletRequest, response HttpServletResponse) bool {
+	if config == nil && line().preflightWithoutConfigPasses {
+		// Spring Framework 7: a path with no CORS configuration is left
+		// alone: no Vary headers, and a preflight request is not rejected
+		// (the filter still answers it without going further).
+		return true
+	}
 	vary := response.GetHeaders("Vary")
 	for _, v := range []string{"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers"} {
 		if !containsString(vary, v) {
@@ -435,7 +441,7 @@ func corsProcess(config *CorsConfiguration, request HttpServletRequest, response
 	}
 	preFlight := isPreFlight(request)
 	if config == nil {
-		if preFlight {
+		if preFlight && !line().preflightWithoutConfigPasses {
 			corsReject(response)
 			return false
 		}

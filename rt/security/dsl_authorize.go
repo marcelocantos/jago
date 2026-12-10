@@ -42,6 +42,9 @@ func (h *HttpSecurity) AuthorizeHttpRequestsChained() *AuthorizeHttpRequestsConf
 // (FilterSecurityInterceptor), removed in Spring Security 7.
 func (h *HttpSecurity) AuthorizeRequests(customizer func(*AuthorizeHttpRequestsConfigurer)) *HttpSecurity {
 	h.mutable()
+	if !line().authorizeRequests {
+		refuse("authorizeRequests() (removed in Spring Security 7)")
+	}
 	if h.legacy == nil {
 		h.legacy = &AuthorizeHttpRequestsConfigurer{http: h, rolePrefix: "ROLE_", legacy: true, description: "authorizeRequests"}
 		h.applied("authorizeRequests")

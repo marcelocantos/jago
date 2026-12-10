@@ -56,14 +56,9 @@ func HttpMethodName(method any) string { return httpMethodName(method) }
 // ConfigurationFromBeans fills ConfigurationArgs from the beans the
 // wiring found, each nil when the application has no such bean: the
 // single UserDetailsService, PasswordEncoder and AuthenticationProvider
-// beans and the CorsConfigurationSource bean. The Spring Security
-// generation is read from jago.security.generation, which the
-// generator sets from the original application's class path.
+// beans and the CorsConfigurationSource bean.
 func ConfigurationFromBeans(env Env, users, encoder, provider, cors any) *ConfigurationArgs {
 	args := &ConfigurationArgs{}
-	if v, ok := env.Get("jago.security.generation"); ok {
-		args.Generation = int(java.ParseInt(v))
-	}
 	if u, ok := users.(UserDetailsService); ok {
 		args.UserDetailsService = u
 	}

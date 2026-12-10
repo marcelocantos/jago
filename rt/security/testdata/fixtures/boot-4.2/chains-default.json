@@ -43,7 +43,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/api/hello\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/api/hello\"}"
    }
   },
   {
@@ -123,7 +123,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/api/special/x\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/api/special/x\"}"
    }
   },
   {
@@ -206,7 +206,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/admin/hello\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/admin/hello\"}"
    }
   },
   {
@@ -246,7 +246,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/admin/hello\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/admin/hello\"}"
    }
   },
   {
@@ -329,7 +329,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/user/hello\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/user/hello\"}"
    }
   },
   {
@@ -409,7 +409,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/a/x\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/a/x\"}"
    }
   },
   {
@@ -452,7 +452,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/a/x\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/a/x\"}"
    }
   },
   {
@@ -489,7 +489,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/b/x\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/b/x\"}"
    }
   },
   {
@@ -563,7 +563,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/c/x\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/c/x\"}"
    }
   },
   {
@@ -606,7 +606,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/c/x\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/c/x\"}"
    }
   },
   {
@@ -874,7 +874,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/nothing/here\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":404,\"error\":\"Not Found\",\"message\":\"No static resource nothing/here.\",\"path\":\"/nothing/here\"}"
    }
   },
   {
@@ -908,7 +908,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":999,\"error\":\"None\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":999,\"error\":\"None\",\"message\":\"No message available\"}"
    }
   },
   {
@@ -924,7 +924,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/public//hello\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"No message available\",\"path\":\"/public//hello\"}"
    }
   },
   {
@@ -940,7 +940,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/d/a;b\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"No message available\",\"path\":\"/d/a;b\"}"
    }
   },
   {
@@ -962,7 +962,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/api//hello\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"No message available\",\"path\":\"/api//hello\"}"
    }
   },
   {
@@ -978,7 +978,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/public/hello\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"No message available\",\"path\":\"/public/hello\"}"
    }
   }
  ]

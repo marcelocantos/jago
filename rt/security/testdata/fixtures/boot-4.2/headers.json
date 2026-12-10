@@ -83,7 +83,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/a/secret/x\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/a/secret/x\"}"
    }
   },
   {
@@ -336,7 +336,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/a//x\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"No message available\",\"path\":\"/a//x\"}"
    }
   },
   {
@@ -377,7 +377,7 @@
       "Basic realm=\"Realm\", charset=\"UTF-8\""
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/b/secret/x\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/b/secret/x\"}"
    }
   },
   {
@@ -552,7 +552,7 @@
       "1; mode=block"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/c/secret/x\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/c/secret/x\"}"
    }
   },
   {
@@ -667,7 +667,7 @@
       "DENY"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/d/secret/x\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/d/secret/x\"}"
    }
   },
   {
@@ -798,7 +798,7 @@
       "two"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/e/secret/x\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/e/secret/x\"}"
    }
   },
   {
@@ -903,7 +903,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/nothing/here\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":404,\"error\":\"Not Found\",\"message\":\"No static resource nothing/here.\",\"path\":\"/nothing/here\"}"
    }
   }
  ]

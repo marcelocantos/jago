@@ -39,6 +39,15 @@ type Container struct {
 	// ForwardHeaders is server.forward-headers-strategy=native: a
 	// request with X-Forwarded-Proto: https is secure.
 	ForwardHeaders bool
+	// Tomcat11 is the servlet container of Spring Boot 4 (Servlet 6.1):
+	// the error dispatch is made as a GET, whatever the request's method.
+	Tomcat11 bool
+	// Boot4 writes the error body's timestamp as an Instant.
+	Boot4 bool
+	// RelativeRedirects leaves a relative sendRedirect location as it
+	// is (what the Boot 4.2 recordings show); otherwise it is made
+	// absolute, as Tomcat 10 and the Boot 4.0 recordings do.
+	RelativeRedirects bool
 
 	mu       sync.Mutex
 	sessions map[string]*Session
@@ -231,16 +240,17 @@ func (r *ServletRequest) ChangeSessionId() string {
 // filters depend on.
 type ServletResponse struct {
 	// base is scheme://host[:port] of the request, for redirects.
-	base         string
-	status       int32
-	headers      http.Header
-	body         []byte
-	committed    bool
-	errorPending bool
-	errorMessage string
-	contentType  string
-	charsetSet   bool
-	writerUsed   bool
+	base              string
+	relativeRedirects bool
+	status            int32
+	headers           http.Header
+	body              []byte
+	committed         bool
+	errorPending      bool
+	errorMessage      string
+	contentType       string
+	charsetSet        bool
+	writerUsed        bool
 }
 
 func (w *ServletResponse) sessionCookie(id string) {
@@ -287,7 +297,7 @@ func (w *ServletResponse) SendRedirect(location string) {
 	w.status = 302
 	// Tomcat 10 makes a relative location absolute (useRelativeRedirects
 	// is off); the security filters pass a relative one, as Spring's do.
-	if strings.HasPrefix(location, "/") && w.base != "" {
+	if strings.HasPrefix(location, "/") && w.base != "" && !w.relativeRedirects {
 		location = w.base + location
 	}
 	w.headers.Set("Location", location)
@@ -415,6 +425,7 @@ func (c *Container) ServeHTTP(out http.ResponseWriter, in *http.Request) {
 	}
 	request.attributes[outputAttribute] = response
 	response.base = request.GetScheme() + "://" + in.Host
+	response.relativeRedirects = c.RelativeRedirects
 	if c.ForwardHeaders && strings.EqualFold(in.Header.Get("X-Forwarded-Proto"), "https") {
 		request.secure = true
 	}
@@ -450,6 +461,9 @@ func (c *Container) ServeHTTP(out http.ResponseWriter, in *http.Request) {
 			request.attributes[security.ErrorExceptionAttribute] = thrown
 		}
 		request.dispatch = security.DispatchError
+		if c.Tomcat11 {
+			request.method = "GET"
+		}
 		request.uri, request.path = "/error", "/error"
 		request.query, request.hasQuery, request.form = "", false, nil
 		response.errorPending, response.committed, response.body = false, false, nil
@@ -519,6 +533,9 @@ func (c *Container) errorController(request *ServletRequest, response *ServletRe
 	body := map[string]any{}
 	order := []string{"timestamp", "status", "error"}
 	body["timestamp"] = time.Now().UTC().Format("2006-01-02T15:04:05.000+00:00")
+	if c.Boot4 {
+		body["timestamp"] = time.Now().UTC().Format("2006-01-02T15:04:05.000Z")
+	}
 	if !has {
 		// /error requested directly: no error attributes.
 		body["status"], body["error"] = 999, "None"

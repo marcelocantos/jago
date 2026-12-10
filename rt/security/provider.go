@@ -263,7 +263,15 @@ func (p *DaoAuthenticationProvider) Authenticate(th *java.Thread, authentication
 	if p.password != nil && p.passwordEncoder().UpgradeEncoding(user.GetPassword()) {
 		user = p.password.UpdatePassword(user, p.passwordEncoder().Encode(presented))
 	}
-	result := NewAuthenticatedToken(user, authentication.GetCredentials(), user.GetAuthorities())
+	authorities := user.GetAuthorities()
+	if line().factorAuthority {
+		// Spring Security 7 records how the user authenticated.
+		with := java.NewArrayList()
+		with.AddAll(authorities)
+		with.Add(NewFactorGrantedAuthority("FACTOR_PASSWORD"))
+		authorities = with
+	}
+	result := NewAuthenticatedToken(user, authentication.GetCredentials(), authorities)
 	result.SetDetails(authentication.GetDetails())
 	return result
 }

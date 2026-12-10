@@ -538,12 +538,27 @@ func (m mapEnv) Get(key string) (string, bool) {
 // generated main.go wires an application: beans, then the chains in
 // bean order into the FilterChainProxy, which the container runs
 // before dispatch.
-func buildConfiguration(name string, generation int) (container *sectest.Container, err error) {
-	container, _, err = buildChains(name, generation)
+// bootLine is one recorded Spring Boot line and the Spring Security
+// version it ships.
+type bootLine struct {
+	boot, major, security string
+}
+
+var bootLines = []bootLine{
+	{boot: "3.5", major: "3", security: "6.5.11"},
+	{boot: "4.0", major: "4", security: "7.0.2"},
+	{boot: "4.2", major: "4", security: "7.2.0"},
+}
+
+func buildConfiguration(name string, line bootLine) (container *sectest.Container, err error) {
+	container, _, err = buildChains(name, line)
 	return container, err
 }
 
-func buildChains(name string, generation int) (container *sectest.Container, chains []sfc, err error) {
+func buildChains(name string, line bootLine) (container *sectest.Container, chains []sfc, err error) {
+	if err := security.UseVersion(line.security); err != nil {
+		return nil, nil, err
+	}
 	c, ok := configurations[name]
 	if !ok {
 		return nil, nil, fmt.Errorf("no configuration %s", name)
@@ -558,7 +573,7 @@ func buildChains(name string, generation int) (container *sectest.Container, cha
 		}
 	}()
 	w := &world{}
-	args := &security.ConfigurationArgs{Generation: generation}
+	args := &security.ConfigurationArgs{}
 	if c.beans != nil {
 		c.beans(args, w)
 	} else {
@@ -579,8 +594,9 @@ func buildChains(name string, generation int) (container *sectest.Container, cha
 	if err != nil {
 		return nil, nil, err
 	}
-	app := &api{secured: secured, manager: w.manager}
+	app := &api{secured: secured, manager: w.manager, boot: line.boot}
 	return &sectest.Container{
 		Filter: proxy, Handler: app.handle, IncludeMessage: !c.noMessage, ForwardHeaders: c.forwardHeaders,
+		Tomcat11: line.major == "4", Boot4: line.major == "4", RelativeRedirects: line.boot == "4.2",
 	}, chains, nil
 }

@@ -136,7 +136,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/a/x\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/a/x\"}"
    }
   },
   {
@@ -179,7 +179,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/a/x\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/a/x\"}"
    }
   },
   {
@@ -205,7 +205,7 @@
       "en-AU"
      ],
      "Content-Length": [
-      "278"
+      "301"
      ],
      "Content-Type": [
       "text/html;charset=UTF-8"
@@ -232,7 +232,7 @@
       "0"
      ]
     },
-    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eWed Dec 09 23:30:46 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Unauthorized, status=401).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003e\u003cdate\u003e\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Unauthorized, status=401).\u003c/div\u003e\u003cdiv\u003eUnauthorized\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   },
   {
@@ -258,7 +258,7 @@
       "en-AU"
      ],
      "Content-Length": [
-      "278"
+      "301"
      ],
      "Content-Type": [
       "text/html;charset=UTF-8"
@@ -282,7 +282,7 @@
       "0"
      ]
     },
-    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003eWed Dec 09 23:30:46 UTC 2026\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Unauthorized, status=401).\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
+    "body": "\u003chtml\u003e\u003cbody\u003e\u003ch1\u003eWhitelabel Error Page\u003c/h1\u003e\u003cp\u003eThis application has no explicit mapping for /error, so you are seeing this as a fallback.\u003c/p\u003e\u003cdiv id='created'\u003e\u003cdate\u003e\u003c/div\u003e\u003cdiv\u003eThere was an unexpected error (type=Unauthorized, status=401).\u003c/div\u003e\u003cdiv\u003eUnauthorized\u003c/div\u003e\u003c/body\u003e\u003c/html\u003e"
    }
   },
   {
@@ -328,7 +328,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/a/x\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/a/x\"}"
    }
   },
   {
@@ -375,7 +375,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/a/x\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/a/x\"}"
    }
   },
   {
@@ -465,7 +465,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/a/x\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/a/x\"}"
    }
   },
   {
@@ -505,7 +505,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/a/favicon.ico\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/a/favicon.ico\"}"
    }
   },
   {
@@ -545,7 +545,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/a/x\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/a/x\"}"
    }
   },
   {
@@ -586,7 +586,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/a/x\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/a/x\"}"
    }
   },
   {
@@ -668,7 +668,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/a/x\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/a/x\"}"
    }
   },
   {
@@ -709,7 +709,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/a/x\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/a/x\"}"
    }
   },
   {
@@ -867,7 +867,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/a/item/x5\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/a/item/x5\"}"
    }
   },
   {
@@ -907,7 +907,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/a/item/5x\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/a/item/5x\"}"
    }
   },
   {
@@ -947,7 +947,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/a/item/\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/a/item/\"}"
    }
   },
   {
@@ -1098,7 +1098,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/a/pair/onetwo\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/a/pair/onetwo\"}"
    }
   },
   {
@@ -1249,7 +1249,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/a/star\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/a/star\"}"
    }
   },
   {
@@ -1289,7 +1289,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/a/star/x/y\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/a/star/x/y\"}"
    }
   },
   {
@@ -1329,7 +1329,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/a/star/x/\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/a/star/x/\"}"
    }
   },
   {
@@ -1406,7 +1406,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/a/q\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/a/q\"}"
    }
   },
   {
@@ -1446,7 +1446,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/a/q12\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/a/q12\"}"
    }
   },
   {
@@ -1560,7 +1560,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/a/prefi/x\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/a/prefi/x\"}"
    }
   },
   {
@@ -1600,7 +1600,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/a/lambda/x\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/a/lambda/x\"}"
    }
   },
   {
@@ -1720,7 +1720,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/a/anonrole/x\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/a/anonrole/x\"}"
    }
   },
   {
@@ -1840,7 +1840,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/a/notadmin/x\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/a/notadmin/x\"}"
    }
   },
   {
@@ -2004,7 +2004,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/logout\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/logout\"}"
    }
   },
   {
@@ -2143,7 +2143,7 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/logout/\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":404,\"error\":\"Not Found\",\"message\":\"No static resource logout.\",\"path\":\"/logout/\"}"
    }
   },
   {
@@ -2352,7 +2352,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/b/x\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/b/x\"}"
    }
   },
   {
@@ -2392,7 +2392,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/b/signout\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/b/signout\"}"
    }
   },
   {
@@ -2429,7 +2429,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/b/signout\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/b/signout\"}"
    }
   },
   {
@@ -2646,7 +2646,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/b/x\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/b/x\"}"
    }
   },
   {
@@ -2725,7 +2725,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/b/signout\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/b/signout\"}"
    }
   },
   {
@@ -2807,7 +2807,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/b/x\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/b/x\"}"
    }
   },
   {
@@ -2848,7 +2848,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/b/signout\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/b/signout\"}"
    }
   },
   {
@@ -2987,7 +2987,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/b/x\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/b/x\"}"
    }
   },
   {
@@ -3158,7 +3158,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/c/logout\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/c/logout\"}"
    }
   },
   {
@@ -3355,7 +3355,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"path\":\"/d/x\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":403,\"error\":\"Forbidden\",\"message\":\"Forbidden\",\"path\":\"/d/x\"}"
    }
   },
   {
@@ -3429,7 +3429,7 @@
       "0"
      ]
     },
-    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"path\":\"/e/x\"}"
+    "body": "{\"timestamp\":\"\u003cinstant\u003e\",\"status\":401,\"error\":\"Unauthorized\",\"message\":\"Unauthorized\",\"path\":\"/e/x\"}"
    }
   },
   {

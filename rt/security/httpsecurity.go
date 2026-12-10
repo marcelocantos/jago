@@ -5,6 +5,7 @@ package security
 
 import (
 	"sort"
+	"strings"
 
 	"github.com/marcelocantos/jago/rt/java"
 )
@@ -321,6 +322,18 @@ func (h *HttpSecurity) Build() *DefaultSecurityFilterChain {
 		case "headers":
 			if h.headers != nil {
 				add(securityPackage+"header.HeaderWriterFilter", h.headers.build())
+				if h.headers.csp != nil && line().cspNonceFilter {
+					// Spring Security 7.2 puts a nonce generator in front of
+					// the header writer; it only matters to a policy that
+					// uses the {nonce} placeholder, which is refused.
+					if strings.Contains(h.headers.csp.directives, "{nonce}") {
+						refuse("a Content-Security-Policy with the {nonce} placeholder")
+					}
+					filters = append(filters, orderedFilter{
+						filter: passFilter{}, order: standardFilterOrder[securityPackage+"header.HeaderWriterFilter"] - 1,
+						name: securityPackage + "header.ContentSecurityPolicyNonceGeneratingFilter",
+					})
+				}
 			}
 		case "sessionManagement":
 			if h.session != nil {
@@ -387,19 +400,19 @@ func (h *HttpSecurity) Build() *DefaultSecurityFilterChain {
 
 // savedRequestMatcher is RequestCacheConfigurer.createDefaultSavedRequestMatcher.
 func (h *HttpSecurity) savedRequestMatcher() RequestMatcher {
-	favicon, _ := NewPathPatternMatcher("", "/**/favicon.*")
-	_ = favicon
 	json := &mediaTypeMatcher{matching: []mediaType{mt("application/json")}, ignoreAll: true}
 	multipart := &mediaTypeMatcher{matching: []mediaType{mt("multipart/form-data")}, ignoreAll: true}
 	eventStream := &mediaTypeMatcher{matching: []mediaType{mt("text/event-stream")}, ignoreAll: true}
 	matchers := []RequestMatcher{
-		NotMatcher(RequestMatcherFunc(func(r HttpServletRequest) bool {
-			return antMatch("/**/favicon.*", servletLookupPath(r))
-		})),
 		NotMatcher(json),
 		NotMatcher(xRequestedWith),
 		NotMatcher(multipart),
 		NotMatcher(eventStream),
+	}
+	if line().faviconNotSaved {
+		matchers = append([]RequestMatcher{NotMatcher(RequestMatcherFunc(func(r HttpServletRequest) bool {
+			return antMatch("/**/favicon.*", servletLookupPath(r))
+		}))}, matchers...)
 	}
 	if h.csrf != nil {
 		get := RequestMatcherFunc(func(r HttpServletRequest) bool { return r.GetMethod() == "GET" })

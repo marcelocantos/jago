@@ -42,6 +42,9 @@ type api struct {
 	secured *securedService
 	// manager is the AuthenticationManager bean, when the configuration has one.
 	manager func() security.AuthenticationManager
+	// boot is the recorded Boot line: Spring MVC's own behaviour around
+	// the handlers differs between them.
+	boot string
 }
 
 var whoPrefixes = []string{"/public", "/api", "/admin", "/user", "/a", "/b", "/c", "/d", "/e", "/f"}
@@ -101,8 +104,15 @@ func (a *api) handle(th *java.Thread, request security.HttpServletRequest, respo
 			java.SAny(request.GetParameter("u")), java.SAny(request.GetParameter("p"))))
 		text("login " + describe(result))
 	case isWho(path) && method == "OPTIONS":
-		response.SetHeader("Allow", "GET,HEAD,POST,PUT,PATCH,DELETE,OPTIONS")
-		response.SetHeader("Accept-Patch", "")
+		if a.boot == "4.2" {
+			// Spring MVC 7.1 knows the QUERY method.
+			response.SetHeader("Allow", "GET,HEAD,POST,PUT,PATCH,DELETE,OPTIONS,QUERY")
+			response.SetHeader("Accept-Patch", "")
+			response.SetHeader("Accept-Query", "")
+		} else {
+			response.SetHeader("Allow", "GET,HEAD,POST,PUT,PATCH,DELETE,OPTIONS")
+			response.SetHeader("Accept-Patch", "")
+		}
 	case isWho(path):
 		// Spring MVC's protection against reflected file download: a
 		// path that ends in an extension it does not know gets this.
@@ -113,8 +123,10 @@ func (a *api) handle(th *java.Thread, request security.HttpServletRequest, respo
 		text(method + " " + request.GetRequestURI() + " " + describe(current()))
 	default:
 		// Spring MVC's resource handler: its CORS processing, then 404.
-		for _, v := range []string{"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers"} {
-			response.AddHeader("Vary", v)
+		if a.boot == "3.5" {
+			for _, v := range []string{"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers"} {
+				response.AddHeader("Vary", v)
+			}
 		}
 		response.SendError(404, "No static resource "+strings.Trim(path, "/")+".")
 	}

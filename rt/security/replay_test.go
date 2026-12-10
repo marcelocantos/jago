@@ -153,37 +153,51 @@ func replay(t *testing.T, boot, major, name string, container *sectest.Container
 	return compared, containerLevel
 }
 
-func TestReplayBoot35(t *testing.T) {
-	only := os.Getenv("JAGO_SECURITY_CONFIG")
+// TestReplay replays every recorded Boot line: Spring Security 6.5
+// (Boot 3.5), 7.0 (Boot 4.0) and 7.2 (Boot 4.2).
+// JAGO_SECURITY_CONFIG and JAGO_SECURITY_BOOT narrow it.
+func TestReplay(t *testing.T) {
+	only, onlyBoot := os.Getenv("JAGO_SECURITY_CONFIG"), os.Getenv("JAGO_SECURITY_BOOT")
 	names := make([]string, 0, len(configurations))
 	for name := range configurations {
 		names = append(names, name)
 	}
 	sort.Strings(names)
-	total, containerTotal := 0, 0
-	for _, name := range names {
-		if only != "" && only != name {
+	for _, line := range bootLines {
+		if onlyBoot != "" && onlyBoot != line.boot {
 			continue
 		}
-		t.Run(name, func(t *testing.T) {
-			container, err := buildConfiguration(name, security.Generation6)
-			if err != nil {
-				t.Fatal(err)
+		total, containerTotal, count := 0, 0, 0
+		for _, name := range names {
+			if only != "" && only != name {
+				continue
 			}
-			compared, containerLevel := replay(t, "3.5", "3", name, container)
-			t.Logf("%s: %d exchanges compared, %d answered by the servlet container itself", name, compared, containerLevel)
-			total += compared
-			containerTotal += containerLevel
-		})
+			if _, err := os.Stat(filepath.Join("testdata", "fixtures", "boot-"+line.boot, name+".json")); err != nil {
+				// A configuration this Boot line does not have (the
+				// deprecated DSL under Spring Security 7).
+				continue
+			}
+			t.Run(line.boot+"/"+name, func(t *testing.T) {
+				container, err := buildConfiguration(name, line)
+				if err != nil {
+					t.Fatal(err)
+				}
+				compared, containerLevel := replay(t, line.boot, line.major, name, container)
+				total += compared
+				containerTotal += containerLevel
+				count++
+			})
+		}
+		t.Logf("boot-%s (Spring Security %s): %d configurations, %d exchanges compared with Spring's, %d answered by the servlet container itself",
+			line.boot, line.security, count, total, containerTotal)
 	}
-	t.Logf("boot-3.5: %d exchanges compared with Spring's, %d answered by the servlet container itself", total, containerTotal)
 }
 
 // TestEveryFixtureIsReplayed fails when a recorded configuration has
 // no hand-built counterpart here: a fixture nobody replays is not
 // evidence.
 func TestEveryFixtureIsReplayed(t *testing.T) {
-	paths, err := filepath.Glob(filepath.Join("testdata", "fixtures", "boot-3.5", "*.json"))
+	paths, err := filepath.Glob(filepath.Join("testdata", "fixtures", "boot-*", "*.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -214,7 +228,10 @@ var refusedConfigurations = map[string]func(w *world){
 
 func TestRefusedConfigurations(t *testing.T) {
 	for name, build := range refusedConfigurations {
-		config, err := security.NewConfiguration(&security.ConfigurationArgs{Generation: security.Generation6, UserDetailsService: users()})
+		if err := security.UseVersion("6.5.11"); err != nil {
+			t.Fatal(err)
+		}
+		config, err := security.NewConfiguration(&security.ConfigurationArgs{UserDetailsService: users()})
 		if err != nil {
 			t.Fatal(err)
 		}

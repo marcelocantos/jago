@@ -328,7 +328,11 @@ func (m *InMemoryUserDetailsManager) LoadUserByUsername(th *java.Thread, usernam
 	mu := m.users[memoryKey(username)]
 	m.mu.Unlock()
 	if mu == nil {
-		panic(java.New1((*UsernameNotFoundException).InitM, "user '"+username+"' not found"))
+		message := "user not found"
+		if line().userNotFoundNamesUser {
+			message = "user '" + username + "' not found"
+		}
+		panic(java.New1((*UsernameNotFoundException).InitM, message))
 	}
 	u := mu.details
 	return NewUserFull(u.GetUsername(), mu.password, UserIsEnabled(u), UserIsAccountNonExpired(u),

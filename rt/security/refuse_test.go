@@ -14,48 +14,53 @@ import (
 	"github.com/marcelocantos/jago/rt/security"
 )
 
-// TestChainFiltersBoot35 compares the filters of every chain built
-// here, in order, with the list Spring Security logged for the same
+// TestChainFilters compares the filters of every chain built here, in
+// order, with the list Spring Security logged for the same
 // configuration ("Will secure ... with filters: ..."): what `jago
 // witness` reports as security_chains.
-func TestChainFiltersBoot35(t *testing.T) {
+func TestChainFilters(t *testing.T) {
 	names := make([]string, 0, len(configurations))
 	for name := range configurations {
 		names = append(names, name)
 	}
 	sort.Strings(names)
-	chainsChecked := 0
-	for _, name := range names {
-		data, err := os.ReadFile(filepath.Join("testdata", "fixtures", "boot-3.5", name+".chains.txt"))
-		if err != nil {
-			t.Fatal(err)
-		}
-		want := strings.Split(strings.TrimSpace(string(data)), "\n")
-		_, chains, err := buildChains(name, security.Generation6)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if len(chains) != len(want) {
-			t.Errorf("%s: Spring built %d chains, this built %d", name, len(want), len(chains))
-			continue
-		}
-		for i, c := range chains {
-			var got []string
-			for _, full := range c.(*security.DefaultSecurityFilterChain).FilterClassNames() {
-				got = append(got, full[strings.LastIndexByte(full, '.')+1:])
+	for _, line := range bootLines {
+		chainsChecked := 0
+		for _, name := range names {
+			data, err := os.ReadFile(filepath.Join("testdata", "fixtures", "boot-"+line.boot, name+".chains.txt"))
+			if err != nil {
+				continue
 			}
-			if strings.Join(got, " ") != want[i] {
-				t.Errorf("%s chain %d:\n  spring %s\n  go     %s", name, i+1, want[i], strings.Join(got, " "))
+			want := strings.Split(strings.TrimSpace(string(data)), "\n")
+			_, chains, err := buildChains(name, line)
+			if err != nil {
+				t.Fatal(err)
 			}
-			chainsChecked++
+			if len(chains) != len(want) {
+				t.Errorf("%s %s: Spring built %d chains, this built %d", line.boot, name, len(want), len(chains))
+				continue
+			}
+			for i, c := range chains {
+				var got []string
+				for _, full := range c.(*security.DefaultSecurityFilterChain).FilterClassNames() {
+					got = append(got, full[strings.LastIndexByte(full, '.')+1:])
+				}
+				if strings.Join(got, " ") != want[i] {
+					t.Errorf("%s %s chain %d:\n  spring %s\n  go     %s", line.boot, name, i+1, want[i], strings.Join(got, " "))
+				}
+				chainsChecked++
+			}
 		}
+		t.Logf("boot-%s: %d chains have Spring's filters in Spring's order", line.boot, chainsChecked)
 	}
-	t.Logf("%d chains over %d configurations have Spring's filters in Spring's order", chainsChecked, len(names))
 }
 
 func newTestConfiguration(t *testing.T) *security.Configuration {
 	t.Helper()
-	config, err := security.NewConfiguration(&security.ConfigurationArgs{Generation: security.Generation6, UserDetailsService: users()})
+	if err := security.UseVersion("6.5.11"); err != nil {
+		t.Fatal(err)
+	}
+	config, err := security.NewConfiguration(&security.ConfigurationArgs{UserDetailsService: users()})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -158,10 +163,10 @@ func TestDefaultDeny(t *testing.T) {
 		!strings.Contains(err.Error(), "matches any request has already been configured") {
 		t.Errorf("an unreachable chain: got %v", err)
 	}
-	// The generations that are not implemented.
-	for _, g := range []int{security.Generation5, security.Generation7, 0} {
-		if _, err := security.NewConfiguration(&security.ConfigurationArgs{Generation: g}); err == nil {
-			t.Errorf("generation %d: accepted", g)
+	// The lines that were not recorded.
+	for _, v := range []string{"5.7.11", "6.4.2", "7.1.0", "8.0.0", "x"} {
+		if err := security.UseVersion(v); err == nil {
+			t.Errorf("Spring Security %s: accepted", v)
 		}
 	}
 }

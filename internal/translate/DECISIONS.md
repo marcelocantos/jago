@@ -363,12 +363,73 @@ JDK's behaviour without a check, *judgement* means a design choice.
   declarations were not emitted (they are shells now, D16).
 - **Reversal.** None needed; it is additive.
 
-## D22. The corpus: few broad cases
+## D22. The corpus: broad cases, recorded once
 
-- **Choice.** 56 cases, each exercising tens of behaviours, where the
-  brief asked for well over 100.
-- **Why.** Honest account: the time went to the runtime breadth the
-  owner added (regex, concurrency) and to the pilot. Broad cases find
-  as much as narrow ones but localise failures worse, and the count is
-  below what was asked.
+- **Choice.** 103 cases. About a third are single-topic (one area of
+  the language or one JDK type); the rest exercise tens of behaviours
+  each, and nine are whole small programs.
+- **Why.** Broad cases found the most: almost every one written after
+  the first thirty exposed a missing JDK member or a translator
+  defect, which was then fixed in the runtime or the translator and
+  never in the case. Where a case's own line was not reproducible on
+  the JVM (an identity hash in the output), or used something that is
+  refused by design (array covariance), the line was changed and the
+  case recorded again.
+- **Risk.** The cases and the fixes have one author. A defect I do not
+  think to test for is in neither. The held-out cases are the check.
 - **Reversal.** Additive: more cases.
+
+## D23. Object[] views of typed arrays are copies
+
+- **Question.** After D2, what should `instanceof Object[]` and a cast
+  to `Object[]` do for a `String[]` that reached them as an `Object`?
+- **Choice.** The test is true for every array of references, and the
+  cast copies the elements into a `[]any`.
+- **Alternatives.** A diagnostic (the cast's operand is an `Object`, so
+  nothing is known at translation time and every such cast would be
+  refused); failing at run time with `ClassCastException` (wrong: the
+  JVM accepts it).
+- **Why.** Reading is what such code does. The copy is a known
+  difference in README.
+- **Reversal.** Low, and moot if D2 is overturned.
+
+## D24. An object that implements a JDK functional interface
+
+- **Question.** A class implements `Supplier` or `Comparator`. JDK
+  functional interfaces are Go func types. What is the object when it
+  is stored as an `Object` and read back as the interface?
+- **Choice.** It stays the object (identity, `instanceof` and
+  `getClass` keep working); the conversion to the func type, where the
+  static type is the interface, takes the method value of the class's
+  forwarder, at translation time when the class is known and at run
+  time (`java.CastFn`) when the value comes out of an `any`.
+- **Alternatives.** Converting to the func as soon as the object is
+  created (loses the object).
+- **Cost.** Two func values made from one object are not `==`.
+- **Reversal.** Low.
+
+## D25. Math.pow with a whole exponent is exact
+
+- **Question.** Go's `math.Pow` differed from the JVM by 2e-13
+  relative for `Math.pow(1.0001, 10000)` (measured).
+- **Choice.** For a whole exponent up to 2^20 in magnitude the power
+  is computed with `math/big` at 320 bits and rounded once. Other
+  exponents use Go's.
+- **Alternatives.** Porting fdlibm's `pow`, `exp` and `log` (the
+  JDK's `StrictMath`), which would make all three bit-identical to
+  `StrictMath`; about 500 lines, not done.
+- **Why.** Whole exponents are the common case in business code
+  (compound interest over whole periods).
+- **Reversal.** Low; the fdlibm port would replace it.
+
+## D26. Object.clone copies the most-derived struct by reflection
+
+- **Question.** `super.clone()` must copy the fields of the runtime
+  class, which the method that calls it does not know.
+- **Choice.** `java.Clone` copies the struct behind the self pointer
+  with `reflect`, then gives the copy its own object header. A class
+  is cloneable when it has the marker method `Cloneable_`, which the
+  translator emits for classes that implement `Cloneable`.
+- **Alternatives.** Emitting a `clone__copy` method per class (no
+  reflection, more generated code).
+- **Reversal.** Low.

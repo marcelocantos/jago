@@ -2004,10 +2004,14 @@ declared in, whether the class carries `@EnableWebSecurity`, the order
 of a method's parameters, whether any other bean injects the source.
 Moving the source's `@Bean` method above the chains gives all three
 chains the filter; adding `@EnableWebSecurity` to the same class takes
-it away from the first again. The cancelled delegate's start tracked
-the order in which Go built the chains, which is not Spring's order,
-and would have been wrong on four of the nineteen. No rule computed
-in Go from the configuration is safe here.
+it away from the first again. The cancelled delegate's start also
+tracked the order in which Go built the chains and gave a chain built
+after a `cors()` call the filter for certain. Go's order is not
+Spring's: on the one recorded configuration whose chains Spring builds
+in another order than the proxy holds them (`co-iface-order`) that
+gives the filter to the wrong chain, and so it would on any
+application whose wiring builds chains in another order than Spring
+did. No rule computed in Go from the configuration is safe here.
 
 **Choices.**
 

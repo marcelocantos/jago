@@ -1564,6 +1564,7 @@ func (f *fn) funcSigOf(t *jtype, n *frontend.Node) *funcSig {
 		if sam == nil {
 			break
 		}
+		tr.noteUse(sam.owner, sam.name+sam.desc)
 		sig := &funcSig{thread: sam.member.Thread, wrap: func(l string) string { return l }}
 		sig.params, sig.result = descTypes(sam.desc)
 		if tr.spellsArgs(t) {

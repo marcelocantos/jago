@@ -1107,6 +1107,10 @@ func (tr *translator) dispatch() {
 				if mm, ok := tr.memberOf(st, m.name, m.desc); ok {
 					m.forward = capitalize(m.name)
 					m.forwardTh = mm.Thread
+					// The override is how the runtime reaches the
+					// method (Thread.start calls run): it uses the
+					// member whenever the method runs.
+					tr.noteOverride(name, m, st)
 					break
 				}
 			}
@@ -1119,6 +1123,23 @@ func (tr *translator) dispatch() {
 			}
 		}
 	}
+}
+
+// noteOverride records, for the coverage table, that the method
+// overrides the model member of type st (its own descriptor, or the
+// member's bare name).
+func (tr *translator) noteOverride(cls string, m *methodInfo, st string) {
+	key := methodKey(cls, m.name, m.desc)
+	if tr.uses[key] == nil {
+		tr.uses[key] = map[string]bool{}
+	}
+	mk := m.name + m.desc
+	if mt, ok := tr.packs.Types[st]; ok {
+		if _, ok := mt.Members[mk]; !ok {
+			mk = m.name
+		}
+	}
+	tr.uses[key][st+"."+mk] = true
 }
 
 // modelSupertypes lists the modelled (JDK and framework) types an

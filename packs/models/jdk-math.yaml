@@ -33,7 +33,6 @@ types:
       "getRoundingMode()Ljava/math/RoundingMode;": {go: GetRoundingMode}
       "toString()Ljava/lang/String;": {go: ToString}
       "equals(Ljava/lang/Object;)Z": {go: Equals}
-      "hashCode()I": {go: HashCode}
 
   java/math/BigDecimal:
     go: "*java.BigDecimal"

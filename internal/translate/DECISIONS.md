@@ -1990,3 +1990,40 @@ classes on JDK 25.0.5.1: **129 print what JDK 21 printed; two differ.**
   the current tree before this decision diverged on five kinds (those
   two, the barrier, the natural-order elision, `toArray`'s skip). 129 of
   130 members covered (`gather` is not).
+
+## D75. Default-deny by evidence, applied: 293 members removed
+
+- **Question.** D58 set the rule: a JDK member stays only with evidence.
+  With families 1 to 11 done and 12 (regex) not reached, which members go?
+- **Choice.** `TestJDKCoverage` classifies every member and the 293 with
+  no evidence were removed from `packs/models/jdk-*.yaml` (aliased member
+  blocks, `members: *throwable` and the lock anchors, expanded into each
+  type's own block first, so a member can go from one type and stay on
+  another): jdk-lang 120 removed (605 kept), jdk-concurrent 118 (169),
+  jdk-util 46 (536), jdk-stream 8 (206), jdk-math 1 (117), jdk-time 0
+  (492); 2,125 kept in all (1,722 `gen`, 192 `case`, 192 `case-noargs`,
+  17 `case25`, 2 `sam`). Kinds of use the table did not count before are
+  counted now: a method that **overrides** a modelled member uses it
+  whenever it runs (an application's `Thread.run`, `toString`,
+  `compareTo`: the runtime reaches the method through that member, and
+  removing it silently renamed the method, as `threads_basic` showed); a
+  lambda or method reference uses its functional interface's abstract
+  method; a member a **Java 22 to 25 case** uses is `case25` (generators
+  recorded on JDK 21 cannot reach that API; the list,
+  `testdata/gen/case25-uses.txt`, is written and checked by the test when
+  `JAGO_JAVA25_HOME` is set, read otherwise). An abstract method no
+  lambda reached is kept as `sam`: it is the interface's Go
+  representation (whether a value of the type is a func), and goes with
+  the type.
+- **Corpus changes.** The refusal case `fair_locks` (created in this
+  round) now also reports `unmodelled-member` for
+  `ReentrantReadWriteLock(boolean)`, which nothing covers; its expected
+  diagnostics were re-recorded. A new case, `throwable_causes`, covers
+  `IOException`'s constructors with a cause, which the reitti pilot uses.
+- **Readiness.** The reitti closures: 2,186 translated clean, 99 stubbed,
+  66 tainted (2,189, 96, 66 before); 9 JDK members and types unmodelled
+  (8 before; the new one is `Throwable.getStackTrace`, which the runtime
+  answers with an empty array: a Known difference that is now refused).
+- **Packs.** No member was kept for a pack (`testdata/gen/pack-uses.txt`
+  is empty); see the commit's evidence for the pack tests on the pruned
+  models.

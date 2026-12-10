@@ -171,14 +171,9 @@ types:
       "thenComparing(Ljava/util/Comparator;)Ljava/util/Comparator;": {go: "java.ComparatorThenComparing($recv, $0)"}
       "thenComparing(Ljava/util/function/Function;)Ljava/util/Comparator;": {go: "java.ComparatorThenComparingKey($recv, $0)"}
       "thenComparing(Ljava/util/function/Function;Ljava/util/Comparator;)Ljava/util/Comparator;": {go: "java.ComparatorThenComparingKeyWith($recv, $0, $1)"}
-      "thenComparingInt(Ljava/util/function/ToIntFunction;)Ljava/util/Comparator;": {go: "java.ComparatorThenComparingInt($recv, $0)"}
-      "thenComparingLong(Ljava/util/function/ToLongFunction;)Ljava/util/Comparator;": {go: "java.ComparatorThenComparingLong($recv, $0)"}
-      "thenComparingDouble(Ljava/util/function/ToDoubleFunction;)Ljava/util/Comparator;": {go: "java.ComparatorThenComparingDouble($recv, $0)"}
       "comparing(Ljava/util/function/Function;)Ljava/util/Comparator;": {go: "java.ComparatorComparing($0)"}
       "comparing(Ljava/util/function/Function;Ljava/util/Comparator;)Ljava/util/Comparator;": {go: "java.ComparatorComparingWith($0, $1)"}
       "comparingInt(Ljava/util/function/ToIntFunction;)Ljava/util/Comparator;": {go: "java.ComparatorComparingInt($0)"}
-      "comparingLong(Ljava/util/function/ToLongFunction;)Ljava/util/Comparator;": {go: "java.ComparatorComparingLong($0)"}
-      "comparingDouble(Ljava/util/function/ToDoubleFunction;)Ljava/util/Comparator;": {go: "java.ComparatorComparingDouble($0)"}
       "naturalOrder()Ljava/util/Comparator;": {go: "java.ComparatorNaturalOrder()"}
       "reverseOrder()Ljava/util/Comparator;": {go: "java.ComparatorReverseOrder()"}
       "nullsFirst(Ljava/util/Comparator;)Ljava/util/Comparator;": {go: "java.ComparatorNullsFirst($0)"}
@@ -351,11 +346,8 @@ types:
   java/util/IntSummaryStatistics:
     go: "*java.IntSummaryStatistics"
     members:
-      "<init>()V": {go: "java.NewIntSummaryStatistics()"}
-      "accept(I)V": {go: Accept}
       "getCount()J": {go: GetCount}
       "getSum()J": {go: GetSum}
       "getMin()I": {go: GetMin}
       "getMax()I": {go: GetMax}
       "getAverage()D": {go: GetAverage}
-      "toString()Ljava/lang/String;": {go: ToString}

@@ -163,7 +163,7 @@ types:
     go: java.Deque
     is: "fn:java.IsQueue"
     supers: [java/util/Collection]
-    members: &queue
+    members:
       "offer(Ljava/lang/Object;)Z": {go: Offer}
       "poll()Ljava/lang/Object;": {go: Poll}
       "peek()Ljava/lang/Object;": {go: Peek}
@@ -244,7 +244,7 @@ types:
     go: java.NavigableSet
     is: "fn:java.IsSortedSet"
     supers: [java/util/SequencedSet, java/util/Set]
-    members: &sortedset
+    members:
       "getFirst()Ljava/lang/Object;": {go: GetFirst}
       "getLast()Ljava/lang/Object;": {go: GetLast}
       "removeFirst()Ljava/lang/Object;": {go: RemoveFirst}
@@ -262,7 +262,7 @@ types:
     go: java.NavigableSet
     is: "fn:java.IsNavigableSet"
     supers: [java/util/SortedSet]
-    members: &navigableset
+    members:
       "headSet(Ljava/lang/Object;Z)Ljava/util/NavigableSet;": {go: HeadSetInclusive}
       "tailSet(Ljava/lang/Object;Z)Ljava/util/NavigableSet;": {go: TailSetInclusive}
       "subSet(Ljava/lang/Object;ZLjava/lang/Object;Z)Ljava/util/NavigableSet;": {go: SubSetInclusive}
@@ -377,7 +377,7 @@ types:
     go: java.NavigableMap
     is: "fn:java.IsSortedMap"
     supers: [java/util/SequencedMap, java/util/Map]
-    members: &sortedmap
+    members:
       "comparator()Ljava/util/Comparator;": {go: Comparator}
       "firstKey()Ljava/lang/Object;": {go: FirstKey}
       "lastKey()Ljava/lang/Object;": {go: LastKey}
@@ -388,7 +388,7 @@ types:
     go: java.NavigableMap
     is: "fn:java.IsNavigableMap"
     supers: [java/util/SortedMap]
-    members: &navigablemap
+    members:
       "firstEntry()Ljava/util/Map$Entry;": {go: FirstEntry}
       "lastEntry()Ljava/util/Map$Entry;": {go: LastEntry}
       "pollFirstEntry()Ljava/util/Map$Entry;": {go: PollFirstEntry}
@@ -451,28 +451,15 @@ types:
       ENGLISH: {go: "java.LocaleENGLISH"}
       FRENCH: {go: "java.LocaleFRENCH"}
       GERMAN: {go: "java.LocaleGERMAN"}
-      ITALIAN: {go: "java.LocaleITALIAN"}
-      JAPANESE: {go: "java.LocaleJAPANESE"}
-      KOREAN: {go: "java.LocaleKOREAN"}
-      CHINESE: {go: "java.LocaleCHINESE"}
-      SIMPLIFIED_CHINESE: {go: "java.LocaleSIMPLIFIEDCHINESE"}
-      TRADITIONAL_CHINESE: {go: "java.LocaleTRADITIONALCHINESE"}
       FRANCE: {go: "java.LocaleFRANCE"}
       GERMANY: {go: "java.LocaleGERMANY"}
-      ITALY: {go: "java.LocaleITALY"}
       JAPAN: {go: "java.LocaleJAPAN"}
-      KOREA: {go: "java.LocaleKOREA"}
       UK: {go: "java.LocaleUK"}
       US: {go: "java.LocaleUS"}
-      CANADA: {go: "java.LocaleCANADA"}
-      CANADA_FRENCH: {go: "java.LocaleCANADAFRENCH"}
       CHINA: {go: "java.LocaleCHINA"}
-      PRC: {go: "java.LocalePRC"}
-      TAIWAN: {go: "java.LocaleTAIWAN"}
       "of(Ljava/lang/String;)Ljava/util/Locale;": {go: "java.LocaleOf($0)"}
       "of(Ljava/lang/String;Ljava/lang/String;)Ljava/util/Locale;": {go: "java.LocaleOf2($0, $1)"}
       "toLanguageTag()Ljava/lang/String;": {go: ToLanguageTag}
-      "toString()Ljava/lang/String;": {go: ToString}
       "getLanguage()Ljava/lang/String;": {go: GetLanguage}
       "getCountry()Ljava/lang/String;": {go: GetCountry}
       "equals(Ljava/lang/Object;)Z": {go: Equals}
@@ -692,7 +679,6 @@ types:
     go: "*java.Date"
     supers: [java/lang/Comparable]
     members:
-      "<init>()V": {go: "java.NewDate()"}
       "<init>(J)V": {go: "java.NewDateMillis($0)"}
       "from(Ljava/time/Instant;)Ljava/util/Date;": {go: "java.DateFrom($0)"}
       "getTime()J": {go: GetTime}
@@ -703,7 +689,6 @@ types:
       "compareTo(Ljava/util/Date;)I": {go: "$recv.CompareTo(java.Ref($0))"}
       "equals(Ljava/lang/Object;)Z": {go: Equals}
       "hashCode()I": {go: HashCode}
-      "toString()Ljava/lang/String;": {go: ToString}
 
   java/util/UUID:
     go: "*java.UUID"
@@ -753,21 +738,13 @@ types:
       "matcher(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;": {go: Matcher}
       "pattern()Ljava/lang/String;": {go: PatternString}
       "flags()I": {go: Flags}
-      "toString()Ljava/lang/String;": {go: ToString}
       "split(Ljava/lang/CharSequence;)[Ljava/lang/String;": {go: Split}
       "split(Ljava/lang/CharSequence;I)[Ljava/lang/String;": {go: SplitLimit}
-      "asPredicate()Ljava/util/function/Predicate;": {go: AsPredicate}
-      "asMatchPredicate()Ljava/util/function/Predicate;": {go: AsMatchPredicate}
   java/util/regex/MatchResult:
     go: "*java.Matcher"
     members:
       "group()Ljava/lang/String;": {go: Group}
-      "group(I)Ljava/lang/String;": {go: GroupN}
-      "groupCount()I": {go: GroupCount}
       "start()I": {go: Start}
-      "end()I": {go: End}
-      "start(I)I": {go: StartN}
-      "end(I)I": {go: EndN}
   java/util/regex/Matcher:
     go: "*java.Matcher"
     supers: [java/util/regex/MatchResult]
@@ -784,16 +761,11 @@ types:
       "start()I": {go: Start}
       "end()I": {go: End}
       "start(I)I": {go: StartN}
-      "end(I)I": {go: EndN}
       "start(Ljava/lang/String;)I": {go: StartName}
-      "end(Ljava/lang/String;)I": {go: EndName}
-      "replaceAll(Ljava/lang/String;)Ljava/lang/String;": {go: ReplaceAll}
-      "replaceFirst(Ljava/lang/String;)Ljava/lang/String;": {go: ReplaceFirst}
       "replaceAll(Ljava/util/function/Function;)Ljava/lang/String;": {go: ReplaceAllWith}
       "appendReplacement(Ljava/lang/StringBuilder;Ljava/lang/String;)Ljava/util/regex/Matcher;": {go: AppendReplacement}
       "appendTail(Ljava/lang/StringBuilder;)Ljava/lang/StringBuilder;": {go: AppendTail}
       "reset()Ljava/util/regex/Matcher;": {go: Reset}
-      "reset(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;": {go: ResetInput}
       "region(II)Ljava/util/regex/Matcher;": {go: Region}
       "quoteReplacement(Ljava/lang/String;)Ljava/lang/String;": {go: "java.MatcherQuoteReplacement($0)"}
   java/util/regex/PatternSyntaxException:
@@ -802,26 +774,37 @@ types:
     supers: [java/lang/IllegalArgumentException]
     members:
       "getDescription()Ljava/lang/String;": {go: GetDescription}
-      "getPattern()Ljava/lang/String;": {go: GetPattern}
       "getIndex()I": {go: GetIndex}
 
   java/util/IllegalFormatException: {go: java.Throwable, embed: java.IllegalFormatException, supers: [java/lang/IllegalArgumentException]}
-  java/util/NoSuchElementException: {go: java.Throwable, embed: java.NoSuchElementException, supers: [java/lang/RuntimeException], members: *throwable}
-  java/util/ConcurrentModificationException: {go: java.Throwable, embed: java.ConcurrentModificationException, supers: [java/lang/RuntimeException], members: *throwable}
+  java/util/NoSuchElementException:
+    go: java.Throwable
+    embed: java.NoSuchElementException
+    supers: [java/lang/RuntimeException]
+    members:
+      "<init>()V": {go: Init0}
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+  java/util/ConcurrentModificationException:
+    go: java.Throwable
+    embed: java.ConcurrentModificationException
+    supers: [java/lang/RuntimeException]
+    members:
+      "<init>()V": {go: Init0}
   java/util/EmptyStackException:
     go: java.Throwable
     embed: java.EmptyStackException
     supers: [java/lang/RuntimeException]
     members:
-      "<init>()V": {go: Init0}
-  java/util/concurrent/TimeoutException: {go: java.Throwable, embed: java.TimeoutException, supers: [java/lang/Exception], members: *throwable_msg}
+  java/util/concurrent/TimeoutException:
+    go: java.Throwable
+    embed: java.TimeoutException
+    supers: [java/lang/Exception]
+    members:
   java/util/concurrent/ExecutionException:
     go: java.Throwable
     embed: java.ExecutionException
     supers: [java/lang/Exception]
     members:
-      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
-      "<init>(Ljava/lang/Throwable;)V": {go: InitC}
 
   java/net/URI:
     go: "*java.URI"
@@ -831,11 +814,8 @@ types:
       "create(Ljava/lang/String;)Ljava/net/URI;": {go: "java.URICreate($0)"}
       "getScheme()Ljava/lang/String;": {go: GetScheme}
       "getSchemeSpecificPart()Ljava/lang/String;": {go: GetSchemeSpecificPart}
-      "getRawSchemeSpecificPart()Ljava/lang/String;": {go: GetRawSchemeSpecificPart}
       "getAuthority()Ljava/lang/String;": {go: GetAuthority}
-      "getRawAuthority()Ljava/lang/String;": {go: GetRawAuthority}
       "getUserInfo()Ljava/lang/String;": {go: GetUserInfo}
-      "getRawUserInfo()Ljava/lang/String;": {go: GetRawUserInfo}
       "getHost()Ljava/lang/String;": {go: GetHost}
       "getPort()I": {go: GetPort}
       "getPath()Ljava/lang/String;": {go: GetPath}
@@ -843,10 +823,8 @@ types:
       "getQuery()Ljava/lang/String;": {go: GetQuery}
       "getRawQuery()Ljava/lang/String;": {go: GetRawQuery}
       "getFragment()Ljava/lang/String;": {go: GetFragment}
-      "getRawFragment()Ljava/lang/String;": {go: GetRawFragment}
       "isAbsolute()Z": {go: IsAbsolute}
       "isOpaque()Z": {go: IsOpaque}
-      "toString()Ljava/lang/String;": {go: ToString}
       "toASCIIString()Ljava/lang/String;": {go: ToASCIIString}
       "resolve(Ljava/net/URI;)Ljava/net/URI;": {go: Resolve}
       "resolve(Ljava/lang/String;)Ljava/net/URI;": {go: ResolveString}
@@ -860,8 +838,6 @@ types:
     embed: java.URISyntaxException
     supers: [java/lang/Exception]
     members:
-      "<init>(Ljava/lang/String;Ljava/lang/String;)V": {go: InitIR}
-      "<init>(Ljava/lang/String;Ljava/lang/String;I)V": {go: InitIRI}
       "getInput()Ljava/lang/String;": {go: "$recv.(*java.URISyntaxException).GetInput()"}
       "getReason()Ljava/lang/String;": {go: "$recv.(*java.URISyntaxException).GetReason()"}
       "getIndex()I": {go: "$recv.(*java.URISyntaxException).GetIndex()"}

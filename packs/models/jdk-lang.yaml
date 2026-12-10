@@ -193,7 +193,7 @@ types:
   java/lang/StringBuilder:
     go: "*java.StringBuilder"
     supers: [java/lang/CharSequence, java/lang/Comparable]
-    members: &stringbuilder
+    members:
       "<init>()V": {go: "java.NewStringBuilder()"}
       "<init>(I)V": {go: "java.NewStringBuilderCap($0)"}
       "<init>(Ljava/lang/String;)V": {go: "java.NewStringBuilderString($0)"}
@@ -617,16 +617,8 @@ types:
   java/lang/System:
     members:
       out: {go: "java.SystemOut"}
-      err: {go: "java.SystemErr"}
-      "currentTimeMillis()J": {go: "java.CurrentTimeMillis()"}
-      "nanoTime()J": {go: "java.NanoTime()"}
-      "lineSeparator()Ljava/lang/String;": {go: "java.LineSeparator()"}
       "identityHashCode(Ljava/lang/Object;)I": {go: "java.IdentityHashCode($0)"}
       "arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V": {go: "java.ArrayCopyAny($0, $1, $2, $3, $4)"}
-      "exit(I)V": {go: "java.SystemExit($0)"}
-      "getenv(Ljava/lang/String;)Ljava/lang/String;": {go: "java.SystemGetenv($0)"}
-      "getProperty(Ljava/lang/String;)Ljava/lang/String;": {go: "java.SystemGetProperty($0)"}
-      "getProperty(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;": {go: "java.SystemGetPropertyDefault($0, $1)"}
 
   java/io/PrintStream:
     go: "*java.PrintStream"
@@ -640,19 +632,11 @@ types:
       "println(Z)V": {go: PrintlnBoolean}
       "println(D)V": {go: PrintlnDouble}
       "println(F)V": {go: PrintlnFloat}
-      "println([C)V": {go: PrintlnChars}
       "print(Ljava/lang/String;)V": {go: PrintString}
       "print(Ljava/lang/Object;)V": {go: PrintObject}
       "print(I)V": {go: PrintInt}
-      "print(J)V": {go: PrintLong}
       "print(C)V": {go: PrintChar}
-      "print(Z)V": {go: PrintBoolean}
-      "print(D)V": {go: PrintDouble}
-      "print(F)V": {go: PrintFloat}
-      "print([C)V": {go: PrintChars}
       "printf(Ljava/lang/String;[Ljava/lang/Object;)Ljava/io/PrintStream;": {go: Printf}
-      "format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/io/PrintStream;": {go: Printf}
-      "flush()V": {go: Flush}
 
   java/lang/Class:
     go: "*java.Class"
@@ -666,7 +650,6 @@ types:
       "isArray()Z": {go: IsArray}
       "isPrimitive()Z": {go: IsPrimitive}
       "isRecord()Z": {go: IsRecord}
-      "toString()Ljava/lang/String;": {go: ToString}
       "getEnumConstants()[Ljava/lang/Object;": {go: GetEnumConstants}
       "isInstance(Ljava/lang/Object;)Z": {go: IsInstance}
       "cast(Ljava/lang/Object;)Ljava/lang/Object;": {go: Cast}
@@ -724,24 +707,20 @@ types:
       "equals(Ljava/lang/Object;)Z": {go: "java.Same($recv, $0)"}
       "hashCode()I": {go: "java.HashCode($recv)"}
       "getDeclaringClass()Ljava/lang/Class;": {go: GetDeclaringClass}
-      "valueOf(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Enum;": {go: 'java.CastTo[java.EnumValue](java.EnumValueOf($0, $1), "java.lang.Enum")'}
 
   java/lang/Thread:
     go: "*java.Thread"
     embed: java.Thread
     members:
-      "<init>()V": {go: Init0}
       "<init>(Ljava/lang/Runnable;)V": {go: InitR}
       "<init>(Ljava/lang/Runnable;Ljava/lang/String;)V": {go: InitRN}
       "<init>(Ljava/lang/String;)V": {go: InitN}
       "start()V": {go: Start}
       "run()V": {go: Run}
       "join()V": {go: "$recv.Join($th)", thread: true}
-      "join(J)V": {go: "$recv.JoinMillis($th, $0)", thread: true}
       "isAlive()Z": {go: IsAlive}
       "setDaemon(Z)V": {go: SetDaemon}
       "isDaemon()Z": {go: IsDaemon}
-      "yield()V": {go: "java.ThreadYield()"}
       "onSpinWait()V": {go: "java.ThreadOnSpinWait()"}
       "holdsLock(Ljava/lang/Object;)Z": {go: "java.HoldsLock($th, $0)", thread: true}
       "currentThread()Ljava/lang/Thread;": {go: "$th", thread: true}
@@ -749,19 +728,12 @@ types:
       "sleep(J)V": {go: "java.ThreadSleep($th, $0)", thread: true}
       "getName()Ljava/lang/String;": {go: GetName}
       "setName(Ljava/lang/String;)V": {go: SetName}
-      "getId()J": {go: GetId}
-      "threadId()J": {go: GetId}
       "interrupt()V": {go: Interrupt}
       "isInterrupted()Z": {go: IsInterrupted}
 
   java/lang/ThreadLocal:
     go: "*java.ThreadLocal"
     members:
-      "<init>()V": {go: "java.NewThreadLocal()"}
-      "withInitial(Ljava/util/function/Supplier;)Ljava/lang/ThreadLocal;": {go: "java.ThreadLocalWithInitial($0)"}
-      "get()Ljava/lang/Object;": {go: "$recv.Get($th)", thread: true}
-      "set(Ljava/lang/Object;)V": {go: "$recv.Set($th, $0)", thread: true}
-      "remove()V": {go: "$recv.Remove($th)", thread: true}
 
   java/lang/StackTraceElement:
     go: "*java.StackTraceElement"
@@ -770,48 +742,124 @@ types:
     go: java.Throwable
     embed: java.ThrowableObject
     members:
-      "<init>()V": {go: Init0}
-      "<init>(Ljava/lang/String;)V": {go: InitM}
-      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
-      "<init>(Ljava/lang/Throwable;)V": {go: InitC}
       "getMessage()Ljava/lang/String;": {go: GetMessage}
       "getLocalizedMessage()Ljava/lang/String;": {go: GetLocalizedMessage}
       "getCause()Ljava/lang/Throwable;": {go: GetCause}
       "initCause(Ljava/lang/Throwable;)Ljava/lang/Throwable;": {go: InitCause}
       "addSuppressed(Ljava/lang/Throwable;)V": {go: AddSuppressed}
       "getSuppressed()[Ljava/lang/Throwable;": {go: GetSuppressed}
-      "getStackTrace()[Ljava/lang/StackTraceElement;": {go: GetStackTrace}
-      "setStackTrace([Ljava/lang/StackTraceElement;)V": {go: SetStackTrace}
-      "fillInStackTrace()Ljava/lang/Throwable;": {go: FillInStackTrace}
-      "printStackTrace()V": {go: PrintStackTrace}
       "toString()Ljava/lang/String;": {go: ToString}
 
-  java/lang/Exception: {go: java.Throwable, embed: java.Exception, supers: [java/lang/Throwable], members: *throwable}
-  java/lang/Error: {go: java.Throwable, embed: java.Error, supers: [java/lang/Throwable], members: *throwable}
-  java/lang/RuntimeException: {go: java.Throwable, embed: java.RuntimeException, supers: [java/lang/Exception], members: *throwable}
-  java/lang/IllegalArgumentException: {go: java.Throwable, embed: java.IllegalArgumentException, supers: [java/lang/RuntimeException], members: *throwable}
-  java/lang/IllegalStateException: {go: java.Throwable, embed: java.IllegalStateException, supers: [java/lang/RuntimeException], members: *throwable}
-  java/lang/UnsupportedOperationException: {go: java.Throwable, embed: java.UnsupportedOperationException, supers: [java/lang/RuntimeException], members: *throwable}
-  java/lang/NullPointerException: {go: java.Throwable, embed: java.NullPointerException, supers: [java/lang/RuntimeException], members: *throwable_msg}
-  java/lang/ArithmeticException: {go: java.Throwable, embed: java.ArithmeticException, supers: [java/lang/RuntimeException], members: *throwable_msg}
-  java/lang/ClassCastException: {go: java.Throwable, embed: java.ClassCastException, supers: [java/lang/RuntimeException], members: *throwable_msg}
-  java/lang/NegativeArraySizeException: {go: java.Throwable, embed: java.NegativeArraySizeException, supers: [java/lang/RuntimeException], members: *throwable_msg}
-  java/lang/ArrayStoreException: {go: java.Throwable, embed: java.ArrayStoreException, supers: [java/lang/RuntimeException], members: *throwable_msg}
-  java/lang/NumberFormatException: {go: java.Throwable, embed: java.NumberFormatException, supers: [java/lang/IllegalArgumentException], members: *throwable_msg}
-  java/lang/InterruptedException: {go: java.Throwable, embed: java.InterruptedException, supers: [java/lang/Exception], members: *throwable_msg}
-  java/lang/IllegalMonitorStateException: {go: java.Throwable, embed: java.IllegalMonitorStateException, supers: [java/lang/RuntimeException], members: *throwable_msg}
-  java/lang/IllegalThreadStateException: {go: java.Throwable, embed: java.IllegalThreadStateException, supers: [java/lang/IllegalArgumentException], members: *throwable_msg}
-  java/lang/CloneNotSupportedException: {go: java.Throwable, embed: java.CloneNotSupportedException, supers: [java/lang/Exception], members: *throwable_msg}
-  java/lang/StackOverflowError: {go: java.Throwable, embed: java.StackOverflowError, supers: [java/lang/Error], members: *throwable_msg}
+  java/lang/Exception:
+    go: java.Throwable
+    embed: java.Exception
+    supers: [java/lang/Throwable]
+    members:
+      "<init>()V": {go: Init0}
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+  java/lang/Error:
+    go: java.Throwable
+    embed: java.Error
+    supers: [java/lang/Throwable]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+  java/lang/RuntimeException:
+    go: java.Throwable
+    embed: java.RuntimeException
+    supers: [java/lang/Exception]
+    members:
+      "<init>()V": {go: Init0}
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+      "<init>(Ljava/lang/Throwable;)V": {go: InitC}
+  java/lang/IllegalArgumentException:
+    go: java.Throwable
+    embed: java.IllegalArgumentException
+    supers: [java/lang/RuntimeException]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+  java/lang/IllegalStateException:
+    go: java.Throwable
+    embed: java.IllegalStateException
+    supers: [java/lang/RuntimeException]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
+      "<init>(Ljava/lang/Throwable;)V": {go: InitC}
+  java/lang/UnsupportedOperationException:
+    go: java.Throwable
+    embed: java.UnsupportedOperationException
+    supers: [java/lang/RuntimeException]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+  java/lang/NullPointerException:
+    go: java.Throwable
+    embed: java.NullPointerException
+    supers: [java/lang/RuntimeException]
+    members:
+  java/lang/ArithmeticException:
+    go: java.Throwable
+    embed: java.ArithmeticException
+    supers: [java/lang/RuntimeException]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+  java/lang/ClassCastException:
+    go: java.Throwable
+    embed: java.ClassCastException
+    supers: [java/lang/RuntimeException]
+    members:
+      "<init>()V": {go: Init0}
+  java/lang/NegativeArraySizeException:
+    go: java.Throwable
+    embed: java.NegativeArraySizeException
+    supers: [java/lang/RuntimeException]
+    members:
+  java/lang/ArrayStoreException:
+    go: java.Throwable
+    embed: java.ArrayStoreException
+    supers: [java/lang/RuntimeException]
+    members:
+  java/lang/NumberFormatException:
+    go: java.Throwable
+    embed: java.NumberFormatException
+    supers: [java/lang/IllegalArgumentException]
+    members:
+  java/lang/InterruptedException:
+    go: java.Throwable
+    embed: java.InterruptedException
+    supers: [java/lang/Exception]
+    members:
+  java/lang/IllegalMonitorStateException:
+    go: java.Throwable
+    embed: java.IllegalMonitorStateException
+    supers: [java/lang/RuntimeException]
+    members:
+  java/lang/IllegalThreadStateException:
+    go: java.Throwable
+    embed: java.IllegalThreadStateException
+    supers: [java/lang/IllegalArgumentException]
+    members:
+  java/lang/CloneNotSupportedException:
+    go: java.Throwable
+    embed: java.CloneNotSupportedException
+    supers: [java/lang/Exception]
+    members:
+  java/lang/StackOverflowError:
+    go: java.Throwable
+    embed: java.StackOverflowError
+    supers: [java/lang/Error]
+    members:
   java/lang/LinkageError:
     go: java.Throwable
     embed: java.LinkageError
     supers: [java/lang/Error]
     members:
-      "<init>()V": {go: Init0}
-      "<init>(Ljava/lang/String;)V": {go: InitM}
-      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
-  java/lang/NoClassDefFoundError: {go: java.Throwable, embed: java.NoClassDefFoundError, supers: [java/lang/LinkageError], members: *throwable_msg}
+  java/lang/NoClassDefFoundError:
+    go: java.Throwable
+    embed: java.NoClassDefFoundError
+    supers: [java/lang/LinkageError]
+    members:
   java/lang/ExceptionInInitializerError: {go: java.Throwable, embed: java.ExceptionInInitializerError, supers: [java/lang/LinkageError]}
   java/lang/MatchException: {go: java.Throwable, embed: java.MatchException, supers: [java/lang/RuntimeException]}
   java/lang/IndexOutOfBoundsException:
@@ -819,82 +867,50 @@ types:
     embed: java.IndexOutOfBoundsException
     supers: [java/lang/RuntimeException]
     members:
-      "<init>()V": {go: Init0}
-      "<init>(Ljava/lang/String;)V": {go: InitM}
-      "<init>(I)V": {go: InitI}
   java/lang/ArrayIndexOutOfBoundsException:
     go: java.Throwable
     embed: java.ArrayIndexOutOfBoundsException
     supers: [java/lang/IndexOutOfBoundsException]
     members:
-      "<init>()V": {go: Init0}
-      "<init>(Ljava/lang/String;)V": {go: InitM}
-      "<init>(I)V": {go: InitI}
   java/lang/StringIndexOutOfBoundsException:
     go: java.Throwable
     embed: java.StringIndexOutOfBoundsException
     supers: [java/lang/IndexOutOfBoundsException]
     members:
-      "<init>()V": {go: Init0}
-      "<init>(Ljava/lang/String;)V": {go: InitM}
-      "<init>(I)V": {go: InitI}
   java/lang/AssertionError:
     go: java.Throwable
     embed: java.AssertionError
     supers: [java/lang/Error]
     members:
-      "<init>()V": {go: Init0}
       "<init>(Ljava/lang/Object;)V": {go: InitO}
+  java/io/IOException:
+    go: java.Throwable
+    embed: java.IOException
+    supers: [java/lang/Exception]
+    members:
+      "<init>()V": {go: Init0}
+      "<init>(Ljava/lang/String;)V": {go: InitM}
       "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
-  java/io/IOException: {go: java.Throwable, embed: java.IOException, supers: [java/lang/Exception], members: *throwable}
+      "<init>(Ljava/lang/Throwable;)V": {go: InitC}
   java/io/UncheckedIOException:
     go: java.Throwable
     embed: java.UncheckedIOException
     supers: [java/lang/RuntimeException]
     members:
-      "<init>(Ljava/lang/String;Ljava/io/IOException;)V": {go: InitMC}
-      "<init>(Ljava/io/IOException;)V": {go: InitC}
 
   java/io/Writer:
     go: java.Writer
     members:
-      "write(Ljava/lang/String;)V": {go: WriteString}
-      "flush()V": {go: Flush}
-      "close()V": {go: Close}
 
   java/io/StringWriter:
     go: "*java.StringWriter"
     supers: [java/io/Writer]
     members:
-      "<init>()V": {go: "java.NewStringWriter()"}
-      "write(I)V": {go: WriteChar}
-      "append(Ljava/lang/CharSequence;)Ljava/io/StringWriter;": {go: Append}
-      "toString()Ljava/lang/String;": {go: ToString}
 
   java/io/PrintWriter:
     go: "*java.PrintWriter"
     supers: [java/io/Writer]
     members:
-      "<init>(Ljava/io/Writer;)V": {go: "java.NewPrintWriter($0)"}
-      "write(I)V": {go: WriteChar}
-      "print(Ljava/lang/String;)V": {go: PrintString}
-      "print(Ljava/lang/Object;)V": {go: PrintObject}
-      "print(I)V": {go: PrintInt}
-      "print(J)V": {go: PrintLong}
-      "print(C)V": {go: PrintChar}
-      "print(Z)V": {go: PrintBoolean}
-      "print(D)V": {go: PrintDouble}
-      "println()V": {go: Println}
-      "println(Ljava/lang/String;)V": {go: PrintlnString}
-      "println(Ljava/lang/Object;)V": {go: PrintlnObject}
-      "println(I)V": {go: PrintlnInt}
-      "println(J)V": {go: PrintlnLong}
-      "println(C)V": {go: PrintlnChar}
-      "println(Z)V": {go: PrintlnBoolean}
-      "println(D)V": {go: PrintlnDouble}
-      "printf(Ljava/lang/String;[Ljava/lang/Object;)Ljava/io/PrintWriter;": {go: Printf}
-      "format(Ljava/lang/String;[Ljava/lang/Object;)Ljava/io/PrintWriter;": {go: Printf}
-      "append(Ljava/lang/CharSequence;)Ljava/io/PrintWriter;": {go: Append}
 
   java/lang/StrictMath:
     members:
@@ -927,16 +943,8 @@ types:
   java/nio/charset/Charset:
     go: "*java.Charset"
     members:
-      "name()Ljava/lang/String;": {go: Name}
-      "displayName()Ljava/lang/String;": {go: DisplayName}
-      "toString()Ljava/lang/String;": {go: ToString}
-      "defaultCharset()Ljava/nio/charset/Charset;": {go: "java.CharsetDefault()"}
 
   java/nio/charset/StandardCharsets:
     members:
       UTF_8: {go: "java.CharsetUTF8"}
       ISO_8859_1: {go: "java.CharsetLatin1"}
-      US_ASCII: {go: "java.CharsetASCII"}
-      UTF_16: {go: "java.CharsetUTF16"}
-      UTF_16BE: {go: "java.CharsetUTF16BE"}
-      UTF_16LE: {go: "java.CharsetUTF16LE"}

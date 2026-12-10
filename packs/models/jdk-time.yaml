@@ -12,9 +12,21 @@ x-throwable: &throwable
   "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
 
 types:
-  java/time/DateTimeException: {go: java.Throwable, embed: java.DateTimeException, supers: [java/lang/RuntimeException], members: *throwable}
+  java/time/DateTimeException:
+    go: java.Throwable
+    embed: java.DateTimeException
+    supers: [java/lang/RuntimeException]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
   java/time/format/DateTimeParseException: {go: java.Throwable, embed: java.DateTimeParseException, supers: [java/time/DateTimeException]}
-  java/time/temporal/UnsupportedTemporalTypeException: {go: java.Throwable, embed: java.UnsupportedTemporalTypeException, supers: [java/time/DateTimeException], members: *throwable}
+  java/time/temporal/UnsupportedTemporalTypeException:
+    go: java.Throwable
+    embed: java.UnsupportedTemporalTypeException
+    supers: [java/time/DateTimeException]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
 
   java/time/temporal/Temporal: {go: any}
   java/time/temporal/TemporalAccessor: {go: any}
@@ -142,7 +154,13 @@ types:
     members:
       "getOffset(Ljava/time/Instant;)Ljava/time/ZoneOffset;": {go: GetOffset}
       "isFixedOffset()Z": {go: IsFixedOffset}
-  java/time/zone/ZoneRulesException: {go: java.Throwable, embed: java.ZoneRulesException, supers: [java/time/DateTimeException], members: *throwable}
+  java/time/zone/ZoneRulesException:
+    go: java.Throwable
+    embed: java.ZoneRulesException
+    supers: [java/time/DateTimeException]
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
+      "<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {go: InitMC}
   java/time/Clock:
     go: "*java.Clock"
     members:

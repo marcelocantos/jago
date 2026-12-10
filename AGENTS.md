@@ -25,14 +25,11 @@ or implementation work; it governs where it differs from the research.
 
 ## Implementation language
 
-jago is written in Go, the language it targets (owner's decision, 10
-December 2026). That covers the transpiler, the runtime packs, the
-oracle, and every tool, recorder driver and test harness. Java is used
-only for code that has to run inside a JVM: the javac export plugin,
-the Spring witness, and the small Spring applications that fixtures
-are recorded from. No shell, Python or other scripting for anything
-committed outside `docs/research/probes` (historical) and
-`docs/reviews` (reviewers' own evidence).
+Go is the default, in keeping with the language jago targets (owner,
+10 December 2026). It is a default, not an edict: where there is a
+choice, write Go; use Java where it makes sense, which so far means
+code that runs inside a JVM (the javac export plugin, the Spring
+witness, the Spring applications fixtures are recorded from).
 
 ## Running Java
 

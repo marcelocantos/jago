@@ -677,9 +677,12 @@ Java; and two shell scripts the oracle's maker wrote
 Reviewers committed Python and shell under `docs/reviews/` as their
 own evidence.
 
-**Choice.** Written into `AGENTS.md` as a rule. The oracle's two shell
-scripts are to be ported to Go by the oracle's maker at its next
-change (the orchestrator does not edit `oracle/`). Reviewers' scripts
-stay as they are: they are evidence, not product.
+**Choice.** Written into `AGENTS.md` as the default, not an edict (the
+owner clarified: where there is a choice, Go; Java where it makes
+sense). The oracle's two shell scripts are worth porting to Go by the
+oracle's maker at its next change (the orchestrator does not edit
+`oracle/`), mostly because the owner's shell rules discourage
+committed scripts. Reviewers' scripts stay as they are: they are
+evidence, not product.
 
 **Reversal cost.** None.

@@ -265,12 +265,35 @@ func copyTree(t testing.TB, from, to, suffix string) {
 // classesOf lists the model classes of one case's package.
 func classesOf(m *model.Model, pkg string) []string {
 	var out []string
+	if main := mainClassOf(strings.TrimPrefix(pkg, "cases/")); main != "" {
+		// A compact source file (Java 25) is a class of the unnamed
+		// package named by its file.
+		for _, n := range m.Names {
+			if (n == main || strings.HasPrefix(n, main+"$")) && m.Classes[n].Tree != nil {
+				out = append(out, n)
+			}
+		}
+		return out
+	}
 	for _, n := range m.Names {
 		if strings.HasPrefix(n, pkg+"/") && m.Classes[n].Tree != nil {
 			out = append(out, n)
 		}
 	}
 	return out
+}
+
+// mainClassOf is the internal name of the class a case or refusal
+// program starts, when it is not cases/<name>/Main: mainclass.txt holds
+// it. A compact source file has no package, so its class is named by
+// its file in the unnamed package.
+func mainClassOf(name string) string {
+	for _, kind := range []string{"cases", "refusals"} {
+		if data, err := os.ReadFile(filepath.Join("testdata", kind, name, "mainclass.txt")); err == nil {
+			return strings.TrimSpace(string(data))
+		}
+	}
+	return ""
 }
 
 func writeModule(t testing.TB, root string) {
@@ -344,18 +367,51 @@ func emitCase(t testing.TB, m *model.Model, pm *packs.Model, root, name string) 
 			t.Fatal(err)
 		}
 	}
-	mainKey := pkg + "/Main.main([Ljava/lang/String;)V"
-	sym, ok := res.Symbols.Methods[mainKey]
-	if !ok {
-		t.Fatalf("%s: no %s among the emitted methods", name, mainKey)
+	// The entry point, found as the java launcher finds it (JEP 512):
+	// a static main(String[]), a static main(), an instance
+	// main(String[]), an instance main().
+	mainCls := pkg + "/Main"
+	if mc := mainClassOf(name); mc != "" {
+		mainCls = mc
+	}
+	var sym MethodSymbol
+	found := false
+	var withArgs bool
+	for _, cand := range []struct {
+		desc     string
+		static   bool
+		withArgs bool
+	}{{"([Ljava/lang/String;)V", true, true}, {"()V", true, false}, {"([Ljava/lang/String;)V", false, true}, {"()V", false, false}} {
+		if s, ok := res.Symbols.Methods[mainCls+".main"+cand.desc]; ok && s.Static == cand.static {
+			sym, found, withArgs = s, true, cand.withArgs
+			break
+		}
+	}
+	if !found {
+		t.Fatalf("%s: no main method among the emitted methods of %s", name, mainCls)
 	}
 	// Java names are kept, so the translated main is not exported from
 	// the app package: the entry point is a file in that package, as
 	// the generators' glue is. The main thread's token is bound to the
 	// goroutine whether or not main takes it.
-	call := sym.GoName + "([]string{})"
+	var callArgs []string
 	if sym.Thread {
-		call = sym.GoName + "(th, []string{})"
+		callArgs = append(callArgs, "th")
+	}
+	if withArgs {
+		callArgs = append(callArgs, "[]string{}")
+	}
+	call := sym.GoName + "(" + strings.Join(callArgs, ", ") + ")"
+	if !sym.Static {
+		ctor, ok := res.Symbols.Methods[mainCls+".<init>()V"]
+		if !ok {
+			t.Fatalf("%s: an instance main needs a no-argument constructor", name)
+		}
+		var ctorArgs string
+		if ctor.Thread {
+			ctorArgs = "th"
+		}
+		call = ctor.GoName + "(" + ctorArgs + ")." + call
 	}
 	entry := "package app\n\nimport \"" + testModule + "/rt/java\"\n\n" +
 		"// JagoMain runs the translated main method as the java launcher would.\nfunc JagoMain() {\n\tjava.RunMainThread(func(th *java.Thread) { " + call + " })\n}\n"

@@ -241,8 +241,14 @@ func compile(dir string, h jdkHome, rel int, names []string, work string) (class
 }
 
 // exec runs one case's Main on a JVM and returns its output.
-func execCase(h jdkHome, classes, lib, name string) (stdout []byte, exit int, err error) {
-	cmd := exec.Command(h.tool("java"), "-cp", classes+string(os.PathListSeparator)+lib, "cases."+name+".Main")
+func execCase(dir string, h jdkHome, classes, lib, name string) (stdout []byte, exit int, err error) {
+	mainClass := "cases." + name + ".Main"
+	if data, err := os.ReadFile(filepath.Join(dir, "cases", name, "mainclass.txt")); err == nil {
+		// A compact source file: the class of the unnamed package its
+		// file names (the launcher accepts an instance main).
+		mainClass = strings.TrimSpace(string(data))
+	}
+	cmd := exec.Command(h.tool("java"), "-cp", classes+string(os.PathListSeparator)+lib, mainClass)
 	var so, se bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &so, &se
 	// A fixed zone and locale: the defaults are the host's.
@@ -275,7 +281,7 @@ func recordGroup(dir string, h jdkHome, rel int, names []string) error {
 	casesDir := filepath.Join(dir, "cases")
 	changed := 0
 	for _, n := range names {
-		stdout, exit, err := execCase(h, classes, lib, n)
+		stdout, exit, err := execCase(dir, h, classes, lib, n)
 		if err != nil {
 			return fmt.Errorf("%s: %w", n, err)
 		}
@@ -313,7 +319,7 @@ func compareOn25(dir string, base, h25 jdkHome, names []string) error {
 	}
 	differ := 0
 	for _, n := range names {
-		stdout, exit, err := execCase(h25, classes, lib, n)
+		stdout, exit, err := execCase(dir, h25, classes, lib, n)
 		if err != nil {
 			return fmt.Errorf("%s: %w", n, err)
 		}

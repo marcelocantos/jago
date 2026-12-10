@@ -154,6 +154,11 @@ func (c *classInfo) fileName() string {
 	t := c.top()
 	simple := t.name[strings.LastIndexByte(t.name, '/')+1:]
 	pkg := strings.ReplaceAll(t.pkgPath(), "/", "_")
+	if pkg == "" {
+		// The unnamed package: Go ignores a file whose name starts
+		// with an underscore.
+		pkg = "unnamed_package"
+	}
 	return pkg + "__" + simple + ".go"
 }
 

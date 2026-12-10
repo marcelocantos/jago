@@ -6,6 +6,7 @@ package java
 import (
 	"cmp"
 	"fmt"
+	"math"
 	"reflect"
 	"slices"
 	"sort"
@@ -21,20 +22,29 @@ func Idx[T any](a []T, i int32) *T {
 	return &a[i]
 }
 
-// NewArray is `new T[n]` for an element type whose default value is
-// Go's zero value.
-func NewArray[T any](n int32) []T {
+// checkArrayLength is the JVM's check of a new array's length: a
+// negative one is a NegativeArraySizeException, one above 2^31 - 3
+// HotSpot's limit (measured, every element type) an OutOfMemoryError
+// that does not depend on the heap.
+func checkArrayLength(n int32) {
 	if n < 0 {
 		panic(NewNegativeArraySizeException(IntToString(n)))
 	}
+	if n > math.MaxInt32-2 {
+		panic(NewOutOfMemoryError("Requested array size exceeds VM limit"))
+	}
+}
+
+// NewArray is `new T[n]` for an element type whose default value is
+// Go's zero value.
+func NewArray[T any](n int32) []T {
+	checkArrayLength(n)
 	return make([]T, n)
 }
 
 // NewArray2 is `new T[n][m]`. leaf builds each innermost array.
 func NewArray2[T any](n int32, leaf func() []T) [][]T {
-	if n < 0 {
-		panic(NewNegativeArraySizeException(IntToString(n)))
-	}
+	checkArrayLength(n)
 	a := make([][]T, n)
 	for i := range a {
 		a[i] = leaf()
@@ -83,9 +93,7 @@ func arrayCopyCheck(src any, sl, srcPos int32, dst any, dl, dstPos, length int32
 
 // ArraysCopyOf is Arrays.copyOf.
 func ArraysCopyOf[T any](a []T, n int32, fill T) []T {
-	if n < 0 {
-		panic(NewNegativeArraySizeException(IntToString(n)))
-	}
+	checkArrayLength(n)
 	out := make([]T, n)
 	k := copy(out, a)
 	for i := k; i < len(out); i++ {
@@ -94,22 +102,27 @@ func ArraysCopyOf[T any](a []T, n int32, fill T) []T {
 	return out
 }
 
-// ArraysCopyOfRange is Arrays.copyOfRange.
+// ArraysCopyOfRange is Arrays.copyOfRange: the JDK's length arithmetic
+// (in int, so it can wrap), then System.arraycopy's checks and messages.
 func ArraysCopyOfRange[T any](a []T, from, to int32, fill T) []T {
+	if a == nil {
+		panic(NewNullPointerException(NullString))
+	}
+	if from == 0 && int(to) == len(a) {
+		out := make([]T, len(a))
+		copy(out, a)
+		return out
+	}
 	if from > to {
 		panic(NewIllegalArgumentException(IntToString(from) + " > " + IntToString(to)))
 	}
-	if from < 0 || int(from) > len(a) {
-		panic(New0((*ArrayIndexOutOfBoundsException).Init0))
+	newLength := to - from
+	checkArrayLength(newLength)
+	out := make([]T, newLength)
+	for k := range out {
+		out[k] = fill
 	}
-	out := make([]T, to-from)
-	k := 0
-	if int(from) < len(a) {
-		k = copy(out, a[from:min(int(to), len(a))])
-	}
-	for i := k; i < len(out); i++ {
-		out[i] = fill
-	}
+	ArrayCopy(a, from, out, 0, min(int32(len(a))-from, newLength))
 	return out
 }
 

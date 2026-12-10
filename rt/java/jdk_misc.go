@@ -204,10 +204,18 @@ func (e *Base64Encoder) Class_() *Class { return base64EncoderCls }
 func (d *Base64Decoder) Class_() *Class { return base64DecoderCls }
 
 // Base64GetEncoder and the others are Base64's factory methods.
-func Base64GetEncoder() *Base64Encoder    { return &Base64Encoder{pad: true} }
-func Base64GetUrlEncoder() *Base64Encoder { return &Base64Encoder{url: true, pad: true} }
-func Base64GetDecoder() *Base64Decoder    { return &Base64Decoder{} }
-func Base64GetUrlDecoder() *Base64Decoder { return &Base64Decoder{url: true} }
+// The JDK hands out one Encoder and Decoder of each kind.
+var (
+	base64Encoder    = &Base64Encoder{pad: true}
+	base64UrlEncoder = &Base64Encoder{url: true, pad: true}
+	base64Decoder    = &Base64Decoder{}
+	base64UrlDecoder = &Base64Decoder{url: true}
+)
+
+func Base64GetEncoder() *Base64Encoder    { return base64Encoder }
+func Base64GetUrlEncoder() *Base64Encoder { return base64UrlEncoder }
+func Base64GetDecoder() *Base64Decoder    { return base64Decoder }
+func Base64GetUrlDecoder() *Base64Decoder { return base64UrlDecoder }
 
 // WithoutPadding is Encoder.withoutPadding.
 func (e *Base64Encoder) WithoutPadding() *Base64Encoder {

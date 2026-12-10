@@ -725,9 +725,7 @@ func CharSequenceIsEmpty(cs any) bool { return CharSequenceLength(cs) == 0 }
 
 // NewStringArray is `new String[n]`: every element is null.
 func NewStringArray(n int32) []string {
-	if n < 0 {
-		panic(NewNegativeArraySizeException(IntToString(n)))
-	}
+	checkArrayLength(n)
 	a := make([]string, n)
 	for i := range a {
 		a[i] = NullString

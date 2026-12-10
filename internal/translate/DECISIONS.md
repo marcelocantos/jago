@@ -1923,3 +1923,35 @@ classes on JDK 25.0.5.1: **129 print what JDK 21 printed; two differ.**
   of nextUp, %, IEEEremainder, asin, acos, max and min, `clamp`'s message,
   `ulp` at the top exponent, `parseUnsignedLong`'s message). All 276
   members of those types are covered.
+
+## D73. Optional, Objects, Arrays, UUID, Base64, StringJoiner (family 10); array lengths past HotSpot's limit
+
+- **Question.** Where do the small `java.util` utilities differ from the
+  JVM over null, empty, extreme and malformed input?
+- **Choice.** `Arrays.deepToString` prints an array that contains itself
+  as `[...]` (it recursed until the stack overflowed); `deepEquals`
+  compares non-array elements with `Objects.equals` (a null `String`
+  element threw); `copyOfRange` is the JDK's `checkLength`, then
+  `new T[to - from]` (so a length that wraps is a
+  `NegativeArraySizeException`), then `System.arraycopy`'s checks and
+  messages, and copies (not aliases) an empty array; every new array's
+  length is checked as HotSpot does: above 2^31 - 3 is an
+  `OutOfMemoryError: Requested array size exceeds VM limit` (measured for
+  every element type) rather than an allocation; `UUID.fromString` is the
+  JDK's fast path for 36 characters, then `fromString1` with
+  `Long.parseLong(CharSequence, ...)` of each group (an empty group's
+  message is empty); `Base64.getEncoder()` and the others return one
+  instance each, as the JDK's do.
+- **Not generated.** Lengths the heap may or may not hold (between the
+  array limit and what fits) are an environment's, not the program's.
+- **JDK 25.** `copyOfRange`'s checks for wrapping lengths and
+  `UUID.fromString`'s empty-group message differ (measured, seed 8); the
+  runtime follows JDK 21.
+- **Evidence.** The generator `misc` (8 seeds × 4,000 operations) agrees
+  with JDK 21, and so do 40 exploratory seeds (101 to 140). Before the
+  fix (base tree ed23e96a) every seed's program dies on its first
+  self-containing `deepToString`; the current tree before this decision
+  diverged on seven kinds (that recursion, null String elements,
+  `copyOfRange`'s order of checks and its empty copy, array limits,
+  `UUID.fromString`, Base64 instance identity). All 144 members of those
+  types are covered.

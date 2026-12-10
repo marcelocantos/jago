@@ -215,7 +215,7 @@ func parseLongRange(u []uint16, begin, end int, radix int32) int64 {
 	i := begin
 	limit := int64(-math.MaxInt64)
 	if i >= end {
-		panic(bad(i))
+		panic(NewNumberFormatException(""))
 	}
 	if c := u[i]; c < '0' {
 		switch c {

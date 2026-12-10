@@ -20,9 +20,7 @@ func NewStringBuilder() *StringBuilder { return &StringBuilder{} }
 
 // NewStringBuilderCap is `new StringBuilder(int capacity)`.
 func NewStringBuilderCap(n int32) *StringBuilder {
-	if n < 0 {
-		panic(NewNegativeArraySizeException(IntToString(n)))
-	}
+	checkArrayLength(n)
 	return &StringBuilder{u: make([]uint16, 0, n)}
 }
 

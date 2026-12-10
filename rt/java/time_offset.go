@@ -402,28 +402,62 @@ func UUIDNameFromBytes(name []int8) *UUID {
 // UUIDFromString is UUID.fromString.
 func UUIDFromString(s string) *UUID {
 	argString(s)
-	bad := func() Throwable { return NewIllegalArgumentException("Invalid UUID string: " + s) }
-	parts := strings.Split(s, "-")
-	if len(parts) != 5 || len(s) > 36 {
-		if len(s) > 36 {
-			panic(NewIllegalArgumentException("UUID string too large"))
+	u := units(s)
+	if len(u) == 36 && u[8] == '-' && u[13] == '-' && u[18] == '-' && u[23] == '-' {
+		nibbles := func(pos int) int64 {
+			v := int64(0)
+			for _, c := range u[pos : pos+4] {
+				d := int64(-1)
+				switch {
+				case c >= '0' && c <= '9':
+					d = int64(c - '0')
+				case c >= 'a' && c <= 'f':
+					d = int64(c-'a') + 10
+				case c >= 'A' && c <= 'F':
+					d = int64(c-'A') + 10
+				}
+				if d < 0 {
+					return -1
+				}
+				v = v<<4 | d
+			}
+			return v
 		}
-		panic(bad())
+		m1, m2, m3, m4 := nibbles(0), nibbles(4), nibbles(9), nibbles(14)
+		l1, l2, l3, l4 := nibbles(19), nibbles(24), nibbles(28), nibbles(32)
+		if m1|m2|m3|m4|l1|l2|l3|l4 >= 0 {
+			return &UUID{m1<<48 | m2<<32 | m3<<16 | m4, l1<<48 | l2<<32 | l3<<16 | l4}
+		}
 	}
-	var vals [5]uint64
-	for i, p := range parts {
-		if p == "" || len(p) > 16 {
-			panic(bad())
-		}
-		v, err := strconv.ParseUint(p, 16, 64)
-		if err != nil {
-			panic(bad())
-		}
-		vals[i] = v
+	// fromString1: the dashes, then Long.parseLong of each group.
+	if len(u) > 36 {
+		panic(NewIllegalArgumentException("UUID string too large"))
 	}
-	msb := (vals[0]&0xffffffff)<<32 | (vals[1]&0xffff)<<16 | vals[2]&0xffff
-	lsb := (vals[3]&0xffff)<<48 | vals[4]&0xffffffffffff
-	return &UUID{int64(msb), int64(lsb)}
+	dash := func(from int) int {
+		for k := from; k < len(u); k++ {
+			if u[k] == '-' {
+				return k
+			}
+		}
+		return -1
+	}
+	d1 := dash(0)
+	d2 := dash(d1 + 1)
+	d3 := dash(d2 + 1)
+	d4 := dash(d3 + 1)
+	d5 := dash(d4 + 1)
+	if d4 < 0 || d5 >= 0 {
+		panic(NewIllegalArgumentException("Invalid UUID string: " + s))
+	}
+	msb := parseLongRange(u, 0, d1, 16) & 0xffffffff
+	msb <<= 16
+	msb |= parseLongRange(u, d1+1, d2, 16) & 0xffff
+	msb <<= 16
+	msb |= parseLongRange(u, d2+1, d3, 16) & 0xffff
+	lsb := parseLongRange(u, d3+1, d4, 16) & 0xffff
+	lsb <<= 48
+	lsb |= parseLongRange(u, d4+1, len(u), 16) & 0xffffffffffff
+	return &UUID{msb, lsb}
 }
 
 func (u *UUID) GetMostSignificantBits() int64  { return u.msb }

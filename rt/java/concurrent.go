@@ -370,9 +370,7 @@ type AtomicIntegerArray struct {
 
 // NewAtomicIntegerArray is `new AtomicIntegerArray(int)`.
 func NewAtomicIntegerArray(n int32) *AtomicIntegerArray {
-	if n < 0 {
-		panic(NewNegativeArraySizeException(IntToString(n)))
-	}
+	checkArrayLength(n)
 	a := &AtomicIntegerArray{v: make([]atomic.Int32, n)}
 	a.SetSelf(a)
 	return a
@@ -426,9 +424,7 @@ type AtomicLongArray struct {
 
 // NewAtomicLongArray is `new AtomicLongArray(int)`.
 func NewAtomicLongArray(n int32) *AtomicLongArray {
-	if n < 0 {
-		panic(NewNegativeArraySizeException(IntToString(n)))
-	}
+	checkArrayLength(n)
 	a := &AtomicLongArray{v: make([]atomic.Int64, n)}
 	a.SetSelf(a)
 	return a

@@ -194,8 +194,26 @@ func ArraysDeepToString(a any) string {
 		return "null"
 	}
 	var b strings.Builder
+	// dejaVu holds the reference arrays being printed: one that contains
+	// itself prints as "[...]" there, as the JDK's does.
+	type arrayID struct {
+		p uintptr
+		n int
+	}
+	dejaVu := map[arrayID]bool{}
 	var walk func(v reflect.Value)
 	walk = func(v reflect.Value) {
+		if v.Len() == 0 {
+			b.WriteString("[]")
+			return
+		}
+		id := arrayID{v.Pointer(), v.Len()}
+		if dejaVu[id] {
+			b.WriteString("[...]")
+			return
+		}
+		dejaVu[id] = true
+		defer delete(dejaVu, id)
 		b.WriteByte('[')
 		for i := 0; i < v.Len(); i++ {
 			if i > 0 {
@@ -274,9 +292,7 @@ func ArraysCopyOfRef[S ~[]E, E any](a S, n int32) S {
 	if a == nil {
 		panic(NewNullPointerException(NullString))
 	}
-	if n < 0 {
-		panic(NewNegativeArraySizeException(IntToString(n)))
-	}
+	checkArrayLength(n)
 	out := S(NewArray[E](n))
 	k := copy(out, a)
 	// A null String is the sentinel, not Go's zero string.
@@ -310,7 +326,7 @@ func ArraysDeepEquals(a, b any) bool {
 			if y.IsValid() && !(y.Kind() == reflect.Interface && y.IsNil()) {
 				yv = y.Interface()
 			}
-			return Equals(Any(xv), Any(yv))
+			return ObjectsEquals(Any(xv), Any(yv))
 		}
 		if x.IsNil() || y.IsNil() {
 			return x.IsNil() && y.IsNil()

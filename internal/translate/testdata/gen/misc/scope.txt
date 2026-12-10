@@ -1,0 +1,12 @@
+# The model types the misc generator answers for.
+java/util/Optional
+java/util/OptionalInt
+java/util/OptionalLong
+java/util/OptionalDouble
+java/util/Objects
+java/util/Arrays
+java/util/UUID
+java/util/Base64
+java/util/Base64$Encoder
+java/util/Base64$Decoder
+java/util/StringJoiner

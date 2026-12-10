@@ -1,0 +1,93 @@
+=== RUN   TestRound3PropertiesAndBounds
+=== RUN   TestRound3PropertiesAndBounds/refused-property
+    prop_test.go:53: 6.5.11 the property spring.security.oauth2.client.registration.google.client-id (not implemented by rt/security)
+    prop_test.go:53: 7.0.2 the property spring.security.oauth2.client.registration.google.client-id (not implemented by rt/security)
+    prop_test.go:53: 7.1.2 the property spring.security.oauth2.client.registration.google.client-id (not implemented by rt/security)
+    prop_test.go:53: 7.2.0 the property spring.security.oauth2.client.registration.google.client-id (not implemented by rt/security)
+=== RUN   TestRound3PropertiesAndBounds/s29
+    prop_test.go:68: refused: the property spring.security.filter.dispatcher-types=REQUEST (the web hook runs the security filter on every dispatch; the wiring does not apply a narrower set: ConfigurationArgs.FilterRegistrationApplied)
+    prop_test.go:79: flag set without a web registration: NewConfiguration succeeds, types=REQUEST
+=== RUN   TestRound3PropertiesAndBounds/s28-version
+    prop_test.go:116: 7.1.0 refuses: security: not implemented: AntPathRequestMatcher("/a/*x*y"): Spring Framework 7.1.0 bounds AntPathMatcher's regex work at 1000000 character accesses and its segment "*x*y" could reach the bound: it has 2 runs that can fail (its matching is not linear in the segment's length); this pack's regex engine cannot reproduce where Spring stops (S28)
+    prop_test.go:121: 7.0.3 accepts /a/*x*y
+    prop_test.go:123: middle ** refused: security: path pattern /a/**/b: '{*...}' or '**' pattern elements should be placed at the start or end of the pattern
+=== RUN   TestRound3PropertiesAndBounds/listeners
+    prop_test.go:138: refused: the application's listeners for authentication events LoginAttemptService.onSuccess(AuthenticationSuccessEvent) (the wiring gives the security configuration no event publisher to deliver them: ConfigurationArgs.EventPublisher)
+--- PASS: TestRound3PropertiesAndBounds (0.12s)
+    --- PASS: TestRound3PropertiesAndBounds/refused-property (0.12s)
+    --- PASS: TestRound3PropertiesAndBounds/s29 (0.00s)
+    --- PASS: TestRound3PropertiesAndBounds/s28-version (0.00s)
+    --- PASS: TestRound3PropertiesAndBounds/listeners (0.00s)
+=== RUN   TestRound3UserProperty
+=== RUN   TestRound3UserProperty/3.5
+    prop_test.go:232: GET /api/hello spring=200 go=500
+         spring GET /api/hello name=propuser type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[ROLE_USER]
+         go {"timestamp":"<timestamp>","status":500,"error":"Internal Server Error","message":"Given that there is no default password encoder configured, each password must have a password encoding prefix. Please either prefix this password with '{noo
+    prop_test.go:232: GET /admin/hello spring=403 go=500
+         spring {"timestamp":"<timestamp>","status":403,"error":"Forbidden","message":"Forbidden","path":"/admin/hello"}
+         go {"timestamp":"<timestamp>","status":500,"error":"Internal Server Error","message":"Given that there is no default password encoder configured, each password must have a password encoding prefix. Please either prefix this password with '{noo
+=== RUN   TestRound3UserProperty/4.2
+    prop_test.go:232: GET /api/hello spring=200 go=500
+         spring GET /api/hello name=propuser type=UsernamePasswordAuthenticationToken authenticated=true principal=User details=WebAuthenticationDetails authorities=[FACTOR_PASSWORD, ROLE_USER]
+         go {"timestamp":"<instant>","status":500,"error":"Internal Server Error","message":"Given that there is no default password encoder configured, each password must have a password encoding prefix. Please either prefix this password with '{noop}
+    prop_test.go:232: GET /admin/hello spring=403 go=500
+         spring {"timestamp":"<instant>","status":403,"error":"Forbidden","message":"Forbidden","path":"/admin/hello"}
+         go {"timestamp":"<instant>","status":500,"error":"Internal Server Error","message":"Given that there is no default password encoder configured, each password must have a password encoding prefix. Please either prefix this password with '{noop}
+--- FAIL: TestRound3UserProperty (0.02s)
+    --- FAIL: TestRound3UserProperty/3.5 (0.01s)
+    --- FAIL: TestRound3UserProperty/4.2 (0.01s)
+=== RUN   TestRound3Argon
+=== RUN   TestRound3Argon/3.5
+    prop_test.go:267: spring
+        argon2d-yes	password	$argon2d$v=19$m=8,t=1,p=1$MDEyMzQ1Njc4OWFiY2RlZg$omVPZRp9+YSfkVMQBIGCaprRAaEYwuXjWtiM5kpbQNw	true
+        argon2d-no	nope	$argon2d$v=19$m=8,t=1,p=1$MDEyMzQ1Njc4OWFiY2RlZg$omVPZRp9+YSfkVMQBIGCaprRAaEYwuXjWtiM5kpbQNw	false
+        argon2id-yes	password	$argon2id$v=19$m=8,t=1,p=1$MDEyMzQ1Njc4OWFiY2RlZg$dxM42BlXPGcRaznheIro4EsOsM+d+7/i5tdGzz5GT8c	true
+        argon2id-no	nope	$argon2id$v=19$m=8,t=1,p=1$MDEyMzQ1Njc4OWFiY2RlZg$dxM42BlXPGcRaznheIro4EsOsM+d+7/i5tdGzz5GT8c	false
+        noop-yes	password	password	true
+        noop-no	password	other	false
+        md5-yes	password	{mpWe4HD70aXhMcCl9QjTD/8HyDp1g+T3GNbBp9IUO4A=}31c014a5b3453b9432da457ef6113203	true
+        md5-no	other	{mpWe4HD70aXhMcCl9QjTD/8HyDp1g+T3GNbBp9IUO4A=}31c014a5b3453b9432da457ef6113203	false
+        sha256-yes	pässwörd	{M9/T0jpkmbvFr7W2/gJU7d5KdkVPk8i2iPg3Vav/G5o=}c36b54cf5cc2f878ec51e1fe866aaa625e895deb672c3d4a98ef67b5417955f3	true
+        sha256-no	password	{M9/T0jpkmbvFr7W2/gJU7d5KdkVPk8i2iPg3Vav/G5o=}c36b54cf5cc2f878ec51e1fe866aaa625e895deb672c3d4a98ef67b5417955f3	false
+        bcrypt4-yes	password	$2a$04$v8NMsdt8m3RwaCLKVsx.juL759Lf0Tj03Ubg1ts3VsukbnDqxHhG.	true
+        bcrypt4-no	other	$2a$04$v8NMsdt8m3RwaCLKVsx.juL759Lf0Tj03Ubg1ts3VsukbnDqxHhG.	false
+        delegating-noop	password	{noop}password	true
+        delegating-no	other	{noop}password	false
+        noop-seed			true
+        noop-seed-no		x	false
+        noop-seed	a	a	true
+        noop-seed-no	a	ax	false
+        noop-seed	seed-17-é	seed-17-é	true
+        noop-seed-no	seed-17-é	seed-17-éx	false
+        noop-seed	seed-9001-😀	seed-9001-😀	true
+        noop-seed-no	seed-9001-😀	seed-9001-😀x	false
+=== RUN   TestRound3Argon/4.2
+    prop_test.go:267: spring
+        argon2d-yes	password	$argon2d$v=19$m=8,t=1,p=1$MDEyMzQ1Njc4OWFiY2RlZg$omVPZRp9+YSfkVMQBIGCaprRAaEYwuXjWtiM5kpbQNw	true
+        argon2d-no	nope	$argon2d$v=19$m=8,t=1,p=1$MDEyMzQ1Njc4OWFiY2RlZg$omVPZRp9+YSfkVMQBIGCaprRAaEYwuXjWtiM5kpbQNw	false
+        argon2id-yes	password	$argon2id$v=19$m=8,t=1,p=1$MDEyMzQ1Njc4OWFiY2RlZg$dxM42BlXPGcRaznheIro4EsOsM+d+7/i5tdGzz5GT8c	true
+        argon2id-no	nope	$argon2id$v=19$m=8,t=1,p=1$MDEyMzQ1Njc4OWFiY2RlZg$dxM42BlXPGcRaznheIro4EsOsM+d+7/i5tdGzz5GT8c	false
+        noop-yes	password	password	true
+        noop-no	password	other	false
+        md5-yes	password	{vRihO7+BrrrpfpYdvdJfb/PMmhFeroP5/GfpVHUpR+M=}374b2f52cb0998efeede504a5f51c08d	true
+        md5-no	other	{vRihO7+BrrrpfpYdvdJfb/PMmhFeroP5/GfpVHUpR+M=}374b2f52cb0998efeede504a5f51c08d	false
+        sha256-yes	pässwörd	{c7WOlpSXbUb9X140UxtNjnnudhDCSAOgNgHdPPxUPtU=}272bf5b9914e541809b4f7805b95da92f45cd6bd3f4d1d71a23d5c2332c61ef4	true
+        sha256-no	password	{c7WOlpSXbUb9X140UxtNjnnudhDCSAOgNgHdPPxUPtU=}272bf5b9914e541809b4f7805b95da92f45cd6bd3f4d1d71a23d5c2332c61ef4	false
+        bcrypt4-yes	password	$2a$04$lcl6CAtsv/9j8J0gCrQf9e5FPlY13FFMgIAwjDvMV08cpM1F1vxze	true
+        bcrypt4-no	other	$2a$04$lcl6CAtsv/9j8J0gCrQf9e5FPlY13FFMgIAwjDvMV08cpM1F1vxze	false
+        delegating-noop	password	{noop}password	true
+        delegating-no	other	{noop}password	false
+        noop-seed			false
+        noop-seed-no		x	false
+        noop-seed	a	a	true
+        noop-seed-no	a	ax	false
+        noop-seed	seed-17-é	seed-17-é	true
+        noop-seed-no	seed-17-é	seed-17-éx	false
+        noop-seed	seed-9001-😀	seed-9001-😀	true
+        noop-seed-no	seed-9001-😀	seed-9001-😀x	false
+--- PASS: TestRound3Argon (7.33s)
+    --- PASS: TestRound3Argon/3.5 (2.09s)
+    --- PASS: TestRound3Argon/4.2 (5.24s)
+FAIL
+FAIL	r3harness/app	7.941s
+FAIL

@@ -1,0 +1,220 @@
+# Round-3 unseen chains. One request sequence, recorded from Spring and replayed on rt/web.
+
+GET /z/other
+
+GET /z/secret/x
+
+GET /z/secret/x
+Authorization: ${basic:user:password}
+
+GET /rules/other
+
+GET /rules/admin/x
+
+GET /rules/late
+
+GET /rules/method
+
+POST /rules/method
+
+POST /rules/method
+Authorization: ${basic:user:password}
+
+HEAD /rules/other
+
+OPTIONS /rules/other
+
+TRACE /rules/other
+
+GET /paths/exact
+
+GET /paths/var/42
+
+GET /paths/end/secret
+
+GET /paths/end
+
+GET /paths/trail
+
+GET /paths/trail/
+
+GET /paths/Case
+
+GET /paths/case
+
+GET /paths/semi;jsessionid=abc
+
+GET /paths/a%2Fb
+
+GET /authz/open
+
+GET /authz/role
+Authorization: ${basic:user:password}
+
+GET /authz/authority
+Authorization: ${basic:user:password}
+
+GET /authz/authoritybare
+Authorization: ${basic:user:password}
+
+GET /authz/staff
+Authorization: ${basic:staff:staff}
+
+GET /authz/staff
+Authorization: ${basic:user:password}
+
+GET /authz/perm
+Authorization: ${basic:staff:staff}
+
+GET /authz/perm
+Authorization: ${basic:user:password}
+
+GET /authz/role
+Authorization: ${basic:admin:admin}
+
+GET /authz/role
+
+GET /authz/role
+Authorization: Basic
+
+GET /authz/role
+Authorization: Basic !!!
+
+GET /authz/role
+Authorization: basic dXNlcjpwYXNzd29yZA==
+
+GET /authz/role
+Authorization: Basic dXNlcjpwYXNzd29yZA==
+
+GET /authz/role
+Authorization: Basic dXNlcg==
+
+GET /authz/role
+Authorization: Bearer nope
+
+GET /hdr/x
+
+GET /hdr/set
+
+GET /hdr/cached
+
+GET /hdr/x
+X-Forwarded-Proto: https
+
+== csrfses
+GET /csrfses/csrf
+@ capture t=json:token
+
+POST /csrfses/need
+
+PUT /csrfses/need
+
+DELETE /csrfses/need
+
+PATCH /csrfses/need
+
+POST /csrfses/need
+X-CSRF-TOKEN: ${t}
+
+PUT /csrfses/need
+X-CSRF-TOKEN: ${t}
+
+DELETE /csrfses/need
+X-CSRF-TOKEN: ${t}
+
+PATCH /csrfses/need
+X-CSRF-TOKEN: ${t}
+
+POST /csrfses/ignore
+
+GET /csrfses/need
+==
+
+== csrfck
+GET /csrfck/csrf
+@ capture c=json:token
+
+POST /csrfck/need
+
+POST /csrfck/need
+X-XSRF-TOKEN: ${c}
+==
+
+== form
+GET /login/private
+
+GET /login/page
+
+GET /login/csrf
+@ capture f=json:token
+
+POST /login/go
+Content-Type: application/x-www-form-urlencoded
+> u=user&p=password&_csrf=${f}
+
+GET /login/private
+
+GET /login/home
+
+GET /login/csrf
+@ capture f2=json:token
+
+POST /login/out
+Content-Type: application/x-www-form-urlencoded
+> _csrf=${f2}
+
+GET /login/page?out
+==
+
+== badlogin
+GET /login/csrf
+@ capture f=json:token
+
+POST /login/go
+Content-Type: application/x-www-form-urlencoded
+> u=user&p=wrong&_csrf=${f}
+==
+
+GET /stateless/x
+Authorization: ${basic:user:password}
+
+GET /always/x
+
+GET /always/x
+Authorization: ${basic:user:password}
+
+OPTIONS /cors/x
+Origin: http://example.test
+Access-Control-Request-Method: GET
+
+GET /cors/x
+Origin: http://example.test
+
+OPTIONS /cors/x
+Origin: http://evil.test
+Access-Control-Request-Method: GET
+
+GET /missing
+
+GET /missing
+Authorization: ${basic:user:password}
+
+GET /error
+
+# Preflight against chains that do not call cors(). The source bean is
+# created when the /cors chain is built, so earlier chains have no
+# CorsFilter on Spring.
+OPTIONS /z/other
+Origin: http://evil.test
+Access-Control-Request-Method: GET
+
+OPTIONS /z/secret/x
+Origin: http://evil.test
+Access-Control-Request-Method: GET
+
+GET /z/other
+Origin: http://evil.test
+
+OPTIONS /missing
+Origin: http://evil.test
+Access-Control-Request-Method: GET

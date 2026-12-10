@@ -1,0 +1,14 @@
+# spring.security.user.* overridden in application-r3user.properties (propuser/proppass, role USER).
+
+GET /api/hello
+
+GET /api/hello
+Authorization: ${basic:propuser:proppass}
+
+GET /api/hello
+Authorization: ${basic:boot:bootpw}
+
+GET /admin/hello
+Authorization: ${basic:propuser:proppass}
+
+GET /public/hello

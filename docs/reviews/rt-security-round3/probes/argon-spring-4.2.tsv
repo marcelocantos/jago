@@ -1,0 +1,22 @@
+argon2d-yes	password	$argon2d$v=19$m=8,t=1,p=1$MDEyMzQ1Njc4OWFiY2RlZg$omVPZRp9+YSfkVMQBIGCaprRAaEYwuXjWtiM5kpbQNw	true
+argon2d-no	nope	$argon2d$v=19$m=8,t=1,p=1$MDEyMzQ1Njc4OWFiY2RlZg$omVPZRp9+YSfkVMQBIGCaprRAaEYwuXjWtiM5kpbQNw	false
+argon2id-yes	password	$argon2id$v=19$m=8,t=1,p=1$MDEyMzQ1Njc4OWFiY2RlZg$dxM42BlXPGcRaznheIro4EsOsM+d+7/i5tdGzz5GT8c	true
+argon2id-no	nope	$argon2id$v=19$m=8,t=1,p=1$MDEyMzQ1Njc4OWFiY2RlZg$dxM42BlXPGcRaznheIro4EsOsM+d+7/i5tdGzz5GT8c	false
+noop-yes	password	password	true
+noop-no	password	other	false
+md5-yes	password	{vRihO7+BrrrpfpYdvdJfb/PMmhFeroP5/GfpVHUpR+M=}374b2f52cb0998efeede504a5f51c08d	true
+md5-no	other	{vRihO7+BrrrpfpYdvdJfb/PMmhFeroP5/GfpVHUpR+M=}374b2f52cb0998efeede504a5f51c08d	false
+sha256-yes	pässwörd	{c7WOlpSXbUb9X140UxtNjnnudhDCSAOgNgHdPPxUPtU=}272bf5b9914e541809b4f7805b95da92f45cd6bd3f4d1d71a23d5c2332c61ef4	true
+sha256-no	password	{c7WOlpSXbUb9X140UxtNjnnudhDCSAOgNgHdPPxUPtU=}272bf5b9914e541809b4f7805b95da92f45cd6bd3f4d1d71a23d5c2332c61ef4	false
+bcrypt4-yes	password	$2a$04$lcl6CAtsv/9j8J0gCrQf9e5FPlY13FFMgIAwjDvMV08cpM1F1vxze	true
+bcrypt4-no	other	$2a$04$lcl6CAtsv/9j8J0gCrQf9e5FPlY13FFMgIAwjDvMV08cpM1F1vxze	false
+delegating-noop	password	{noop}password	true
+delegating-no	other	{noop}password	false
+noop-seed			false
+noop-seed-no		x	false
+noop-seed	a	a	true
+noop-seed-no	a	ax	false
+noop-seed	seed-17-é	seed-17-é	true
+noop-seed-no	seed-17-é	seed-17-éx	false
+noop-seed	seed-9001-😀	seed-9001-😀	true
+noop-seed-no	seed-9001-😀	seed-9001-😀x	false

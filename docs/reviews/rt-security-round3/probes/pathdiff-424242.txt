@@ -1,0 +1,23 @@
+=== RUN   TestPathPatternDifferential
+--- FAIL: TestPathPatternDifferential (0.00s)
+panic: invalid argument to IntN [recovered, repanicked]
+
+goroutine 19 [running]:
+testing.tRunner.func1.2({0x1058dc2c8, 0x1057cc770})
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2125 +0x1a0
+testing.tRunner.func1()
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2128 +0x2c8
+panic({0x1058dc2c8?, 0x1057cc770?})
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/panic.go:859 +0x120
+math/rand/v2.(*Rand).IntN(...)
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/math/rand/v2/rand.go:196
+github.com/marcelocantos/jago/rt/security_test.generatePathPairs(0x67932, 0x5dc)
+	/Volumes/Storage/worktrees/jago-review-sec3/rt/security/pathdiff_test.go:367 +0x1218
+github.com/marcelocantos/jago/rt/security_test.TestPathPatternDifferential(0x65b607486248)
+	/Volumes/Storage/worktrees/jago-review-sec3/rt/security/pathdiff_test.go:56 +0xf8
+testing.tRunner(0x65b607486248, 0x10598ea88)
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2195 +0xc4
+created by testing.(*T).Run in goroutine 1
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2260 +0x3b8
+FAIL	github.com/marcelocantos/jago/rt/security	0.833s
+FAIL

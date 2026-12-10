@@ -1,0 +1,8 @@
+=== RUN   TestRound3UserProperty
+=== RUN   TestRound3UserProperty/3.5
+=== RUN   TestRound3UserProperty/4.2
+--- PASS: TestRound3UserProperty (0.65s)
+    --- PASS: TestRound3UserProperty/3.5 (0.18s)
+    --- PASS: TestRound3UserProperty/4.2 (0.47s)
+PASS
+ok  	r3harness/app	1.021s

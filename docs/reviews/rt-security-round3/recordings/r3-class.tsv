@@ -1,0 +1,80 @@
+boot	kind	method	path	status_s	status_g	note
+3.5	OTHER	GET	/z/other	200	200	only-go=Vary only-spring=
+3.5	OTHER	GET	/z/secret/x	401	401	only-go=Vary only-spring=
+3.5	OTHER	GET	/z/secret/x	200	200	only-go=Vary only-spring=
+3.5	OTHER	GET	/rules/other	200	200	only-go=Vary only-spring=
+3.5	OTHER	GET	/rules/admin/x	401	401	only-go=Vary only-spring=
+3.5	OTHER	GET	/rules/late	200	200	only-go=Vary only-spring=
+3.5	OTHER	GET	/rules/method	200	200	only-go=Vary only-spring=
+3.5	OTHER	POST	/rules/method	401	401	only-go=Vary only-spring=
+3.5	OTHER	POST	/rules/method	200	200	only-go=Vary only-spring=
+3.5	OTHER	HEAD	/rules/other	200	200	only-go=Vary only-spring=
+3.5	OTHER	OPTIONS	/rules/other	200	200	only-go=Vary only-spring=
+3.5	OTHER	GET	/paths/exact	200	200	only-go=Vary only-spring=
+3.5	OTHER	GET	/paths/var/42	200	200	only-go=Vary only-spring=
+3.5	OTHER	GET	/paths/end/secret	403	403	only-go=Vary only-spring=
+3.5	OTHER	GET	/paths/end	403	403	only-go=Vary only-spring=
+3.5	OTHER	GET	/paths/trail	200	200	only-go=Vary only-spring=
+3.5	OTHER	GET	/paths/trail/	403	403	only-go=Vary only-spring=
+3.5	OTHER	GET	/paths/Case	200	200	only-go=Vary only-spring=
+3.5	OTHER	GET	/paths/case	200	200	only-go=Vary only-spring=
+3.5	OTHER	GET	/authz/open	200	200	only-go=Vary only-spring=
+3.5	OTHER	GET	/authz/role	200	200	only-go=Vary only-spring=
+3.5	OTHER	GET	/authz/authority	200	200	only-go=Vary only-spring=
+3.5	OTHER	GET	/authz/authoritybare	403	403	only-go=Vary only-spring=
+3.5	OTHER	GET	/authz/staff	200	200	only-go=Vary only-spring=
+3.5	OTHER	GET	/authz/staff	403	403	only-go=Vary only-spring=
+3.5	OTHER	GET	/authz/perm	200	200	only-go=Vary only-spring=
+3.5	OTHER	GET	/authz/perm	403	403	only-go=Vary only-spring=
+3.5	OTHER	GET	/authz/role	200	200	only-go=Vary only-spring=
+3.5	OTHER	GET	/authz/role	401	401	only-go=Vary only-spring=
+3.5	OTHER	GET	/authz/role	401	401	only-go=Vary only-spring=
+3.5	OTHER	GET	/authz/role	401	401	only-go=Vary only-spring=
+3.5	OTHER	GET	/authz/role	200	200	only-go=Vary only-spring=
+3.5	OTHER	GET	/authz/role	200	200	only-go=Vary only-spring=
+3.5	OTHER	GET	/authz/role	401	401	only-go=Vary only-spring=
+3.5	OTHER	GET	/authz/role	401	401	only-go=Vary only-spring=
+3.5	OTHER	GET	/hdr/x	200	200	only-go=Vary only-spring=
+3.5	OTHER	GET	/hdr/set	200	200	only-go=Vary only-spring=
+3.5	OTHER	GET	/hdr/cached	200	200	only-go=Vary only-spring=
+3.5	OTHER	GET	/hdr/x	200	200	only-go=Vary only-spring=
+3.5	OTHER	GET	/csrfses/csrf	200	200	only-go=Vary only-spring=
+3.5	OTHER	POST	/csrfses/need	403	403	only-go=Vary only-spring=
+3.5	OTHER	PUT	/csrfses/need	403	403	only-go=Vary only-spring=
+3.5	OTHER	DELETE	/csrfses/need	403	403	only-go=Vary only-spring=
+3.5	OTHER	PATCH	/csrfses/need	403	403	only-go=Vary only-spring=
+3.5	OTHER	POST	/csrfses/need	200	200	only-go=Vary only-spring=
+3.5	OTHER	PUT	/csrfses/need	200	200	only-go=Vary only-spring=
+3.5	OTHER	DELETE	/csrfses/need	200	200	only-go=Vary only-spring=
+3.5	OTHER	PATCH	/csrfses/need	200	200	only-go=Vary only-spring=
+3.5	OTHER	POST	/csrfses/ignore	200	200	only-go=Vary only-spring=
+3.5	OTHER	GET	/csrfses/need	200	200	only-go=Vary only-spring=
+3.5	OTHER	GET	/csrfck/csrf	200	200	only-go=Vary only-spring=
+3.5	OTHER	POST	/csrfck/need	403	403	only-go=Vary only-spring=
+3.5	OTHER	POST	/csrfck/need	200	200	only-go=Vary only-spring=
+3.5	OTHER	GET	/login/private	302	302	only-go=Vary only-spring=
+3.5	OTHER	GET	/login/page	200	200	only-go=Vary only-spring=
+3.5	OTHER	GET	/login/csrf	200	200	only-go=Vary only-spring=
+3.5	OTHER	POST	/login/go	302	302	only-go=Vary only-spring=
+3.5	OTHER	GET	/login/private	200	200	only-go=Vary only-spring=
+3.5	OTHER	GET	/login/home	200	200	only-go=Vary only-spring=
+3.5	OTHER	GET	/login/csrf	200	200	only-go=Vary only-spring=
+3.5	OTHER	POST	/login/out	302	302	only-go=Vary only-spring=
+3.5	OTHER	GET	/login/page?out	200	200	only-go=Vary only-spring=
+3.5	OTHER	GET	/login/csrf	200	200	only-go=Vary only-spring=
+3.5	OTHER	POST	/login/go	302	302	only-go=Vary only-spring=
+3.5	OTHER	GET	/stateless/x	200	200	only-go=Vary only-spring=
+3.5	OTHER	GET	/always/x	200	200	only-go=Vary only-spring=
+3.5	OTHER	GET	/always/x	200	200	only-go=Vary only-spring=
+3.5	OTHER	GET	/error	500	200	only-go= only-spring= body
+3.5	OTHER	OPTIONS	/z/secret/x	403	403	only-go= only-spring=Www-Authenticate
+3.5	OTHER	GET	/z/other	200	200	only-go=Vary only-spring=
+4.0	OTHER	GET	/error	500	200	only-go= only-spring= body
+4.0	OTHER	OPTIONS	/z/other	200	200	only-go= only-spring=Allow
+4.0	ADMITS	OPTIONS	/z/secret/x	401	200	only-go= only-spring=Content-Type,Www-Authenticate body
+4.1	OTHER	GET	/error	500	200	only-go= only-spring= body
+4.1	OTHER	OPTIONS	/z/other	200	200	only-go= only-spring=Allow
+4.1	ADMITS	OPTIONS	/z/secret/x	401	200	only-go= only-spring=Content-Type,Www-Authenticate body
+4.2	OTHER	GET	/error	500	200	only-go= only-spring= body
+4.2	OTHER	OPTIONS	/z/other	200	200	only-go= only-spring=Allow
+4.2	ADMITS	OPTIONS	/z/secret/x	401	200	only-go= only-spring=Content-Type,Www-Authenticate body

@@ -1,0 +1,22 @@
+argon2d-yes	panic: java.lang.UnsupportedOperationException: rt/security: Argon2 type argon2d is not implemented	true
+argon2d-no	panic: java.lang.UnsupportedOperationException: rt/security: Argon2 type argon2d is not implemented	false
+argon2id-yes	true	true
+argon2id-no	false	false
+noop-yes	true	true
+noop-no	false	false
+md5-yes	true	true
+md5-no	false	false
+sha256-yes	true	true
+sha256-no	false	false
+bcrypt4-yes	true	true
+bcrypt4-no	false	false
+delegating-noop	true	true
+delegating-no	false	false
+noop-seed	false	false
+noop-seed-no	false	false
+noop-seed	true	true
+noop-seed-no	false	false
+noop-seed	true	true
+noop-seed-no	false	false
+noop-seed	true	true
+noop-seed-no	false	false

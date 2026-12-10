@@ -51,6 +51,9 @@ type Options struct {
 	// NoCheck skips stage 6 (compiling the output). Tests that only
 	// compare output use it; jago build never does.
 	NoCheck bool
+	// WiringOnly stops after stage 3 and returns the wiring plan
+	// (jago wiringcheck).
+	WiringOnly bool
 }
 
 // Result is what a build produced.
@@ -63,6 +66,10 @@ type Result struct {
 	Dir, Digest, Binary string
 	// Output is the set of files (also when not written).
 	Output *gen.Output
+	// Wiring is the guarded wiring of the converted operations, and
+	// Conditions the build-time answers of each reference
+	// configuration's custom conditions.
+	Wiring *gen.WiringPlan
 }
 
 // QuestionsError stops a build at open decision points; no Go is
@@ -284,6 +291,7 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 	// that guard the wiring. Each is an assertion, pre-filled with what
 	// the witness observed under every reference configuration.
 	asserted := map[string]bool{}
+	assertedKeys := map[string][]string{}
 	for _, o := range wplan.Opaque {
 		observed := map[string]any{}
 		for _, r := range a.refs {
@@ -314,6 +322,21 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 			continue
 		}
 		asserted[o.Class] = v
+		// The keys the condition reads, with the values for which the
+		// assertion holds: the binary refuses any other value
+		// (DECISIONS.md G15).
+		if keys, ok := d.Answer["keys"].(map[string]any); ok {
+			for k, vs := range keys {
+				switch x := vs.(type) {
+				case []any:
+					for _, y := range x {
+						assertedKeys[k] = append(assertedKeys[k], fmt.Sprint(y))
+					}
+				default:
+					assertedKeys[k] = append(assertedKeys[k], fmt.Sprint(x))
+				}
+			}
+		}
 	}
 	// Keys the decisions file constrains, and a single point.
 	constrained := map[string][]string{}
@@ -337,6 +360,11 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 			single, _ = d.Answer["config"].(string)
 			d := d
 			st.Resolver.Honoured = append(st.Resolver.Honoured, &d)
+		}
+	}
+	for k, vs := range assertedKeys {
+		if _, ok := constrained[k]; !ok {
+			constrained[k] = vs
 		}
 	}
 	st.finishPlan()
@@ -391,6 +419,10 @@ func (st *State) convert(a *convertArgs) (*Result, error) {
 				singlePoint.Unset[k] = true
 			}
 		}
+	}
+
+	if a.opt.WiringOnly {
+		return &Result{State: st, Region: region, Wiring: wplan}, nil
 	}
 
 	// Stage 4: translate exactly the closure of the converted
@@ -1004,3 +1036,12 @@ func loadJSONDump(raw json.RawMessage, work string) (*jsonwitness.Dump, error) {
 
 var _ = bytes.Equal
 var _ = security.UseVersion
+
+// WitnessConditions answers every custom condition the universe names
+// from a witness boot (Spring's condition report, else whether the
+// source's bean was registered), honouring the decisions file's
+// condition assertions: what jago wiringcheck evaluates the wiring
+// with when it has no binary.
+func WitnessConditions(u *spring.Universe, f *witness.Facts, st *State) map[string]wiring.CustomCondition {
+	return wildcard(u, witnessAnswer(f, assertedFrom(st)))
+}

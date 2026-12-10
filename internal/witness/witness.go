@@ -65,6 +65,9 @@ type Facts struct {
 	// another jar.
 	JarSHA256 string `json:"jar_sha256"`
 	Config    string `json:"config"`
+	// Args are the application arguments of the boot, so that the same
+	// configuration can be rebuilt (jago wiringcheck).
+	Args []string `json:"args"`
 }
 
 // Bean is one registered bean definition.
@@ -193,7 +196,7 @@ func Boot(ctx context.Context, args *Args) (*Facts, error) {
 		return nil, fmt.Errorf("witness: %w", err)
 	}
 	sort.Strings(f.Exclusions)
-	f.JarSHA256, f.Config = sum, args.Config
+	f.JarSHA256, f.Config, f.Args = sum, args.Config, args.AppArgs
 	return f, nil
 }
 

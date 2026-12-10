@@ -1,0 +1,119 @@
+[
+  {
+    "facts": "/Volumes/Storage/worktrees/jago-gen-petclinic/t8/reference.json",
+    "args": [
+      "--spring.profiles.active=postgres,jdbc",
+      "--petclinic.security.enable=true",
+      "--spring.docker.compose.enabled=false",
+      "--spring.sql.init.mode=never"
+    ],
+    "candidates": 33,
+    "go_registered": 23,
+    "spring_registered": 23,
+    "only_go": null,
+    "only_spring": null,
+    "equal": true,
+    "go_side": "in-process evaluation (the binary's code path; conditions answered by the witness)"
+  },
+  {
+    "facts": "/Volumes/Storage/worktrees/jago-gen-petclinic/t8/virtual-threads.json",
+    "args": [
+      "--spring.profiles.active=postgres,jdbc",
+      "--petclinic.security.enable=true",
+      "--spring.docker.compose.enabled=false",
+      "--spring.sql.init.mode=never",
+      "--spring.threads.virtual.enabled=true"
+    ],
+    "candidates": 33,
+    "go_registered": 23,
+    "spring_registered": 23,
+    "only_go": null,
+    "only_spring": null,
+    "equal": true,
+    "go_side": "in-process evaluation (the binary's code path; conditions answered by the witness)"
+  },
+  {
+    "facts": "/Volumes/Storage/worktrees/jago-gen-petclinic/t8/open-in-view.json",
+    "args": [
+      "--spring.profiles.active=postgres,jdbc",
+      "--petclinic.security.enable=true",
+      "--spring.docker.compose.enabled=false",
+      "--spring.sql.init.mode=never",
+      "--spring.jpa.open-in-view=false"
+    ],
+    "candidates": 33,
+    "go_registered": 23,
+    "spring_registered": 23,
+    "only_go": null,
+    "only_spring": null,
+    "equal": true,
+    "go_side": "in-process evaluation (the binary's code path; conditions answered by the witness)"
+  },
+  {
+    "facts": "/Volumes/Storage/worktrees/jago-gen-petclinic/t8/logging-warn.json",
+    "args": [
+      "--spring.profiles.active=postgres,jdbc",
+      "--petclinic.security.enable=true",
+      "--spring.docker.compose.enabled=false",
+      "--spring.sql.init.mode=never",
+      "--logging.level.root=WARN"
+    ],
+    "candidates": 33,
+    "go_registered": 23,
+    "spring_registered": 23,
+    "only_go": null,
+    "only_spring": null,
+    "equal": true,
+    "go_side": "in-process evaluation (the binary's code path; conditions answered by the witness)"
+  },
+  {
+    "facts": "/Volumes/Storage/worktrees/jago-gen-petclinic/t8/management-port.json",
+    "args": [
+      "--spring.profiles.active=postgres,jdbc",
+      "--petclinic.security.enable=true",
+      "--spring.docker.compose.enabled=false",
+      "--spring.sql.init.mode=never",
+      "--management.server.port=0"
+    ],
+    "candidates": 33,
+    "go_registered": 23,
+    "spring_registered": 23,
+    "only_go": null,
+    "only_spring": null,
+    "equal": true,
+    "go_side": "in-process evaluation (the binary's code path; conditions answered by the witness)"
+  },
+  {
+    "facts": "/Volumes/Storage/worktrees/jago-gen-petclinic/t8/cache-simple.json",
+    "args": [
+      "--spring.profiles.active=postgres,jdbc",
+      "--petclinic.security.enable=true",
+      "--spring.docker.compose.enabled=false",
+      "--spring.sql.init.mode=never",
+      "--spring.cache.type=simple"
+    ],
+    "candidates": 33,
+    "go_registered": 23,
+    "spring_registered": 23,
+    "only_go": null,
+    "only_spring": null,
+    "equal": true,
+    "go_side": "in-process evaluation (the binary's code path; conditions answered by the witness)"
+  },
+  {
+    "facts": "/Volumes/Storage/worktrees/jago-gen-petclinic/t8/security-disabled.json",
+    "args": [
+      "--spring.profiles.active=postgres,jdbc",
+      "--petclinic.security.enable=false",
+      "--spring.docker.compose.enabled=false",
+      "--spring.sql.init.mode=never"
+    ],
+    "candidates": 33,
+    "go_registered": 22,
+    "spring_registered": 22,
+    "only_go": null,
+    "only_spring": null,
+    "equal": true,
+    "go_side": "in-process evaluation (the binary's code path; conditions answered by the witness)"
+  }
+]

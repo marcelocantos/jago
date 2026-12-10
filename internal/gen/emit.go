@@ -535,14 +535,14 @@ func jagoRun(args []string) (status int) {
 	if err != nil {
 		return jagoRefuse("%%v", err)
 	}
+	if err := jagoCheckRegion(env, traces); err != nil {
+		return jagoRefuse("%%v", err)
+	}
 	if printBeans {
 		for _, n := range ctx.Registered() {
 			fmt.Println(n)
 		}
 		return 0
-	}
-	if err := jagoCheckRegion(env, traces); err != nil {
-		return jagoRefuse("%%v", err)
 	}
 	if err := jagolog.Configure(&jagolog.Config{Levels: jagoLogLevels(env), Application: jagoGet(env, "spring.application.name")}); err != nil {
 		return jagoRefuse("%%v", err)

@@ -1,0 +1,32 @@
+// Copyright 2026 Marcelo Cantos
+// SPDX-License-Identifier: Apache-2.0
+//
+// The class path of internal/gen's model probes: the jars whose types
+// packs/models/spring-core.yaml, unconsumed.yaml and slf4j.yaml name, at
+// the versions the model files were read from. Only printClasspath is
+// used: the probe sources are compiled by jago's front end.
+plugins { id 'java' }
+
+repositories { mavenCentral() }
+
+dependencies {
+    implementation platform('org.springframework.boot:spring-boot-dependencies:4.0.2')
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'jakarta.persistence:jakarta.persistence-api:3.2.0'
+    implementation 'org.mapstruct:mapstruct:1.6.3'
+    implementation 'org.projectlombok:lombok:1.18.40'
+    implementation 'io.swagger.core.v3:swagger-annotations:3.0.0'
+}
+
+if (project.hasProperty('probeBuildDir')) {
+    layout.buildDirectory = file(project.property('probeBuildDir'))
+}
+
+tasks.register('printClasspath') {
+    def cp = sourceSets.main.compileClasspath
+    def out = layout.buildDirectory.file('classpath.txt')
+    outputs.file(out)
+    doLast {
+        out.get().asFile.text = cp.files.collect { it.absolutePath }.join('\n') + '\n'
+    }
+}

@@ -200,6 +200,11 @@ func (w *jagoWeb) advice(d *web.MVCDump) ([]*web.Advice, error) {
 			// are proxied.
 			continue
 		}
+		// An advice method whose return value Spring would resolve as a
+		// view (a String without @ResponseBody) is not implemented.
+		if err := a.ReturnRefusal(); err != nil {
+			return nil, fmt.Errorf("advice %s: %w", a.Class, err)
+		}
 		hs, err := w.handlerList(d, a.Handlers)
 		if err != nil {
 			return nil, fmt.Errorf("advice %s: %w", a.Class, err)
@@ -220,6 +225,9 @@ func (w *jagoWeb) register(app *web.App, d *web.MVCDump) error {
 	for class, hs := range d.Controllers {
 		types := d.ControllerTypes[class]
 		ctrl := &web.Controller{Class: class, Assignable: types.Assignable, Annotations: types.Annotations}
+		if err := d.ControllerReturnRefusal(class); err != nil && w.controllerConverted(d, class) {
+			return fmt.Errorf("controller %s: %w", class, err)
+		}
 		if list, err := w.handlerList(d, hs); err == nil {
 			ctrl.Handlers = list
 		} else if w.controllerConverted(d, class) {
@@ -240,6 +248,9 @@ func (w *jagoWeb) register(app *web.App, d *web.MVCDump) error {
 			}
 		}
 		if w.methods[jagoKey(r.Method)] != nil {
+			if err := r.ReturnRefusal(d); err != nil {
+				return err
+			}
 			handler, err := w.handler(r)
 			if err != nil {
 				return fmt.Errorf("%s: %w", r.Method, err)

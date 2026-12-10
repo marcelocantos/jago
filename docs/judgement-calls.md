@@ -2080,8 +2080,9 @@ passed by generated wiring (loud when relied on, not support). The
 position of the ignoring matchers' chains in Spring's proxy is read
 from bytecode on two lines, not recorded through the witness. By-hand
 wiring is not guarded by the lookup table. The two full encoder
-differentials had not finished when this was written; their result is
-in `docs/roles.md`.
+differentials finished after this was written, on all four lines:
+30,089 pairs per line, 30,087 the same and 2 throwing the same
+exception class with another message.
 
 **Reversal cost.** Low for the lookup table and the name fix. The
 required chains are an API decision other code now depends on:

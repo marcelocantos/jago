@@ -97,7 +97,7 @@ func (a *pilotApp) handle(th *java.Thread, request security.HttpServletRequest, 
 			case "3.5":
 				body = fmt.Sprintf(`{"type":%q,"title":%q,"status":500,"detail":%q,"instance":%q,"timestamp":"%s","schemaValidationErrors":[]}`,
 					url, title, detail, request.GetRequestURI(), stamp)
-			case "4.0":
+			case "4.0", "4.1":
 				body = fmt.Sprintf(`{"detail":%q,"instance":%q,"status":500,"title":%q,"type":%q,"timestamp":"%s","schemaValidationErrors":[]}`,
 					detail, request.GetRequestURI(), title, url, stamp)
 			default:

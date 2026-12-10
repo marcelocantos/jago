@@ -215,8 +215,8 @@ cases:
             - {name: before, at: before-commit, sql: "SELECT count(*) FROM transfers"}
             - {name: after, at: after-end, table: transfers, sql: "SELECT …"}
           fail: {commit: drop-before-commit}      # or drop-commit-ack, stubDown: risk, brokerDown: true
-                                                  # stubDown and brokerDown take downAfter: 45s (down until
-                                                  # 45s after the answer; required for brokerDown, longer
+                                                  # stubDown and brokerDown take downAfter: 180s (down until
+                                                  # 180s after the answer; required for brokerDown, longer
                                                   # than the service's delivery timeout) and downFor (from
                                                   # the request's start)
       - request: {name: read-back, method: GET, path: "/transfers/${transferId}"}

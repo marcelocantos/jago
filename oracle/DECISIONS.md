@@ -456,9 +456,9 @@ before its answer, so a producer's record is created before the outage's
 end minus `downAfter`; with `downAfter` longer than the service's own
 delivery timeout it expires before the broker returns, however long the
 request took. `brokerDown` without `downAfter` is refused when the suite
-loads, with the reason. The ledger's `broker-down` uses `downAfter: 45s`
-against a 30s delivery timeout (a send that waits on metadata gives up
-after `max.block.ms`, 30s, also before the answer). The alternative the
+loads, with the reason. The ledger's `broker-down` uses `downAfter: 180s`
+against a 120s delivery timeout (a send that waits on metadata gives up
+after `max.block.ms`, 120s, also before the answer). The alternative the
 review offered, failing the send on the request thread, would change the
 fixture's behaviour (the event would no longer be after commit and
 fire-and-forget) to suit the oracle; the outage timing is the oracle's
@@ -511,7 +511,16 @@ timeout):
   (60s, now 300s) and pgjdbc's connection timeout (10s by default, now
   120s; the fixture now logs the cause of a store failure it maps to
   503). No case relies on any of them expiring except `broker-down`,
-  which outlasts the delivery timeout by 15s after the answer.
+  which outlasts the delivery timeout by 60s after the answer.
+- The first full gate series (cv job 1527, load average about 400) then
+  found the rest of the fixture's deadlines too short as well: a request
+  ran past the oracle's 120s request bound while the producer lost its
+  broker connection, and a risk call failed. The rule now: every deadline
+  in the fixture and the suite is several times the worst latency seen
+  on 10 December (JVM start 270s, one request over 120s): producer
+  request 60s, delivery and `max.block.ms` 120s, risk connect 60s and
+  read 300s, the oracle's request bound 600s, `settleMax` 600s,
+  `messagesMax` 300s. The risk client logs the cause of a failure.
 - Bounds that expire under load make a run an error, never a pass, but a
   gate that errors under load is no gate. The fixture's stands now allow
   600s to start and 60s to stop, and the suite 120s per request,
@@ -519,7 +528,7 @@ timeout):
   with the load average between 160 and 300: a JVM took up to 173s to
   start, a GET five seconds, and a case of the self-test up to 230s.
 
-**Cost.** `broker-down` takes 45 seconds longer, plus the request.
+**Cost.** `broker-down` takes three minutes longer, plus the request.
 Suites that used `brokerDown` with `downFor` alone must add `downAfter`
 (none outside `oracle/` did).
 

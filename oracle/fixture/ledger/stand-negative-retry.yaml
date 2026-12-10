@@ -1,9 +1,9 @@
 # Copyright 2026 Marcelo Cantos
 # SPDX-License-Identifier: Apache-2.0
 #
-# Negative control (D21): the producer keeps an event for three minutes
-# (delivery.timeout.ms=180000), so it outlives the outage of broker-down
-# (45s after the answer) and is delivered when the broker returns. Must be reported on broker-down's
+# Negative control (D21): the producer keeps an event for ten minutes
+# (delivery.timeout.ms=600000), so it outlives the outage of broker-down
+# (180s after the answer) and is delivered when the broker returns. Must be reported on broker-down's
 # message channel.
 name: ledger-jvm-retry
 command:
@@ -18,7 +18,7 @@ command:
   - --spring.datasource.password=${DB_PASSWORD}
   - --spring.kafka.bootstrap-servers=${KAFKA_BOOTSTRAP}
   - --ledger.risk-url=${STUB_RISK_URL}
-  - --spring.kafka.producer.properties.delivery.timeout.ms=180000
+  - --spring.kafka.producer.properties.delivery.timeout.ms=600000
 ready:
   http: /
   timeout: 600s

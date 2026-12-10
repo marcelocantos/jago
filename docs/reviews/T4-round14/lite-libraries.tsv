@@ -1,0 +1,12 @@
+jar	non-framework classes	loaded	ran	ran outside frameworks/JDK	constructed	methods entered	registered beans	first-party typed edges	resource class literals
+activation-1.1.1.jar	11	0	0	0	0	0		0	0
+checker-qual-3.33.0.jar	358	0	0	0	0	0		0	0
+ezmorph-1.0.6.jar	46	0	0	0	0	0		0	0
+javax.mail-1.6.2.jar	200	4	0	0	0	0		0	0
+jaxb-impl-2.1.jar	629	0	0	0	0	0		0	0
+jboss-logging-3.3.2.Final.jar	45	14	12	12	9	49		0	0
+json-lib-2.4-jdk15.jar	98	0	0	0	0	0		0	0
+mxparser-1.2.1.jar	1	0	0	0	0	0		0	0
+protobuf-java-3.11.4.jar	666	0	0	0	0	0		0	0
+tomcat-embed-core-9.0.19.jar	67	372	210	5	181	1451	multipartConfigElement=javax.servlet.MultipartConfigElement (org.springframework.boot.autoconfigure.web.servlet.MultipartAutoConfiguration.multipartConfigElement)	0	0
+tomcat-embed-el-9.0.19.jar	105	18	8	1	6	29		0	0

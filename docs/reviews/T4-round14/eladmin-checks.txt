@@ -1,0 +1,8 @@
+eladmin rows old/current, lost, added 323912 323955 0 43
+eladmin classes/module {'BOOT-INF/classes': 227, 'eladmin-common-2.9.jar': 84, 'eladmin-logging-2.9.jar': 15, 'eladmin-tools-2.9.jar': 34, 'eladmin-generator-2.9.jar': 15} missing kept {}
+eladmin missing ASM {'type': 0, 'element': 0, 'enum': 0}
+eladmin boot observations 1706 module classes observed and absent set()
+jdeps 1439 edges 319 types
+classes 375 instructions Counter({'jdk': 7213, 'seam': 1138}) framework bootstrap sites 3
+distinct direct members {'seam': 456, 'jdk': 511}
+distinct status Counter({('seam', 'open'): 375, ('jdk', 'pack'): 300, ('jdk', 'open'): 211, ('seam', 'pack'): 81})

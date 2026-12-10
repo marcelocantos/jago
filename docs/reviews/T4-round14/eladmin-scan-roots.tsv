@@ -1,0 +1,18 @@
+scanner	package	first-party archived classes	absent	names
+org.springframework.boot.jackson.JsonMixinModule$JsonMixinComponentScanner	vip.eladmin	375	0	-
+org.springframework.context.annotation.ClassPathBeanDefinitionScanner	springfox.documentation.oas.mappers	0	0	-
+org.springframework.context.annotation.ClassPathBeanDefinitionScanner	springfox.documentation.oas.web	0	0	-
+org.springframework.context.annotation.ClassPathBeanDefinitionScanner	springfox.documentation.schema	0	0	-
+org.springframework.context.annotation.ClassPathBeanDefinitionScanner	springfox.documentation.spring.web.paths	0	0	-
+org.springframework.context.annotation.ClassPathBeanDefinitionScanner	springfox.documentation.spring.web.plugins	0	0	-
+org.springframework.context.annotation.ClassPathBeanDefinitionScanner	springfox.documentation.spring.web.readers.operation	0	0	-
+org.springframework.context.annotation.ClassPathBeanDefinitionScanner	springfox.documentation.spring.web.readers.parameter	0	0	-
+org.springframework.context.annotation.ClassPathBeanDefinitionScanner	springfox.documentation.spring.web.scanners	0	0	-
+org.springframework.context.annotation.ClassPathBeanDefinitionScanner	springfox.documentation.swagger.readers	0	0	-
+org.springframework.context.annotation.ClassPathBeanDefinitionScanner	springfox.documentation.swagger.schema	0	0	-
+org.springframework.context.annotation.ClassPathBeanDefinitionScanner	springfox.documentation.swagger.web	0	0	-
+org.springframework.context.annotation.ClassPathBeanDefinitionScanner	springfox.documentation.swagger2.mappers	0	0	-
+org.springframework.context.annotation.ClassPathBeanDefinitionScanner	springfox.documentation.swagger2.web	0	0	-
+org.springframework.context.annotation.ClassPathBeanDefinitionScanner	vip.eladmin	375	0	-
+org.springframework.context.annotation.ClassPathScanningCandidateComponentProvider	vip.eladmin	375	0	-
+org.springframework.data.repository.config.RepositoryComponentProvider	vip.eladmin	375	0	-

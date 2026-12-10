@@ -1,0 +1,25 @@
+PetClinic 121 81 40 missing frozen edges [] extra [] missing seam [] extra seam ['jakarta.persistence.CascadeType', 'jakarta.persistence.FetchType', 'jakarta.persistence.GenerationType'] JDK in seam []
+rest rows old/current, lost, added 5833 5854 0 21
+REST explicit references 2268 missing 0 {}
+REST role org/springframework/samples/petclinic/PetClinicApplication definition-phase ['org/springframework/boot/autoconfigure/EnableAutoConfiguration', 'org/springframework/context/annotation/ComponentScan', 'org/springframework/context/annotation/Configuration', 'org/springframework/context/annotation/Import']
+REST role org/springframework/samples/petclinic/config/SwaggerConfig definition-phase ['org/springframework/context/annotation/Bean', 'org/springframework/context/annotation/Configuration']
+REST role org/springframework/samples/petclinic/rest/advice/ExceptionControllerAdvice runtime-extension ['org/springframework/web/bind/annotation/ControllerAdvice']
+REST role org/springframework/samples/petclinic/security/BasicAuthenticationConfig definition-phase ['org/springframework/context/annotation/Bean', 'org/springframework/context/annotation/Conditional', 'org/springframework/context/annotation/Configuration', 'org/springframework/context/annotation/Import']
+REST role org/springframework/samples/petclinic/security/DisableSecurityConfig definition-phase ['org/springframework/context/annotation/Bean', 'org/springframework/context/annotation/Conditional', 'org/springframework/context/annotation/Configuration']
+mall rows old/current, lost, added 147265 147295 0 30
+mall classes/module {'mall-mbg-1.0-SNAPSHOT.jar': 458, 'BOOT-INF/classes': 157, 'mall-common-1.0-SNAPSHOT.jar': 15, 'mall-security-1.0-SNAPSHOT.jar': 14} missing kept {}
+mall missing ASM {'type': 0, 'element': 0, 'enum': 0}
+mall boot observations 1929 module classes observed and absent set()
+jdeps 777 edges 166 types
+classes 644 instructions Counter({'jdk': 4715, 'seam': 311}) framework bootstrap sites 2
+distinct direct members {'seam': 201, 'jdk': 103}
+distinct status Counter({('seam', 'open'): 135, ('jdk', 'pack'): 73, ('seam', 'pack'): 66, ('jdk', 'open'): 30})
+
+lite rows old/current, lost, added 143367 143429 0 62
+lite classes/module {'BOOT-INF/classes': 1, 'litemall-admin-api-0.1.0.jar': 55, 'litemall-core-0.1.0.jar': 61, 'litemall-db-0.1.0.jar': 428, 'litemall-wx-api-0.1.0.jar': 44} missing kept {}
+lite missing ASM {'type': 0, 'element': 0, 'enum': 0}
+lite boot observations 1174 module classes observed and absent set()
+jdeps 955 edges 143 types
+classes 589 instructions Counter({'jdk': 14621, 'seam': 602}) framework bootstrap sites 0
+distinct direct members {'jdk': 286, 'seam': 152}
+distinct status Counter({('jdk', 'pack'): 162, ('seam', 'open'): 133, ('jdk', 'open'): 124, ('seam', 'pack'): 19})

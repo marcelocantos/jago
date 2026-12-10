@@ -1,0 +1,11 @@
+class	live observation	detail	reported kinds
+org.linlinjava.litemall.admin.job.CouponJob	scheduled	checkCouponExpired	annotated-callback
+org.linlinjava.litemall.admin.job.DbJob	scheduled	backup	annotated-callback
+org.linlinjava.litemall.admin.job.OrderJob	scheduled	checkOrderComment	annotated-callback
+org.linlinjava.litemall.admin.job.OrderJob	scheduled	checkOrderUnconfirm	annotated-callback
+org.linlinjava.litemall.core.express.config.ExpressProperties	configuration-properties	litemall.express-org.linlinjava.litemall.core.express.config.ExpressProperties litemall.express	definition-phase
+org.linlinjava.litemall.core.notify.NotifyService	advised-by	org.springframework.scheduling.annotation.AsyncAnnotationAdvisor org.springframework.scheduling.annotation.AnnotationAsyncExecutionInterceptor	annotated-callback
+org.linlinjava.litemall.core.notify.config.NotifyProperties	configuration-properties	litemall.notify-org.linlinjava.litemall.core.notify.config.NotifyProperties litemall.notify	definition-phase
+org.linlinjava.litemall.core.storage.config.StorageProperties	configuration-properties	litemall.storage-org.linlinjava.litemall.core.storage.config.StorageProperties litemall.storage	definition-phase
+org.linlinjava.litemall.core.system.SystemInistService	initialized-self	systemInistService true	annotated-callback
+org.linlinjava.litemall.core.task.TaskService	initialized-self	taskService true	annotated-callback

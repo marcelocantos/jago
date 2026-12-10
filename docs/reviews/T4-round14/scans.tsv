@@ -1,0 +1,10 @@
+archive	factory	kept	participant kinds	open formatter line	open scan
+marker	pantry/Pan	True	definition-phase	6	-
+placeholder	pantry/Pan	False	-	-	component scan of packages named by configuration: ${review.scan}
+default	pantry/Pan	True	definition-phase	6	component scan of packages named by configuration: ${review.scan:pantry}
+property	pantry/Pan	True	definition-phase	6	component scan of packages named by configuration: ${review.scan}
+composite	pantry/Pan	False	-	-	component scan of packages named by configuration: pan${review.tail:try}
+delimited	pantry/Pan	False	-	-	-
+empty	entry/Pan	True	definition-phase	6	-
+subonly	pantry/deep/Pan	True	definition-phase	6	-
+split	pantry/Pan	True	definition-phase	6	-

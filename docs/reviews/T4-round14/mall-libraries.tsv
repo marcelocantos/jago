@@ -1,0 +1,27 @@
+jar	non-framework classes	loaded	ran	ran outside frameworks/JDK	constructed	methods entered	registered beans	first-party typed edges	resource class literals
+HdrHistogram-2.2.2.jar	97	0	0	0	0	0		0	0
+LatencyUtils-2.0.3.jar	22	0	0	0	0	0		0	0
+aliyun-java-sdk-core-4.7.8.jar	176	0	0	0	0	0		0	0
+aliyun-java-sdk-ram-3.1.0.jar	250	0	0	0	0	0		0	0
+angus-activation-2.0.3.jar	9	0	0	0	0	0		0	0
+aspectjweaver-1.9.25.1.jar	65	261	142	0	130	779		0	0
+classmate-1.7.3.jar	43	18	9	9	9	22		0	0
+commons-compiler-3.1.12.jar	144	0	0	0	0	0		0	0
+dom4j-2.1.4.jar	184	0	0	0	0	0		0	0
+gson-2.13.2.jar	203	121	86	86	77	120	gson=com.google.gson.Gson (org.springframework.boot.autoconfigure.gson.GsonAutoConfiguration.gson); gsonBuilder=com.google.gson.GsonBuilder (org.springframework.boot.autoconfigure.gson.GsonAutoConfiguration.gsonBuilder)	0	0
+istack-commons-runtime-4.1.2.jar	22	0	0	0	0	0		0	0
+janino-3.1.12.jar	519	0	0	0	0	0		0	0
+jaxb-core-4.0.6.jar	105	0	0	0	0	0		0	0
+jaxb-runtime-4.0.6.jar	558	0	0	0	0	0		0	0
+jboss-logging-3.6.3.Final.jar	34	14	11	11	6	42		0	0
+lettuce-core-6.6.0.RELEASE.jar	1429	195	63	63	50	280	lettuceClientResources=io.lettuce.core.resource.DefaultClientResources (org.springframework.boot.autoconfigure.data.redis.LettuceConnectionConfiguration.lettuceClientResources); micrometerOptions=io.lettuce.core.metrics.MicrometerOptions (org.springframework.boot.actuate.autoconfigure.metrics.redis.LettuceMetricsAutoConfiguration.micrometerOptions)	0	0
+lombok-1.18.46.jar	114	0	0	0	0	0		0	0
+opentracing-api-0.33.0.jar	29	0	0	0	0	0		0	0
+opentracing-noop-0.33.0.jar	13	0	0	0	0	0		0	0
+opentracing-util-0.33.0.jar	5	0	0	0	0	0		0	0
+protobuf-java-4.29.0.jar	738	0	0	0	0	0		0	0
+redis-authx-core-0.1.1-beta2.jar	16	0	0	0	0	0		0	0
+tomcat-embed-core-10.1.54.jar	63	328	196	5	166	1275	multipartConfigElement=jakarta.servlet.MultipartConfigElement (org.springframework.boot.autoconfigure.web.servlet.MultipartAutoConfiguration.multipartConfigElement)	0	0
+tomcat-embed-el-10.1.54.jar	102	18	8	2	5	24		0	0
+txw2-4.0.6.jar	56	0	0	0	0	0		0	0
+webjars-locator-lite-1.1.3.jar	3	3	2	2	2	4		0	0

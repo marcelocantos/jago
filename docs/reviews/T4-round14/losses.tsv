@@ -1,0 +1,3 @@
+archive	count	family	identity
+mall	1	role	com/macro/mall/security/component/DynamicSecurityMetadataSource	unclassified
+mall	1	via	com/macro/mall/security/component/DynamicSecurityMetadataSource	org/springframework/security/web/access/intercept/FilterInvocationSecurityMetadataSource

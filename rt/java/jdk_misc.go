@@ -389,7 +389,7 @@ func NewSecureRandom() *SecureRandom {
 // NextBytes is SecureRandom.nextBytes.
 func (r *SecureRandom) NextBytes(b []int8) {
 	if b == nil {
-		panic(NewNullPointerException("Cannot read the array length because \"bytes\" is null"))
+		panic(NewNullPointerException(NullString))
 	}
 	buf := make([]byte, len(b))
 	if _, err := rand.Read(buf); err != nil {

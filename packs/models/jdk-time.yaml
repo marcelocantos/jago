@@ -57,6 +57,7 @@ types:
       OFFSET_SECONDS: {go: "java.ChronoFields[29]"}
       "toString()Ljava/lang/String;": {go: ToString}
       "values()[Ljava/time/temporal/ChronoField;": {go: "java.ChronoFieldValues()"}
+      "valueOf(Ljava/lang/String;)Ljava/time/temporal/ChronoField;": {go: 'java.EnumValueOf(java.JDKClass("java.time.temporal.ChronoField"), $0).(*java.ChronoField)'}
   java/time/chrono/ChronoLocalDate: {go: any}
   java/time/chrono/ChronoLocalDateTime: {go: any}
 

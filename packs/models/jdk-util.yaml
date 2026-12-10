@@ -628,6 +628,9 @@ types:
       "equals([I[I)Z": {go: "java.ArraysEquals($0, $1)"}
       "equals([J[J)Z": {go: "java.ArraysEquals($0, $1)"}
       "equals([C[C)Z": {go: "java.ArraysEquals($0, $1)"}
+      "equals([B[B)Z": {go: "java.ArraysEquals($0, $1)"}
+      "equals([S[S)Z": {go: "java.ArraysEquals($0, $1)"}
+      "equals([Z[Z)Z": {go: "java.ArraysEquals($0, $1)"}
       "equals([Ljava/lang/Object;[Ljava/lang/Object;)Z": {go: "java.ArraysEqualsOf($0raw, $1raw, $0conv)"}
       "hashCode([I)I": {go: "java.ArraysHashCodeInts($0)"}
       "hashCode([Ljava/lang/Object;)I": {go: "java.ArraysHashCodeOf($0raw, $0conv)"}

@@ -114,10 +114,10 @@ func TestZoneIdOf(t *testing.T) {
 		t.Errorf("Europe/Paris: %v", z.ToString())
 	}
 	for id, want := range map[string]string{
-		"Europe/Nowhere":  "java.time.zone.ZoneRulesException: Unknown time-zone ID: Europe/Nowhere",
-		"europe/paris":    "java.time.zone.ZoneRulesException: Unknown time-zone ID: europe/paris",
-		"Europe/Par is":   "java.time.DateTimeException: Invalid ID for region-based ZoneId, invalid format: Europe/Par is",
-		"SystemV/EST5":    "java.lang.UnsupportedOperationException: jago: the zone SystemV/EST5 is not in the runtime's tz database",
+		"Europe/Nowhere": "java.time.zone.ZoneRulesException: Unknown time-zone ID: Europe/Nowhere",
+		"europe/paris":   "java.time.zone.ZoneRulesException: Unknown time-zone ID: europe/paris",
+		"Europe/Par is":  "java.time.DateTimeException: Invalid ID for region-based ZoneId, invalid format: Europe/Par is",
+		"SystemV/EST5":   "java.lang.UnsupportedOperationException: jago: the zone SystemV/EST5 is not in the runtime's tz database",
 	} {
 		func() {
 			defer func() {

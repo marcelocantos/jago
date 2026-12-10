@@ -298,7 +298,7 @@ types:
       "newThread(Ljava/lang/Runnable;)Ljava/lang/Thread;": {go: "$recv($0)"}
 
   java/util/concurrent/ScheduledExecutorService:
-    go: "*java.ScheduledExecutor"
+    go: "*java.ExecutorService"
     supers: [java/util/concurrent/ExecutorService]
     members:
       "schedule(Ljava/lang/Runnable;JLjava/util/concurrent/TimeUnit;)Ljava/util/concurrent/ScheduledFuture;": {go: Schedule}
@@ -328,6 +328,7 @@ types:
     members:
       "<init>()V": {go: "java.NewLinkedBlockingQueue()"}
       "<init>(I)V": {go: "java.NewLinkedBlockingQueueCap($0)"}
+      "<init>(Ljava/util/Collection;)V": {go: "java.NewLinkedBlockingQueueOf($0)"}
 
   java/util/concurrent/Future:
     go: java.Future

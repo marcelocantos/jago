@@ -14,7 +14,6 @@ import (
 var (
 	cowSetClass       = jdkClass("java.util.concurrent.CopyOnWriteArraySet", KindClass)
 	linkedBlockingCls = jdkClass("java.util.concurrent.LinkedBlockingQueue", KindClass)
-	scheduledPoolCls  = jdkClass("java.util.concurrent.ScheduledThreadPoolExecutor", KindClass)
 	scheduledTaskCls  = jdkClass("java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask", KindClass)
 )
 
@@ -41,7 +40,7 @@ func NewCopyOnWriteArraySet() *CopyOnWriteArraySet {
 // the elements, duplicates dropped.
 func NewCopyOnWriteArraySetOf(c Collection) *CopyOnWriteArraySet {
 	if c == nil {
-		panic(NewNullPointerException(NullString))
+		panic(NewNullPointerException("Cannot invoke \"java.util.Collection.getClass()\" because \"c\" is null"))
 	}
 	s := NewCopyOnWriteArraySet()
 	for it := c.Iterator(); it.HasNext(); {
@@ -177,7 +176,8 @@ func (it *cowIterator) Remove() { panic(unsupported()) }
 
 func (s *CopyOnWriteArraySet) Iterator() Iterator { return &cowIterator{elems: s.snapshot()} }
 func (s *CopyOnWriteArraySet) ToArray() []any {
-	return append([]any(nil), s.snapshot()...)
+	snap := s.snapshot()
+	return append(make([]any, 0, len(snap)), snap...)
 }
 func (s *CopyOnWriteArraySet) Stream() *Stream    { return streamOfIterable(s) }
 func (s *CopyOnWriteArraySet) ForEach(f Consumer) { forEach(s, f) }
@@ -211,6 +211,18 @@ func NewLinkedBlockingQueueCap(n int32) *LinkedBlockingQueue {
 	}
 	q := NewLinkedBlockingQueue()
 	q.capacity = int(n)
+	return q
+}
+
+// NewLinkedBlockingQueueOf is `new LinkedBlockingQueue<>(Collection)`.
+func NewLinkedBlockingQueueOf(c Collection) *LinkedBlockingQueue {
+	if c == nil {
+		panic(NewNullPointerException(NullString))
+	}
+	q := NewLinkedBlockingQueue()
+	for _, e := range toArray(c) {
+		q.Add(e)
+	}
 	return q
 }
 
@@ -382,7 +394,7 @@ func (q *LinkedBlockingQueue) IsEmpty() bool { return q.Size() == 0 }
 func (q *LinkedBlockingQueue) snapshot() []any {
 	q.mu.Lock()
 	defer q.mu.Unlock()
-	return append([]any(nil), q.elems...)
+	return append(make([]any, 0, len(q.elems)), q.elems...)
 }
 
 func (q *LinkedBlockingQueue) Contains(o any) bool {
@@ -536,81 +548,79 @@ func NewCachedThreadPoolF(f ThreadFactory) *ExecutorService {
 	return e
 }
 
-// ScheduledExecutor is java.util.concurrent.ScheduledExecutorService
-// (a single worker thread). A scheduled task waits on a goroutine of
-// its own for its time, runs on the worker, and a periodic one waits
-// for its run to end before it computes the next start: runs never
-// overlap. A periodic task that throws is not run again, and its
-// future reports the exception.
-type ScheduledExecutor struct {
-	*ExecutorService
-	smu    sync.Mutex
+// A ScheduledExecutorService is an ExecutorService (one worker thread)
+// with a scheduler: a scheduled task waits on a goroutine of its own
+// for its time, runs on the worker, and a periodic one waits for its
+// run to end before it computes the next start, so runs never overlap.
+// A periodic task that throws is not run again, and its future reports
+// the exception.
+type scheduler struct {
+	mu     sync.Mutex
 	tasks  map[*ScheduledTask]bool
 	closed bool
-	idle   chan struct{} // closed when shut down and no task is left
 }
 
 // ScheduledTask is a ScheduledFuture.
 type ScheduledTask struct {
 	Object
-	pool      *ScheduledExecutor
+	pool      *ExecutorService
 	call      Callable
-	delayNs   int64 // nanoseconds from creation to the first run
 	periodNs  int64 // > 0 fixed rate, < 0 fixed delay, 0 once
-	start     time.Time
 	next      time.Time
 	mu        sync.Mutex
 	done      chan struct{}
 	stop      chan struct{}
 	cancelled bool
 	started   bool
+	dropped   bool // taken out of the queue by shutdownNow
 	value     any
 	thrown    Throwable
 	runner    *Thread
 }
 
-func newScheduledExecutor(base *ExecutorService) *ScheduledExecutor {
-	return &ScheduledExecutor{ExecutorService: base, tasks: map[*ScheduledTask]bool{}, idle: make(chan struct{})}
+func newScheduledExecutor(base *ExecutorService) *ExecutorService {
+	base.sch = &scheduler{tasks: map[*ScheduledTask]bool{}}
+	return base
 }
 
 // NewSingleThreadScheduledExecutor is
 // Executors.newSingleThreadScheduledExecutor().
-func NewSingleThreadScheduledExecutor() *ScheduledExecutor {
-	return newScheduledExecutor(newExecutor(1, -1))
+func NewSingleThreadScheduledExecutor() *ExecutorService {
+	e := newExecutor(1, -1)
+	e.name = func(n int32) string { return "pool-" + IntToString(poolNumber.Load()) + "-thread-" + IntToString(n) }
+	return newScheduledExecutor(e)
 }
 
 // NewSingleThreadScheduledExecutorF is the ThreadFactory form.
-func NewSingleThreadScheduledExecutorF(f ThreadFactory) *ScheduledExecutor {
+func NewSingleThreadScheduledExecutorF(f ThreadFactory) *ExecutorService {
 	needFn(f == nil)
 	e := newExecutor(1, -1)
 	e.factory = f
 	return newScheduledExecutor(e)
 }
 
-func (p *ScheduledExecutor) Class_() *Class { return scheduledPoolCls }
-func (t *ScheduledTask) Class_() *Class     { return scheduledTaskCls }
+func (t *ScheduledTask) Class_() *Class { return scheduledTaskCls }
 
-func (p *ScheduledExecutor) schedule(call Callable, delay, period int64, u *TimeUnit) *ScheduledTask {
+func (e *ExecutorService) schedule(call Callable, delay, period int64, u *TimeUnit) *ScheduledTask {
 	needFn(call == nil)
 	if u == nil {
 		panic(NewNullPointerException(NullString))
 	}
-	t := &ScheduledTask{pool: p, call: call, done: make(chan struct{}), stop: make(chan struct{})}
+	t := &ScheduledTask{pool: e, call: call, done: make(chan struct{}), stop: make(chan struct{})}
 	t.SetSelf(t)
-	t.start = time.Now()
-	t.delayNs = u.ToNanos(delay)
-	if t.delayNs < 0 {
-		t.delayNs = 0
+	d := u.ToNanos(delay)
+	if d < 0 {
+		d = 0
 	}
 	t.periodNs = u.ToNanos(period)
-	t.next = t.start.Add(time.Duration(t.delayNs))
-	p.smu.Lock()
-	if p.closed {
-		p.smu.Unlock()
+	t.next = time.Now().Add(time.Duration(d))
+	e.sch.mu.Lock()
+	if e.sch.closed {
+		e.sch.mu.Unlock()
 		panic(New0((*RejectedExecutionException).Init0))
 	}
-	p.tasks[t] = true
-	p.smu.Unlock()
+	e.sch.tasks[t] = true
+	e.sch.mu.Unlock()
 	go t.loop()
 	return t
 }
@@ -630,7 +640,7 @@ func (t *ScheduledTask) loop() {
 		t.mu.Lock()
 		t.started = true
 		t.mu.Unlock()
-		t.pool.ExecutorService.Execute(func() {
+		t.pool.Execute(func() {
 			t.mu.Lock()
 			t.runner = CurrentThread()
 			t.mu.Unlock()
@@ -643,6 +653,12 @@ func (t *ScheduledTask) loop() {
 		select {
 		case <-ran:
 		case <-t.stop:
+			return
+		}
+		t.mu.Lock()
+		dropped := t.dropped
+		t.mu.Unlock()
+		if dropped && t.periodNs != 0 {
 			return
 		}
 		if t.periodNs == 0 || thrown != nil {
@@ -665,107 +681,96 @@ func (t *ScheduledTask) loop() {
 
 // forget drops a finished task and, when the pool is shut down and has
 // none left, ends it.
-func (p *ScheduledExecutor) forget(t *ScheduledTask) {
-	p.smu.Lock()
-	delete(p.tasks, t)
-	finish := p.closed && len(p.tasks) == 0
-	p.smu.Unlock()
+func (e *ExecutorService) forget(t *ScheduledTask) {
+	e.sch.mu.Lock()
+	delete(e.sch.tasks, t)
+	finish := e.sch.closed && len(e.sch.tasks) == 0
+	e.sch.mu.Unlock()
 	if finish {
-		p.ExecutorService.Shutdown()
+		e.poolShutdown()
 	}
 }
 
 // Schedule is schedule(Runnable, long, TimeUnit).
-func (p *ScheduledExecutor) Schedule(r Runnable, delay int64, u *TimeUnit) *ScheduledTask {
+func (e *ExecutorService) Schedule(r Runnable, delay int64, u *TimeUnit) *ScheduledTask {
 	needFn(r == nil)
-	return p.schedule(func() any { r(); return nil }, delay, 0, u)
+	return e.schedule(func() any { r(); return nil }, delay, 0, u)
 }
 
 // ScheduleCallable is schedule(Callable, long, TimeUnit).
-func (p *ScheduledExecutor) ScheduleCallable(c Callable, delay int64, u *TimeUnit) *ScheduledTask {
-	return p.schedule(c, delay, 0, u)
+func (e *ExecutorService) ScheduleCallable(c Callable, delay int64, u *TimeUnit) *ScheduledTask {
+	return e.schedule(c, delay, 0, u)
 }
 
 // ScheduleAtFixedRate is scheduleAtFixedRate.
-func (p *ScheduledExecutor) ScheduleAtFixedRate(r Runnable, initial, period int64, u *TimeUnit) *ScheduledTask {
+func (e *ExecutorService) ScheduleAtFixedRate(r Runnable, initial, period int64, u *TimeUnit) *ScheduledTask {
 	needFn(r == nil)
 	if period <= 0 {
 		panic(New0((*IllegalArgumentException).Init0))
 	}
-	return p.schedule(func() any { r(); return nil }, initial, period, u)
+	return e.schedule(func() any { r(); return nil }, initial, period, u)
 }
 
 // ScheduleWithFixedDelay is scheduleWithFixedDelay.
-func (p *ScheduledExecutor) ScheduleWithFixedDelay(r Runnable, initial, delay int64, u *TimeUnit) *ScheduledTask {
+func (e *ExecutorService) ScheduleWithFixedDelay(r Runnable, initial, delay int64, u *TimeUnit) *ScheduledTask {
 	needFn(r == nil)
 	if delay <= 0 {
 		panic(New0((*IllegalArgumentException).Init0))
 	}
-	return p.schedule(func() any { r(); return nil }, initial, -delay, u)
+	return e.schedule(func() any { r(); return nil }, initial, -delay, u)
 }
 
-// Shutdown is shutdown(): a periodic task is cancelled, a delayed
-// one still runs.
-func (p *ScheduledExecutor) Shutdown() {
-	p.smu.Lock()
-	p.closed = true
+// schedShutdown is shutdown() of a scheduled pool: a periodic task is
+// cancelled, a delayed one still runs.
+func (e *ExecutorService) schedShutdown() {
+	e.sch.mu.Lock()
+	e.sch.closed = true
 	var periodic []*ScheduledTask
-	for t := range p.tasks {
+	for t := range e.sch.tasks {
 		if t.periodNs != 0 {
 			periodic = append(periodic, t)
 		}
 	}
-	p.smu.Unlock()
+	e.sch.mu.Unlock()
 	for _, t := range periodic {
 		t.Cancel(false)
 	}
-	p.smu.Lock()
-	empty := len(p.tasks) == 0
-	p.smu.Unlock()
+	e.sch.mu.Lock()
+	empty := len(e.sch.tasks) == 0
+	e.sch.mu.Unlock()
 	if empty {
-		p.ExecutorService.Shutdown()
+		e.poolShutdown()
 	}
 }
 
-// ShutdownNow is shutdownNow(): every task is cancelled; the ones that
-// had not started are returned.
-func (p *ScheduledExecutor) ShutdownNow() List {
-	p.smu.Lock()
-	p.closed = true
+// schedShutdownNow is shutdownNow() of a scheduled pool: every task is
+// cancelled; the ones that had not started are returned.
+func (e *ExecutorService) schedShutdownNow() List {
+	e.sch.mu.Lock()
+	e.sch.closed = true
 	var all []*ScheduledTask
-	for t := range p.tasks {
+	for t := range e.sch.tasks {
 		all = append(all, t)
 	}
-	p.smu.Unlock()
+	e.sch.mu.Unlock()
 	out := NewArrayList()
 	for _, t := range all {
 		t.mu.Lock()
 		started := t.started
+		t.dropped = true
+		if started && t.runner != nil {
+			t.runner.Interrupt()
+		}
 		t.mu.Unlock()
-		t.Cancel(true)
 		if !started {
+			// Not cancelled: shutdownNow takes it out of the queue and
+			// hands it back.
+			close(t.stop)
 			out.Add(t)
 		}
 	}
-	p.ExecutorService.ShutdownNow()
+	e.poolShutdown()
 	return out
-}
-
-func (p *ScheduledExecutor) IsShutdown() bool {
-	p.smu.Lock()
-	defer p.smu.Unlock()
-	return p.closed
-}
-
-func (p *ScheduledExecutor) IsTerminated() bool { return p.ExecutorService.IsTerminated() }
-
-func (p *ScheduledExecutor) AwaitTermination(th *Thread, d int64, u *TimeUnit) bool {
-	return p.ExecutorService.AwaitTermination(th, d, u)
-}
-
-func (p *ScheduledExecutor) Close(th *Thread) {
-	p.Shutdown()
-	awaitDone(th, p.ExecutorService.terminated, -1)
 }
 
 // Cancel is ScheduledFuture.cancel.

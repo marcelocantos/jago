@@ -235,6 +235,8 @@ type ExecutorService struct {
 	terminated chan struct{}
 	// factory makes the worker threads, when a ThreadFactory was given.
 	factory ThreadFactory
+	// sch is set for a ScheduledExecutorService (blocking.go).
+	sch *scheduler
 }
 
 var poolNumber atomic.Int32
@@ -460,6 +462,14 @@ func (e *ExecutorService) InvokeAll(th *Thread, tasks Collection) List {
 
 // Shutdown is shutdown(): queued tasks still run.
 func (e *ExecutorService) Shutdown() {
+	if e.sch != nil {
+		e.schedShutdown()
+		return
+	}
+	e.poolShutdown()
+}
+
+func (e *ExecutorService) poolShutdown() {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	e.shutdown = true
@@ -476,6 +486,13 @@ func (e *ExecutorService) Shutdown() {
 // ShutdownNow is shutdownNow(): the queued tasks are returned and the
 // running ones interrupted.
 func (e *ExecutorService) ShutdownNow() List {
+	if e.sch != nil {
+		return e.schedShutdownNow()
+	}
+	return e.poolShutdownNow()
+}
+
+func (e *ExecutorService) poolShutdownNow() List {
 	e.mu.Lock()
 	pending := e.queue
 	e.queue = nil
@@ -483,7 +500,7 @@ func (e *ExecutorService) ShutdownNow() List {
 		t.Interrupt()
 	}
 	e.mu.Unlock()
-	e.Shutdown()
+	e.poolShutdown()
 	out := NewArrayList()
 	for _, r := range pending {
 		out.Add(r)
@@ -492,6 +509,11 @@ func (e *ExecutorService) ShutdownNow() List {
 }
 
 func (e *ExecutorService) IsShutdown() bool {
+	if e.sch != nil {
+		e.sch.mu.Lock()
+		defer e.sch.mu.Unlock()
+		return e.sch.closed
+	}
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	return e.shutdown

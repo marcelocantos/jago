@@ -1,0 +1,89 @@
+en fr_FR | en_US en_GB de_DE zh_CN ja_JP
+en en pt_BR fr_CA |_US deDE
+en fr-FR und pt-BR und-US es-419 zh-CN
+true true 96636889 96552631 0 true false
+title ıi̇ TITLE SS ος àb
+java.lang.NullPointerException | java.lang.NullPointerException
+    true true true true true
+Zg== Zg== Zg Zg true true true true true
+Zm8= Zm8= Zm8 Zm8 true true true true true
+Zm9v Zm9v Zm9v Zm9v true true true true true
+Zm9vYg== Zm9vYg== Zm9vYg Zm9vYg true true true true true
+Zm9vYmE= Zm9vYmE= Zm9vYmE Zm9vYmE true true true true true
+Zm9vYmFy Zm9vYmFy Zm9vYmFy Zm9vYmFy true true true true true
++/+/AAEC -_-_AAEC -_-_AAEC +/+/AAEC true true true true true
+//79/A== __79_A== __79_A //79/A true true true true true
+Zm9v! -> java.lang.IllegalArgumentException: Illegal base64 character 21 / java.lang.IllegalArgumentException: Illegal base64 character 21
+Zg -> [102] / [102]
+Zg= -> java.lang.IllegalArgumentException: Input byte array has wrong 4-byte ending unit / java.lang.IllegalArgumentException: Input byte array has wrong 4-byte ending unit
+Zg=x -> java.lang.IllegalArgumentException: Input byte array has wrong 4-byte ending unit / java.lang.IllegalArgumentException: Input byte array has wrong 4-byte ending unit
+Z -> java.lang.IllegalArgumentException: Input byte[] should at least have 2 bytes for base64 bytes / java.lang.IllegalArgumentException: Input byte[] should at least have 2 bytes for base64 bytes
+= -> java.lang.IllegalArgumentException: Input byte[] should at least have 2 bytes for base64 bytes / java.lang.IllegalArgumentException: Input byte[] should at least have 2 bytes for base64 bytes
+==== -> java.lang.IllegalArgumentException: Input byte array has wrong 4-byte ending unit / java.lang.IllegalArgumentException: Input byte array has wrong 4-byte ending unit
+Zm9vYg=== -> java.lang.IllegalArgumentException: Input byte array has incorrect ending byte at 8 / java.lang.IllegalArgumentException: Input byte array has incorrect ending byte at 8
+Zm 9v -> java.lang.IllegalArgumentException: Illegal base64 character 20 / java.lang.IllegalArgumentException: Illegal base64 character 20
+-_-_ -> java.lang.IllegalArgumentException: Illegal base64 character 2d / [-5, -1, -65]
++/+/ -> [-5, -1, -65] / java.lang.IllegalArgumentException: Illegal base64 character 2b
+Zm9vé -> java.lang.IllegalArgumentException: Illegal base64 character -17 / java.lang.IllegalArgumentException: Illegal base64 character -17
+Zh== -> [102] / [102]
+Zm9vYmE=extra -> java.lang.IllegalArgumentException: Input byte array has incorrect ending byte at 8 / java.lang.IllegalArgumentException: Input byte array has incorrect ending byte at 8
+AAAA= -> java.lang.IllegalArgumentException: Input byte array has wrong 4-byte ending unit / java.lang.IllegalArgumentException: Input byte array has wrong 4-byte ending unit
+java.lang.NullPointerException: Cannot read the array length because "src" is null | java.lang.NullPointerException: Cannot invoke "String.getBytes(java.nio.charset.Charset)" because "src" is null
+48 false 64
+java.lang.NullPointerException
+key=[overridden] [overridden]
+key2=[value2] [value2]
+key3=[value3] [value3]
+spaced=[padded value  ] [padded value  ]
+empty=[] []
+novalue=[] []
+multi=[line one line twoline three] [line one line twoline three]
+unicode=[café €] [café €]
+escapes=[tab	here
+newline\backslash=eq] [tab	here
+newline\backslash=eq]
+esc key=[with escaped space] [with escaped space]
+colon:key=[x] [x]
+win=[crlf] [crlf]
+last=[no newline at end] [no newline at end]
+missing=[null] [dflt]
+13 null b c 14
+java.lang.IllegalArgumentException: Malformed \uxxxx encoding. | java.lang.NullPointerException: Cannot invoke "Object.hashCode()" because "key" is null | java.lang.NullPointerException
+0
+4 1 2 200 [4] -1 0 0
+null true
+true true false true [b, a, c] 3 true false
+bac [b, c, d] java.lang.UnsupportedOperationException
+[b, c, d, bb, cc, dd] [x, y, z] true 3
+[b, c, d] true [b, c, d, q] true [d, q] true [d] true 1
+[] true [] java.lang.NullPointerException: Cannot invoke "java.util.Collection.getClass()" because "c" is null
+true true [1, 2] 2 1 1 2 2 null null java.util.NoSuchElementException java.util.NoSuchElementException java.lang.NullPointerException
+true true false 0 java.lang.IllegalStateException: Queue full false a true [b, f]
+2 [b, f] true null java.lang.IllegalArgumentException
+true true true true
+[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] 0
+-3 false
+true true false
+value value true
+true true false
+true true true false
+true java.lang.RuntimeException: java.util.concurrent.CancellationException
+java.lang.RuntimeException: java.util.concurrent.ExecutionException: java.lang.IllegalStateException: tick failed 1
+false false
+true 2 false false true true
+true
+true true true true
+[factory, once on heartbeat, delayed after shutdown]
+42 2
+custom-worker
+custom-single
+custom-cached
+NanoOfSecond=123456789/123456789 MicroOfSecond=123456/123456 MilliOfSecond=123/123 SecondOfMinute=30/30 SecondOfDay=49530/49530 MinuteOfHour=45/45 MinuteOfDay=825/825 HourOfAmPm=1/1 ClockHourOfAmPm=1/1 HourOfDay=13/13 ClockHourOfDay=13/13 AmPmOfDay=1/1 MilliOfDay=49530123/49530123 
+24 12 0 49530123456789 49530123456
+java.time.temporal.UnsupportedTemporalTypeException: Invalid field 'NanoOfDay' for get() method, use getLong() instead | java.time.temporal.UnsupportedTemporalTypeException: Invalid field 'MicroOfDay' for get() method, use getLong() instead | java.time.temporal.UnsupportedTemporalTypeException: Unsupported field: DayOfMonth | java.time.temporal.UnsupportedTemporalTypeException: Unsupported field: Year | java.lang.NullPointerException: field
+DayOfWeek=4 DayOfMonth=29 DayOfYear=60 MonthOfYear=2 Year=2024 YearOfEra=2024 Era=1 AlignedWeekOfMonth=5 AlignedWeekOfYear=9 AlignedDayOfWeekInMonth=1 AlignedDayOfWeekInYear=4 
+19782 24289 java.time.temporal.UnsupportedTemporalTypeException: Invalid field 'EpochDay' for get() method, use getLong() instead | java.time.temporal.UnsupportedTemporalTypeException: Unsupported field: HourOfDay
+23 29 86398 19782 java.time.temporal.UnsupportedTemporalTypeException: Unsupported field: OffsetSeconds
+HourOfDay MinuteOfDay HOUR_OF_DAY 12 30
++1000000000-12-31T23:59:59.999999999Z -1000000000-01-01T00:00:00Z 31556889864403199 -31557014167219200 true true
+2024-01-31T11:30:00Z 2024-01-29T10:00:00Z 2024-02-03T10:00:00Z 2024-01-30T10:00:00Z 2024-01-31T10:00:00Z java.time.temporal.UnsupportedTemporalTypeException: Unsupported unit: Months | java.time.temporal.UnsupportedTemporalTypeException: Unsupported unit: Years | java.time.temporal.UnsupportedTemporalTypeException: Unsupported unit: Months | java.time.DateTimeException: Instant exceeds minimum or maximum instant

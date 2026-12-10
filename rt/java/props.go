@@ -152,7 +152,7 @@ func (p *Properties) SetProperty(k, v string) any {
 // GetProperty is Properties.getProperty(String).
 func (p *Properties) GetProperty(k string) string {
 	if k == NullString {
-		panic(NewNullPointerException(NullString))
+		panic(NewNullPointerException("Cannot invoke \"Object.hashCode()\" because \"key\" is null"))
 	}
 	if v, ok := p.m[k]; ok {
 		return v

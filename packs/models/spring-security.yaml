@@ -94,6 +94,8 @@ types:
     members: *authentication
   org/springframework/security/authentication/AbstractAuthenticationToken:
     go: "*security.AbstractAuthenticationToken"
+    # Application token classes extend it (reitti's UserDeviceAuthenticationToken).
+    embed: security.AbstractAuthenticationToken
     members:
       "<init>(Ljava/util/Collection;)V": {go: InitAuthorities}
       "getName()Ljava/lang/String;": {go: GetName}
@@ -191,8 +193,6 @@ types:
       passwordEncoder: {go: PasswordEncoder}
       and: {go: And}
       # Refused by name when the manager is built.
-      withDefaultSchema: {go: "$recv.Refuse(\"withDefaultSchema\")"}
-      withUser: {go: "$recv.Refuse(\"withUser\")"}
   org/springframework/security/config/annotation/authentication/configurers/userdetails/DaoAuthenticationConfigurer:
     go: "*security.DaoAuthenticationConfigurer"
     members:
@@ -313,8 +313,10 @@ types:
       "hashpw(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;": {go: "security.BCryptHashpw($0, $1)"}
       "checkpw(Ljava/lang/String;Ljava/lang/String;)Z": {go: "security.BCryptCheckpw($0, $1)"}
       "gensalt(Ljava/lang/String;I)Ljava/lang/String;": {go: "security.BCryptGensalt($0, $1)"}
-      "gensalt(I)Ljava/lang/String;": {go: "security.BCryptGensalt(\"$2a\", $0)"}
-      "gensalt()Ljava/lang/String;": {go: "security.BCryptGensalt(\"$2a\", 10)"}
+      # The template language has no escape for '$': a literal "$2a" would be
+      # read as argument 2, so the prefix lives in Go.
+      "gensalt(I)Ljava/lang/String;": {go: "security.BCryptGensaltRounds($0)"}
+      "gensalt()Ljava/lang/String;": {go: "security.BCryptGensaltDefault()"}
 
   # --- exceptions ----------------------------------------------------------
   org/springframework/security/core/AuthenticationException: {go: "*security.AuthenticationException", embed: security.AuthenticationException, members: *throwable}
@@ -334,7 +336,12 @@ types:
   org/springframework/security/web/csrf/CsrfException: {go: "*security.CsrfException", embed: security.CsrfException}
   org/springframework/security/web/csrf/InvalidCsrfTokenException: {go: "*security.InvalidCsrfTokenException", embed: security.InvalidCsrfTokenException}
   org/springframework/security/web/csrf/MissingCsrfTokenException: {go: "*security.MissingCsrfTokenException", embed: security.MissingCsrfTokenException}
-  org/springframework/security/web/firewall/RequestRejectedException: {go: "*security.RequestRejectedException", embed: security.RequestRejectedException, members: *throwable}
+  # Only the message constructor exists (6.5 to 7.2).
+  org/springframework/security/web/firewall/RequestRejectedException:
+    go: "*security.RequestRejectedException"
+    embed: security.RequestRejectedException
+    members:
+      "<init>(Ljava/lang/String;)V": {go: InitM}
 
   # --- entry points and handlers the application implements or names -------
   org/springframework/security/web/AuthenticationEntryPoint:
@@ -497,6 +504,7 @@ types:
       "httpBasic()Lorg/springframework/security/config/annotation/web/configurers/HttpBasicConfigurer;": {go: HttpBasicChained}
       "sessionManagement(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: SessionManagement}
       "sessionManagement()Lorg/springframework/security/config/annotation/web/configurers/SessionManagementConfigurer;": {go: SessionManagementChained}
+      "requestCache(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: RequestCache}
       "exceptionHandling(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: ExceptionHandling}
       "exceptionHandling()Lorg/springframework/security/config/annotation/web/configurers/ExceptionHandlingConfigurer;": {go: ExceptionHandlingChained}
       "headers(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: Headers}
@@ -511,7 +519,6 @@ types:
       "addFilterBefore(Ljakarta/servlet/Filter;Ljava/lang/Class;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: AddFilterBefore}
       "addFilterAfter(Ljakarta/servlet/Filter;Ljava/lang/Class;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: AddFilterAfter}
       "addFilterAt(Ljakarta/servlet/Filter;Ljava/lang/Class;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;": {go: AddFilterAt}
-      "and()Lorg/springframework/security/config/annotation/SecurityBuilder;": {go: And}
 
   org/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry: &registry
     go: "*security.AuthorizeHttpRequestsConfigurer"
@@ -580,6 +587,10 @@ types:
       "getToken()Ljava/lang/String;": {go: GetToken}
   org/springframework/security/web/csrf/CsrfTokenRepository:
     go: "security.CsrfTokenRepository"
+    members:
+      generateToken: {go: GenerateToken}
+      saveToken: {go: SaveToken}
+      loadToken: {go: LoadToken}
   org/springframework/security/web/csrf/CsrfTokenRequestHandler:
     go: "security.CsrfTokenRequestHandler"
   org/springframework/security/web/csrf/CookieCsrfTokenRepository:
@@ -629,9 +640,7 @@ types:
       sessionCreationPolicy: {go: SessionCreationPolicy}
       requireExplicitAuthenticationStrategy: {go: RequireExplicitAuthenticationStrategy}
       # Refused by name when the chain is built.
-      "maximumSessions(I)Lorg/springframework/security/config/annotation/web/configurers/SessionManagementConfigurer$ConcurrencyControlConfigurer;": {go: "$recv.Refuse(\"maximumSessions\")"}
       invalidSessionUrl: {go: "$recv.Refuse(\"invalidSessionUrl\")"}
-      sessionAuthenticationStrategy: {go: "$recv.Refuse(\"sessionAuthenticationStrategy\")"}
       enableSessionUrlRewriting: {go: "$recv.Refuse(\"enableSessionUrlRewriting\")"}
   org/springframework/security/config/annotation/web/configurers/ExceptionHandlingConfigurer:
     go: "*security.ExceptionHandlingConfigurer"
@@ -668,7 +677,33 @@ types:
       invalidateHttpSession: {go: InvalidateHttpSession}
       clearAuthentication: {go: ClearAuthentication}
       "permitAll()Lorg/springframework/security/config/annotation/web/configurers/LogoutConfigurer;": {go: PermitAll}
-      deleteCookies: {go: "$recv.Refuse(\"deleteCookies\")"}
+      "permitAll(Z)Lorg/springframework/security/config/annotation/web/configurers/LogoutConfigurer;": {go: PermitAllFlag}
+      deleteCookies: {go: "$recv.DeleteCookies($0)"}
+  # The erasures of what a configurer's and() and passwordEncoder() return:
+  # the translated code asserts the static type javac gave the call.
+  org/springframework/security/config/annotation/SecurityBuilder:
+    go: "any"
+  org/springframework/security/config/annotation/authentication/configurers/userdetails/AbstractDaoAuthenticationConfigurer:
+    go: "any"
+  org/springframework/security/web/servlet/util/matcher/PathPatternRequestMatcher:
+    go: "security.RequestMatcher"
+    members:
+      "withDefaults()Lorg/springframework/security/web/servlet/util/matcher/PathPatternRequestMatcher$Builder;": {go: "security.PathPatternRequestMatcherWithDefaults()"}
+      "matches(Ljakarta/servlet/http/HttpServletRequest;)Z": {go: Matches}
+  org/springframework/security/web/servlet/util/matcher/PathPatternRequestMatcher$Builder:
+    go: "*security.PathPatternRequestMatcherBuilder"
+    members:
+      "matcher(Ljava/lang/String;)Lorg/springframework/security/web/servlet/util/matcher/PathPatternRequestMatcher;": {go: Matcher}
+      "matcher(Lorg/springframework/http/HttpMethod;Ljava/lang/String;)Lorg/springframework/security/web/servlet/util/matcher/PathPatternRequestMatcher;": {go: MatcherMethod}
+      basePath: {go: BasePath}
+  # HttpSecurity is the only HttpSecurityBuilder: what a configurer's
+  # disable() or and() returns.
+  org/springframework/security/config/annotation/web/HttpSecurityBuilder:
+    go: "*security.HttpSecurity"
+  org/springframework/security/config/annotation/web/configurers/RequestCacheConfigurer:
+    go: "*security.RequestCacheConfigurer"
+    members:
+      disable: {go: Disable}
   org/springframework/security/config/annotation/web/configurers/FormLoginConfigurer:
     go: "*security.FormLoginConfigurer"
 
@@ -689,6 +724,7 @@ types:
       "crossOriginOpenerPolicy(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/configurers/HeadersConfigurer;": {go: CrossOriginOpenerPolicy}
       "crossOriginEmbedderPolicy(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/configurers/HeadersConfigurer;": {go: CrossOriginEmbedderPolicy}
       "crossOriginResourcePolicy(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/configurers/HeadersConfigurer;": {go: CrossOriginResourcePolicy}
+      addHeaderWriter: {go: AddHeaderWriter}
   org/springframework/security/config/annotation/web/configurers/HeadersConfigurer$ContentTypeOptionsConfig:
     go: "*security.ContentTypeOptionsConfig"
     members: {disable: {go: Disable}}
@@ -713,9 +749,81 @@ types:
   org/springframework/security/config/annotation/web/configurers/HeadersConfigurer$PermissionsPolicyConfig:
     go: "*security.PermissionsPolicyConfig"
     members: {policy: {go: Policy}}
-  # Header-value enums: passed by constant name.
-  org/springframework/security/web/header/writers/ReferrerPolicyHeaderWriter$ReferrerPolicy: {all_members: true, go: "string"}
-  org/springframework/security/web/header/writers/XXssProtectionHeaderWriter$HeaderValue: {all_members: true, go: "string"}
+  org/springframework/security/config/annotation/web/configurers/HeadersConfigurer$CrossOriginOpenerPolicyConfig:
+    go: "*security.CrossOriginPolicyConfig"
+    members: {policy: {go: Policy}}
+  org/springframework/security/config/annotation/web/configurers/HeadersConfigurer$CrossOriginEmbedderPolicyConfig:
+    go: "*security.CrossOriginPolicyConfig"
+    members: {policy: {go: Policy}}
+  org/springframework/security/config/annotation/web/configurers/HeadersConfigurer$CrossOriginResourcePolicyConfig:
+    go: "*security.CrossOriginPolicyConfig"
+    members: {policy: {go: Policy}}
+  # Header-value enums: passed by constant name (the Go side maps the name
+  # to the header value). Each constant is listed: all_members applies to
+  # annotations only.
+  org/springframework/security/web/header/writers/ReferrerPolicyHeaderWriter$ReferrerPolicy:
+    go: "string"
+    members:
+      NO_REFERRER: {go: "\"NO_REFERRER\""}
+      NO_REFERRER_WHEN_DOWNGRADE: {go: "\"NO_REFERRER_WHEN_DOWNGRADE\""}
+      SAME_ORIGIN: {go: "\"SAME_ORIGIN\""}
+      ORIGIN: {go: "\"ORIGIN\""}
+      STRICT_ORIGIN: {go: "\"STRICT_ORIGIN\""}
+      ORIGIN_WHEN_CROSS_ORIGIN: {go: "\"ORIGIN_WHEN_CROSS_ORIGIN\""}
+      STRICT_ORIGIN_WHEN_CROSS_ORIGIN: {go: "\"STRICT_ORIGIN_WHEN_CROSS_ORIGIN\""}
+      UNSAFE_URL: {go: "\"UNSAFE_URL\""}
+  org/springframework/security/web/header/writers/XXssProtectionHeaderWriter$HeaderValue:
+    go: "string"
+    members:
+      DISABLED: {go: "\"DISABLED\""}
+      ENABLED: {go: "\"ENABLED\""}
+      ENABLED_MODE_BLOCK: {go: "\"ENABLED_MODE_BLOCK\""}
+  org/springframework/security/web/header/writers/CrossOriginOpenerPolicyHeaderWriter$CrossOriginOpenerPolicy:
+    go: "string"
+    members:
+      UNSAFE_NONE: {go: "\"UNSAFE_NONE\""}
+      SAME_ORIGIN_ALLOW_POPUPS: {go: "\"SAME_ORIGIN_ALLOW_POPUPS\""}
+      SAME_ORIGIN: {go: "\"SAME_ORIGIN\""}
+  org/springframework/security/web/header/writers/CrossOriginEmbedderPolicyHeaderWriter$CrossOriginEmbedderPolicy:
+    go: "string"
+    members:
+      UNSAFE_NONE: {go: "\"UNSAFE_NONE\""}
+      REQUIRE_CORP: {go: "\"REQUIRE_CORP\""}
+      CREDENTIALLESS: {go: "\"CREDENTIALLESS\""}
+  org/springframework/security/web/header/writers/CrossOriginResourcePolicyHeaderWriter$CrossOriginResourcePolicy:
+    go: "string"
+    members:
+      CROSS_ORIGIN: {go: "\"CROSS_ORIGIN\""}
+      SAME_ORIGIN: {go: "\"SAME_ORIGIN\""}
+      SAME_SITE: {go: "\"SAME_SITE\""}
+  # HeaderWriter: an application class implements it (WriteHeaders), a
+  # lambda is wrapped in the adapter.
+  org/springframework/security/web/header/HeaderWriter:
+    go: "security.HeaderWriter"
+    members:
+      writeHeaders: {go: WriteHeaders}
+      "lambda:writeHeaders(Ljakarta/servlet/http/HttpServletRequest;Ljakarta/servlet/http/HttpServletResponse;)V": {go: "security.HeaderWriterFunc($0)"}
+  org/springframework/security/web/header/writers/StaticHeadersWriter:
+    go: "*security.StaticHeadersWriter"
+    members:
+      "<init>(Ljava/lang/String;[Ljava/lang/String;)V": {go: "security.NewStaticHeadersWriter($0, $1)"}
+      writeHeaders: {go: WriteHeaders}
+  # org.springframework.http.HttpMethod (spring-web): no pack models it yet;
+  # this pack reads a method by its name, so here it is the name. If rt/web
+  # models HttpMethod, this entry moves there.
+  org/springframework/http/HttpMethod:
+    go: "string"
+    members:
+      GET: {go: "\"GET\""}
+      HEAD: {go: "\"HEAD\""}
+      POST: {go: "\"POST\""}
+      PUT: {go: "\"PUT\""}
+      PATCH: {go: "\"PATCH\""}
+      DELETE: {go: "\"DELETE\""}
+      OPTIONS: {go: "\"OPTIONS\""}
+      TRACE: {go: "\"TRACE\""}
+      "valueOf(Ljava/lang/String;)Lorg/springframework/http/HttpMethod;": {go: "security.HttpMethodValueOf($0)"}
+      "name()Ljava/lang/String;": {go: "$recv"}
 
   # --- CORS (Spring Web's types, used through http.cors()) -------------------
   org/springframework/web/cors/CorsConfiguration:

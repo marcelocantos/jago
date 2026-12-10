@@ -10,6 +10,7 @@ import (
 	"go/scanner"
 	"go/token"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/marcelocantos/jago/internal/frontend"
@@ -142,9 +143,9 @@ func (tr *translator) threads() {
 		c := tr.classes[name]
 		used := map[string]bool{}
 		for _, cp := range c.captures {
-			cp.goNm = "cap_" + goIdent(cp.name)
+			cp.goNm = "cap_" + memberIdent(cp.name)
 			for i := 2; used[cp.goNm]; i++ {
-				cp.goNm = "cap_" + goIdent(cp.name) + "_" + string(rune('0'+i))
+				cp.goNm = "cap_" + memberIdent(cp.name) + "_" + strconv.Itoa(i)
 			}
 			used[cp.goNm] = true
 		}

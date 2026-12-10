@@ -5,6 +5,7 @@ package java
 
 import (
 	"bufio"
+	"fmt"
 	"os"
 	"reflect"
 	"runtime"
@@ -759,6 +760,10 @@ func Close(closeFn func()) {
 // does: an uncaught throwable is reported on standard error and the
 // process exits with status 1.
 func RunMain(main func()) {
+	if err := CheckDefaultLocale(); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(ExitUnsupportedLocale)
+	}
 	status := func() (status int) {
 		defer func() {
 			r := recover()

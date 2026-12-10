@@ -252,7 +252,7 @@ func (s *Stream) MapToInt(f ToIntFunction) *IntStream {
 			return 0, false
 		}
 		return f(v), true
-	}, size: s.primSize()}
+	}, size: s.primSize(), prime: s.prime}
 }
 
 func (s *Stream) MapToLong(f ToLongFunction) *LongStream {
@@ -264,7 +264,7 @@ func (s *Stream) MapToLong(f ToLongFunction) *LongStream {
 			return 0, false
 		}
 		return f(v), true
-	}, size: s.primSize()}
+	}, size: s.primSize(), prime: s.prime}
 }
 
 func (s *Stream) MapToDouble(f ToDoubleFunction) *DoubleStream {
@@ -276,7 +276,7 @@ func (s *Stream) MapToDouble(f ToDoubleFunction) *DoubleStream {
 			return 0, false
 		}
 		return f(v), true
-	}, size: s.primSize()}
+	}, size: s.primSize(), prime: s.prime}
 }
 
 // primSize is the size a primitive stream derived from this one starts
@@ -702,6 +702,20 @@ type PrimStream[T number] struct {
 	next   func() (T, bool)
 	size   int64
 	linked bool
+	// prime is the Stream's: the last sorting stage upstream, run to
+	// completion when the terminal operation starts (round 3,
+	// service_sorted: a sorted() before mapToInt and limit(0) still takes
+	// every upstream element).
+	prime func()
+}
+
+// terminal is the start of a terminal operation.
+func (s *PrimStream[T]) terminal() {
+	s.use()
+	if p := s.prime; p != nil {
+		s.prime = nil
+		p()
+	}
 }
 
 type (
@@ -723,7 +737,7 @@ func (s *PrimStream[T]) use() {
 
 func (s *PrimStream[T]) derive(next func() (T, bool), size int64) *PrimStream[T] {
 	s.use()
-	return &PrimStream[T]{next: next, size: size}
+	return &PrimStream[T]{next: next, size: size, prime: s.prime}
 }
 
 // IntStreamRange is IntStream.range.
@@ -831,13 +845,15 @@ func (s *PrimStream[T]) Peek(f func(T)) *PrimStream[T] {
 func (s *PrimStream[T]) MapToObj(f func(T) any) *Stream {
 	needFn(f == nil)
 	s.use()
-	return newStream(func() (any, bool) {
+	d := newStream(func() (any, bool) {
 		v, ok := s.next()
 		if !ok {
 			return nil, false
 		}
 		return f(v), true
 	}, s.size)
+	d.prime = s.prime
+	return d
 }
 
 func boxNumber[T number](v T) any {
@@ -862,7 +878,7 @@ func convertPrim[T, U number](s *PrimStream[T], f func(T) U) *PrimStream[U] {
 			return 0, false
 		}
 		return f(v), true
-	}, size: s.size}
+	}, size: s.size, prime: s.prime}
 }
 
 func (s *PrimStream[T]) AsLongStream() *LongStream {
@@ -929,7 +945,7 @@ func (s *PrimStream[T]) Skip(n int64) *PrimStream[T] {
 }
 
 func (s *PrimStream[T]) drain() []T {
-	s.use()
+	s.terminal()
 	out := []T{}
 	for {
 		v, ok := s.next()
@@ -952,24 +968,30 @@ func primLess[T number](a, b T) bool {
 func (s *PrimStream[T]) Sorted() *PrimStream[T] {
 	var buf []T
 	i := -1
-	return s.derive(func() (T, bool) {
-		if i < 0 {
-			for {
-				v, ok := s.next()
-				if !ok {
-					break
-				}
-				buf = append(buf, v)
-			}
-			sort.SliceStable(buf, func(a, b int) bool { return primLess(buf[a], buf[b]) })
-			i = 0
+	fill := func() {
+		if i >= 0 {
+			return
 		}
+		for {
+			v, ok := s.next()
+			if !ok {
+				break
+			}
+			buf = append(buf, v)
+		}
+		sort.SliceStable(buf, func(a, b int) bool { return primLess(buf[a], buf[b]) })
+		i = 0
+	}
+	d := s.derive(func() (T, bool) {
+		fill()
 		if i >= len(buf) {
 			return 0, false
 		}
 		i++
 		return buf[i-1], true
 	}, s.size)
+	d.prime = fill
+	return d
 }
 
 func (s *PrimStream[T]) Distinct() *PrimStream[T] {
@@ -989,7 +1011,7 @@ func (s *PrimStream[T]) Distinct() *PrimStream[T] {
 
 func (s *PrimStream[T]) ForEach(f func(T)) {
 	needFn(f == nil)
-	s.use()
+	s.terminal()
 	for {
 		v, ok := s.next()
 		if !ok {
@@ -1004,6 +1026,10 @@ func (s *PrimStream[T]) Count() int64 {
 	if s.size >= 0 {
 		return s.size
 	}
+	if p := s.prime; p != nil {
+		s.prime = nil
+		p()
+	}
 	n := int64(0)
 	for {
 		if _, ok := s.next(); !ok {
@@ -1016,7 +1042,7 @@ func (s *PrimStream[T]) Count() int64 {
 // Sum is sum(): wrapping for int and long, compensated for double as
 // the JDK computes it.
 func (s *PrimStream[T]) Sum() T {
-	s.use()
+	s.terminal()
 	var zero T
 	if _, isDouble := any(zero).(float64); isDouble {
 		var k kahan
@@ -1059,7 +1085,7 @@ func (k *kahan) sum() float64 {
 }
 
 func (s *PrimStream[T]) Average() *OptionalDouble {
-	s.use()
+	s.terminal()
 	var zero T
 	n := int64(0)
 	if _, isDouble := any(zero).(float64); isDouble {
@@ -1093,7 +1119,7 @@ func (s *PrimStream[T]) Average() *OptionalDouble {
 }
 
 func (s *PrimStream[T]) reduceOpt(op func(a, b T) T) *OptionalPrim[T] {
-	s.use()
+	s.terminal()
 	acc, ok := s.next()
 	if !ok {
 		return optionalPrimEmpty[T]()
@@ -1126,7 +1152,7 @@ func (s *PrimStream[T]) Max() *OptionalPrim[T] { return s.reduceOpt(primMax[T]) 
 
 func (s *PrimStream[T]) Reduce(identity T, op func(a, b T) T) T {
 	needFn(op == nil)
-	s.use()
+	s.terminal()
 	acc := identity
 	for {
 		v, ok := s.next()
@@ -1144,7 +1170,7 @@ func (s *PrimStream[T]) ReduceOptional(op func(a, b T) T) *OptionalPrim[T] {
 
 func (s *PrimStream[T]) AnyMatch(p func(T) bool) bool {
 	needFn(p == nil)
-	s.use()
+	s.terminal()
 	for {
 		v, ok := s.next()
 		if !ok {
@@ -1158,7 +1184,7 @@ func (s *PrimStream[T]) AnyMatch(p func(T) bool) bool {
 
 func (s *PrimStream[T]) AllMatch(p func(T) bool) bool {
 	needFn(p == nil)
-	s.use()
+	s.terminal()
 	for {
 		v, ok := s.next()
 		if !ok {
@@ -1172,7 +1198,7 @@ func (s *PrimStream[T]) AllMatch(p func(T) bool) bool {
 
 func (s *PrimStream[T]) NoneMatch(p func(T) bool) bool {
 	needFn(p == nil)
-	s.use()
+	s.terminal()
 	for {
 		v, ok := s.next()
 		if !ok {
@@ -1185,7 +1211,7 @@ func (s *PrimStream[T]) NoneMatch(p func(T) bool) bool {
 }
 
 func (s *PrimStream[T]) FindFirst() *OptionalPrim[T] {
-	s.use()
+	s.terminal()
 	v, ok := s.next()
 	if !ok {
 		return optionalPrimEmpty[T]()

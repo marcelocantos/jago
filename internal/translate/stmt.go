@@ -590,7 +590,7 @@ func (f *fn) caseLabel(e *frontend.Node, t *jtype, enum *classInfo) string {
 		if t.isPrim() && v.k != 's' {
 			return v.convert(t.k).goLit()
 		}
-		return v.goLit()
+		return f.constLit(v, e)
 	}
 	f.unsupported(e, "switch", "a case label that is not a constant")
 	return "nil"

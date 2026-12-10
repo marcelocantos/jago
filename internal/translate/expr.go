@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/marcelocantos/jago/internal/frontend"
+	"unicode/utf8"
 )
 
 // expr translates an expression. It returns Go code and the Java type
@@ -21,7 +22,7 @@ func (f *fn) expr(n *frontend.Node) (string, *jtype) {
 	switch n.Kind {
 	case "INT_LITERAL", "LONG_LITERAL", "CHAR_LITERAL", "FLOAT_LITERAL", "DOUBLE_LITERAL", "BOOLEAN_LITERAL", "STRING_LITERAL":
 		v, _ := f.constOf(n)
-		return v.goLit(), v.jtype()
+		return f.constLit(v, n), v.jtype()
 	case "NULL_LITERAL":
 		return "nil", tNull
 	case "PARENTHESIZED":
@@ -38,7 +39,7 @@ func (f *fn) expr(n *frontend.Node) (string, *jtype) {
 				break
 			}
 			if v, ok := f.constOf(n); ok {
-				return v.goLit(), v.jtype()
+				return f.constLit(v, n), v.jtype()
 			}
 			if n.Kind == "MEMBER_SELECT" && n.Sym.Kind == "FIELD" {
 				// A constant variable named through an expression
@@ -59,12 +60,12 @@ func (f *fn) expr(n *frontend.Node) (string, *jtype) {
 						case rArr:
 							check = "java.NNA(" + code + ", java.NullString)"
 						}
-						return "func() " + f.tr.goType(v.jtype()) + " { _ = " + check + "; return " + v.goLit() + " }()", v.jtype()
+						return "func() " + f.tr.goType(v.jtype()) + " { _ = " + check + "; return " + f.constLit(v, n) + " }()", v.jtype()
 					}
 					if q, ok := f.staticQualifier(qual); ok {
-						return "func() " + f.tr.goType(v.jtype()) + " { _ = " + q + "; return " + v.goLit() + " }()", v.jtype()
+						return "func() " + f.tr.goType(v.jtype()) + " { _ = " + q + "; return " + f.constLit(v, n) + " }()", v.jtype()
 					}
-					return v.goLit(), v.jtype()
+					return f.constLit(v, n), v.jtype()
 				}
 			}
 		}
@@ -72,7 +73,7 @@ func (f *fn) expr(n *frontend.Node) (string, *jtype) {
 		if _, isBin := binaryOps[n.Kind]; isBin || n.Kind == "TYPE_CAST" || n.Kind == "CONDITIONAL_EXPRESSION" ||
 			n.Kind == "UNARY_MINUS" || n.Kind == "UNARY_PLUS" || n.Kind == "BITWISE_COMPLEMENT" || n.Kind == "LOGICAL_COMPLEMENT" {
 			if v, ok := f.constOf(n); ok && !f.usesLocal(n) {
-				return v.goLit(), v.jtype()
+				return f.constLit(v, n), v.jtype()
 			}
 		}
 	}
@@ -147,6 +148,19 @@ func (f *fn) expr(n *frontend.Node) (string, *jtype) {
 // the emitted `_ = x` already covers, so folding is still safe; this
 // exists so a constant local keeps one textual use.
 func (f *fn) usesLocal(n *frontend.Node) bool { return false }
+
+// constLit is the Go literal of a constant the front end gave, refused
+// when it may not be the constant javac compiled: the export decodes a
+// string with encoding/json, which turns each lone surrogate into U+FFFD
+// (round 3, service_literal), so a string constant holding U+FFFD cannot
+// be told from one that held a lone surrogate, and the translator refuses
+// it rather than guess (D76).
+func (f *fn) constLit(v cval, n *frontend.Node) string {
+	if v.k == 's' && strings.ContainsRune(v.s, utf8.RuneError) {
+		f.unsupported(n, "string-constant", "a string constant holding U+FFFD: the front end gives a lone surrogate (\\uD800 to \\uDFFF) as U+FFFD, so the constant javac compiled cannot be known")
+	}
+	return v.goLit()
+}
 
 // exprAs translates n and converts it to type to (an assignment
 // conversion), applying the cast javac inserts for a generic member.

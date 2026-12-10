@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/marcelocantos/jago/internal/frontend"
+	"unicode/utf8"
 )
 
 // emitClass returns the Go declarations of one class.
@@ -143,6 +144,9 @@ func (tr *translator) staticDecl(c *classInfo, f *fieldInfo) string {
 	name := c.goName + "_" + f.goName
 	if f.konst {
 		if v, ok := symConst(f.tree.Sym.Const, f.typ); ok {
+			if v.k == 's' && strings.ContainsRune(v.s, utf8.RuneError) {
+				tr.diag(Diagnostic{File: c.javaPath(), Line: f.tree.Line, Class: c.name, Kind: "unsupported-construct", Message: "string-constant: the constant field " + f.name + " holds U+FFFD: the front end gives a lone surrogate (\\uD800 to \\uDFFF) as U+FFFD, so the constant javac compiled cannot be known"})
+			}
 			return "var " + name + " " + g + " = " + v.goLit() + "\n"
 		}
 	}
@@ -972,11 +976,13 @@ func (tr *translator) emitInterface(c *classInfo) string {
 		if sam.result.k != 'V' {
 			ret = "return "
 		}
-		b.WriteString("type " + adapter + " struct {\njava.Object\nf " + fnType + "\n}\n\n")
-		b.WriteString("func New_" + adapter + "(f " + fnType + ") " + c.goName + " {\no := &" + adapter + "{f: f}\no.SetSelf(o)\nreturn o\n}\n\n")
-		b.WriteString("func (this *" + adapter + ") " + sam.goName + "(" + strings.Join(ps, ", ") + ")" + tr.resultGo(sam) + " {\n" + ret + "this.f(" + strings.Join(names, ", ") + ")\n}\n\n")
+		// The func field's name has a shape no Java member's Go name
+		// takes (memberIdent).
+		b.WriteString("type " + adapter + " struct {\njava.Object\n__f " + fnType + "\n}\n\n")
+		b.WriteString("func New_" + adapter + "(f " + fnType + ") " + c.goName + " {\no := &" + adapter + "{__f: f}\no.SetSelf(o)\nreturn o\n}\n\n")
+		b.WriteString("func (this *" + adapter + ") " + sam.goName + "(" + strings.Join(ps, ", ") + ")" + tr.resultGo(sam) + " {\n" + ret + "this.__f(" + strings.Join(names, ", ") + ")\n}\n\n")
 		if sam.slot.advised {
-			b.WriteString("func (this *" + adapter + ") " + sam.goName + "__proxy(" + strings.Join(ps, ", ") + ")" + tr.resultGo(sam) + " {\n" + ret + "this.f(" + strings.Join(names, ", ") + ")\n}\n\n")
+			b.WriteString("func (this *" + adapter + ") " + sam.goName + "__proxy(" + strings.Join(ps, ", ") + ")" + tr.resultGo(sam) + " {\n" + ret + "this.__f(" + strings.Join(names, ", ") + ")\n}\n\n")
 		}
 		// Every other method of the interface is a default.
 		seen := map[string]bool{sam.name + sam.desc: true}

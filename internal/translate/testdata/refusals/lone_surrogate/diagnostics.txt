@@ -1,0 +1,6 @@
+8: unsupported-construct: string-constant: the constant field HIGH holds U+FFFD: the front end gives a lone surrogate (\uD800 to \uDFFF) as U+FFFD, so the constant javac compiled cannot be known
+9: unsupported-construct: string-constant: the constant field FOLDED holds U+FFFD: the front end gives a lone surrogate (\uD800 to \uDFFF) as U+FFFD, so the constant javac compiled cannot be known
+12: unsupported-construct: string-constant: a string constant holding U+FFFD: the front end gives a lone surrogate (\uD800 to \uDFFF) as U+FFFD, so the constant javac compiled cannot be known
+17: unsupported-construct: string-constant: a string constant holding U+FFFD: the front end gives a lone surrogate (\uD800 to \uDFFF) as U+FFFD, so the constant javac compiled cannot be known
+22: unsupported-construct: string-constant: a string constant holding U+FFFD: the front end gives a lone surrogate (\uD800 to \uDFFF) as U+FFFD, so the constant javac compiled cannot be known
+30: unsupported-construct: string-constant: a string constant holding U+FFFD: the front end gives a lone surrogate (\uD800 to \uDFFF) as U+FFFD, so the constant javac compiled cannot be known

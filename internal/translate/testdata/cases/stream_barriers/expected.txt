@@ -1,0 +1,16 @@
+mapToInt limit0 sum -> 0 seen=3 log=
+mapToLong sum -> 6 seen=3 log=
+mapToDouble max -> OptionalDouble[3.0] seen=3 log=
+int sorted limit0 -> 0 seen=3 log=
+int sorted boxed limit0 -> [] seen=3 log=
+int sorted mapToObj findFirst -> Optional[v3] seen=3 log=
+int sorted asDouble sum -> 17.0 seen=2 log=
+sorted mapToInt anyMatch -> true seen=0 log=312
+sorted mapToInt map limit2 -> 3 seen=0 log=u3u1u2d1d2
+sorted mapToInt iterator -> 0 seen=3 log=
+sorted mapToInt count -> 3 seen=0 log=
+filter sorted mapToInt count -> 2 seen=2 log=
+sorted mapToInt reduce -> 7 seen=3 log=
+sorted mapToInt average -> OptionalDouble.empty seen=3 log=
+sorted mapToInt noneMatch -> true seen=3 log=
+sorted mapToInt forEach -> IntSummaryStatistics{count=0, sum=0, min=2147483647, average=0.000000, max=-2147483648} seen=3 log=

@@ -4,6 +4,7 @@
 package java
 
 import (
+	"strings"
 	"sync"
 	"testing"
 )
@@ -33,4 +34,27 @@ func panics(f func()) (p bool) {
 	defer func() { p = recover() != nil }()
 	f()
 	return false
+}
+
+// Round 3: under tr, az or lt the JVM finished r2_case_special and the
+// Go threw before its first output. Startup now refuses every default
+// locale but en and en_US by name, before any translated code runs.
+func TestDefaultLocaleCheckedAtStartup(t *testing.T) {
+	reset := func() { defaultLocaleOnce = sync.Once{} }
+	defer reset()
+	for _, c := range []struct {
+		lang, country string
+		ok            bool
+	}{{"", "", true}, {"en", "", true}, {"en", "US", true}, {"en", "GB", false}, {"tr", "", false}, {"az", "", false}, {"lt", "LT", false}, {"de", "DE", false}} {
+		reset()
+		t.Setenv("JAGO_USER_LANGUAGE", c.lang)
+		t.Setenv("JAGO_USER_COUNTRY", c.country)
+		err := CheckDefaultLocale()
+		if (err == nil) != c.ok {
+			t.Errorf("%s_%s: CheckDefaultLocale() = %v, want ok %v", c.lang, c.country, err, c.ok)
+		}
+		if err != nil && !strings.Contains(err.Error(), "outside the supported region") {
+			t.Errorf("%s_%s: the refusal does not name the region: %v", c.lang, c.country, err)
+		}
+	}
 }

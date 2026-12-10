@@ -6,8 +6,10 @@ package translate
 import (
 	"fmt"
 	"sort"
+	"strconv"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 
 	"github.com/marcelocantos/jago/internal/classfile"
 	"github.com/marcelocantos/jago/internal/frontend"
@@ -19,6 +21,7 @@ import (
 type classInfo struct {
 	name   string // internal name
 	goName string
+	file   string // a top-level class's Go file (nameFiles)
 	mc     *model.Class
 	tree   *frontend.Node
 
@@ -159,7 +162,50 @@ func (c *classInfo) fileName() string {
 		// with an underscore.
 		pkg = "unnamed_package"
 	}
-	return pkg + "__" + simple + ".go"
+	if t.file != "" {
+		return t.file
+	}
+	return goFileName(pkg + "__" + simple)
+}
+
+// goFileName makes a file name the go tool builds: a name whose last
+// '_'-separated element is "test", an operating system or an
+// architecture is a test file or a build constraint, so it gets "_j".
+func goFileName(base string) string {
+	last := base[strings.LastIndexByte(base, '_')+1:]
+	if last == "test" || goosArch[strings.ToLower(last)] {
+		base += "_j"
+	}
+	return base + ".go"
+}
+
+var goosArch = map[string]bool{}
+
+func init() {
+	for _, w := range strings.Fields(`aix android darwin dragonfly freebsd hurd illumos ios js linux nacl netbsd
+		openbsd plan9 solaris wasip1 windows zos 386 amd64 amd64p32 arm armbe arm64 arm64be loong64 mips
+		mipsle mips64 mips64le mips64p32 mips64p32le ppc ppc64 ppc64le riscv riscv64 s390 s390x sparc
+		sparc64 wasm`) {
+		goosArch[w] = true
+	}
+}
+
+// nameFiles gives each top-level class its file, distinct from the
+// others even on a file system that ignores case.
+func (tr *translator) nameFiles() {
+	folded := map[string]bool{}
+	for _, name := range tr.order {
+		c := tr.classes[name]
+		if c.top() != c {
+			continue
+		}
+		f := c.fileName()
+		for i := 2; folded[strings.ToLower(f)]; i++ {
+			f = strings.TrimSuffix(c.fileName(), ".go") + "_" + strconv.Itoa(i) + ".go"
+		}
+		folded[strings.ToLower(f)] = true
+		c.file = f
+	}
 }
 
 // javaPath is the source file as package path plus file name: stable
@@ -280,6 +326,49 @@ func goIdent(name string) string {
 	return name
 }
 
+// memberIdent is the Go name of a Java method or local variable. The
+// encoding generates names of its own in the same scopes, all of a shape
+// a Java name is kept out of: exported names (forwarders such as
+// ToString, Self, SetSelf, Class_, As_X), names with a double underscore
+// (temporaries p__1, m__impl, m__proxy, overload suffixes m__int), and
+// the prefixes init_, cap_, outer_ and th_. A Java name of one of those
+// shapes, a Go keyword, a name with '$', or one that begins with the
+// escape prefix "j0" is escaped: "j0" followed by the name with each '_'
+// written "_u" and each '$' written "_S". The escaped form has no double
+// underscore, the mapping is injective, and no escaped name is an
+// unescaped one (none of those begins with "j0"), so two Java names never
+// meet, and no Java name meets a generated one.
+func memberIdent(name string) string {
+	if !generatedShape(name) && !goKeywords[name] {
+		return name
+	}
+	var b strings.Builder
+	b.WriteString("j0")
+	for _, r := range name {
+		switch r {
+		case '_':
+			b.WriteString("_u")
+		case '$':
+			b.WriteString("_S")
+		default:
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
+}
+
+// generatedShape reports whether a Java name has the shape of a name the
+// encoding generates (see memberIdent).
+func generatedShape(name string) bool {
+	if name == "" {
+		return false
+	}
+	r, _ := utf8.DecodeRuneInString(name)
+	return unicode.IsUpper(r) || strings.Contains(name, "__") || strings.ContainsRune(name, '$') ||
+		strings.HasPrefix(name, "j0") || strings.HasPrefix(name, "init_") || strings.HasPrefix(name, "cap_") ||
+		strings.HasPrefix(name, "outer_") || strings.HasPrefix(name, "th_") || name == "th"
+}
+
 func mangleType(t *jtype) string {
 	switch t.k {
 	case '[':
@@ -374,6 +463,7 @@ func (tr *translator) build() error {
 	}
 	tr.settleClinit()
 	tr.nameClasses()
+	tr.nameFiles()
 	// Request sets.
 	tr.emit = map[string]bool{}
 	for _, name := range tr.args.Classes {
@@ -418,8 +508,12 @@ func (tr *translator) build() error {
 	tr.declareShells()
 	tr.families()
 	tr.nameMembers()
+	for tr.allocPackageNames() {
+		tr.nameMembers()
+	}
 	tr.dispatch()
 	tr.threads()
+	tr.allocStructNames()
 	return nil
 }
 
@@ -954,8 +1048,150 @@ func (tr *translator) nameClasses() {
 	}
 }
 
+// packageNames are the package-level Go names a class can emit: its
+// type, class object, cast, initialiser and enum values, its static
+// fields with their accessors, its static methods, the default bodies of
+// an interface, its constructors, and the adapter of a functional
+// interface. Every form is listed whether or not the class emits it.
+func (tr *translator) packageNames(c *classInfo) []string {
+	x := c.goName
+	out := []string{x, x + "_class", x + "_cast", x + "_clinit", x + "_init_", x + "_values_", x + "__fn", "New_" + x + "__fn"}
+	for _, m := range c.methods {
+		switch {
+		case m.isCtor:
+			out = append(out, "New_"+x+m.suffix)
+		case m.static:
+			out = append(out, x+"_"+m.goName)
+		case c.isInterface:
+			out = append(out, x+"_"+m.goName, x+"_"+m.goName+"__default")
+		}
+	}
+	for _, f := range c.fields {
+		if f.static {
+			out = append(out, x+"_"+f.goName, x+"_"+f.goName+"_ref")
+		}
+	}
+	return out
+}
+
+// allocPackageNames makes the package-level names of all classes
+// distinct. A class whose own members meet its generated names (a
+// static method `cast` and the class's X_cast) has the member renamed;
+// two classes whose names meet (class A's static `b_c` and class A_b's
+// static `c`) have the later class renamed, and then it reports true:
+// the members must be named again for the new class name.
+func (tr *translator) allocPackageNames() bool {
+	taken := map[string]string{}
+	for k := range tr.imports {
+		taken[k] = "import"
+	}
+	for k := range goPredeclared {
+		taken[k] = "predeclared"
+	}
+	for _, k := range []string{"main", "init", "JagoMain"} {
+		taken[k] = "entry"
+	}
+	for _, name := range tr.order {
+		c := tr.classes[name]
+		// The class's own names first: a member renamed until its two
+		// forms meet nothing of the class's.
+		own := map[string]bool{}
+		for _, g := range []string{"", "_class", "_cast", "_clinit", "_init_", "_values_", "__fn"} {
+			own[c.goName+g] = true
+		}
+		for _, m := range c.methods {
+			if !m.static || m.isCtor {
+				continue
+			}
+			for own[c.goName+"_"+m.goName] {
+				m.goName += "_"
+			}
+			own[c.goName+"_"+m.goName] = true
+		}
+		for _, f := range c.fields {
+			if !f.static {
+				continue
+			}
+			for own[c.goName+"_"+f.goName] || own[c.goName+"_"+f.goName+"_ref"] {
+				f.goName += "_f"
+			}
+			own[c.goName+"_"+f.goName] = true
+			own[c.goName+"_"+f.goName+"_ref"] = true
+		}
+		for _, n := range tr.packageNames(c) {
+			if prev, ok := taken[n]; ok && prev != c.name {
+				// Rename this class: a suffix no Java name ends in
+				// (memberIdent escapes a double underscore).
+				c.goName += "__" + strconv.Itoa(len(tr.order))
+				for taken[c.goName] != "" {
+					c.goName += "_"
+				}
+				tr.topNames[c.goName] = true
+				return true
+			}
+		}
+		for _, n := range tr.packageNames(c) {
+			taken[n] = c.name
+		}
+	}
+	tr.topNames = map[string]bool{}
+	for n := range taken {
+		tr.topNames[n] = true
+	}
+	return false
+}
+
+// allocStructNames makes the field names of each class's struct
+// distinct from every method its Go type has (its own, those promoted
+// from what it embeds, the encoding's: Self, Class_, As_X, init_X,
+// forwarders, m__impl, m__proxy) and from each other.
+func (tr *translator) allocStructNames() {
+	fams := map[*classInfo][]*classInfo{}
+	for _, name := range tr.order {
+		c := tr.classes[name]
+		fams[find(c)] = append(fams[find(c)], c)
+	}
+	for _, name := range tr.order {
+		c := tr.classes[name]
+		if find(c) != c {
+			continue
+		}
+		used := map[string]bool{"outer_": true, "th_": true, "Object": true, "Enum": true}
+		for _, k := range fams[c] {
+			used[k.goName] = true
+			used["As_"+k.goName] = true
+			for _, m := range k.methods {
+				if m.static {
+					continue
+				}
+				used[m.goName] = true
+				used[m.goName+"__impl"] = true
+				used[m.goName+"__proxy"] = true
+				used[capitalize(m.name)] = true
+			}
+			for _, cp := range k.captures {
+				used[cp.goNm] = true
+			}
+		}
+		fieldNames := map[string]bool{}
+		for _, k := range fams[c] {
+			for _, f := range k.fields {
+				if f.static {
+					continue
+				}
+				for used[f.goName] || fieldNames[f.goName] {
+					f.goName += "_f"
+				}
+				fieldNames[f.goName] = true
+			}
+		}
+	}
+}
+
 // nameMembers assigns Go names to methods and fields.
 func (tr *translator) nameMembers() {
+	tr.methodGoIDs = map[string]string{}
+	tr.methodAlt = map[string]string{}
 	// Instance methods: per family and Java name, the set of
 	// descriptors decides whether a suffix is needed.
 	type famName struct {
@@ -1020,10 +1256,7 @@ func (tr *translator) nameMembers() {
 			}
 		}
 		for _, m := range c.methods {
-			base := goIdent(m.name)
-			if reservedMembers[base] || strings.HasPrefix(base, "As_") {
-				base += "_"
-			}
+			base := memberIdent(m.name)
 			switch {
 			case m.isCtor:
 				m.suffix = suffixFor(ctorDescs, m.desc)
@@ -1034,6 +1267,39 @@ func (tr *translator) nameMembers() {
 				m.goName = base + suffixFor(descs[famName{find(c), m.name}], m.desc)
 			}
 		}
+		// Two Java methods whose names and suffixes meet (m(Foo_Bar) and
+		// m(Foo$Bar)) are told apart by a counter, the same in every
+		// class of the family.
+		for _, m := range c.methods {
+			if m.isCtor {
+				continue
+			}
+			key := m.goName
+			if !m.static {
+				key = fmt.Sprintf("%p:%s", find(c), m.goName)
+			} else {
+				key = c.name + ":" + m.goName
+			}
+			id := m.name + m.desc
+			if prev, ok := tr.methodGoIDs[key]; ok && prev != id {
+				if alt, ok := tr.methodAlt[key+"|"+id]; ok {
+					m.goName = alt
+					continue
+				}
+				for i := 2; ; i++ {
+					alt := m.goName + "_" + strconv.Itoa(i)
+					altKey := strings.TrimSuffix(key, m.goName) + alt
+					if _, taken := tr.methodGoIDs[altKey]; !taken {
+						tr.methodGoIDs[altKey] = id
+						tr.methodAlt[key+"|"+id] = alt
+						m.goName = alt
+						break
+					}
+				}
+				continue
+			}
+			tr.methodGoIDs[key] = id
+		}
 		for _, f := range c.fields {
 			f.goName = goIdent(f.name)
 			if f.static {
@@ -1043,7 +1309,7 @@ func (tr *translator) nameMembers() {
 			switch {
 			case len(fieldOwners[k]) > 1:
 				f.goName += "_f_" + c.goName
-			case methodNames[k] || reservedMembers[f.goName] || tr.topNames[f.goName] || strings.HasPrefix(f.goName, "As_"):
+			case methodNames[k] || reservedMembers[f.goName] || tr.topNames[f.goName] || generatedShape(f.goName) || goKeywords[f.name]:
 				f.goName += "_f"
 			}
 		}

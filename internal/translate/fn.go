@@ -19,11 +19,11 @@ type fn struct {
 	// helpful NullPointerException message (an unboxing there throws
 	// with a null message).
 	hiddenFrame bool
-	tr     *translator
-	cls    *classInfo
-	m      *methodInfo // nil for an initialiser translated on its own
-	static bool        // no `this`
-	env    *typeEnv
+	tr          *translator
+	cls         *classInfo
+	m           *methodInfo // nil for an initialiser translated on its own
+	static      bool        // no `this`
+	env         *typeEnv
 
 	locals map[int]*local
 	scopes []map[string]bool // Go names declared per block
@@ -126,7 +126,7 @@ func (f *fn) declare(sym *frontend.Symbol, typ *jtype) *local {
 	if sym.Name == "" {
 		name = f.temp("unnamed")
 	} else {
-		name = goIdent(sym.Name)
+		name = memberIdent(sym.Name)
 	}
 	if f.reservedLocal(name) {
 		name += "_"

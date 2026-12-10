@@ -279,6 +279,10 @@ type translator struct {
 	slots    map[string]*slot // family root + "|" + name + desc
 	topNames map[string]bool  // package-level Go names in use
 
+	// methodGoIDs and methodAlt keep two Java methods whose Go names
+	// meet apart (nameMembers).
+	methodGoIDs, methodAlt map[string]string
+
 	// forced are the methods whose Go failed the check in an earlier
 	// round (key to the reason): they are emitted as stubs.
 	forced map[string]string

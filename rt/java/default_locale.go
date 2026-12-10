@@ -40,6 +40,35 @@ func defaultLocale() (lang, country string) {
 	return defaultLang, defaultCountry
 }
 
+// CheckDefaultLocale is the startup check of the default locale (D61,
+// round 3): the runtime implements the behaviour of the default locales
+// en and en_US only, so any other JAGO_USER_LANGUAGE / JAGO_USER_COUNTRY
+// is outside the supported region and is refused by name before the
+// program runs, rather than discovered at the first member that consults
+// it. RunMain calls it; a pack that starts translated code otherwise calls
+// it first. It returns nil when the default is supported.
+func CheckDefaultLocale() error {
+	lang, country := defaultLocale()
+	if lang == "en" && (country == "" || country == "US") {
+		return nil
+	}
+	tag := lang
+	if country != "" {
+		tag += "_" + country
+	}
+	return &unsupportedLocale{tag}
+}
+
+type unsupportedLocale struct{ tag string }
+
+func (e *unsupportedLocale) Error() string {
+	return "jago: the default locale " + e.tag + " (JAGO_USER_LANGUAGE, JAGO_USER_COUNTRY) is outside the supported region: the runtime implements en and en_US only"
+}
+
+// ExitUnsupportedLocale is the exit status of a program refused at
+// startup by CheckDefaultLocale.
+const ExitUnsupportedLocale = 3
+
 // needEnglishDefault throws when the default locale is not English: what
 // is the member that would format in it.
 func needEnglishDefault(what string) {

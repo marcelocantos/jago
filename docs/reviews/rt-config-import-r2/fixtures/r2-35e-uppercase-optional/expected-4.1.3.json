@@ -1,0 +1,4 @@
+{
+ "error": "java.lang.IllegalStateException: Unable to load config data from 'OPTIONAL:vault://secret/app'",
+ "root_error": "java.lang.IllegalStateException: Incorrect ConfigDataLocationResolver chosen or file extension is not known to any PropertySourceLoader. If the location is meant to reference a directory, it must end in '/' or File.separator. The location is being resolved using the StandardConfigDataLocationResolver, check the location prefix if a different resolver is expected"
+}

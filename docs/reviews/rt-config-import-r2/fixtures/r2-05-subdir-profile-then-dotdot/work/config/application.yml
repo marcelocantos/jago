@@ -1,0 +1,8 @@
+yml: config
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+    import: optional:../outside.properties
+k: from-dev-doc

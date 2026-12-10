@@ -1,0 +1,8 @@
+{
+ "description": "configtree: as the second part of a semicolon group in an import",
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

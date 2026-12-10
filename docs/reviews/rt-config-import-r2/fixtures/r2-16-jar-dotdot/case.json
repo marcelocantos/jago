@@ -1,0 +1,9 @@
+{
+ "classpath_jar": true,
+ "description": "relative ../ and ../../ and an escape from a file inside a jar",
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

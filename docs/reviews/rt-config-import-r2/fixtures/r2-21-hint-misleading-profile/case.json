@@ -1,0 +1,11 @@
+{
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "description": "a [.yaml] hint on a .properties name, with profile-variant candidates",
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

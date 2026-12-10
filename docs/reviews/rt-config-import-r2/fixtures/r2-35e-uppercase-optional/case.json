@@ -1,0 +1,8 @@
+{
+ "description": "OPTIONAL:vault:// with no lowercase optional: prefix",
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

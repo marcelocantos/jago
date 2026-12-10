@@ -1,0 +1,8 @@
+{
+ "description": "file: location with a percent escape, and both the decoded and the literal names present",
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

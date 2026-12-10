@@ -1,0 +1,8 @@
+{
+ "description": "import extras/ where that path is a file",
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

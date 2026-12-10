@@ -1,0 +1,8 @@
+{
+ "description": "placeholder defaults that contain a colon and a scheme",
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

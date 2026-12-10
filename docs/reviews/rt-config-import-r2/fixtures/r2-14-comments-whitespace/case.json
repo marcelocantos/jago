@@ -1,0 +1,8 @@
+{
+ "description": "import a comments-only properties file, a whitespace YAML file, and a lone #---",
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

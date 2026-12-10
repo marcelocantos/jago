@@ -1,0 +1,8 @@
+{
+ "description": "a placeholder that resolves to optional:vault://secret/app",
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

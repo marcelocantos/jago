@@ -1,0 +1,8 @@
+{
+ "description": "file: location with a fragment",
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

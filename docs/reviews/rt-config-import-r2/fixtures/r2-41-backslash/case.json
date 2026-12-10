@@ -1,0 +1,8 @@
+{
+ "description": "an import path containing a backslash, with both the slash path and the literal name present",
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

@@ -1,0 +1,8 @@
+{
+ "description": "a comma scalar and indexed keys in the same file",
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

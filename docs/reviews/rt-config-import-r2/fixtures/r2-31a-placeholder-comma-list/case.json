@@ -1,0 +1,8 @@
+{
+ "description": "a placeholder that resolves to a comma-separated list",
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

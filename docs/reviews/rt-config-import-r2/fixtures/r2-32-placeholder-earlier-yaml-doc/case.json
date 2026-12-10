@@ -1,0 +1,8 @@
+{
+ "description": "a later YAML document imports using a key from the earlier document",
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

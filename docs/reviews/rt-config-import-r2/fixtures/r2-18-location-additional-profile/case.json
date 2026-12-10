@@ -1,0 +1,16 @@
+{
+ "args": [
+  "--spring.config.location=file:./custom/base.properties",
+  "--spring.config.additional-location=file:./add/",
+  "--spring.profiles.active=dev"
+ ],
+ "description": "spring.config.location, additional-location, relative imports and a profile, together",
+ "profile_exprs": [
+  "dev"
+ ],
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

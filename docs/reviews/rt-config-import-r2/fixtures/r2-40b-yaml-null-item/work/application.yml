@@ -1,0 +1,7 @@
+k: base
+spring:
+  config:
+    import:
+      - optional:a.properties
+      - null
+      - optional:b.properties

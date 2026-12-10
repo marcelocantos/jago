@@ -1,0 +1,8 @@
+{
+ "description": "the same file imported through its name and through a symlink",
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

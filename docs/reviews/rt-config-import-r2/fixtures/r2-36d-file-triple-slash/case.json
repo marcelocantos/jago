@@ -1,0 +1,8 @@
+{
+ "description": "file:// plus an absolute path of a file that exists",
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

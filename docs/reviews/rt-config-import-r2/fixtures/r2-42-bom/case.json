@@ -1,0 +1,8 @@
+{
+ "description": "imported properties and YAML files that start with a UTF-8 BOM",
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

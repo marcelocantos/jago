@@ -1,0 +1,24 @@
+{
+ "args": [
+  "--spring.profiles.active=dev",
+  "--spring.config.import=optional:from-arg.properties",
+  "--k=from-arg-key"
+ ],
+ "defaults": {
+  "marker.defaults": "1",
+  "spring.config.import": "optional:from-defaults.properties"
+ },
+ "description": "imports declared in the class path, the working file, the profile file, defaults, JSON, the environment and an argument",
+ "environ": [
+  "SPRING_CONFIG_IMPORT=optional:from-env.properties",
+  "SPRING_APPLICATION_JSON={\"spring.config.import\":\"optional:from-json.properties\",\"marker.json\":\"1\"}"
+ ],
+ "profile_exprs": [
+  "dev"
+ ],
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

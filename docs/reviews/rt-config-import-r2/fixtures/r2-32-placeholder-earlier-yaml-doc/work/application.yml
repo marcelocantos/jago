@@ -1,0 +1,7 @@
+name: extra
+k: doc0
+---
+spring:
+  config:
+    import: optional:${name}.properties
+k: doc1

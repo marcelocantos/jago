@@ -1,0 +1,4 @@
+{
+ "error": "java.lang.IllegalStateException: IO error on loading imports from [optional:secret.properties]",
+ "root_error": "java.io.FileNotFoundException: secret.properties (Permission denied)"
+}

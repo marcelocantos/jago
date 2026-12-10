@@ -1,0 +1,11 @@
+{
+ "defaults": {
+  "spring.config.on-not-found": "ignore"
+ },
+ "description": "spring.config.on-not-found=ignore from default properties",
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

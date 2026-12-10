@@ -1,0 +1,8 @@
+{
+ "description": "one file imported as four spellings, including file: and sub/../",
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

@@ -1,0 +1,104 @@
+{
+ "active_profiles": [
+  "dev"
+ ],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {
+  "dev": {
+   "result": true
+  }
+ },
+ "properties": {
+  "k": {
+   "found": true,
+   "value": "from-config-dev"
+  },
+  "only.config-dev": {
+   "found": true,
+   "value": "1"
+  },
+  "only.outside": {
+   "found": true,
+   "value": "1"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.config.activate.on-profile": {
+   "found": true,
+   "value": "dev"
+  },
+  "spring.config.import": {
+   "found": true,
+   "value": "optional:a.properties"
+  },
+  "spring.profiles.active": {
+   "found": true,
+   "value": "dev"
+  },
+  "yml": {
+   "found": true,
+   "value": "config"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'file [config/application-dev.properties]' via location 'optional:file:./config/'",
+  "Config resource 'file [config/a.properties]' via location 'optional:a.properties'",
+  "Config resource 'file [config/application.properties]' via location 'optional:file:./config/'",
+  "Config resource 'file [outside.properties]' via location 'optional:../outside.properties'",
+  "Config resource 'file [config/application.yml]' via location 'optional:file:./config/' (document #1)",
+  "Config resource 'file [config/application.yml]' via location 'optional:file:./config/' (document #0)",
+  "applicationInfo"
+ ],
+ "queries": {
+  "k": {
+   "found": true,
+   "value": "from-config-dev"
+  },
+  "spring.config.import": {
+   "found": true,
+   "value": "optional:a.properties"
+  },
+  "spring.profiles.active": {
+   "found": true,
+   "value": "dev"
+  }
+ },
+ "source_keys": {
+  "Config resource 'file [config/a.properties]' via location 'optional:a.properties'": [
+   "k",
+   "spring.profiles.active"
+  ],
+  "Config resource 'file [config/application-dev.properties]' via location 'optional:file:./config/'": [
+   "k",
+   "only.config-dev"
+  ],
+  "Config resource 'file [config/application.properties]' via location 'optional:file:./config/'": [
+   "k",
+   "spring.config.import"
+  ],
+  "Config resource 'file [config/application.yml]' via location 'optional:file:./config/' (document #0)": [
+   "yml"
+  ],
+  "Config resource 'file [config/application.yml]' via location 'optional:file:./config/' (document #1)": [
+   "k",
+   "spring.config.activate.on-profile",
+   "spring.config.import"
+  ],
+  "Config resource 'file [outside.properties]' via location 'optional:../outside.properties'": [
+   "k",
+   "only.outside"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {}
+}

@@ -1,0 +1,14 @@
+{
+ "args": [
+  "--spring.config.import[0]=optional:from-arg0.properties"
+ ],
+ "description": "indexed import in the file, a scalar in the environment, an index in an argument",
+ "environ": [
+  "SPRING_CONFIG_IMPORT=optional:from-env.properties"
+ ],
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

@@ -1,0 +1,8 @@
+yml: 1
+---
+spring:
+  config:
+    activate:
+      on-profile: extra
+    import: optional:sub/b.properties
+k: from-extra-doc

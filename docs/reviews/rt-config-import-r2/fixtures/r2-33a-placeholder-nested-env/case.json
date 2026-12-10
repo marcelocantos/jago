@@ -1,0 +1,11 @@
+{
+ "description": "a nested placeholder whose leaf comes from the environment",
+ "environ": [
+  "LEAF=nested"
+ ],
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

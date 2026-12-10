@@ -1,0 +1,18 @@
+k: base
+spring:
+  config:
+    import: optional:a.properties
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+    import: optional:b.properties
+k: from-dev-doc
+---
+spring:
+  config:
+    activate:
+      on-profile: extra
+    import: optional:c.properties
+k: from-extra-doc

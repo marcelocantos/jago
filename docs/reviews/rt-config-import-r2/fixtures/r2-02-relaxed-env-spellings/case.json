@@ -1,0 +1,14 @@
+{
+ "description": "SPRING_CONFIG_IMPORT, the trailing underscore, the dotted name and the index, together",
+ "environ": [
+  "SPRING_CONFIG_IMPORT=optional:from-plain.properties",
+  "SPRING_CONFIG_IMPORT_=optional:from-trail.properties",
+  "SPRING.CONFIG.IMPORT=optional:from-dotted.properties",
+  "SPRING_CONFIG_IMPORT_0=optional:from-index.properties"
+ ],
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

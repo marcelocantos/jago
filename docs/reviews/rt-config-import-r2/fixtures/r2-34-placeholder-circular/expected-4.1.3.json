@@ -1,0 +1,4 @@
+{
+ "error": "org.springframework.boot.context.properties.bind.BindException: Failed to bind properties under 'spring.config.import' to java.util.List\u003corg.springframework.boot.context.config.ConfigDataLocation\u003e",
+ "root_error": "org.springframework.util.PlaceholderResolutionException: Circular placeholder reference 'imp' in value \"${imp}\" \u003c-- \"optional:${imp}\""
+}

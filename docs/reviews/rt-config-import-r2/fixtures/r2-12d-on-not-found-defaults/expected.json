@@ -1,0 +1,69 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "k": {
+   "found": true,
+   "value": "present"
+  },
+  "only.present": {
+   "found": true,
+   "value": "1"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.config.import": {
+   "found": true,
+   "value": "missing.properties,present.properties"
+  },
+  "spring.config.on-not-found": {
+   "found": true,
+   "value": "ignore"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'file [present.properties]' via location 'present.properties'",
+  "Config resource 'file [application.properties]' via location 'optional:file:./'",
+  "applicationInfo",
+  "defaultProperties"
+ ],
+ "queries": {
+  "k": {
+   "found": true,
+   "value": "present"
+  },
+  "spring.config.import": {
+   "found": true,
+   "value": "missing.properties,present.properties"
+  },
+  "spring.profiles.active": {
+   "found": false
+  }
+ },
+ "source_keys": {
+  "Config resource 'file [application.properties]' via location 'optional:file:./'": [
+   "k",
+   "spring.config.import"
+  ],
+  "Config resource 'file [present.properties]' via location 'present.properties'": [
+   "k",
+   "only.present"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ],
+  "defaultProperties": [
+   "spring.config.on-not-found"
+  ]
+ },
+ "subs": {}
+}

@@ -1,0 +1,11 @@
+{
+ "description": "a file under config/ activates dev, and the dev document imports ../outside.properties",
+ "profile_exprs": [
+  "dev"
+ ],
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

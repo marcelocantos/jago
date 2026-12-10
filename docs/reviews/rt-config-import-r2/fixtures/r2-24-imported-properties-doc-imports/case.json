@@ -1,0 +1,11 @@
+{
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "description": "an imported properties file's dev document imports, using a placeholder from its first document",
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

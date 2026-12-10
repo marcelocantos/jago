@@ -1,0 +1,9 @@
+name: more
+k: base
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+    import: optional:${name}.properties
+k: devdoc

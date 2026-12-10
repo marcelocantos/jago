@@ -1,0 +1,8 @@
+{
+ "description": "a circular placeholder in an import",
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

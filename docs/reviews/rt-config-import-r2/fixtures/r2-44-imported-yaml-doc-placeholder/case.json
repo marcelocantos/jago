@@ -1,0 +1,11 @@
+{
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "description": "an imported YAML file's dev document imports using a key from its first document",
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

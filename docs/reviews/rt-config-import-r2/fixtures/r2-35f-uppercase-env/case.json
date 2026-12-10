@@ -1,0 +1,11 @@
+{
+ "description": "ENV: in upper case",
+ "environ": [
+  "MY_CFG=k=from-env"
+ ],
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

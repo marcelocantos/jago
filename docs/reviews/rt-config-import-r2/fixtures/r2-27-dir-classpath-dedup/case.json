@@ -1,0 +1,8 @@
+{
+ "description": "directory class path: classpath:/a.properties and file:../classpath/a.properties are the same file",
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

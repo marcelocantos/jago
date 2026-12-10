@@ -1,0 +1,8 @@
+{
+ "description": "optional import of a file with mode 000",
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "description": "an imported file includes a profile whose document then imports",
+ "profile_exprs": [
+  "extra"
+ ],
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

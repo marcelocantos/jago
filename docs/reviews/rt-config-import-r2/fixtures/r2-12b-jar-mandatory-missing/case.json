@@ -1,0 +1,9 @@
+{
+ "classpath_jar": true,
+ "description": "mandatory relative import inside a jar, file absent",
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

@@ -1,0 +1,8 @@
+{
+ "description": "semicolon group whose second file is missing",
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

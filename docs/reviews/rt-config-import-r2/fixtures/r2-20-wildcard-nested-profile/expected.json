@@ -1,0 +1,4 @@
+{
+ "error": "java.lang.IllegalStateException: Location 'file:./mods/*/cfg/application.yaml' must end with '*/'",
+ "root_error": "java.lang.IllegalStateException: Location 'file:./mods/*/cfg/application.yaml' must end with '*/'"
+}

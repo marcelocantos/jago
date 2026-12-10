@@ -1,0 +1,14 @@
+{
+ "args": [
+  "--spring.profiles.active=dev"
+ ],
+ "description": "wildcard of nested directories with profile variants",
+ "profile_exprs": [
+  "dev"
+ ],
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

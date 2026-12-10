@@ -1,0 +1,11 @@
+{
+ "description": "spring.config.on-not-found=ignore from SPRING_APPLICATION_JSON",
+ "environ": [
+  "SPRING_APPLICATION_JSON={\"spring.config.on-not-found\":\"ignore\"}"
+ ],
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

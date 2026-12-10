@@ -1,0 +1,11 @@
+{
+ "description": "the import is in JSON and its placeholder is defined in the file",
+ "environ": [
+  "SPRING_APPLICATION_JSON={\"spring.config.import\":\"optional:${target.file}\"}"
+ ],
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

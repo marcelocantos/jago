@@ -1,0 +1,16 @@
+{
+ "args": [
+  "--spring.profiles.active=prod"
+ ],
+ "description": "spring.profiles.group defined in the imported file",
+ "profile_exprs": [
+  "prod",
+  "db",
+  "cache"
+ ],
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

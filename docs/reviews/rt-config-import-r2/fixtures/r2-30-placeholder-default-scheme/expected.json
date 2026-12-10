@@ -1,0 +1,78 @@
+{
+ "active_profiles": [],
+ "default_profiles": [
+  "default"
+ ],
+ "profile_exprs": {},
+ "properties": {
+  "k": {
+   "found": true,
+   "value": "from-short"
+  },
+  "only.cp": {
+   "found": true,
+   "value": "1"
+  },
+  "only.file": {
+   "found": true,
+   "value": "1"
+  },
+  "only.short": {
+   "found": true,
+   "value": "1"
+  },
+  "spring.application.pid": {
+   "found": true,
+   "value": "\u003cpid\u003e"
+  },
+  "spring.config.import": {
+   "found": true,
+   "value": "optional:file:./extra.properties,optional:classpath:/cp-extra.properties,optional:sub/dir/a.properties"
+  }
+ },
+ "property_sources": [
+  "configurationProperties",
+  "systemProperties",
+  "systemEnvironment",
+  "random",
+  "Config resource 'file [sub/dir/a.properties]' via location 'optional:sub/dir/a.properties'",
+  "Config resource 'class path resource [cp-extra.properties]' via location 'optional:classpath:/cp-extra.properties'",
+  "Config resource 'file [extra.properties]' via location 'optional:file:./extra.properties'",
+  "Config resource 'file [application.properties]' via location 'optional:file:./'",
+  "applicationInfo"
+ ],
+ "queries": {
+  "k": {
+   "found": true,
+   "value": "from-short"
+  },
+  "spring.config.import": {
+   "found": true,
+   "value": "optional:file:./extra.properties,optional:classpath:/cp-extra.properties,optional:sub/dir/a.properties"
+  },
+  "spring.profiles.active": {
+   "found": false
+  }
+ },
+ "source_keys": {
+  "Config resource 'class path resource [cp-extra.properties]' via location 'optional:classpath:/cp-extra.properties'": [
+   "k",
+   "only.cp"
+  ],
+  "Config resource 'file [application.properties]' via location 'optional:file:./'": [
+   "spring.config.import"
+  ],
+  "Config resource 'file [extra.properties]' via location 'optional:file:./extra.properties'": [
+   "k",
+   "only.file"
+  ],
+  "Config resource 'file [sub/dir/a.properties]' via location 'optional:sub/dir/a.properties'": [
+   "k",
+   "only.short"
+  ],
+  "applicationInfo": [
+   "spring.application.pid"
+  ]
+ },
+ "subs": {}
+}

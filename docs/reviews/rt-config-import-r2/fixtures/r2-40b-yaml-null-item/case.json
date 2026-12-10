@@ -1,0 +1,8 @@
+{
+ "description": "a YAML import list with a null item between two locations",
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

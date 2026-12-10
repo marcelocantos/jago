@@ -1,0 +1,8 @@
+{
+ "description": "the same imported properties file with the dev document inactive",
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

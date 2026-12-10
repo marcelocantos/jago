@@ -1,0 +1,891 @@
+[
+ {
+  "id": "r2-01-all-sites",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-02-relaxed-env-spellings",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-03-indexed-versus-scalar",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-04-include-activates-later-import",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-05-subdir-profile-then-dotdot",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-06-import-from-profile-doc-sets-include",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-07-group-in-imported",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-08-unreadable-mandatory",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MISMATCH",
+    "spring": "java.lang.IllegalStateException: IO error on loading imports from [secret.properties] || java.io.FileNotFoundException: secret.properties (Permission denied)",
+    "go": "config: IO error on loading file [secret.properties]: open /Users/marcelo/work/github.com/marcelocantos/jago/docs/reviews/rt-config-import-r2/fixtures/r2-08-unreadable-mandatory/work/secret.properties: permission denied"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MISMATCH",
+    "spring": "java.lang.IllegalStateException: IO error on loading imports from [secret.properties] || java.io.FileNotFoundException: secret.properties (Permission denied)",
+    "go": "config: IO error on loading file [secret.properties]: open /Users/marcelo/work/github.com/marcelocantos/jago/docs/reviews/rt-config-import-r2/fixtures/r2-08-unreadable-mandatory/work/secret.properties: permission denied"
+   }
+  ]
+ },
+ {
+  "id": "r2-09-unreadable-optional",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MISMATCH",
+    "spring": "java.lang.IllegalStateException: IO error on loading imports from [optional:secret.properties] || java.io.FileNotFoundException: secret.properties (Permission denied)",
+    "go": "config: IO error on loading file [secret.properties]: open /Users/marcelo/work/github.com/marcelocantos/jago/docs/reviews/rt-config-import-r2/fixtures/r2-09-unreadable-optional/work/secret.properties: permission denied"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MISMATCH",
+    "spring": "java.lang.IllegalStateException: IO error on loading imports from [optional:secret.properties] || java.io.FileNotFoundException: secret.properties (Permission denied)",
+    "go": "config: IO error on loading file [secret.properties]: open /Users/marcelo/work/github.com/marcelocantos/jago/docs/reviews/rt-config-import-r2/fixtures/r2-09-unreadable-optional/work/secret.properties: permission denied"
+   }
+  ]
+ },
+ {
+  "id": "r2-11-path-is-directory",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "REFUSED BY NAME",
+    "feature": "directories read as config files",
+    "spring": "Load succeeded",
+    "go": "config: IO error on loading file [extra.properties]: config: unsupported Spring Boot feature: directories read as config files: file [extra.properties] is a directory (Boot reads its listing as the file's content)"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "REFUSED BY NAME",
+    "feature": "directories read as config files",
+    "spring": "Load succeeded",
+    "go": "config: IO error on loading file [extra.properties]: config: unsupported Spring Boot feature: directories read as config files: file [extra.properties] is a directory (Boot reads its listing as the file's content)"
+   }
+  ]
+ },
+ {
+  "id": "r2-11b-slash-on-file",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-12a-group-second-missing",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH",
+    "spring": "org.springframework.boot.context.config.ConfigDataResourceNotFoundException: Config data resource 'file [missing.properties]' via location 'present.properties;missing.properties' cannot be found || org.springframework.boot.context.config.ConfigDataResourceNotFoundException: Config data resource 'file [missing.properties]' via location 'present.properties;missing.properties' cannot be found",
+    "go": "config: Config data resource 'file [missing.properties]' via location 'present.properties;missing.properties' cannot be found"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH",
+    "spring": "org.springframework.boot.context.config.ConfigDataResourceNotFoundException: Config data resource 'file [missing.properties]' via location 'present.properties;missing.properties' cannot be found || org.springframework.boot.context.config.ConfigDataResourceNotFoundException: Config data resource 'file [missing.properties]' via location 'present.properties;missing.properties' cannot be found",
+    "go": "config: Config data resource 'file [missing.properties]' via location 'present.properties;missing.properties' cannot be found"
+   }
+  ]
+ },
+ {
+  "id": "r2-12b-jar-mandatory-missing",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH",
+    "spring": "org.springframework.boot.context.config.ConfigDataResourceNotFoundException: Config data resource 'class path resource [no-such.properties]' via location 'no-such.properties' cannot be found || org.springframework.boot.context.config.ConfigDataResourceNotFoundException: Config data resource 'class path resource [no-such.properties]' via location 'no-such.properties' cannot be found",
+    "go": "config: Config data resource 'class path resource [no-such.properties]' via location 'no-such.properties' cannot be found"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH",
+    "spring": "org.springframework.boot.context.config.ConfigDataResourceNotFoundException: Config data resource 'class path resource [no-such.properties]' via location 'no-such.properties' cannot be found || org.springframework.boot.context.config.ConfigDataResourceNotFoundException: Config data resource 'class path resource [no-such.properties]' via location 'no-such.properties' cannot be found",
+    "go": "config: Config data resource 'class path resource [no-such.properties]' via location 'no-such.properties' cannot be found"
+   }
+  ]
+ },
+ {
+  "id": "r2-12c-on-not-found-json",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-12d-on-not-found-defaults",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-13a-optional-group-first-missing",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-13b-group-mandatory-then-optional-missing",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-13c-optional-group-second-missing",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-14-comments-whitespace",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-15-file-scheme-not-relative",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-16-jar-dotdot",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-17a-classpath-dot-forms",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-17b-classpath-star-slash",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH",
+    "spring": "java.lang.IllegalStateException: Location 'classpath*:/extra.properties' cannot use classpath wildcards || java.lang.IllegalStateException: Location 'classpath*:/extra.properties' cannot use classpath wildcards",
+    "go": "config: Location 'classpath*:/extra.properties' cannot use classpath wildcards"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH",
+    "spring": "java.lang.IllegalStateException: Location 'classpath*:/extra.properties' cannot use classpath wildcards || java.lang.IllegalStateException: Location 'classpath*:/extra.properties' cannot use classpath wildcards",
+    "go": "config: Location 'classpath*:/extra.properties' cannot use classpath wildcards"
+   }
+  ]
+ },
+ {
+  "id": "r2-18-location-additional-profile",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-19-wildcard-order",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-20-wildcard-nested-profile",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH",
+    "spring": "java.lang.IllegalStateException: Location 'file:./mods/*/cfg/application.yaml' must end with '*/' || java.lang.IllegalStateException: Location 'file:./mods/*/cfg/application.yaml' must end with '*/'",
+    "go": "config: Location 'file:./mods/*/cfg/application.yaml' must end with '*/'"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH",
+    "spring": "java.lang.IllegalStateException: Location 'file:./mods/*/cfg/application.yaml' must end with '*/' || java.lang.IllegalStateException: Location 'file:./mods/*/cfg/application.yaml' must end with '*/'",
+    "go": "config: Location 'file:./mods/*/cfg/application.yaml' must end with '*/'"
+   }
+  ]
+ },
+ {
+  "id": "r2-21-hint-misleading-profile",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-22-hint-utf16",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "REFUSED BY NAME",
+    "feature": "file hint encodings",
+    "spring": "Load succeeded",
+    "go": "config: Unable to load config data from 'optional:extra.properties[encoding=UTF-16]': config: unsupported Spring Boot feature: file hint encodings: the encoding UTF-16 (UTF-8, ISO-8859-1 and US-ASCII are read)"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "REFUSED BY NAME",
+    "feature": "file hint encodings",
+    "spring": "Load succeeded",
+    "go": "config: Unable to load config data from 'optional:extra.properties[encoding=UTF-16]': config: unsupported Spring Boot feature: file hint encodings: the encoding UTF-16 (UTF-8, ISO-8859-1 and US-ASCII are read)"
+   }
+  ]
+ },
+ {
+  "id": "r2-23-properties-doc-placeholder",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-24-imported-properties-doc-imports",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-24b-imported-properties-doc-inactive",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-25-cycle-three",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-26-four-spellings",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-27-dir-classpath-dedup",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-28-symlink",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-29-absolute-existing",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-30-placeholder-default-scheme",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-31a-placeholder-comma-list",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-31b-placeholder-to-vault",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "REFUSED BY NAME",
+    "feature": "spring.config.import",
+    "spring": "Load succeeded",
+    "go": "config: unsupported Spring Boot feature: spring.config.import: the location optional:vault://secret/app: a resolver for vault: comes from a library (only plain, file:, classpath: and env: locations are imported)"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "REFUSED BY NAME",
+    "feature": "spring.config.import",
+    "spring": "Load succeeded",
+    "go": "config: unsupported Spring Boot feature: spring.config.import: the location optional:vault://secret/app: a resolver for vault: comes from a library (only plain, file:, classpath: and env: locations are imported)"
+   }
+  ]
+ },
+ {
+  "id": "r2-32-placeholder-earlier-yaml-doc",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-33a-placeholder-nested-env",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-33b-placeholder-from-json",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-33c-import-in-json-placeholder-from-file",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-34-placeholder-circular",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MISMATCH",
+    "spring": "org.springframework.boot.context.properties.bind.BindException: Failed to bind properties under 'spring.config.import' to java.util.List\u003corg.springframework.boot.context.config.ConfigDataLocation\u003e || org.springframework.util.PlaceholderResolutionException: Circular placeholder reference 'imp' in value \"${imp}\" \u003c-- \"optional:${imp}\"",
+    "go": "Circular placeholder reference 'imp'"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MISMATCH",
+    "spring": "org.springframework.boot.context.properties.bind.BindException: Failed to bind properties under 'spring.config.import' to java.util.List\u003corg.springframework.boot.context.config.ConfigDataLocation\u003e || org.springframework.util.PlaceholderResolutionException: Circular placeholder reference 'imp' in value \"${imp}\" \u003c-- \"optional:${imp}\"",
+    "go": "Circular placeholder reference 'imp'"
+   }
+  ]
+ },
+ {
+  "id": "r2-35a-uppercase-file",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-35b-uppercase-classpath",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-35c-uppercase-configtree",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-35d-uppercase-http",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "REFUSED BY NAME",
+    "feature": "URL config locations",
+    "spring": "Load succeeded",
+    "go": "config: unsupported Spring Boot feature: URL config locations: the location HTTP://127.0.0.1/x.properties"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "REFUSED BY NAME",
+    "feature": "URL config locations",
+    "spring": "Load succeeded",
+    "go": "config: unsupported Spring Boot feature: URL config locations: the location HTTP://127.0.0.1/x.properties"
+   }
+  ]
+ },
+ {
+  "id": "r2-35e-uppercase-optional",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "REFUSED BY NAME",
+    "feature": "spring.config.import",
+    "spring": "java.lang.IllegalStateException: Unable to load config data from 'OPTIONAL:vault://secret/app' || java.lang.IllegalStateException: Incorrect ConfigDataLocationResolver chosen or file extension is not known to any PropertySourceLoader. If the location is meant to reference a directory, it must end in '/' or File.separator. The location is being resolved using the StandardConfigDataLocationResolver, check the location prefix if a different resolver is expected",
+    "go": "config: unsupported Spring Boot feature: spring.config.import: the location OPTIONAL:vault://secret/app: a resolver for OPTIONAL: comes from a library (only plain, file:, classpath: and env: locations are imported)"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "REFUSED BY NAME",
+    "feature": "spring.config.import",
+    "spring": "java.lang.IllegalStateException: Unable to load config data from 'OPTIONAL:vault://secret/app' || java.lang.IllegalStateException: Incorrect ConfigDataLocationResolver chosen or file extension is not known to any PropertySourceLoader. If the location is meant to reference a directory, it must end in '/' or File.separator. The location is being resolved using the StandardConfigDataLocationResolver, check the location prefix if a different resolver is expected",
+    "go": "config: unsupported Spring Boot feature: spring.config.import: the location OPTIONAL:vault://secret/app: a resolver for OPTIONAL: comes from a library (only plain, file:, classpath: and env: locations are imported)"
+   }
+  ]
+ },
+ {
+  "id": "r2-35f-uppercase-env",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-35g-semicolon-configtree",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-35h-aws-parameterstore",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "REFUSED BY NAME",
+    "feature": "spring.config.import",
+    "spring": "Load succeeded",
+    "go": "config: unsupported Spring Boot feature: spring.config.import: the location optional:aws-parameterstore:my-param: a resolver for aws-parameterstore: comes from a library (only plain, file:, classpath: and env: locations are imported)"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "REFUSED BY NAME",
+    "feature": "spring.config.import",
+    "spring": "Load succeeded",
+    "go": "config: unsupported Spring Boot feature: spring.config.import: the location optional:aws-parameterstore:my-param: a resolver for aws-parameterstore: comes from a library (only plain, file:, classpath: and env: locations are imported)"
+   }
+  ]
+ },
+ {
+  "id": "r2-36a-file-percent",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "REFUSED BY NAME",
+    "feature": "file locations with URL syntax",
+    "spring": "Load succeeded",
+    "go": "config: unsupported Spring Boot feature: file locations with URL syntax: the location file:a%20b.properties (percent escapes, a query or a fragment)"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "REFUSED BY NAME",
+    "feature": "file locations with URL syntax",
+    "spring": "Load succeeded",
+    "go": "config: unsupported Spring Boot feature: file locations with URL syntax: the location file:a%20b.properties (percent escapes, a query or a fragment)"
+   }
+  ]
+ },
+ {
+  "id": "r2-36b-file-fragment",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-36c-file-host",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-36d-file-triple-slash",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-37-env-content-imports",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-39-indexed-and-scalar-same-file",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-40a-only-commas",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-40b-yaml-null-item",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-41-backslash",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-42-bom",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ },
+ {
+  "id": "r2-44-imported-yaml-doc-placeholder",
+  "lines": [
+   {
+    "line": "4.1.3",
+    "outcome": "MATCH"
+   },
+   {
+    "line": "4.2.0",
+    "outcome": "MATCH"
+   }
+  ]
+ }
+]

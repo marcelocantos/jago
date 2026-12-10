@@ -1,0 +1,8 @@
+{
+ "description": "CONFIGTREE: in upper case",
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

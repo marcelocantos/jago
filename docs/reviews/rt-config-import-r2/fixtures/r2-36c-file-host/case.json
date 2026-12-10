@@ -1,0 +1,8 @@
+{
+ "description": "file: location that names a host",
+ "queries": [
+  "k",
+  "spring.config.import",
+  "spring.profiles.active"
+ ]
+}

@@ -1,0 +1,100 @@
+[c, A, b] [c, A, b]
+[c, A, B] B 2 true
+[A, B, c] [A, B, c]
+[c, B, A] [c, B, A]
+[A, B, c]
+[c, B, A]
+[cc, BB, AA] 3
+[CC, BB, AA]
+[z, z, z]
+[z, sub, z]
+[first, sub] 2
+asList-add: UnsupportedOperationException null
+asList-add-at: UnsupportedOperationException null
+asList-remove-index: UnsupportedOperationException null
+asList-remove-obj-present: UnsupportedOperationException remove
+remove absent: false
+asList-clear: UnsupportedOperationException null
+asList-addAll: UnsupportedOperationException null
+addAll empty: false
+asList-removeAll: UnsupportedOperationException remove
+removeAll none: false
+asList-removeIf: UnsupportedOperationException remove
+removeIf none: false
+asList-retainAll: UnsupportedOperationException remove
+retainAll all: false
+asList-iterator-remove: UnsupportedOperationException remove
+asList-set-wrong-type: ArrayStoreException java.lang.Integer
+asList-get-oob: ArrayIndexOutOfBoundsException Index 3 out of bounds for length 3
+asList-set-oob: ArrayIndexOutOfBoundsException Index -1 out of bounds for length 3
+asList-sublist-bad: IndexOutOfBoundsException toIndex = 5
+true -845454007 [first, sub, z] java.util.Arrays$ArrayList
+[1, 2, 3] 0 [null]
+[99, 2, 3] [99, 2, 3] 104
+1 true
+[a, 1, now]
+[c, 1, now]
+first;sub;z;
+[first, sub, z] [first, sub, z] 3 first+sub+z
+[first, sub, z] [changed, sub, z]
+[0, 1, 20, 30, 4, 5, 6, 7] [20, 30, 4, 5]
+[0, 1, 20, 30, 5, 99, 6, 7] [20, 30, 5, 99]
+[0, 1, 99, 5, 30, 20, 6, 7]
+[0, 1, 6, 7] []
+[0, 11, 6, 7] [11]
+sublist-cme: ConcurrentModificationException null
+sublist-cme2: ConcurrentModificationException null
+{c=3}
+{d=40, c=30}
+{d=40}
+[d, e] [40, 5] 2
+keyset-add: UnsupportedOperationException null
+values-add: UnsupportedOperationException null
+{} [] []
+{30=v3!, 40=v4!, 50=v5!, 60=v6!}
+{50=v5!, 60=v6!}
+{10=v10, 20=v20, 30=v30} {80=v80, 90=v90, 100=v100} {30=v30, 40=v40, 50=v50, 60=v60}
+{5=v5, 10=v10, 20=v20, 30=v30, 35=v35} {80=v80, 90=v90, 95=v95, 100=v100} {30=v30, 35=v35, 40=v40, 50=v50, 60=v60} 5
+{10=v10, 20=v20, 30=v30, 31=new31, 35=v35, 50=v50, 60=v60, 70=v70, 80=v80, 90=v90, 95=v95, 100=v100}
+submap-put-out: IllegalArgumentException key out of range
+headmap-put-out: IllegalArgumentException key out of range
+tailmap-put-out: IllegalArgumentException key out of range
+30 60 35 50 null null 30=v30 60=v60 10 80
+true false v35 null {30=v30, 31=new31} {35=v35, 50=v50, 60=v60} {31=new31, 35=v35}
+{10=v10, 20=v20, 70=v70, 80=v80, 90=v90, 95=v95, 100=v100}
+{10=v10, 20=v20, 50=back, 70=v70, 80=v80, 90=v90, 95=v95, 100=v100} {50=back}
+80=v80 {10=v10, 20=v20, 50=back, 70=v70, 90=v90, 95=v95, 100=v100}
+submap-bad-range: IllegalArgumentException fromKey > toKey
+submap-sub-out: IllegalArgumentException fromKey out of range
+[10, 20, 70, 90, 95, 100] [] [] []
+[1, 3, 4, 5] [3, 4, 5, 7, 9] [10, 11]
+[4, 5, 7, 8, 9, 10, 11]
+subset-add-out: IllegalArgumentException key out of range
+[] [] [] true
+{50=v50, 40=v40, 30=v30, 20=v20, 10=v10} 50 10 50=v50 30 20 20 40 {50=v50, 40=v40} {30=v30, 20=v20, 10=v10} {40=v40, 30=v30}
+{10=v10, 15=v15, 20=v20, 30=v30, 35=v35, 40=v40} {40=v40, 35=v35, 30=v30, 20=v20, 15=v15, 10=v10} 6 v35 false
+{10=v10, 15=v15, 20=v20, 30=v30} [30, 20, 15, 10] [v30, v20, v15, v10] [30=v30, 20=v20, 15=v15, 10=v10] 1
+{1=one, 10=v10, 15=v15, 20=v20, 30=v30} {1=one, 10=v10, 15=v15, 20=v20, 30=v30}
+[99, 30, 20, 15, 10, 1] 99 1 [99] [30, 20, 15, 10, 1] [1, 10, 15, 20, 30, 99]
+desc-keyset-add: UnsupportedOperationException null
+[a, b, d, e, f] [f, e, d, b, a] f f [a, b, d, e] [e] [e, d]
+[a, b, d] [d, b, a]
+{10=v10, 12=v12, 15=v15, 20=v20, 30=v30} {30=v30, 20=v20, 15=v15, 12=v12, 10=v10} 30
+{1=one, 10=v10, 12=v12, 13=v13, 15=v15, 20=v20, 30=v30}
+desc-window-out: IllegalArgumentException key out of range
+[x, y, z] [x, y, z] [p, q, r] {k=1, l=2} 3 [k, l] [1, 2] [k=1, l=2] [y, z]
+unmod-list-add: UnsupportedOperationException null
+unmod-list-set: UnsupportedOperationException null
+unmod-set-add: UnsupportedOperationException null
+unmod-map-put: UnsupportedOperationException null
+unmod-keyset-remove: UnsupportedOperationException null
+unmod-entry-set: UnsupportedOperationException null
+unmod-iterator-remove: UnsupportedOperationException null
+unmod-values-clear: UnsupportedOperationException null
+unmod-sublist-set: UnsupportedOperationException null
+true 148984 true true true true 1
+[1, 2, 3, 40] [40, 3, 2, 1]
+[1, 2, 3, 40, 5] [5, 40, 3, 2, 1]
+immutable-sublist-set: UnsupportedOperationException null
+immutable-sort: UnsupportedOperationException null
+nCopies-set: UnsupportedOperationException null

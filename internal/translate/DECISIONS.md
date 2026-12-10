@@ -721,3 +721,56 @@ amended by D27.
   (x86-64 uses another implementation) may differ from the port in the
   last digit on some inputs; `StrictMath` never does.
 - **Reversal.** Low: the model entries and `fdlibm.go`.
+
+## D36. Views are views (K1, K2; amends D2's list of copies)
+
+- **Question.** `Arrays.asList`, `TreeMap.headMap/tailMap/subMap`,
+  `descendingMap`, `navigableKeySet`, `TreeSet.headSet/tailSet/subSet/
+  descendingSet`, `List.reversed` and `Collections.unmodifiable*`'s
+  iterators were copies or snapshots: a write on either side did not
+  reach the other, and a list from `Arrays.asList` accepted `remove`
+  with no match and refused it up front otherwise.
+- **Choice.** Each is a view.
+  - `Arrays.asList(a)` is a `viewList` over the array itself (the Go
+    slice, whatever its element type; a store of a value of another
+    type is the `ArrayStoreException` of the array's type, a bad index
+    the `ArrayIndexOutOfBoundsException`). Its fixed-size behaviour
+    follows `AbstractList`/`AbstractCollection` as the JDK has it: `add`
+    and `remove(int)` throw `UnsupportedOperationException` (no
+    message), an iterator's `remove` throws it with the message
+    `remove`, `remove(Object)`, `removeAll`, `retainAll` and `removeIf`
+    throw only when something would be removed, `addAll` of an empty
+    collection and `clear` of an empty list do not. `sort`,
+    `replaceAll`, `ListIterator.set`, `Collections.reverse/swap/
+    shuffle/fill` and `subList(..).set` write the array. Its `subList`
+    and `reversed()` are views of the same kind. `toArray(T[])` of it
+    copies with `System.arraycopy`, as the JDK does.
+  - `TreeMap.headMap/tailMap/subMap` (and the sets built on them) are
+    windows (`treeWindow`): the entries are a slice of the base's, so a
+    value written through the window is the base's, and the window is
+    derived from the base on every use, so a key added or removed on
+    either side shows on both. `put` out of range is
+    `IllegalArgumentException: key out of range`; a window of a window
+    checks its bounds against the first (`fromKey out of range`).
+    `descendingMap`, `descendingKeySet` and `descendingSet` are views
+    over the reversed entries, rebuilt when the base's structure
+    changes (an O(n) cost on a change, not on a read); a structural
+    change through them goes to the base at the mirrored position.
+    `navigableKeySet` is a view that refuses `add`.
+  - `Collections.unmodifiable*` iterate their collection live (a
+    `readOnlyIterator`, whose `remove` is `UnsupportedOperationException`
+    with no message), hand out read-only entries (`setValue` throws), and
+    the list's `listIterator` is read-only.
+  - `List.reversed()` is a view (`ReverseOrderListView`'s behaviour).
+- **Residue.** A `subList` of a `subList` checks the root's
+  modification count but a structural change through the inner one is
+  not written through the outer one. `Arrays.asList(varargs literal)`
+  makes an `Object[]`-typed array, where javac makes one of the
+  elements' type (so `set` of another type succeeds where the JVM's
+  `ArrayStoreException` would not). The README lists both.
+- **Evidence.** Measured: case `views_writethrough` (about 170 results,
+  asList, sub-lists, maps and their views, windows, descending views,
+  unmodifiable views, reversed) and the reviewer's
+  `aslist_writethrough_reviewer`, `treemap_nav_reviewer`,
+  `iterators_views_reviewer`.
+- **Reversal.** Medium: `viewlist.go`, `treemap.go`.

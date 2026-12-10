@@ -330,6 +330,7 @@ types:
     go: "*java.TreeMap"
     supers: [java/util/Map]
     members: &sortedmap
+      "comparator()Ljava/util/Comparator;": {go: Comparator}
       "firstKey()Ljava/lang/Object;": {go: FirstKey}
       "lastKey()Ljava/lang/Object;": {go: LastKey}
       "headMap(Ljava/lang/Object;)Ljava/util/SortedMap;": {go: HeadMap}
@@ -351,10 +352,10 @@ types:
       "ceilingEntry(Ljava/lang/Object;)Ljava/util/Map$Entry;": {go: CeilingEntry}
       "lowerEntry(Ljava/lang/Object;)Ljava/util/Map$Entry;": {go: LowerEntry}
       "higherEntry(Ljava/lang/Object;)Ljava/util/Map$Entry;": {go: HigherEntry}
-      "headMap(Ljava/lang/Object;Z)Ljava/util/NavigableMap;": {go: HeadMapInclusive}
-      "tailMap(Ljava/lang/Object;Z)Ljava/util/NavigableMap;": {go: TailMapInclusive}
       "descendingMap()Ljava/util/NavigableMap;": {go: DescendingMap}
       "descendingKeySet()Ljava/util/NavigableSet;": {go: "$recv.DescendingKeySet().(*java.TreeSet)"}
+      "headMap(Ljava/lang/Object;Z)Ljava/util/NavigableMap;": {go: HeadMapInclusive}
+      "tailMap(Ljava/lang/Object;Z)Ljava/util/NavigableMap;": {go: TailMapInclusive}
   java/util/TreeMap:
     go: "*java.TreeMap"
     supers: [java/util/NavigableMap]

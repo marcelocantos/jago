@@ -147,7 +147,20 @@ func (u *unmodifiableListView) RemoveLast() any          { panic(unsupported()) 
 func (u *unmodifiableListView) AddFirst(any)             { panic(unsupported()) }
 func (u *unmodifiableListView) AddLast(any)              { panic(unsupported()) }
 func (u *unmodifiableListView) Iterator() Iterator {
-	return &sliceIterator{elems: u.List.ToArray()}
+	return &readOnlyIterator{it: u.List.Iterator()}
+}
+
+// roList is a list seen through a read-only list iterator.
+type roList struct{ List }
+
+func (roList) Set(int32, any) any { panic(unsupported()) }
+func (roList) AddAt(int32, any)   { panic(unsupported()) }
+func (roList) RemoveAt(int32) any { panic(unsupported()) }
+func (roList) modCnt() int32      { return 0 }
+func (roList) noResize() bool     { return true }
+
+func (u *unmodifiableListView) ListIterator() *ListIterator {
+	return &ListIterator{listIterator{l: roList{u.List}, last: -1}}
 }
 func (u *unmodifiableListView) SubList(from, to int32) List {
 	return &unmodifiableListView{List: u.List.SubList(from, to)}
@@ -414,20 +427,29 @@ func (l *listBase) RemoveLast() any {
 func (l *listBase) AddFirst(e any) { l.AddAt(0, e) }
 func (l *listBase) AddLast(e any)  { l.Add(e) }
 
-func (l *listBase) Reversed() List {
-	out := make([]any, len(l.elems))
-	for i, e := range l.elems {
-		out[len(out)-1-i] = e
-	}
-	// The JDK returns a reverse-ordered view; this is a snapshot.
-	r := newArrayList(out)
-	r.immutable = l.immutable
-	return r
+// Reversed is List.reversed(): a view that reads and writes through.
+func (l *listBase) Reversed() List { return newReverseView(l.self) }
+
+// iterList is what the list iterators need of a list: a listBase, or a
+// view.
+type iterList interface {
+	Size() int32
+	Get(i int32) any
+	Set(i int32, e any) any
+	AddAt(i int32, e any)
+	RemoveAt(i int32) any
+	modCnt() int32
+	// noResize is set for an immutable or fixed-size list: Iterator.remove
+	// is unsupported.
+	noResize() bool
 }
+
+func (l *listBase) modCnt() int32  { return l.modCount }
+func (l *listBase) noResize() bool { return l.immutable || l.fixedSize }
 
 // listIterator is ArrayList.Itr: fail-fast on next and remove.
 type listIterator struct {
-	l        *listBase
+	l        iterList
 	cursor   int
 	last     int
 	expected int32
@@ -437,26 +459,26 @@ func (l *listBase) Iterator() Iterator {
 	return &listIterator{l: l, last: -1, expected: l.modCount}
 }
 
-func (it *listIterator) HasNext() bool { return it.cursor != len(it.l.elems) }
+func (it *listIterator) HasNext() bool { return it.cursor != int(it.l.Size()) }
 
 func (it *listIterator) check() {
-	if it.l.modCount != it.expected {
+	if it.l.modCnt() != it.expected {
 		panic(newConcurrentModification())
 	}
 }
 
 func (it *listIterator) Next() any {
 	it.check()
-	if it.cursor >= len(it.l.elems) {
+	if it.cursor >= int(it.l.Size()) {
 		panic(New0((*NoSuchElementException).Init0))
 	}
 	it.last = it.cursor
 	it.cursor++
-	return it.l.elems[it.last]
+	return it.l.Get(int32(it.last))
 }
 
 func (it *listIterator) Remove() {
-	if it.l.immutable || it.l.fixedSize {
+	if it.l.noResize() {
 		panic(unsupported())
 	}
 	if it.last < 0 {
@@ -466,7 +488,7 @@ func (it *listIterator) Remove() {
 	it.l.RemoveAt(int32(it.last))
 	it.cursor = it.last
 	it.last = -1
-	it.expected = it.l.modCount
+	it.expected = it.l.modCnt()
 }
 
 // ListIterator is java.util.ListIterator.
@@ -489,7 +511,7 @@ func (it *ListIterator) Previous() any {
 	}
 	it.cursor--
 	it.last = it.cursor
-	return it.l.elems[it.last]
+	return it.l.Get(int32(it.last))
 }
 
 func (it *ListIterator) Set(e any) {
@@ -505,7 +527,7 @@ func (it *ListIterator) Add(e any) {
 	it.l.AddAt(int32(it.cursor), e)
 	it.cursor++
 	it.last = -1
-	it.expected = it.l.modCount
+	it.expected = it.l.modCnt()
 }
 
 // SubList is List.subList: a view. Reads and element writes go to the
@@ -533,6 +555,9 @@ func (l *listBase) SubList(from, to int32) List {
 // parent.
 type subList struct {
 	listBase
+	// root is the list at the top of a chain of sub-lists, whose
+	// modification count every sub-list checks; nil when parent is it.
+	root     *listBase
 	parent   *listBase
 	from     int32
 	expected int32
@@ -717,8 +742,24 @@ func (d *ArrayDeque) ContainsAll(c Collection) bool {
 // check throws ConcurrentModificationException when the list the view
 // was made from has changed in size since, as every method of the
 // JDK's sublist does.
+func (s *subList) rootList() *listBase {
+	if s.root != nil {
+		return s.root
+	}
+	return s.parent
+}
+
+// SubList is List.subList of a sub-list: a window on the same root.
+func (s *subList) SubList(from, to int32) List {
+	s.check()
+	n := s.listBase.SubList(from, to).(*subList)
+	n.root = s.rootList()
+	n.expected = n.root.modCount
+	return n
+}
+
 func (s *subList) check() {
-	if s.parent.modCount != s.expected {
+	if s.rootList().modCount != s.expected {
 		panic(newConcurrentModification())
 	}
 }
@@ -743,4 +784,3 @@ func (s *subList) GetFirst() any                 { s.check(); return s.listBase.
 func (s *subList) GetLast() any                  { s.check(); return s.listBase.GetLast() }
 func (s *subList) Iterator() Iterator            { s.check(); return s.listBase.Iterator() }
 func (s *subList) ListIterator() *ListIterator   { s.check(); return s.listBase.ListIterator() }
-func (s *subList) SubList(from, to int32) List   { s.check(); return s.listBase.SubList(from, to) }

@@ -1035,6 +1035,43 @@ func CollectionsSingleton(e any) Set {
 type unmodifiableCollection struct {
 	Collection
 	class *Class
+	// wrap, when set, is applied to every element handed out: the
+	// entries of an unmodifiable map's entry set are read-only too.
+	wrap func(any) any
+}
+
+// readOnlyIterator iterates a collection live, with remove refused.
+type readOnlyIterator struct {
+	it   Iterator
+	wrap func(any) any
+}
+
+func (r *readOnlyIterator) HasNext() bool { return r.it.HasNext() }
+func (r *readOnlyIterator) Next() any {
+	e := r.it.Next()
+	if r.wrap != nil {
+		return r.wrap(e)
+	}
+	return e
+}
+func (r *readOnlyIterator) Remove() { panic(unsupported()) }
+
+// unmodifiableEntry is Collections.UnmodifiableEntrySet's entry: the
+// entry itself, without setValue.
+type unmodifiableEntry struct{ e MapEntry }
+
+func (u *unmodifiableEntry) GetKey() any       { return u.e.GetKey() }
+func (u *unmodifiableEntry) GetValue() any     { return u.e.GetValue() }
+func (u *unmodifiableEntry) SetValue(any) any  { panic(unsupported()) }
+func (u *unmodifiableEntry) Equals(o any) bool { return u.e.Equals(o) }
+func (u *unmodifiableEntry) HashCode() int32   { return u.e.HashCode() }
+func (u *unmodifiableEntry) ToString() string  { return u.e.ToString() }
+
+func wrapEntry(x any) any {
+	if e, ok := x.(MapEntry); ok {
+		return &unmodifiableEntry{e}
+	}
+	return x
 }
 
 func (u *unmodifiableCollection) Class_() *Class            { return u.class }
@@ -1046,7 +1083,28 @@ func (u *unmodifiableCollection) RetainAll(Collection) bool { panic(unsupported(
 func (u *unmodifiableCollection) RemoveIf(Predicate) bool   { panic(unsupported()) }
 func (u *unmodifiableCollection) Clear()                    { panic(unsupported()) }
 func (u *unmodifiableCollection) Iterator() Iterator {
-	return &sliceIterator{elems: u.Collection.ToArray()}
+	return &readOnlyIterator{it: u.Collection.Iterator(), wrap: u.wrap}
+}
+func (u *unmodifiableCollection) ToArray() []any {
+	out := u.Collection.ToArray()
+	if u.wrap != nil {
+		for i, e := range out {
+			out[i] = u.wrap(e)
+		}
+	}
+	return out
+}
+func (u *unmodifiableCollection) ForEach(f Consumer) {
+	needFn(f == nil)
+	for it := u.Iterator(); it.HasNext(); {
+		f(it.Next())
+	}
+}
+func (u *unmodifiableCollection) Stream() *Stream {
+	if u.wrap == nil {
+		return u.Collection.Stream()
+	}
+	return streamOfIterable(u)
 }
 func (u *unmodifiableCollection) Equals(o any) bool {
 	if u.class == unmodifiableColClass {
@@ -1097,7 +1155,7 @@ func (u *unmodifiableMap) Values() Collection {
 	return &unmodifiableCollection{Collection: u.Map.Values(), class: unmodifiableColClass}
 }
 func (u *unmodifiableMap) EntrySet() Set {
-	return &unmodifiableCollection{Collection: u.Map.EntrySet(), class: unmodifiableSetCls}
+	return &unmodifiableCollection{Collection: u.Map.EntrySet(), class: unmodifiableSetCls, wrap: wrapEntry}
 }
 func (u *unmodifiableMap) Equals(o any) bool { return o == any(u) || u.Map.Equals(o) }
 

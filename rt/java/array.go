@@ -240,19 +240,6 @@ func ArraysToStringStrings(a []string) string {
 	})
 }
 
-// ArraysAsList is Arrays.asList(T...): a fixed-size list. The JDK's is
-// a view of the array; this one copies, so a later write to the array
-// is not seen through the list.
-func ArraysAsList(a []any) List {
-	if a == nil {
-		panic(NewNullPointerException(NullString))
-	}
-	l := newArrayList(append([]any{}, a...))
-	l.fixedSize = true
-	l.class = arraysListClass
-	return l
-}
-
 // ArraysStream is Arrays.stream(T[]).
 func ArraysStream(a []any) *Stream {
 	if a == nil {
@@ -339,12 +326,6 @@ func arrayNoun(a any) string {
 		return "float"
 	}
 	return "object array"
-}
-
-// ArraysAsListOf is Arrays.asList on an array of any reference
-// element type.
-func ArraysAsListOf[T any](a []T, conv func(T) any) List {
-	return ArraysAsList(ObjectArray(a, conv))
 }
 
 // ArraysStreamOf is Arrays.stream on an array of any reference
@@ -437,6 +418,8 @@ func arrayCopyStore(c Collection, n int) bool {
 	switch v := c.(type) {
 	case *ArrayList, *ArrayDeque, *subList:
 		return true
+	case *viewList:
+		return v.arrayCopy
 	case *ImmutableList:
 		return n > 2
 	case *unmodifiableCollection:

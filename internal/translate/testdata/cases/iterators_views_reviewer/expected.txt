@@ -1,0 +1,11 @@
+rem-before-next: IllegalStateException
+rem-twice: IllegalStateException
+after it.remove: [a, c, d]
+li start: nextIdx=0 prevIdx=-1 hasPrev=false
+li fwd: a,c nextIdx=3
+li prev: c prev2=X
+after li: [A, c, d]
+sub=[1, 20, 3, 99] parent=[0, 1, 20, 3, 99, 4, 5]
+sub CME: ConcurrentModificationException
+unmod sees backing update: [one, two]
+unmod UOE: UnsupportedOperationException

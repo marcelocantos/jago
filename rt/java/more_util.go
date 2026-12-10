@@ -14,15 +14,6 @@ import (
 // Members of the collections, String and Character that the wider
 // corpus found missing.
 
-// SubMapInclusive is TreeMap.subMap(from, fromInclusive, to,
-// toInclusive): a snapshot.
-func (m *TreeMap) SubMapInclusive(from any, fromInc bool, to any, toInc bool) *TreeMap {
-	if m.compare(from, to) > 0 {
-		panic(NewIllegalArgumentException("fromKey > toKey"))
-	}
-	return m.sub(m.bound(from, !fromInc), m.bound(to, toInc))
-}
-
 // Comparator is TreeMap.comparator(): null for the natural order.
 func (m *TreeMap) Comparator() Comparator { return m.cmp }
 
@@ -31,31 +22,24 @@ func NewTreeMapOfSorted(src *TreeMap) *TreeMap {
 	if src == nil {
 		panic(NewNullPointerException(NullString))
 	}
-	out := src.sub(0, len(src.entries))
+	out := src.copyAll()
 	return out
 }
 
-// KeySetSorted is navigableKeySet(): the keys as a sorted set (a
-// snapshot).
-func (m *TreeMap) KeySetSorted() *TreeSet { return newTreeSet(m.sub(0, len(m.entries))) }
-
-// DescendingKeySetSorted is descendingKeySet().
-func (m *TreeMap) DescendingKeySetSorted() *TreeSet { return newTreeSet(m.DescendingMap()) }
-
 // HeadSetInclusive is TreeSet.headSet(to, inclusive).
 func (s *TreeSet) HeadSetInclusive(to any, inclusive bool) *TreeSet {
-	return newTreeSet(s.tm.HeadMapInclusive(to, inclusive))
+	return s.derived(s.tm.HeadMapInclusive(to, inclusive))
 }
 
 // TailSetInclusive is TreeSet.tailSet(from, inclusive).
 func (s *TreeSet) TailSetInclusive(from any, inclusive bool) *TreeSet {
-	return newTreeSet(s.tm.TailMapInclusive(from, inclusive))
+	return s.derived(s.tm.TailMapInclusive(from, inclusive))
 }
 
 // SubSetInclusive is TreeSet.subSet(from, fromInclusive, to,
 // toInclusive).
 func (s *TreeSet) SubSetInclusive(from any, fromInc bool, to any, toInc bool) *TreeSet {
-	return newTreeSet(s.tm.SubMapInclusive(from, fromInc, to, toInc))
+	return s.derived(s.tm.SubMapInclusive(from, fromInc, to, toInc))
 }
 
 // Comparator is TreeSet.comparator().

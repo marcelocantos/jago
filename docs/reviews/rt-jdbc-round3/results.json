@@ -1,0 +1,396 @@
+{
+  "3.5.16": {
+    "configuration": {
+      "minimum-idle": {
+        "JVM": "2",
+        "Go": "1"
+      },
+      "keepalive-time": {
+        "JVM": "old",
+        "Go": "old"
+      },
+      "max-lifetime": {
+        "JVM": "new",
+        "Go": "old"
+      },
+      "baseline": {
+        "JVM": "42",
+        "Go": "42"
+      },
+      "control-count": {
+        "JVM": "1",
+        "Go": "1"
+      },
+      "control-lifetime": {
+        "JVM": "old",
+        "Go": "old"
+      },
+      "relaxed": {
+        "JVM": "2",
+        "Go": "1"
+      },
+      "spring.datasource.name": {
+        "JVM": "42",
+        "Go": "42"
+      },
+      "spring.datasource.generate-unique-name": {
+        "JVM": "42",
+        "Go": "42"
+      },
+      "spring.datasource.hikari.leak-detection-threshold": {
+        "JVM": "42",
+        "Go": "42"
+      },
+      "spring.datasource.hikari.login-timeout": {
+        "JVM": "42",
+        "Go": "42"
+      },
+      "spring.sql.init.schema-locations": {
+        "JVM": "42",
+        "Go": "42"
+      },
+      "spring.sql.init.data-locations": {
+        "JVM": "42",
+        "Go": "42"
+      },
+      "spring.sql.init.continue-on-error": {
+        "JVM": "42",
+        "Go": "42"
+      },
+      "spring.sql.init.encoding": {
+        "JVM": "42",
+        "Go": "42"
+      },
+      "spring.sql.init.separator": {
+        "JVM": "42",
+        "Go": "42"
+      },
+      "spring.datasource.tomcat.max-active": {
+        "JVM": "42",
+        "Go": "42"
+      },
+      "spring.jpa.show-sql": {
+        "JVM": "42",
+        "Go": "42"
+      },
+      "spring.datasource.dbcp2.max-total": {
+        "JVM": "42",
+        "Go": "42"
+      },
+      "environment": {
+        "JVM": "2",
+        "Go": "1"
+      },
+      "control-idle": {
+        "JVM": "old",
+        "Go": "old"
+      },
+      "idle-timeout": {
+        "JVM": "new",
+        "Go": "old"
+      },
+      "env-driver": {
+        "JVM": "PostgreSQL JDBC Driver",
+        "Go": "rt/jdbc: data source URL property \"applicationname\" is not supported"
+      },
+      "control-pool-name": {
+        "JVM": "HikariPool-1",
+        "Go": "HikariPool-1"
+      },
+      "datasource-name-timeout": {
+        "JVM": "daily",
+        "Go": "HikariPool-1"
+      }
+    },
+    "baseline": {
+      "failed_cases": [],
+      "passed_test_events": 292
+    },
+    "r2": {
+      "failed_cases": [
+        "TestR2JdbcScenarios/jdbc/r2-bean-property-row-mapper-edges"
+      ],
+      "passed_test_events": 28
+    },
+    "extra-go": {
+      "failed_cases": [
+        "TestRoundThree/jdbc/audit-key-reuse"
+      ],
+      "passed_test_events": 6
+    },
+    "keep-go": {
+      "failed_cases": [
+        "TestRoundThree/jdbc/audit-keepalive-broken"
+      ],
+      "passed_test_events": 1
+    },
+    "point-go": {
+      "failed_cases": [
+        "TestRoundThree/jdbc/audit-point-projection"
+      ],
+      "passed_test_events": 0
+    },
+    "matrix": {
+      "failed_cases": [
+        "TestFixtures/r3-binary-matrix-audit-hstore"
+      ],
+      "passed_test_events": 10
+    },
+    "fresh_fixture_diffs": {
+      "jdbc/r2-exception-translation-exhaustive": 0,
+      "jdbc/r2-batch-generated-keys": 0,
+      "jdbc/r2-binary-threshold-temporal": 0,
+      "jdbc/r3-optional-properties": 0,
+      "jdbc/r3-client-stream": 0,
+      "jdbc/r3-named-nested-paths": 0,
+      "jdbc/r3-config-keys": 0,
+      "jdbc/r3-pool-waiters-fifo": 0,
+      "jdbc/r2-batch-returning-and-multi": 0,
+      "txjpa/jpa-synchronizations": 0,
+      "txjpa/nested-rollback": 0,
+      "jdbc/r3-binary-matrix-numeric": 0,
+      "jdbc/r3-binary-matrix-point": 0,
+      "jdbc/r3-binary-matrix-timetz": 0,
+      "jdbc/r3-batch-keys-boundaries": 0,
+      "jdbc/r3-pgobject-equality": 0,
+      "jdbc/r2-jdbc-client-edges": 0,
+      "jdbc/r2-pool-session-state-and-thread-bag": 0,
+      "txjpa/synchronization-callbacks-use-jdbc": 0,
+      "txjpa/inner-fails-caught": 0,
+      "txjpa/review-timeout-between-statements": 0,
+      "txjpa/commit-failure": 0,
+      "txjpa/r2-connection-dropped-mid-transaction": 0,
+      "txjpa/pool-exhausted": 0,
+      "txjpa/review-sync-ordering-and-edge": 0,
+      "txjpa/review-sync-writes-after-commit-and-completion": 0
+    },
+    "final_tagged_run": {
+      "pass": [
+        "TestRoundThree/txjpa/audit-sync-checked-rule",
+        "TestRoundThree/tx/audit-deadline",
+        "TestRoundThree/txjpa/audit-deadline",
+        "TestRoundThree/txjpa/audit-mixed-0",
+        "TestRoundThree/txjpa/audit-mixed-3",
+        "TestRoundThree/txjpa/audit-mixed-4",
+        "TestRoundThree/txjpa/audit-checked",
+        "TestJpaOpenInViewBoundary"
+      ],
+      "fail": [
+        "TestRoundThree/jdbc/audit-keepalive-broken",
+        "TestRoundThree/jdbc/audit-point-projection",
+        "TestRoundThree/jdbc/audit-key-reuse"
+      ]
+    },
+    "public_member_sweep": {
+      "receiver_signatures": 3197,
+      "pack": 798,
+      "named_open": 2399,
+      "unaccounted": 0
+    },
+    "model_direct_live_lines": {
+      "JVM": 31,
+      "Go": 31,
+      "different": 0
+    },
+    "http_probe": [
+      "JVM (200, b'3|8|29|true|daily|1|true|a|12|b|d|12|f|false|false|false|null|null')",
+      "Go  (200, b'3|8|29|true|daily|1|true|a|12|b|d|12|f|false|false|false|null|null')"
+    ]
+  },
+  "4.2.0": {
+    "configuration": {
+      "minimum-idle": {
+        "JVM": "2",
+        "Go": "1"
+      },
+      "max-lifetime": {
+        "JVM": "new",
+        "Go": "old"
+      },
+      "keepalive-time": {
+        "JVM": "old",
+        "Go": "old"
+      },
+      "baseline": {
+        "JVM": "42",
+        "Go": "42"
+      },
+      "control-lifetime": {
+        "JVM": "old",
+        "Go": "old"
+      },
+      "control-count": {
+        "JVM": "1",
+        "Go": "1"
+      },
+      "relaxed": {
+        "JVM": "2",
+        "Go": "1"
+      },
+      "env-driver": {
+        "JVM": "PostgreSQL JDBC Driver",
+        "Go": "rt/jdbc: data source URL property \"applicationname\" is not supported"
+      },
+      "spring.datasource.generate-unique-name": {
+        "JVM": "42",
+        "Go": "42"
+      },
+      "spring.datasource.name": {
+        "JVM": "42",
+        "Go": "42"
+      },
+      "spring.datasource.hikari.leak-detection-threshold": {
+        "JVM": "42",
+        "Go": "42"
+      },
+      "spring.datasource.hikari.login-timeout": {
+        "JVM": "42",
+        "Go": "42"
+      },
+      "spring.sql.init.schema-locations": {
+        "JVM": "42",
+        "Go": "42"
+      },
+      "spring.sql.init.data-locations": {
+        "JVM": "42",
+        "Go": "42"
+      },
+      "spring.sql.init.encoding": {
+        "JVM": "42",
+        "Go": "42"
+      },
+      "spring.sql.init.continue-on-error": {
+        "JVM": "42",
+        "Go": "42"
+      },
+      "spring.sql.init.separator": {
+        "JVM": "42",
+        "Go": "42"
+      },
+      "spring.datasource.tomcat.max-active": {
+        "JVM": "42",
+        "Go": "42"
+      },
+      "spring.datasource.dbcp2.max-total": {
+        "JVM": "42",
+        "Go": "42"
+      },
+      "spring.jpa.show-sql": {
+        "JVM": "42",
+        "Go": "42"
+      },
+      "environment": {
+        "JVM": "2",
+        "Go": "1"
+      },
+      "control-idle": {
+        "JVM": "old",
+        "Go": "old"
+      },
+      "idle-timeout": {
+        "JVM": "new",
+        "Go": "old"
+      },
+      "control-pool-name": {
+        "JVM": "HikariPool-1",
+        "Go": "HikariPool-1"
+      },
+      "datasource-name-timeout": {
+        "JVM": "daily",
+        "Go": "HikariPool-1"
+      }
+    },
+    "baseline": {
+      "failed_cases": [],
+      "passed_test_events": 292
+    },
+    "r2": {
+      "failed_cases": [
+        "TestR2JdbcScenarios/jdbc/r2-bean-property-row-mapper-edges",
+        "TestR2JdbcScenarios/jdbc/r2-exception-translation-exhaustive"
+      ],
+      "passed_test_events": 27
+    },
+    "extra-go": {
+      "failed_cases": [
+        "TestRoundThree/jdbc/audit-key-reuse"
+      ],
+      "passed_test_events": 6
+    },
+    "keep-go": {
+      "failed_cases": [
+        "TestRoundThree/jdbc/audit-keepalive-broken"
+      ],
+      "passed_test_events": 1
+    },
+    "point-go": {
+      "failed_cases": [
+        "TestRoundThree/jdbc/audit-point-projection"
+      ],
+      "passed_test_events": 0
+    },
+    "matrix": {
+      "failed_cases": [
+        "TestFixtures/r3-binary-matrix-audit-hstore"
+      ],
+      "passed_test_events": 10
+    },
+    "fresh_fixture_diffs": {
+      "jdbc/r2-exception-translation-exhaustive": 0,
+      "jdbc/r2-batch-generated-keys": 0,
+      "jdbc/r2-binary-threshold-temporal": 0,
+      "jdbc/r3-optional-properties": 0,
+      "jdbc/r3-client-stream": 0,
+      "jdbc/r3-named-nested-paths": 0,
+      "jdbc/r3-config-keys": 0,
+      "jdbc/r3-pool-waiters-fifo": 0,
+      "jdbc/r2-batch-returning-and-multi": 0,
+      "txjpa/jpa-synchronizations": 0,
+      "txjpa/nested-rollback": 0,
+      "jdbc/r3-binary-matrix-numeric": 0,
+      "jdbc/r3-binary-matrix-point": 0,
+      "jdbc/r3-binary-matrix-timetz": 0,
+      "jdbc/r3-batch-keys-boundaries": 0,
+      "jdbc/r3-pgobject-equality": 0,
+      "jdbc/r2-jdbc-client-edges": 0,
+      "jdbc/r2-pool-session-state-and-thread-bag": 0,
+      "txjpa/synchronization-callbacks-use-jdbc": 0,
+      "txjpa/inner-fails-caught": 0,
+      "txjpa/review-timeout-between-statements": 0,
+      "txjpa/commit-failure": 0,
+      "txjpa/r2-connection-dropped-mid-transaction": 0,
+      "txjpa/pool-exhausted": 0,
+      "txjpa/review-sync-ordering-and-edge": 0,
+      "txjpa/review-sync-writes-after-commit-and-completion": 0
+    },
+    "final_tagged_run": {
+      "pass": [
+        "TestRoundThree/txjpa/audit-sync-checked-rule",
+        "TestRoundThree/tx/audit-deadline",
+        "TestRoundThree/txjpa/audit-deadline",
+        "TestRoundThree/txjpa/audit-mixed-0",
+        "TestRoundThree/txjpa/audit-mixed-3",
+        "TestRoundThree/txjpa/audit-mixed-4",
+        "TestRoundThree/txjpa/audit-checked",
+        "TestJpaOpenInViewBoundary"
+      ],
+      "fail": [
+        "TestRoundThree/jdbc/audit-keepalive-broken",
+        "TestRoundThree/jdbc/audit-point-projection",
+        "TestRoundThree/jdbc/audit-key-reuse"
+      ]
+    },
+    "public_member_sweep": {
+      "receiver_signatures": 3210,
+      "pack": 798,
+      "named_open": 2412,
+      "unaccounted": 0
+    },
+    "model_direct_live_lines": {
+      "JVM": 31,
+      "Go": 31,
+      "different": 0
+    },
+    "http_probe": "json: the application's ObjectMapper: json: not implemented: SerializationFeature.APPLY_JSON_INCLUDE_FOR_CONTAINERS (a feature this pack has no record of)"
+  }
+}

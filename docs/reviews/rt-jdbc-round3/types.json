@@ -1,0 +1,13 @@
+[
+  {"name":"audit-range","sql":"int8range","values":["empty","(,9223372036854775807)",null]},
+  {"name":"audit-hstore","sql":"hstore","values":["a=>NULL, b=>\"\"","",null]},
+  {"name":"audit-json","sql":"json","values":["{ \"v\": 1.000, \"v\": -0 }","[null]",null]},
+  {"name":"audit-jsonb","sql":"jsonb","values":["{ \"v\": 1.000, \"v\": -0 }","[null]",null]},
+  {"name":"audit-array2","sql":"integer[][]","values":["{{1,NULL},{-2147483648,2147483647}}","[0:1][2:3]={{1,2},{3,4}}",null]},
+  {"name":"audit-domain","sql":"shorttext","values":[" 123456 ","",null]},
+  {"name":"audit-enum","sql":"mood","values":["calm","sad",null]},
+  {"name":"audit-interval","sql":"interval","values":["-1 year 2 mons -3 days 04:05:06.000001","-00:00:00.000001",null]},
+  {"name":"audit-money","sql":"money","values":["-92233720368547758.08","92233720368547758.07",null]},
+  {"name":"audit-bit","sql":"bit varying","values":["","1","00000101","111111111111111111111111111111111",null]},
+  {"name":"audit-numeric","sql":"numeric","values":["-0.0000000000000000000000000000010","2147483647.999","-9223372036854775808.99",null]}
+]

@@ -21,8 +21,8 @@ alongside and replays every case.
 
 | Line | Mapper | Profiles | Cases | Types refused by name | Compared |
 |---|---|---|---|---|---|
-| `boot-3.5` | Jackson 2.21.4 | default, jackson-a, -b, -c, -zone, `jp-*` (one `spring.jackson.*` property each), `graphs`, `gen`, `gen2` | 30,928 | 317 cases | everything |
-| `boot-4.0` | Jackson 3.0.4 | the same profiles | 29,096 | 4,890 cases | everything except the wording of 2,857 failures (below) |
+| `boot-3.5` | Jackson 2.21.4 | default, jackson-a, -b, -c, -zone, `jp-*` (one `spring.jackson.*` property each), `graphs`, `gen` to `gen4`, `classes`, `found-by-generator` | 36,951 | 355 cases | everything |
+| `boot-4.0` | Jackson 3.0.4 | the same profiles | 35,119 | 5,902 cases | everything except the text of 3,387 failures ("Jackson 3", below) |
 
 Boot 4.1 and 4.2 (Jackson 3.1) are **not** held: Jackson 3.1 has nine
 features this package has no recording of, so a mapper configured by a
@@ -85,7 +85,7 @@ nothing. Boot 3.5: **0 unexplained differences** in all five (317 cases over
 the whole run, 177 of them in these lists, are of types refused by name).
 Boot 4.0: 0 unexplained; the refused-by-name cases of these lists are
 mostly types that contain an enum-keyed map, and 2,078 differ in
-wording only (listed in the ratchet).
+wording only (counted, "Jackson 3").
 
 What the generator found, now fixed (each is in a case list): the BOM no
 longer shifts the column of an error; a byte that is not UTF-8 inside a
@@ -131,18 +131,26 @@ UTF-8 rather than escaped, `java.util.Date` with `Z` for a zero offset,
 `"+INF"` refused, a negative fractional timestamp read Jackson 3's way,
 error locations as byte offsets.
 
-Declared gaps on Jackson 3, both kept honest by the test:
+Declared gaps on Jackson 3 (what holds, and what does not):
 
 - **Wording.** Jackson 3 reworded many failure messages (token names in
   backticks, formats spelled out, different exception classes for
-  wrapped parser errors). This package words a failure as Jackson 2
-  does. That the input is rejected, and Spring's exception, agree; the
-  text does not for 2,857 recorded cases (of the Jackson 3.0.4 line, over all
-  profiles; 2,078 of them are the generated lists), listed in
-  [testdata/jackson3-wording.txt](testdata/jackson3-wording.txt). The
-  list is a ratchet: a case that starts to differ, or stops differing,
-  fails the test until the list is regenerated on purpose
-  (`JAGO_UPDATE_WORDING=1 go test ./rt/json/ -run TestFixtures`).
+  wrapped parser errors). **What holds** for every input, on any seed
+  (`TestFixtures` checks each case, not a list of ids): whether Jackson 3
+  reads or rejects the input, the class of the Spring exception it
+  becomes (`HttpMessageNotReadableException`,
+  `HttpMessageConversionException`, or a Java exception that escapes
+  unwrapped), and therefore the status and the shape of the error
+  response: the same five members of Boot's error body. **What does not
+  hold**: the text of Spring's message and of Jackson's own message, and
+  the class of the cause: Jackson 3 raises a `StreamReadException` where
+  this package says `JsonMappingException` for some parser errors (the
+  third review found four of thirteen). A failure reaches a client as
+  "400 Bad Request" and, with `include-message`, as text that may differ.
+  The number of cases whose text differs is logged per profile, not
+  listed (3,387 recorded on the 3.0.4 line over all the profiles of the
+  committed lists; the old id list and its ratchet were removed, since
+  "wording only" was a claim a fresh seed can break).
 - **Enum-keyed maps.** Jackson 3 reads `Map<SomeEnum, V>` as an
   `EnumMap`; such types are refused (453 cases are of types that
   contain one). Of the generated cases, 1,407 and 885.
@@ -192,6 +200,22 @@ the input sets to `null`), a constructor and setters that compute other
 fields, a record whose compact constructor normalises and throws, a bean
 holding beans with initialisers. `TestBeansAreConstructedByTheTranslatedConstructor`
 shows the refusal.
+
+## The scalar input classes, and what escapes Jackson
+
+`go run ./internal/gen -classes` draws the replacement of a scalar leaf as
+often from [classes.go](internal/gen/classes.go) as from the generic pool:
+JSON strings holding the digits of every script (the BMP ones: Java reads a
+String by UTF-16 unit), whitespace of every Unicode kind, signs, radix
+prefixes and overflow, boolean and enum spellings in other cases and
+scripts, UUIDs, dates, and numerals Java reads and Go does not (`-0`,
+`1E400`, `.5`, `NaN`). `classes.txt` (seed 20261214, 6,023 cases, profile
+`classes`) is recorded on both lines and replayed. It found: a digit
+outside the Basic Multilingual Plane is not a digit (`javaDigit`), and a
+`DateTimeException` read as the root value (an `Instant` of `1e39`) is not
+wrapped by Jackson at all: Spring does not turn it into a 400, it
+propagates (`json.Error.Raw`; rt/web answers it as the Java exception,
+a 500 unless something handles it).
 
 ## Writing a graph that refers to itself
 
@@ -371,5 +395,4 @@ makes its type refused.
 | `jsontest/` | stand-in JDK value types for the tests; `jsontest/recorder` is the recorder's data classes in Go |
 | `testdata/cases/` | the committed inputs |
 | `testdata/fixtures/boot-<line>/<profile>/` | what real Jackson did, and the dump |
-| `testdata/jackson3-wording.txt` | the Jackson 3 wording ratchet |
-| `internal/gen` | the differential generator of inputs |
+| `internal/gen` | the differential generator of inputs (`-classes`: scalar input classes) |

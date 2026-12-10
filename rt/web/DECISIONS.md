@@ -436,3 +436,85 @@ review's hand-written lists missed the interactions (a `params` condition
 beside a method mismatch, `produces` parameters, a semicolon in a path).
 **Residue.** The Boot 4 `HEAD` request with a malformed percent escape
 (409 recorded, 400 produced) is left out of the lists.
+
+## W37. Conditional requests are Spring's algorithm, not a rule of thumb
+
+**Question.** The third review: `If-None-Match` with an equal strong tag, a
+weak tag, a list or `*`, and `If-Unmodified-Since` answered wrongly.
+**Choice.** `ServletWebRequest.checkNotModified` and `ETag.parse` of
+Spring 6.2.19 and 7.0.3 (identical), read from their sources, and Tomcat's
+`FastHttpDateFormat` for the dates; applied as `HttpEntityMethodProcessor`
+applies them (a `ResponseEntity` with status 200 to a GET or HEAD only).
+**Why.** The behaviour has quirks no rule of thumb finds: `*` does not match
+on a GET (it is compared as a tag), `If-Unmodified-Since` is judged on a
+GET and gives 412, a PUT is not evaluated at all. **Measured:** 4,200
+requests per line (`cond`), every one equal, including malformed tags and
+dates. **Alternative.** `ShallowEtagHeaderFilter` and
+`WebRequest.checkNotModified`: not modelled, so refused at translation.
+
+## W38. Go's library stands in for Java's only where a recording shows it agrees
+
+**Choice.** A sweep of every parser and formatter (README, table). The
+JDK's integer parsing is ported (digits of every script, `isWhitespace`,
+the 21 messages), header values are Latin-1 and cookies Tomcat's RFC 6265
+parser decoded as UTF-8, form posts read as bodies are re-encoded. **Why.**
+A fullwidth digit, an Arabic-Indic digit and an em space bound in Spring and
+gave 400 here; the class was open, so the scalar generator draws every
+parameter from the input classes (6,000 requests, 0 differences). **Named
+limits:** zone names of a date header beyond the US abbreviations, charset
+and origin names in non-ASCII.
+
+## W39. "Harmless" is shown for every value, not for one
+
+**Choice.** Six rounds of values per line (each enum constant, true and
+false, small, typical and extreme numbers, durations and sizes, each charset
+of a list): a property is harmless only if all of them start Spring and
+leave every answer as it was. Nine properties on Boot 3.5 and seven on Boot 4.0
+moved to refused (mandatory file encoding, APR, the HTTP client library, the
+thread and connection limits). **Why.** The first profile picked a value that
+was harmless. **Excluded:** a value the binder cannot convert: Spring stops
+with or without this pack.
+
+## W40. A filter registered with no dispatcher types runs for REQUEST
+
+**Choice.** `HookRegistered` follows `AbstractFilterRegistrationBean`: REQUEST
+only, every type for a `OncePerRequestFilter`; the Filter bean order is that of
+the bean itself (an `@Order` on its `@Bean` method is not read), after the
+registration beans. `Hook(filters...)` keeps every type, for the security
+chain, which Boot registers for REQUEST, ERROR and ASYNC. **Measured:**
+`dispatch` on both lines (16 requests, eight registrations).
+
+## W41. Response framing is reproduced, header order is named
+
+**Choice.** Chunked after a Jackson write, `Content-Length` after a String or
+byte write whatever the size, the buffer's 8192 for the rest, HEAD without a
+length when nothing was written. **Why.** Measured on every exchange of both
+lines (`framing`). Go writes headers sorted; to send them in Tomcat's order
+the pack would have to write the response itself: named.
+
+## W42. A converter the pack does not model starts, and what it may serve goes to Java
+
+**Question.** Refusing the application at startup stopped the petclinic
+demonstration. **Choice.** The converter plan (witness inventory, each
+converter modelled or not) decides per request, before the handler runs, with
+the assumption that an unmodelled converter reads and writes any type its
+media types allow; what it may serve goes through the proxy, or is a named
+501. **Measured:** `converters` (273 requests per line): 29 answered here, all
+equal; 244 forwarded, every one an unmodelled converter wrote among them.
+**Cost.** Most forwards are not needed; a per-type `canRead` / `canWrite` fact
+in the dump would remove them.
+
+## W43. A preflight request meets MVC again on the error dispatch
+
+**Choice.** On Framework 6 the error dispatch rejects a preflight request for
+the error controller (no CORS configuration): 403 `Invalid CORS request`, the
+chain's headers kept; on Framework 7 the error page is served, and a direct
+preflight to `/error` is the servlet's OPTIONS. **Measured:** `corserr`, 115
+requests per line.
+
+## W44. A witness that the recorder would write differently is stale
+
+**Choice.** `TestWitnessesAreCurrent` compares the fields of every committed
+witness with the freshest recording (the `cond` profile) and fails for a
+missing one; every witness of 3.5 and 4.0 was recorded again, a dump with no
+converter list is refused (`ConverterRefusal`, `ConverterPlan`).

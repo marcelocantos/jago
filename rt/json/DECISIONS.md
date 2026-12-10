@@ -65,3 +65,12 @@ recorded Jackson 2 answers differ between a class and a record.
 dump of every profile re-recorded), which would let the pack answer. Jackson
 3 has no fallback and the error is implemented.
 
+
+## J6. The wording of Jackson 3 is a stated limit, checked by what holds
+
+**Choice.** The ratchet of case ids is removed. What the test enforces on every
+case, whatever the seed: Jackson 3 reads or rejects it, the Spring exception
+(or the Java exception that escapes), the shape of the response. The text of
+messages and the class of the cause may differ, and their number is counted.
+**Why.** The third review's fresh seeds put 62 new ids outside the list: "wording
+only" was open-ended, and four of thirteen sampled had a different cause class.

@@ -98,9 +98,12 @@ func (z *javaZone) offsetByWall(wall int64) int {
 	from := wall - window
 	offset := z.offsetAt(from)
 	at := time.Unix(from, 0).In(z.loc)
-	for {
+	// Two days hold at most a few transitions; the bound also stops
+	// the walk where Go's rule arithmetic stops advancing (years far
+	// past 2037, jdbc/r3-binary-matrix-timestamp).
+	for i := 0; i < 8; i++ {
 		_, end := at.ZoneBounds()
-		if end.IsZero() || end.Unix() > wall+window {
+		if end.IsZero() || end.Unix() > wall+window || !end.After(at) {
 			break
 		}
 		_, after := end.In(z.loc).Zone()

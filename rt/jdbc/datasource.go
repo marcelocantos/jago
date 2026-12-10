@@ -52,6 +52,9 @@ var dataSourceKeys = &keyTable{
 		"hikari.maximum-pool-size", "hikari.connection-timeout", "hikari.validation-timeout", "hikari.pool-name",
 		"hikari.auto-commit", "hikari.read-only", "hikari.transaction-isolation", "hikari.connection-init-sql",
 		"hikari.schema", "hikari.initialization-fail-timeout",
+		// Boot 4.2: lazy wraps the pool in LazyConnectionDataSourceProxy,
+		// which is not implemented; eager is the default.
+		"connection-fetch",
 		// Accepted only with the value that is the pack's behaviour.
 		"hikari.register-mbeans", "hikari.allow-pool-suspension", "hikari.isolate-internal-queries",
 	},
@@ -72,10 +75,11 @@ var dataSourceKeys = &keyTable{
 		"hikari.catalog", "hikari.data-source-class-name", "hikari.data-source-j-n-d-i", "hikari.metric-registry",
 		"hikari.metrics-tracker-factory", "hikari.health-check-registry", "hikari.exception-override-class-name",
 		"hikari.exception-override", "hikari.scheduled-executor", "hikari.thread-factory",
-		"hikari.credentials-provider-class-name", "hikari.connection-test-query", "hikari.health-check-properties",
-		"dbcp2.url", "tomcat.url", "oracleucp.url",
+		"hikari.credentials-provider-class-name", "hikari.credentials", "hikari.credentials-provider", "hikari.connection-test-query", "hikari.health-check-properties",
 	},
-	maps: []string{"hikari.data-source-properties"},
+	// The settings of other pools, which Boot binds only onto the pool
+	// spring.datasource.type selects and ignores with HikariCP.
+	maps: []string{"hikari.data-source-properties", "dbcp2", "tomcat", "oracleucp"},
 }
 
 var poolSeq atomic.Int32
@@ -126,10 +130,14 @@ func NewDataSourceArgs(args *DataSourceArgs) (*DataSource, error) {
 	get := conf.get
 	props := conf.maps["hikari.data-source-properties"]
 
-	rawURL, ok := get("hikari.jdbc-url", "url")
-	if !ok || rawURL == "" {
+	// Boot builds the pool from spring.datasource.url
+	// (DataSourceProperties.determineUrl fails without it and without an
+	// embedded database) and then binds spring.datasource.hikari.* onto
+	// it, so hikari.jdbc-url replaces the URL but cannot stand for it.
+	if u, ok := get("url"); !ok || strings.TrimSpace(u) == "" {
 		return nil, fmt.Errorf("rt/jdbc: spring.datasource.url is not set (an embedded database is not supported)")
 	}
+	rawURL, _ := get("hikari.jdbc-url", "url")
 	if typ, ok := get("type"); ok && typ != "com.zaxxer.hikari.HikariDataSource" {
 		return nil, fmt.Errorf("rt/jdbc: spring.datasource.type=%s is not supported (only com.zaxxer.hikari.HikariDataSource)", typ)
 	}
@@ -182,16 +190,18 @@ func NewDataSourceArgs(args *DataSourceArgs) (*DataSource, error) {
 		startup["options"] = opts.ServerOptions
 	}
 
-	// Without binary transfer a server-prepared statement reads as any
-	// other, so the threshold then never matters.
-	prepareThreshold := opts.PrepareThreshold
+	// binaryTransfer=false keeps every result in text form; statements
+	// are still server-prepared after the threshold, which decides how
+	// a batch syncs (pgwire/querycache.go).
+	binaryOIDs := pgwire.DefaultBinaryOIDs()
 	if !opts.BinaryTransfer {
-		prepareThreshold = 0
+		binaryOIDs = map[uint32]bool{}
 	}
 	cfg := &pgwire.PoolConfig{
-		Conn: &pgwire.ConnConfig{PrepareThreshold: prepareThreshold, Host: u.Host, Port: u.Port, Database: database, User: opts.User, Password: opts.Password,
+		Conn: &pgwire.ConnConfig{PrepareThreshold: opts.PrepareThreshold, Host: u.Host, Port: u.Port, Database: database, User: opts.User, Password: opts.Password,
 			SSLMode: opts.SSLMode, SSLRootCert: opts.SSLRootCert, SSLCert: opts.SSLCert, SSLKey: opts.SSLKey,
-			Startup: startup, ConnectTimeout: opts.ConnectTimeout, CacheQueries: opts.CacheQueries},
+			Startup: startup, ConnectTimeout: opts.ConnectTimeout, CacheQueries: opts.CacheQueries,
+			CacheSizeMiB: pgwire.DefaultCacheSizeMiB, BinaryOIDs: binaryOIDs},
 		MaxSize:           10,
 		ConnectionTimeout: 30 * time.Second,
 		ValidationTimeout: 5 * time.Second,
@@ -218,10 +228,16 @@ func NewDataSourceArgs(args *DataSourceArgs) (*DataSource, error) {
 	} else if ok {
 		cfg.ConnectionTimeout = time.Duration(n) * time.Millisecond
 	}
+	// validation-timeout bounds the alive check of a connection that
+	// does not answer; no fixture measures another value than the
+	// default, so another value is refused.
 	if n, ok, err := intKey("hikari.validation-timeout", 250); err != nil {
 		return nil, err
-	} else if ok {
-		cfg.ValidationTimeout = time.Duration(n) * time.Millisecond
+	} else if ok && n != 5000 {
+		return nil, fmt.Errorf("rt/jdbc: spring.datasource.hikari.validation-timeout=%d is not supported (only 5000)", n)
+	}
+	if v, ok := get("connection-fetch"); ok && uniform(strings.TrimSpace(v)) != "eager" {
+		return nil, fmt.Errorf("rt/jdbc: spring.datasource.connection-fetch=%s is not supported (only eager)", v)
 	}
 	if cfg.AutoCommit, err = boolKey("hikari.auto-commit", true); err != nil {
 		return nil, err
@@ -260,13 +276,20 @@ func NewDataSourceArgs(args *DataSourceArgs) (*DataSource, error) {
 	// initializationFailTimeout: negative means the pool does not try
 	// a connection when it starts, so an unreachable database shows as
 	// a connection timeout instead of a failed pool start.
+	// Zero tries once and lets the pool start on failure, which is the
+	// negative case once that attempt has failed; 1 (the default)
+	// fails the first getConnection. A longer timeout retries the
+	// first connection for that long, which is not implemented.
 	if n, ok, err := conf.integer("hikari.initialization-fail-timeout"); err != nil {
 		return nil, err
-	} else if ok && n < 0 {
+	} else if ok && n <= 0 {
 		cfg.NoFailFast = true
+	} else if ok && n > 1 {
+		return nil, fmt.Errorf("rt/jdbc: spring.datasource.hikari.initialization-fail-timeout=%d is not supported (only 1, 0 or a negative value)", n)
 	}
-	cfg.Name, ok = get("hikari.pool-name")
-	if !ok || cfg.Name == "" {
+	name, named := get("hikari.pool-name")
+	cfg.Name = name
+	if !named || cfg.Name == "" {
 		cfg.Name = "HikariPool-" + strconv.Itoa(int(poolSeq.Add(1)))
 	}
 
@@ -302,10 +325,80 @@ func (ds *DataSource) GetConnection(th *java.Thread) *Connection {
 	if err != nil {
 		throwSQL(err)
 	}
-	c := &Connection{ds: ds, pc: pc, ctx: th.Context()}
+	c := &Connection{ds: ds, pc: pc, ctx: th.Context(), open: &openStatements{}}
 	c.SetSelf(c)
 	return c
 }
+
+// openStatements are the statements a connection has handed out and
+// not yet closed: HikariCP's ProxyConnection closes them when the
+// connection is closed (closeStatements), which gives each prepared
+// statement's query back to pgjdbc's statement cache.
+type openStatements struct{ list []*Statement }
+
+func (o *openStatements) track(s *Statement) {
+	if o != nil {
+		o.list = append(o.list, s)
+	}
+}
+
+func (o *openStatements) untrack(s *Statement) {
+	if o == nil {
+		return
+	}
+	for i, x := range o.list {
+		if x == s {
+			o.list = append(o.list[:i], o.list[i+1:]...)
+			return
+		}
+	}
+}
+
+// HikariPoolMXBean is com.zaxxer.hikari.HikariPoolMXBean, the pool's
+// counters and eviction.
+type HikariPoolMXBean struct {
+	java.Object
+	pool *pgwire.Pool
+}
+
+var hikariPoolMXBeanClass = java.JDKClass("com.zaxxer.hikari.pool.HikariPool")
+
+func (m *HikariPoolMXBean) Class_() *java.Class { return hikariPoolMXBeanClass }
+
+// GetHikariPoolMXBean is HikariDataSource.getHikariPoolMXBean.
+func (ds *DataSource) GetHikariPoolMXBean() *HikariPoolMXBean {
+	m := &HikariPoolMXBean{pool: ds.pool}
+	m.SetSelf(m)
+	return m
+}
+
+// GetMaximumPoolSize is HikariDataSource.getMaximumPoolSize.
+func (ds *DataSource) GetMaximumPoolSize() int32 { return int32(ds.pool.MaxSize()) }
+
+func (m *HikariPoolMXBean) GetTotalConnections() int32 {
+	t, _, _, _ := m.pool.Counts()
+	return int32(t)
+}
+
+func (m *HikariPoolMXBean) GetActiveConnections() int32 {
+	_, a, _, _ := m.pool.Counts()
+	return int32(a)
+}
+
+func (m *HikariPoolMXBean) GetIdleConnections() int32 {
+	_, _, i, _ := m.pool.Counts()
+	return int32(i)
+}
+
+func (m *HikariPoolMXBean) GetThreadsAwaitingConnection() int32 {
+	_, _, _, w := m.pool.Counts()
+	return int32(w)
+}
+
+// SoftEvictConnections is softEvictConnections. HikariCP takes each
+// idle connection off the calling thread's own list as it closes it,
+// so the thread is passed.
+func (m *HikariPoolMXBean) SoftEvictConnections(th *java.Thread) { m.pool.SoftEvict(th) }
 
 // Connection is a java.sql.Connection borrowed from the pool.
 type Connection struct {
@@ -317,11 +410,28 @@ type Connection struct {
 	// and every statement created gets the template's settings.
 	suppressClose bool
 	onStatement   func(st *Statement)
+	// open is shared with the proxies made of this connection.
+	open *openStatements
 }
 
 var connectionClass = java.JDKClass("com.zaxxer.hikari.pool.HikariProxyConnection")
 
 func (c *Connection) Class_() *java.Class { return connectionClass }
+
+// sessionZone is the zone pgjdbc's TimestampUtils prints binary
+// timestamptz and timetz values in: the session TimeZone the server
+// last reported (QueryExecutorImpl.receiveParameterStatus), which
+// starts as the JVM default zone pgjdbc sent.
+func (c *Connection) sessionZone() *time.Location {
+	if name := c.pc.ParameterStatus("TimeZone"); name != "" {
+		if loc, err := time.LoadLocation(name); err == nil {
+			return loc
+		}
+		// TimeZone.getTimeZone of an unknown id is GMT.
+		return time.FixedZone("GMT", 0)
+	}
+	return c.ds.zone
+}
 
 func check(err *pgwire.SQLError) {
 	if err != nil {
@@ -329,12 +439,29 @@ func check(err *pgwire.SQLError) {
 	}
 }
 
-// Close is Connection.close: back to the pool.
-func (c *Connection) Close() {
+// Close is Connection.close by the thread that borrowed the
+// connection: back to the pool.
+func (c *Connection) Close() { c.closeBy(nil) }
+
+// CloseOn is Connection.close called on a given thread: HikariCP keeps
+// the returned connection on that thread's own list, whichever thread
+// borrowed it.
+func (c *Connection) CloseOn(th *java.Thread) { c.closeBy(th) }
+
+func (c *Connection) closeBy(th *java.Thread) {
 	if c.suppressClose {
 		return
 	}
-	check(c.pc.Close(c.ctx))
+	if c.open != nil {
+		for _, st := range append([]*Statement(nil), c.open.list...) {
+			st.Close()
+		}
+	}
+	if th == nil {
+		check(c.pc.Close(c.ctx))
+		return
+	}
+	check(c.pc.CloseBy(c.ctx, th))
 }
 
 // IsClosed is isClosed.
@@ -481,6 +608,7 @@ func (c *Connection) PrepareStatementColumns(sql string, columns []string) *Prep
 func (c *Connection) CreateStatement() *Statement {
 	s := &Statement{con: c, st: pgwire.NewStatement(c.pc)}
 	s.SetSelf(s)
+	c.open.track(s)
 	if c.onStatement != nil {
 		c.onStatement(s)
 	}
@@ -503,6 +631,7 @@ func (c *Connection) prepare(sql string, returning []string) *PreparedStatement 
 	p.sql = sql
 	p.st = pgwire.Prepare(c.pc, sql, returning)
 	p.SetSelf(p)
+	c.open.track(&p.Statement)
 	if c.onStatement != nil {
 		c.onStatement(&p.Statement)
 	}

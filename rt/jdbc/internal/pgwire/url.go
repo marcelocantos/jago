@@ -6,6 +6,7 @@ package pgwire
 import (
 	"fmt"
 	"net/url"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -93,9 +94,13 @@ func ParseURL(raw string) (*URL, error) {
 // statements and binary transfer are not among them: they decide how
 // ResultSet getters read a statement that has been executed often
 // (warm.go), and are read below.
+// serverVersion is the form of a version pgjdbc's ServerVersion.from
+// reads.
+var serverVersion = regexp.MustCompile(`^\d+(\.\d+){0,2}$`)
+
 var ignoredProps = map[string]bool{
 	"loggerLevel": true, "loggerFile": true, "logUnclosedConnections": true, "logServerErrorDetail": false,
-	"assumeMinServerVersion": true, "tcpKeepAlive": true, "tcpNoDelay": true, "databaseMetadataCacheFields": true,
+	"tcpKeepAlive": true, "tcpNoDelay": true, "databaseMetadataCacheFields": true,
 	"databaseMetadataCacheFieldsMiB": true, "sendBufferSize": true, "receiveBufferSize": true,
 }
 
@@ -121,8 +126,11 @@ var fixedProps = map[string][]string{
 	"preparedStatementCacheSizeMiB": {"5"},
 	"cancelSignalTimeout":           {"10"},
 	"logServerErrorDetail":          {"true"},
-	"gssEncMode":                    {"allow", "disable", "prefer"},
-	"stringtype":                    {"varchar", "unspecified"},
+	// allow (the default) and disable start in plain text, as the pack
+	// does; prefer and require send a GSSENCRequest first, which a
+	// server built with GSSAPI answers by starting GSS authentication.
+	"gssEncMode": {"allow", "disable"},
+	"stringtype": {"varchar", "unspecified"},
 	// true would make ResultSet.findColumn match labels exactly.
 	"disableColumnSanitiser": {"false"},
 }
@@ -179,31 +187,27 @@ func (u *URL) DriverOptions() (*Options, error) {
 		case "options":
 			o.ServerOptions = v
 		case "ssl":
+			// ssl=true without sslmode is verify-full, which needs the
+			// server's certificate chain (sslrootcert): not measured
+			// against a TLS server, so refused like verify-full.
 			switch v {
-			case "true", "":
-				if _, set := u.Props["sslmode"]; !set {
-					o.SSLMode = "verify-full"
-				}
 			case "false":
 				if _, set := u.Props["sslmode"]; !set {
 					o.SSLMode = "disable"
 				}
 			default:
-				return nil, fmt.Errorf("data source URL property ssl=%s is not supported", v)
+				return nil, fmt.Errorf("data source URL property ssl=%s is not supported (only false; use sslmode)", v)
 			}
 		case "sslmode":
+			// The modes the fixtures show against a server without TLS
+			// (jdbc/r3-config-keys); the verifying modes and the
+			// certificate files are not measured.
 			switch v {
-			case "disable", "allow", "prefer", "require", "verify-ca", "verify-full":
+			case "disable", "allow", "prefer", "require":
 				o.SSLMode = v
 			default:
-				return nil, fmt.Errorf("data source URL property sslmode=%s is not supported", v)
+				return nil, fmt.Errorf("data source URL property sslmode=%s is not supported (disable, allow, prefer, require)", v)
 			}
-		case "sslrootcert":
-			o.SSLRootCert = v
-		case "sslcert":
-			o.SSLCert = v
-		case "sslkey":
-			o.SSLKey = v
 		case "connectTimeout":
 			n, err := strconv.Atoi(v)
 			if err != nil || n < 0 {
@@ -258,6 +262,17 @@ func (u *URL) DriverOptions() (*Options, error) {
 				continue
 			}
 			if ignoredProps[k] {
+				continue
+			}
+			if k == "assumeMinServerVersion" {
+				// It decides whether application_name and
+				// extra_float_digits go in the startup packet or are
+				// set by statements after it (D13), which leaves the
+				// session the same; a value pgjdbc cannot read as a
+				// version is refused.
+				if !serverVersion.MatchString(v) {
+					return nil, fmt.Errorf("data source URL property assumeMinServerVersion=%s is not supported (a version such as 9.4 or 16)", v)
+				}
 				continue
 			}
 			return nil, fmt.Errorf("data source URL property %q is not supported", k)

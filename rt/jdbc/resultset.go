@@ -135,6 +135,9 @@ func (rs *ResultSet) raw(index int32) []byte {
 	}
 	v := rs.res.Rows[rs.row][index-1]
 	rs.wasNull = v == nil
+	if v != nil {
+		refuseGeometric(rs.oid(index))
+	}
 	return v
 }
 
@@ -146,10 +149,36 @@ func (rs *ResultSet) GetString(index int32) string {
 	if v == nil {
 		return java.NullString
 	}
-	if s, ok := rs.binaryString(index, string(v)); ok {
-		return java.FromGo(s)
+	if rs.isBinary(index) {
+		return java.FromGo(rs.binaryString(index, v))
 	}
 	return java.FromGo(string(v))
+}
+
+// binaryString is getString of a binary column: the temporal types
+// printed by TimestampUtils, every other type as the toString of
+// getObject (PgResultSet.getString).
+func (rs *ResultSet) binaryString(index int32, v []byte) string {
+	switch rs.oid(index) {
+	case oidTime:
+		return binaryTimeText(v)
+	case oidTimetz:
+		return binaryTimetzText(v, rs.con.sessionZone())
+	case oidDate:
+		return binaryDateText(v)
+	case oidTimestamp:
+		return binaryTimestampText(v)
+	case oidTimestamptz:
+		return binaryTimestamptzText(v, rs.con.sessionZone())
+	}
+	obj := rs.GetObject(index)
+	switch o := obj.(type) {
+	case *float64:
+		return java.DoubleToString(*o)
+	case *float32:
+		return java.FloatToString(*o)
+	}
+	return objectString(obj)
 }
 
 func badValue(typ, s string) {
@@ -162,8 +191,16 @@ func (rs *ResultSet) GetBoolean(index int32) bool {
 	if v == nil {
 		return false
 	}
-	if b, ok := rs.binaryBool(index, string(v)); ok {
-		return b
+	if rs.isBinary(index) {
+		// BooleanTypeUtil.castToBoolean(double).
+		f := readDoubleValue(v, rs.oid(index), "boolean")
+		switch {
+		case f == 1:
+			return true
+		case f == 0:
+			return false
+		}
+		psql("Cannot cast to boolean: \""+java.DoubleToString(f)+"\"", "42846")
 	}
 	return castToBoolean(string(v))
 }
@@ -215,10 +252,12 @@ func (rs *ResultSet) GetByte(index int32) int8 {
 	if v == nil {
 		return 0
 	}
-	if n, ok := rs.binaryIntegral(index, string(v), "byte", math.MinInt8, math.MaxInt8); ok {
-		return int8(n)
+	if rs.isBinary(index) {
+		return int8(readLongValue(v, rs.oid(index), math.MinInt8, math.MaxInt8, "byte"))
 	}
-	return int8(integer(trimMoney(string(v)), "byte", math.MinInt8, math.MaxInt8))
+	// PgResultSet.getByte parses getString as it is: unlike the other
+	// integral getters it does not take a money value's currency off.
+	return int8(integer(string(v), "byte", math.MinInt8, math.MaxInt8))
 }
 
 func (rs *ResultSet) GetShort(index int32) int16 {
@@ -226,8 +265,11 @@ func (rs *ResultSet) GetShort(index int32) int16 {
 	if v == nil {
 		return 0
 	}
-	if n, ok := rs.binaryIntegral(index, string(v), "short", math.MinInt16, math.MaxInt16); ok {
-		return int16(n)
+	if rs.isBinary(index) {
+		if rs.oid(index) == oidInt2 {
+			return beInt2(v)
+		}
+		return int16(readLongValue(v, rs.oid(index), math.MinInt16, math.MaxInt16, "short"))
 	}
 	return int16(integer(trimMoney(string(v)), "short", math.MinInt16, math.MaxInt16))
 }
@@ -237,8 +279,11 @@ func (rs *ResultSet) GetInt(index int32) int32 {
 	if v == nil {
 		return 0
 	}
-	if n, ok := rs.binaryIntegral(index, string(v), "int", math.MinInt32, math.MaxInt32); ok {
-		return int32(n)
+	if rs.isBinary(index) {
+		if rs.oid(index) == oidInt4 {
+			return beInt4(v)
+		}
+		return int32(readLongValue(v, rs.oid(index), math.MinInt32, math.MaxInt32, "int"))
 	}
 	return int32(integer(trimMoney(string(v)), "int", math.MinInt32, math.MaxInt32))
 }
@@ -248,8 +293,11 @@ func (rs *ResultSet) GetLong(index int32) int64 {
 	if v == nil {
 		return 0
 	}
-	if n, ok := rs.binaryIntegral(index, string(v), "long", math.MinInt64, math.MaxInt64); ok {
-		return n
+	if rs.isBinary(index) {
+		if rs.oid(index) == oidInt8 {
+			return beInt8(v)
+		}
+		return readLongValue(v, rs.oid(index), math.MinInt64, math.MaxInt64, "long")
 	}
 	return integer(trimMoney(string(v)), "long", math.MinInt64, math.MaxInt64)
 }
@@ -297,6 +345,12 @@ func (rs *ResultSet) GetFloat(index int32) float32 {
 	if v == nil {
 		return 0
 	}
+	if rs.isBinary(index) {
+		if rs.oid(index) == oidFloat4 {
+			return beFloat4(v)
+		}
+		return float32(readDoubleValue(v, rs.oid(index), "float"))
+	}
 	return float32(parseFloat(trimMoney(string(v)), "float", 32))
 }
 
@@ -306,8 +360,11 @@ func (rs *ResultSet) GetDouble(index int32) float64 {
 	if v == nil {
 		return 0
 	}
-	if f, ok := rs.binaryDouble(index, string(v)); ok {
-		return f
+	if rs.isBinary(index) {
+		if rs.oid(index) == oidFloat8 {
+			return beFloat8(v)
+		}
+		return readDoubleValue(v, rs.oid(index), "double")
 	}
 	return parseFloat(trimMoney(string(v)), "double", 64)
 }
@@ -318,7 +375,8 @@ func (rs *ResultSet) GetBigDecimal(index int32) *java.BigDecimal {
 	if v == nil {
 		return nil
 	}
-	if d, ok := rs.binaryDecimal(index, string(v)); ok {
+	if rs.isBinary(index) {
+		d, _ := rs.binaryDecimal(index, v, false, nil)
 		return d
 	}
 	original := strings.TrimSpace(trimMoney(string(v)))
@@ -337,7 +395,9 @@ func (rs *ResultSet) GetBytes(index int32) []int8 {
 		return nil
 	}
 	raw := v
-	if rs.oid(index) == oidBytea && len(v) >= 2 && v[0] == '\\' && v[1] == 'x' {
+	if rs.isBinary(index) {
+		// The bytes as received, whatever the type.
+	} else if rs.oid(index) == oidBytea && len(v) >= 2 && v[0] == '\\' && v[1] == 'x' {
 		decoded, err := hex.DecodeString(string(v[2:]))
 		if err != nil {
 			psql("Invalid bytea value.", "22023")
@@ -507,8 +567,16 @@ func (c *Connection) zoneFor(p parsed) *time.Location {
 	return c.ds.zone
 }
 
-// parseTimestamp is TimestampUtils.toTimestamp.
+// parseTimestamp is TimestampUtils.toTimestamp, which looks at the
+// first byte before anything else; 42.7.14 checks for an empty text
+// first (fixture jdbc/r3-binary-matrix-text on Boot 4.2).
 func (c *Connection) parseTimestamp(text string) *Timestamp {
+	if text == "" {
+		if pgwire.CurrentDriver == pgwire.PgJDBC42_7_14 {
+			throwSQL(pgwire.PSQL("Bad value for type timestamp/date/time: ", "22007"))
+		}
+		arrayIndex(0, 0)
+	}
 	switch text {
 	case "infinity":
 		return NewTimestamp(9223372036825200000)
@@ -550,6 +618,10 @@ func arrayIndex(index, length int) {
 // accesses of its short-text path: a text that is not a date fails
 // with ArrayIndexOutOfBoundsException, as it does in pgjdbc.
 func (c *Connection) parseDate(text string) *Date {
+	if text == "" {
+		// toDate looks at the first byte before anything else.
+		arrayIndex(0, 0)
+	}
 	switch text {
 	case "infinity":
 		return NewDate(9223372036825200000)
@@ -601,6 +673,17 @@ func (rs *ResultSet) GetDate(index int32) *Date {
 	if v == nil {
 		return nil
 	}
+	if rs.isBinary(index) {
+		tz := rs.con.ds.zone
+		switch oid := rs.oid(index); oid {
+		case oidDate:
+			return toDateBin(v, tz)
+		case oidTimestamp, oidTimestamptz:
+			return convertToDate(rs.GetTimestamp(index).GetTime(), tz)
+		default:
+			cannotConvertBinary(oid, "date")
+		}
+	}
 	return rs.con.parseDate(string(v))
 }
 
@@ -610,8 +693,20 @@ func (rs *ResultSet) GetTime(index int32) *Time {
 	if v == nil {
 		return nil
 	}
-	if t, ok := rs.binaryTime(index, string(v)); ok {
-		return t
+	if rs.isBinary(index) {
+		tz := rs.con.ds.zone
+		switch oid := rs.oid(index); oid {
+		case oidTime, oidTimetz:
+			return toTimeBin(v, tz)
+		case oidTimestamp, oidTimestamptz:
+			millis := rs.GetTimestamp(index).GetTime()
+			if oid == oidTimestamptz {
+				return NewTime(millis % millisPerDay)
+			}
+			return convertToTime(millis, tz)
+		default:
+			cannotConvertBinary(oid, "time")
+		}
 	}
 	return rs.con.parseTime(string(v))
 }
@@ -621,6 +716,22 @@ func (rs *ResultSet) GetTimestamp(index int32) *Timestamp {
 	v := rs.raw(index)
 	if v == nil {
 		return nil
+	}
+	if rs.isBinary(index) {
+		tz := rs.con.ds.zone
+		switch oid := rs.oid(index); oid {
+		case oidTimestamp, oidTimestamptz:
+			return toTimestampBin(v, tz, oid == oidTimestamptz)
+		case oidTime, oidTimetz:
+			withMicros := toTimestampBin(v[:8], tz, false)
+			ts := NewTimestamp(rs.GetTime(index).GetTime())
+			ts.nanos = withMicros.nanos
+			return ts
+		case oidDate:
+			return NewTimestamp(rs.GetDate(index).GetTime())
+		default:
+			cannotConvertBinary(oid, "timestamp")
+		}
 	}
 	if oid := rs.oid(index); oid == oidTime || oid == oidTimetz {
 		// A TIME is given the date 1970-01-01.
@@ -696,6 +807,8 @@ func (rs *ResultSet) GetObject(index int32) any {
 	if v == nil {
 		return nil
 	}
+	if rs.isBinary(index) {
+	}
 	info := rs.typeInfo(index)
 	switch info.sqlType {
 	case TypesBit, TypesBoolean:
@@ -705,10 +818,28 @@ func (rs *ResultSet) GetObject(index int32) any {
 	case TypesBigint:
 		return java.BoxLong(rs.GetLong(index))
 	case TypesNumeric, TypesDecimal:
-		if s := string(v); s == "NaN" {
-			return java.BoxDouble(math.NaN())
+		// getNumeric(index, the column's scale, allowSpecial).
+		scale := rs.numericScale(index)
+		if rs.isBinary(index) {
+			if pgwire.CurrentDriver != pgwire.PgJDBC42_7_14 {
+				// 42.7.11's binary getNumeric applies no scale.
+				scale = nil
+			}
+			d, f := rs.binaryDecimal(index, v, true, scale)
+			if d == nil {
+				return java.BoxDouble(f)
+			}
+			return d
 		}
-		return rs.GetBigDecimal(index)
+		switch strings.ToLower(strings.TrimSpace(string(v))) {
+		case "nan":
+			return java.BoxDouble(math.NaN())
+		case "infinity":
+			return java.BoxDouble(math.Inf(1))
+		case "-infinity":
+			return java.BoxDouble(math.Inf(-1))
+		}
+		return scaleBigDecimal(rs.GetBigDecimal(index), scale)
 	case TypesReal:
 		return java.BoxFloat(rs.GetFloat(index))
 	case TypesDouble, TypesFloat:
@@ -727,6 +858,9 @@ func (rs *ResultSet) GetObject(index int32) any {
 		return rs.GetBytes(index)
 	case TypesArray:
 		a := &Array{text: string(v), typeName: info.name}
+		if rs.isBinary(index) {
+			a.text = binaryArrayText(v)
+		}
 		a.SetSelf(a)
 		return a
 	}
@@ -739,11 +873,16 @@ func (rs *ResultSet) GetObject(index int32) any {
 	case "unknown":
 		return rs.GetString(index)
 	case "uuid":
+		if rs.isBinary(index) {
+			return binaryUUID(v)
+		}
 		return newValue("java.util.UUID", string(v))
 	case "interval":
 		o := NewPGobject()
-		o.typ, o.value = "interval", java.FromGo(intervalValue(string(v)))
+		iv := parseInterval(string(v))
+		o.typ, o.value = "interval", java.FromGo(iv.value())
 		o.class = pgIntervalClass
+		o.interval = &iv
 		return o
 	}
 	o := NewPGobject()
@@ -830,11 +969,11 @@ func (md *ResultSetMetaData) GetColumnClassName(column int32) string {
 
 var pgIntervalClass = java.JDKClass("org.postgresql.util.PGInterval")
 
-// intervalValue is new PGInterval(text).getValue(): the interval the
+// parseInterval is new PGInterval(text): the interval the
 // server printed, in PostgreSQL's own style, as pgjdbc prints it back
 // (only the parts that are not zero). The other interval styles a
 // session can be switched to are refused by name.
-func intervalValue(text string) string {
+func parseInterval(text string) pgInterval {
 	if strings.HasPrefix(text, "P") || strings.HasPrefix(text, "@") {
 		throwJava(java.NewUnsupportedOperationException(
 			"rt/jdbc: reading an interval printed in the iso_8601 or postgres_verbose IntervalStyle is not implemented: " + text))
@@ -907,23 +1046,75 @@ func intervalValue(text string) string {
 			minutes = n
 		}
 	}
-	whole := int64(seconds)
-	micros := int64(math.Round((seconds - float64(whole)) * 1000000))
+	iv := pgInterval{years: int32(years), months: int32(months), days: int32(days), hours: int32(hours), minutes: int32(minutes)}
+	iv.setSeconds(seconds)
+	return iv
+}
+
+// pgInterval is the state of a PGInterval.
+type pgInterval struct {
+	years, months, days, hours, minutes int32
+	wholeSeconds, microSeconds          int32
+}
+
+// setSeconds is PGInterval.setSeconds: the seconds rounded to
+// microseconds (Math.round), then split. 42.7.11 refuses a value past
+// the long range of microseconds; 42.7.14 refuses NaN and whole
+// seconds past the int range.
+func (iv *pgInterval) setSeconds(seconds float64) {
+	micros := seconds * 1000000
+	if pgwire.CurrentDriver == pgwire.PgJDBC42_7_14 {
+		if math.IsNaN(seconds) {
+			illegalArgument("Number of seconds must not be NaN")
+		}
+	} else if micros > math.MaxInt64 || micros < math.MinInt64 {
+		illegalArgument("Number of seconds should be within Long.MIN_VALUE/1000000...Long.MAX_VALUE/1000000")
+	}
+	total := javaRound(micros)
+	whole := total / 1000000
+	if pgwire.CurrentDriver == pgwire.PgJDBC42_7_14 && (whole < math.MinInt32 || whole > math.MaxInt32) {
+		illegalArgument("Number of whole seconds should be within Integer.MIN_VALUE...Integer.MAX_VALUE")
+	}
+	iv.wholeSeconds = int32(whole)
+	iv.microSeconds = int32(total - whole*1000000)
+}
+
+// javaRound is Math.round(double): the closest long, ties toward
+// positive infinity, saturating; NaN is 0.
+func javaRound(x float64) int64 {
+	switch {
+	case math.IsNaN(x):
+		return 0
+	case x >= math.MaxInt64:
+		return math.MaxInt64
+	case x <= math.MinInt64:
+		return math.MinInt64
+	}
+	r := math.Floor(x)
+	if x-r >= 0.5 {
+		r++
+	}
+	return int64(r)
+}
+
+// value is PGInterval.getValue.
+func (iv pgInterval) value() string {
 	var b strings.Builder
-	unit := func(n int, name string) {
+	unit := func(n int32, name string) {
 		if n == 0 {
 			return
 		}
 		if b.Len() > 0 {
 			b.WriteByte(' ')
 		}
-		b.WriteString(strconv.Itoa(n) + name)
+		b.WriteString(strconv.Itoa(int(n)) + name)
 	}
-	unit(years, " years")
-	unit(months, " mons")
-	unit(days, " days")
-	unit(hours, " hours")
-	unit(minutes, " mins")
+	unit(iv.years, " years")
+	unit(iv.months, " mons")
+	unit(iv.days, " days")
+	unit(iv.hours, " hours")
+	unit(iv.minutes, " mins")
+	whole, micros := iv.wholeSeconds, iv.microSeconds
 	if b.Len() == 0 || whole != 0 || micros != 0 {
 		if b.Len() > 0 {
 			b.WriteByte(' ')
@@ -931,11 +1122,11 @@ func intervalValue(text string) string {
 		if whole < 0 || micros < 0 {
 			b.WriteByte('-')
 		}
-		abs := func(n int64) int64 {
+		abs := func(n int32) int64 {
 			if n < 0 {
-				return -n
+				return -int64(n)
 			}
-			return n
+			return int64(n)
 		}
 		b.WriteString(strconv.FormatInt(abs(whole), 10))
 		if micros != 0 {
@@ -944,4 +1135,13 @@ func intervalValue(text string) string {
 		b.WriteString(" secs")
 	}
 	return b.String()
+}
+
+// hashCode is PGInterval.hashCode.
+func (iv pgInterval) hashCode() int32 {
+	h := int32(8)
+	for _, f := range []int32{iv.microSeconds, iv.wholeSeconds, iv.minutes, iv.hours, iv.days, iv.months, iv.years} {
+		h = h*31 + f
+	}
+	return h * 31
 }

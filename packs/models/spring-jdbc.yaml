@@ -408,7 +408,7 @@ types:
       "prepareStatement(Ljava/lang/String;I)Ljava/sql/PreparedStatement;": {go: PrepareStatementKeys}
       "prepareStatement(Ljava/lang/String;[Ljava/lang/String;)Ljava/sql/PreparedStatement;": {go: PrepareStatementColumns}
       "createStatement()Ljava/sql/Statement;": {go: CreateStatement}
-      "close()V": {go: Close}
+      "close()V": {go: CloseOn, thread: true}
       "isClosed()Z": {go: IsClosed}
       "getAutoCommit()Z": {go: GetAutoCommit}
       "setAutoCommit(Z)V": {go: SetAutoCommit}

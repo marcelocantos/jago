@@ -202,6 +202,12 @@ func (rs *ResultSet) GetObjectClass(index int32, class *java.Class) any {
 			return b
 		}
 		return nil
+	case "java.sql.Array":
+		need(sqlType == TypesArray)
+		if null() {
+			return nil
+		}
+		return rs.GetObject(index)
 	case "java.util.UUID":
 		// pgjdbc casts whatever getObject returns.
 		obj := rs.GetObject(index)
@@ -220,16 +226,19 @@ func (rs *ResultSet) GetObjectClass(index int32, class *java.Class) any {
 		case "java.time.LocalDate":
 			ok = sqlType == TypesDate || oid == oidTimestamp
 		case "java.time.LocalTime":
-			ok = sqlType == TypesTime
+			ok = oid == oidTime
 		case "java.time.LocalDateTime":
 			ok = oid == oidTimestamp
 		case "java.time.OffsetDateTime":
-			ok = oid == oidTimestamp || oid == oidTimestamptz
+			ok = oid == oidTimestamp || oid == oidTimestamptz || oid == oidTimetz
 		case "java.time.OffsetTime":
 			ok = oid == oidTimetz
 		}
 		if !ok {
-			psql("Cannot convert the column of type "+oidConstantName(info.name)+" to requested type "+name+".", "42821")
+			psql("Cannot convert the column of type "+pgOidName(oid)+" to requested type "+name+".", "42821")
+		}
+		if rs.isBinary(index) {
+			return rs.binaryJavaTime(index, name, v)
 		}
 		text := string(v)
 		if text == "infinity" || text == "-infinity" {
@@ -249,7 +258,12 @@ func (rs *ResultSet) GetObjectClass(index int32, class *java.Class) any {
 		case "java.time.LocalDateTime":
 			return newValue(name, isoLocalDateTime(time.Date(p.calendarYear(), time.Month(p.month), p.day, p.hour, p.minute, p.second, p.nanos, time.UTC)))
 		case "java.time.OffsetTime":
-			return rs.readOffsetTime(p)
+			return rs.readOffsetTime(text, p)
+		}
+		if oid == oidTimetz {
+			// OffsetDateTime.of on 1970-01-01, at the value's own offset
+			// (TimestampUtils.toOffsetDateTime).
+			return newValue(name, "1970-01-01T"+localTimeOf(p).ToString()+zoneOffsetOfTotalSeconds(int64(p.offset)).ToString())
 		}
 		// pgjdbc returns the instant at offset zero; a timestamp
 		// without zone is read as if it were UTC.
@@ -305,22 +319,63 @@ func newOffsetTime(clock *java.LocalTime, offset *java.ZoneOffset) *offsetTime {
 	return o
 }
 
-// readOffsetTime is getObject(OffsetTime.class) of a timetz. The
-// binary reader rejects a nano-of-day of 24:00:00 with a raw
-// DateTimeException; the text reader returns OffsetTime.MAX.
-func (rs *ResultSet) readOffsetTime(p parsed) any {
-	nanos := (int64(p.hour)*3600+int64(p.minute)*60+int64(p.second))*1_000_000_000 + int64(p.nanos)
-	if rs.res != nil && rs.res.Binary && nanos > 86_399_999_999_999 {
-		throwJava(java.NewDateTimeException(fmt.Sprintf(
-			"Invalid value for NanoOfDay (valid values 0 - 86399999999999): %d", nanos)))
+// readOffsetTime is getObject(OffsetTime.class) of a timetz in text
+// form (TimestampUtils.toOffsetTime): a text that begins 24:00:00 is
+// OffsetTime.MAX, 23:59:59.999999999-18:00; anything else is
+// OffsetTime.of the parsed fields.
+func (rs *ResultSet) readOffsetTime(text string, p parsed) any {
+	if strings.HasPrefix(text, "24:00:00") {
+		return newOffsetTime(java.LocalTimeOf(23, 59, 59, 999999999), java.ZoneOffsetOfTotalSeconds(-18*3600))
 	}
-	var clock *java.LocalTime
-	if p.hour >= 24 {
-		clock = java.LocalTimeOf(23, 59, 59, 999999999)
-	} else {
-		clock = java.LocalTimeOf(int32(p.hour), int32(p.minute), int32(p.second), int32(p.nanos))
+	return newOffsetTime(localTimeOf(p), zoneOffsetOfTotalSeconds(int64(p.offset)))
+}
+
+// localTimeOf is LocalTime.of with its range check on the hour.
+func localTimeOf(p parsed) *java.LocalTime {
+	if p.hour > 23 {
+		throwJava(java.NewDateTimeException(fmt.Sprintf("Invalid value for HourOfDay (valid values 0 - 23): %d", p.hour)))
 	}
-	return newOffsetTime(clock, java.ZoneOffsetOfTotalSeconds(int32(p.offset)))
+	return java.LocalTimeOf(int32(p.hour), int32(p.minute), int32(p.second), int32(p.nanos))
+}
+
+// binaryJavaTime is getObject(index, class) of a binary column for the
+// java.time classes (PgResultSet.getLocalDate, getLocalTime,
+// getLocalDateTime, getOffsetDateTime, getOffsetTime).
+func (rs *ResultSet) binaryJavaTime(index int32, class string, v []byte) any {
+	oid := rs.oid(index)
+	switch class {
+	case "java.time.LocalDate":
+		switch oid {
+		case oidDate:
+			return toLocalDateBin(v)
+		case oidTimestamp:
+			if ldt, ok := toLocalDateTimeBin(v).(*java.LocalDateTime); ok {
+				return ldt.ToLocalDate()
+			}
+		}
+	case "java.time.LocalTime":
+		if oid == oidTime {
+			return toLocalTimeBin(v)
+		}
+	case "java.time.LocalDateTime":
+		if oid == oidTimestamp {
+			return toLocalDateTimeBin(v)
+		}
+	case "java.time.OffsetDateTime":
+		switch oid {
+		case oidTimestamp, oidTimestamptz:
+			return toOffsetDateTimeBin(v)
+		case oidTimetz:
+			t := toOffsetTimeBin(v)
+			return newValue("java.time.OffsetDateTime", "1970-01-01T"+t.clock.ToString()+t.offset.ToString())
+		}
+	case "java.time.OffsetTime":
+		if oid == oidTimetz {
+			return toOffsetTimeBin(v)
+		}
+	}
+	psql("Cannot convert the column of type "+pgOidName(oid)+" to requested type "+class+".", "42821")
+	return nil
 }
 
 // oidConstantName is pgjdbc's Oid.toString: the constant name of a type, with
@@ -665,7 +720,7 @@ func cannotConvert(value any, required *java.Class) {
 func conversionFailed(value any, required *java.Class) {
 	cause := java.New0((*java.UnsupportedOperationException).Init0)
 	throwJava(java.New2((*ConversionFailedException).InitMC,
-		"Failed to convert from type ["+className(value)+"] to type ["+required.GetName()+"] for value ["+java.ToString(value)+"]",
+		"Failed to convert from type ["+className(value)+"] to type ["+required.GetName()+"] for value ["+objectString(value)+"]",
 		java.Throwable(cause)))
 }
 
@@ -677,14 +732,14 @@ func conversionFailed(value any, required *java.Class) {
 func convertValueToRequiredType(value any, required *java.Class) any {
 	name := required.GetName()
 	if name == "java.lang.String" {
-		return java.ToString(value)
+		return objectString(value)
 	}
 	if numberClasses[name] {
 		switch value.(type) {
 		case *int32, *int64, *int16, *int8, *float32, *float64, *java.BigDecimal, *java.BigInteger:
 			return convertNumber(value, name)
 		}
-		return parseNumber(java.ToString(value), name)
+		return parseNumber(objectString(value), name)
 	}
 	switch v := value.(type) {
 	case *Timestamp:

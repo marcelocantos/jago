@@ -41,6 +41,8 @@ func (s *Statement) Close() {
 		rs.Close()
 	}
 	s.open = nil
+	s.st.Close()
+	s.con.open.untrack(s)
 }
 
 // SetQueryTimeout is setQueryTimeout: a statement that runs longer is
@@ -134,7 +136,7 @@ func (s *Statement) GetUpdateCount() int32 {
 // AddBatch is addBatch(sql).
 func (s *Statement) AddBatch(sql string) {
 	requireNoEscapes(sql)
-	s.st.AddBatchSQL(sql)
+	check(s.con.pc.Check(s.st.AddBatchSQL(sql)))
 }
 
 // ExecuteBatch is executeBatch.
@@ -853,6 +855,17 @@ func (p *PreparedStatement) Execute() bool {
 
 // AddBatch is addBatch().
 func (p *PreparedStatement) AddBatch() { check(p.st.AddBatch()) }
+
+// ExecuteBatch is executeBatch. pgjdbc 42.7.14 fails a batch of a
+// text holding several statements with a ClassCastException from deep
+// in its protocol code (QueryExecutorImpl casts each batch entry to a
+// SimpleQuery), after queueing what it would send; that is refused.
+func (p *PreparedStatement) ExecuteBatch() []int32 {
+	if pgwire.CurrentDriver == pgwire.PgJDBC42_7_14 && p.st.Natives() > 1 {
+		throwJava(java.NewUnsupportedOperationException("rt/jdbc: a PreparedStatement batch whose text holds several statements is not implemented on pgjdbc 42.7.14"))
+	}
+	return p.Statement.ExecuteBatch()
+}
 
 // GetGeneratedKeys is getGeneratedKeys.
 func (p *PreparedStatement) GetGeneratedKeys() *ResultSet { return p.resultSet(p.st.GeneratedKeys()) }

@@ -46,25 +46,52 @@ type PoolConfig struct {
 // checked before it is handed out.
 const aliveBypassWindow = 500 * time.Millisecond
 
-// Pool hands out connections as HikariCP's ConcurrentBag does. A
-// thread that returned a connection while nobody was waiting is
-// offered that connection again before any other. Otherwise the most
-// recently returned connection is offered. A new connection is opened
-// while fewer than MaxSize exist, and a wait past that ends in
-// SQLTransientConnectionException.
+// threadListMax is how many returned connections ConcurrentBag keeps
+// on a thread's own list.
+const threadListMax = 16
+
+// Bag entry states (ConcurrentBag.IConcurrentBagEntry).
+const (
+	entryNotInUse = iota
+	entryInUse
+	entryRemoved
+)
+
+// entry is a PoolEntry in HikariCP's ConcurrentBag.
+type entry struct {
+	conn         *Conn
+	state        int
+	lastAccessed time.Time
+	evicted      bool
+}
+
+// Pool hands out connections as HikariCP's ConcurrentBag does
+// (HikariCP 6.3.3 and 7.1.0, com.zaxxer.hikari.util.ConcurrentBag.borrow
+// and requite, which agree on this): a borrowing thread first walks
+// its own list of connections it returned, newest first, dropping each
+// entry it looks at; then it scans the shared list of every connection
+// in the order they were created and takes the first idle one; then it
+// waits, first come first served, for one to be handed over. A
+// returned connection goes to the longest waiter if there is one, and
+// otherwise onto the returning thread's list (at most 16 entries).
+// HikariCP opens connections in the background up to the pool's size;
+// this pool opens one when a borrower finds none idle, which puts it at
+// the same place in the shared list. Fixtures:
+// jdbc/r2-pool-session-state-and-thread-bag, jdbc/r3-pool-*.
 type Pool struct {
 	cfg *PoolConfig
 
-	mu   sync.Mutex
-	idle []*Conn // a stack: last returned, first borrowed
-	// local is the thread-local list. The key is the borrower passed
-	// to Get (a *java.Thread). The most recently returned connection
-	// is last. owner says which list an idle connection sits in.
-	local   map[any][]*Conn
-	owner   map[*Conn]any
-	total   int
-	waiting int
-	wake    chan struct{}
+	mu sync.Mutex
+	// shared is the bag's sharedList: every connection, in the order
+	// it was added.
+	shared []*entry
+	// local are the thread-local lists, keyed by the borrower passed
+	// to Get (a *java.Thread); newest last.
+	local map[any][]*entry
+	// opening counts connections being opened.
+	opening int
+	// waiters are the borrowers waiting for a hand-over, oldest first.
+	waiters []chan *entry
 	closed  bool
 	// isolation is the level connections are reset to: the configured
 	// one, or the server's default read from the first connection.
@@ -76,84 +103,153 @@ type Pool struct {
 // NewPool validates nothing and opens nothing: HikariCP under Spring
 // Boot starts its pool on the first getConnection.
 func NewPool(cfg *PoolConfig) *Pool {
-	return &Pool{
-		cfg:   cfg,
-		wake:  make(chan struct{}, 1),
-		local: map[any][]*Conn{},
-		owner: map[*Conn]any{},
-	}
+	return &Pool{cfg: cfg, local: map[any][]*entry{}}
 }
 
 // Name is the pool name.
 func (p *Pool) Name() string { return p.cfg.Name }
 
+// MaxSize is maximumPoolSize.
+func (p *Pool) MaxSize() int { return p.cfg.MaxSize }
+
 // Close closes every idle connection and refuses new borrows.
 func (p *Pool) Close() {
 	p.mu.Lock()
-	idle := p.idle
-	p.idle = nil
+	var idle []*entry
+	for _, e := range p.shared {
+		if e.state == entryNotInUse {
+			e.state = entryRemoved
+			idle = append(idle, e)
+		}
+	}
 	p.closed = true
 	p.mu.Unlock()
-	for _, c := range idle {
-		c.Close()
+	for _, e := range idle {
+		e.conn.Close()
 	}
 }
 
-func (p *Pool) signal() {
-	select {
-	case p.wake <- struct{}{}:
-	default:
+// Counts are HikariPoolMXBean's getTotalConnections,
+// getActiveConnections, getIdleConnections and
+// getThreadsAwaitingConnection.
+func (p *Pool) Counts() (total, active, idle, waiting int) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.counts()
+}
+
+func (p *Pool) counts() (total, active, idle, waiting int) {
+	for _, e := range p.shared {
+		switch e.state {
+		case entryInUse:
+			active++
+		case entryNotInUse:
+			idle++
+		}
+	}
+	return len(p.shared), active, idle, len(p.waiters)
+}
+
+// SoftEvict is HikariPoolMXBean.softEvictConnections: idle connections
+// are closed now (and leave the calling thread's own list), connections
+// in use when they come back.
+func (p *Pool) SoftEvict(borrower any) {
+	p.mu.Lock()
+	var idle []*entry
+	for _, e := range p.shared {
+		e.evicted = true
+		if e.state == entryNotInUse {
+			idle = append(idle, e)
+		}
+	}
+	p.mu.Unlock()
+	for _, e := range idle {
+		p.mu.Lock()
+		if e.state != entryNotInUse {
+			p.mu.Unlock()
+			continue
+		}
+		e.state = entryInUse
+		p.mu.Unlock()
+		p.remove(e, borrower)
 	}
 }
 
-// Get is HikariDataSource.getConnection. borrower is the calling
-// java thread, or nil when the caller has none; a thread is handed
-// back a connection it returned while the pool had no waiters.
+// Get is HikariDataSource.getConnection (HikariPool.getConnection):
+// borrow, then close and borrow again a connection that was evicted or
+// that, idle for more than 500 ms, fails its check. borrower is the
+// calling java thread, or nil when the caller has none.
 func (p *Pool) Get(ctx context.Context, borrower any) (*PooledConn, *SQLError) {
 	start := time.Now()
 	deadline := start.Add(p.cfg.ConnectionTimeout)
+	for {
+		e, err := p.borrow(ctx, borrower, deadline, start)
+		if err != nil {
+			return nil, err
+		}
+		if e.evicted || e.conn.IsClosed() || (time.Since(e.lastAccessed) > aliveBypassWindow && !p.alive(ctx, e.conn)) {
+			p.remove(e, borrower)
+			if time.Now().After(deadline) {
+				return nil, p.timeout(start)
+			}
+			continue
+		}
+		return p.proxy(e, borrower), nil
+	}
+}
+
+// borrow is ConcurrentBag.borrow.
+func (p *Pool) borrow(ctx context.Context, borrower any, deadline, start time.Time) (*entry, *SQLError) {
 	for {
 		p.mu.Lock()
 		if p.closed {
 			p.mu.Unlock()
 			return nil, &SQLError{Class: ClassSQLException, Message: "HikariDataSource HikariDataSource (" + p.cfg.Name + ") has been closed."}
 		}
-		var conn *Conn
-		create := false
-		switch {
-		case len(p.idle) > 0:
-			conn = p.take(borrower)
-		case p.total < p.cfg.MaxSize:
-			p.total++
-			create = true
-		default:
-			p.waiting++
-		}
-		first := !p.initialised
-		p.mu.Unlock()
-
-		if conn != nil {
-			if conn.IsClosed() || (time.Since(conn.lastUsed) > aliveBypassWindow && !p.alive(ctx, conn)) {
-				p.discard(conn)
-				continue
+		if borrower != nil {
+			list := p.local[borrower]
+			for i := len(list) - 1; i >= 0; i-- {
+				e := list[i]
+				list = list[:i]
+				if e.state == entryNotInUse {
+					e.state = entryInUse
+					p.local[borrower] = list
+					p.mu.Unlock()
+					return e, nil
+				}
 			}
-			return p.proxy(conn, borrower), nil
+			delete(p.local, borrower)
 		}
-		if create {
+		for _, e := range p.shared {
+			if e.state == entryNotInUse {
+				e.state = entryInUse
+				p.mu.Unlock()
+				return e, nil
+			}
+		}
+		if len(p.shared)+p.opening < p.cfg.MaxSize {
+			// addBagItem: a new connection, taken by this borrower.
+			p.opening++
+			first := !p.initialised
+			p.mu.Unlock()
 			conn, err := p.open(ctx, first)
-			if err == nil {
-				return p.proxy(conn, borrower), nil
-			}
 			p.mu.Lock()
-			p.total--
+			p.opening--
+			if err == nil {
+				e := &entry{conn: conn, state: entryInUse, lastAccessed: time.Now()}
+				p.shared = append(p.shared, e)
+				p.mu.Unlock()
+				return e, nil
+			}
 			p.lastFailure = err
 			p.mu.Unlock()
-			p.signal()
 			if first && !p.cfg.NoFailFast {
-				// HikariCP fails fast when its first connection
-				// cannot be made.
-				return nil, &SQLError{Class: ClassPoolInitialization, Runtime: true, Cause: err,
-					Message: "Failed to initialize pool: " + err.Message}
+				// HikariCP fails fast when its first connection cannot
+				// be made, with a PoolInitializationException that
+				// HikariDataSource.getConnection unwraps when its cause
+				// is an SQLException, as a connection failure's always
+				// is (fixture jdbc/r3-config-keys).
+				return nil, err
 			}
 			if time.Now().Before(deadline) {
 				time.Sleep(min(250*time.Millisecond, time.Until(deadline)))
@@ -161,25 +257,83 @@ func (p *Pool) Get(ctx context.Context, borrower any) (*PooledConn, *SQLError) {
 			}
 			return nil, p.timeout(start)
 		}
-
-		// Wait for a connection to come back.
-		timer := time.NewTimer(time.Until(deadline))
-		timedOut := false
-		select {
-		case <-p.wake:
-		case <-timer.C:
-			timedOut = true
-		case <-ctx.Done():
-			timedOut = true
-		}
-		timer.Stop()
-		p.mu.Lock()
-		p.waiting--
+		// Wait for a hand-over (the bag's handoffQueue, which is fair).
+		ch := make(chan *entry, 1)
+		p.waiters = append(p.waiters, ch)
 		p.mu.Unlock()
-		if timedOut {
-			return nil, p.timeout(start)
+		timer := time.NewTimer(time.Until(deadline))
+		select {
+		case e := <-ch:
+			timer.Stop()
+			return e, nil
+		case <-timer.C:
+		case <-ctx.Done():
+			timer.Stop()
+		}
+		p.mu.Lock()
+		for i, w := range p.waiters {
+			if w == ch {
+				p.waiters = append(p.waiters[:i], p.waiters[i+1:]...)
+				break
+			}
+		}
+		p.mu.Unlock()
+		select {
+		case e := <-ch:
+			// Handed over as the wait ended.
+			return e, nil
+		default:
+		}
+		return nil, p.timeout(start)
+	}
+}
+
+// requite is ConcurrentBag.requite: the connection goes to the longest
+// waiter, or onto the returning thread's own list.
+func (p *Pool) requite(e *entry, borrower any) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	e.lastAccessed = time.Now()
+	if p.closed {
+		e.state = entryRemoved
+		go e.conn.Close()
+		return
+	}
+	if len(p.waiters) > 0 {
+		ch := p.waiters[0]
+		p.waiters = p.waiters[1:]
+		e.state = entryInUse
+		ch <- e
+		return
+	}
+	e.state = entryNotInUse
+	if borrower != nil && len(p.local[borrower]) < threadListMax {
+		p.local[borrower] = append(p.local[borrower], e)
+	}
+}
+
+// remove is HikariPool.closeConnection: the connection leaves the
+// shared list and the removing thread's own list, and is closed.
+func (p *Pool) remove(e *entry, borrower any) {
+	p.mu.Lock()
+	e.state = entryRemoved
+	for i, x := range p.shared {
+		if x == e {
+			p.shared = append(p.shared[:i], p.shared[i+1:]...)
+			break
 		}
 	}
+	if borrower != nil {
+		list := p.local[borrower]
+		for i, x := range list {
+			if x == e {
+				p.local[borrower] = append(list[:i], list[i+1:]...)
+				break
+			}
+		}
+	}
+	p.mu.Unlock()
+	e.conn.Close()
 }
 
 func (p *Pool) alive(ctx context.Context, c *Conn) bool {
@@ -191,9 +345,10 @@ func (p *Pool) alive(ctx context.Context, c *Conn) bool {
 func (p *Pool) timeout(start time.Time) *SQLError {
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	total, active, idle, waiting := p.counts()
 	e := &SQLError{Class: ClassTransientConnection,
 		Message: fmt.Sprintf("%s - Connection is not available, request timed out after %dms (total=%d, active=%d, idle=%d, waiting=%d)",
-			p.cfg.Name, time.Since(start).Milliseconds(), p.total, p.total-len(p.idle), len(p.idle), p.waiting)}
+			p.cfg.Name, time.Since(start).Milliseconds(), total, active, idle, waiting)}
 	if p.lastFailure != nil {
 		e.SQLState = p.lastFailure.SQLState
 		e.Cause = p.lastFailure
@@ -262,92 +417,11 @@ func (p *Pool) open(ctx context.Context, first bool) (*Conn, *SQLError) {
 	return conn, nil
 }
 
-func (p *Pool) discard(c *Conn) {
-	c.Close()
-	p.mu.Lock()
-	p.total--
-	p.mu.Unlock()
-	p.signal()
-}
-
-// take removes one idle connection. The borrower's own last return
-// wins; otherwise the stack top does. The lock is held.
-func (p *Pool) take(borrower any) *Conn {
-	if c := p.takeLocal(borrower); c != nil {
-		return c
-	}
-	c := p.idle[len(p.idle)-1]
-	p.idle = p.idle[:len(p.idle)-1]
-	p.forget(c)
-	return c
-}
-
-// takeLocal removes the borrower's most recently returned connection
-// that is still idle. Connections taken by someone else are dropped
-// from the list.
-func (p *Pool) takeLocal(borrower any) *Conn {
-	if borrower == nil {
-		return nil
-	}
-	list := p.local[borrower]
-	for i := len(list) - 1; i >= 0; i-- {
-		c := list[i]
-		if p.owner[c] != borrower || !p.dropIdle(c) {
-			continue
-		}
-		delete(p.owner, c)
-		kept := list[:0]
-		for _, x := range list[:i] {
-			if p.owner[x] == borrower {
-				kept = append(kept, x)
-			}
-		}
-		if len(kept) == 0 {
-			delete(p.local, borrower)
-		} else {
-			p.local[borrower] = kept
-		}
-		return c
-	}
-	delete(p.local, borrower)
-	return nil
-}
-
-func (p *Pool) dropIdle(c *Conn) bool {
-	for i, x := range p.idle {
-		if x == c {
-			p.idle = append(p.idle[:i], p.idle[i+1:]...)
-			return true
-		}
-	}
-	return false
-}
-
-// forget drops the connection from its returner's list. The lock is
-// held. The connection is no longer idle.
-func (p *Pool) forget(c *Conn) {
-	borrower, ok := p.owner[c]
-	if !ok {
-		return
-	}
-	delete(p.owner, c)
-	list := p.local[borrower]
-	for i, x := range list {
-		if x == c {
-			p.local[borrower] = append(list[:i], list[i+1:]...)
-			break
-		}
-	}
-	if len(p.local[borrower]) == 0 {
-		delete(p.local, borrower)
-	}
-}
-
-func (p *Pool) proxy(c *Conn, borrower any) *PooledConn {
+func (p *Pool) proxy(e *entry, borrower any) *PooledConn {
 	p.mu.Lock()
 	isolation := p.isolation
 	p.mu.Unlock()
-	return &PooledConn{pool: p, conn: c, borrower: borrower, autoCommit: p.cfg.AutoCommit, readOnly: p.cfg.ReadOnly, isolation: isolation}
+	return &PooledConn{pool: p, conn: e.conn, entry: e, borrower: borrower, autoCommit: p.cfg.AutoCommit, readOnly: p.cfg.ReadOnly, isolation: isolation}
 }
 
 // Dirty bits, as HikariCP tracks them.
@@ -365,6 +439,7 @@ type PooledConn struct {
 	pool *Pool
 	// conn is nil once the proxy is closed or the connection evicted.
 	conn    *Conn
+	entry   *entry
 	evicted bool
 	// borrower is the java thread this proxy was handed to.
 	borrower    any
@@ -396,10 +471,11 @@ func broken(e *SQLError) bool {
 
 func (pc *PooledConn) check(err *SQLError) *SQLError {
 	if err != nil && pc.conn != nil && broken(err) {
+		// ProxyConnection.checkException: PoolEntry.evict, by the
+		// borrowing thread.
 		pc.evicted = true
-		conn := pc.conn
 		pc.conn = nil
-		pc.pool.discard(conn)
+		pc.pool.remove(pc.entry, pc.borrower)
 	}
 	return err
 }
@@ -558,6 +634,54 @@ func (pc *PooledConn) Run(ctx context.Context, queries []Bound, suppressBegin bo
 	return res, pc.check(err)
 }
 
+// Execute runs one execution on this connection.
+func (pc *PooledConn) Execute(ctx context.Context, ex *Exec) ([]*Result, *SQLError) {
+	if pc.conn == nil {
+		return nil, errClosed
+	}
+	if !pc.autoCommit {
+		pc.commitDirty = true
+	}
+	res, err := pc.conn.Execute(ctx, ex)
+	return res, pc.check(err)
+}
+
+// ExecuteBatch runs a batch on this connection. The handler's final
+// error goes through Check.
+func (pc *PooledConn) ExecuteBatch(ctx context.Context, b *BatchExec, sink BatchSink) {
+	if pc.conn == nil {
+		sink.Group(nil, errClosed)
+		return
+	}
+	if !pc.autoCommit {
+		pc.commitDirty = true
+	}
+	pc.conn.ExecuteBatch(ctx, b, sink)
+}
+
+// Borrow and Release use the physical connection's statement cache.
+func (pc *PooledConn) Borrow(key string, size int64, natives int) *CachedQuery {
+	if pc.conn == nil {
+		return newUncachedQuery(natives)
+	}
+	return pc.conn.Borrow(key, size, natives)
+}
+
+func (pc *PooledConn) Release(q *CachedQuery) {
+	if pc.conn != nil {
+		pc.conn.Release(q)
+	}
+}
+
+// ParameterStatus is the value the server last reported for a
+// run-time parameter, "" when closed or unknown.
+func (pc *PooledConn) ParameterStatus(name string) string {
+	if pc.conn == nil {
+		return ""
+	}
+	return pc.conn.pc.ParameterStatus(name)
+}
+
 // Catalog returns the database name the physical connection has
 // already asked the server for, if it has.
 func (pc *PooledConn) Catalog() (string, bool) {
@@ -605,9 +729,15 @@ func (pc *PooledConn) Cancel() {
 	}
 }
 
-// Close is Connection.close on the proxy: the connection goes back to
-// the pool in the state the pool hands connections out in.
-func (pc *PooledConn) Close(ctx context.Context) *SQLError {
+// Close is Connection.close on the proxy, by the thread that borrowed
+// it.
+func (pc *PooledConn) Close(ctx context.Context) *SQLError { return pc.CloseBy(ctx, pc.borrower) }
+
+// CloseBy is Connection.close on the proxy by the given thread: the
+// connection goes back to the pool in the state the pool hands
+// connections out in, onto that thread's own list (ConcurrentBag.requite
+// uses the returning thread's list, not the borrower's).
+func (pc *PooledConn) CloseBy(ctx context.Context, returner any) *SQLError {
 	conn := pc.conn
 	if conn == nil {
 		return nil
@@ -633,25 +763,18 @@ func (pc *PooledConn) Close(ctx context.Context) *SQLError {
 	}
 	pc.conn = nil
 	if failure != nil && broken(failure) || conn.IsClosed() {
-		pc.pool.discard(conn)
+		pc.pool.remove(pc.entry, returner)
 		return nil
 	}
-	conn.lastUsed = time.Now()
-	p := pc.pool
-	p.mu.Lock()
-	if p.closed {
-		p.mu.Unlock()
-		conn.Close()
+	// HikariPool.recycle: a connection marked evicted while in use is
+	// closed instead of returned.
+	pc.pool.mu.Lock()
+	evicted := pc.entry.evicted
+	pc.pool.mu.Unlock()
+	if evicted {
+		pc.pool.remove(pc.entry, returner)
 		return failure
 	}
-	p.idle = append(p.idle, conn)
-	// HikariCP keeps a returned connection on the returning thread's
-	// list only when nobody is waiting. A waiter takes the stack top.
-	if p.waiting == 0 && pc.borrower != nil {
-		p.owner[conn] = pc.borrower
-		p.local[pc.borrower] = append(p.local[pc.borrower], conn)
-	}
-	p.mu.Unlock()
-	p.signal()
+	pc.pool.requite(pc.entry, returner)
 	return failure
 }

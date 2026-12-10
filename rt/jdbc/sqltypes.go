@@ -430,8 +430,9 @@ type PGobject struct {
 	typ   string
 	value string
 	// class is the subclass pgjdbc makes for the type (PGInterval);
-	// nil for PGobject itself.
-	class *java.Class
+	// nil for PGobject itself. interval is a PGInterval's state.
+	class    *java.Class
+	interval *pgInterval
 }
 
 var pgObjectClass = java.JDKClass("org.postgresql.util.PGobject")
@@ -452,30 +453,56 @@ func NewPGobject() *PGobject {
 }
 
 // GetType, SetType, GetValue and SetValue are the bean accessors.
-func (o *PGobject) GetType() string   { return o.typ }
-func (o *PGobject) SetType(t string)  { o.typ = t }
-func (o *PGobject) GetValue() string  { return o.value }
-func (o *PGobject) SetValue(v string) { o.value = v }
+func (o *PGobject) GetType() string  { return o.typ }
+func (o *PGobject) SetType(t string) { o.typ = t }
+func (o *PGobject) GetValue() string { return o.value }
+func (o *PGobject) SetValue(v string) {
+	if o.interval != nil {
+		// PGInterval.setValue parses the text into its fields.
+		if v == java.NullString {
+			throwJava(java.NewUnsupportedOperationException("rt/jdbc: setting a PGInterval's value to null is not implemented"))
+		}
+		iv := parseInterval(v)
+		o.interval = &iv
+		o.value = java.FromGo(iv.value())
+		return
+	}
+	o.value = v
+}
 
 // ToString is PGobject.toString: the value.
 func (o *PGobject) ToString() string { return nullText(o.value) }
 
-// Equals is PGobject.equals: same type and value.
+// Equals is PGobject.equals: another PGobject with the same value,
+// whatever its type (pgjdbc 42.7.11 and 42.7.14 alike). A PGInterval
+// equals only another PGInterval of the same fields
+// (PGInterval.equals). Fixture: jdbc/r2-pgobject-interval-money-arrays-enums,
+// jdbc/r3-pgobject-equality.
 func (o *PGobject) Equals(other any) bool {
 	p, ok := other.(interface{ As_PGobject() *PGobject })
-	return ok && p.As_PGobject().typ == o.typ && p.As_PGobject().value == o.value
+	if !ok {
+		return false
+	}
+	q := p.As_PGobject()
+	if o.interval != nil {
+		return q.interval != nil && *q.interval == *o.interval
+	}
+	if q.value == java.NullString {
+		return o.value == java.NullString
+	}
+	return q.value == o.value
 }
 
-// HashCode is PGobject.hashCode.
+// HashCode is PGobject.hashCode, the value's hash (0 for null);
+// PGInterval.hashCode for an interval.
 func (o *PGobject) HashCode() int32 {
-	var h int32
-	if o.value != java.NullString {
-		h = java.HashCode(o.value)
+	if o.interval != nil {
+		return o.interval.hashCode()
 	}
-	if o.typ != java.NullString {
-		h ^= java.HashCode(o.typ)
+	if o.value == java.NullString {
+		return 0
 	}
-	return h
+	return java.HashCode(o.value)
 }
 
 // Array is a java.sql.Array as pgjdbc returns one: only its text form

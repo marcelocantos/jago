@@ -27,52 +27,17 @@ const (
 // connection, by rt/jdbc.
 var CurrentDriver = PgJDBC42_7_11
 
-// pgjdbc's estimate of what a batch entry sends back, and the buffer it
-// allows to fill before it sends a Sync and reads the replies
-// (QueryExecutorImpl: NODATA_QUERY_RESPONSE_SIZE_BYTES,
-// MAX_BUFFERED_RECV_BYTES).
-const (
-	batchReplyBytes  = 250
-	batchBufferBytes = 64000
-)
-
-// batchGroups cuts n batch entries into the groups pgjdbc sends between
-// Sync messages; in auto-commit each group is its own implicit
-// transaction. Both releases put the first Sync before entry 255.
-// 42.7.11 then starts counting from nothing, so later groups hold 256
-// entries (Syncs before 255, 511, 767); 42.7.14 counts the entry it is
-// about to send, so every group holds 255 (before 255, 510, 765).
-// Fixture: jdbc/batch-boundaries on both Boot lines.
-func batchGroups(n int) [][2]int {
-	var groups [][2]int
-	start, estimate := 0, 0
-	for i := 0; i < n; i++ {
-		switch CurrentDriver {
-		case PgJDBC42_7_14:
-			if i == 0 || estimate+batchReplyBytes < batchBufferBytes {
-				estimate += batchReplyBytes
-			} else {
-				groups = append(groups, [2]int{start, i})
-				start, estimate = i, batchReplyBytes
-			}
-		default:
-			estimate += batchReplyBytes
-			if estimate >= batchBufferBytes {
-				groups = append(groups, [2]int{start, i})
-				start, estimate = i, 0
-			}
-		}
-	}
-	if start < n {
-		groups = append(groups, [2]int{start, n})
-	}
-	return groups
-}
-
 // Session is the connection a statement runs on. *Conn is one; the
 // pool's connection proxy is another.
 type Session interface {
 	Run(ctx context.Context, queries []Bound, suppressBegin bool) ([]*Result, *SQLError)
+	Execute(ctx context.Context, ex *Exec) ([]*Result, *SQLError)
+	ExecuteBatch(ctx context.Context, b *BatchExec, sink BatchSink)
+	Borrow(key string, size int64, natives int) *CachedQuery
+	Release(q *CachedQuery)
+	// Check passes an error a JDBC call raises through the pool's
+	// eviction rule (the identity on a bare connection).
+	Check(err *SQLError) *SQLError
 	AutoCommit() bool
 	NewPortal() string
 	Fetch(ctx context.Context, portal string, rows int32) (*Result, *SQLError)
@@ -93,9 +58,13 @@ type Statement struct {
 	// wantKeys says generated keys were asked for.
 	wantKeys bool
 	keys     *Result
+	// query is the CachedQuery a prepared statement borrowed from the
+	// connection's cache, given back by Close.
+	query  *CachedQuery
+	closed bool
 
 	batchParams [][]Param
-	batchStatic []Native
+	batchStatic [][]Native
 
 	// QueryTimeout is setQueryTimeout: after it the driver asks the
 	// server to cancel the statement. Zero is none.
@@ -178,6 +147,8 @@ func (st *Statement) limits(queries []Bound) {
 func Prepare(s Session, sql string, returning []string) *Statement {
 	st := &Statement{session: s, sql: sql, prepared: true, wantKeys: len(returning) > 0}
 	st.natives = ParseJDBC(sql, true, returning)
+	key, size := QueryKey(sql, returning)
+	st.query = s.Borrow(key, size, len(st.natives))
 	n := 0
 	for i := range st.natives {
 		n += st.natives[i].NumParams()
@@ -189,6 +160,21 @@ func Prepare(s Session, sql string, returning []string) *Statement {
 
 // NewStatement is Connection.createStatement.
 func NewStatement(s Session) *Statement { return &Statement{session: s} }
+
+// Close is close: a prepared statement's query goes back to the
+// connection's statement cache.
+func (st *Statement) Close() {
+	if st.closed {
+		return
+	}
+	st.closed = true
+	if st.query != nil {
+		st.session.Release(st.query)
+	}
+}
+
+// Natives is the number of native statements of a prepared text.
+func (st *Statement) Natives() int { return len(st.natives) }
 
 // NumParams is the number of bind parameters of a prepared statement.
 func (st *Statement) NumParams() int { return len(st.params) }
@@ -218,19 +204,21 @@ func (st *Statement) bind(params []Param) []Bound {
 	at := 0
 	for i := range st.natives {
 		n := st.natives[i].NumParams()
-		out[i] = Bound{SQL: st.natives[i].SQL, Params: params[at : at+n], Prepared: true}
+		out[i] = Bound{SQL: st.natives[i].SQL, Params: params[at : at+n], Returning: st.natives[i].Returning}
 		at += n
 	}
 	return out
 }
 
-func (st *Statement) run(ctx context.Context, sql string) ([]*Result, *SQLError) {
+func (st *Statement) run(ctx context.Context, sql string, flags ExecFlags) ([]*Result, *SQLError) {
 	var queries []Bound
+	var query *CachedQuery
 	if st.prepared {
 		if err := st.checkAllSet(); err != nil {
 			return nil, err
 		}
 		queries = st.bind(append([]Param(nil), st.params...))
+		query = st.query
 	} else {
 		st.sql = sql
 		st.natives = ParseJDBC(sql, false, nil)
@@ -245,13 +233,16 @@ func (st *Statement) run(ctx context.Context, sql string) ([]*Result, *SQLError)
 	st.limits(queries)
 	var results []*Result
 	var failure *SQLError
-	st.timed(func() { results, failure = st.session.Run(ctx, queries, st.session.AutoCommit()) })
+	ex := &Exec{Queries: queries, SuppressBegin: st.session.AutoCommit(), Query: query, Flags: flags}
+	st.timed(func() { results, failure = st.session.Execute(ctx, ex) })
 	return results, failure
 }
 
 // ExecuteUpdate is executeUpdate: the update count of the first result.
 func (st *Statement) ExecuteUpdate(ctx context.Context, sql string) (int64, *SQLError) {
-	results, err := st.run(ctx, sql)
+	// QUERY_NO_RESULTS, which a statement that returns generated keys
+	// clears (PgStatement.executeInternal).
+	results, err := st.run(ctx, sql, ExecFlags{NoResults: !st.wantKeys})
 	if err != nil {
 		return 0, err
 	}
@@ -282,7 +273,7 @@ func (st *Statement) ExecuteUpdate(ctx context.Context, sql string) (int64, *SQL
 
 // ExecuteQuery is executeQuery: the single row set.
 func (st *Statement) ExecuteQuery(ctx context.Context, sql string) (*Result, *SQLError) {
-	results, err := st.run(ctx, sql)
+	results, err := st.run(ctx, sql, ExecFlags{})
 	if err != nil {
 		return nil, err
 	}
@@ -297,7 +288,7 @@ func (st *Statement) ExecuteQuery(ctx context.Context, sql string) (*Result, *SQ
 
 // Execute is execute: every result, in order.
 func (st *Statement) Execute(ctx context.Context, sql string) ([]*Result, *SQLError) {
-	return st.run(ctx, sql)
+	return st.run(ctx, sql, ExecFlags{})
 }
 
 // GeneratedKeys is getGeneratedKeys after ExecuteUpdate.
@@ -321,81 +312,80 @@ func (st *Statement) AddBatch() *SQLError {
 	return nil
 }
 
-// AddBatchSQL is Statement.addBatch(sql).
-func (st *Statement) AddBatchSQL(sql string) {
-	st.batchStatic = append(st.batchStatic, ParseJDBC(sql, false, nil)...)
+// AddBatchSQL is Statement.addBatch(sql). pgjdbc 42.7.14 rejects a
+// text of several statements here; 42.7.11 takes it and fails when the
+// batch runs (Fixture: jdbc/r2-batch-returning-and-multi).
+func (st *Statement) AddBatchSQL(sql string) *SQLError {
+	natives := ParseJDBC(sql, false, nil)
+	if CurrentDriver == PgJDBC42_7_14 && len(natives) > 1 {
+		return PSQL("Multi-statement SQL is not supported in Statement.addBatch(); call addBatch() once per statement instead.", "0A000")
+	}
+	st.batchStatic = append(st.batchStatic, natives)
+	return nil
 }
 
-// ExecuteBatch is executeBatch. On failure the error is the
-// BatchUpdateException pgjdbc raises, with its update counts.
-func (st *Statement) ExecuteBatch(ctx context.Context) ([]int32, *SQLError) {
-	type entry struct {
-		bound   Bound
-		literal string
+// literal is how pgjdbc prints a batch entry in its error message
+// (Query.toString with the parameters; a text of several statements
+// joined by semicolons, CompositeQuery.toString).
+func literal(natives []Native, params []Param) string {
+	out := ""
+	at := 0
+	for i := range natives {
+		n := natives[i].NumParams()
+		var p []Param
+		if params != nil {
+			p = params[at : at+n]
+		}
+		at += n
+		if i > 0 {
+			out += ";"
+		}
+		out += natives[i].Literal(p)
 	}
-	var entries []entry
+	return out
+}
+
+// ExecuteBatch is executeBatch (PgStatement.internalExecuteBatch with
+// BatchResultHandler). On failure the error is the
+// BatchUpdateException pgjdbc raises, with its update counts. A
+// statement that returns generated keys gathers the rows of every
+// entry that changed a row (GeneratedKeys); a batch that does not
+// asks for no rows, so an entry that returns rows counts 0.
+func (st *Statement) ExecuteBatch(ctx context.Context) ([]int32, *SQLError) {
+	b := &BatchExec{SuppressBegin: st.session.AutoCommit()}
+	var literals []string
 	if st.prepared {
+		b.Query = st.query
+		b.Keys = st.wantKeys
 		for _, params := range st.batchParams {
-			at := 0
-			for i := range st.natives {
-				n := st.natives[i].NumParams()
-				p := params[at : at+n]
-				at += n
-				entries = append(entries, entry{Bound{SQL: st.natives[i].SQL, Params: p}, st.natives[i].Literal(p)})
-			}
+			b.Entries = append(b.Entries, st.bind(params))
+			literals = append(literals, literal(st.natives, params))
 		}
 	} else {
-		for i := range st.batchStatic {
-			entries = append(entries, entry{Bound{SQL: st.batchStatic[i].SQL}, st.batchStatic[i].SQL})
+		for _, natives := range st.batchStatic {
+			var entry []Bound
+			for i := range natives {
+				entry = append(entry, Bound{SQL: natives[i].SQL, Returning: natives[i].Returning})
+			}
+			if len(entry) == 0 {
+				entry = []Bound{{SQL: ""}}
+			}
+			b.Entries = append(b.Entries, entry)
+			literals = append(literals, literal(natives, nil))
 		}
 	}
 	st.batchParams, st.batchStatic = nil, nil
-	counts := make([]int32, len(entries))
-	if len(entries) == 0 {
-		return counts, nil
+	if len(b.Entries) == 0 {
+		return []int32{}, nil
 	}
-
-	autoCommit := st.session.AutoCommit()
-	var failure *SQLError
-	committed := 0
-	for _, group := range batchGroups(len(entries)) {
-		start, end := group[0], group[1]
-		queries := make([]Bound, 0, end-start)
-		for _, e := range entries[start:end] {
-			queries = append(queries, e.bound)
-		}
-		var results []*Result
-		var err *SQLError
-		st.timed(func() { results, err = st.session.Run(ctx, queries, autoCommit) })
-		for i, r := range results {
-			if start+i < len(counts) {
-				counts[start+i] = int32(r.Count)
-			}
-		}
-		if err != nil {
-			for i := committed; i < len(counts); i++ {
-				counts[i] = ExecuteFailed
-			}
-			index := start + len(results)
-			literal := "<unknown>"
-			if index < len(entries) {
-				literal = entries[index].literal
-			}
-			failure = &SQLError{Class: ClassBatchUpdateException, SQLState: err.SQLState, Cause: err, Next: err,
-				Message: "Batch entry " + FormatInt(int64(index)) + " " + literal + " was aborted: " + err.Message +
-					"  Call getNextException to see other errors in the batch."}
-			// The driver sends nothing after the group that failed.
-			break
-		}
-		if autoCommit {
-			// A group that reached its Sync in auto-commit is
-			// committed whatever happens later.
-			committed = end
-		}
+	h := newBatchHandler(literals, b.Keys, st.session.AutoCommit())
+	st.timed(func() { st.session.ExecuteBatch(ctx, b, h) })
+	failure := h.complete()
+	if b.Keys {
+		st.keys = h.keysResult
 	}
 	if failure != nil {
-		failure.UpdateCounts = counts
-		return nil, failure
+		return nil, st.session.Check(failure)
 	}
-	return counts, nil
+	return h.updateCounts(), nil
 }

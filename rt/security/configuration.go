@@ -130,6 +130,18 @@ type ConfigurationArgs struct {
 	// refused by name when the configuration is built; nil checks
 	// nothing (tests).
 	Env Env
+	// FilterRegistrationApplied says the web hook the wiring installs
+	// runs the proxy only for FilterRegistration().DispatcherTypes.
+	// Without it, spring.security.filter.dispatcher-types naming fewer
+	// than Boot's default (all five) is refused by name: the hook runs
+	// the proxy on every dispatch, so the narrower set would be lost.
+	FilterRegistrationApplied bool
+	// AuthenticationEventListeners names the application's listeners
+	// that receive Spring Security's authentication events (an
+	// @EventListener method or an ApplicationListener whose event type
+	// is one of them or a supertype). With no EventPublisher to deliver
+	// the events they are refused by name.
+	AuthenticationEventListeners []string
 }
 
 // FilterRegistration is how Spring Boot registers the
@@ -277,6 +289,14 @@ func NewConfiguration(args *ConfigurationArgs) (*Configuration, error) {
 	reg, err := checkEnvironment(args.Env)
 	if err != nil {
 		return nil, err
+	}
+	if !args.FilterRegistrationApplied && len(reg.DispatcherTypes) != len(dispatcherTypes) {
+		return nil, &NotImplementedError{Member: "the property spring.security.filter.dispatcher-types=" + strings.Join(reg.DispatcherTypes, ",") +
+			" (the web hook runs the security filter on every dispatch; the wiring does not apply a narrower set: ConfigurationArgs.FilterRegistrationApplied)"}
+	}
+	if len(args.AuthenticationEventListeners) > 0 && args.EventPublisher == nil {
+		return nil, &NotImplementedError{Member: "the application's listeners for authentication events " + strings.Join(args.AuthenticationEventListeners, ", ") +
+			" (the wiring gives the security configuration no event publisher to deliver them: ConfigurationArgs.EventPublisher)"}
 	}
 	c := &Configuration{args: *args, anonymousKey: randomUUID(), registration: reg}
 	c.SetSelf(c)

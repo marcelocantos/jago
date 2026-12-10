@@ -147,3 +147,79 @@ func TestReviewSourcesTranslate(t *testing.T) {
 		})
 	}
 }
+
+// TestRefusedAtTranslation: what the pack does not implement is refused
+// by name when the Java is translated, on every line: the second
+// review's unsupported members (remember-me, OAuth2, SAML, X.509,
+// container pre-authentication, LDAP, concurrent sessions) and the
+// application's listeners for authentication events. The eight
+// form-login members the review found refused now translate.
+func TestRefusedAtTranslation(t *testing.T) {
+	if testing.Short() {
+		t.Skip("builds the recorder and runs javac")
+	}
+	refusedMethods := map[string]string{
+		"remember": "rememberMe", "oidc": "oauth2Login", "client": "oauth2Client", "bearer": "oauth2ResourceServer",
+		"saml": "saml2Login", "samlLogout": "saml2Logout", "certificate": "x509", "containerPrincipal": "jee",
+		"ldap": "ldapAuthentication", "concurrent": "maximumSessions",
+	}
+	translated := []string{"loginPage", "loginProcessingUrl", "usernameParameter", "passwordParameter", "defaultUrl", "alwaysDefault", "failureUrl", "permit"}
+	for _, boot := range allBoots {
+		t.Run(boot, func(t *testing.T) {
+			src := filepath.Join(t.TempDir(), "src")
+			for _, dir := range []string{"probe", "refused"} {
+				if err := os.MkdirAll(filepath.Join(src, dir), 0o755); err != nil {
+					t.Fatal(err)
+				}
+			}
+			data, err := os.ReadFile(filepath.Join(reviewRound2, "ReviewUnsupported.java"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(src, "probe", "ReviewUnsupported.java"), data, 0o644); err != nil {
+				t.Fatal(err)
+			}
+			listeners, err := os.ReadFile(filepath.Join("testdata", "refused", "src", "refused", "EventListeners.java"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(src, "refused", "EventListeners.java"), listeners, 0o644); err != nil {
+				t.Fatal(err)
+			}
+			_, res := translateJava(t, boot, src, "")
+			byMethod := map[string][]string{}
+			for _, d := range res.Diagnostics {
+				name := d.Method
+				if i := strings.IndexByte(name, '('); i >= 0 {
+					name = name[:i]
+				}
+				name = name[strings.LastIndexAny(name, "./")+1:]
+				byMethod[d.Class+"."+name] = append(byMethod[d.Class+"."+name], d.Kind+": "+d.Message)
+			}
+			for method, member := range refusedMethods {
+				diags := byMethod["probe/ReviewUnsupported."+method]
+				if len(diags) == 0 || !strings.Contains(strings.Join(diags, "\n"), member) {
+					t.Errorf("ReviewUnsupported.%s: want a diagnostic naming %s, got %v", method, member, diags)
+				}
+			}
+			for _, method := range translated {
+				if diags := byMethod["probe/ReviewUnsupported."+method]; len(diags) > 0 {
+					t.Errorf("ReviewUnsupported.%s: %v", method, diags)
+				}
+			}
+			var listenerDiags []string
+			for key, diags := range byMethod {
+				if strings.HasPrefix(key, "refused/EventListeners") {
+					listenerDiags = append(listenerDiags, diags...)
+				}
+			}
+			all := strings.Join(listenerDiags, "\n")
+			for _, event := range []string{"AuthenticationSuccessEvent", "AuthenticationFailureBadCredentialsEvent", "AbstractAuthenticationEvent"} {
+				if !strings.Contains(all, event) {
+					t.Errorf("the listener for %s was not refused by name: %v", event, listenerDiags)
+				}
+			}
+			t.Logf("Boot %s: %d diagnostics, every unsupported member and listener named", boot, len(res.Diagnostics))
+		})
+	}
+}

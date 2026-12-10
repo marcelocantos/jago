@@ -462,3 +462,29 @@ with the bound check off, as regex semantics only.
 
 **Reversal cost.** Low per shape: widening the accepted set needs the
 measurement extended to it.
+
+## S29. The filter registration and the authentication events are refused unless the wiring honours them
+
+**Finding (sourced, round 2).** The generated service installs
+`webjava.Hook(proxy)` for every dispatch and gives the security
+configuration no event publisher, so a narrower
+`spring.security.filter.dispatcher-types` and the application's
+listeners for authentication events were accepted here and lost at
+that boundary.
+
+**Choice.** `NewConfiguration` refuses, by name, a dispatcher set other
+than Boot's default (all five) unless `ConfigurationArgs.FilterRegistrationApplied`
+says the hook runs the proxy only for `FilterRegistration().DispatcherTypes`,
+and refuses the listeners named in `ConfigurationArgs.AuthenticationEventListeners`
+when there is no `EventPublisher`. At translation, a listener is already
+refused: the event types are not modelled and `@EventListener` is a
+generator blocker (`TestRefusedAtTranslation`). The test container
+applies the registration and records the events, so the pack's own
+replays set both.
+
+**Consequence.** reitti, which sets `request,error,forward,include`,
+is refused at startup until the generator and rt/web apply the
+registration.
+
+**Reversal cost.** None in this pack: the generator sets the flag and
+the publisher once it can honour them.

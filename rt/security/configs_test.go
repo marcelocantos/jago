@@ -841,6 +841,9 @@ func buildChains(name string, line bootLine, db *sectest.Database) (container *s
 		events = &eventLog{}
 		args.EventPublisher = events
 	}
+	// The test container runs the proxy for the registration's
+	// dispatcher types only.
+	args.FilterRegistrationApplied = true
 	if c.env != nil {
 		args.Env = c.env
 	}

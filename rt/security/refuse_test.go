@@ -255,8 +255,30 @@ func TestEnvironment(t *testing.T) {
 			t.Errorf("%v: want a refusal by name, got %v", env, err)
 		}
 	}
-	if _, err := security.NewConfiguration(&security.ConfigurationArgs{Env: keysEnv{"spring.security.filter.dispatcher-types": "request,bogus"}}); err == nil {
+	if _, err := security.NewConfiguration(&security.ConfigurationArgs{Env: keysEnv{"spring.security.filter.dispatcher-types": "request,bogus"}, FilterRegistrationApplied: true}); err == nil {
 		t.Error("an unknown dispatcher type was accepted")
+	}
+	// A narrower dispatcher set is refused by name unless the wiring
+	// applies the registration (round 2: the generated service ignored it).
+	for _, env := range []keysEnv{
+		{"spring.security.filter.dispatcher-types": "request,error,forward,include"},
+		{"spring.security.filter.dispatcher-types[0]": "REQUEST"},
+	} {
+		_, err := security.NewConfiguration(&security.ConfigurationArgs{Env: env})
+		var refusal *security.NotImplementedError
+		if !errors.As(err, &refusal) || !strings.Contains(err.Error(), "spring.security.filter.dispatcher-types") {
+			t.Errorf("%v without FilterRegistrationApplied: want a refusal naming the property, got %v", env, err)
+		}
+	}
+	// Listeners for authentication events need a publisher.
+	_, err := security.NewConfiguration(&security.ConfigurationArgs{AuthenticationEventListeners: []string{"LoginAttemptService.onSuccess(AuthenticationSuccessEvent)"}})
+	var refusal *security.NotImplementedError
+	if !errors.As(err, &refusal) || !strings.Contains(err.Error(), "LoginAttemptService.onSuccess") {
+		t.Errorf("an event listener without a publisher: want a refusal naming it, got %v", err)
+	}
+	if _, err := security.NewConfiguration(&security.ConfigurationArgs{AuthenticationEventListeners: []string{"L.on(E)"},
+		EventPublisher: security.ApplicationEventPublisherFunc(func(*java.Thread, any) {})}); err != nil {
+		t.Errorf("an event listener with a publisher: %v", err)
 	}
 	accepted := []struct {
 		env   keysEnv
@@ -269,7 +291,7 @@ func TestEnvironment(t *testing.T) {
 			"spring.mvc.pathmatch.matching-strategy": "path_pattern_parser"}, "FORWARD INCLUDE REQUEST ASYNC ERROR"},
 	}
 	for _, c := range accepted {
-		config, err := security.NewConfiguration(&security.ConfigurationArgs{Env: c.env})
+		config, err := security.NewConfiguration(&security.ConfigurationArgs{Env: c.env, FilterRegistrationApplied: true})
 		if err != nil {
 			t.Errorf("%v: %v", c.env, err)
 			continue

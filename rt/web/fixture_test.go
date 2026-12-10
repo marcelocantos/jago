@@ -559,12 +559,12 @@ var refused = map[string]string{
 	// so that Spring's choice among mappings, and its 405, 406 and 415
 	// answers, stay as they are; an exchange that Spring answers with one
 	// of them is left on Java.
-	"recorder.rv.XmlRouteController.consXml":         "XML",
-	"recorder.rv.XmlRouteController.consTwo":         "XML",
-	"recorder.rv.XmlRouteController.consPlus":        "XML",
-	"recorder.rv.XmlRouteController.prodXml":         "XML",
-	"recorder.rv.XmlRouteController.mixed":           "XML",
-	"recorder.rv.XmlRouteController.onlyXml":         "XML",
+	"recorder.rv.XmlRouteController.consXml":  "XML",
+	"recorder.rv.XmlRouteController.consTwo":  "XML",
+	"recorder.rv.XmlRouteController.consPlus": "XML",
+	"recorder.rv.XmlRouteController.prodXml":  "XML",
+	"recorder.rv.XmlRouteController.mixed":    "XML",
+	"recorder.rv.XmlRouteController.onlyXml":  "XML",
 }
 
 // residue is what Go's HTTP server answers, before any handler, to the

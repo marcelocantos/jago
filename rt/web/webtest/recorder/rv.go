@@ -63,19 +63,19 @@ func rvMethods() map[string]webtest.Method {
 		"dollar":       func(_ *c, a []any) any { return cat("dollar:", a[0]) },
 	})
 	add("XmlRouteController", map[string]m{
-		"consJson":         text("json"),
-		"consXml":          text("xml"),
-		"consText":         text("text"),
-		"consTwo":          text("two"),
-		"consPlus":         text("plus-xml"),
-		"consPlusSibling":  text("plus-json"),
-		"prodJson":         text("{\"p\":1}"),
-		"prodXml":          text("<p/>"),
-		"prodText":         text("p"),
-		"mixed":            text("mixed"),
-		"onlyXml":          text("<x/>"),
-		"bean":             func(*c, []any) any { return jt.LinkedMap("a", jt.Ptr(int32(1))) },
-		"plain":            text("plain"),
+		"consJson":        text("json"),
+		"consXml":         text("xml"),
+		"consText":        text("text"),
+		"consTwo":         text("two"),
+		"consPlus":        text("plus-xml"),
+		"consPlusSibling": text("plus-json"),
+		"prodJson":        text("{\"p\":1}"),
+		"prodXml":         text("<p/>"),
+		"prodText":        text("p"),
+		"mixed":           text("mixed"),
+		"onlyXml":         text("<x/>"),
+		"bean":            func(*c, []any) any { return jt.LinkedMap("a", jt.Ptr(int32(1))) },
+		"plain":           text("plain"),
 	})
 	add("SessionController", map[string]m{
 		"create": func(_ *c, a []any) any {

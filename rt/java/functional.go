@@ -243,7 +243,23 @@ func BinaryOperatorMaxBy(c Comparator) BinaryOperator {
 
 // StringCaseInsensitiveOrder is String.CASE_INSENSITIVE_ORDER.
 var StringCaseInsensitiveOrder Comparator = func(a, b any) int32 {
-	return StringCompareToIgnoreCase(AStr(nonNullArg(a)), AStr(nonNullArg(b)))
+	// The bridge compare(Object, Object) casts both, then compare(String,
+	// String) reads s1's and s2's value.
+	s1, ok1 := a.(string)
+	if !ok1 && a != nil {
+		panic(classCast(a, stringClass))
+	}
+	s2, ok2 := b.(string)
+	if !ok2 && b != nil {
+		panic(classCast(b, stringClass))
+	}
+	if a == nil {
+		panic(NewNullPointerException(`Cannot read field "value" because "s1" is null`))
+	}
+	if b == nil {
+		panic(NewNullPointerException(`Cannot read field "value" because "s2" is null`))
+	}
+	return StringCompareToIgnoreCase(s1, s2)
 }
 
 // The default methods of the two-argument and primitive functional

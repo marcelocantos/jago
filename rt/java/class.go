@@ -27,6 +27,13 @@ type Class struct {
 	super      func() *Class
 	// component is the element class of an array class.
 	component *Class
+	// ifaces are the binary names of the interfaces an application
+	// class declares (Interfaces).
+	ifaces []string
+	// assignable caches IsAssignableFrom answers by target class.
+	assignable sync.Map
+	// comparableSelf: the class declares "implements Comparable<itself>".
+	comparableSelf bool
 }
 
 // ClassKind says what a Class describes.
@@ -358,6 +365,130 @@ func (c *Class) Describe(isInstance func(any) bool, super func() *Class) *Class 
 	return c
 }
 
+// Interfaces records the interfaces an application class or interface
+// declares, by binary name. Generated code calls it once per class.
+func (c *Class) Interfaces(names ...string) *Class {
+	c.ifaces = names
+	return c
+}
+
+// ComparableSelf records that an application class declares
+// "implements Comparable<itself>" (HashMap.comparableClassFor).
+func (c *Class) ComparableSelf() *Class {
+	c.comparableSelf = true
+	return c
+}
+
+// classByName is the registered class of a binary name, or the JDK
+// class of that name.
+func classByName(name string) *Class {
+	classMu.Lock()
+	k, ok := classNames[name]
+	classMu.Unlock()
+	if ok {
+		return k
+	}
+	return JDKClass(name)
+}
+
+// supertypes names every class and interface o is assignable to, and
+// whether the list is complete: a JDK class the table does not have, or
+// a lambda's hidden class, leaves it incomplete.
+func (o *Class) supertypes() (map[string]bool, bool) {
+	out := map[string]bool{}
+	complete := true
+	var walk func(k *Class)
+	walk = func(k *Class) {
+		if k == nil || out[k.name] {
+			return
+		}
+		out[k.name] = true
+		if k.jdk {
+			f := k.jdkFacts()
+			if f == nil {
+				if k != objectClass {
+					complete = false
+				}
+				return
+			}
+			if f.super != "" {
+				walk(JDKClass(f.super))
+			}
+			for _, i := range f.ifaces {
+				out[i] = true
+			}
+			return
+		}
+		switch {
+		case k.super != nil:
+			walk(k.super())
+		case k.kind == KindEnum:
+			walk(JDKClass("java.lang.Enum"))
+		case k.kind == KindRecord:
+			walk(JDKClass("java.lang.Record"))
+		case k.kind != KindInterface:
+			walk(objectClass)
+		}
+		for _, n := range k.ifaces {
+			walk(classByName(n))
+		}
+	}
+	walk(o)
+	return out, complete
+}
+
+// instanceOfJDK is `x instanceof <name>` for a JDK class or interface
+// whose Go type does not decide it (several Java types share one Go
+// type): from what the JDK says each class implements.
+func instanceOfJDK(x any, name string) bool {
+	if x == nil {
+		return false
+	}
+	return classByName(name).IsAssignableFrom(GetClass(x))
+}
+
+// IsSet is `instanceof java.util.Set`.
+func IsSet(x any) bool { return instanceOfJDK(x, "java.util.Set") }
+
+// IsSequencedCollection is `instanceof java.util.SequencedCollection`.
+func IsSequencedCollection(x any) bool { return instanceOfJDK(x, "java.util.SequencedCollection") }
+
+// IsSequencedSet is `instanceof java.util.SequencedSet`.
+func IsSequencedSet(x any) bool { return instanceOfJDK(x, "java.util.SequencedSet") }
+
+// IsSequencedMap is `instanceof java.util.SequencedMap`.
+func IsSequencedMap(x any) bool { return instanceOfJDK(x, "java.util.SequencedMap") }
+
+// IsSortedSet is `instanceof java.util.SortedSet`.
+func IsSortedSet(x any) bool { return instanceOfJDK(x, "java.util.SortedSet") }
+
+// IsNavigableSet is `instanceof java.util.NavigableSet`.
+func IsNavigableSet(x any) bool { return instanceOfJDK(x, "java.util.NavigableSet") }
+
+// IsSortedMap is `instanceof java.util.SortedMap`.
+func IsSortedMap(x any) bool { return instanceOfJDK(x, "java.util.SortedMap") }
+
+// IsNavigableMap is `instanceof java.util.NavigableMap`.
+func IsNavigableMap(x any) bool { return instanceOfJDK(x, "java.util.NavigableMap") }
+
+// IsTreeMap is `instanceof java.util.TreeMap`.
+func IsTreeMap(x any) bool { return instanceOfJDK(x, "java.util.TreeMap") }
+
+// IsTreeSet is `instanceof java.util.TreeSet`.
+func IsTreeSet(x any) bool { return instanceOfJDK(x, "java.util.TreeSet") }
+
+// IsEnumMap is `instanceof java.util.EnumMap`.
+func IsEnumMap(x any) bool { return instanceOfJDK(x, "java.util.EnumMap") }
+
+// IsEnumSet is `instanceof java.util.EnumSet`.
+func IsEnumSet(x any) bool { return instanceOfJDK(x, "java.util.EnumSet") }
+
+// IsQueue is `instanceof java.util.Queue`.
+func IsQueue(x any) bool { return instanceOfJDK(x, "java.util.Queue") }
+
+// IsDeque is `instanceof java.util.Deque`.
+func IsDeque(x any) bool { return instanceOfJDK(x, "java.util.Deque") }
+
 // IsInstance is Class.isInstance. For a JDK class the test is known
 // for the types the runtime represents specially; for any other it is
 // the class of the object being exactly this one.
@@ -436,51 +567,19 @@ func (c *Class) IsAssignableFrom(o *Class) bool {
 		// Arrays are Object, Cloneable and Serializable only.
 		return c.name == "java.lang.Cloneable" || c.name == "java.io.Serializable"
 	}
-	if !c.jdk && c.kind != KindInterface {
+	if v, ok := c.assignable.Load(o); ok {
+		return v.(bool)
+	}
+	sup, complete := o.supertypes()
+	if sup[c.name] {
+		c.assignable.Store(o, true)
+		return true
+	}
+	if complete || (!c.jdk && c.kind != KindInterface) {
 		// An application class is assignable only from itself and its
-		// subclasses, and every application class's superclass chain
-		// is known.
-		for k := o; k != nil && !k.jdk; k = k.GetSuperclass() {
-			if k == c {
-				return true
-			}
-		}
+		// subclasses, whose superclass chains are all known.
+		c.assignable.Store(o, false)
 		return false
-	}
-	// A JDK class or interface: o's superclasses up to the first JDK
-	// one, then the JDK's own account of that one.
-	k := o
-	for k != nil && !k.jdk {
-		if k.isInstance == nil {
-			break
-		}
-		k = k.GetSuperclass()
-	}
-	if k != nil && k.jdk {
-		if f := k.jdkFacts(); f != nil {
-			if c.kind == KindInterface {
-				for _, i := range f.ifaces {
-					if i == c.name {
-						return true
-					}
-				}
-				if o == k {
-					return false
-				}
-			} else {
-				for n := k.name; n != ""; {
-					if n == c.name {
-						return true
-					}
-					g, ok := jdkClassTable[n]
-					if !ok {
-						break
-					}
-					n = g.super
-				}
-				return false
-			}
-		}
 	}
 	panic(NewUnsupportedOperationException("Class.isAssignableFrom: whether " + o.name + " is a " + c.name + " is not known to this runtime"))
 }

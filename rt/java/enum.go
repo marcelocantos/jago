@@ -39,10 +39,22 @@ func (e *Enum) Ordinal() int32 { return e.ordinal }
 func (e *Enum) ToString() string { return e.name }
 
 // CompareTo is Enum.compareTo: by ordinal, within one enum class.
+//
+// The bridge compareTo(Object) casts the argument to Enum (a
+// ClassCastException naming java.lang.Enum); a null is the
+// NullPointerException of other.getClass(); an enum of another class
+// is a ClassCastException without a message.
 func (e *Enum) CompareTo(other any) int32 {
-	o, ok := nonNullArg(other).(EnumValue)
-	if !ok || o.GetDeclaringClass() != e.self.(EnumValue).GetDeclaringClass() {
-		panic(classCast(other, e.self.(EnumValue).GetDeclaringClass()))
+	if other == nil {
+		panic(NewNullPointerException(`Cannot invoke "Object.getClass()" because "other" is null`))
+	}
+	o, ok := other.(EnumValue)
+	if !ok {
+		panic(classCast(other, JDKClass("java.lang.Enum")))
+	}
+	self := e.self.(EnumValue)
+	if GetClass(self) != GetClass(o) && self.GetDeclaringClass() != o.GetDeclaringClass() {
+		panic(New0((*ClassCastException).Init0))
 	}
 	return e.ordinal - o.Ordinal()
 }
@@ -128,102 +140,6 @@ func (c *Class) GetCanonicalName() string {
 		}
 	}
 	return canonicalName(c.name)
-}
-
-// NewEnumMap is `new EnumMap<>(Class)`: ordered by ordinal.
-func NewEnumMap(c *Class) *TreeMap {
-	return NewTreeMapWith(func(a, b any) int32 {
-		return nonNullArg(a).(EnumValue).Ordinal() - nonNullArg(b).(EnumValue).Ordinal()
-	})
-}
-
-func enumOrder(a, b any) int32 {
-	return nonNullArg(a).(EnumValue).Ordinal() - nonNullArg(b).(EnumValue).Ordinal()
-}
-
-// EnumSetNoneOf is EnumSet.noneOf.
-func EnumSetNoneOf(c *Class) *TreeSet {
-	if c == nil {
-		panic(NewNullPointerException(NullString))
-	}
-	s := NewTreeSetWith(enumOrder)
-	s.enum = c
-	return s
-}
-
-// EnumSetAllOf is EnumSet.allOf.
-func EnumSetAllOf(c *Class) *TreeSet {
-	s := EnumSetNoneOf(c)
-	for _, v := range c.GetEnumConstants() {
-		s.Add(v)
-	}
-	return s
-}
-
-// EnumSetOf is EnumSet.of(first, rest...).
-func EnumSetOf(elems []any) *TreeSet {
-	s := NewTreeSetWith(enumOrder)
-	for _, v := range elems {
-		if v == nil {
-			panic(NewNullPointerException(NullString))
-		}
-		if s.enum == nil {
-			s.enum = v.(EnumValue).GetDeclaringClass()
-		}
-		s.Add(v)
-	}
-	return s
-}
-
-// EnumSetCopyOf is EnumSet.copyOf(Collection).
-func EnumSetCopyOf(c Collection) *TreeSet {
-	if c == nil {
-		panic(NewNullPointerException(NullString))
-	}
-	s := NewTreeSetWith(enumOrder)
-	if src, ok := c.(*TreeSet); ok && src.enum != nil {
-		s.enum = src.enum
-	} else if c.IsEmpty() {
-		panic(NewIllegalArgumentException("Collection is empty"))
-	} else {
-		s.enum = c.Iterator().Next().(EnumValue).GetDeclaringClass()
-	}
-	s.AddAll(c)
-	return s
-}
-
-// EnumSetComplementOf is EnumSet.complementOf.
-func EnumSetComplementOf(src *TreeSet) *TreeSet {
-	if src == nil {
-		panic(NewNullPointerException(NullString))
-	}
-	s := NewTreeSetWith(enumOrder)
-	s.enum = src.enum
-	if src.enum == nil {
-		return s
-	}
-	for _, v := range src.enum.GetEnumConstants() {
-		if !src.Contains(v) {
-			s.Add(v)
-		}
-	}
-	return s
-}
-
-// EnumSetRange is EnumSet.range.
-func EnumSetRange(from, to any) *TreeSet {
-	s := NewTreeSetWith(enumOrder)
-	f, t := from.(EnumValue), to.(EnumValue)
-	s.enum = f.GetDeclaringClass()
-	if f.Ordinal() > t.Ordinal() {
-		panic(NewIllegalArgumentException(f.Name() + " > " + t.Name()))
-	}
-	for _, v := range f.GetDeclaringClass().GetEnumConstants() {
-		if o := v.(EnumValue).Ordinal(); o >= f.Ordinal() && o <= t.Ordinal() {
-			s.Add(v)
-		}
-	}
-	return s
 }
 
 // rtEnum declares one of the runtime's own enum classes.

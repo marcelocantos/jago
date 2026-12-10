@@ -15,6 +15,10 @@ public final class Out {
     }
 
     public static void op(String what) {
+        // Flushed at every operation, so that a translated program that
+        // dies on something that is not a Java exception still shows
+        // where.
+        flush();
         count++;
         line("#" + count + " " + what);
     }

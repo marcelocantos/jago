@@ -30,6 +30,29 @@ type hashNode struct {
 	key, value    any
 	next          *hashNode
 	before, after *hashNode
+	// HashMap.TreeNode's fields, for a node of a tree bin (tree set).
+	tree                       bool
+	linked                     bool // a LinkedHashMap.Entry
+	parent, left, right, prev  *hashNode
+	red                        bool
+}
+
+var (
+	hashNodeClass  = jdkClass("java.util.HashMap$Node", KindClass)
+	treeNodeClass  = jdkClass("java.util.HashMap$TreeNode", KindClass)
+	linkedNodeClass = jdkClass("java.util.LinkedHashMap$Entry", KindClass)
+)
+
+// Class_ is the node's JDK class: HashMap.Node, LinkedHashMap.Entry, or
+// HashMap.TreeNode in a tree bin.
+func (n *hashNode) Class_() *Class {
+	switch {
+	case n.tree:
+		return treeNodeClass
+	case n.linked:
+		return linkedNodeClass
+	}
+	return hashNodeClass
 }
 
 func (n *hashNode) GetKey() any   { return n.key }
@@ -56,9 +79,8 @@ const (
 // same resize points, the same position of a new node in its bucket
 // (tail for put, head for compute/merge), resize splitting that keeps
 // relative order, and the resize a long bin triggers in a small table.
-// Bins are never turned into trees: a tree bin iterates in a different
-// order, but it takes nine keys in one bucket of a table of at least
-// 64 buckets.
+// A bin of eight or more nodes in a table of at least 64 becomes a
+// tree bin (hashmap_tree.go), whose iteration order is the JDK's.
 type hashMapBase struct {
 	table      []*hashNode
 	size       int32
@@ -191,6 +213,12 @@ func (m *hashMapBase) getNode(key any) *hashNode {
 		return nil
 	}
 	h := spread(key)
+	if first := m.table[int(h)&(len(m.table)-1)]; first != nil && first.tree {
+		if first.hash == h && (first.key == key || key != nil && keyEquals(key, first.key)) {
+			return first
+		}
+		return first.getTreeNode(h, key)
+	}
 	for e := m.table[int(h)&(len(m.table)-1)]; e != nil; e = e.next {
 		if e.hash == h && (e.key == key || key != nil && keyEquals(key, e.key)) {
 			return e
@@ -268,6 +296,10 @@ func (m *hashMapBase) resize() {
 		if e == nil {
 			continue
 		}
+		if e.tree {
+			m.split(m.table, e, j, int(oldCap))
+			continue
+		}
 		var loHead, loTail, hiHead, hiTail *hashNode
 		for ; e != nil; e = e.next {
 			if e.hash&oldCap == 0 {
@@ -297,16 +329,9 @@ func (m *hashMapBase) resize() {
 	}
 }
 
-// treeifyBin is HashMap.treeifyBin for a table still below the
-// minimum tree capacity: it resizes instead.
-func (m *hashMapBase) treeifyBin() {
-	if len(m.table) < minTreeifyCapacity {
-		m.resize()
-	}
-}
 
 func (m *hashMapBase) newNode(h int32, key, value any, next *hashNode) *hashNode {
-	n := &hashNode{hash: h, key: key, value: value, next: next}
+	n := &hashNode{hash: h, key: key, value: value, next: next, linked: m.linked}
 	if m.linked && m.putMode == putFirst {
 		// LinkedHashMap.linkNodeAtEnd in PUT_FIRST mode.
 		if m.head == nil {
@@ -338,29 +363,37 @@ func (m *hashMapBase) putVal(key, value any, onlyIfAbsent bool) any {
 	}
 	i := int(h) & (len(m.table) - 1)
 	p := m.table[i]
-	if p == nil {
+	var e *hashNode
+	switch {
+	case p == nil:
 		m.table[i] = m.newNode(h, key, value, nil)
-	} else {
-		binCount := 0
-		for {
-			if p.hash == h && (p.key == key || key != nil && keyEquals(key, p.key)) {
-				old := p.value
-				if !onlyIfAbsent || old == nil {
-					p.value = value
-				}
-				m.afterNodeAccess(p)
-				return old
-			}
+	case p.hash == h && (p.key == key || key != nil && keyEquals(key, p.key)):
+		e = p
+	case p.tree:
+		e = m.putTreeVal(p, h, key, value)
+	default:
+		for binCount := 0; ; binCount++ {
 			if p.next == nil {
 				p.next = m.newNode(h, key, value, nil)
 				if binCount >= treeifyThreshold-1 {
-					m.treeifyBin()
+					m.treeifyBinAt(h)
 				}
 				break
 			}
+			if q := p.next; q.hash == h && (q.key == key || key != nil && keyEquals(key, q.key)) {
+				e = q
+				break
+			}
 			p = p.next
-			binCount++
 		}
+	}
+	if e != nil {
+		old := e.value
+		if !onlyIfAbsent || old == nil {
+			e.value = value
+		}
+		m.afterNodeAccess(e)
+		return old
 	}
 	m.modCount++
 	m.size++
@@ -409,30 +442,63 @@ func (m *hashMapBase) PutAll(src Map) {
 }
 
 func (m *hashMapBase) removeNode(key any, matchValue bool, value any) *hashNode {
+	return m.removeNodeMovable(key, matchValue, value, true)
+}
+
+func (m *hashMapBase) removeNodeMovable(key any, matchValue bool, value any, movable bool) *hashNode {
 	m.writable()
 	if len(m.table) == 0 {
 		return nil
 	}
-	h := spread(key)
+	return m.removeNodeHash(spread(key), key, matchValue, value, movable)
+}
+
+// removeNodeHash is HashMap.removeNode(hash, key, ...): an iterator's
+// remove passes the hash stored in the node (the key's hash code can have
+// changed since) and movable false, which leaves a tree bin's root where
+// it is.
+func (m *hashMapBase) removeNodeHash(h int32, key any, matchValue bool, value any, movable bool) *hashNode {
+	m.writable()
+	if len(m.table) == 0 {
+		return nil
+	}
 	i := int(h) & (len(m.table) - 1)
-	var prev *hashNode
-	for e := m.table[i]; e != nil; prev, e = e, e.next {
-		if e.hash == h && (e.key == key || key != nil && keyEquals(key, e.key)) {
-			if matchValue && !(e.value == value || value != nil && e.value != nil && Equals(value, e.value)) {
-				return nil
+	p := m.table[i]
+	if p == nil {
+		return nil
+	}
+	var node, prev *hashNode
+	switch {
+	case p.hash == h && (p.key == key || key != nil && keyEquals(key, p.key)):
+		node = p
+	case p.tree:
+		node = p.getTreeNode(h, key)
+	default:
+		for e := p.next; e != nil; p, e = e, e.next {
+			if e.hash == h && (e.key == key || key != nil && keyEquals(key, e.key)) {
+				node, prev = e, p
+				break
 			}
-			if prev == nil {
-				m.table[i] = e.next
-			} else {
-				prev.next = e.next
-			}
-			m.unlink(e)
-			m.modCount++
-			m.size--
-			return e
 		}
 	}
-	return nil
+	if node == nil {
+		return nil
+	}
+	if matchValue && !(node.value == value || value != nil && Equals(value, node.value)) {
+		return nil
+	}
+	switch {
+	case node.tree:
+		m.removeTreeNode(node, movable)
+	case node == m.table[i]:
+		m.table[i] = node.next
+	default:
+		prev.next = node.next
+	}
+	m.unlink(node)
+	m.modCount++
+	m.size--
+	return node
 }
 
 func (m *hashMapBase) unlink(e *hashNode) {
@@ -496,6 +562,9 @@ func (m *hashMapBase) preCompute(key any) (h int32, i int, old *hashNode) {
 	}
 	i = int(h) & (len(m.table) - 1)
 	m.binCount = 0
+	if first := m.table[i]; first != nil && first.tree {
+		return h, i, first.getTreeNode(h, key)
+	}
 	for e := m.table[i]; e != nil; e = e.next {
 		if e.hash == h && (e.key == key || key != nil && keyEquals(key, e.key)) {
 			return h, i, e
@@ -505,10 +574,16 @@ func (m *hashMapBase) preCompute(key any) (h int32, i int, old *hashNode) {
 	return h, i, nil
 }
 
+// insertHead is the insertion of computeIfAbsent, compute and merge: at
+// the head of a list bin, or into a tree bin.
 func (m *hashMapBase) insertHead(h int32, i int, key, value any, mc int32) {
-	m.table[i] = m.newNode(h, key, value, m.table[i])
-	if m.binCount >= treeifyThreshold-1 {
-		m.treeifyBin()
+	if first := m.table[i]; first != nil && first.tree {
+		m.putTreeVal(first, h, key, value)
+	} else {
+		m.table[i] = m.newNode(h, key, value, m.table[i])
+		if m.binCount >= treeifyThreshold-1 {
+			m.treeifyBinAt(h)
+		}
 	}
 	m.modCount = mc + 1
 	m.size++
@@ -699,7 +774,7 @@ func (it *hashIterator) Remove() {
 	if it.m.modCount != it.expected {
 		panic(newConcurrentModification())
 	}
-	it.m.removeNode(it.current.key, false, nil)
+	it.m.removeNodeHash(it.current.hash, it.current.key, false, nil, false)
 	it.current = nil
 	it.expected = it.m.modCount
 }
@@ -759,8 +834,8 @@ func (v *mapView) Contains(o any) bool {
 	k := e.GetKey()
 	return v.m.ContainsKey(k) && ObjectsEquals(v.m.Get(k), e.GetValue())
 }
-func (v *mapView) Add(any) bool           { panic(unsupported()) }
-func (v *mapView) AddAll(Collection) bool { panic(unsupported()) }
+func (v *mapView) Add(any) bool            { panic(unsupported()) }
+func (v *mapView) AddAll(c Collection) bool { return abstractAddAll(v, c) }
 func (v *mapView) Remove(o any) bool {
 	switch v.kind {
 	case viewKeys:
@@ -781,22 +856,16 @@ func (v *mapView) Remove(o any) bool {
 	}
 	return false
 }
+// RemoveAll is AbstractSet.removeAll for the key and entry sets and
+// AbstractCollection.removeAll for the values.
 func (v *mapView) RemoveAll(c Collection) bool {
-	if c == nil {
-		panic(NewNullPointerException(NullString))
+	if v.kind == viewValues {
+		return abstractRemoveAll(v, c)
 	}
-	return removeMatching(v, c.Contains)
+	return abstractSetRemoveAll(v, c)
 }
-func (v *mapView) RetainAll(c Collection) bool {
-	if c == nil {
-		panic(NewNullPointerException(NullString))
-	}
-	return removeMatching(v, func(e any) bool { return !c.Contains(e) })
-}
-func (v *mapView) RemoveIf(p Predicate) bool {
-	needFn(p == nil)
-	return removeMatching(v, p)
-}
+func (v *mapView) RetainAll(c Collection) bool { return abstractRetainAll(v, c) }
+func (v *mapView) RemoveIf(p Predicate) bool   { return collectionRemoveIf(v, p) }
 func (v *mapView) ContainsAll(c Collection) bool { return containsAll(v, c) }
 func (v *mapView) Clear()                        { v.m.Clear() }
 func (v *mapView) ToArray() []any                { return toArray(v) }
@@ -952,103 +1021,6 @@ func (s *setBase) Equals(o any) bool  { return setEquals(s.self, o) }
 func (s *setBase) HashCode() int32    { return setHashCode(s.self) }
 func (s *setBase) ToString() string   { return collectionToString(s.self) }
 
-// Immutable and wrapper collections.
-
-// SetOf is Set.of(...). The JDK's iteration order is salted per run;
-// this one keeps the argument order.
-func SetOf(elems []any) Set {
-	s := newLinkedHashSet(newLinkedHashMap())
-	for _, e := range elems {
-		if !s.Add(nonNullArg(e)) {
-			panic(NewIllegalArgumentException("duplicate element: " + Str(e)))
-		}
-	}
-	s.fixed, s.class = true, immutableSetClass
-	return s
-}
-
-// SetCopyOf is Set.copyOf.
-func SetCopyOf(c Collection) Set {
-	if c == nil {
-		panic(NewNullPointerException(NullString))
-	}
-	s := newLinkedHashSet(newLinkedHashMap())
-	for _, e := range c.ToArray() {
-		s.Add(nonNullArg(e))
-	}
-	s.fixed, s.class = true, immutableSetClass
-	return s
-}
-
-// MapOf is Map.of(k1, v1, ...) and Map.ofEntries. The JDK's iteration
-// order is salted per run; this one keeps the argument order.
-func MapOf(kv []any) Map {
-	m := newLinkedHashMap()
-	for i := 0; i+1 < len(kv); i += 2 {
-		k := nonNullArg(kv[i])
-		if m.ContainsKey(k) {
-			panic(NewIllegalArgumentException("duplicate key: " + Str(k)))
-		}
-		m.Put(k, nonNullArg(kv[i+1]))
-	}
-	m.readOnly, m.class = true, immutableMapClass
-	return m
-}
-
-// MapOfEntries is Map.ofEntries(Map.Entry...).
-func MapOfEntries(entries []any) Map {
-	kv := make([]any, 0, 2*len(entries))
-	for _, e := range entries {
-		en := nonNullArg(e).(MapEntry)
-		kv = append(kv, en.GetKey(), en.GetValue())
-	}
-	return MapOf(kv)
-}
-
-// MapCopyOf is Map.copyOf.
-func MapCopyOf(src Map) Map {
-	if src == nil {
-		panic(NewNullPointerException(NullString))
-	}
-	m := newLinkedHashMap()
-	for it := src.EntrySet().Iterator(); it.HasNext(); {
-		e := it.Next().(MapEntry)
-		m.Put(nonNullArg(e.GetKey()), nonNullArg(e.GetValue()))
-	}
-	m.readOnly, m.class = true, immutableMapClass
-	return m
-}
-
-// CollectionsEmptyMap is Collections.emptyMap.
-func CollectionsEmptyMap() Map {
-	m := newLinkedHashMap()
-	m.readOnly, m.class = true, emptyMapClass
-	return m
-}
-
-// CollectionsSingletonMap is Collections.singletonMap.
-func CollectionsSingletonMap(k, v any) Map {
-	m := newLinkedHashMap()
-	m.Put(k, v)
-	m.readOnly, m.class = true, singletonMapClass
-	return m
-}
-
-// CollectionsEmptySet is Collections.emptySet.
-func CollectionsEmptySet() Set {
-	s := newLinkedHashSet(newLinkedHashMap())
-	s.fixed, s.class = true, emptySetClass
-	return s
-}
-
-// CollectionsSingleton is Collections.singleton.
-func CollectionsSingleton(e any) Set {
-	s := newLinkedHashSet(newLinkedHashMap())
-	s.Add(e)
-	s.fixed, s.class = true, singletonSetClass
-	return s
-}
-
 // unmodifiableCollection is a read-only view of a collection.
 type unmodifiableCollection struct {
 	Collection
@@ -1164,6 +1136,9 @@ func CollectionsUnmodifiableCollection(c Collection) Collection {
 type unmodifiableMap struct{ Map }
 
 func (u *unmodifiableMap) Class_() *Class                    { return unmodifiableMapCls }
+func (u *unmodifiableMap) ReplaceIf(k, o, v any) bool        { panic(unsupported()) }
+func (u *unmodifiableMap) HashCode() int32                   { return u.Map.HashCode() }
+func (u *unmodifiableMap) ToString() string                  { return u.Map.ToString() }
 func (u *unmodifiableMap) Put(k, v any) any                  { panic(unsupported()) }
 func (u *unmodifiableMap) Remove(k any) any                  { panic(unsupported()) }
 func (u *unmodifiableMap) PutAll(Map)                        { panic(unsupported()) }

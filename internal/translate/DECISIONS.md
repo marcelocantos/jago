@@ -1493,3 +1493,72 @@ classes on JDK 25.0.5.1: **129 print what JDK 21 printed; two differ.**
   `unicase` is.
 - **Evidence.** `TestDefaultLocaleIsHonoured` (rt/java): unset and `en`
   answer, `tr` and `lt` throw for both, `de` throws for formatting only.
+
+## D62. instanceof of a JDK type whose Go type others share is answered from what the JDK says each class implements
+
+- **Question.** The maps generator took another branch than the JVM at
+  `x instanceof SequencedSet` for a `HashSet`. `java.Set` has the same
+  method set as `java.Collection`, so `list instanceof Set` was true in
+  Go, and likewise every collection was a `SequencedCollection`, every
+  set a `SequencedSet`, every map a `SequencedMap`, an `EnumSet` (a
+  `*TreeSet` in Go) a `SortedSet`.
+- **Choice.** The model gives those types an `is:` predicate
+  (`IsSet`, `IsSequencedCollection`, `IsSequencedSet`, `IsSequencedMap`,
+  `IsSortedSet`, `IsNavigableSet`, `IsSortedMap`, `IsNavigableMap`,
+  `IsTreeMap`, `IsTreeSet`, `IsEnumMap`, `IsEnumSet`, `IsQueue`,
+  `IsDeque`), answered by `Class.isAssignableFrom` over the object's
+  class: for a JDK class from the table the JDK wrote (D54), for an
+  application class from its superclasses and the interfaces it
+  declares, which the translator now records on its class object
+  (`.Interfaces(...)`). What the runtime cannot answer throws.
+- **Also.** The translator records `implements Comparable<itself>`
+  (`.ComparableSelf()`), which HashMap's tree bins order keys by
+  (`comparableClassFor`).
+
+## D63. Maps and sets follow the JDK's classes (family 2)
+
+- **Question.** The maps generator diverged in its first dozen
+  operations of every seed on the runtime before this work: tree bins
+  (a bin of eight colliding keys in a table of 64 is a red-black tree
+  whose root moves to the front of the bin), `TreeMap` comparing with
+  the existing key as the receiver, live entries where the JDK hands out
+  snapshots, `Collections.singletonMap(k, v).remove(other)` throwing,
+  `Map.of`/`Set.of` and the `Collections` maps and sets backed by a
+  read-only `LinkedHashMap`, `EnumMap`/`EnumSet` built on `TreeMap`.
+- **Choice.** As for the lists (D56): the JDK's classes, each with what
+  its class overrides. `HashMap` keeps its table (already the JDK's) and
+  gains tree bins (`hashmap_tree.go`, a port of `TreeNode`: treeify,
+  `putTreeVal`, `removeTreeNode`, `split`, `untreeify`, the balancing,
+  new node objects when a bin changes form, an iterator's remove by the
+  node's stored hash). `TreeMap` is the JDK's red-black tree with
+  `buildFromSorted` (its shape is observable: `deleteEntry` copies a
+  successor's key into the node an old entry object still refers to),
+  `NavigableSubMap` (ascending and descending, fences, `tooLow`,
+  `tooHigh`, the entry-set view's cached size), `KeySet`, `Values`,
+  `EntrySet`, snapshot entries (`SimpleImmutableEntry`) from navigation,
+  the key cast to `Comparable` before any lookup; `TreeSet` over any of
+  them. `EnumMap` (values by ordinal, the `NULL` mask, iterators that are
+  not fail-fast, entries that detach) and `RegularEnumSet` (a bit
+  vector). `ImmutableCollections.Set12`/`SetN`/`Map1`/`MapN` with their
+  null and duplicate checks and messages; `Collections.emptySet`,
+  `singleton`, `emptyMap`, `singletonMap` as their classes;
+  `AbstractMap.equals` catching `ClassCastException` and
+  `NullPointerException`; `AbstractCollection.toString` and
+  `AbstractMap.toString` through the iterator (a sub-map's `isEmpty`
+  compares with the other receiver); `AbstractSet.removeAll` iterating
+  the smaller side; `LinkedHashMap`'s own `Linked*` views and its
+  reversed view's `put` going to the base's `put`; the SequencedMap
+  defaults for sorted maps.
+- **The generator.** Keys include strings with equal hash codes, a key
+  class whose hash collides by design (enough of them to make tree
+  bins), integers and null; a key class implementing
+  `Comparable<itself>`. The JVM salts `Map.of`/`Set.of`'s iteration
+  order per run and hashes enum constants by identity, so the generator
+  never prints what depends on either (it prints those maps sorted,
+  passes only ordered collections as arguments, keeps enum keys out of
+  hashed collections, and prints only whether such a hash code is
+  stable); a second JVM recording gives the same bytes (`record
+  -gen-check`).
+- **Known difference kept.** `Map.of` and `Set.of` iterate in argument
+  order here and in a salted order on the JVM, which differs between JVM
+  runs: no program can rely on it.

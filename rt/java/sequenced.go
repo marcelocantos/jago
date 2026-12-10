@@ -233,14 +233,28 @@ func (v *seqView) RemoveLast() any {
 	return r
 }
 
-func (v *seqView) AddFirst(any) { panic(unsupported()) }
-func (v *seqView) AddLast(any)  { panic(unsupported()) }
+// AddFirst and AddLast throw; LinkedEntrySet declares them with a
+// Map.Entry parameter, so its bridge casts first.
+func (v *seqView) AddFirst(e any) { v.entryCast(e); panic(unsupported()) }
+func (v *seqView) AddLast(e any)  { v.entryCast(e); panic(unsupported()) }
+
+func (v *seqView) entryCast(e any) {
+	if _, ok := e.(MapEntry); v.kind == viewEntries && !ok && e != nil {
+		panic(classCast(e, JDKInterface("java.util.Map$Entry")))
+	}
+}
 
 // Reversed is SequencedCollection.reversed of the view.
 func (v *seqView) Reversed() Collection { return v.base.seqView(v.kind, !v.rev) }
 
 // The ToString, ToArray, Stream and ForEach of the embedded view use its
 // own iterator, which is the reversed one for a reversed view.
+
+// KeySet, Values and EntrySet are LinkedHashMap's own views
+// (LinkedKeySet, LinkedValues, LinkedEntrySet): sequenced.
+func (m *LinkedHashMap) KeySet() Set        { return m.seqView(viewKeys, false) }
+func (m *LinkedHashMap) Values() Collection { return m.seqView(viewValues, false) }
+func (m *LinkedHashMap) EntrySet() Set      { return m.seqView(viewEntries, false) }
 
 // SequencedKeySet, SequencedValues and SequencedEntrySet are the
 // LinkedHashMap views with the sequenced methods.
@@ -259,10 +273,10 @@ var reverseMapClass = jdkClass("java.util.LinkedHashMap$ReversedLinkedHashMapVie
 func (m *LinkedHashMap) Reversed() Map { return &reverseMap{m} }
 
 func (r *reverseMap) Class_() *Class           { return reverseMapClass }
-func (r *reverseMap) Put(k, v any) any         { return r.PutFirst(k, v) }
+func (r *reverseMap) Put(k, v any) any         { return r.LinkedHashMap.Put(k, v) }
 func (r *reverseMap) PutFirst(k, v any) any    { return r.LinkedHashMap.PutLast(k, v) }
 func (r *reverseMap) PutLast(k, v any) any     { return r.LinkedHashMap.PutFirst(k, v) }
-func (r *reverseMap) PutAll(m Map)             { putAllEach(r, m) }
+func (r *reverseMap) PutAll(m Map)             { r.LinkedHashMap.PutAll(m) }
 func (r *reverseMap) KeySet() Set              { return r.seqView(viewKeys, true) }
 func (r *reverseMap) Values() Collection       { return r.seqView(viewValues, true) }
 func (r *reverseMap) EntrySet() Set            { return r.seqView(viewEntries, true) }
@@ -378,44 +392,23 @@ func (r *reverseSet) RemoveLast() any    { return r.LinkedHashSet.RemoveFirst() 
 func (r *reverseSet) Reversed() Set      { return r.LinkedHashSet }
 func (r *reverseSet) ToArray() []any     { return toArray(r) }
 func (r *reverseSet) Stream() *Stream    { return streamOfIterable(r) }
-func (r *reverseSet) ForEach(f Consumer) { forEach(r, f) }
+func (r *reverseSet) ForEach(f Consumer) { iterableForEach(r, f) }
 func (r *reverseSet) ToString() string   { return collectionToString(r) }
-func (r *reverseSet) Equals(o any) bool  { return o == any(r) || setEquals(r, o) }
+func (r *reverseSet) Equals(o any) bool  { return abstractSetEquals(r, o) }
 func (r *reverseSet) HashCode() int32    { return setHashCode(r) }
 
-// TreeSet (SortedSet's sequenced methods).
+// The rest of ReverseLinkedHashSetView is AbstractSet's and
+// AbstractCollection's, through its own (reversed) iterator.
+func (r *reverseSet) IsEmpty() bool                 { return r.Size() == 0 }
+func (r *reverseSet) Contains(o any) bool           { return abstractContains(r, o) }
+func (r *reverseSet) Remove(o any) bool             { return abstractRemove(r, o) }
+func (r *reverseSet) Clear()                        { abstractClear(r) }
+func (r *reverseSet) AddAll(c Collection) bool      { return abstractAddAll(r, c) }
+func (r *reverseSet) ContainsAll(c Collection) bool { return abstractContainsAll(r, c) }
+func (r *reverseSet) RemoveAll(c Collection) bool   { return abstractSetRemoveAll(r, c) }
+func (r *reverseSet) RetainAll(c Collection) bool   { return abstractRetainAll(r, c) }
+func (r *reverseSet) RemoveIf(p Predicate) bool     { return collectionRemoveIf(r, p) }
 
-// GetFirst is SortedSet.getFirst.
-func (s *TreeSet) GetFirst() any { return s.First() }
-
-// GetLast is SortedSet.getLast.
-func (s *TreeSet) GetLast() any { return s.Last() }
-
-// RemoveFirst is SortedSet.removeFirst: NoSuchElementException when empty.
-func (s *TreeSet) RemoveFirst() any {
-	if s.IsEmpty() {
-		panic(noSuchElement())
-	}
-	return s.PollFirst()
-}
-
-// RemoveLast is SortedSet.removeLast.
-func (s *TreeSet) RemoveLast() any {
-	if s.IsEmpty() {
-		panic(noSuchElement())
-	}
-	return s.PollLast()
-}
-
-// AddFirst and AddLast are SortedSet's: a sorted set has no position.
-func (s *TreeSet) AddFirst(any) { panic(unsupported()) }
-func (s *TreeSet) AddLast(any)  { panic(unsupported()) }
-
-// TreeMap (SortedMap's sequenced methods).
-
-// PutFirst and PutLast are SortedMap's.
-func (m *TreeMap) PutFirst(k, v any) any { panic(unsupported()) }
-func (m *TreeMap) PutLast(k, v any) any  { panic(unsupported()) }
 
 // Deque.reversed().
 
@@ -524,8 +517,10 @@ func SeqReversed(c Collection) Collection {
 		return v.Reversed()
 	case *LinkedHashSet:
 		return v.Reversed()
-	case *TreeSet:
+	case NavigableSet:
 		return v.DescendingSet()
+	case *seqMapView:
+		return v.Reversed()
 	case *seqView:
 		return v.Reversed()
 	case Deque:
@@ -574,7 +569,7 @@ func MapFirstEntry(m Map) MapEntry {
 	switch v := nn(m).(type) {
 	case linkedMap:
 		return v.FirstEntry()
-	case *TreeMap:
+	case NavigableMap:
 		return v.FirstEntry()
 	}
 	panic(notModelled("SequencedMap.firstEntry of " + nn(m).Class_().name))
@@ -584,7 +579,7 @@ func MapLastEntry(m Map) MapEntry {
 	switch v := nn(m).(type) {
 	case linkedMap:
 		return v.LastEntry()
-	case *TreeMap:
+	case NavigableMap:
 		return v.LastEntry()
 	}
 	panic(notModelled("SequencedMap.lastEntry of " + nn(m).Class_().name))
@@ -594,7 +589,7 @@ func MapPollFirstEntry(m Map) MapEntry {
 	switch v := nn(m).(type) {
 	case linkedMap:
 		return v.PollFirstEntry()
-	case *TreeMap:
+	case NavigableMap:
 		return v.PollFirstEntry()
 	}
 	panic(notModelled("SequencedMap.pollFirstEntry of " + nn(m).Class_().name))
@@ -604,7 +599,7 @@ func MapPollLastEntry(m Map) MapEntry {
 	switch v := nn(m).(type) {
 	case linkedMap:
 		return v.PollLastEntry()
-	case *TreeMap:
+	case NavigableMap:
 		return v.PollLastEntry()
 	}
 	panic(notModelled("SequencedMap.pollLastEntry of " + nn(m).Class_().name))
@@ -614,7 +609,7 @@ func MapPutFirst(m Map, k, v any) any {
 	switch x := nn(m).(type) {
 	case linkedMap:
 		return x.PutFirst(k, v)
-	case *TreeMap:
+	case NavigableMap:
 		panic(unsupported())
 	}
 	panic(notModelled("SequencedMap.putFirst of " + nn(m).Class_().name))
@@ -624,7 +619,7 @@ func MapPutLast(m Map, k, v any) any {
 	switch x := nn(m).(type) {
 	case linkedMap:
 		return x.PutLast(k, v)
-	case *TreeMap:
+	case NavigableMap:
 		panic(unsupported())
 	}
 	panic(notModelled("SequencedMap.putLast of " + nn(m).Class_().name))
@@ -634,31 +629,113 @@ func MapReversed(m Map) Map {
 	switch v := nn(m).(type) {
 	case linkedMap:
 		return v.Reversed()
-	case *TreeMap:
+	case NavigableMap:
 		return v.DescendingMap()
 	}
 	panic(notModelled("SequencedMap.reversed of " + nn(m).Class_().name))
 }
 
 // MapSequencedKeySet, MapSequencedValues and MapSequencedEntrySet are
-// modelled for LinkedHashMap (and its reversed view) only.
+// LinkedHashMap's own, and SequencedMap's defaults (SeqKeySet,
+// SeqValues, SeqEntrySet over AbstractMap.ViewCollection) for a sorted
+// map.
 func MapSequencedKeySet(m Map) Collection {
-	if v, ok := nn(m).(linkedMap); ok {
+	switch v := nn(m).(type) {
+	case linkedMap:
 		return v.SequencedKeySet()
+	case NavigableMap:
+		return &seqMapView{m: v, kind: viewKeys}
 	}
 	panic(notModelled("SequencedMap.sequencedKeySet of " + nn(m).Class_().name))
 }
 
 func MapSequencedValues(m Map) Collection {
-	if v, ok := nn(m).(linkedMap); ok {
+	switch v := nn(m).(type) {
+	case linkedMap:
 		return v.SequencedValues()
+	case NavigableMap:
+		return &seqMapView{m: v, kind: viewValues}
 	}
 	panic(notModelled("SequencedMap.sequencedValues of " + nn(m).Class_().name))
 }
 
 func MapSequencedEntrySet(m Map) Collection {
-	if v, ok := nn(m).(linkedMap); ok {
+	switch v := nn(m).(type) {
+	case linkedMap:
 		return v.SequencedEntrySet()
+	case NavigableMap:
+		return &seqMapView{m: v, kind: viewEntries}
 	}
 	panic(notModelled("SequencedMap.sequencedEntrySet of " + nn(m).Class_().name))
 }
+
+var (
+	seqKeySetClass   = jdkClass("java.util.SequencedMap$1SeqKeySet", KindClass)
+	seqValuesClass   = jdkClass("java.util.SequencedMap$1SeqValues", KindClass)
+	seqEntrySetClass = jdkClass("java.util.SequencedMap$1SeqEntrySet", KindClass)
+)
+
+// seqMapView is SequencedMap's SeqKeySet, SeqValues and SeqEntrySet: an
+// AbstractMap.ViewCollection over the map's keySet, values or entrySet,
+// reversed through the reversed map.
+type seqMapView struct {
+	m    NavigableMap
+	kind int
+}
+
+func (v *seqMapView) view() Collection {
+	switch v.kind {
+	case viewKeys:
+		return v.m.KeySet()
+	case viewValues:
+		return v.m.Values()
+	}
+	return v.m.EntrySet()
+}
+
+func (v *seqMapView) Class_() *Class {
+	switch v.kind {
+	case viewKeys:
+		return seqKeySetClass
+	case viewValues:
+		return seqValuesClass
+	}
+	return seqEntrySetClass
+}
+func (v *seqMapView) Add(any) bool                  { panic(unsupported()) }
+func (v *seqMapView) AddAll(Collection) bool        { panic(unsupported()) }
+func (v *seqMapView) Clear()                        { v.view().Clear() }
+func (v *seqMapView) Contains(o any) bool           { return v.view().Contains(o) }
+func (v *seqMapView) ContainsAll(c Collection) bool { return v.view().ContainsAll(c) }
+func (v *seqMapView) Equals(o any) bool             { return v.view().Equals(o) }
+func (v *seqMapView) HashCode() int32               { return v.view().HashCode() }
+func (v *seqMapView) IsEmpty() bool                 { return v.view().IsEmpty() }
+func (v *seqMapView) Iterator() Iterator            { return v.view().Iterator() }
+func (v *seqMapView) Remove(o any) bool             { return v.view().Remove(o) }
+func (v *seqMapView) RemoveAll(c Collection) bool   { return v.view().RemoveAll(c) }
+func (v *seqMapView) RetainAll(c Collection) bool   { return v.view().RetainAll(c) }
+func (v *seqMapView) Size() int32                   { return v.view().Size() }
+func (v *seqMapView) ToArray() []any                { return v.view().ToArray() }
+func (v *seqMapView) ToString() string              { return v.view().ToString() }
+func (v *seqMapView) RemoveIf(p Predicate) bool     { return collectionRemoveIf(v, p) }
+func (v *seqMapView) Stream() *Stream               { return streamOfIterable(v) }
+func (v *seqMapView) ForEach(f Consumer)            { iterableForEach(v, f) }
+func (v *seqMapView) Reversed() Collection {
+	return &seqMapView{m: v.m.DescendingMap(), kind: v.kind}
+}
+func (v *seqMapView) GetFirst() any { return v.Iterator().Next() }
+func (v *seqMapView) GetLast() any  { return v.Reversed().Iterator().Next() }
+func (v *seqMapView) RemoveFirst() any {
+	it := v.Iterator()
+	e := it.Next()
+	IteratorRemove(it)
+	return e
+}
+func (v *seqMapView) RemoveLast() any {
+	it := v.Reversed().Iterator()
+	e := it.Next()
+	IteratorRemove(it)
+	return e
+}
+func (v *seqMapView) AddFirst(any) { panic(unsupported()) }
+func (v *seqMapView) AddLast(any)  { panic(unsupported()) }

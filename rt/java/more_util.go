@@ -14,37 +14,6 @@ import (
 // Members of the collections, String and Character that the wider
 // corpus found missing.
 
-// Comparator is TreeMap.comparator(): null for the natural order.
-func (m *TreeMap) Comparator() Comparator { return m.cmp }
-
-// NewTreeMapOfSorted is `new TreeMap<>(SortedMap)`: the same order.
-func NewTreeMapOfSorted(src *TreeMap) *TreeMap {
-	if src == nil {
-		panic(NewNullPointerException(NullString))
-	}
-	out := src.copyAll()
-	return out
-}
-
-// HeadSetInclusive is TreeSet.headSet(to, inclusive).
-func (s *TreeSet) HeadSetInclusive(to any, inclusive bool) *TreeSet {
-	return s.derived(s.tm.HeadMapInclusive(to, inclusive))
-}
-
-// TailSetInclusive is TreeSet.tailSet(from, inclusive).
-func (s *TreeSet) TailSetInclusive(from any, inclusive bool) *TreeSet {
-	return s.derived(s.tm.TailMapInclusive(from, inclusive))
-}
-
-// SubSetInclusive is TreeSet.subSet(from, fromInclusive, to,
-// toInclusive).
-func (s *TreeSet) SubSetInclusive(from any, fromInc bool, to any, toInc bool) *TreeSet {
-	return s.derived(s.tm.SubMapInclusive(from, fromInc, to, toInc))
-}
-
-// Comparator is TreeSet.comparator().
-func (s *TreeSet) Comparator() Comparator { return s.tm.cmp }
-
 // DequeRemoveFirstOccurrence is Deque.removeFirstOccurrence.
 func DequeRemoveFirstOccurrence(d Deque, o any) bool { return d.Remove(o) }
 

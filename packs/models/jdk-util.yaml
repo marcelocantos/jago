@@ -103,6 +103,7 @@ types:
 
   java/util/SequencedCollection:
     go: java.Collection
+    is: "fn:java.IsSequencedCollection"
     supers: [java/util/Collection]
     members:
       "getFirst()Ljava/lang/Object;": {go: "java.SeqGetFirst($recv)"}
@@ -114,11 +115,13 @@ types:
       "reversed()Ljava/util/SequencedCollection;": {go: "java.SeqReversed($recv)"}
   java/util/SequencedSet:
     go: java.Set
+    is: "fn:java.IsSequencedSet"
     supers: [java/util/SequencedCollection, java/util/Set]
     members:
       "reversed()Ljava/util/SequencedSet;": {go: "java.SeqSetReversed($recv)"}
   java/util/SequencedMap:
     go: java.Map
+    is: "fn:java.IsSequencedMap"
     supers: [java/util/Map]
     members:
       "firstEntry()Ljava/util/Map$Entry;": {go: "java.MapFirstEntry($recv)"}
@@ -158,6 +161,7 @@ types:
 
   java/util/Queue:
     go: java.Deque
+    is: "fn:java.IsQueue"
     supers: [java/util/Collection]
     members: &queue
       "offer(Ljava/lang/Object;)Z": {go: Offer}
@@ -168,6 +172,7 @@ types:
 
   java/util/Deque:
     go: java.Deque
+    is: "fn:java.IsDeque"
     supers: [java/util/Queue]
     members:
       "removeFirstOccurrence(Ljava/lang/Object;)Z": {go: "java.DequeRemoveFirstOccurrence($recv, $0)"}
@@ -200,7 +205,7 @@ types:
 
   java/util/Set:
     go: java.Set
-    is: java.Set
+    is: "fn:java.IsSet"
     supers: [java/util/Collection]
     members:
       "of()Ljava/util/Set;": {go: "java.SetOf(nil)"}
@@ -236,7 +241,8 @@ types:
       "<init>(Ljava/util/Collection;)V": {go: "java.NewLinkedHashSetOf($0)"}
 
   java/util/SortedSet:
-    go: "*java.TreeSet"
+    go: java.NavigableSet
+    is: "fn:java.IsSortedSet"
     supers: [java/util/SequencedSet, java/util/Set]
     members: &sortedset
       "getFirst()Ljava/lang/Object;": {go: GetFirst}
@@ -245,15 +251,16 @@ types:
       "removeLast()Ljava/lang/Object;": {go: RemoveLast}
       "addFirst(Ljava/lang/Object;)V": {go: AddFirst}
       "addLast(Ljava/lang/Object;)V": {go: AddLast}
-      "reversed()Ljava/util/SortedSet;": {go: "$recv.DescendingSet().(*java.TreeSet)"}
+      "reversed()Ljava/util/SortedSet;": {go: DescendingSet}
       "comparator()Ljava/util/Comparator;": {go: Comparator}
       "first()Ljava/lang/Object;": {go: First}
       "last()Ljava/lang/Object;": {go: Last}
-      "headSet(Ljava/lang/Object;)Ljava/util/SortedSet;": {go: "$recv.HeadSet($0).(*java.TreeSet)"}
-      "tailSet(Ljava/lang/Object;)Ljava/util/SortedSet;": {go: "$recv.TailSet($0).(*java.TreeSet)"}
-      "subSet(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/SortedSet;": {go: "$recv.SubSet($0, $1).(*java.TreeSet)"}
+      "headSet(Ljava/lang/Object;)Ljava/util/SortedSet;": {go: HeadSet}
+      "tailSet(Ljava/lang/Object;)Ljava/util/SortedSet;": {go: TailSet}
+      "subSet(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/SortedSet;": {go: SubSet}
   java/util/NavigableSet:
-    go: "*java.TreeSet"
+    go: java.NavigableSet
+    is: "fn:java.IsNavigableSet"
     supers: [java/util/SortedSet]
     members: &navigableset
       "headSet(Ljava/lang/Object;Z)Ljava/util/NavigableSet;": {go: HeadSetInclusive}
@@ -265,11 +272,12 @@ types:
       "higher(Ljava/lang/Object;)Ljava/lang/Object;": {go: Higher}
       "pollFirst()Ljava/lang/Object;": {go: PollFirst}
       "pollLast()Ljava/lang/Object;": {go: PollLast}
-      "descendingSet()Ljava/util/NavigableSet;": {go: "$recv.DescendingSet().(*java.TreeSet)"}
+      "descendingSet()Ljava/util/NavigableSet;": {go: DescendingSet}
       "descendingIterator()Ljava/util/Iterator;": {go: DescendingIterator}
-      "reversed()Ljava/util/NavigableSet;": {go: "$recv.DescendingSet().(*java.TreeSet)"}
+      "reversed()Ljava/util/NavigableSet;": {go: DescendingSet}
   java/util/TreeSet:
-    go: "*java.TreeSet"
+    go: java.NavigableSet
+    is: "fn:java.IsTreeSet"
     supers: [java/util/NavigableSet]
     members:
       "<init>()V": {go: "java.NewTreeSet()"}
@@ -365,7 +373,8 @@ types:
       "<init>(Ljava/util/Map;)V": {go: "java.NewLinkedHashMapOf($0)"}
 
   java/util/SortedMap:
-    go: "*java.TreeMap"
+    go: java.NavigableMap
+    is: "fn:java.IsSortedMap"
     supers: [java/util/SequencedMap, java/util/Map]
     members: &sortedmap
       "comparator()Ljava/util/Comparator;": {go: Comparator}
@@ -375,7 +384,8 @@ types:
       "tailMap(Ljava/lang/Object;)Ljava/util/SortedMap;": {go: TailMap}
       "subMap(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/SortedMap;": {go: SubMap}
   java/util/NavigableMap:
-    go: "*java.TreeMap"
+    go: java.NavigableMap
+    is: "fn:java.IsNavigableMap"
     supers: [java/util/SortedMap]
     members: &navigablemap
       "firstEntry()Ljava/util/Map$Entry;": {go: FirstEntry}
@@ -392,31 +402,36 @@ types:
       "higherEntry(Ljava/lang/Object;)Ljava/util/Map$Entry;": {go: HigherEntry}
       "descendingMap()Ljava/util/NavigableMap;": {go: DescendingMap}
       "reversed()Ljava/util/NavigableMap;": {go: DescendingMap}
-      "descendingKeySet()Ljava/util/NavigableSet;": {go: "$recv.DescendingKeySet().(*java.TreeSet)"}
+      "descendingKeySet()Ljava/util/NavigableSet;": {go: DescendingKeySet}
       "headMap(Ljava/lang/Object;Z)Ljava/util/NavigableMap;": {go: HeadMapInclusive}
       "tailMap(Ljava/lang/Object;Z)Ljava/util/NavigableMap;": {go: TailMapInclusive}
+      "subMap(Ljava/lang/Object;ZLjava/lang/Object;Z)Ljava/util/NavigableMap;": {go: SubMapInclusive}
+      "navigableKeySet()Ljava/util/NavigableSet;": {go: NavigableKeySet}
   java/util/TreeMap:
-    go: "*java.TreeMap"
+    go: java.NavigableMap
+    is: "fn:java.IsTreeMap"
     supers: [java/util/NavigableMap]
     members:
       "<init>(Ljava/util/SortedMap;)V": {go: "java.NewTreeMapOfSorted($0)"}
       "comparator()Ljava/util/Comparator;": {go: Comparator}
-      "navigableKeySet()Ljava/util/NavigableSet;": {go: KeySetSorted}
-      "descendingKeySet()Ljava/util/NavigableSet;": {go: DescendingKeySetSorted}
+      "navigableKeySet()Ljava/util/NavigableSet;": {go: NavigableKeySet}
+      "descendingKeySet()Ljava/util/NavigableSet;": {go: DescendingKeySet}
       "subMap(Ljava/lang/Object;ZLjava/lang/Object;Z)Ljava/util/NavigableMap;": {go: SubMapInclusive}
       "<init>()V": {go: "java.NewTreeMap()"}
       "<init>(Ljava/util/Comparator;)V": {go: "java.NewTreeMapWith($0)"}
       "<init>(Ljava/util/Map;)V": {go: "java.NewTreeMapOf($0)"}
 
   java/util/EnumMap:
-    go: "*java.TreeMap"
+    go: java.Map
+    is: "fn:java.IsEnumMap"
     supers: [java/util/Map]
     members:
       "<init>(Ljava/lang/Class;)V": {go: "java.NewEnumMap($0)"}
       "put(Ljava/lang/Enum;Ljava/lang/Object;)Ljava/lang/Object;": {go: Put}
 
   java/util/EnumSet:
-    go: "*java.TreeSet"
+    go: java.Set
+    is: "fn:java.IsEnumSet"
     supers: [java/util/Set]
     members:
       "noneOf(Ljava/lang/Class;)Ljava/util/EnumSet;": {go: "java.EnumSetNoneOf($0)"}

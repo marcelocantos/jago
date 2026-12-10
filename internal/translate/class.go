@@ -77,6 +77,25 @@ func (tr *translator) emitClass(c *classInfo) string {
 		super = "func() *java.Class { return java.JDKClass(" + lit(dotted(c.superName)) + ") }"
 	}
 	describe := ".Describe(func(x any) bool { _, ok := x.(interface{ As_" + c.goName + "() *" + c.goName + " }); return ok }, " + super + ")"
+	// The interfaces the class declares, JDK and application ones, so
+	// that Class.isAssignableFrom and instanceof of a JDK interface whose
+	// Go type other classes share (Set, SequencedCollection) can answer
+	// for an application class (D62).
+	if len(c.interfaces) > 0 {
+		var names []string
+		for _, in := range c.interfaces {
+			names = append(names, lit(dotted(in)))
+		}
+		describe += ".Interfaces(" + strings.Join(names, ", ") + ")"
+	}
+	// "class C implements Comparable<C>": what HashMap's tree bins order
+	// such keys by (comparableClassFor, D63).
+	for _, it := range c.tree.Children("implementsClause") {
+		if it.Type == "Ljava/lang/Comparable<L"+c.name+";>;" {
+			describe += ".ComparableSelf()"
+			break
+		}
+	}
 	switch {
 	case c.isEnum:
 		b.WriteString("func init() {\n" + c.goName + "_class = java.NewEnumClass(" + lit(c.javaDotted()) + ", " + lit(c.simpleName()) + ", func() []any {\n" +

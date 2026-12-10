@@ -142,14 +142,17 @@ type Map interface {
 
 // Shared behaviour, written once over the interfaces.
 
+// collectionToString is AbstractCollection.toString: the iterator, then
+// its elements ("(this Collection)" for itself).
 func collectionToString(c Collection) string {
-	if c.IsEmpty() {
+	it := c.Iterator()
+	if !it.HasNext() {
 		return "[]"
 	}
 	var b strings.Builder
 	b.WriteByte('[')
 	first := true
-	for it := c.Iterator(); it.HasNext(); {
+	for ; it.HasNext(); {
 		if !first {
 			b.WriteString(", ")
 		}
@@ -165,14 +168,17 @@ func collectionToString(c Collection) string {
 	return canonical(b.String())
 }
 
+// mapToString is AbstractMap.toString: the entry set's iterator, then
+// its entries ("(this Map)" for the map itself).
 func mapToString(m Map) string {
-	if m.IsEmpty() {
+	it := m.EntrySet().Iterator()
+	if !it.HasNext() {
 		return "{}"
 	}
 	var b strings.Builder
 	b.WriteByte('{')
 	first := true
-	for it := m.EntrySet().Iterator(); it.HasNext(); {
+	for ; it.HasNext(); {
 		if !first {
 			b.WriteString(", ")
 		}
@@ -239,27 +245,8 @@ func setHashCode(s Collection) int32 {
 	return h
 }
 
-func mapEquals(m Map, o any) bool {
-	if o == any(m) {
-		return true
-	}
-	other, ok := o.(Map)
-	if !ok || other.Size() != m.Size() {
-		return false
-	}
-	for it := m.EntrySet().Iterator(); it.HasNext(); {
-		e := it.Next().(MapEntry)
-		k, v := e.GetKey(), e.GetValue()
-		if v == nil {
-			if other.Get(k) != nil || !other.ContainsKey(k) {
-				return false
-			}
-		} else if !Equals(v, other.Get(k)) {
-			return false
-		}
-	}
-	return true
-}
+// mapEquals is AbstractMap.equals.
+func mapEquals(m Map, o any) bool { return absMapEquals(m, o) }
 
 func mapHashCode(m Map) int32 {
 	h := int32(0)
@@ -365,24 +352,55 @@ func entryHash(k, v any) int32 { return ObjectsHashCode(k) ^ ObjectsHashCode(v) 
 
 // MapEntryComparingByKey is Map.Entry.comparingByKey().
 func MapEntryComparingByKey() Comparator {
-	return func(a, b any) int32 { return CompareTo(a.(MapEntry).GetKey(), b.(MapEntry).GetKey()) }
+	return func(a, b any) int32 {
+		k1 := entryKey(entryArg(a, "c1"), "c1")
+		k2 := entryKey(entryArg(b, "c2"), "c2")
+		return naturalCompareWhy(k1, k2, `the return value of "java.util.Map$Entry.getKey()"`)
+	}
+}
+
+// entryArg is a comparator's entry parameter, named for the
+// NullPointerException of calling a method on it.
+func entryArg(x any, name string) MapEntry {
+	if x == nil {
+		return nil
+	}
+	return x.(MapEntry)
+}
+
+func entryKey(e MapEntry, name string) any {
+	if e == nil {
+		panic(NewNullPointerException(`Cannot invoke "java.util.Map$Entry.getKey()" because "` + name + `" is null`))
+	}
+	return e.GetKey()
+}
+
+func entryValue(e MapEntry, name string) any {
+	if e == nil {
+		panic(NewNullPointerException(`Cannot invoke "java.util.Map$Entry.getValue()" because "` + name + `" is null`))
+	}
+	return e.GetValue()
 }
 
 // MapEntryComparingByValue is Map.Entry.comparingByValue().
 func MapEntryComparingByValue() Comparator {
-	return func(a, b any) int32 { return CompareTo(a.(MapEntry).GetValue(), b.(MapEntry).GetValue()) }
+	return func(a, b any) int32 {
+		v1 := entryValue(entryArg(a, "c1"), "c1")
+		v2 := entryValue(entryArg(b, "c2"), "c2")
+		return naturalCompareWhy(v1, v2, `the return value of "java.util.Map$Entry.getValue()"`)
+	}
 }
 
 // MapEntryComparingByKeyWith is Map.Entry.comparingByKey(Comparator).
 func MapEntryComparingByKeyWith(c Comparator) Comparator {
-	needFn(c == nil)
-	return func(a, b any) int32 { return c(a.(MapEntry).GetKey(), b.(MapEntry).GetKey()) }
+	requireNonNull(c == nil)
+	return func(a, b any) int32 { return c(entryKey(entryArg(a, "c1"), "c1"), entryKey(entryArg(b, "c2"), "c2")) }
 }
 
 // MapEntryComparingByValueWith is Map.Entry.comparingByValue(Comparator).
 func MapEntryComparingByValueWith(c Comparator) Comparator {
-	needFn(c == nil)
-	return func(a, b any) int32 { return c(a.(MapEntry).GetValue(), b.(MapEntry).GetValue()) }
+	requireNonNull(c == nil)
+	return func(a, b any) int32 { return c(entryValue(entryArg(a, "c1"), "c1"), entryValue(entryArg(b, "c2"), "c2")) }
 }
 
 // sortStable is the stable sort of Stream.sorted: Arrays.sort's

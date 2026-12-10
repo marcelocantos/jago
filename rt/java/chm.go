@@ -614,12 +614,13 @@ func (s *chmKeySet) AddAll(c Collection) bool {
 
 // MapReplaceEntry is Map.replace(key, oldValue, newValue).
 func MapReplaceEntry(m Map, key, old, value any) bool {
-	if c, ok := m.(*ConcurrentHashMap); ok {
-		return c.ReplaceEntry(key, old, value)
+	switch v := m.(type) {
+	case *ConcurrentHashMap:
+		return v.ReplaceEntry(key, old, value)
+	case interface{ ReplaceIf(k, o, v any) bool }:
+		return v.ReplaceIf(key, old, value)
+	case nil:
+		panic(NewNullPointerException(NullString))
 	}
-	if cur := m.Get(key); !Equals(cur, old) || cur == nil && !m.ContainsKey(key) {
-		return false
-	}
-	m.Put(key, value)
-	return true
+	return mapReplaceIf(m, key, old, value)
 }

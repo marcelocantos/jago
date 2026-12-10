@@ -1,0 +1,26 @@
+# The model types (or type.member prefixes) the maps-and-sets generator answers for.
+java/util/Map
+java/util/Map$Entry
+java/util/HashMap
+java/util/LinkedHashMap
+java/util/TreeMap
+java/util/SortedMap
+java/util/NavigableMap
+java/util/SequencedMap
+java/util/Set
+java/util/HashSet
+java/util/LinkedHashSet
+java/util/TreeSet
+java/util/SortedSet
+java/util/NavigableSet
+java/util/SequencedSet
+java/util/EnumMap
+java/util/EnumSet
+java/util/AbstractMap$SimpleEntry
+java/util/AbstractMap
+java/util/Collections.emptyMap
+java/util/Collections.emptySet
+java/util/Collections.singleton(
+java/util/Collections.singletonMap
+java/util/Collections.unmodifiableMap
+java/util/Collections.unmodifiableSet

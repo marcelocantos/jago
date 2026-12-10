@@ -32,8 +32,15 @@ func naturalCmp(x, y any, site string) int32 { return naturalCompare(x, y, site)
 // another class the ClassCastException of the bridge method's cast, and
 // an x that is not Comparable the ClassCastException of the cast.
 func naturalCompare(x, y any, recv string) int32 {
+	return naturalCompareWhy(x, y, `"`+recv+`"`)
+}
+
+// naturalCompareWhy is naturalCompare where the receiver is described by
+// why, as the JVM's NullPointerException describes it ("\"a\"", or
+// "the return value of \"...\"").
+func naturalCompareWhy(x, y any, why string) int32 {
 	if x == nil {
-		panic(NewNullPointerException(`Cannot invoke "java.lang.Comparable.compareTo(Object)" because "` + recv + `" is null`))
+		panic(NewNullPointerException(`Cannot invoke "java.lang.Comparable.compareTo(Object)" because ` + why + ` is null`))
 	}
 	field := func(param string) {
 		if y == nil {

@@ -457,6 +457,10 @@ func javaBase64Decode(s string) []byte {
 
 func base64DecodeStrict(s string) ([]byte, string) {
 	const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+	if len(s) == 1 {
+		// Base64.Decoder.decodedOutLength, before any character is read.
+		return nil, "Input byte[] should at least have 2 bytes for base64 bytes"
+	}
 	var out []byte
 	bits, shift := 0, 18
 	i := 0
@@ -539,7 +543,10 @@ type argon2Hash struct {
 }
 
 // argon2Decode is Argon2EncodingUtils.decode; the second result is the
-// IllegalArgumentException message when the value is malformed.
+// IllegalArgumentException message when the value is malformed. Where
+// Spring indexes past the parts it split (too few '$' parts), it throws
+// ArrayIndexOutOfBoundsException, which matches() does not catch: that
+// is thrown here.
 func argon2Decode(encoded string) (*argon2Hash, string) {
 	parts := javaSplit(encoded, "$")
 	if len(parts) < 4 {
@@ -563,7 +570,7 @@ func argon2Decode(encoded string) (*argon2Hash, string) {
 		current++
 	}
 	if current >= len(parts) {
-		return nil, "Index " + strconv.Itoa(current) + " out of bounds for length " + strconv.Itoa(len(parts))
+		panic(java.New1((*java.ArrayIndexOutOfBoundsException).InitM, "Index "+strconv.Itoa(current)+" out of bounds for length "+strconv.Itoa(len(parts))))
 	}
 	perf := strings.Split(parts[current], ",")
 	current++
@@ -587,13 +594,18 @@ func argon2Decode(encoded string) (*argon2Hash, string) {
 			h.threads = v
 		}
 	}
-	if current+1 >= len(parts) {
-		return nil, "Index " + strconv.Itoa(len(parts)) + " out of bounds for length " + strconv.Itoa(len(parts))
+	// The salt is decoded before the hash is indexed, as Spring does.
+	outOfBounds := func(i int) {
+		if i >= len(parts) {
+			panic(java.New1((*java.ArrayIndexOutOfBoundsException).InitM, "Index "+strconv.Itoa(i)+" out of bounds for length "+strconv.Itoa(len(parts))))
+		}
 	}
+	outOfBounds(current)
 	var msg string
 	if h.salt, msg = base64DecodeStrict(parts[current]); msg != "" {
 		return nil, msg
 	}
+	outOfBounds(current + 1)
 	if h.hash, msg = base64DecodeStrict(parts[current+1]); msg != "" {
 		return nil, msg
 	}
@@ -612,6 +624,10 @@ func (e *Argon2PasswordEncoder) Matches(raw any, encoded string) bool {
 		return false
 	}
 	password := bouncyCastleUTF8(rawString(raw, "toString()", "rawPassword"))
+	if len(h.hash) < 4 {
+		// Bouncy Castle's Argon2BytesGenerator.generateBytes.
+		panic(java.NewIllegalStateException("output length less than 4"))
+	}
 	var computed []byte
 	switch h.kind {
 	case "argon2id":

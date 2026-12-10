@@ -38,6 +38,7 @@ types:
 
   java/lang/Record:
     go: any
+    is: "fn:java.IsRecord"
   java/lang/Void:
     go: any
   java/io/Serializable:

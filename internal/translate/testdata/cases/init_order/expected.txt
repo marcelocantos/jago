@@ -1,0 +1,24 @@
+42cfg
+constants do not initialise: []
+10 7
+first use: [Config.static, Config.BOXED, Config.block]
+11
+second use: []
+new Derived: [Base.static, Derived.static, Base.a, Base.init, Base(), Derived.compute b=0 text=null arr=true, Derived.b, Derived.init, Derived()]
+1 5 10 100 set
+new Derived(int): [Base.a, Base.init, Base(), Derived.compute b=0 text=null arr=true, Derived.b, Derived.init, Derived(), Derived(int)]
+100 12
+5
+compile-time constant: []
+touch: [Lazy.static, Lazy.RUN_TIME]
+6
+after: []
+2 1
+cycle: [B.y, A.x]
+0 10
+18
+interface: [Defaults.LIMIT]
+2 2 LOW
+enum: [Level.LOW arg, Level(1), Level.HIGH arg, Level(2), Level.COUNT]
+0 false
+no instance: []

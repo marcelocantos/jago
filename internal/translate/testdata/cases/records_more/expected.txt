@@ -1,0 +1,7 @@
+10.50 USD 2.35 USD 12.85 USD USD 1050 true true 1 0.00 USD 6 falsefalse
+negative: negative: -1
+null: currency
+mixed: USD vs EUR
+Range[lo=3, hi=9] 6truefalse true 102 0 true false true Line[x=Range[lo=3, hi=9], y=Range[lo=0, hi=0], label=l, weight=1.5, f=2.5, on=true, c=c, tags=[t], raw=[I@?] 3t2truec
+false true Line[x=null, y=null, label=null, weight=NaN, f=-0.0, on=false, c=x, tags=null, raw=null] true Empty[] true 0
+Wrapper[value=v3, history=[v1, v2]] v32 Wrapper[value=1, history=[0]] 2 true anon ANON! Person[name=ann, age=30] {Range[lo=1, hi=5]=b} true true Money

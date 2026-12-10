@@ -414,6 +414,12 @@ types:
   java/util/OptionalInt:
     go: "*java.OptionalInt"
     members:
+      "of(I)Ljava/util/OptionalInt;": {go: "java.OptionalPrimOf($0)"}
+      "empty()Ljava/util/OptionalInt;": {go: "(&java.OptionalInt{})"}
+      "orElseGet(Ljava/util/function/IntSupplier;)I": {go: OrElseGet}
+      "orElseThrow()I": {go: Get}
+      "equals(Ljava/lang/Object;)Z": {go: Equals}
+      "hashCode()I": {go: HashCode}
       "isPresent()Z": {go: IsPresent}
       "isEmpty()Z": {go: IsEmpty}
       "getAsInt()I": {go: Get}
@@ -422,6 +428,12 @@ types:
   java/util/OptionalLong:
     go: "*java.OptionalLong"
     members:
+      "of(J)Ljava/util/OptionalLong;": {go: "java.OptionalPrimOf($0)"}
+      "empty()Ljava/util/OptionalLong;": {go: "(&java.OptionalLong{})"}
+      "orElseGet(Ljava/util/function/LongSupplier;)J": {go: OrElseGet}
+      "orElseThrow()J": {go: Get}
+      "equals(Ljava/lang/Object;)Z": {go: Equals}
+      "hashCode()I": {go: HashCode}
       "isPresent()Z": {go: IsPresent}
       "isEmpty()Z": {go: IsEmpty}
       "getAsLong()J": {go: Get}
@@ -430,6 +442,12 @@ types:
   java/util/OptionalDouble:
     go: "*java.OptionalDouble"
     members:
+      "of(D)Ljava/util/OptionalDouble;": {go: "java.OptionalPrimOf($0)"}
+      "empty()Ljava/util/OptionalDouble;": {go: "(&java.OptionalDouble{})"}
+      "orElseGet(Ljava/util/function/DoubleSupplier;)D": {go: OrElseGet}
+      "orElseThrow()D": {go: Get}
+      "equals(Ljava/lang/Object;)Z": {go: Equals}
+      "hashCode()I": {go: HashCode}
       "isPresent()Z": {go: IsPresent}
       "isEmpty()Z": {go: IsEmpty}
       "getAsDouble()D": {go: Get}

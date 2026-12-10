@@ -605,3 +605,12 @@ func CastFn[F any](x any, class string, adapt func(any) (F, bool)) F {
 	}
 	panic(classCast(x, JDKClass(class)))
 }
+
+// IsRecord is `instanceof Record`.
+func IsRecord(x any) bool {
+	if x == nil {
+		return false
+	}
+	c := GetClass(x)
+	return c != nil && c.IsRecord()
+}

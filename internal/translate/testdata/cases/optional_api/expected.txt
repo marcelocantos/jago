@@ -1,0 +1,11 @@
+Optional[value] Optional.empty Optional.empty truefalsefalsetrue value dflt lazy value null truetruefalsefalse true 0 5 Optional[[1]]
+Optional[5] Optional.empty Optional.empty Optional[value]Optional.empty Optional[value!]Optional.emptyOptional.empty Optional[value]Optional[alt] 10 VALUE was null
+[present value, p:value, absent]
+get: NoSuchElementException: No value present
+orElseThrow: NoSuchElementException: No value present
+custom: IllegalStateException: missing value
+ofNull: NullPointerException: null
+mapNullFn: NullPointerException: null
+x.org no email no user -1 true [ann@x.org] 1 240 56
+OptionalInt[5] OptionalInt.empty OptionalDouble[2.5] 5 -1 truefalse 2.5 NaN true 9 7 OptionalInt.empty OptionalInt[9]
+No value present

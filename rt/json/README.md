@@ -21,8 +21,14 @@ alongside and replays every case.
 
 | Line | Mapper | Profiles | Cases | Types refused by name | Compared |
 |---|---|---|---|---|---|
-| `boot-3.5` | Jackson 2.21.4 | default, jackson-a, jackson-b, jackson-c | 4,781 | 8 cases | everything |
-| `boot-4.0` | Jackson 3.0.4 | default, jackson-a | 2,576 | 453 cases | everything except the wording of 671 failures (below) |
+| `boot-3.5` | Jackson 2.21.4 | default, jackson-a, -b, -c, -zone, `jp-*` (one `spring.jackson.*` property each), `graphs`, `gen`, `gen2` | 20,796 | 225 cases | everything |
+| `boot-4.0` | Jackson 3.0.4 | the same profiles | 18,964 | 3,133 cases | everything except the wording of 1,934 failures (below) |
+
+Boot 4.1 and 4.2 (Jackson 3.1) are **not** held: Jackson 3.1 has nine
+features this package has no recording of, so a mapper configured by a
+Boot 4.1 or 4.2 application is refused by name at `witness.Build` (rt/web
+replays its 4.1 and 4.2 container profiles with the 4.0 mapper and
+claims nothing about JSON on those lines).
 
 Per case the test compares: whether Jackson reads the input; when it
 does, the text written back, byte for byte; when it does not, which
@@ -39,6 +45,54 @@ timestamps, plain `BigDecimal`, `BigDecimal` for floats, fail on null
 for primitives, a time zone), `jackson-c` (a date format, another
 zone, non-empty inclusion, enums by `toString`, single values as
 arrays, case-insensitive properties, sorted map entries).
+
+The cases beyond the hand-written lists:
+
+- `graphs` (`testdata/cases/graphs.txt`): self-reference, two beans that
+  refer to each other, a map or list that holds itself, a chain deeper
+  than the limit, written under each profile; each line compares the
+  exception class and the full message, reference chain included (see
+  "Writing a graph that refers to itself");
+- `jp-*` (`testdata/cases/property-effects.txt`): for every
+  `spring.jackson.*` property rt/web honours, a profile that sets it alone,
+  and inputs whose answer it changes; rt/web's
+  `TestHonouredPropertiesHaveEffect` fails if the answers equal
+  `jp-base`'s;
+- `gen`, `gen2` (`testdata/cases/gen.txt`, `gen2.txt`): the generator
+  (next section).
+
+## Differential generator
+
+[internal/gen](internal/gen/main.go) writes inputs by mutating the
+corpus, type by type: a recorded input of the type is parsed into an
+ordered JSON tree (member order and duplicates kept) and mutated by
+splicing members between documents of the same type, replacing a value by
+one of another kind, renaming, duplicating and dropping members,
+nesting and unwrapping, or the text is damaged. The type and the mapper
+profile are the corpus case's. Every case is recorded on both lines and compared like any other.
+
+| List | Seed | Cases | Profile |
+|---|---|---|---|
+| `gen.txt` | 20261211 | 8,007 | `gen` |
+| `gen2.txt` | 42 | 5,033 | `gen2` |
+
+`gen2` was drawn after the repairs the first list drove. Boot 3.5: **0
+unexplained differences** in both (225 cases over the whole run are of
+types refused by name, of which 85 are these lists'). Boot 4.0: 0
+unexplained; 1,407 + 885 cases are of types refused by name (mostly
+types that contain an enum-keyed map) and 722 + 433 differ in wording only, listed in the ratchet.
+
+What the generator found, now fixed (each is in a case list): the BOM no
+longer shifts the column of an error; a byte that is not UTF-8 inside a
+member name is refused by name (`ErrInvalidMemberName`: Jackson counts the
+location of what follows differently); the exception path names a
+property as the input spelled it (an alias), not by its canonical name; a
+`LocalDateTime` array validates the date before the time; the text of a
+missing-creator-instantiator error uses Java's `trim` and the integer's
+text; a `byte[]` element's message names the array type; base64 gives its
+padding hint only after a backslash; Jackson 3 raises a definition error
+for a creator property repeated after the bean exists; an equal map in the
+test shim.
 
 `TestBootDefaults` holds the default-feature tables to the recordings.
 The tests use stand-in JDK value types ([jsontest](jsontest/jdk.go));
@@ -74,14 +128,15 @@ Declared gaps on Jackson 3, both kept honest by the test:
   backticks, formats spelled out, different exception classes for
   wrapped parser errors). This package words a failure as Jackson 2
   does. That the input is rejected, and Spring's exception, agree; the
-  text does not for 671 recorded cases, listed in
+  text does not for 1,934 recorded cases (of the Jackson 3.0.4 line, over all
+  profiles; 722 and 433 of them are the two generated lists), listed in
   [testdata/jackson3-wording.txt](testdata/jackson3-wording.txt). The
   list is a ratchet: a case that starts to differ, or stops differing,
   fails the test until the list is regenerated on purpose
   (`JAGO_UPDATE_WORDING=1 go test ./rt/json/ -run TestFixtures`).
 - **Enum-keyed maps.** Jackson 3 reads `Map<SomeEnum, V>` as an
   `EnumMap`; such types are refused (453 cases are of types that
-  contain one).
+  contain one). Of the generated cases, 1,407 and 885.
 
 ## What is implemented
 
@@ -149,6 +204,16 @@ Boot's error response. Recorded in rt/web's `rvjson` profile on both
 lines, with the boundary (the size of the partial output) pinned to the
 byte.
 
+The text of the failure is Jackson's, line by line, including the
+reference chain it appends: `WriteError` carries the exception class,
+the message, the `Partial` text and `Path`, the chain of
+`Class["property"]` and `Class[index]` references from the outermost
+value inward (`JacksonMessage()` is the text with `(through reference
+chain: A["b"]->B["c"])`; a depth error lists the whole chain, which is
+what Jackson prints). On Jackson 3 a definition error's message gains
+`\n at [No location information]`. The `graphs` profile compares each
+case's text with Jackson's on both lines.
+
 ## What fails loudly
 
 A mapper setting this package does not implement is an error from
@@ -177,6 +242,15 @@ non-default stream read constraints, a date format class other than
 `StdDateFormat` and `SimpleDateFormat`. On Jackson 2,
 `FAIL_ON_TRAILING_TOKENS` and a disabled `FAIL_ON_EMPTY_BEANS` are
 refused too: they are recorded for Jackson 3 only.
+
+A byte that is not valid UTF-8 inside a member name is refused
+(`json.ErrInvalidMemberName`; found by the generator), and so is a creator
+property that comes again after the bean is built on Jackson 2
+(`json.ErrCreatorFallback`): Jackson 2 stores it through a field it
+infers for the property (a private final field, but not a record's) and the
+witness dump does not record whether one exists; Jackson 3 never has one
+and raises the definition error `No fallback setter/field defined for
+creator property`, which is implemented.
 
 Input in UTF-16 or UTF-32 is refused (`json.ErrEncoding`): Jackson
 detects them; this package reads UTF-8.
@@ -289,3 +363,4 @@ makes its type refused.
 | `testdata/cases/` | the committed inputs |
 | `testdata/fixtures/boot-<line>/<profile>/` | what real Jackson did, and the dump |
 | `testdata/jackson3-wording.txt` | the Jackson 3 wording ratchet |
+| `internal/gen` | the differential generator of inputs |

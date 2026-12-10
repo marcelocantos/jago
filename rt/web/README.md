@@ -20,8 +20,21 @@ fixture is written or edited by hand.
 
 | Line | Recorded from | Exchanges | Replayed |
 |---|---|---|---|
-| `boot-3.5` | Boot 3.5.16, Spring 6.2.19, Tomcat 10.1.55, Jackson 2.21.4, Hibernate Validator 8.0.3 | 2,409 | all |
-| `boot-4.0` | Boot 4.0.2, Spring 7.0.3, Tomcat 11.0.15, Jackson 3.0.4, Hibernate Validator 9.0.1 | 2,409 | all |
+| `boot-3.5` | Boot 3.5.16, Spring 6.2.19, Tomcat 10.1.55, Jackson 2.21.4, Hibernate Validator 8.0.3 | 19,312 | all |
+| `boot-4.0` | Boot 4.0.2, Spring 7.0.3, Tomcat 11.0.15, Jackson 3.0.4, Hibernate Validator 9.0.1 | 19,312 | all |
+| `boot-4.1` | Boot 4.1.2, Tomcat 11.0.27, Jackson 3.1 | 892 | the container profiles only (below) |
+| `boot-4.2` | Boot 4.2.0, Tomcat 11.0.27, Jackson 3.1 | 892 | the container profiles only (below) |
+
+The 4.1 and 4.2 lines are recorded for the profiles that exercise what
+changed in the container after 4.0: `session*` (the session cookie, with
+and without a context path), `wrap` (a filter that wraps the request and
+the response) and `xmlroute` (a refused XML mapping beside converted
+routes). Everything else about Boot 4 is held to 4.0. `rt/json` is held
+to Jackson 2.21 and 3.0.4 only: Jackson 3.1 has nine features it has no
+recording of, so these profiles replay with the 4.0 mapper and a JSON
+body that differed would fail the replay. Boot 4.1 and 4.2 are otherwise
+**not** claimed (`Config.Boot` takes the minor, and the differences the
+recordings found are in "Boot 4.0 against Boot 3.5" below).
 
 `TestFixtures` builds the recorder's Go side for each recorded profile
 from the witness dumps recorded with it, the way generated code does
@@ -63,6 +76,19 @@ controllers are under `recorder.rv`):
 | `compress`, `latin`, `whitelabel` | `server.compression.*`, `server.servlet.encoding.*` and `spring.servlet.encoding.*`, `server.error.whitelabel.enabled=false` | the configuration is refused by name; what Spring did is recorded as the reason |
 | `jackson-zone` | `spring.jackson.serialization.write-dates-with-zone-id` (Boot 3 only) | `rt/json` refuses the mapper by name |
 
+The repair of the second review added these (each is a profile of the
+same recorder, recorded on the lines named):
+
+| Profile | What it records | Replayed as |
+|---|---|---|
+| `session`, `session-*` (3.5, 4.0, 4.1, 4.2) | the session cookie under each `server.servlet.session.*` setting (`name`, `domain`, `path`, `secure`, `http-only`, `max-age`, `partitioned`, `timeout`, `tracking-modes`), with and without a context path, and `server.tomcat.use-relative-redirects`; `sendRedirect` of an absolute, a relative, a `..` and a climbing-out target | compared; the order of `Max-Age` and `Expires` and the `Partitioned` attribute follow the line |
+| `wrap` (all four lines) | a servlet filter that wraps both the request (method, headers) and the response (status, headers, content type), through the normal and the error dispatch, registered with a dispatcher set, an order and URL patterns | compared |
+| `xmlroute` (all four lines) | `produces=application/xml` mappings beside converted ones, and the same requests with an `Accept` that names XML | the XML mapping is refused by name; every sibling route answers as Spring does |
+| `hp-*` | one error or context property at a time over `hp-base` | compared; shows each honoured property has an effect |
+| `jp-*` | one `spring.jackson.*` property at a time over `jp-base`, with rt/json's `property-effects.txt` | compared |
+| `harmless-3`, `harmless-4` | every harmless property of the line set at once (generated: `JAGO_GENERATE=1 go test -run TestHarmlessProfileIsGenerated`) | compared with `default`: identical |
+| `gen`, `gen2`, `gen3` and the `*xml` ones | the request generator (below) | compared |
+
 `testdata/httpstatus` holds `HttpStatus` of each line, read out of the
 recorder builds by `HttpStatusTable.java` (the reason phrases and status
 names the pack uses are generated from it); `testdata/pathvars` holds
@@ -78,6 +104,28 @@ Other tests:
   this pack's container: 241 exchanges, 238 compared in full (the four
   whose body Boot's error controller negotiates from `Accept` included),
   3 refused by Go's HTTP server before any handler runs (below).
+- `TestProxyForwardsWhatTheClientSent`, `TestProxyPipelined`,
+  `TestProxyUpgrade`, `TestProxyRefusesWhatItCannotForward`,
+  `TestProxyAgainstTomcat` ([proxy_test.go](proxy_test.go),
+  [proxy_tomcat_test.go](proxy_tomcat_test.go)): the proxy forwards the
+  bytes of the request, and refuses by name what it cannot. The last
+  one holds the **same raw requests** (`testdata/proxy/cases.txt`:
+  `Trailer` on a request with a `Content-Length`, `Content-Length: 0004`,
+  a repeated header, a header name in odd case, folded and spaced
+  values, chunked bodies with extensions and trailers, `Expect`,
+  pipelining, an upgrade) sent to Tomcat directly and through the proxy
+  to Tomcat, recorded on Boot 3.5, 4.0 and 4.2 (`fixtures/boot-*/proxy.json`),
+  and compares what the service received byte for byte.
+- `TestHonouredPropertiesHaveEffect`, `TestHarmlessPropertiesChangeNothing`,
+  `TestEveryBindablePropertyIsClassified` and the others in
+  [properties_test.go](properties_test.go): see "Configuration
+  properties".
+- `TestSessionCookieExpires`, `TestSessionExpiry`, `TestSessionRefusals`,
+  `TestErrorTimestampFollowsTheBootLine` ([session_test.go](session_test.go)).
+- `TestFilterWrappers`, `TestFilterRegistration`
+  ([webjava/wrap_test.go](webjava/wrap_test.go)): the filter hook.
+- `TestConvertersAreChecked` ([model_test.go](model_test.go)): the
+  message converters of the application are those this pack models.
 - `TestModelNamesRealMembers`, `TestModelProbe`: the model files name
   real members (281 entries, by reflection on Spring 6.2.19 and 7.0.3),
   and a probe class that uses every member with a Go template
@@ -99,6 +147,39 @@ order). On Boot 4 the text of Jackson's own messages is masked
 GOWORK=off go vet ./rt/web/... ./rt/json/... &&
 GOWORK=off go test ./rt/web/... ./rt/json/...
 ```
+
+## Differential generator
+
+[internal/gen](internal/gen/main.go) draws requests over the mappings the
+witness reports (the profile's `witness-mvc.json`): a path filled in from a
+mapping's pattern, a method (the mapping's, a method it does not map, an
+odd one), query parameters (those a `params` condition tests, repeated
+names, an empty name, a bad percent escape), `Accept` (the mapping's
+`produces`, lists, wildcards, quality values, XML), `Content-Type` (the
+mapping's `consumes`, others, with and without a charset), the headers a
+`headers` condition tests, and a body. The
+lists are committed under `testdata/requests` and recorded like any
+other:
+
+| List | Seed | Requests | Profile |
+|---|---|---|---|
+| `gen-default.txt` | 20261211 | 4,000 | `gen` |
+| `gen-xml.txt` | 20261212 | 2,000 | `genxml` (an XML mapping beside the others) |
+| `gen-default-seed7.txt` | 7 | 3,000 | `gen2` |
+| `gen-xml-seed8.txt` | 8 | 1,500 | `gen2xml` |
+| `gen-default-seed99.txt` | 99 | 3,000 | `gen3` |
+| `gen-xml-seed100.txt` | 100 | 1,500 | `gen3xml` |
+
+15,000 requests, each recorded on Boot 3.5 and 4.0, compared on status,
+every header and the body: **0 differences**. The first two seeds
+drove the repairs below; the others were drawn after them, unseen, and
+found and drove more (a repeated `params` condition on a non-matching
+method, the charset of `produces`, `Accept-Query` on a Boot 4.2 `OPTIONS`,
+a semicolon in a direct-lookup path, what `ETag` and `Last-Modified`
+do on a 406). The one shape left out of the lists is the Boot 4 `HEAD`
+with a bad percent escape ("Declared residue"). Regenerate with
+`go run ./internal/gen -dump testdata/fixtures/boot-3.5/default/witness-mvc.json -profile P -seed N -count N -out testdata/requests/<name>.txt`
+(see its header), then record the profile.
 
 ## Re-recording
 
@@ -183,9 +264,16 @@ go run ./internal/genconfig -extract <lib> -line 3.5 && go run ./internal/gencon
   properties, the whitelabel page, `/error` requested directly.
 - **CORS.** `@CrossOrigin` as the witness resolved it: simple requests,
   preflight, rejection.
-- **The container.** A context path; sessions and `JSESSIONID`;
-  `sendError` followed by the error dispatch through the filters;
-  redirects made absolute; what Tomcat refuses before Spring sees it
+- **The container.** A context path; sessions and the session cookie
+  (name, `Domain`, `Path` (the context path by default), `Secure`,
+  `HttpOnly`, `Max-Age` and `Expires` in the order Tomcat 10.1 or 11
+  writes them, `Partitioned` where Tomcat writes it, `SameSite` refused),
+  the session's idle expiry (`server.servlet.session.timeout`);
+  `sendError` followed by the error dispatch through the filters (the
+  dispatch's `getMethod` is `GET` on Tomcat 11, the request's own on 10.1);
+  `sendRedirect` as Tomcat's `Response.toAbsolute` makes it, relative on
+  Boot 4.2 or under `use-relative-redirects=true` (HTTP/1.0 requests stay
+  absolute), a target that climbs out of the context answered 404; what Tomcat refuses before Spring sees it
   (TRACE, `CONNECT`, an encoded slash, backslash or NUL, a fragment, an
   escape that is not UTF-8, a path outside the context), with its error
   page; the limit on the request line and headers (8192 bytes in all,
@@ -195,22 +283,31 @@ go run ./internal/genconfig -extract <lib> -line 3.5 && go run ./internal/gencon
   response body fails half way (the partial JSON, closed, is a 200 once
   more than its 8192-byte buffer has been written).
 - **Proxying.** With an upstream configured, every request the Go side
-  has no converted handler for goes to the Java service as the client
-  sent it, and the service's answer comes back as it wrote it
-  ([proxy.go](proxy.go)): the request line and target byte for byte,
-  `Host`, every header with its values (nothing is added: no
-  `Accept-Encoding`, no `User-Agent`, no `X-Forwarded-For`;
-  `Proxy-Authorization`, `Connection`, `Keep-Alive`, `TE`, `Trailer`,
-  `Upgrade` and `Expect` are forwarded), the body framed as the client
-  framed it (`Content-Length`, or chunked with its trailers), `Expect:
-  100-continue` held until the service answers, an upgrade as a tunnel.
-  The response is the service's own bytes: its status line with its
-  reason phrase (Tomcat sends none: `HTTP/1.1 200 `), its headers
-  without a `Date` or `Content-Type` it did not send, the body whole
-  (compressed or not, chunked with its trailers, close-delimited), a
-  `101` as a tunnel. `TestProxyForwardsWhatTheClientSent`,
-  `TestProxyUpgrade` and `TestProxyDeclaredResidue` use a raw upstream
-  that records the bytes it receives.
+  has no converted handler for goes to the Java service **as the client
+  sent it**, and the service's answer comes back as it wrote it
+  ([proxy.go](proxy.go), [rawconn.go](rawconn.go)). Go's HTTP server
+  parses a request before any handler sees it (it canonicalises header
+  names, loses their order, merges repeated headers, trims values,
+  rewrites `Content-Length`, moves `Transfer-Encoding` and `Trailer` out
+  of the header map), so a proxy built on the parsed request forwards
+  something else. `web.Listen(ln)` wraps the listener: it reads the
+  byte stream beside the server, finds each request head, frames the
+  body that follows (`Content-Length`, or chunks and trailers) and keeps
+  the head. A proxied request takes the connection over, forwards the
+  head byte for byte and the body as it was framed (nothing is added: no
+  `Accept-Encoding`, no `User-Agent`, no `X-Forwarded-For`; `Expect:
+  100-continue` is held until the service answers), and relays the
+  service's own bytes (its status line, its reason phrase or none, its
+  headers, the body whole, whether chunked, compressed or close-delimited;
+  a `101` as a tunnel in both directions). One connection to the service
+  is kept per client connection; requests pipelined behind a proxied one
+  are served afterwards. **The server must be started on the wrapped
+  listener** (`srv.Serve(web.Listen(ln))`); on any other connection a
+  request that would be proxied is refused with `501` and
+  `X-Jago-Not-Converted: the proxy`, never rebuilt from what Go parsed.
+  A request the scanner and the server frame differently (a desync) is
+  refused by name too. What the proxy cannot carry is declared in
+  "Declared residue".
 - **Configuration is default-deny** ([properties.go](properties.go)):
   every property the Boot jars bind under `server.*`, `spring.mvc.*`,
   `spring.web.*`, `spring.servlet.*`, `spring.http.*`,
@@ -235,6 +332,11 @@ Each is selected by `Config.Boot` and held to the `boot-4.0` fixtures.
 | TRACE | 405, empty | 405 with Boot's error body |
 | `ErrorResponseException` message | `type='about:blank'` | `type='null'` |
 | Trailing slash | not matched | not matched (same) |
+| Session cookie, `Max-Age` and `Expires` | `Max-Age` first | `Expires` first |
+| `Partitioned` (`server.servlet.session.cookie.partitioned`) | written | not written on 4.0 (written again on 4.1 and 4.2) |
+| `OPTIONS` on a mapped path | `Allow` | 4.2 adds `Accept-Query` and `QUERY` to `Allow` |
+| `sendRedirect` | absolute | 4.2: relative (as `use-relative-redirects=true` is on) |
+| `getMethod` on the error dispatch | the request's | `GET` |
 
 ## What fails loudly
 
@@ -259,7 +361,17 @@ answers 501 with `X-Jago-Not-Converted` (without one):
   `ResponseBodyEmitter`, `StreamingResponseBody`, reactive types (the
   `async` profile);
 - **XML**: a converted mapping that produces or consumes `application/xml`,
-  `text/xml` or `+xml` (`App.Register`);
+  `text/xml` or `+xml` (`App.Register`). The refusal is of the operation,
+  not of the route: the mapping stays registered with no handler (it
+  stays on Java), so what Spring's content negotiation does with it (a
+  406 for an `Accept` only XML satisfies, a sibling route chosen or
+  rejected by the media types, the `Vary` and `Allow` it contributes)
+  is the same as with it in place (`xmlroute`, and 5,000 generated
+  requests in `gen*xml`). An application whose message converters are not those this
+  pack models (`MessageConverters` in the dump; `TestConvertersAreChecked`)
+  is refused at startup naming the converter: Spring's negotiation takes
+  its media types from the converter list, and an XML or a custom
+  converter changes every route's answer;
 - a `java.time` parameter without `@DateTimeFormat` (Spring parses it in
   a locale's short style), `@DateTimeFormat` by style, and conversion to
   a type not listed above;
@@ -280,7 +392,16 @@ answers 501 with `X-Jago-Not-Converted` (without one):
   in a message template;
 - `@CrossOrigin(originPatterns)`, a headers condition this package
   cannot express, an upstream with a path prefix;
-- Boot lines other than 3.x and 4.x;
+- Boot lines other than 3.x and 4.x; 4.1 and 4.2 are recorded for the
+  container profiles only (Evidence), and `rt/json` has no Jackson 3.1;
+- a **servlet filter** that wraps the request or the response and then
+  reads a part of the wrapper no recording covers (`getRequestURI`, the
+  context path, the servlet path, the query string, `getParameter`), or
+  changes the method or headers so that the mapping would differ in a way
+  this pack cannot represent: refused by name (`501`,
+  `X-Jago-Not-Converted`, naming the wrapper method); a filter
+  registration whose dispatcher types, order or URL patterns the hook
+  cannot honour fails at registration (`webjava.Registration`);
 - **configuration**: every property under a prefix the packs own that is
   neither honoured nor on the harmless list, set to anything but Spring's
   default ("Configuration properties", below);
@@ -315,7 +436,7 @@ is absent from every model file).
 | locale resolution | R: `spring.web.locale`; blockers `LocaleResolver`, `LocaleChangeInterceptor` |
 | multipart | R: a parameter without a binding annotation, and a multipart request; blockers `MultipartFile`, `MultipartResolver` |
 | MVC's own configuration classes, exception resolver beans, content negotiation and path matching configurers | blocker: no model entry |
-| compression, other character encodings, TLS, HTTP/2, `server.servlet.session.*`, the other Tomcat settings that change an answer | R: refused properties |
+| compression, other character encodings, TLS, HTTP/2, `server.servlet.session.cookie.same-site`, `server.servlet.session.persistent` and the other session settings not honoured, `server.tomcat.connection-timeout`, `keep-alive-timeout` and `max-keep-alive-requests`, `server.forward-headers-strategy=native`, the other Tomcat settings that change an answer | R: refused properties |
 
 ### Declared residue
 
@@ -333,17 +454,67 @@ Verified by hand or pinned by a test, not matched by the oracle:
   The header-size limit is measured from what Go parsed: a header
   written with unusual whitespace around its value (which Go trims), or
   folded, can differ from Tomcat's count by those bytes.
-- The proxy forwards what Go's server parsed: header names arrive in
-  canonical form (`te` is `Te`), their order is alphabetical by name
-  (repeated values keep their order), and a `POST` with neither a
-  `Content-Length` nor a body reaches the service as it came, without
-  one. `TestProxyDeclaredResidue` captures these.
+- **The proxy carries every request the Go server hands to a handler
+  as the client sent it** (`TestProxyAgainstTomcat` compares the bytes
+  the service receives, with and without the proxy). What it does not
+  carry is what Go's HTTP server answers itself, before any handler runs:
+  `OPTIONS *`, a request with no `Host` or two, a `Content-Length` Go
+  rejects (`Content-Length: 0004` is parsed and carried; a sign or two
+  values that differ are Go's 400), a `Transfer-Encoding`
+  other than `chunked` (Go answers 501), an unknown `Expect`, a header name
+  Go does not accept, a request line or headers over its own limits.
+  Each is pinned in `goAnswers` (`proxy_tomcat_test.go`) with Tomcat's
+  recorded answer beside it. The proxy does not terminate TLS and does not
+  speak HTTP/2 (`server.ssl.*` and `server.http2.*` are refused); a
+  request that did not arrive through `web.Listen` is refused.
+- A `HEAD` request with a malformed percent escape in its path on Boot 4
+  is answered 400 here and 409 by Tomcat 11 (found by the request
+  generator, which leaves that one shape out).
+- The session's idle expiry is **sourced** (Tomcat's
+  `StandardSession.isValid`: the session is gone once
+  `now - lastAccessed >= maxInactiveInterval`), not recorded: a recording
+  would have to wait out the interval. `TestSessionExpiry` runs it with a
+  clock. The recordings cover the interval itself (`getMaxInactiveInterval`)
+  and the cookie.
 - Tomcat 11's exception for a form body past 2MB is not named by the
   recordings (only the 413); the class used here is a stand-in
   (`org.apache.tomcat.util.http.PostTooLargeException`).
 - The identity hash in `Failed to convert … value: '[Ljava.lang.String;@…'`.
 
 ### Configuration properties
+
+A property is classified from **Boot's own metadata** of each line, never
+from a hand list of names: the order is (1) `stillRead`, the few
+properties whose deprecation level is `error` but which Boot's code still
+reads by name (`spring.mvc.converters.preferred-json-mapper`); (2) a
+property whose deprecation level is `error` is **harmless** (Boot's binder
+ignores it); (3) the first rule of [properties.go](properties.go) that
+matches (a rule for a name also covers `name.` and its map entries);
+(4) a bindable property no rule names is **refused as unclassified**
+(`TestEveryBindablePropertyIsClassified`), and one the line's Boot never
+bound is ignored. 320 properties on Boot 3.5 are classed 31 honoured, 130
+harmless, 159 refused; 280 on Boot 4.0 are 29, 130, 121.
+
+Each class has its evidence:
+
+- **honoured**: a recorder profile that sets the property alone
+  (`hp-*`, `session-*`, `jp-*`) over a baseline profile, and
+  `TestHonouredPropertiesHaveEffect` fails unless the recorded exchanges
+  (or, for `spring.jackson.*`, the witness mapper or the JSON cases)
+  **differ** from the baseline's: a property that moves nothing is not
+  honoured;
+- **harmless**: a one-line reason, and a falsification recording: the
+  profile `harmless-3` / `harmless-4` sets every harmless property of the
+  line at once (the file is generated from the table:
+  `TestHarmlessProfileIsGenerated`), and
+  `TestHarmlessPropertiesChangeNothing` replays it against the `default`
+  fixtures, identical in every exchange it does not skip (708 on each
+  line, the other 2 belong to operations left on Java). The first
+  falsification found two silent acceptances, now refused:
+  `spring.mvc.converters.preferred-json-mapper` and `spring.mvc.format.*`
+  where a refused operation made them matter;
+- **refused**: set to anything but Spring's default, startup fails
+  naming it (`TestRefusedPropertiesAreRefusedByName`).
 
 `ConfigFromProperties` (or `ConfigFromSource`, for a source that can list
 its keys, which also sees an entry of a map such as
@@ -360,6 +531,8 @@ in one set:
 
 - **honoured**, with a recorder profile that sets it
   (`TestHonouredPropertiesHaveRecordings`): `server.servlet.context-path`,
+  `server.servlet.session.timeout` and `cookie.{name,domain,path,secure,http-only,max-age}`,
+  `cookie.partitioned` (Boot 3; harmless on Boot 4), `server.tomcat.use-relative-redirects`,
   `spring.mvc.problemdetails.enabled`, the error properties
   (`server.error.*` on Boot 3, `spring.web.error.*` on Boot 4:
   `include-message`, `include-binding-errors`, `include-exception`,
@@ -384,7 +557,13 @@ in one set:
   Boot 4 (`latin`: the charset of responses and of form decoding),
   `server.error.whitelabel.enabled=false` (`whitelabel`),
   `server.tomcat.max-http-form-post-size`, `max-swallow-size`,
-  `server.servlet.session.*`, `spring.web.locale`,
+  `server.tomcat.connection-timeout`, `keep-alive-timeout`,
+  `max-keep-alive-requests` (they change when the server closes a
+  connection), `server.servlet.session.cookie.same-site` and
+  `persistent`, `spring.jackson.datatype.json-node`,
+  `spring.jackson.json.read` and `json.write` (Boot 4), Boot 4's
+  `spring.jackson.constructor-detector` and
+  `find-and-add-modules`, `spring.web.locale`,
   `spring.mvc.hiddenmethod.filter.enabled`,
   `spring.mvc.contentnegotiation.*`, `server.error.include-stacktrace`.
 
@@ -410,7 +589,15 @@ cfg.Filter = webjava.Hook(securityProxy, appFilters...) // servlet filters, in B
 cfg.Advice = []*web.Advice{...}                         // below
 cfg.ResponseStatus = func(ex any) (int, string, bool)   // @ResponseStatus of exception classes
 app, err := web.New(cfg)
+srv := &http.Server{Handler: app}
+srv.Serve(web.Listen(ln))                               // not ListenAndServe: the proxy needs the request bytes (Proxying)
 ```
+
+`web.Listen` is required only when `cfg.Upstream` is set; without it a
+request that would be proxied is answered `501` (`X-Jago-Not-Converted:
+the proxy`). The harness that starts the generated application is the
+generator's to change: a server started with `srv.ListenAndServe()` or
+with `Serve` on the bare listener refuses every proxied request.
 
 **Every** handler mapping the witness reports is registered, converted
 or not, because the mapping Spring chooses depends on all of them. One
@@ -538,7 +725,23 @@ that the pilot's shapes, which carry none, behave as recorded).
 side answers, on the request dispatch and again on the error dispatch
 (dispatcher type `ERROR`, with the `jakarta.servlet.error.*`
 attributes), and the dispatcher is handed the request and response the
-last filter passed on. `webjava.Hook` adapts filters written against
+last filter passed on: a filter that wraps the request or the response
+(`HttpServletRequestWrapper`, `HttpServletResponseWrapper`) is seen by
+the controller and by the error dispatch. The wrapper's `getMethod` and
+headers decide the mapping (the lookup is run again on them); status,
+headers and content type written through the wrapper are the response's;
+what Boot's error controller reads from the request is read through the
+wrapper (`wrap` profile, all four lines). A part of a wrapper that no
+recording covers is refused by name.
+
+The filter's registration is honoured or refused: `webjava.Registration`
+carries the dispatcher types, the order and the URL patterns of a
+`FilterRegistrationBean` or `@WebFilter` (`webjava.RegistrationOf`,
+`webjava.Registered`); `webjava.Hook` runs a filter only for the
+dispatches and the paths its registration names (the `wrap` profile
+registers one for `/wrap/*` only, so a request outside it is not
+wrapped), and a registration the pack cannot express is an error at
+startup. `webjava.Hook` adapts filters written against
 rt/security's servlet interfaces.
 
 `*web.ServletRequest`, `*web.ServletResponse` and `*web.Session` carry
@@ -616,7 +819,9 @@ application's environment, not the dumps.
 | `testdata/requests/`, `testdata/witness.txt` | the committed inputs |
 | `testdata/httpstatus`, `testdata/pathvars`, `testdata/configmeta` | what each Boot line's Spring and jars say: `HttpStatus`, path variable names, bindable properties (generators `internal/genstatus`, `internal/genconfig`) |
 | `properties.go`, `properties_table.go` | the default-deny configuration rules and the generated table of bindable properties |
-| `proxy.go` | the reverse proxy to the Java service |
+| `proxy.go`, `rawconn.go` | the reverse proxy to the Java service, and the listener that keeps the bytes of each request head (`web.Listen`) |
+| `session.go`, `wrapped.go` | the session cookie, expiry and redirects; a filter's wrapped request and response |
+| `internal/gen` | the request generator (below) |
 | `testdata/fixtures/boot-<line>/<profile>/` | what real Spring answered, and the dumps |
 | `testdata/modelprobe/` | the Java probe of the model files |
 | [DECISIONS.md](DECISIONS.md) | the judgement calls |

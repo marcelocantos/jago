@@ -297,6 +297,8 @@ sends none). The proxy dials the service, writes the request head and
 body as the client framed them, and relays the response bytes. **Cost.**
 One connection per proxied request, no pooling. **Residue.** Names in
 canonical form and sorted, because Go's server parsed the request first.
+*Superseded in part by W31: the request is now forwarded as it arrived,
+and one upstream connection is kept per client connection.*
 
 ## W27. What Tomcat has committed is emulated for a failed JSON write
 
@@ -334,3 +336,103 @@ handler is answered 501 with `X-Jago-Not-Converted` (or proxied):
 Spring's multipart resolver turns the parts into request parameters
 before the handler runs, which this pack does not do. **Measured**
 (`container` profile): the parts bind as parameters.
+
+## W31. The proxy forwards the bytes the client sent, from a wrapped listener
+
+**Question.** The second review: a proxy built on the parsed request cannot
+forward `Trailer` on a request with a `Content-Length`, `Content-Length:
+0004`, a header's case or order, a folded value, a pipelined request.
+**Choice.** `web.Listen(ln)` wraps the accepted connections in a reader
+that finds each request head and frames the body after it (with
+`http.ReadRequest`, the parser the server uses, on the head); a proxied
+request hijacks the connection, forwards the head and body bytes, relays
+the service's bytes and serves what was pipelined behind it through
+`Server.Serve` on the rest (`rawconn.go`, `proxy.go`). **Alternatives.**
+Stay on the parsed request and declare every normalisation residue (the
+first repair's choice); a TCP proxy in front of Go's server (it would
+also catch what Go answers itself, but is a process the generated
+application does not otherwise have). **Why.** The brief's contract is
+bytes forwarded or a named refusal, held by a recording of the same raw
+requests sent to Tomcat directly and through the proxy
+(`TestProxyAgainstTomcat`, `testdata/proxy`). **Cost.** The server must be
+started on `web.Listen(ln)`; without it a proxied request is a named 501.
+**The generator's harness has to change** (`srv.Serve(web.Listen(ln))`):
+it is not in this pack's paths. **Residue.** What Go answers before a
+handler (`OPTIONS *`, no or two `Host`, a bad `Content-Length`, a
+`Transfer-Encoding` that is not `chunked`, an unknown `Expect`, a bad
+header name) is pinned beside Tomcat's answer; no TLS, no HTTP/2.
+
+## W32. A refused XML mapping stays registered
+
+**Question.** `Register` used to leave an XML mapping out, so a route it
+shadowed (or a 406 it caused) changed for its siblings. **Choice.** The
+mapping is registered with a nil handler like any operation left on Java,
+and the application's message converters are checked
+(`MessageConverters` in the dump): those this pack models are accepted,
+any other (XML, a custom converter) refuses startup, naming it. **Why.**
+Spring's negotiation takes the producible types from the converters, and
+a mapping's own `produces` takes part in selecting a route whether or not
+the operation is converted. **Measured.** `xmlroute` (all four lines) and
+5,000 generated requests with an XML mapping (`gen*xml`).
+**Alternative.** Reproduce XML: a converter this pack does not have.
+
+## W33. A property is classified from Boot's metadata, and each class has a recording
+
+**Choice.** The class of every `server.*`, `spring.mvc.*`, `spring.web.*`,
+`spring.servlet.*` and `spring.jackson.*` property is decided from the
+line's `spring-configuration-metadata.json` (its deprecation level
+included) and the rules in `properties.go`; none by a list of names kept
+by hand. Honoured: the recorded profile that sets it alone must **differ**
+from its baseline. Harmless: a reason, and `harmless-3` / `harmless-4` (all
+of them set, generated from the table) must replay identical to `default`.
+Refused: the start fails naming it. **Why.** The first review found the
+table accepting names that did nothing; "this changes nothing" is a claim
+a recording can falsify. **Found by the falsification.** Two properties
+that do change what Spring does: `spring.mvc.converters.preferred-json-mapper`
+(Boot's condition still reads it, though its deprecation level is `error`)
+and `spring.mvc.format.*` on the operations that are refused. Three Tomcat
+settings that decide when a connection closes
+(`connection-timeout`, `keep-alive-timeout`, `max-keep-alive-requests`)
+are refused rather than called harmless: they decide when the server
+closes a connection, which this pack does not reproduce.
+
+## W34. The session cookie and redirects follow Tomcat's own code, per line
+
+**Choice.** `session.go` writes the cookie as Tomcat 10.1 (`Max-Age`, then
+`Expires`) or Tomcat 11 (`Expires`, then `Max-Age`) writes it, with the
+attributes `server.servlet.session.cookie.*` sets; `Partitioned` where the
+line writes it (3.5, 4.1 and 4.2, not 4.0). `sendRedirect` is
+`Response.toAbsolute` plus `normalize` (a target that climbs out of the
+context is a 404); Boot 4.2 and `use-relative-redirects=true` leave it
+relative, an HTTP/1.0 request stays absolute. **Measured:** `session-*`
+profiles on four lines. `SameSite` and the native forwarded-header strategy
+stay refused (not implemented, not recorded). **Sourced, not recorded:** the
+idle expiry (`StandardSession.isValid`), run with a clock.
+
+## W35. The error body's timestamp is an instant on Boot 4, the filter's wrappers reach the dispatcher
+
+**Choices.** (1) Boot 4's error timestamp is written by Jackson 3 as an
+instant (`…Z`), Boot 3's as Jackson 2 writes a `Date` (`…+00:00`)
+(`TestErrorTimestampFollowsTheBootLine`). (2) The request and response the
+last filter passed on, wrappers included, are what the controller and the
+error dispatch receive (`Ctx.in`/`out`); the mapping is looked up again
+from the wrapper's method and headers, and a wrapper read no recording
+covers (`getRequestURI`, context and servlet path, query string,
+`getParameter`) is refused by name. The error dispatch's `getMethod` is
+`GET` on Tomcat 11. (3) `webjava.Registration` holds the dispatcher types,
+order and URL patterns of a filter, and the hook honours them or fails at
+startup. **Measured:** `wrap` on all four lines, `TestFilterWrappers`,
+`TestFilterRegistration`. **Why refuse the unrecorded reads.** A wrapper
+can return anything from them; answering with the original request's
+value would be a guess.
+
+## W36. The request generator is a regression net, with held-out seeds
+
+**Choice.** `internal/gen` draws requests over the witness's mappings from
+a seed; six lists (15,000 requests) are committed and recorded on 3.5 and
+4.0. The first two seeds drove repairs; four more were drawn after them
+and found more; all six replay with 0 differences. **Why.** The first
+review's hand-written lists missed the interactions (a `params` condition
+beside a method mismatch, `produces` parameters, a semicolon in a path).
+**Residue.** The Boot 4 `HEAD` request with a malformed percent escape
+(409 recorded, 400 produced) is left out of the lists.

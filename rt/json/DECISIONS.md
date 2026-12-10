@@ -37,3 +37,31 @@ output the closing text assumes at least one entry in each open object.
 does); a map or collection holding itself, or two beans that refer to
 each other, recurse until the nesting limit. **Why.** Measured: the
 recordings show both, with the messages. **Reversal.** None.
+
+## J4. A write failure carries Jackson's reference chain
+
+**Choice.** `WriteError` records the exception class, Jackson's original
+message, the partial text and the path (`Path []Ref`), prepended by each
+bean property, list index and map entry the failure passes through
+(`through`), and `JacksonMessage()` appends `(through reference chain:
+...)` as Jackson's `JsonMappingException.getMessage` does. **Why.** The
+second review: the first repair kept class and root message only, and
+Spring puts the whole text into the response (`Could not write JSON: …`,
+and the 500 body of a definition error). **Measured:** `graphs` on both
+lines, cycles of every shape, 1000 on Jackson 2 and 500 on Jackson 3
+with the full chain.
+
+## J5. What the witness cannot tell, the pack refuses
+
+**Choice.** Two inputs are refused by name rather than answered:
+a byte that is not UTF-8 inside a member name (`ErrInvalidMemberName`) and,
+on Jackson 2, a creator property repeated after the bean is built
+(`ErrCreatorFallback`). **Why.** The generator found both. In the first,
+Jackson counts the location of what follows from the symbol table, not the
+bytes; in the second the answer depends on a field the witness does not
+record (a private final field is a mutator, a record's is not), and the
+recorded Jackson 2 answers differ between a class and a record.
+**Alternative.** Record the fallback mutator in the witness (it needs the
+dump of every profile re-recorded), which would let the pack answer. Jackson
+3 has no fallback and the error is implemented.
+

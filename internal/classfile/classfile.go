@@ -324,6 +324,13 @@ func Parse(data []byte) (*Class, error) {
 	if r.err != nil {
 		return nil, r.err
 	}
+	// The BootstrapMethods attribute follows the methods in a class
+	// file, so a method's digest is finished only now.
+	for _, m := range c.Methods {
+		if m.Code != nil {
+			m.Code.digestBootstraps(c)
+		}
+	}
 	return c, nil
 }
 

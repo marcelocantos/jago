@@ -195,12 +195,10 @@ func (c *Class) code(r *reader) *Code {
 		case op == 0xb9:
 			fmt.Fprintf(h, "%02x %s\n", op, c.memberRef(u2(operand)))
 		case op == 0xba:
+			// The bootstrap method and its arguments are added by
+			// digestBootstraps once the class's table is parsed.
 			d, _ := c.constant(u2(operand)).(Dynamic)
-			fmt.Fprintf(h, "%02x %s %s", op, d.Name, d.Descriptor)
-			if d.Bootstrap < len(c.Bootstrap) {
-				fmt.Fprintf(h, " %#v", c.Bootstrap[d.Bootstrap])
-			}
-			h.Write([]byte{'\n'})
+			fmt.Fprintf(h, "%02x %s %s\n", op, d.Name, d.Descriptor)
 		case op == 0xc5:
 			fmt.Fprintf(h, "%02x %s %d\n", op, c.className(u2(operand)), operand[2])
 		default:
@@ -561,4 +559,60 @@ func DescriptorClasses(desc string) []string {
 		i = j - 1
 	}
 	return out
+}
+
+// digestBootstraps folds into the digest the bootstrap method and
+// arguments of every invokedynamic and dynamic constant the code
+// uses, following dynamic constants among the arguments to any depth.
+// A string concatenation's recipe and constants, a lambda's target
+// and a dynamic constant's inputs live there, not in the instruction,
+// so without this an edit to them would leave the digest unchanged.
+func (code *Code) digestBootstraps(c *Class) {
+	h := sha256.New()
+	h.Write(code.Digest[:])
+	used := false
+	var render func(d Dynamic, seen map[int]bool)
+	render = func(d Dynamic, seen map[int]bool) {
+		if d.Bootstrap < 0 || d.Bootstrap >= len(c.Bootstrap) {
+			fmt.Fprintf(h, "bootstrap %d missing\n", d.Bootstrap)
+			return
+		}
+		if seen[d.Bootstrap] {
+			fmt.Fprintf(h, "bootstrap %d again\n", d.Bootstrap)
+			return
+		}
+		seen[d.Bootstrap] = true
+		bm := c.Bootstrap[d.Bootstrap]
+		fmt.Fprintf(h, "bootstrap %#v\n", bm.Handle)
+		for _, a := range bm.Args {
+			if inner, ok := a.(Dynamic); ok {
+				fmt.Fprintf(h, "arg dynamic %s %s\n", inner.Name, inner.Descriptor)
+				render(inner, seen)
+				continue
+			}
+			fmt.Fprintf(h, "arg %#v\n", a)
+		}
+		delete(seen, d.Bootstrap)
+	}
+	for i := range code.Refs {
+		r := &code.Refs[i]
+		var d *Dynamic
+		switch {
+		case r.Dynamic != nil:
+			d = r.Dynamic
+		default:
+			if k, ok := r.Const.(Dynamic); ok {
+				d = &k
+			}
+		}
+		if d == nil {
+			continue
+		}
+		used = true
+		fmt.Fprintf(h, "at %d %s %s\n", r.PC, d.Name, d.Descriptor)
+		render(*d, map[int]bool{})
+	}
+	if used {
+		copy(code.Digest[:], h.Sum(nil))
+	}
 }

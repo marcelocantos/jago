@@ -88,6 +88,7 @@ func NewAntPathRequestMatcher(method, pattern string) (RequestMatcher, error) {
 	if err := antPatternError(pattern); err != nil {
 		return nil, err
 	}
+	checkAntBound("AntPathRequestMatcher", pattern)
 	m := &antPathRequestMatcher{method: method, pattern: pattern}
 	switch {
 	case pattern == "/**" || pattern == "**":

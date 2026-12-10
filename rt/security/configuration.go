@@ -210,6 +210,13 @@ func checkEnvironment(env Env) (*FilterRegistration, error) {
 			}
 		}
 	}
+	if v, ok := env.Get("server.max-http-request-header-size"); ok {
+		// The longest path segment a request can carry: what the
+		// regex-bound refusal (S28) measures against.
+		if err := setMaxRequestLine(v); err != nil {
+			return nil, err
+		}
+	}
 	if v, ok := env.Get("spring.mvc.pathmatch.matching-strategy"); ok {
 		norm := strings.ToLower(strings.ReplaceAll(strings.TrimSpace(v), "-", "_"))
 		if norm != "path_pattern_parser" {

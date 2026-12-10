@@ -328,6 +328,8 @@ func (s *UrlBasedCorsConfigurationSource) RegisterCorsConfiguration(pattern stri
 	if err := antPatternError(pattern); err != nil {
 		panic(illegalArgument(err.Error()))
 	}
+	// The CorsFilter matches the mappings with AntPathMatcher.
+	checkAntBound("UrlBasedCorsConfigurationSource.registerCorsConfiguration", pattern)
 	for i, p := range s.patterns {
 		if p == pattern {
 			s.configs[i] = config

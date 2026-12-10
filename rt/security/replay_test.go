@@ -198,6 +198,21 @@ func TestReplay(t *testing.T) {
 					defer db.Close()
 				}
 				container, err := buildConfiguration(name, line, db)
+				if want := boundRefused[line.boot+"/"+name]; want != "" {
+					// Refused on this line's Framework (S28): the refusal
+					// must name the pattern. The recorded exchanges do not
+					// reach the bound, so they still hold the regex
+					// semantics: replayed with the bound check off (a
+					// Framework without it), and logged as such.
+					if err == nil || !strings.Contains(err.Error(), want) || !strings.Contains(err.Error(), "(S28)") {
+						t.Fatalf("expected the regex-bound refusal of %s, got %v", want, err)
+					}
+					t.Logf("refused on Spring Framework %s as expected: %v", line.framework, err)
+					unbounded := line
+					unbounded.framework = "7.0.7"
+					container, err = buildConfiguration(name, unbounded, db)
+					t.Logf("replayed with the bound check off: regex semantics only")
+				}
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -210,6 +225,13 @@ func TestReplay(t *testing.T) {
 		t.Logf("boot-%s (Spring Security %s): %d configurations, %d exchanges compared with Spring's, %d answered by the servlet container itself",
 			line.boot, line.security, count, total, containerTotal)
 	}
+}
+
+// boundRefused are the configurations refused on a line because a
+// pattern could reach Spring Framework's regex bound (S28), with the
+// pattern the refusal must name.
+var boundRefused = map[string]string{
+	"4.2/text": `"/e/ci/{id:(?i)k}"`,
 }
 
 // TestEveryFixtureIsReplayed fails when a recorded configuration has

@@ -370,6 +370,9 @@ func (ps *pathPatternParser) createElement() *pathElement {
 				ps.hasMultiSegments = true
 				return &pathElement{kind: elemCaptureSegments}
 			}
+			if java.StringIndexOf(java.StringValueOfChars(text), ":") >= 0 {
+				checkPathPatternBound(ps.source, text)
+			}
 			e, name := newCaptureElement(text)
 			ps.record(name)
 			return e
@@ -377,6 +380,7 @@ func (ps *pathPatternParser) createElement() *pathElement {
 		if ps.captureSegments {
 			ps.fail("'{*...}' can only be preceded by a path separator")
 		}
+		checkPathPatternBound(ps.source, text)
 		e, names := newRegexElement(text)
 		for _, name := range names {
 			ps.record(name)
@@ -386,6 +390,7 @@ func (ps *pathPatternParser) createElement() *pathElement {
 		if ps.pos-1 == ps.elemStart {
 			return &pathElement{kind: elemWildcard}
 		}
+		checkPathPatternBound(ps.source, text)
 		e, _ := newRegexElement(text)
 		return e
 	case ps.singleCharCount != 0:

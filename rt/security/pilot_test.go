@@ -156,7 +156,7 @@ func (e *noResourceFound) Class_() *java.Class { return noResourceFoundClass }
 
 // buildPilot wires the pilot's beans as generated code would.
 func buildPilot(db *sectest.Database, line bootLine, advice bool) (*sectest.Container, *security.DefaultSecurityFilterChain, error) {
-	if err := security.UseVersion(line.security); err != nil {
+	if err := useLine(line); err != nil {
 		return nil, nil, err
 	}
 	// The data source is configured from properties as a generated

@@ -270,9 +270,9 @@ semantics differ the pack now uses Java's. The sites and their state:
 **Residue.** The engine is rt/java's: a defect there is a defect here.
 rt/java's own `new String(bytes, UTF_8)` uses Go's run-collapsing
 replacement (reported to the orchestrator); this pack does not call it.
-Spring Framework 7.1's `MaxAttemptsCharSequence` (a guard against
-catastrophic backtracking in path regexes) is not reproduced: a
-pattern and path that exhaust it fail on Spring and are matched here.
+Spring's bound on regex work (`MaxAttemptsCharSequence`) is not
+reproduced; the shapes that could reach it are refused (S28, which
+corrects where the bound applies).
 
 **Reversal cost.** Low per site.
 
@@ -411,3 +411,54 @@ cookie's `SameSite`.
 
 **Choice.** `CookieAdder` in the servlet seam: the container renders
 the cookie. Without it the pack renders Tomcat's format for the line.
+
+---
+
+The entries below were made by the third maker (Claude Opus 5.5) on
+11 December 2026, after the second review
+(docs/reviews/rt-security-review-round2.md) rejected the pack. Same
+rules.
+
+## S28. Spring's bound on path-regex work is refused where it could be reached
+
+**Finding (sourced from the jars, by javap and by listing classes).**
+S16 placed the bound in Spring Framework 7.1. It is wider:
+`AntPathMatcher` matches each segment's regex over a
+`MaxAttemptsCharSequence` from 6.2.19 and 7.0.8 (6.2.10 to 6.2.18 and
+7.0.3 to 7.0.7 lack it), and from 7.1.0 so do PathPattern's
+`RegexPathElement` and `CaptureVariablePathElement` (7.0.10 and 6.2.19
+lack it there). The sequence counts `charAt` calls and throws
+`IllegalStateException` at the 1,000,000th; the request fails. Of the
+recorded lines, Boot 3.5.16 (Framework 6.2.19) and 4.1.2 (7.0.10) bound
+Ant matching, and 4.2.0 (7.1.0) both; 4.0.2 (7.0.3) neither.
+
+**Question.** Implement the bound, or refuse what could reach it?
+
+**Choice.** Refuse, by name, when the pattern is built. rt/java's regex
+engine backtracks differently from java.util.regex, so it cannot make
+the same `charAt` calls, and an approximate budget would deny where
+Spring admits or admit where Spring fails. A pattern segment is
+accepted only when its regex cannot reach the bound on a segment the
+container admits (`server.max-http-request-header-size`, 8 KB by
+default): literal text, `?`, constraints made of single-character
+atoms with `*`, `+` or `{n}` (n ≤ 16), at most one run that can fail (a
+trailing `*` or `{name}` never fails), and at most `1,000,000 / (2·n)
+− 3` elements. Everything else (two runs that can fail, groups,
+alternation, flags, properties, repetition ranges, lazy or possessive
+quantifiers) is refused where the Framework has the bound:
+`AntPathRequestMatcher`, `UrlBasedCorsConfigurationSource.registerCorsConfiguration`
+(the CORS filter matches mappings with `AntPathMatcher`), and PathPattern
+request matchers. `security.UseFrameworkVersion` takes the version of
+spring-core; until it is called, both matchers are taken to have the
+bound.
+
+**Evidence.** The cost bound is a reading of java.util.regex's
+backtracking; `pathdiff_test.go` measures it, counting Spring's own
+`charAt` calls on the longest admitted segments for the accepted shapes.
+
+**Consequence.** The recorded `text` configuration (a `(?i)` constraint
+and a look-ahead) is refused on Boot 4.2; its exchanges still replay
+with the bound check off, as regex semantics only.
+
+**Reversal cost.** Low per shape: widening the accepted set needs the
+measurement extended to it.

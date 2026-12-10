@@ -783,13 +783,26 @@ func (m mapEnv) Get(key string) (string, bool) {
 // version it ships.
 type bootLine struct {
 	boot, major, security string
+	// framework is the Spring Framework (spring-webmvc) the line was
+	// recorded with: whether its path matchers bound their regex work
+	// (S28). TestBootLinesMatchFixtures holds it to RECORDED.txt.
+	framework string
 }
 
 var bootLines = []bootLine{
-	{boot: "3.5", major: "3", security: "6.5.11"},
-	{boot: "4.0", major: "4", security: "7.0.2"},
-	{boot: "4.1", major: "4", security: "7.1.2"},
-	{boot: "4.2", major: "4", security: "7.2.0"},
+	{boot: "3.5", major: "3", security: "6.5.11", framework: "6.2.19"},
+	{boot: "4.0", major: "4", security: "7.0.2", framework: "7.0.3"},
+	{boot: "4.1", major: "4", security: "7.1.2", framework: "7.0.10"},
+	{boot: "4.2", major: "4", security: "7.2.0", framework: "7.1.0"},
+}
+
+// useLine selects a recorded line's Spring Security and Spring
+// Framework versions.
+func useLine(line bootLine) error {
+	if err := security.UseVersion(line.security); err != nil {
+		return err
+	}
+	return security.UseFrameworkVersion(line.framework)
 }
 
 func buildConfiguration(name string, line bootLine, db *sectest.Database) (container *sectest.Container, err error) {
@@ -798,7 +811,7 @@ func buildConfiguration(name string, line bootLine, db *sectest.Database) (conta
 }
 
 func buildChains(name string, line bootLine, db *sectest.Database) (container *sectest.Container, chains []sfc, err error) {
-	if err := security.UseVersion(line.security); err != nil {
+	if err := useLine(line); err != nil {
 		return nil, nil, err
 	}
 	c, ok := configurations[name]

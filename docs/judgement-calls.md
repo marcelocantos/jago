@@ -1466,3 +1466,71 @@ measure closure per family; and choose cohorts of whole services
 litemall and mall-admin) rather than the common head across all.
 Both are predictions about coverage, not conversions; the acceptance
 test for either is still a translated write matching a JVM recording.
+
+## J35. One more rework and review for the translator, the security pack and the web and JSON packs, then the pass ends for them
+
+**Question.** On the night of 10 December three reviews came back
+REJECT: the translator for the third time
+([reviews/translator-review-round3.md](reviews/translator-review-round3.md)),
+the security pack for the second
+([reviews/rt-security-review-round2.md](reviews/rt-security-review-round2.md))
+and the web and JSON packs for the second
+([reviews/rt-web-review-round2.md](reviews/rt-web-review-round2.md)).
+The brief says not to stop while buildable work remains. It does not
+say when a piece that keeps being rejected on new, narrower findings
+is finished for this pass.
+
+**Choice.** Each of the three gets one more rework (translator and
+security by Claude Opus 5.5 delegates, web and JSON by a Claude
+Sonnet 5.5 delegate) and one more independent review on another
+vendor's model. Whatever those reviews say, the pass then ends for
+these pieces and the final report gives their state. The same bound
+applies to the JDBC pack (third review after the rework now running),
+the oracle (third review) and the build pipeline (second review).
+
+**Why one more and not none.** The findings narrowed each round, which
+is what convergence looks like. The translator went from 8 silent
+mismatches and a build failure in 68 held-out programs, through a
+round whose nine mismatches now all match, to a table of six
+mechanisms; the security pack from two cases where Go admitted what
+Spring denies to none in 1,785 exchanges, with a model gap and
+attribute differences left; the web and JSON packs from seven broad
+defects to four narrow ones. Every finding now has a reproducing
+program recorded from the JVM, which is the cheapest kind of work to
+delegate.
+
+**Why not until accepted.** No reviewer has yet returned "nothing
+found" on a surface the size of the JDK or of Spring MVC, and a
+reviewer told to break a piece will keep finding something. Each
+cycle costs four to six hours on this machine under its present load.
+"Good enough to accept" needs a definition that is the owner's to
+give, the same question as J32 for the sweep: an accepted list of
+named limits, or a rate on fresh adversarial programs, rather than
+the absence of findings.
+
+**Rulings given to the makers for this round**, which are mine and
+open to reversal:
+
+- Evidence for a library member is at the level of the operation: a
+  generator operation or a case that calls the member and would fail
+  if its result, exception or callback effect were wrong. A member
+  credited only because a case passed through it loses the credit
+  (the translator reviewer's judgement, adopted).
+- `java.util.regex` and `java.net.URI` get differential generators or
+  leave the model. For regex this may mean refusing pattern features
+  by name, since Go's own engine is not a backtracking one.
+- The proxy forwards bytes as received or refuses the request by
+  name; it never normalises. If Go's HTTP library cannot do that, the
+  pack writes to the connection itself.
+- A named refusal must not change the answer of a route that does not
+  use the refused thing (the XML converter case).
+- Configuration properties are classified from Spring Boot's own
+  metadata files on each line, not from a hand list.
+- Completeness of a claimed configurer is checked from the real
+  class's public members, each modelled or refused by name, not from
+  the model's own entries.
+- The security pack adds no mechanism for sharing sessions with the
+  Java service; that stays the owner's question (J28).
+
+**Reversal cost.** None beyond the delegates' time; each rework is a
+series of ordinary commits.

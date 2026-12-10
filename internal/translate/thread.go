@@ -167,7 +167,7 @@ func (tr *translator) threads() {
 			}
 			roots := []*frontend.Node{m.tree.Child("body")}
 			if m.isCtor {
-				if call, _ := ctorCallOf(m.tree.Child("body")); call == nil || call.Child("methodSelect").Str("name") != "this" {
+				if _, call, _ := ctorParts(m.tree.Child("body")); call == nil || call.Child("methodSelect").Str("name") != "this" {
 					roots = append(roots, c.inits...)
 				}
 			}

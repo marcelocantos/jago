@@ -1,0 +1,13 @@
+Derived(int): [prologue: doubled=10, Base(derived-10), Derived.describe value=10 label=null counter=0, Derived initialiser block, label=init, body: value=10 label=init]
+Derived(String): [prologue: doubled=42, Base(derived-42), Derived.describe value=42 label=null counter=0, Derived initialiser block, label=init, body: value=42 label=init, Derived(String) body]
+Derived(): [computeDefault, prologue: doubled=14, Base(derived-14), Derived.describe value=14 label=null counter=0, Derived initialiser block, label=init, body: value=14 label=init, Derived() body]
+rejected: negative: -1
+after rejection: []
+rejected: For input string: "x1"
+after bad string: []
+ABC01? NULL01?
+Checked: [Base(ABC01?), Base.describe, Base(NULL01?), Base.describe]
+t4 12
+Inner: [Base(t4), Inner.describe n=12, Inner body n=12 tag=t]
+9 b
+Generic: [Base(max=9), Base.describe, Base(max=b), Base.describe]

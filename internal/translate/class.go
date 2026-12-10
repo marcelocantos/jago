@@ -630,24 +630,31 @@ func (tr *translator) implicitBody(f *fn, m *methodInfo) string {
 	return stubBody(m, "an implicit member the translator does not generate")
 }
 
-// ctorCallOf returns the explicit constructor call that starts a
-// constructor body (this(...) or super(...)), and the remaining
-// statements.
-func ctorCallOf(body *frontend.Node) (call *frontend.Node, rest []*frontend.Node) {
+// ctorParts splits a constructor body at its explicit constructor
+// call, this(...) or super(...): the statements before it (the
+// prologue of a flexible constructor body, JEP 513, Java 25), the call
+// itself (nil when the body has none) and the statements after it. The
+// call is a statement of the body's own block, never nested.
+func ctorParts(body *frontend.Node) (prologue []*frontend.Node, call *frontend.Node, rest []*frontend.Node) {
 	list := body.Children("statements")
-	if len(list) > 0 && list[0].Kind == "EXPRESSION_STATEMENT" {
-		e := list[0].Child("expression")
-		if e.Kind == "METHOD_INVOCATION" {
-			sel := e.Child("methodSelect")
-			if sel != nil && sel.Kind == "IDENTIFIER" && (sel.Str("name") == "super" || sel.Str("name") == "this") {
-				return e, list[1:]
-			}
-			if sel != nil && sel.Kind == "MEMBER_SELECT" && sel.Str("identifier") == "super" {
-				return e, list[1:]
-			}
+	for i, st := range list {
+		if st.Kind != "EXPRESSION_STATEMENT" {
+			continue
+		}
+		e := st.Child("expression")
+		if e.Kind != "METHOD_INVOCATION" {
+			continue
+		}
+		sel := e.Child("methodSelect")
+		if sel == nil {
+			continue
+		}
+		if (sel.Kind == "IDENTIFIER" && (sel.Str("name") == "super" || sel.Str("name") == "this")) ||
+			(sel.Kind == "MEMBER_SELECT" && sel.Str("identifier") == "super") {
+			return list[:i], e, list[i+1:]
 		}
 	}
-	return nil, list
+	return nil, nil, list
 }
 
 // emitCtor emits New_C and init_C for one constructor.
@@ -704,7 +711,14 @@ func (tr *translator) ctorBody(f *fn, m *methodInfo) string {
 			b.WriteString("_ = " + l.goName + "\n")
 		}
 	}
-	explicit, rest := ctorCallOf(body)
+	prologue, explicit, rest := ctorParts(body)
+	// The prologue's locals stay in scope for the rest of the body. Its
+	// statements run before the superclass constructor (or the one this
+	// delegates to): the fields it assigns hold their values when the
+	// superclass constructor calls an override, and the field
+	// initialisers of this class, which follow super(...), have not run.
+	f.pushScope()
+	b.WriteString(f.stmts(prologue))
 	delegates := false
 	if explicit != nil {
 		sel := explicit.Child("methodSelect")
@@ -730,7 +744,6 @@ func (tr *translator) ctorBody(f *fn, m *methodInfo) string {
 			b.WriteString(f.hoist(init) + "this." + fi.goName + " = " + f.exprAs(init, fi.typ) + "\n")
 		}
 	}
-	f.pushScope()
 	b.WriteString(f.stmts(rest))
 	f.popScope()
 	if c.isRecord && tr.isCanonical(m) && !assignsField(body) {

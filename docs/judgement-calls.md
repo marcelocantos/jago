@@ -261,6 +261,16 @@ call nobody has classified is still reported. It over-reports: a JDK
 member is matched by the owner named at the call, so a member
 inherited from a modelled supertype shows as open.
 
+**After round 5 (`docs/reviews/T4-review-round5.md`),** which accepted
+that an unclassified open `jdk_members` entry counts as reported and
+found four ways a call still escaped both lists: a member inherited
+from a JDK or framework type and called through a kept subclass
+(javac names the subclass as owner); a subclass of the JDK's internal
+`BuiltinClassLoader`; a method-handle constant for a primitive; and a
+`java.*` class shipped in a dependency jar hiding the real one. All
+four are fixed: inherited members are attributed to the supertype
+that declares them, and a `java.*` name is always the JDK's.
+
 **Entry points the primitives list does not classify, by name**
 (round 3 and round 4 judged these disclosed limits; each now appears
 in `jdk_members` as open unless a model entry covers it): other `java.lang.Class` methods

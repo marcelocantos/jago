@@ -303,7 +303,12 @@ func (s *sweeper) sweepRef(c *classfile.Class, r *classfile.Ref, w Where, prims 
 		case classfile.ClassConst:
 			noteType(k.Name, "constant")
 		case classfile.MethodHandle:
-			noteType(k.Ref.Owner, "code")
+			// A method handle constant is a deferred call to its
+			// target, like a method reference.
+			if p := s.primitiveFor(k.Ref, prims); p != nil {
+				rep.Primitives = append(rep.Primitives, Primitive{Where: w, Primitive: p.Owner + "." + p.Name + " (method handle constant)", Category: p.Category, Status: StatusOpen})
+			}
+			s.memberRef(k.Ref, w, members, noteType, nil)
 		case classfile.MethodType:
 			for _, t := range classfile.DescriptorClasses(k.Descriptor) {
 				noteType(t, "signature")
@@ -367,7 +372,8 @@ func (s *sweeper) primitiveFor(m classfile.MemberRef, prims map[string]*packs.Pr
 	// stands for ClassLoader too.
 	for _, o := range owners {
 		switch o {
-		case "java/net/URLClassLoader", "java/security/SecureClassLoader", "javax/management/loading/MLet", "javax/management/loading/PrivateMLet":
+		case "java/net/URLClassLoader", "java/security/SecureClassLoader", "javax/management/loading/MLet", "javax/management/loading/PrivateMLet",
+			"jdk/internal/loader/BuiltinClassLoader", "jdk/internal/loader/ClassLoaders$AppClassLoader", "jdk/internal/loader/ClassLoaders$PlatformClassLoader":
 			owners = append(owners, "java/lang/ClassLoader")
 		}
 	}
@@ -471,9 +477,40 @@ func (s *sweeper) memberRef(m classfile.MemberRef, w Where, members map[string]*
 	for _, t := range classfile.DescriptorClasses(m.Descriptor) {
 		noteType(t, "signature")
 	}
+	if s.kept[owner] {
+		// javac names the kept subclass as the owner of a member it
+		// inherits. Find where the member really lives: in kept code
+		// (nothing to report) or in the first framework or JDK
+		// supertype, which is then the owner that matters.
+		declared := false
+		real := ""
+		for _, n := range append([]string{owner}, s.supers(owner)...) {
+			if s.kept[n] {
+				c := s.app.Classes[n].Class
+				for _, list := range [][]*classfile.Member{c.Methods, c.Fields} {
+					for _, mem := range list {
+						if mem.Name == m.Name && mem.Descriptor == m.Descriptor {
+							declared = true
+						}
+					}
+				}
+				if declared {
+					break
+				}
+				continue
+			}
+			real = n
+			break
+		}
+		if declared || real == "" {
+			return
+		}
+		owner = real
+		m = classfile.MemberRef{Owner: real, Name: m.Name, Descriptor: m.Descriptor}
+	}
 	fw := s.frameworkOf(owner)
 	if fw == "" {
-		if _, onPath := s.app.Classes[owner]; onPath || !isJDK(owner) || s.kept[owner] {
+		if !s.isJDKClass(owner) {
 			return
 		}
 		// The JDK, default-denied.
@@ -747,7 +784,7 @@ func (s *sweeper) closeKept() {
 				}
 				continue
 			}
-			if e.Origin == appjar.OriginApp || s.cat.FrameworkOf(ref) != "" {
+			if e.Origin == appjar.OriginApp || s.cat.FrameworkOf(ref) != "" || strings.HasPrefix(ref, "java/") {
 				continue
 			}
 			s.kept[ref] = true
@@ -768,7 +805,7 @@ func (s *sweeper) keptNames() []string {
 // frameworkOf returns the framework of a class that kept code refers
 // to: "" for kept code and for the JDK.
 func (s *sweeper) frameworkOf(name string) string {
-	if s.kept[name] {
+	if s.kept[name] || strings.HasPrefix(name, "java/") {
 		return ""
 	}
 	if _, ok := s.app.Classes[name]; !ok {
@@ -783,6 +820,19 @@ func (s *sweeper) frameworkOf(name string) string {
 		return ""
 	}
 	return s.cat.FrameworkOf(name)
+}
+
+// isJDKClass reports whether a name is a JDK class as the JVM resolves
+// it. A java.* class is the JDK's even when a dependency jar ships a
+// class of that name: the boot loader wins.
+func (s *sweeper) isJDKClass(name string) bool {
+	if strings.HasPrefix(name, "java/") {
+		return true
+	}
+	if _, onPath := s.app.Classes[name]; onPath {
+		return false
+	}
+	return isJDK(name)
 }
 
 // supers returns every supertype of a class, transitively, in a

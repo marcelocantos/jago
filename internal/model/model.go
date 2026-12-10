@@ -188,7 +188,7 @@ func Build(app *appjar.App, units []*frontend.Unit) *Model {
 		for _, md := range e.Class.Methods {
 			meth := &Method{Class: c, Decl: md}
 			if md.Code != nil && md.Code.Err != nil {
-				m.Diagnostics = append(m.Diagnostics, Diagnostic{Severity: "error", File: classFile(e.Class), Line: methodLine(md, line), Class: name, Message: "bytecode of " + md.Name + md.Descriptor + " could not be decoded: " + md.Code.Err.Error()})
+				m.Diagnostics = append(m.Diagnostics, Diagnostic{Severity: "error", File: classFile(e.Class), Line: methodLine(md), Class: name, Message: "bytecode of " + md.Name + md.Descriptor + " could not be decoded: " + md.Code.Err.Error() + noLine(methodLine(md))})
 			}
 			switch md.Name {
 			case "<init>":
@@ -204,20 +204,20 @@ func Build(app *appjar.App, units []*frontend.Unit) *Model {
 			if meth.Tree == nil {
 				meth.Implicit = implicit(e.Class, md)
 				if c.Tree != nil && !meth.Implicit {
-					m.Diagnostics = append(m.Diagnostics, Diagnostic{Severity: "error", File: c.File, Line: methodLine(md, line), Class: name, Message: "method " + md.Name + md.Descriptor + " has no source tree, or its tree could not be matched to it unambiguously"})
+					m.Diagnostics = append(m.Diagnostics, Diagnostic{Severity: "error", File: c.File, Line: methodLine(md), Class: name, Message: "method " + md.Name + md.Descriptor + " has no source tree, or its tree could not be matched to it unambiguously" + noLine(methodLine(md))})
 				}
 			}
 			c.Methods = append(c.Methods, meth)
 		}
 		switch {
 		case units == nil || c.Tree != nil:
+		case strings.HasSuffix(name, "package-info") || name == "module-info":
+			m.Diagnostics = append(m.Diagnostics, Diagnostic{Severity: "note", File: classFile(e.Class), Line: 1, Class: name, Message: "no tree is exported for " + name[strings.LastIndexByte(name, '/')+1:] + "; its annotations are in the class file"})
 		case e.Class.Access&classfile.AccSynthetic != 0:
 			// A class the compiler made up (an enum switch map): there
 			// is no source for it to lack.
-		case strings.HasSuffix(name, "package-info") || name == "module-info":
-			m.Diagnostics = append(m.Diagnostics, Diagnostic{Severity: "note", File: classFile(e.Class), Class: name, Message: "no tree is exported for " + name[strings.LastIndexByte(name, '/')+1:] + "; its annotations are in the class file"})
 		default:
-			m.Diagnostics = append(m.Diagnostics, Diagnostic{Severity: "error", File: classFile(e.Class), Line: line, Class: name, Message: "class has no source tree: only its class file is in the model, so its method bodies cannot take the source lane"})
+			m.Diagnostics = append(m.Diagnostics, Diagnostic{Severity: "error", File: classFile(e.Class), Line: line, Class: name, Message: "class has no source tree: only its class file is in the model, so its method bodies cannot take the source lane" + noLine(line)})
 		}
 	}
 	sort.Slice(m.Diagnostics, func(i, j int) bool { return m.Diagnostics[i].String() < m.Diagnostics[j].String() })
@@ -249,11 +249,21 @@ func classLine(c *classfile.Class) int {
 	return line
 }
 
-func methodLine(m *classfile.Member, fallback int) int {
-	if m.Code != nil && m.Code.FirstLine > 0 {
+// methodLine is the first line a compiled method maps to, or 0. The
+// class's line is not a substitute: it does not contain the method.
+func methodLine(m *classfile.Member) int {
+	if m.Code != nil {
 		return m.Code.FirstLine
 	}
-	return fallback
+	return 0
+}
+
+// noLine explains a diagnostic that carries no line.
+func noLine(line int) string {
+	if line > 0 {
+		return ""
+	}
+	return " (the class file has no line numbers for it)"
 }
 
 // delegates reports whether a constructor's body starts with this(...).
@@ -501,16 +511,34 @@ func (m *Model) CrossCheck() (checked int, missing []string) {
 		// Bytecode calls of the top-level class and everything nested
 		// in it, as a multiset keyed by name and descriptor.
 		have := map[string]int{}
+		accessors := map[string][]Call{}
+		var pending []Call
 		for other, oc := range m.Classes {
 			if other != name && !strings.HasPrefix(other, name+"$") {
 				continue
 			}
+			// Before nestmates (release 8 and earlier), javac routes a
+			// call to a private member of another class in the nest
+			// through a synthetic accessor: each call of the accessor
+			// stands for one call of what it wraps.
+			accessor := map[string][]Call{}
 			for _, meth := range oc.Methods {
-				for _, call := range BytecodeCalls(meth.Decl) {
-					have[callKey(call)]++
+				d := meth.Decl
+				if d.Access&classfile.AccSynthetic != 0 && d.Access&classfile.AccStatic != 0 && strings.HasPrefix(d.Name, "access$") {
+					accessor[other+"."+d.Name+d.Descriptor] = BytecodeCalls(d)
 				}
-				// Method references compile to bootstrap arguments.
-				_ = meth
+			}
+			for k, v := range accessor {
+				accessors[k] = v
+			}
+			for _, meth := range oc.Methods {
+				d := meth.Decl
+				if d.Access&classfile.AccSynthetic != 0 && d.Access&classfile.AccStatic != 0 && strings.HasPrefix(d.Name, "access$") {
+					continue
+				}
+				for _, call := range BytecodeCalls(d) {
+					pending = append(pending, call)
+				}
 			}
 			// Method references compile to bootstrap arguments. Count
 			// them per call site: javac shares one bootstrap entry
@@ -531,6 +559,15 @@ func (m *Model) CrossCheck() (checked int, missing []string) {
 					}
 				}
 			}
+		}
+		for _, call := range pending {
+			if wrapped, ok := accessors[call.Owner+"."+call.Name+call.Desc]; ok {
+				for _, w := range wrapped {
+					have[callKey(w)]++
+				}
+				continue
+			}
+			have[callKey(call)]++
 		}
 		for _, call := range SourceCalls(c.Tree) {
 			checked++

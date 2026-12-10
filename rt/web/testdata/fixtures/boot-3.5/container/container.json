@@ -585,7 +585,55 @@
   },
   {
    "request": {
-    "id": "container.txt:90",
+    "id": "container.txt:91",
+    "method": "GET",
+    "path": "/a\\b"
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Language": [
+      "en"
+     ],
+     "Content-Length": [
+      "435"
+     ],
+     "Content-Type": [
+      "text/html;charset=utf-8"
+     ]
+    },
+    "body": "\u003c!doctype html\u003e\u003chtml lang=\"en\"\u003e\u003chead\u003e\u003ctitle\u003eHTTP Status 400 – Bad Request\u003c/title\u003e\u003cstyle type=\"text/css\"\u003ebody {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}\u003c/style\u003e\u003c/head\u003e\u003cbody\u003e\u003ch1\u003eHTTP Status 400 – Bad Request\u003c/h1\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "container.txt:93",
+    "method": "GET",
+    "path": "/routing",
+    "options": {
+     "raw": "\"GET /a\\x00b HTTP/1.1\\r\\nHost: recorder.test\\r\\nConnection: close\\r\\n\\r\\n\"",
+     "residue": "nul-raw"
+    }
+   },
+   "response": {
+    "status": 400,
+    "headers": {
+     "Content-Language": [
+      "en"
+     ],
+     "Content-Length": [
+      "435"
+     ],
+     "Content-Type": [
+      "text/html;charset=utf-8"
+     ]
+    },
+    "body": "\u003c!doctype html\u003e\u003chtml lang=\"en\"\u003e\u003chead\u003e\u003ctitle\u003eHTTP Status 400 – Bad Request\u003c/title\u003e\u003cstyle type=\"text/css\"\u003ebody {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {font-size:22px;} h2 {font-size:16px;} h3 {font-size:14px;} p {font-size:12px;} a {color:black;} .line {height:1px;background-color:#525D76;border:none;}\u003c/style\u003e\u003c/head\u003e\u003cbody\u003e\u003ch1\u003eHTTP Status 400 – Bad Request\u003c/h1\u003e\u003c/body\u003e\u003c/html\u003e"
+   }
+  },
+  {
+   "request": {
+    "id": "container.txt:97",
     "method": "GET",
     "path": "/x#frag"
    },
@@ -607,7 +655,7 @@
   },
   {
    "request": {
-    "id": "container.txt:92",
+    "id": "container.txt:99",
     "method": "TRACE",
     "path": "/routing"
    },
@@ -626,7 +674,7 @@
   },
   {
    "request": {
-    "id": "container.txt:94",
+    "id": "container.txt:101",
     "method": "TRACE",
     "path": "/nosuch"
    },
@@ -645,7 +693,7 @@
   },
   {
    "request": {
-    "id": "container.txt:97",
+    "id": "container.txt:104",
     "method": "GET",
     "path": "/routing",
     "options": {
@@ -661,7 +709,7 @@
   },
   {
    "request": {
-    "id": "container.txt:101",
+    "id": "container.txt:108",
     "method": "GET",
     "path": "/routing",
     "options": {
@@ -672,12 +720,12 @@
    "response": {
     "status": 0,
     "headers": {},
-    "body": "{\"timestamp\":\"2026-12-10T05:55:28.227+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/nosuch\"}"
+    "body": "{\"timestamp\":\"2026-12-10T06:28:45.790+00:00\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/nosuch\"}"
    }
   },
   {
    "request": {
-    "id": "container.txt:106",
+    "id": "container.txt:113",
     "method": "CONNECT",
     "path": "/routing"
    },
@@ -699,7 +747,7 @@
   },
   {
    "request": {
-    "id": "container.txt:109",
+    "id": "container.txt:116",
     "method": "POST",
     "path": "/bind/param/form",
     "headers": [
@@ -728,7 +776,7 @@
   },
   {
    "request": {
-    "id": "container.txt:114",
+    "id": "container.txt:121",
     "method": "POST",
     "path": "/bind/param/form",
     "headers": [
@@ -749,12 +797,12 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T05:55:34.104+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/form\"}"
+    "body": "{\"timestamp\":\"2026-12-10T06:28:47.961+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/form\"}"
    }
   },
   {
    "request": {
-    "id": "container.txt:119",
+    "id": "container.txt:126",
     "method": "POST",
     "path": "/bind/param/form",
     "headers": [
@@ -775,12 +823,12 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T05:55:34.627+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/form\"}"
+    "body": "{\"timestamp\":\"2026-12-10T06:28:48.251+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/form\"}"
    }
   },
   {
    "request": {
-    "id": "container.txt:125",
+    "id": "container.txt:132",
     "method": "POST",
     "path": "/bind/param/form?name=fromquery",
     "headers": [
@@ -801,12 +849,12 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T05:55:45.483+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/form\"}"
+    "body": "{\"timestamp\":\"2026-12-10T06:28:52.465+00:00\",\"status\":400,\"error\":\"Bad Request\",\"path\":\"/bind/param/form\"}"
    }
   },
   {
    "request": {
-    "id": "container.txt:131",
+    "id": "container.txt:138",
     "method": "POST",
     "path": "/routing",
     "headers": [
@@ -830,12 +878,12 @@
       "application/json"
      ]
     },
-    "body": "{\"timestamp\":\"2026-12-10T05:55:45.538+00:00\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/routing\"}"
+    "body": "{\"timestamp\":\"2026-12-10T06:28:52.476+00:00\",\"status\":405,\"error\":\"Method Not Allowed\",\"path\":\"/routing\"}"
    }
   },
   {
    "request": {
-    "id": "container.txt:137",
+    "id": "container.txt:144",
     "method": "POST",
     "path": "/bind/param/form",
     "headers": [
@@ -864,7 +912,7 @@
   },
   {
    "request": {
-    "id": "container.txt:142",
+    "id": "container.txt:149",
     "method": "POST",
     "path": "/bind/param/form",
     "headers": [

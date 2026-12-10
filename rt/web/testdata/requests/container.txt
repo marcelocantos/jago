@@ -87,6 +87,13 @@ GET /a%5Cb
 
 GET /a%00b
 
+# the same characters raw (the review's backslash and nul cases)
+GET /a\b
+
+GET /routing
+@ raw="GET /a\x00b HTTP/1.1\r\nHost: recorder.test\r\nConnection: close\r\n\r\n"
+@ residue=nul-raw
+
 GET /x#frag
 
 TRACE /routing

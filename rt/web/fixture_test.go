@@ -525,6 +525,7 @@ var residue = map[string]struct {
 	"bad-percent":      {400, "400 Bad Request"},
 	"bad-percent-path": {400, "400 Bad Request"},
 	"no-version":       {400, "400 Bad Request"},
+	"nul-raw":          {400, "400 Bad Request"},
 }
 
 // refusedProfiles are the recorded profiles whose configuration or

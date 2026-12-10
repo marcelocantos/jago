@@ -561,6 +561,49 @@
  },
  "bean_candidates": 448,
  "application_bean_candidates": 150,
+ "environments": {
+  "configurations": [
+   {
+    "name": "schema",
+    "files": [
+     "litemall-db/sql/litemall_schema.sql",
+     "litemall-db/sql/litemall_table.sql",
+     "litemall-db/sql/litemall_data.sql"
+    ],
+    "profiles_from_files": [],
+    "not_measured": "litemall-db/sql/litemall_schema.sql is not under src/main/resources, so it is not a packaged application configuration file"
+   },
+   {
+    "name": "druid",
+    "profiles_from_files": [],
+    "not_measured": "the corpus lists no configuration file for it"
+   }
+  ],
+  "pairs": [
+   {
+    "a": "schema",
+    "b": "druid",
+    "not_measured": "configuration schema: litemall-db/sql/litemall_schema.sql is not under src/main/resources, so it is not a packaged application configuration file; configuration druid: the corpus lists no configuration file for it",
+    "candidates": 0,
+    "same": {
+     "application": 0,
+     "library": 0
+    },
+    "different": {
+     "application": 0,
+     "library": 0
+    },
+    "undecided": {
+     "application": 0,
+     "library": 0
+    },
+    "operations": 223,
+    "operations_reaching_different": 0,
+    "operations_reaching_different_application": 0,
+    "operations_reaching_undecided": 0
+   }
+  ]
+ },
  "operations": [
   {
    "name": "* /admin/index/admin",

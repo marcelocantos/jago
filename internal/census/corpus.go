@@ -50,12 +50,18 @@ type Recipe struct {
 	BuildImage  string   `yaml:"build_image"`
 	Jar         string   `yaml:"jar"`
 	SourceRoots []string `yaml:"source_roots"`
-	// The remaining fields (dependencies, boot, ready,
-	// reference_configs) are used by the pilot tooling, not by the
-	// census, and are read loosely.
-	ReferenceConfigs []struct {
-		Name string `yaml:"name"`
-	} `yaml:"reference_configs"`
+	// ReferenceConfigs are the configurations that must work: a name
+	// and the files, relative to the checkout, that make it what it is.
+	// The environments measurement reads the names and files; the note
+	// beside each is prose for people and is not read. The remaining
+	// fields (dependencies, boot, ready) are used by the pilot tooling.
+	ReferenceConfigs []ReferenceConfig `yaml:"reference_configs"`
+}
+
+// ReferenceConfig is one entry of a recipe's reference_configs.
+type ReferenceConfig struct {
+	Name  string   `yaml:"name" json:"name"`
+	Files []string `yaml:"files" json:"files,omitempty"`
 }
 
 // Script is a shell script given as one string or a list of lines.

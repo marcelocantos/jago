@@ -843,6 +843,47 @@
  },
  "bean_candidates": 553,
  "application_bean_candidates": 44,
+ "environments": {
+  "configurations": [
+   {
+    "name": "mysql",
+    "profiles_from_files": [],
+    "not_measured": "the corpus lists no configuration file for it"
+   },
+   {
+    "name": "example-properties",
+    "files": [
+     "conf/application.properties"
+    ],
+    "profiles_from_files": [],
+    "not_measured": "conf/application.properties is not under src/main/resources, so it is not a packaged application configuration file"
+   }
+  ],
+  "pairs": [
+   {
+    "a": "mysql",
+    "b": "example-properties",
+    "not_measured": "configuration mysql: the corpus lists no configuration file for it; configuration example-properties: conf/application.properties is not under src/main/resources, so it is not a packaged application configuration file",
+    "candidates": 0,
+    "same": {
+     "application": 0,
+     "library": 0
+    },
+    "different": {
+     "application": 0,
+     "library": 0
+    },
+    "undecided": {
+     "application": 0,
+     "library": 0
+    },
+    "operations": 453,
+    "operations_reaching_different": 0,
+    "operations_reaching_different_application": 0,
+    "operations_reaching_undecided": 0
+   }
+  ]
+ },
  "operations": [
   {
    "name": "* /v3/console/ns/instance/list",

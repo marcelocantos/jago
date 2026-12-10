@@ -2199,6 +2199,47 @@
  },
  "bean_candidates": 676,
  "application_bean_candidates": 164,
+ "environments": {
+  "configurations": [
+   {
+    "name": "local",
+    "profiles_from_files": [],
+    "not_measured": "the corpus lists no configuration file for it"
+   },
+   {
+    "name": "schema",
+    "files": [
+     "sql/mysql/ruoyi-vue-pro.sql"
+    ],
+    "profiles_from_files": [],
+    "not_measured": "sql/mysql/ruoyi-vue-pro.sql is not under src/main/resources, so it is not a packaged application configuration file"
+   }
+  ],
+  "pairs": [
+   {
+    "a": "local",
+    "b": "schema",
+    "not_measured": "configuration local: the corpus lists no configuration file for it; configuration schema: sql/mysql/ruoyi-vue-pro.sql is not under src/main/resources, so it is not a packaged application configuration file",
+    "candidates": 0,
+    "same": {
+     "application": 0,
+     "library": 0
+    },
+    "different": {
+     "application": 0,
+     "library": 0
+    },
+    "undecided": {
+     "application": 0,
+     "library": 0
+    },
+    "operations": 370,
+    "operations_reaching_different": 0,
+    "operations_reaching_different_application": 0,
+    "operations_reaching_undecided": 0
+   }
+  ]
+ },
  "operations": [
   {
    "name": "* /admin-api/ai1/**",

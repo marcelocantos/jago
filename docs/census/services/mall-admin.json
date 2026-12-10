@@ -304,6 +304,94 @@
  },
  "bean_candidates": 814,
  "application_bean_candidates": 93,
+ "environments": {
+  "configurations": [
+   {
+    "name": "dev",
+    "files": [
+     "mall-admin/src/main/resources/application-dev.yml"
+    ],
+    "profiles_from_files": [
+     "dev"
+    ],
+    "active_profiles": [
+     "dev"
+    ],
+    "activation": "the configuration's own profile selection already activates them"
+   },
+   {
+    "name": "prod",
+    "files": [
+     "mall-admin/src/main/resources/application-prod.yml"
+    ],
+    "profiles_from_files": [
+     "prod"
+    ],
+    "active_profiles": [
+     "prod"
+    ],
+    "activation": "set as spring.profiles.active on the command line (replacing dev)"
+   }
+  ],
+  "pairs": [
+   {
+    "a": "dev",
+    "b": "prod",
+    "candidates": 814,
+    "same": {
+     "application": 93,
+     "library": 489
+    },
+    "different": {
+     "application": 0,
+     "library": 0
+    },
+    "undecided": {
+     "application": 0,
+     "library": 232
+    },
+    "operations": 160,
+    "operations_reaching_different": 0,
+    "operations_reaching_different_application": 0,
+    "operations_reaching_undecided": 0,
+    "undecided_because": {
+     "a guard over beans depends on an undecided candidate": 56,
+     "an undecided earlier candidate has the same name": 5,
+     "condition org.springdoc.core.conditions.CacheOrGroupedOpenApiCondition has no implementation": 1,
+     "condition org.springdoc.core.conditions.MultipleOpenApiSupportCondition has no implementation": 2,
+     "condition org.springdoc.core.conditions.SpecPropertiesCondition has no implementation": 3,
+     "condition org.springframework.boot.actuate.autoconfigure.availability.AvailabilityProbesAutoConfiguration$ProbesCondition has no implementation": 4,
+     "condition org.springframework.boot.actuate.autoconfigure.endpoint.condition.OnAvailableEndpointCondition has no implementation": 56,
+     "condition org.springframework.boot.actuate.autoconfigure.health.OnEnabledHealthIndicatorCondition has no implementation": 14,
+     "condition org.springframework.boot.actuate.autoconfigure.info.OnEnabledInfoContributorCondition has no implementation": 7,
+     "condition org.springframework.boot.actuate.autoconfigure.metrics.CompositeMeterRegistryConfiguration$MultipleNonPrimaryMeterRegistriesCondition has no implementation": 2,
+     "condition org.springframework.boot.actuate.autoconfigure.metrics.LogbackMetricsAutoConfiguration$LogbackLoggingCondition has no implementation": 2,
+     "condition org.springframework.boot.actuate.autoconfigure.metrics.export.OnMetricsExportEnabledCondition has no implementation": 4,
+     "condition org.springframework.boot.actuate.autoconfigure.web.server.OnManagementPortCondition has no implementation": 5,
+     "condition org.springframework.boot.autoconfigure.condition.OnBeanCondition has no implementation": 2,
+     "condition org.springframework.boot.autoconfigure.condition.OnCloudPlatformCondition has no implementation": 6,
+     "condition org.springframework.boot.autoconfigure.condition.OnExpressionCondition has no implementation": 6,
+     "condition org.springframework.boot.autoconfigure.context.MessageSourceAutoConfiguration$ResourceBundleCondition has no implementation": 3,
+     "condition org.springframework.boot.autoconfigure.http.GsonHttpMessageConvertersConfiguration$PreferGsonOrJacksonAndJsonbUnavailableCondition has no implementation": 2,
+     "condition org.springframework.boot.autoconfigure.http.HttpMessageConvertersAutoConfiguration$NotReactiveWebApplicationCondition has no implementation": 6,
+     "condition org.springframework.boot.autoconfigure.http.OnPreferredJsonMapperCondition has no implementation": 2,
+     "condition org.springframework.boot.autoconfigure.http.client.NotReactiveWebApplicationCondition has no implementation": 4,
+     "condition org.springframework.boot.autoconfigure.http.client.reactive.ConditionalOnClientHttpConnectorBuilderDetection has no implementation": 5,
+     "condition org.springframework.boot.autoconfigure.info.ProjectInfoAutoConfiguration$GitResourceAvailableCondition has no implementation": 1,
+     "condition org.springframework.boot.autoconfigure.security.DefaultWebSecurityCondition has no implementation": 4,
+     "condition org.springframework.boot.autoconfigure.security.reactive.ReactiveUserDetailsServiceAutoConfiguration$RSocketEnabledOrReactiveWebApplication has no implementation": 3,
+     "condition org.springframework.boot.autoconfigure.sql.init.SqlInitializationAutoConfiguration$SqlInitializationModeCondition has no implementation": 4,
+     "condition org.springframework.boot.autoconfigure.task.TaskExecutorConfigurations$OnExecutorCondition has no implementation": 4,
+     "condition org.springframework.boot.autoconfigure.web.OnEnabledResourceChainCondition has no implementation": 2,
+     "condition org.springframework.boot.autoconfigure.web.client.NotReactiveWebApplicationCondition has no implementation": 3,
+     "condition org.springframework.boot.autoconfigure.web.client.NotReactiveWebApplicationOrVirtualThreadsExecutorEnabledCondition has no implementation": 5,
+     "condition org.springframework.boot.autoconfigure.web.servlet.DispatcherServletAutoConfiguration$DefaultDispatcherServletCondition has no implementation": 3,
+     "condition org.springframework.boot.autoconfigure.web.servlet.DispatcherServletAutoConfiguration$DispatcherServletRegistrationCondition has no implementation": 3,
+     "condition org.springframework.boot.autoconfigure.web.servlet.error.ErrorMvcAutoConfiguration$ErrorTemplateMissingCondition has no implementation": 3
+    }
+   }
+  ]
+ },
  "operations": [
   {
    "name": "GET /admin/info",

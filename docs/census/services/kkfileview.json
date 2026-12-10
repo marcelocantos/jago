@@ -788,6 +788,47 @@
  },
  "bean_candidates": 543,
  "application_bean_candidates": 55,
+ "environments": {
+  "configurations": [
+   {
+    "name": "server",
+    "files": [
+     "server/src/main/config/application.properties"
+    ],
+    "profiles_from_files": [],
+    "not_measured": "server/src/main/config/application.properties is not under src/main/resources, so it is not a packaged application configuration file"
+   },
+   {
+    "name": "host-jdk",
+    "profiles_from_files": [],
+    "not_measured": "the corpus lists no configuration file for it"
+   }
+  ],
+  "pairs": [
+   {
+    "a": "server",
+    "b": "host-jdk",
+    "not_measured": "configuration server: server/src/main/config/application.properties is not under src/main/resources, so it is not a packaged application configuration file; configuration host-jdk: the corpus lists no configuration file for it",
+    "candidates": 0,
+    "same": {
+     "application": 0,
+     "library": 0
+    },
+    "different": {
+     "application": 0,
+     "library": 0
+    },
+    "undecided": {
+     "application": 0,
+     "library": 0
+    },
+    "operations": 16,
+    "operations_reaching_different": 0,
+    "operations_reaching_different_application": 0,
+    "operations_reaching_undecided": 0
+   }
+  ]
+ },
  "operations": [
   {
    "name": "* /deleteFile/captcha",

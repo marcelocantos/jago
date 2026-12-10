@@ -1229,6 +1229,124 @@
  },
  "bean_candidates": 556,
  "application_bean_candidates": 131,
+ "environments": {
+  "configurations": [
+   {
+    "name": "dev",
+    "files": [
+     "eladmin-system/src/main/resources/config/application-dev.yml"
+    ],
+    "profiles_from_files": [
+     "dev"
+    ],
+    "active_profiles": [
+     "dev"
+    ],
+    "activation": "the configuration's own profile selection already activates them"
+   },
+   {
+    "name": "prod",
+    "files": [
+     "eladmin-system/src/main/resources/config/application-prod.yml"
+    ],
+    "profiles_from_files": [
+     "prod"
+    ],
+    "active_profiles": [
+     "prod"
+    ],
+    "activation": "set as spring.profiles.active on the command line (replacing dev)"
+   }
+  ],
+  "pairs": [
+   {
+    "a": "dev",
+    "b": "prod",
+    "candidates": 556,
+    "same": {
+     "application": 129,
+     "library": 365
+    },
+    "different": {
+     "application": 2,
+     "library": 2
+    },
+    "undecided": {
+     "application": 0,
+     "library": 58
+    },
+    "operations": 144,
+    "operations_reaching_different": 143,
+    "operations_reaching_different_application": 143,
+    "operations_reaching_undecided": 0,
+    "causes": {
+     "spring.datasource.druid.stat-view-servlet.enabled": 4
+    },
+    "differences": [
+     {
+      "bean": "removeDruidAdConfig",
+      "source": "vip/eladmin/config/RemoveDruidAdConfig",
+      "application": true,
+      "registered_in": "dev",
+      "because": [
+       "spring.datasource.druid.stat-view-servlet.enabled"
+      ],
+      "operations": 143
+     },
+     {
+      "bean": "removeDruidAdFilterRegistrationBean",
+      "source": "vip/eladmin/config/RemoveDruidAdConfig#removeDruidAdFilterRegistrationBean",
+      "application": true,
+      "registered_in": "dev",
+      "because": [
+       "spring.datasource.druid.stat-view-servlet.enabled"
+      ],
+      "operations": 143
+     },
+     {
+      "bean": "com.alibaba.druid.spring.boot.autoconfigure.stat.DruidStatViewServletConfiguration",
+      "source": "com/alibaba/druid/spring/boot/autoconfigure/stat/DruidStatViewServletConfiguration",
+      "application": false,
+      "registered_in": "dev",
+      "because": [
+       "spring.datasource.druid.stat-view-servlet.enabled"
+      ],
+      "operations": 0
+     },
+     {
+      "bean": "statViewServletRegistrationBean",
+      "source": "com/alibaba/druid/spring/boot/autoconfigure/stat/DruidStatViewServletConfiguration#statViewServletRegistrationBean",
+      "application": false,
+      "registered_in": "dev",
+      "because": [
+       "spring.datasource.druid.stat-view-servlet.enabled"
+      ],
+      "operations": 0
+     }
+    ],
+    "undecided_because": {
+     "a guard over beans depends on an undecided candidate": 7,
+     "an undecided earlier candidate has the same name": 4,
+     "condition org.springframework.boot.autoconfigure.condition.OnBeanCondition has no implementation": 3,
+     "condition org.springframework.boot.autoconfigure.condition.OnJndiCondition has no implementation": 2,
+     "condition org.springframework.boot.autoconfigure.context.MessageSourceAutoConfiguration$ResourceBundleCondition has no implementation": 3,
+     "condition org.springframework.boot.autoconfigure.data.jpa.JpaRepositoriesAutoConfiguration$BootstrapExecutorCondition has no implementation": 1,
+     "condition org.springframework.boot.autoconfigure.http.HttpMessageConvertersAutoConfiguration$NotReactiveWebApplicationCondition has no implementation": 7,
+     "condition org.springframework.boot.autoconfigure.info.ProjectInfoAutoConfiguration$GitResourceAvailableCondition has no implementation": 1,
+     "condition org.springframework.boot.autoconfigure.mail.MailSenderAutoConfiguration$MailSenderCondition has no implementation": 2,
+     "condition org.springframework.boot.autoconfigure.security.DefaultWebSecurityCondition has no implementation": 2,
+     "condition org.springframework.boot.autoconfigure.security.reactive.ReactiveUserDetailsServiceAutoConfiguration$ReactiveUserDetailsServiceCondition has no implementation": 3,
+     "condition org.springframework.boot.autoconfigure.sql.init.SqlInitializationAutoConfiguration$SqlInitializationModeCondition has no implementation": 4,
+     "condition org.springframework.boot.autoconfigure.web.OnEnabledResourceChainCondition has no implementation": 1,
+     "condition org.springframework.boot.autoconfigure.web.client.RestTemplateAutoConfiguration$NotReactiveWebApplicationCondition has no implementation": 3,
+     "condition org.springframework.boot.autoconfigure.web.servlet.DispatcherServletAutoConfiguration$DefaultDispatcherServletCondition has no implementation": 3,
+     "condition org.springframework.boot.autoconfigure.web.servlet.DispatcherServletAutoConfiguration$DispatcherServletRegistrationCondition has no implementation": 3,
+     "condition org.springframework.boot.autoconfigure.web.servlet.error.ErrorMvcAutoConfiguration$ErrorTemplateMissingCondition has no implementation": 3,
+     "condition springfox.documentation.spring.web.OnServletBasedWebApplication has no implementation": 6
+    }
+   }
+  ]
+ },
  "operations": [
   {
    "name": "* /api/aliPay/notify",

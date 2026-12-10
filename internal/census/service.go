@@ -58,6 +58,10 @@ type Service struct {
 	DynamicImports map[string]int `json:"dynamic_imports"`
 	Candidates     int            `json:"bean_candidates"`
 	AppCandidates  int            `json:"application_bean_candidates"`
+	// Environments compares the service's reference configurations in
+	// pairs: which bean candidates are wired differently and how many
+	// operations reach one. Present for a service with at least two.
+	Environments *Environments `json:"environments,omitempty"`
 
 	Operations []Operation `json:"operations"`
 	// SeamTypes and SeamMembers are what the application's kept code
@@ -134,8 +138,10 @@ var stereotypes = map[string]string{
 	"org/apache/ibatis/annotations/Mapper":                                "mybatis-mapper",
 }
 
-// Measure takes the census of one built application.
-func Measure(name string, app *appjar.App, cat *packs.Catalog, model *packs.Model) *Service {
+// Measure takes the census of one built application. refs are the
+// service's reference configurations; with two or more, the census
+// also compares them (environments.go).
+func Measure(name string, app *appjar.App, cat *packs.Catalog, model *packs.Model, refs []ReferenceConfig) *Service {
 	s := &Service{Name: name, Extensions: map[string][]string{}, OpaqueConditions: map[string]int{}, DynamicImports: map[string]int{}, Stereotypes: map[string]int{}}
 	s.AppClasses = len(app.AppClasses())
 
@@ -185,6 +191,7 @@ func Measure(name string, app *appjar.App, cat *packs.Catalog, model *packs.Mode
 	an := closure.New(app, cat, model)
 	ix := an.Ix
 	ops := ix.Operations()
+	envs := newEnvMeasure(app, ix.Candidates(), refs, len(ops))
 	s.Operations = make([]Operation, len(ops))
 	workers := min(OperationWorkers, len(ops))
 	var wg sync.WaitGroup
@@ -199,6 +206,7 @@ func Measure(name string, app *appjar.App, cat *packs.Catalog, model *packs.Mode
 			for i := w; i < len(ops); i += workers {
 				op := ops[i]
 				res := analysis.Analyze(op)
+				envs.addOperation(i, res)
 				o := Operation{Name: op.Name, Kind: op.Kind, Closes: res.Closes, First: res.First, BlockerCount: len(res.Blockers), Methods: len(res.Methods), Transactional: res.Transactional}
 				switch op.Kind {
 				case "http":
@@ -218,6 +226,7 @@ func Measure(name string, app *appjar.App, cat *packs.Catalog, model *packs.Mode
 		}()
 	}
 	wg.Wait()
+	s.Environments = envs.finish()
 
 	// Stereotypes and injected framework types.
 	injected := map[string]bool{}

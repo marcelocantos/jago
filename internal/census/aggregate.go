@@ -25,7 +25,10 @@ type Report struct {
 	Extensions   []Ranked     `json:"extension_types_by_services"`
 	FirstBlocker []Ranked     `json:"first_blockers_by_operations"`
 	Curve        []CurvePoint `json:"closure_curve"`
-	Verdict      Verdict      `json:"verdict"`
+	// Environments compares each service's reference configurations in
+	// pairs (environments.go): the second half of T7's third criterion.
+	Environments EnvironmentReport `json:"environments"`
+	Verdict      Verdict           `json:"verdict"`
 }
 
 // Totals are corpus-wide counts.
@@ -84,9 +87,13 @@ type Verdict struct {
 	// consumers as cross-cutting, so the criterion's count is an
 	// upper bound on what blocks an operation and this is a lower
 	// bound. Reported so the verdict's sensitivity can be read.
-	WritesClosingOwnOnly int    `json:"write_operations_closing_with_common_supported_own_call_tree_only"`
-	OpsClosingOwnOnly    int    `json:"operations_closing_with_common_supported_own_call_tree_only"`
-	Statement            string `json:"statement"`
+	WritesClosingOwnOnly int `json:"write_operations_closing_with_common_supported_own_call_tree_only"`
+	OpsClosingOwnOnly    int `json:"operations_closing_with_common_supported_own_call_tree_only"`
+	// EnvironmentsStatement is the one sentence on how often two
+	// environments of one service need different code. It is not part of
+	// the pre-registered criterion or of Statement.
+	EnvironmentsStatement string `json:"environments_statement"`
+	Statement             string `json:"statement"`
 }
 
 func rank(counts map[string]int) []Ranked {
@@ -305,4 +312,5 @@ func Aggregate(r *Report) {
 	}
 	fmt.Fprintf(&sb, " For information, and not the criterion: counting only the blockers in each handler's own call tree, and none of the code Spring applies around every request, %d of %d operations and %d of %d write operations would close with the common blockers supported.", v.OpsClosingOwnOnly, t.Operations, v.WritesClosingOwnOnly, t.WriteOperations)
 	v.Statement = sb.String()
+	aggregateEnvironments(r)
 }

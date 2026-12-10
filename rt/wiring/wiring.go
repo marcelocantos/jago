@@ -137,6 +137,8 @@ type Context struct {
 
 	registered []*Candidate
 	byName     map[string]*Candidate
+	// open is set while EvaluateOpen runs.
+	open *openState
 }
 
 // Trace records how one candidate fared.
@@ -229,6 +231,9 @@ func (c *Candidate) Factory() string {
 
 // OfType returns the registered candidates assignable to a type.
 func (c *Context) OfType(typ string) []*Candidate {
+	if c.open != nil {
+		c.open.noteType(typ)
+	}
 	var out []*Candidate
 	for _, r := range c.registered {
 		for _, t := range r.Types {

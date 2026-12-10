@@ -1018,6 +1018,86 @@
  },
  "bean_candidates": 903,
  "application_bean_candidates": 317,
+ "environments": {
+  "configurations": [
+   {
+    "name": "default",
+    "files": [
+     "src/main/resources/application.properties"
+    ],
+    "profiles_from_files": [],
+    "active_profiles": [
+     "default"
+    ],
+    "activation": "no profile file listed: the configuration as it loads"
+   },
+   {
+    "name": "docker",
+    "files": [
+     "src/main/resources/application-docker.properties"
+    ],
+    "profiles_from_files": [
+     "docker"
+    ],
+    "active_profiles": [
+     "docker"
+    ],
+    "activation": "set as spring.profiles.active on the command line"
+   }
+  ],
+  "pairs": [
+   {
+    "a": "default",
+    "b": "docker",
+    "candidates": 903,
+    "same": {
+     "application": 313,
+     "library": 348
+    },
+    "different": {
+     "application": 0,
+     "library": 0
+    },
+    "undecided": {
+     "application": 4,
+     "library": 238
+    },
+    "operations": 295,
+    "operations_reaching_different": 0,
+    "operations_reaching_different_application": 0,
+    "operations_reaching_undecided": 295,
+    "undecided_because": {
+     "a guard over beans depends on an undecided candidate": 66,
+     "an undecided earlier candidate has the same name": 4,
+     "condition com.dedicatedcode.reitti.config.OnPropertyNotEmptyCondition has no implementation": 4,
+     "condition org.springframework.boot.actuate.autoconfigure.endpoint.condition.OnAvailableEndpointCondition has no implementation": 64,
+     "condition org.springframework.boot.actuate.autoconfigure.info.OnEnabledInfoContributorCondition has no implementation": 7,
+     "condition org.springframework.boot.actuate.autoconfigure.web.server.OnManagementPortCondition has no implementation": 7,
+     "condition org.springframework.boot.autoconfigure.condition.OnBeanCondition has no implementation": 3,
+     "condition org.springframework.boot.autoconfigure.context.MessageSourceAutoConfiguration$ResourceBundleCondition has no implementation": 3,
+     "condition org.springframework.boot.autoconfigure.info.ProjectInfoAutoConfiguration$GitResourceAvailableCondition has no implementation": 1,
+     "condition org.springframework.boot.autoconfigure.task.TaskExecutorConfigurations$OnExecutorCondition has no implementation": 4,
+     "condition org.springframework.boot.autoconfigure.web.OnEnabledResourceChainCondition has no implementation": 3,
+     "condition org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration$FlywayDataSourceCondition has no implementation": 11,
+     "condition org.springframework.boot.health.autoconfigure.contributor.OnEnabledHealthIndicatorCondition has no implementation": 15,
+     "condition org.springframework.boot.http.converter.autoconfigure.HttpMessageConvertersAutoConfiguration$NotReactiveWebApplicationCondition has no implementation": 10,
+     "condition org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration$EmbeddedDatabaseCondition has no implementation": 4,
+     "condition org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration$PooledDataSourceCondition has no implementation": 5,
+     "condition org.springframework.boot.micrometer.metrics.autoconfigure.CompositeMeterRegistryConfiguration$MultipleNonPrimaryMeterRegistriesCondition has no implementation": 2,
+     "condition org.springframework.boot.micrometer.metrics.autoconfigure.export.OnMetricsExportEnabledCondition has no implementation": 4,
+     "condition org.springframework.boot.micrometer.metrics.autoconfigure.logging.logback.LogbackMetricsAutoConfiguration$LogbackLoggingCondition has no implementation": 2,
+     "condition org.springframework.boot.security.autoconfigure.ReactiveUserDetailsServiceAutoConfiguration$RSocketEnabledOrReactiveWebApplication has no implementation": 3,
+     "condition org.springframework.boot.security.autoconfigure.web.servlet.DefaultServletWebSecurityCondition has no implementation": 4,
+     "condition org.springframework.boot.security.oauth2.client.autoconfigure.ClientsConfiguredCondition has no implementation": 3,
+     "condition org.springframework.boot.security.oauth2.client.autoconfigure.reactive.ReactiveOAuth2ClientAutoConfiguration$NonServletApplicationCondition has no implementation": 1,
+     "condition org.springframework.boot.sql.autoconfigure.init.OnSqlInitializationCondition has no implementation": 3,
+     "condition org.springframework.boot.webmvc.autoconfigure.DispatcherServletAutoConfiguration$DefaultDispatcherServletCondition has no implementation": 3,
+     "condition org.springframework.boot.webmvc.autoconfigure.DispatcherServletAutoConfiguration$DispatcherServletRegistrationCondition has no implementation": 3,
+     "condition org.springframework.boot.webmvc.autoconfigure.error.ErrorMvcAutoConfiguration$ErrorTemplateMissingCondition has no implementation": 3
+    }
+   }
+  ]
+ },
  "operations": [
   {
    "name": "* /error",

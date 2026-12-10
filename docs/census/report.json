@@ -65855,6 +65855,783 @@
    "services_fully_closing": 13
   }
  ],
+ "environments": {
+  "services_with_two_or_more_reference_configurations": 10,
+  "pairs_measured": 10,
+  "pairs_not_measured": 4,
+  "pairs_with_an_application_bean_that_differs": 1,
+  "pairs_with_a_candidate_that_differs": 3,
+  "operations_reaching_a_differently_wired_bean": {
+   "median_percent": 0,
+   "min_percent": 0,
+   "max_percent": 99.3
+  },
+  "operations_reaching_a_differently_wired_application_bean": {
+   "median_percent": 0,
+   "min_percent": 0,
+   "max_percent": 99.3
+  },
+  "operations_reaching_an_undecided_bean": {
+   "median_percent": 0,
+   "min_percent": 0,
+   "max_percent": 100
+  },
+  "causes_by_services": [
+   {
+    "name": "spring.datasource.druid.stat-view-servlet.enabled",
+    "count": 1
+   },
+   {
+    "name": "spring.h2.console.enabled",
+    "count": 1
+   }
+  ],
+  "pairs": [
+   {
+    "service": "eladmin",
+    "a": "dev",
+    "b": "prod",
+    "candidates": 556,
+    "same": {
+     "application": 129,
+     "library": 365
+    },
+    "different": {
+     "application": 2,
+     "library": 2
+    },
+    "undecided": {
+     "application": 0,
+     "library": 58
+    },
+    "operations": 144,
+    "operations_reaching_different": 143,
+    "operations_reaching_different_application": 143,
+    "operations_reaching_undecided": 0,
+    "causes": {
+     "spring.datasource.druid.stat-view-servlet.enabled": 4
+    },
+    "differences": [
+     {
+      "bean": "removeDruidAdConfig",
+      "source": "vip/eladmin/config/RemoveDruidAdConfig",
+      "application": true,
+      "registered_in": "dev",
+      "because": [
+       "spring.datasource.druid.stat-view-servlet.enabled"
+      ],
+      "operations": 143
+     },
+     {
+      "bean": "removeDruidAdFilterRegistrationBean",
+      "source": "vip/eladmin/config/RemoveDruidAdConfig#removeDruidAdFilterRegistrationBean",
+      "application": true,
+      "registered_in": "dev",
+      "because": [
+       "spring.datasource.druid.stat-view-servlet.enabled"
+      ],
+      "operations": 143
+     },
+     {
+      "bean": "com.alibaba.druid.spring.boot.autoconfigure.stat.DruidStatViewServletConfiguration",
+      "source": "com/alibaba/druid/spring/boot/autoconfigure/stat/DruidStatViewServletConfiguration",
+      "application": false,
+      "registered_in": "dev",
+      "because": [
+       "spring.datasource.druid.stat-view-servlet.enabled"
+      ],
+      "operations": 0
+     },
+     {
+      "bean": "statViewServletRegistrationBean",
+      "source": "com/alibaba/druid/spring/boot/autoconfigure/stat/DruidStatViewServletConfiguration#statViewServletRegistrationBean",
+      "application": false,
+      "registered_in": "dev",
+      "because": [
+       "spring.datasource.druid.stat-view-servlet.enabled"
+      ],
+      "operations": 0
+     }
+    ],
+    "undecided_because": {
+     "a guard over beans depends on an undecided candidate": 7,
+     "an undecided earlier candidate has the same name": 4,
+     "condition org.springframework.boot.autoconfigure.condition.OnBeanCondition has no implementation": 3,
+     "condition org.springframework.boot.autoconfigure.condition.OnJndiCondition has no implementation": 2,
+     "condition org.springframework.boot.autoconfigure.context.MessageSourceAutoConfiguration$ResourceBundleCondition has no implementation": 3,
+     "condition org.springframework.boot.autoconfigure.data.jpa.JpaRepositoriesAutoConfiguration$BootstrapExecutorCondition has no implementation": 1,
+     "condition org.springframework.boot.autoconfigure.http.HttpMessageConvertersAutoConfiguration$NotReactiveWebApplicationCondition has no implementation": 7,
+     "condition org.springframework.boot.autoconfigure.info.ProjectInfoAutoConfiguration$GitResourceAvailableCondition has no implementation": 1,
+     "condition org.springframework.boot.autoconfigure.mail.MailSenderAutoConfiguration$MailSenderCondition has no implementation": 2,
+     "condition org.springframework.boot.autoconfigure.security.DefaultWebSecurityCondition has no implementation": 2,
+     "condition org.springframework.boot.autoconfigure.security.reactive.ReactiveUserDetailsServiceAutoConfiguration$ReactiveUserDetailsServiceCondition has no implementation": 3,
+     "condition org.springframework.boot.autoconfigure.sql.init.SqlInitializationAutoConfiguration$SqlInitializationModeCondition has no implementation": 4,
+     "condition org.springframework.boot.autoconfigure.web.OnEnabledResourceChainCondition has no implementation": 1,
+     "condition org.springframework.boot.autoconfigure.web.client.RestTemplateAutoConfiguration$NotReactiveWebApplicationCondition has no implementation": 3,
+     "condition org.springframework.boot.autoconfigure.web.servlet.DispatcherServletAutoConfiguration$DefaultDispatcherServletCondition has no implementation": 3,
+     "condition org.springframework.boot.autoconfigure.web.servlet.DispatcherServletAutoConfiguration$DispatcherServletRegistrationCondition has no implementation": 3,
+     "condition org.springframework.boot.autoconfigure.web.servlet.error.ErrorMvcAutoConfiguration$ErrorTemplateMissingCondition has no implementation": 3,
+     "condition springfox.documentation.spring.web.OnServletBasedWebApplication has no implementation": 6
+    }
+   },
+   {
+    "service": "kkfileview",
+    "a": "server",
+    "b": "host-jdk",
+    "not_measured": "configuration server: server/src/main/config/application.properties is not under src/main/resources, so it is not a packaged application configuration file; configuration host-jdk: the corpus lists no configuration file for it",
+    "candidates": 0,
+    "same": {
+     "application": 0,
+     "library": 0
+    },
+    "different": {
+     "application": 0,
+     "library": 0
+    },
+    "undecided": {
+     "application": 0,
+     "library": 0
+    },
+    "operations": 16,
+    "operations_reaching_different": 0,
+    "operations_reaching_different_application": 0,
+    "operations_reaching_undecided": 0
+   },
+   {
+    "service": "litemall",
+    "a": "schema",
+    "b": "druid",
+    "not_measured": "configuration schema: litemall-db/sql/litemall_schema.sql is not under src/main/resources, so it is not a packaged application configuration file; configuration druid: the corpus lists no configuration file for it",
+    "candidates": 0,
+    "same": {
+     "application": 0,
+     "library": 0
+    },
+    "different": {
+     "application": 0,
+     "library": 0
+    },
+    "undecided": {
+     "application": 0,
+     "library": 0
+    },
+    "operations": 223,
+    "operations_reaching_different": 0,
+    "operations_reaching_different_application": 0,
+    "operations_reaching_undecided": 0
+   },
+   {
+    "service": "mall-admin",
+    "a": "dev",
+    "b": "prod",
+    "candidates": 814,
+    "same": {
+     "application": 93,
+     "library": 489
+    },
+    "different": {
+     "application": 0,
+     "library": 0
+    },
+    "undecided": {
+     "application": 0,
+     "library": 232
+    },
+    "operations": 160,
+    "operations_reaching_different": 0,
+    "operations_reaching_different_application": 0,
+    "operations_reaching_undecided": 0,
+    "undecided_because": {
+     "a guard over beans depends on an undecided candidate": 56,
+     "an undecided earlier candidate has the same name": 5,
+     "condition org.springdoc.core.conditions.CacheOrGroupedOpenApiCondition has no implementation": 1,
+     "condition org.springdoc.core.conditions.MultipleOpenApiSupportCondition has no implementation": 2,
+     "condition org.springdoc.core.conditions.SpecPropertiesCondition has no implementation": 3,
+     "condition org.springframework.boot.actuate.autoconfigure.availability.AvailabilityProbesAutoConfiguration$ProbesCondition has no implementation": 4,
+     "condition org.springframework.boot.actuate.autoconfigure.endpoint.condition.OnAvailableEndpointCondition has no implementation": 56,
+     "condition org.springframework.boot.actuate.autoconfigure.health.OnEnabledHealthIndicatorCondition has no implementation": 14,
+     "condition org.springframework.boot.actuate.autoconfigure.info.OnEnabledInfoContributorCondition has no implementation": 7,
+     "condition org.springframework.boot.actuate.autoconfigure.metrics.CompositeMeterRegistryConfiguration$MultipleNonPrimaryMeterRegistriesCondition has no implementation": 2,
+     "condition org.springframework.boot.actuate.autoconfigure.metrics.LogbackMetricsAutoConfiguration$LogbackLoggingCondition has no implementation": 2,
+     "condition org.springframework.boot.actuate.autoconfigure.metrics.export.OnMetricsExportEnabledCondition has no implementation": 4,
+     "condition org.springframework.boot.actuate.autoconfigure.web.server.OnManagementPortCondition has no implementation": 5,
+     "condition org.springframework.boot.autoconfigure.condition.OnBeanCondition has no implementation": 2,
+     "condition org.springframework.boot.autoconfigure.condition.OnCloudPlatformCondition has no implementation": 6,
+     "condition org.springframework.boot.autoconfigure.condition.OnExpressionCondition has no implementation": 6,
+     "condition org.springframework.boot.autoconfigure.context.MessageSourceAutoConfiguration$ResourceBundleCondition has no implementation": 3,
+     "condition org.springframework.boot.autoconfigure.http.GsonHttpMessageConvertersConfiguration$PreferGsonOrJacksonAndJsonbUnavailableCondition has no implementation": 2,
+     "condition org.springframework.boot.autoconfigure.http.HttpMessageConvertersAutoConfiguration$NotReactiveWebApplicationCondition has no implementation": 6,
+     "condition org.springframework.boot.autoconfigure.http.OnPreferredJsonMapperCondition has no implementation": 2,
+     "condition org.springframework.boot.autoconfigure.http.client.NotReactiveWebApplicationCondition has no implementation": 4,
+     "condition org.springframework.boot.autoconfigure.http.client.reactive.ConditionalOnClientHttpConnectorBuilderDetection has no implementation": 5,
+     "condition org.springframework.boot.autoconfigure.info.ProjectInfoAutoConfiguration$GitResourceAvailableCondition has no implementation": 1,
+     "condition org.springframework.boot.autoconfigure.security.DefaultWebSecurityCondition has no implementation": 4,
+     "condition org.springframework.boot.autoconfigure.security.reactive.ReactiveUserDetailsServiceAutoConfiguration$RSocketEnabledOrReactiveWebApplication has no implementation": 3,
+     "condition org.springframework.boot.autoconfigure.sql.init.SqlInitializationAutoConfiguration$SqlInitializationModeCondition has no implementation": 4,
+     "condition org.springframework.boot.autoconfigure.task.TaskExecutorConfigurations$OnExecutorCondition has no implementation": 4,
+     "condition org.springframework.boot.autoconfigure.web.OnEnabledResourceChainCondition has no implementation": 2,
+     "condition org.springframework.boot.autoconfigure.web.client.NotReactiveWebApplicationCondition has no implementation": 3,
+     "condition org.springframework.boot.autoconfigure.web.client.NotReactiveWebApplicationOrVirtualThreadsExecutorEnabledCondition has no implementation": 5,
+     "condition org.springframework.boot.autoconfigure.web.servlet.DispatcherServletAutoConfiguration$DefaultDispatcherServletCondition has no implementation": 3,
+     "condition org.springframework.boot.autoconfigure.web.servlet.DispatcherServletAutoConfiguration$DispatcherServletRegistrationCondition has no implementation": 3,
+     "condition org.springframework.boot.autoconfigure.web.servlet.error.ErrorMvcAutoConfiguration$ErrorTemplateMissingCondition has no implementation": 3
+    }
+   },
+   {
+    "service": "mall-portal",
+    "a": "dev",
+    "b": "prod",
+    "candidates": 844,
+    "same": {
+     "application": 71,
+     "library": 529
+    },
+    "different": {
+     "application": 0,
+     "library": 0
+    },
+    "undecided": {
+     "application": 0,
+     "library": 244
+    },
+    "operations": 67,
+    "operations_reaching_different": 0,
+    "operations_reaching_different_application": 0,
+    "operations_reaching_undecided": 0,
+    "undecided_because": {
+     "a guard over beans depends on an undecided candidate": 67,
+     "an undecided earlier candidate has the same name": 5,
+     "condition org.springdoc.core.conditions.CacheOrGroupedOpenApiCondition has no implementation": 1,
+     "condition org.springdoc.core.conditions.MultipleOpenApiSupportCondition has no implementation": 2,
+     "condition org.springdoc.core.conditions.SpecPropertiesCondition has no implementation": 3,
+     "condition org.springframework.boot.actuate.autoconfigure.availability.AvailabilityProbesAutoConfiguration$ProbesCondition has no implementation": 4,
+     "condition org.springframework.boot.actuate.autoconfigure.endpoint.condition.OnAvailableEndpointCondition has no implementation": 56,
+     "condition org.springframework.boot.actuate.autoconfigure.health.OnEnabledHealthIndicatorCondition has no implementation": 18,
+     "condition org.springframework.boot.actuate.autoconfigure.info.OnEnabledInfoContributorCondition has no implementation": 7,
+     "condition org.springframework.boot.actuate.autoconfigure.metrics.CompositeMeterRegistryConfiguration$MultipleNonPrimaryMeterRegistriesCondition has no implementation": 2,
+     "condition org.springframework.boot.actuate.autoconfigure.metrics.LogbackMetricsAutoConfiguration$LogbackLoggingCondition has no implementation": 2,
+     "condition org.springframework.boot.actuate.autoconfigure.metrics.export.OnMetricsExportEnabledCondition has no implementation": 4,
+     "condition org.springframework.boot.actuate.autoconfigure.web.server.OnManagementPortCondition has no implementation": 5,
+     "condition org.springframework.boot.autoconfigure.condition.OnBeanCondition has no implementation": 2,
+     "condition org.springframework.boot.autoconfigure.condition.OnCloudPlatformCondition has no implementation": 6,
+     "condition org.springframework.boot.autoconfigure.condition.OnExpressionCondition has no implementation": 5,
+     "condition org.springframework.boot.autoconfigure.context.MessageSourceAutoConfiguration$ResourceBundleCondition has no implementation": 3,
+     "condition org.springframework.boot.autoconfigure.data.OnRepositoryTypeCondition has no implementation": 1,
+     "condition org.springframework.boot.autoconfigure.http.HttpMessageConvertersAutoConfiguration$NotReactiveWebApplicationCondition has no implementation": 5,
+     "condition org.springframework.boot.autoconfigure.http.OnPreferredJsonMapperCondition has no implementation": 2,
+     "condition org.springframework.boot.autoconfigure.http.client.NotReactiveWebApplicationCondition has no implementation": 4,
+     "condition org.springframework.boot.autoconfigure.http.client.reactive.ConditionalOnClientHttpConnectorBuilderDetection has no implementation": 5,
+     "condition org.springframework.boot.autoconfigure.info.ProjectInfoAutoConfiguration$GitResourceAvailableCondition has no implementation": 1,
+     "condition org.springframework.boot.autoconfigure.security.DefaultWebSecurityCondition has no implementation": 4,
+     "condition org.springframework.boot.autoconfigure.security.reactive.ReactiveUserDetailsServiceAutoConfiguration$RSocketEnabledOrReactiveWebApplication has no implementation": 3,
+     "condition org.springframework.boot.autoconfigure.sql.init.SqlInitializationAutoConfiguration$SqlInitializationModeCondition has no implementation": 4,
+     "condition org.springframework.boot.autoconfigure.task.TaskExecutorConfigurations$OnExecutorCondition has no implementation": 4,
+     "condition org.springframework.boot.autoconfigure.web.OnEnabledResourceChainCondition has no implementation": 2,
+     "condition org.springframework.boot.autoconfigure.web.client.NotReactiveWebApplicationCondition has no implementation": 3,
+     "condition org.springframework.boot.autoconfigure.web.client.NotReactiveWebApplicationOrVirtualThreadsExecutorEnabledCondition has no implementation": 5,
+     "condition org.springframework.boot.autoconfigure.web.servlet.DispatcherServletAutoConfiguration$DefaultDispatcherServletCondition has no implementation": 3,
+     "condition org.springframework.boot.autoconfigure.web.servlet.DispatcherServletAutoConfiguration$DispatcherServletRegistrationCondition has no implementation": 3,
+     "condition org.springframework.boot.autoconfigure.web.servlet.error.ErrorMvcAutoConfiguration$ErrorTemplateMissingCondition has no implementation": 3
+    }
+   },
+   {
+    "service": "nacos",
+    "a": "mysql",
+    "b": "example-properties",
+    "not_measured": "configuration mysql: the corpus lists no configuration file for it; configuration example-properties: conf/application.properties is not under src/main/resources, so it is not a packaged application configuration file",
+    "candidates": 0,
+    "same": {
+     "application": 0,
+     "library": 0
+    },
+    "different": {
+     "application": 0,
+     "library": 0
+    },
+    "undecided": {
+     "application": 0,
+     "library": 0
+    },
+    "operations": 453,
+    "operations_reaching_different": 0,
+    "operations_reaching_different_application": 0,
+    "operations_reaching_undecided": 0
+   },
+   {
+    "service": "reitti",
+    "a": "default",
+    "b": "docker",
+    "candidates": 903,
+    "same": {
+     "application": 313,
+     "library": 348
+    },
+    "different": {
+     "application": 0,
+     "library": 0
+    },
+    "undecided": {
+     "application": 4,
+     "library": 238
+    },
+    "operations": 295,
+    "operations_reaching_different": 0,
+    "operations_reaching_different_application": 0,
+    "operations_reaching_undecided": 295,
+    "undecided_because": {
+     "a guard over beans depends on an undecided candidate": 66,
+     "an undecided earlier candidate has the same name": 4,
+     "condition com.dedicatedcode.reitti.config.OnPropertyNotEmptyCondition has no implementation": 4,
+     "condition org.springframework.boot.actuate.autoconfigure.endpoint.condition.OnAvailableEndpointCondition has no implementation": 64,
+     "condition org.springframework.boot.actuate.autoconfigure.info.OnEnabledInfoContributorCondition has no implementation": 7,
+     "condition org.springframework.boot.actuate.autoconfigure.web.server.OnManagementPortCondition has no implementation": 7,
+     "condition org.springframework.boot.autoconfigure.condition.OnBeanCondition has no implementation": 3,
+     "condition org.springframework.boot.autoconfigure.context.MessageSourceAutoConfiguration$ResourceBundleCondition has no implementation": 3,
+     "condition org.springframework.boot.autoconfigure.info.ProjectInfoAutoConfiguration$GitResourceAvailableCondition has no implementation": 1,
+     "condition org.springframework.boot.autoconfigure.task.TaskExecutorConfigurations$OnExecutorCondition has no implementation": 4,
+     "condition org.springframework.boot.autoconfigure.web.OnEnabledResourceChainCondition has no implementation": 3,
+     "condition org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration$FlywayDataSourceCondition has no implementation": 11,
+     "condition org.springframework.boot.health.autoconfigure.contributor.OnEnabledHealthIndicatorCondition has no implementation": 15,
+     "condition org.springframework.boot.http.converter.autoconfigure.HttpMessageConvertersAutoConfiguration$NotReactiveWebApplicationCondition has no implementation": 10,
+     "condition org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration$EmbeddedDatabaseCondition has no implementation": 4,
+     "condition org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration$PooledDataSourceCondition has no implementation": 5,
+     "condition org.springframework.boot.micrometer.metrics.autoconfigure.CompositeMeterRegistryConfiguration$MultipleNonPrimaryMeterRegistriesCondition has no implementation": 2,
+     "condition org.springframework.boot.micrometer.metrics.autoconfigure.export.OnMetricsExportEnabledCondition has no implementation": 4,
+     "condition org.springframework.boot.micrometer.metrics.autoconfigure.logging.logback.LogbackMetricsAutoConfiguration$LogbackLoggingCondition has no implementation": 2,
+     "condition org.springframework.boot.security.autoconfigure.ReactiveUserDetailsServiceAutoConfiguration$RSocketEnabledOrReactiveWebApplication has no implementation": 3,
+     "condition org.springframework.boot.security.autoconfigure.web.servlet.DefaultServletWebSecurityCondition has no implementation": 4,
+     "condition org.springframework.boot.security.oauth2.client.autoconfigure.ClientsConfiguredCondition has no implementation": 3,
+     "condition org.springframework.boot.security.oauth2.client.autoconfigure.reactive.ReactiveOAuth2ClientAutoConfiguration$NonServletApplicationCondition has no implementation": 1,
+     "condition org.springframework.boot.sql.autoconfigure.init.OnSqlInitializationCondition has no implementation": 3,
+     "condition org.springframework.boot.webmvc.autoconfigure.DispatcherServletAutoConfiguration$DefaultDispatcherServletCondition has no implementation": 3,
+     "condition org.springframework.boot.webmvc.autoconfigure.DispatcherServletAutoConfiguration$DispatcherServletRegistrationCondition has no implementation": 3,
+     "condition org.springframework.boot.webmvc.autoconfigure.error.ErrorMvcAutoConfiguration$ErrorTemplateMissingCondition has no implementation": 3
+    }
+   },
+   {
+    "service": "ruoyi",
+    "a": "local",
+    "b": "schema",
+    "not_measured": "configuration local: the corpus lists no configuration file for it; configuration schema: sql/mysql/ruoyi-vue-pro.sql is not under src/main/resources, so it is not a packaged application configuration file",
+    "candidates": 0,
+    "same": {
+     "application": 0,
+     "library": 0
+    },
+    "different": {
+     "application": 0,
+     "library": 0
+    },
+    "undecided": {
+     "application": 0,
+     "library": 0
+    },
+    "operations": 370,
+    "operations_reaching_different": 0,
+    "operations_reaching_different_application": 0,
+    "operations_reaching_undecided": 0
+   },
+   {
+    "service": "spring-petclinic",
+    "a": "default",
+    "b": "postgres",
+    "candidates": 530,
+    "same": {
+     "application": 12,
+     "library": 315
+    },
+    "different": {
+     "application": 0,
+     "library": 0
+    },
+    "undecided": {
+     "application": 0,
+     "library": 203
+    },
+    "operations": 17,
+    "operations_reaching_different": 0,
+    "operations_reaching_different_application": 0,
+    "operations_reaching_undecided": 0,
+    "undecided_because": {
+     "a guard over beans depends on an undecided candidate": 60,
+     "an undecided earlier candidate has the same name": 3,
+     "condition org.springframework.boot.actuate.autoconfigure.endpoint.condition.OnAvailableEndpointCondition has no implementation": 59,
+     "condition org.springframework.boot.actuate.autoconfigure.info.OnEnabledInfoContributorCondition has no implementation": 7,
+     "condition org.springframework.boot.actuate.autoconfigure.web.server.OnManagementPortCondition has no implementation": 7,
+     "condition org.springframework.boot.autoconfigure.condition.OnBeanCondition has no implementation": 2,
+     "condition org.springframework.boot.autoconfigure.condition.OnJndiCondition has no implementation": 2,
+     "condition org.springframework.boot.autoconfigure.context.MessageSourceAutoConfiguration$ResourceBundleCondition has no implementation": 1,
+     "condition org.springframework.boot.autoconfigure.info.ProjectInfoAutoConfiguration$GitResourceAvailableCondition has no implementation": 1,
+     "condition org.springframework.boot.autoconfigure.task.TaskExecutorConfigurations$OnExecutorCondition has no implementation": 4,
+     "condition org.springframework.boot.autoconfigure.web.OnEnabledResourceChainCondition has no implementation": 3,
+     "condition org.springframework.boot.health.autoconfigure.contributor.OnEnabledHealthIndicatorCondition has no implementation": 11,
+     "condition org.springframework.boot.http.converter.autoconfigure.HttpMessageConvertersAutoConfiguration$NotReactiveWebApplicationCondition has no implementation": 10,
+     "condition org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration$EmbeddedDatabaseCondition has no implementation": 4,
+     "condition org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration$PooledDataSourceCondition has no implementation": 5,
+     "condition org.springframework.boot.micrometer.metrics.autoconfigure.CompositeMeterRegistryConfiguration$MultipleNonPrimaryMeterRegistriesCondition has no implementation": 2,
+     "condition org.springframework.boot.micrometer.metrics.autoconfigure.export.OnMetricsExportEnabledCondition has no implementation": 4,
+     "condition org.springframework.boot.micrometer.metrics.autoconfigure.logging.logback.LogbackMetricsAutoConfiguration$LogbackLoggingCondition has no implementation": 2,
+     "condition org.springframework.boot.micrometer.observation.autoconfigure.condition.OnSemanticConventionsCondition has no implementation": 2,
+     "condition org.springframework.boot.sql.autoconfigure.init.OnSqlInitializationCondition has no implementation": 3,
+     "condition org.springframework.boot.web.server.autoconfigure.OnForwardedHeaderStrategyCondition has no implementation": 2,
+     "condition org.springframework.boot.webmvc.autoconfigure.DispatcherServletAutoConfiguration$DefaultDispatcherServletCondition has no implementation": 3,
+     "condition org.springframework.boot.webmvc.autoconfigure.DispatcherServletAutoConfiguration$DispatcherServletRegistrationCondition has no implementation": 3,
+     "condition org.springframework.boot.webmvc.autoconfigure.error.ErrorMvcAutoConfiguration$ErrorTemplateMissingCondition has no implementation": 3
+    }
+   },
+   {
+    "service": "spring-petclinic",
+    "a": "default",
+    "b": "mysql",
+    "candidates": 530,
+    "same": {
+     "application": 12,
+     "library": 315
+    },
+    "different": {
+     "application": 0,
+     "library": 0
+    },
+    "undecided": {
+     "application": 0,
+     "library": 203
+    },
+    "operations": 17,
+    "operations_reaching_different": 0,
+    "operations_reaching_different_application": 0,
+    "operations_reaching_undecided": 0,
+    "undecided_because": {
+     "a guard over beans depends on an undecided candidate": 60,
+     "an undecided earlier candidate has the same name": 3,
+     "condition org.springframework.boot.actuate.autoconfigure.endpoint.condition.OnAvailableEndpointCondition has no implementation": 59,
+     "condition org.springframework.boot.actuate.autoconfigure.info.OnEnabledInfoContributorCondition has no implementation": 7,
+     "condition org.springframework.boot.actuate.autoconfigure.web.server.OnManagementPortCondition has no implementation": 7,
+     "condition org.springframework.boot.autoconfigure.condition.OnBeanCondition has no implementation": 2,
+     "condition org.springframework.boot.autoconfigure.condition.OnJndiCondition has no implementation": 2,
+     "condition org.springframework.boot.autoconfigure.context.MessageSourceAutoConfiguration$ResourceBundleCondition has no implementation": 1,
+     "condition org.springframework.boot.autoconfigure.info.ProjectInfoAutoConfiguration$GitResourceAvailableCondition has no implementation": 1,
+     "condition org.springframework.boot.autoconfigure.task.TaskExecutorConfigurations$OnExecutorCondition has no implementation": 4,
+     "condition org.springframework.boot.autoconfigure.web.OnEnabledResourceChainCondition has no implementation": 3,
+     "condition org.springframework.boot.health.autoconfigure.contributor.OnEnabledHealthIndicatorCondition has no implementation": 11,
+     "condition org.springframework.boot.http.converter.autoconfigure.HttpMessageConvertersAutoConfiguration$NotReactiveWebApplicationCondition has no implementation": 10,
+     "condition org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration$EmbeddedDatabaseCondition has no implementation": 4,
+     "condition org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration$PooledDataSourceCondition has no implementation": 5,
+     "condition org.springframework.boot.micrometer.metrics.autoconfigure.CompositeMeterRegistryConfiguration$MultipleNonPrimaryMeterRegistriesCondition has no implementation": 2,
+     "condition org.springframework.boot.micrometer.metrics.autoconfigure.export.OnMetricsExportEnabledCondition has no implementation": 4,
+     "condition org.springframework.boot.micrometer.metrics.autoconfigure.logging.logback.LogbackMetricsAutoConfiguration$LogbackLoggingCondition has no implementation": 2,
+     "condition org.springframework.boot.micrometer.observation.autoconfigure.condition.OnSemanticConventionsCondition has no implementation": 2,
+     "condition org.springframework.boot.sql.autoconfigure.init.OnSqlInitializationCondition has no implementation": 3,
+     "condition org.springframework.boot.web.server.autoconfigure.OnForwardedHeaderStrategyCondition has no implementation": 2,
+     "condition org.springframework.boot.webmvc.autoconfigure.DispatcherServletAutoConfiguration$DefaultDispatcherServletCondition has no implementation": 3,
+     "condition org.springframework.boot.webmvc.autoconfigure.DispatcherServletAutoConfiguration$DispatcherServletRegistrationCondition has no implementation": 3,
+     "condition org.springframework.boot.webmvc.autoconfigure.error.ErrorMvcAutoConfiguration$ErrorTemplateMissingCondition has no implementation": 3
+    }
+   },
+   {
+    "service": "spring-petclinic",
+    "a": "postgres",
+    "b": "mysql",
+    "candidates": 530,
+    "same": {
+     "application": 12,
+     "library": 315
+    },
+    "different": {
+     "application": 0,
+     "library": 0
+    },
+    "undecided": {
+     "application": 0,
+     "library": 203
+    },
+    "operations": 17,
+    "operations_reaching_different": 0,
+    "operations_reaching_different_application": 0,
+    "operations_reaching_undecided": 0,
+    "undecided_because": {
+     "a guard over beans depends on an undecided candidate": 60,
+     "an undecided earlier candidate has the same name": 3,
+     "condition org.springframework.boot.actuate.autoconfigure.endpoint.condition.OnAvailableEndpointCondition has no implementation": 59,
+     "condition org.springframework.boot.actuate.autoconfigure.info.OnEnabledInfoContributorCondition has no implementation": 7,
+     "condition org.springframework.boot.actuate.autoconfigure.web.server.OnManagementPortCondition has no implementation": 7,
+     "condition org.springframework.boot.autoconfigure.condition.OnBeanCondition has no implementation": 2,
+     "condition org.springframework.boot.autoconfigure.condition.OnJndiCondition has no implementation": 2,
+     "condition org.springframework.boot.autoconfigure.context.MessageSourceAutoConfiguration$ResourceBundleCondition has no implementation": 1,
+     "condition org.springframework.boot.autoconfigure.info.ProjectInfoAutoConfiguration$GitResourceAvailableCondition has no implementation": 1,
+     "condition org.springframework.boot.autoconfigure.task.TaskExecutorConfigurations$OnExecutorCondition has no implementation": 4,
+     "condition org.springframework.boot.autoconfigure.web.OnEnabledResourceChainCondition has no implementation": 3,
+     "condition org.springframework.boot.health.autoconfigure.contributor.OnEnabledHealthIndicatorCondition has no implementation": 11,
+     "condition org.springframework.boot.http.converter.autoconfigure.HttpMessageConvertersAutoConfiguration$NotReactiveWebApplicationCondition has no implementation": 10,
+     "condition org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration$EmbeddedDatabaseCondition has no implementation": 4,
+     "condition org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration$PooledDataSourceCondition has no implementation": 5,
+     "condition org.springframework.boot.micrometer.metrics.autoconfigure.CompositeMeterRegistryConfiguration$MultipleNonPrimaryMeterRegistriesCondition has no implementation": 2,
+     "condition org.springframework.boot.micrometer.metrics.autoconfigure.export.OnMetricsExportEnabledCondition has no implementation": 4,
+     "condition org.springframework.boot.micrometer.metrics.autoconfigure.logging.logback.LogbackMetricsAutoConfiguration$LogbackLoggingCondition has no implementation": 2,
+     "condition org.springframework.boot.micrometer.observation.autoconfigure.condition.OnSemanticConventionsCondition has no implementation": 2,
+     "condition org.springframework.boot.sql.autoconfigure.init.OnSqlInitializationCondition has no implementation": 3,
+     "condition org.springframework.boot.web.server.autoconfigure.OnForwardedHeaderStrategyCondition has no implementation": 2,
+     "condition org.springframework.boot.webmvc.autoconfigure.DispatcherServletAutoConfiguration$DefaultDispatcherServletCondition has no implementation": 3,
+     "condition org.springframework.boot.webmvc.autoconfigure.DispatcherServletAutoConfiguration$DispatcherServletRegistrationCondition has no implementation": 3,
+     "condition org.springframework.boot.webmvc.autoconfigure.error.ErrorMvcAutoConfiguration$ErrorTemplateMissingCondition has no implementation": 3
+    }
+   },
+   {
+    "service": "spring-petclinic-rest",
+    "a": "postgres-jdbc",
+    "b": "h2-spring-data-jpa",
+    "candidates": 670,
+    "same": {
+     "application": 43,
+     "library": 397
+    },
+    "different": {
+     "application": 0,
+     "library": 4
+    },
+    "undecided": {
+     "application": 0,
+     "library": 226
+    },
+    "operations": 37,
+    "operations_reaching_different": 0,
+    "operations_reaching_different_application": 0,
+    "operations_reaching_undecided": 0,
+    "causes": {
+     "spring.h2.console.enabled": 4
+    },
+    "differences": [
+     {
+      "bean": "org.springframework.boot.h2console.autoconfigure.H2ConsoleAutoConfiguration",
+      "source": "org/springframework/boot/h2console/autoconfigure/H2ConsoleAutoConfiguration",
+      "application": false,
+      "registered_in": "h2-spring-data-jpa",
+      "because": [
+       "spring.h2.console.enabled"
+      ],
+      "operations": 0
+     },
+     {
+      "bean": "spring.h2.console-org.springframework.boot.h2console.autoconfigure.H2ConsoleProperties",
+      "source": "org/springframework/boot/h2console/autoconfigure/H2ConsoleAutoConfiguration",
+      "application": false,
+      "registered_in": "h2-spring-data-jpa",
+      "because": [
+       "spring.h2.console.enabled"
+      ],
+      "operations": 0
+     },
+     {
+      "bean": "h2Console",
+      "source": "org/springframework/boot/h2console/autoconfigure/H2ConsoleAutoConfiguration#h2Console",
+      "application": false,
+      "registered_in": "h2-spring-data-jpa",
+      "because": [
+       "spring.h2.console.enabled"
+      ],
+      "operations": 0
+     },
+     {
+      "bean": "h2ConsoleLogger",
+      "source": "org/springframework/boot/h2console/autoconfigure/H2ConsoleAutoConfiguration#h2ConsoleLogger",
+      "application": false,
+      "registered_in": "h2-spring-data-jpa",
+      "because": [
+       "spring.h2.console.enabled"
+      ],
+      "operations": 0
+     }
+    ],
+    "undecided_because": {
+     "a guard over beans depends on an undecided candidate": 62,
+     "an undecided earlier candidate has the same name": 4,
+     "condition org.springdoc.core.conditions.CacheOrGroupedOpenApiCondition has no implementation": 1,
+     "condition org.springdoc.core.conditions.MultipleOpenApiSupportCondition has no implementation": 2,
+     "condition org.springdoc.core.conditions.SpecPropertiesCondition has no implementation": 3,
+     "condition org.springframework.boot.actuate.autoconfigure.endpoint.condition.OnAvailableEndpointCondition has no implementation": 59,
+     "condition org.springframework.boot.actuate.autoconfigure.info.OnEnabledInfoContributorCondition has no implementation": 7,
+     "condition org.springframework.boot.actuate.autoconfigure.web.server.OnManagementPortCondition has no implementation": 8,
+     "condition org.springframework.boot.autoconfigure.condition.OnBeanCondition has no implementation": 2,
+     "condition org.springframework.boot.autoconfigure.condition.OnExpressionCondition has no implementation": 5,
+     "condition org.springframework.boot.autoconfigure.condition.OnJndiCondition has no implementation": 2,
+     "condition org.springframework.boot.autoconfigure.context.MessageSourceAutoConfiguration$ResourceBundleCondition has no implementation": 1,
+     "condition org.springframework.boot.autoconfigure.info.ProjectInfoAutoConfiguration$GitResourceAvailableCondition has no implementation": 1,
+     "condition org.springframework.boot.autoconfigure.task.TaskExecutorConfigurations$OnExecutorCondition has no implementation": 4,
+     "condition org.springframework.boot.autoconfigure.web.OnEnabledResourceChainCondition has no implementation": 2,
+     "condition org.springframework.boot.health.autoconfigure.contributor.OnEnabledHealthIndicatorCondition has no implementation": 11,
+     "condition org.springframework.boot.http.converter.autoconfigure.HttpMessageConvertersAutoConfiguration$NotReactiveWebApplicationCondition has no implementation": 10,
+     "condition org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration$EmbeddedDatabaseCondition has no implementation": 4,
+     "condition org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration$PooledDataSourceCondition has no implementation": 5,
+     "condition org.springframework.boot.micrometer.metrics.autoconfigure.CompositeMeterRegistryConfiguration$MultipleNonPrimaryMeterRegistriesCondition has no implementation": 2,
+     "condition org.springframework.boot.micrometer.metrics.autoconfigure.export.OnMetricsExportEnabledCondition has no implementation": 4,
+     "condition org.springframework.boot.micrometer.metrics.autoconfigure.logging.logback.LogbackMetricsAutoConfiguration$LogbackLoggingCondition has no implementation": 2,
+     "condition org.springframework.boot.micrometer.observation.autoconfigure.condition.OnSemanticConventionsCondition has no implementation": 2,
+     "condition org.springframework.boot.security.autoconfigure.MissingAlternativeUserDetailsManagerOrUserPropertiesConfigured has no implementation": 2,
+     "condition org.springframework.boot.security.autoconfigure.ReactiveUserDetailsServiceAutoConfiguration$RSocketEnabledOrReactiveWebApplication has no implementation": 3,
+     "condition org.springframework.boot.security.autoconfigure.web.servlet.DefaultServletWebSecurityCondition has no implementation": 4,
+     "condition org.springframework.boot.sql.autoconfigure.init.OnSqlInitializationCondition has no implementation": 3,
+     "condition org.springframework.boot.web.server.autoconfigure.OnForwardedHeaderStrategyCondition has no implementation": 2,
+     "condition org.springframework.boot.webmvc.autoconfigure.DispatcherServletAutoConfiguration$DefaultDispatcherServletCondition has no implementation": 3,
+     "condition org.springframework.boot.webmvc.autoconfigure.DispatcherServletAutoConfiguration$DispatcherServletRegistrationCondition has no implementation": 3,
+     "condition org.springframework.boot.webmvc.autoconfigure.error.ErrorMvcAutoConfiguration$ErrorTemplateMissingCondition has no implementation": 3
+    }
+   },
+   {
+    "service": "spring-petclinic-rest",
+    "a": "postgres-jdbc",
+    "b": "mysql",
+    "candidates": 670,
+    "same": {
+     "application": 43,
+     "library": 401
+    },
+    "different": {
+     "application": 0,
+     "library": 0
+    },
+    "undecided": {
+     "application": 0,
+     "library": 226
+    },
+    "operations": 37,
+    "operations_reaching_different": 0,
+    "operations_reaching_different_application": 0,
+    "operations_reaching_undecided": 0,
+    "undecided_because": {
+     "a guard over beans depends on an undecided candidate": 62,
+     "an undecided earlier candidate has the same name": 4,
+     "condition org.springdoc.core.conditions.CacheOrGroupedOpenApiCondition has no implementation": 1,
+     "condition org.springdoc.core.conditions.MultipleOpenApiSupportCondition has no implementation": 2,
+     "condition org.springdoc.core.conditions.SpecPropertiesCondition has no implementation": 3,
+     "condition org.springframework.boot.actuate.autoconfigure.endpoint.condition.OnAvailableEndpointCondition has no implementation": 59,
+     "condition org.springframework.boot.actuate.autoconfigure.info.OnEnabledInfoContributorCondition has no implementation": 7,
+     "condition org.springframework.boot.actuate.autoconfigure.web.server.OnManagementPortCondition has no implementation": 8,
+     "condition org.springframework.boot.autoconfigure.condition.OnBeanCondition has no implementation": 2,
+     "condition org.springframework.boot.autoconfigure.condition.OnExpressionCondition has no implementation": 5,
+     "condition org.springframework.boot.autoconfigure.condition.OnJndiCondition has no implementation": 2,
+     "condition org.springframework.boot.autoconfigure.context.MessageSourceAutoConfiguration$ResourceBundleCondition has no implementation": 1,
+     "condition org.springframework.boot.autoconfigure.info.ProjectInfoAutoConfiguration$GitResourceAvailableCondition has no implementation": 1,
+     "condition org.springframework.boot.autoconfigure.task.TaskExecutorConfigurations$OnExecutorCondition has no implementation": 4,
+     "condition org.springframework.boot.autoconfigure.web.OnEnabledResourceChainCondition has no implementation": 2,
+     "condition org.springframework.boot.health.autoconfigure.contributor.OnEnabledHealthIndicatorCondition has no implementation": 11,
+     "condition org.springframework.boot.http.converter.autoconfigure.HttpMessageConvertersAutoConfiguration$NotReactiveWebApplicationCondition has no implementation": 10,
+     "condition org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration$EmbeddedDatabaseCondition has no implementation": 4,
+     "condition org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration$PooledDataSourceCondition has no implementation": 5,
+     "condition org.springframework.boot.micrometer.metrics.autoconfigure.CompositeMeterRegistryConfiguration$MultipleNonPrimaryMeterRegistriesCondition has no implementation": 2,
+     "condition org.springframework.boot.micrometer.metrics.autoconfigure.export.OnMetricsExportEnabledCondition has no implementation": 4,
+     "condition org.springframework.boot.micrometer.metrics.autoconfigure.logging.logback.LogbackMetricsAutoConfiguration$LogbackLoggingCondition has no implementation": 2,
+     "condition org.springframework.boot.micrometer.observation.autoconfigure.condition.OnSemanticConventionsCondition has no implementation": 2,
+     "condition org.springframework.boot.security.autoconfigure.MissingAlternativeUserDetailsManagerOrUserPropertiesConfigured has no implementation": 2,
+     "condition org.springframework.boot.security.autoconfigure.ReactiveUserDetailsServiceAutoConfiguration$RSocketEnabledOrReactiveWebApplication has no implementation": 3,
+     "condition org.springframework.boot.security.autoconfigure.web.servlet.DefaultServletWebSecurityCondition has no implementation": 4,
+     "condition org.springframework.boot.sql.autoconfigure.init.OnSqlInitializationCondition has no implementation": 3,
+     "condition org.springframework.boot.web.server.autoconfigure.OnForwardedHeaderStrategyCondition has no implementation": 2,
+     "condition org.springframework.boot.webmvc.autoconfigure.DispatcherServletAutoConfiguration$DefaultDispatcherServletCondition has no implementation": 3,
+     "condition org.springframework.boot.webmvc.autoconfigure.DispatcherServletAutoConfiguration$DispatcherServletRegistrationCondition has no implementation": 3,
+     "condition org.springframework.boot.webmvc.autoconfigure.error.ErrorMvcAutoConfiguration$ErrorTemplateMissingCondition has no implementation": 3
+    }
+   },
+   {
+    "service": "spring-petclinic-rest",
+    "a": "h2-spring-data-jpa",
+    "b": "mysql",
+    "candidates": 670,
+    "same": {
+     "application": 43,
+     "library": 397
+    },
+    "different": {
+     "application": 0,
+     "library": 4
+    },
+    "undecided": {
+     "application": 0,
+     "library": 226
+    },
+    "operations": 37,
+    "operations_reaching_different": 0,
+    "operations_reaching_different_application": 0,
+    "operations_reaching_undecided": 0,
+    "causes": {
+     "spring.h2.console.enabled": 4
+    },
+    "differences": [
+     {
+      "bean": "org.springframework.boot.h2console.autoconfigure.H2ConsoleAutoConfiguration",
+      "source": "org/springframework/boot/h2console/autoconfigure/H2ConsoleAutoConfiguration",
+      "application": false,
+      "registered_in": "h2-spring-data-jpa",
+      "because": [
+       "spring.h2.console.enabled"
+      ],
+      "operations": 0
+     },
+     {
+      "bean": "spring.h2.console-org.springframework.boot.h2console.autoconfigure.H2ConsoleProperties",
+      "source": "org/springframework/boot/h2console/autoconfigure/H2ConsoleAutoConfiguration",
+      "application": false,
+      "registered_in": "h2-spring-data-jpa",
+      "because": [
+       "spring.h2.console.enabled"
+      ],
+      "operations": 0
+     },
+     {
+      "bean": "h2Console",
+      "source": "org/springframework/boot/h2console/autoconfigure/H2ConsoleAutoConfiguration#h2Console",
+      "application": false,
+      "registered_in": "h2-spring-data-jpa",
+      "because": [
+       "spring.h2.console.enabled"
+      ],
+      "operations": 0
+     },
+     {
+      "bean": "h2ConsoleLogger",
+      "source": "org/springframework/boot/h2console/autoconfigure/H2ConsoleAutoConfiguration#h2ConsoleLogger",
+      "application": false,
+      "registered_in": "h2-spring-data-jpa",
+      "because": [
+       "spring.h2.console.enabled"
+      ],
+      "operations": 0
+     }
+    ],
+    "undecided_because": {
+     "a guard over beans depends on an undecided candidate": 62,
+     "an undecided earlier candidate has the same name": 4,
+     "condition org.springdoc.core.conditions.CacheOrGroupedOpenApiCondition has no implementation": 1,
+     "condition org.springdoc.core.conditions.MultipleOpenApiSupportCondition has no implementation": 2,
+     "condition org.springdoc.core.conditions.SpecPropertiesCondition has no implementation": 3,
+     "condition org.springframework.boot.actuate.autoconfigure.endpoint.condition.OnAvailableEndpointCondition has no implementation": 59,
+     "condition org.springframework.boot.actuate.autoconfigure.info.OnEnabledInfoContributorCondition has no implementation": 7,
+     "condition org.springframework.boot.actuate.autoconfigure.web.server.OnManagementPortCondition has no implementation": 8,
+     "condition org.springframework.boot.autoconfigure.condition.OnBeanCondition has no implementation": 2,
+     "condition org.springframework.boot.autoconfigure.condition.OnExpressionCondition has no implementation": 5,
+     "condition org.springframework.boot.autoconfigure.condition.OnJndiCondition has no implementation": 2,
+     "condition org.springframework.boot.autoconfigure.context.MessageSourceAutoConfiguration$ResourceBundleCondition has no implementation": 1,
+     "condition org.springframework.boot.autoconfigure.info.ProjectInfoAutoConfiguration$GitResourceAvailableCondition has no implementation": 1,
+     "condition org.springframework.boot.autoconfigure.task.TaskExecutorConfigurations$OnExecutorCondition has no implementation": 4,
+     "condition org.springframework.boot.autoconfigure.web.OnEnabledResourceChainCondition has no implementation": 2,
+     "condition org.springframework.boot.health.autoconfigure.contributor.OnEnabledHealthIndicatorCondition has no implementation": 11,
+     "condition org.springframework.boot.http.converter.autoconfigure.HttpMessageConvertersAutoConfiguration$NotReactiveWebApplicationCondition has no implementation": 10,
+     "condition org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration$EmbeddedDatabaseCondition has no implementation": 4,
+     "condition org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration$PooledDataSourceCondition has no implementation": 5,
+     "condition org.springframework.boot.micrometer.metrics.autoconfigure.CompositeMeterRegistryConfiguration$MultipleNonPrimaryMeterRegistriesCondition has no implementation": 2,
+     "condition org.springframework.boot.micrometer.metrics.autoconfigure.export.OnMetricsExportEnabledCondition has no implementation": 4,
+     "condition org.springframework.boot.micrometer.metrics.autoconfigure.logging.logback.LogbackMetricsAutoConfiguration$LogbackLoggingCondition has no implementation": 2,
+     "condition org.springframework.boot.micrometer.observation.autoconfigure.condition.OnSemanticConventionsCondition has no implementation": 2,
+     "condition org.springframework.boot.security.autoconfigure.MissingAlternativeUserDetailsManagerOrUserPropertiesConfigured has no implementation": 2,
+     "condition org.springframework.boot.security.autoconfigure.ReactiveUserDetailsServiceAutoConfiguration$RSocketEnabledOrReactiveWebApplication has no implementation": 3,
+     "condition org.springframework.boot.security.autoconfigure.web.servlet.DefaultServletWebSecurityCondition has no implementation": 4,
+     "condition org.springframework.boot.sql.autoconfigure.init.OnSqlInitializationCondition has no implementation": 3,
+     "condition org.springframework.boot.web.server.autoconfigure.OnForwardedHeaderStrategyCondition has no implementation": 2,
+     "condition org.springframework.boot.webmvc.autoconfigure.DispatcherServletAutoConfiguration$DefaultDispatcherServletCondition has no implementation": 3,
+     "condition org.springframework.boot.webmvc.autoconfigure.DispatcherServletAutoConfiguration$DispatcherServletRegistrationCondition has no implementation": 3,
+     "condition org.springframework.boot.webmvc.autoconfigure.error.ErrorMvcAutoConfiguration$ErrorTemplateMissingCondition has no implementation": 3
+    }
+   }
+  ]
+ },
  "verdict": {
   "dense_head": false,
   "blockers_covering_half_of_uses": 762,
@@ -65866,6 +66643,7 @@
   "lane_ladder_fails_as_headline": true,
   "write_operations_closing_with_common_supported_own_call_tree_only": 119,
   "operations_closing_with_common_supported_own_call_tree_only": 229,
+  "environments_statement": "Of the 10 measured pairs of reference configurations (in 6 of the 13 services), at least one application-defined bean is registered under one configuration and not the other in 1 of them, and the share of a service's operations that reach a differently wired bean is 0.0% at the median and ranges from 0.0% to 99.3% across the pairs (4 further pairs could not be measured, and operations that reach a bean whose wiring cannot be decided statically are counted separately).",
   "statement": "13 services measured, 3544 operations (1904 writes), 4077 distinct blockers. Today 0 operations close (0 writes). The distribution does not have a dense head: it takes 762 of 4077 blockers to account for half of all uses. 364 blockers are common (used by at least 5 of the 13 services). With all of them supported, 1 of 3544 operations and 0 of 1904 write operations close. Half of all operations close once the 2867 most widely used blockers are supported; half of the write operations once 2867 are. Supporting every individually common blocker fails the write-closure test fixed before the census (fewer than one write in ten closing): it leaves more than nine write operations in ten on Java. Target T7 records that outcome as a failure of the lane ladder as the headline strategy; what the test does and does not decide is in the limits below. For information, and not the criterion: counting only the blockers in each handler's own call tree, and none of the code Spring applies around every request, 229 of 3544 operations and 119 of 1904 write operations would close with the common blockers supported."
  }
 }

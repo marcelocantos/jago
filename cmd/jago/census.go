@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 	"sync"
 	"time"
 
@@ -29,6 +30,7 @@ func runCensus(args []string) error {
 	out := fs.String("o", "docs/census", "directory for the report")
 	jarFlag := fs.String("jar", "", "measure this one built jar and print its census (no corpus)")
 	parallel := fs.Int("j", defaultCensusParallel, "how many services to measure at once")
+	onlyFlag := fs.String("only", "", "measure only these corpus services (comma-separated), print each one's census and write no report")
 	projectFlag := fs.String("project", "", "with -jar: the built checkout the jar came from; dependency jars compiled from it count as the application's own modules")
 	if err := fs.Parse(args); err != nil {
 		if err == flag.ErrHelp {
@@ -57,7 +59,7 @@ func runCensus(args []string) error {
 			}
 			modules = app.AdoptClasses(func(class string) bool { return project[class] })
 		}
-		m := census.Measure(filepath.Base(*jarFlag), app, cat, model)
+		m := census.Measure(filepath.Base(*jarFlag), app, cat, model, nil)
 		m.Modules = modules
 		data, _ := json.MarshalIndent(m, "", " ")
 		fmt.Println(string(data))
@@ -69,6 +71,9 @@ func runCensus(args []string) error {
 	corpus, err := census.LoadCorpus(*corpusPath)
 	if err != nil {
 		return err
+	}
+	if *onlyFlag != "" {
+		return runCensusOnly(corpus, strings.Split(*onlyFlag, ","), *work)
 	}
 	if err := os.MkdirAll(filepath.Join(*out, "services"), 0o755); err != nil {
 		return err
@@ -183,8 +188,47 @@ func measureService(s *census.CorpusService, jar, work string) (*census.Service,
 		return nil, err
 	}
 	modules := app.AdoptClasses(func(class string) bool { return project[class] })
-	m := census.Measure(s.Name, app, cat, model)
+	var refs []census.ReferenceConfig
+	if s.Recipe != nil {
+		refs = s.Recipe.ReferenceConfigs
+	}
+	m := census.Measure(s.Name, app, cat, model, refs)
 	m.Modules = modules
 	m.BootMajor = s.BootMajor
 	return m, nil
+}
+
+// runCensusOnly measures the named services and prints their census.
+// Nothing is written: it is for looking at one service.
+func runCensusOnly(corpus *census.Corpus, names []string, work string) error {
+	if err := os.MkdirAll(work, 0o755); err != nil {
+		return err
+	}
+	for _, name := range names {
+		var svc *census.CorpusService
+		for i := range corpus.Services {
+			if corpus.Services[i].Name == name {
+				svc = &corpus.Services[i]
+			}
+		}
+		if svc == nil || svc.HeldOut {
+			return fmt.Errorf("census: %s is not a measured corpus service", name)
+		}
+		log, err := os.Create(filepath.Join(work, name+".log"))
+		if err != nil {
+			return err
+		}
+		jar, err := census.Fetch(svc, work, log)
+		log.Close()
+		if err != nil {
+			return err
+		}
+		m, err := measureService(svc, jar, work)
+		if err != nil {
+			return err
+		}
+		data, _ := json.MarshalIndent(m, "", " ")
+		fmt.Println(string(data))
+	}
+	return nil
 }

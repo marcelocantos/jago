@@ -128,3 +128,18 @@ All eight release-25 programs matched their own JDK 25 recordings on both comple
 
 Together the **50 frozen held-outs** produced **45 MATCH, one REFUSED, four MISMATCH, zero BUILD FAILURE, zero CRASH and zero HANG**. The forty removed-member build failures and the standalone sam_f build failure are separate experiments. Determinism does not distinguish stable wrong output from stable correct output.
 
+
+## Named limits and the two service-visible residues
+
+I judge several README entries to be (b), despite its assertion that all are (a). Recursive map updates that deadlock where a JVM throws, JDK-internal casts dropped on polluted data, a different array type from toArray(IntFunction), and an observable scheduled-pool class all require a fix, a restriction or narrower evidence for the claim. Those four assessments are judgements based on the stated mechanisms. The reversed LinkedHashMap controls matched. JVM-version-sensitive library calls require an explicit version boundary. The other classifications, including the conditions on locale, timezone, memory, stack traces, monitor lifetime and exception messages, are in the [entry-by-entry assessment](translator-round3/limits.md).
+
+Two (b) entries were measured independently end to end. In [service_literal](translator-round3/held21/service_literal/Main.java), the JVM observes UTF-16 code unit 55296 and Go observes 65533. In [service_sorted](translator-round3/held21/service_sorted/Main.java), the returned sum is zero on both sides but the JVM increments a service counter three times and Go leaves it at zero. A value-only oracle would accept the latter. The stream generator also recorded the missing callback arguments.
+
+## Maker checks and caller compatibility
+
+Both invocations of the maker's exact vet and uncached test commands passed with GOWORK=off. With JAGO_JAVA25_HOME unset, internal/translate took 237.814 seconds and rt/java took 18.760 seconds. With JDK 25 configured the corresponding times were 202.003 and 12.252 seconds. The other packages in those trees reported no test files. [JDK 21 configuration](translator-round3/evidence/foreground21.log) · [JDK 25 configuration](translator-round3/evidence/foreground25.log).
+
+The frozen tree built with `go build ./rt/... ./internal/...`. The web model probes passed for Spring 6.2 and 7.0. The JDBC model probe passed for 733 members of 112 classes on Spring Boot 3.5.16. Security's member probe passed on Boot 3.5.16 and 4.1.2, with its version-specific messages about members absent on individual lines. Security's translation-and-build probe passed for three classes. The initial detached caller run timed out at the ten-minute package deadline under contention. The foreground rerun completed all three packages, including security in 337.702 seconds. [Caller log](translator-round3/evidence/callers-foreground.log).
+
+Separate byte comparisons of every emitted generator module agreed on both translations for the eleven maker families and sixteen independent programs. The generator-only determinism pass skips replay subtests after exporting, translating and building the modules. The semantic comparisons were performed in the full runs above. [Byte comparisons](translator-round3/evidence/generator-determinism.log) · [reproduction commands](translator-round3/commands.md).
+

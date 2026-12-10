@@ -160,6 +160,14 @@ actual values at that point. A run that could not be judged (the
 candidate did not start, a dependency failed) is an error, never a
 pass.
 
+Added on 11 December 2026 (oracle maker, after the second build-pipeline
+review; `oracle/DECISIONS.md` D27): a case's operation is a label, and
+the report also lists what the case covers, computed from the requests
+the run sent matched against the operation's route template (`METHOD
+/path`, segments literal or `{name}`). A case that sent no request
+matching its declared operation is an error naming it. A report does not
+establish who ran it or who accepted it; a consumer takes that as given.
+
 ## The fixture service
 
 The oracle is proven on `oracle/fixture/ledger`, a small Spring Boot
